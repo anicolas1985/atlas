@@ -13,3 +13,9 @@
 - [Confianza en dispositivos y señales](../dominios/proteccion-frente-al-abuso-y-fraude-digital/arquitecturas-de-referencia/confianza-en-dispositivos-y-senales/README.md)
 - [Protección frente a automatización abusiva](../dominios/proteccion-frente-al-abuso-y-fraude-digital/arquitecturas-de-referencia/proteccion-frente-a-automatizacion-abusiva/README.md)
 - [Trazabilidad de operaciones distribuidas](../dominios/deteccion-y-trazabilidad/arquitecturas-de-referencia/trazabilidad-de-operaciones-distribuidas/README.md)
+
+## Perfiles de diseño y verificación
+
+- [¿Qué puede ejecutar el navegador y qué debe decidir el servidor?](../dominios/seguridad-de-productos-digitales/perfiles/frontend-web.md)
+- [¿Dónde se valida cada entrada y cómo se construye la salida?](../dominios/exposicion-segura-de-apis-e-integraciones/perfiles/validacion-de-entradas-y-salidas.md)
+- [¿Cuándo se puede procesar o entregar un archivo recibido?](../dominios/exposicion-segura-de-apis-e-integraciones/perfiles/manejo-de-archivos.md)

@@ -13,3 +13,7 @@
 ## Patrones y criterios compartidos
 
 [Vinculación de intención y resultado](patrones/vinculacion-de-intencion-y-resultado.md) · [Reintento y reconciliación de estados](criterios-compartidos/reintento-y-reconciliacion-de-estados.md)
+
+## Perfiles de diseño y verificación
+
+- [¿Qué puede ejecutar el navegador y qué debe decidir el servidor?](perfiles/frontend-web.md)

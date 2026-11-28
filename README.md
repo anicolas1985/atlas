@@ -11,6 +11,10 @@ Advanced Technical Library for Architecture and Security
 - [¿Cómo ejecutar contenedores?](dominios/proteccion-de-plataformas-y-cargas-de-trabajo/arquitecturas-de-referencia/aislamiento-y-ejecucion-de-contenedores/README.md)
 - [¿Cómo diseñar autorización delegada con OAuth 2.0?](dominios/autorizacion-y-acceso-privilegiado/arquitecturas-de-referencia/autorizacion-delegada-por-el-usuario/README.md)
 
+- [¿Qué puede ejecutar el navegador y qué debe decidir el servidor?](dominios/seguridad-de-productos-digitales/perfiles/frontend-web.md)
+- [¿Dónde se valida cada entrada y cómo se construye la salida?](dominios/exposicion-segura-de-apis-e-integraciones/perfiles/validacion-de-entradas-y-salidas.md)
+- [¿Cuándo se puede procesar o entregar un archivo recibido?](dominios/exposicion-segura-de-apis-e-integraciones/perfiles/manejo-de-archivos.md)
+
 ## Dominios por capacidad
 
 - [Identidad y autenticación](dominios/identidad-y-autenticacion/README.md) · ¿Quién acredita a una persona o carga antes de concederle una sesión?

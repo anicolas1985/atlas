@@ -26,3 +26,7 @@ Definir vencimiento, reintentos y reconciliación ante respuestas ambiguas. Regi
 ## Alcance de las fuentes
 
 [apis, §3.2](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/apis.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
+
+## Perfiles de diseño y verificación
+
+- [¿Dónde se valida cada entrada y cómo se construye la salida?](../../perfiles/validacion-de-entradas-y-salidas.md)
