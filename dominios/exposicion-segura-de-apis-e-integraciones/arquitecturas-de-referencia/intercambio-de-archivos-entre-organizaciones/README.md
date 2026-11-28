@@ -26,3 +26,7 @@ Aislar archivos parciales o inválidos antes de incorporarlos. Registrar el esce
 ## Alcance de las fuentes
 
 [datos e integraciones, §3.2](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/datos-e-integraciones.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
+
+## Perfiles de diseño y verificación
+
+- [¿Cuándo se puede procesar o entregar un archivo recibido?](../../perfiles/manejo-de-archivos.md)

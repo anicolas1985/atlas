@@ -26,3 +26,7 @@ Si cambia importe o destinatario después de confirmar, requerir una decisión n
 ## Alcance de las fuentes
 
 [web, §3.6](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/web.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
+
+## Perfiles de diseño y verificación
+
+- [¿Qué puede ejecutar el navegador y qué debe decidir el servidor?](../../perfiles/frontend-web.md)

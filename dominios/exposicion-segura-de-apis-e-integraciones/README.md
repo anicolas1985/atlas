@@ -14,3 +14,8 @@
 ## Patrones y criterios compartidos
 
 [Aplicación de controles en fronteras sucesivas](patrones/aplicacion-de-controles-en-fronteras-sucesivas.md) · [Correlación de decisión en gateway y servicio](criterios-compartidos/correlacion-de-decision-en-gateway-y-servicio.md)
+
+## Perfiles de diseño y verificación
+
+- [¿Dónde se valida cada entrada y cómo se construye la salida?](perfiles/validacion-de-entradas-y-salidas.md)
+- [¿Cuándo se puede procesar o entregar un archivo recibido?](perfiles/manejo-de-archivos.md)
