@@ -15,10 +15,14 @@ Definir contrato de archivo, identidad del remitente, controles de integridad y 
 ## Falla, exposición y criterio de uso
 Aislar archivos parciales o inválidos antes de incorporarlos. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**intercambio-de-archivos-entre-organizaciones-acceptation.** Contrastar archivo completo, truncado y duplicado y verificar el acuse correspondiente. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**intercambio-de-archivos-entre-organizaciones-aceptacion.** Contrastar archivo completo, truncado y duplicado y verificar el acuse correspondiente. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Exposición segura de APIs e integraciones](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Aplicación de controles en fronteras sucesivas](../../patrones/aplicacion-de-controles-en-fronteras-sucesivas.md) · [Criterio compartido: Correlación de decisión en gateway y servicio](../../criterios-compartidos/correlacion-de-decision-en-gateway-y-servicio.md)
+
+## Alcance de las fuentes
+
+[datos e integraciones, §3.2](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/datos-e-integraciones.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

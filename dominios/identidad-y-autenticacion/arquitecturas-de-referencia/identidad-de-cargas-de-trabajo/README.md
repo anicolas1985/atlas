@@ -13,10 +13,14 @@ Vincular identidad, emisor, destinatario y ambiente al proceso consumidor.
 ## Falla, exposición y criterio de uso
 Si la identidad expira o el emisor deja de ser confiable, denegar nuevas entregas. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**identidad-de-cargas-de-trabajo-acceptation.** Contrastar una carga habilitada con otra de distinto ambiente y registrar identidad y resultado. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**identidad-de-cargas-de-trabajo-aceptacion.** Contrastar una carga habilitada con otra de distinto ambiente y registrar identidad y resultado. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Identidad y autenticación](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../../patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](../../criterios-compartidos/rechazo-de-identidad-de-otro-ambiente.md)
+
+## Alcance de las fuentes
+
+[infraestructura cloud y kubernetes, §3.8](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

@@ -5,6 +5,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from expedientes import comprobar
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -32,6 +33,9 @@ def validate(catalog):
         for value in [f'id: {key}', f'version: "{entry["version"]}"', '¿', '## Verificación', *entry['criterios']]:
             if value not in content:
                 errors.append(f'{key}: falta {value}')
+        for source in entry.get('fuentes', []):
+            if not (ROOT/source).is_file():
+                errors.append(f'{key}: fuente ausente {source}')
         for dep in entry['depende_de']:
             other = catalog.get(dep['id'], {})
             if other.get('version') != dep['version'] or dep['criterio'] not in other.get('criterios', []):
@@ -46,11 +50,7 @@ def validate(catalog):
                     raise ValueError('arquitectura desconocida')
                 if record['version'] == catalog[record['arquitectura']]['version'] and record['criterio'] not in catalog[record['arquitectura']]['criterios']:
                     raise ValueError('criterio desconocido')
-                if folder in ('excepciones','transiciones') and not (ROOT/'registros/gaps'/(record['gap']+'.json')).is_file():
-                    raise ValueError('gap inexistente')
-                if folder=='excepciones' and record.get('estado')=='autorizada':
-                    if not all(record.get(k) for k in ['decision_formal','decisor','vigencia','condiciones']):
-                        raise ValueError('faltan términos de autorización')
+                errors.extend(f'{file}: {msg}' for msg in comprobar(ROOT, folder, record))
             except (KeyError, ValueError, TypeError) as err:
                 errors.append(f'{file}: {err}')
     return errors
@@ -73,7 +73,7 @@ def impact(catalog, base):
     exists = subprocess.run(['git','cat-file','-e',base+':catalogo.json'],cwd=ROOT,capture_output=True).returncode==0
     previous=json.loads(git('show',base+':catalogo.json')) if exists else {}
     entries={**previous, **catalog}
-    affected={key for key in entries if catalog.get(key)!=previous.get(key) or any(f.startswith(str(Path(entries[key]['ruta']).parent)+'/') for f in files)}
+    affected={key for key in entries if catalog.get(key)!=previous.get(key) or files.intersection(entries[key].get('fuentes', [])) or any(f.startswith(str(Path(entries[key]['ruta']).parent)+'/') for f in files)}
     directly_changed=sorted(affected)
     while True:
         before=len(affected)

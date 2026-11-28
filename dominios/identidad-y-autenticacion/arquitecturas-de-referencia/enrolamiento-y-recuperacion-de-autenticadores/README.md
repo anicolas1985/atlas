@@ -13,10 +13,14 @@ Vincular el nuevo autenticador al titular verificado y retirar el anterior segú
 ## Falla, exposición y criterio de uso
 Una recuperación interrumpida debe dejar un estado inequívoco. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**enrolamiento-y-recuperacion-de-autenticadores-acceptation.** Verificar identidad, notificación y estado de ambos autenticadores ante reintentos. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**enrolamiento-y-recuperacion-de-autenticadores-aceptacion.** Verificar identidad, notificación y estado de ambos autenticadores ante reintentos. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Identidad y autenticación](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../../patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](../../criterios-compartidos/rechazo-de-identidad-de-otro-ambiente.md)
+
+## Alcance de las fuentes
+
+[reglas de oro, §4.2.1](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/reglas-de-oro.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

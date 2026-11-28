@@ -15,10 +15,14 @@ Vincular revisión del cambio con build, evidencia e identificador inmutable del
 ## Falla, exposición y criterio de uso
 Si el artefacto difiere del evaluado, detener la promoción. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**entrega-segura-desde-el-cambio-hasta-produccion-acceptation.** Reconstruir la cadena commit-build-digest-despliegue y verificar en destino. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**entrega-segura-desde-el-cambio-hasta-produccion-aceptacion.** Reconstruir la cadena commit-build-digest-despliegue y verificar en destino. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Integridad del software y cadena de suministro](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Promoción por identidad inmutable](../../patrones/promocion-por-identidad-inmutable.md) · [Criterio compartido: Comparación de digest evaluado y desplegado](../../criterios-compartidos/comparacion-de-digest-evaluado-y-desplegado.md)
+
+## Alcance de las fuentes
+
+[reglas de oro, §4.2.3](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/reglas-de-oro.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

@@ -15,10 +15,14 @@ Asignar permisos a la identidad del servicio y al propósito de la integración.
 ## Falla, exposición y criterio de uso
 Ante una credencial inválida denegar antes de ejecutar acciones. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**autorizacion-entre-servicios-acceptation.** Comprobar acción habilitada y acción fuera del permiso en el servicio destino. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**autorizacion-entre-servicios-aceptacion.** Comprobar acción habilitada y acción fuera del permiso en el servicio destino. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Autorización y acceso privilegiado](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Decisión y aplicación del permiso](../../patrones/decision-y-aplicacion-del-permiso.md) · [Criterio compartido: Contraste de acceso entre titulares](../../criterios-compartidos/contraste-de-acceso-entre-titulares.md)
+
+## Alcance de las fuentes
+
+[apis, §3.2](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/apis.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

@@ -15,10 +15,14 @@ Proteger cambios críticos y separar revisión de escritura y bypass administrat
 ## Falla, exposición y criterio de uso
 Toda excepción de emergencia requiere trazabilidad y revisión posterior. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**integridad-de-repositorios-y-cambios-en-git-acceptation.** Comparar permisos efectivos, intentos denegados y evidencia de revisión sobre un PR de prueba. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**integridad-de-repositorios-y-cambios-en-git-aceptacion.** Comparar permisos efectivos, intentos denegados y evidencia de revisión sobre un PR de prueba. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Integridad del software y cadena de suministro](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Promoción por identidad inmutable](../../patrones/promocion-por-identidad-inmutable.md) · [Criterio compartido: Comparación de digest evaluado y desplegado](../../criterios-compartidos/comparacion-de-digest-evaluado-y-desplegado.md)
+
+## Alcance de las fuentes
+
+[reglas de oro, §4.2.3](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/reglas-de-oro.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

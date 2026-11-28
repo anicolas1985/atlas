@@ -1,4 +1,7 @@
 # Reconstrucción de secuencia con pérdida parcial
 
-## ¿Qué se considera evidencia?
-Reconstruir una operación de prueba entre componentes sin copiar payloads sensibles. Documentar alcance, fecha, resultado esperado y observado, y condiciones en que deja de ser válida la evidencia.
+## ¿Qué debe demostrarse cuando aplica este criterio?
+
+Relacionar eventos en los cambios de contexto sin registrar material sensible.
+
+Vincular la observación a un criterio específico del target y una implementación. Registrar alcance, identidad de la prueba, fecha, resultado y qué cambio obliga a revalidar. Cuando no aplique al caso, documentar el fundamento.
