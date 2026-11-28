@@ -1,4 +1,7 @@
 # Comprobación de caminos permitidos y denegados
 
-## ¿Qué se considera evidencia?
-Probar matriz de conectividad autorizada y denegada incluyendo rutas secundarias. Documentar alcance, fecha, resultado esperado y observado, y condiciones en que deja de ser válida la evidencia.
+## ¿Qué debe demostrarse cuando aplica este criterio?
+
+Identificar origen, destino, servicio y finalidad en cada frontera.
+
+Vincular la observación a un criterio específico del target y una implementación. Registrar alcance, identidad de la prueba, fecha, resultado y qué cambio obliga a revalidar. Cuando no aplique al caso, documentar el fundamento.

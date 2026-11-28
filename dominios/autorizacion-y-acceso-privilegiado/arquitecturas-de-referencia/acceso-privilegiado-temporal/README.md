@@ -11,14 +11,17 @@ Acotar identidad, finalidad, activo y ventana temporal; identificar el mecanismo
 ## Contexto, alcance y frontera
 ¿Quién puede hacer qué sobre qué recurso? La revisión identifica el actor que solicita la operación, el componente que toma la decisión y el punto donde se hace efectiva. 
 
-**Dependencia de diseño.** [Identidad de cargas de trabajo](../../../identidad-y-autenticacion/arquitecturas-de-referencia/identidad-de-cargas-de-trabajo/README.md). En el current debe quedar documentado el alcance efectivamente heredado y la evidencia de la parte local.
 ## Falla, exposición y criterio de uso
 Una sesión iniciada antes del vencimiento requiere tratamiento explícito. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**acceso-privilegiado-temporal-acceptation.** Probar elevación, caducidad, revocación y acciones posteriores. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**acceso-privilegiado-temporal-aceptacion.** Probar elevación, caducidad, revocación y acciones posteriores. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Autorización y acceso privilegiado](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Decisión y aplicación del permiso](../../patrones/decision-y-aplicacion-del-permiso.md) · [Criterio compartido: Contraste de acceso entre titulares](../../criterios-compartidos/contraste-de-acceso-entre-titulares.md)
+
+## Alcance de las fuentes
+
+[infraestructura cloud y kubernetes, §3.8](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

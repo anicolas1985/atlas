@@ -15,10 +15,14 @@ Validar origen, contrato y límites antes de usar respuestas en decisiones inter
 ## Falla, exposición y criterio de uso
 Definir vencimiento, reintentos y reconciliación ante respuestas ambiguas. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**consumo-de-apis-de-terceros-acceptation.** Simular indisponibilidad y respuestas fuera de contrato sin registrar datos sensibles. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**consumo-de-apis-de-terceros-aceptacion.** Simular indisponibilidad y respuestas fuera de contrato sin registrar datos sensibles. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Exposición segura de APIs e integraciones](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Aplicación de controles en fronteras sucesivas](../../patrones/aplicacion-de-controles-en-fronteras-sucesivas.md) · [Criterio compartido: Correlación de decisión en gateway y servicio](../../criterios-compartidos/correlacion-de-decision-en-gateway-y-servicio.md)
+
+## Alcance de las fuentes
+
+[apis, §3.2](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/apis.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

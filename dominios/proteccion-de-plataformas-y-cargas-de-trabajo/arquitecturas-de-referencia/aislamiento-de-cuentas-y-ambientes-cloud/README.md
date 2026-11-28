@@ -15,10 +15,14 @@ Separar identidades, cuentas y fronteras administrativas; documentar cruces auto
 ## Falla, exposición y criterio de uso
 Una relación de confianza nueva exige reevaluar aislamiento. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**aislamiento-de-cuentas-y-ambientes-cloud-acceptation.** Probar matriz de acceso entre ambientes y conservar resultado y políticas efectivas. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**aislamiento-de-cuentas-y-ambientes-cloud-aceptacion.** Probar matriz de acceso entre ambientes y conservar resultado y políticas efectivas. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Protección de plataformas y cargas de trabajo](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Configuración efectiva por ambiente](../../patrones/configuracion-efectiva-por-ambiente.md) · [Criterio compartido: Contraste de parámetros declarados y aplicados](../../criterios-compartidos/contraste-de-parametros-declarados-y-aplicados.md)
+
+## Alcance de las fuentes
+
+[infraestructura cloud y kubernetes, §3.1 y 3.5](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

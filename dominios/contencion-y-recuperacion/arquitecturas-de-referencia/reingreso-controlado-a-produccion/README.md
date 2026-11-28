@@ -15,10 +15,14 @@ Definir condiciones técnicas de reingreso, reconciliación y observación refor
 ## Falla, exposición y criterio de uso
 Detener reapertura ante inconsistencias de integridad. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**reingreso-controlado-a-produccion-acceptation.** Ensayar reapertura gradual y verificar criterios de avance y reversión. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**reingreso-controlado-a-produccion-aceptacion.** Ensayar reapertura gradual y verificar criterios de avance y reversión. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Contención y recuperación](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Retorno gradual a un estado confiable](../../patrones/retorno-gradual-a-un-estado-confiable.md) · [Criterio compartido: Reconciliación posterior a restauración](../../criterios-compartidos/reconciliacion-posterior-a-restauracion.md)
+
+## Alcance de las fuentes
+
+[infraestructura cloud y kubernetes, §3.11](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

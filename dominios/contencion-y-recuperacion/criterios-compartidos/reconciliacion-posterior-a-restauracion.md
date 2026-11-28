@@ -1,4 +1,7 @@
 # Reconciliación posterior a restauración
 
-## ¿Qué se considera evidencia?
-Probar contención con una carga de ensayo y verificar flujos autorizados de investigación. Documentar alcance, fecha, resultado esperado y observado, y condiciones en que deja de ser válida la evidencia.
+## ¿Qué debe demostrarse cuando aplica este criterio?
+
+Definir controles de integridad y puntos de decisión antes de reabrir tráfico.
+
+Vincular la observación a un criterio específico del target y una implementación. Registrar alcance, identidad de la prueba, fecha, resultado y qué cambio obliga a revalidar. Cuando no aplique al caso, documentar el fundamento.

@@ -1,4 +1,7 @@
 # Rechazo de identidad de otro ambiente
 
-## ¿Qué se considera evidencia?
-Contrastar una carga habilitada con otra de distinto ambiente y registrar identidad y resultado. Documentar alcance, fecha, resultado esperado y observado, y condiciones en que deja de ser válida la evidencia.
+## ¿Qué debe demostrarse cuando aplica este criterio?
+
+Registrar emisor, sujeto, destinatario y contexto que sustentan la confianza.
+
+Vincular la observación a un criterio específico del target y una implementación. Registrar alcance, identidad de la prueba, fecha, resultado y qué cambio obliga a revalidar. Cuando no aplique al caso, documentar el fundamento.

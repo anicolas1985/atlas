@@ -15,7 +15,7 @@ Separar referencia y valor; el gestor corporativo aprobado autoriza la entrega p
 ## Falla, exposición y criterio de uso
 Una instancia nueva sin credencial queda fuera de servicio; para instancias activas documentar caché, sesiones y revocación. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**gestion-de-secretos-para-aplicaciones-acceptation.** Probar consumidor permitido y denegado, rotación en destino y ausencia de valores sensibles en eventos. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**gestion-de-secretos-para-aplicaciones-aceptacion.** Probar consumidor permitido y denegado, rotación en destino y ausencia de valores sensibles en eventos. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Criptografía claves y secretos](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
@@ -37,3 +37,7 @@ Una instancia nueva sin credencial queda fuera de servicio; para instancias acti
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Rotación con coexistencia temporal](../../patrones/rotacion-con-coexistencia-temporal.md) · [Criterio compartido: Ensayo de retiro de credencial](../../criterios-compartidos/ensayo-de-retiro-de-credencial.md)
+
+## Alcance de las fuentes
+
+[infraestructura cloud y kubernetes, §3.1 y 3.8](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

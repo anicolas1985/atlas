@@ -13,10 +13,14 @@ Registrar procedencia, frescura, límites y correlación antes de usarla en deci
 ## Falla, exposición y criterio de uso
 Una señal faltante o inconsistente requiere una respuesta explícita. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**confianza-en-dispositivos-y-senales-acceptation.** Verificar tratamiento de señales ausentes, cambios legítimos y repeticiones. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**confianza-en-dispositivos-y-senales-aceptacion.** Verificar tratamiento de señales ausentes, cambios legítimos y repeticiones. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Protección frente al abuso y fraude digital](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de decisión y operación](../../patrones/vinculacion-de-decision-y-operacion.md) · [Criterio compartido: Comprobación de rechazo ante decisión vencida](../../criterios-compartidos/comprobacion-de-rechazo-ante-decision-vencida.md)
+
+## Alcance de las fuentes
+
+[movil, §3.2 y 3.3](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/movil.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

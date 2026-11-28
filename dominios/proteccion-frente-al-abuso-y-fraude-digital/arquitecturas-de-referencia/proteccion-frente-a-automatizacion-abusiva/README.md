@@ -15,10 +15,14 @@ Definir decisiones graduales según acción, contexto y capacidad de recuperaci�
 ## Falla, exposición y criterio de uso
 Contemplar falsos positivos y falla del proveedor de señales. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current
-**proteccion-frente-a-automatizacion-abusiva-acceptation.** Contrastar escenarios sintéticos de uso legítimo, abuso y recuperación del cliente. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
+**proteccion-frente-a-automatizacion-abusiva-aceptacion.** Contrastar escenarios sintéticos de uso legítimo, abuso y recuperación del cliente. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
 [Protección frente al abuso y fraude digital](../../README.md) · [Implementaciones, gaps y excepciones](../../../../registros/README.md) · [Controles del catálogo](../../../../controles-internos/README.md)
 
 ## Referencias del dominio
 
 [Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de decisión y operación](../../patrones/vinculacion-de-decision-y-operacion.md) · [Criterio compartido: Comprobación de rechazo ante decisión vencida](../../criterios-compartidos/comprobacion-de-rechazo-ante-decision-vencida.md)
+
+## Alcance de las fuentes
+
+[web, §3.6](../../../../marcos-y-fuentes/normativa-interna/si-nor-09/web.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
