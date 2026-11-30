@@ -1,0 +1,147 @@
+# AC-17 · Remote Access
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AC-17.json)
+
+## Requisito original (inglés)
+
+a. Establish and document usage restrictions, configuration/connection requirements, and implementation guidance for each type of remote access allowed; and
+b. Authorize each type of remote access to the system prior to allowing such connections.
+
+## Orientación complementaria
+
+Remote access is access to organizational systems (or processes acting on behalf of users) that communicate through external networks such as the Internet. Types of remote access include dial-up, broadband, and wireless. Organizations use encrypted virtual private networks (VPNs) to enhance confidentiality and integrity for remote connections. The use of encrypted VPNs provides sufficient assurance to the organization that it can effectively treat such connections as internal networks if the cryptographic mechanisms used are implemented in accordance with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines. Still, VPN connections traverse external networks, and the encrypted VPN does not enhance the availability of remote connections. VPNs with encrypted tunnels can also affect the ability to adequately monitor network communications traffic for malicious code. Remote access controls apply to systems other than public web servers or systems designed for public access. Authorization of each remote access type addresses authorization prior to allowing remote access without specifying the specific formats for such authorization. While organizations may use information exchange and system connection security agreements to manage remote access connections to other systems, such agreements are addressed as part of CA-03. Enforcing access restrictions for remote access is addressed via AC-03.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AC-17(01) Monitoring and Control**: Employ automated mechanisms to monitor and control remote access methods.
+- **AC-17(02) Protection of Confidentiality and Integrity Using Encryption**: Implement cryptographic mechanisms to protect the confidentiality and integrity of remote access sessions.
+- **AC-17(03) Managed Access Control Points**: Route remote accesses through authorized and managed network access control points.
+- **AC-17(04) Privileged Commands and Access**: a. Authorize the execution of privileged commands and access to security-relevant information via remote access only in a format that provides assessable evidence and for the following needs: [Assignment: organization-defined needs]; and
+b. Document the rationale for remote access in the security plan for the system.
+- **AC-17(05) Monitoring for Unauthorized Connections**: 
+- **AC-17(06) Protection of Mechanism Information**: Protect information about remote access mechanisms from unauthorized use and disclosure.
+- **AC-17(07) Additional Protection for Security Function Access**: 
+- **AC-17(08) Disable Nonsecure Network Protocols**: 
+- **AC-17(09) Disconnect or Disable Access**: Provide the capability to disconnect or disable remote access to the system within [Assignment: organization-defined time period].
+- **AC-17(10) Authenticate Remote Commands**: Implement [Assignment: organization-defined mechanisms] to authenticate [Assignment: organization-defined remote commands].
+
+## Patrones que referencian este control
+
+- [SP-015 · Trabajo remoto seguro](../../../patrones/SP-015/README.md)
+- [SP-017 · Zona de red segura](../../../patrones/SP-017/README.md)
+- [SP-021 · Colaboración en tiempo real](../../../patrones/SP-021/README.md)
+- [SP-023 · Sistemas de control industrial](../../../patrones/SP-023/README.md)
+- [SP-025 · Monitoreo y detección avanzada](../../../patrones/SP-025/README.md)
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-037 · Gestión de usuarios privilegiados](../../../patrones/SP-037/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.14, A.6.7, A.8.16
+- **iso_27002_2022**: 5.14, 6.7, 8.16
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 2.2.7, 3.4.2, 8.2.7, 8.4.3
+- **nist_csf_2**: PR.AA-05
+- **cis_controls_v8**: CIS 6.4, CIS 12.7, CIS 13.5
+- **soc2_tsc**: CC6.1, CC6.6
+- **finos_ccc**: CCC-C05
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 1.13, 3-3 SR 2.6, 3-3 SR 4.1
+- **asd_e8**: E8-7 ML2
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: Para 22-23
+- **mas_trm**: 14, 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: CON.7, OPS.1.2.4, ORP.4
+- **anssi**: Hygiene.24, Hygiene.28, SecNumCloud.10.7, SecNumCloud.14.2
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.B.d(59), IV.C(62), IV.C(63)
+- **gdpr**: Art.32(1)(a), Art.32(1)(b), Art.44
+- **dora**: Art.9(4)(a), Art.9(4)(c)
+- **bio2**: 5.14, 5.15, 6.7, 7.9
+- **rbi_csf**: ITGRCA.20
+- **fisc**: FISC.T3, FISC.T8, FISC.T10
+- **lgpd_bcb**: LGPD.Art.33-36, BCB.PIX
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.3.1
+- **dnb_good_practice**: DNB.18.4
+- **cra**: CRA.I.2d
+- **swift_cscf**: SWIFT.2.6
+- **cbb_tm**: TM-6, TM-8
+- **cbuae**: CR-4
+- **nca_ecc**: 2-2
+- **qatar_nia**: AC, CS
+- **sama_csf**: 3.1, 3.3, 3.8
+- **uae_ia**: T8, T9
+- **bog_cisd**: CISD-IX, CISD-VIII, CISD-XI
+- **bom_ctrm**: 3.13, 3.2
+- **cbe_csf**: CTO-1, CTO-5, CTO-6
+- **cbn_csf**: Part3.2
+- **sa_js2**: JS2-7.1, JS2-8.1
+- **bot_cyber**: A2.3
+- **cpmi_pfmi**: CG.PR, PFMI.P22
+- **ecb_croe**: CROE.2.3.5
+- **ffiec_is**: II.C.13(b), II.C.15(c), II.C.16, II.C.9
+- **hipaa_sr**: §164.310(b), §164.312(a)(1), §164.312(e)(1)
+- **iosco_cyber**: PROT-1
+- **nydfs_500**: 500.12, 500.6, 500.7
+- **sebi_cscrf**: PR.AA
+- **cmmc_2**: AC
+- **nerc_cip**: CIP-003-9, CIP-005-7, CIP-011-3, CIP-012-2
+- **nrc_73_54**: RG5.71-A-AC
+- **tsa_psd**: SD-2 Sec B
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: ACCESS
+- **api_1164**: Sec 6
+- **awia**: AWWA Sec 3
+- **iaea_nss**: Sec 5.3
+- **pci_pts**: E, I
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 3
+- **common_criteria**: CC Part 2 — FRU/FTA/FTP
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.3
+- **fda_21_cfr_11**: §11.30, §11.300(d)
+- **fda_cyber**: 
+- **hitrust_csf**: 01.b, 01.d, 05.c
+- **iso_27799**: 6.3, 9.5, H.5
+- **lloyds_ms**: MS8.3, MS8.9
+- **naic_ds**: 4-access, 4-audit
+- **nhs_dspt**: NDG-9.7
+- **pra_ss1_23**: P-IT.1
+- **solvency_ii**: EIOPA-ICT-4.4, EIOPA-ICT-4.6
+- **owasp_masvs_v2**: MASVS-NETWORK-1
+- **csa_ccm_v4**: HRS-04
+- **csa_aicm**: HRS-04
+- **ccss_v9**: 1.03.5
+- **mica**: 
+- **basel_sco60**: SCO60.62
+- **bssc**: NOS-05
+- **sec_custody_digital**: SEC-CD-05
+- **dpdpa**: Rules.6(1)(b)
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.01.12
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B2.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ARCH.6.2, BER.5.8, DET.4.11, KONF.4.3, KONF.4.4
+- **bsi_c5**: HR-07, HR-08, IAM-01, CRY-04, COS-02
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

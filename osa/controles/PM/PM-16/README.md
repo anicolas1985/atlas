@@ -1,0 +1,126 @@
+# PM-16 · Threat Awareness Program
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PM-16.json)
+
+## Requisito original (inglés)
+
+Implement a threat awareness program that includes a cross-organization information-sharing capability for threat intelligence.
+
+## Orientación complementaria
+
+Because of the constantly changing and increasing sophistication of adversaries, especially the advanced persistent threat (APT), it may be more likely that adversaries can successfully breach or compromise organizational systems. One of the best techniques to address this concern is for organizations to share threat information, including threat events (i.e., tactics, techniques, and procedures) that organizations have experienced, mitigations that organizations have found are effective against certain types of threats, and threat intelligence (i.e., indications and warnings about threats). Threat information sharing may be bilateral or multilateral. Bilateral threat sharing includes government-to-commercial and government-to-government cooperatives. Multilateral threat sharing includes organizations taking part in threat-sharing consortia. Threat information may require special agreements and protection, or it may be freely shared.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **PM-16(01) Automated Means for Sharing Threat Intelligence**: Employ automated mechanisms to maximize the effectiveness of sharing threat intelligence information.
+
+## Patrones que referencian este control
+
+- [SP-031 · Monitoreo y respuesta de seguridad](../../../patrones/SP-031/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-038 · Gestión de vulnerabilidades y parcheo](../../../patrones/SP-038/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+- [SP-048 · IA ofensiva y defensa ante deepfakes](../../../patrones/SP-048/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.7
+- **iso_27002_2022**: 5.7
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: ID.RA-02, ID.RA-03, ID.RA-05, DE.AE-03, DE.AE-06, DE.AE-07
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC3.2, CC3.4, CC7.2
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 29
+- **apra_cps_234**: 
+- **mas_trm**: 12
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: Art.13(1), Art.45(1)
+- **bio2**: 5.6, 5.7
+- **rbi_csf**: Annex1.13, Annex1.20
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 5.4, 8.1
+- **mlps_2**: 8.1.7.2
+- **dnb_good_practice**: DNB.3.1
+- **cra**: CRA.II.5
+- **swift_cscf**: SWIFT.7.4A
+- **cbb_tm**: TM-11, TM-12, TM-13, TM-3
+- **cbuae**: CR-3
+- **nca_ecc**: 1-10, 2-13
+- **sama_csf**: 3.6
+- **bog_cisd**: CISD-VII
+- **bom_ctrm**: 2.1, 4.1, 5.3
+- **cbe_csf**: CD-1, CTO-9
+- **cbn_csf**: Part3.5, Part4
+- **sa_js2**: JS2-7.3, JS2-7.6
+- **bcbs_239**: Principle 14
+- **bot_cyber**: A2.6
+- **cpmi_pfmi**: CG.DE, CG.SA, CG.TE
+- **ecb_croe**: CROE.2.4, CROE.2.6.2, CROE.2.7.1, CROE.2.7.2, CROE.2.8.2
+- **ffiec_is**: I.C, II.A, II.A.1, III.A
+- **iosco_cyber**: DET-3, ID-3, LE-3, RR-5, SA-1, SA-2
+- **nydfs_500**: 500.10, 500.9
+- **sebi_cscrf**: DE.DP, ID.RA, RS.CO, SOC
+- **nerc_cip**: CIP-008-6
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: THREAT
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.2
+- **tiber_eu**: TIBER.GTL, TIBER.TTI
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: MON-1, MON-3, TM-1
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: CRM.2
+- **naic_ds**: 4A
+- **nhs_dspt**: NDG-6.3, NDG-9.8
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: GRC-08
+- **csa_aicm**: GRC-08, GRC-15
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: SCO60.73, SCO60.84
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 4.3
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A2.b, B5.a, C1.f
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.2.1, DET.5.8
+- **bsi_c5**: OIS-05
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

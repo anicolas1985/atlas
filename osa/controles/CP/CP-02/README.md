@@ -1,0 +1,154 @@
+# CP-02 · Contingency Plan
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CP-02.json)
+
+## Requisito original (inglés)
+
+a. Develop a contingency plan for the system that:
+1. Identifies essential mission and business functions and associated contingency requirements;
+2. Provides recovery objectives, restoration priorities, and metrics;
+3. Addresses contingency roles, responsibilities, assigned individuals with contact information;
+4. Addresses maintaining essential mission and business functions despite a system disruption, compromise, or failure;
+5. Addresses eventual, full system restoration without deterioration of the controls originally planned and implemented;
+6. Addresses the sharing of contingency information; and
+7. Is reviewed and approved by [Assignment: organization-defined personnel or roles];
+b. Distribute copies of the contingency plan to [Assignment: organization-defined key contingency personnel (identified by name and/or by role) and organizational elements];
+c. Coordinate contingency planning activities with incident handling activities;
+d. Review the contingency plan for the system [Assignment: organization-defined frequency];
+e. Update the contingency plan to address changes to the organization, system, or environment of operation and problems encountered during contingency plan implementation, execution, or testing;
+f. Communicate contingency plan changes to [Assignment: organization-defined key contingency personnel (identified by name and/or by role) and organizational elements];
+g. Incorporate lessons learned from contingency plan testing, training, or actual contingency activities into contingency testing and training; and
+h. Protect the contingency plan from unauthorized disclosure and modification.
+
+## Orientación complementaria
+
+Contingency planning for systems is part of an overall program for achieving continuity of operations for organizational mission and business functions. Contingency planning addresses system restoration and implementation of alternative mission or business processes when systems are compromised or breached. Contingency planning is considered throughout the system development life cycle and is a fundamental part of the system design. Systems can be designed for redundancy, to provide backup capabilities, and for resilience. Contingency plans reflect the degree of restoration required for organizational systems since not all systems need to fully recover to achieve the level of continuity of operations desired. System recovery objectives reflect applicable laws, executive orders, directives, regulations, policies, standards, guidelines, organizational risk tolerance, and system impact level.
+
+Actions addressed in contingency plans include orderly system degradation, system shutdown, fallback to a manual mode, alternate information flows, and operating in modes reserved for when systems are under attack. By coordinating contingency planning with incident handling activities, organizations ensure that the necessary planning activities are in place and activated in the event of an incident. Organizations consider whether continuity of operations during an incident conflicts with the capability to automatically disable the system, as specified in IR-04(05). Incident response planning is part of contingency planning for organizations and is addressed in the IR (Incident Response) family.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CP-02(01) Coordinate with Related Plans**: Coordinate contingency plan development with organizational elements responsible for related plans.
+- **CP-02(02) Capacity Planning**: Conduct capacity planning so that necessary capacity for information processing, telecommunications, and environmental support exists during contingency operations.
+- **CP-02(03) Resume Mission and Business Functions**: Plan for the resumption of [Selection (one): all; essential] mission and business functions within [Assignment: organization-defined time period] of contingency plan activation.
+- **CP-02(04) Resume All Mission and Business Functions**: 
+- **CP-02(05) Continue Mission and Business Functions**: Plan for the continuance of [Selection (one): all; essential] mission and business functions with minimal or no loss of operational continuity and sustains that continuity until full system restoration at primary processing and/or storage sites.
+- **CP-02(06) Alternate Processing and Storage Sites**: Plan for the transfer of [Selection (one): all; essential] mission and business functions to alternate processing and/or storage sites with minimal or no loss of operational continuity and sustain that continuity through system restoration to primary processing and/or storage sites.
+- **CP-02(07) Coordinate with External Service Providers**: Coordinate the contingency plan with the contingency plans of external service providers to ensure that contingency requirements can be satisfied.
+- **CP-02(08) Identify Critical Assets**: Identify critical system assets supporting [Selection (one): all; essential] mission and business functions.
+
+## Patrones que referencian este control
+
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-019 · Intercambio seguro de archivos](../../../patrones/SP-019/README.md)
+- [SP-023 · Sistemas de control industrial](../../../patrones/SP-023/README.md)
+- [SP-033 · Autenticación con passkeys](../../../patrones/SP-033/README.md)
+- [SP-034 · Ciberresiliencia](../../../patrones/SP-034/README.md)
+- [SP-040 · Criptografía poscuántica](../../../patrones/SP-040/README.md)
+- [SP-042 · Gestión de riesgos de terceros](../../../patrones/SP-042/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 7.5, A.5.2, A.5.29, A.5.30, A.8.6, A.8.14
+- **iso_27002_2022**: 5.2, 5.29, 5.30, 8.6, 8.14
+- **cobit_2019**: BAI04, DSS04
+- **pci_dss_v4**: 12.10.1
+- **nist_csf_2**: GV.OC-04, ID.IM-01, ID.IM-02, ID.IM-03, ID.IM-04, PR.IR-02, RC.RP-03, RC.CO-04
+- **cis_controls_v8**: CIS 11.1
+- **soc2_tsc**: CC7.5, CC9.1, A1.1, A1.3
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.5
+- **iec_62443**: 3-3 SR 7.2
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(c)
+- **apra_cps_234**: 
+- **mas_trm**: 8
+- **pra_op_resilience**: SS1/21-3.1, SS1/21-4.1, SS1/21-5.1, SS1/21-8.1, SS2/21-10.1, SS2/21-12.1, SS1/21-10.1
+- **bsi_grundschutz**: DER.4
+- **anssi**: Hygiene.30, Hygiene.35, SecNumCloud.18.1
+- **osfi_b13**: B-13.2.6
+- **finma_circular**: IV.E(87), IV.E(88), IV.E(89), IV.E(90), IV.E(91)
+- **gdpr**: Art.32(1)(b), Art.32(1)(c), Art.32(1)(d)
+- **dora**: Art.11(1), Art.11(3), Art.11(4), Art.12(1)
+- **bio2**: 5.29, 5.30, 8.6
+- **rbi_csf**: ITGRCA.11, ITGRCA.27, ITGRCA.28, ITGRCA.29
+- **fisc**: FISC.O5
+- **lgpd_bcb**: BCB.Art.3
+- **hkma_tme1**: 9.1, 9.2, 9.4, 9.5
+- **mlps_2**: 8.1.10.11
+- **dnb_good_practice**: DNB.11.1, DNB.11.4, DNB.8.3
+- **cra**: CRA.I.2h
+- **swift_cscf**: 
+- **cbb_tm**: TM-14
+- **cbuae**: CR-13
+- **nca_ecc**: 3-1, 3-2, 5-1
+- **qatar_nia**: BC
+- **uae_ia**: T12
+- **bog_cisd**: CISD-BCM
+- **bom_ctrm**: 5.2
+- **cbe_csf**: OVM-2
+- **cbn_csf**: Part3.6, Part3.7
+- **popia**: s19
+- **sa_js2**: JS2-7.5
+- **bcbs_239**: Principle 2, Principle 5, Principle 6
+- **bot_cyber**: A1.1, A2.6, A2.9, A2.10, S8
+- **cpmi_pfmi**: CG.RR, PFMI.P15, PFMI.P17
+- **ecb_croe**: CROE.2.5.2, CROE.2.5.3
+- **ffiec_is**: III.D
+- **hipaa_sr**: §164.308(a)(7)(i), §164.308(a)(7)(ii)(B), §164.308(a)(7)(ii)(C), §164.308(a)(7)(ii)(D), §164.308(a)(7)(ii)(E), §164.310(a)(2)(i), §164.312(a)(2)(ii)
+- **iosco_cyber**: PFMI-17, RR-2, RR-5
+- **nydfs_500**: 500.16, 500.2
+- **sebi_cscrf**: BCP-DR, CCMP, RC.CO, RC.IM, RC.RP
+- **nerc_cip**: CIP-002-5.1a, CIP-009-6, CIP-012-2
+- **nrc_73_54**: RG5.71-B-CP
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: RESPONSE
+- **api_1164**: Sec 11
+- **awia**: Sec 2013(b)
+- **iaea_nss**: Sec 8
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.8.1, SYSC 13.8.2, SYSC 13.9.5
+- **fda_21_cfr_11**: 
+- **fda_cyber**: SA-6
+- **hitrust_csf**: 09.b, 09.d, 12.a, 12.b
+- **iso_27799**: 17.1, 17.2, 9.2
+- **lloyds_ms**: CRM.3, MS8.6, MS9.1
+- **naic_ds**: 4, 4F-b
+- **nhs_dspt**: NDG-7.1, NDG-7.2, NDG-7.4
+- **pra_ss1_23**: P-IT.3
+- **solvency_ii**: DR.266, DR.266-BCP, DR.274, EIOPA-Cloud-GL11, EIOPA-ICT-4.10
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: BCR-01, BCR-02, BCR-03, BCR-04, BCR-05, BCR-07, BCR-09, IVS-02
+- **csa_aicm**: BCR-01, BCR-02, BCR-03, BCR-04, BCR-05, BCR-07, BCR-09, I&S-02
+- **ccss_v9**: 1.06.1, 1.06.4
+- **mica**: Art.68(5), Art.62(6), Art.47(1)
+- **basel_sco60**: SCO60.21, SCO60.23, SCO60.50, SCO60.53, SCO60.63
+- **bssc**: NOS-07, GSP-06
+- **sec_custody_digital**: SEC-CD-12
+- **dpdpa**: Rules.6(1)(d)
+- **nist_ai_rmf_1**: GOVERN 6.2
+- **eu_ai_act**: Art.15(1)-(4)
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B5.a, D1.a, D1.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: BES.8.2, BES.8.3, ARCH.9.1, NOT.1.1, NOT.1.2, NOT.2.1, NOT.3.1, NOT.3.2, NOT.4.15
+- **bsi_c5**: OPS-01, SSO-06, BCM-01, BCM-02, BCM-03, BCM-04
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

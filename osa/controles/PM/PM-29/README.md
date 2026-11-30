@@ -1,0 +1,121 @@
+# PM-29 · Risk Management Program Leadership Roles
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PM-29.json)
+
+## Requisito original (inglés)
+
+a. Appoint a Senior Accountable Official for Risk Management to align organizational information security and privacy management processes with strategic, operational, and budgetary planning processes; and
+b. Establish a Risk Executive (function) to view and analyze risk from an organization-wide perspective and ensure management of risk is consistent across the organization.
+
+## Orientación complementaria
+
+The senior accountable official for risk management leads the risk executive (function) in organization-wide risk management activities.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 5.1, 5.2, 5.3, 9.3, A.5.2
+- **iso_27002_2022**: 5.2
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: GV.RR-01, GV.RR-02
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC1.2, CC1.3, CC3.2
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-3.2
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 5.4
+- **rbi_csf**: ITGRCA.7, ITGRCA.23
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 3.1, 3.2
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.5.1
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-1
+- **cbuae**: CR-1
+- **nca_ecc**: 1-1, 1-2, 1-4
+- **sama_csf**: 1.1, 1.8
+- **uae_ia**: T1
+- **bog_cisd**: CISD-II
+- **bom_ctrm**: 1.1, 1.2
+- **cbe_csf**: GOV-1, GOV-2
+- **cbn_csf**: Part1.1, Part1.2
+- **sa_js2**: JS2-4
+- **bcbs_239**: Principle 1
+- **cpmi_pfmi**: CG.GOV, PFMI.P2
+- **ecb_croe**: CROE.2.1.1, CROE.2.1.2
+- **ffiec_is**: I.B
+- **nydfs_500**: 500.4
+- **sebi_cscrf**: GV.RM
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.1
+- **tiber_eu**: TIBER.PREP
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.1-2, SYSC 13.6.3, SYSC 13.G.1
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 6.1
+- **lloyds_ms**: CRM.1, GOV.1, MS10.1, MS8.1
+- **naic_ds**: 4C
+- **nhs_dspt**: NDG-1.2
+- **pra_ss1_23**: P2.1
+- **solvency_ii**: Art.41(1), Art.44(1), DR.258, DR.260, EIOPA-ICT-4.1
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 2.1, GOVERN 2.3
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A1.a, A1.b, A1.c
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.9.1, RISK.1.3, RISK.1.5
+- **bot_cyber**: A1.1, A1.2, A3.1
+- **bsi_c5**: OIS-08
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,152 @@
+# SA-15 · Development Process, Standards, and Tools
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-15.json)
+
+## Requisito original (inglés)
+
+a. Require the developer of the system, system component, or system service to follow a documented development process that:
+1. Explicitly addresses security and privacy requirements;
+2. Identifies the standards and tools used in the development process;
+3. Documents the specific tool options and tool configurations used in the development process; and
+4. Documents, manages, and ensures the integrity of changes to the process and/or tools used in development; and
+b. Review the development process, standards, tools, tool options, and tool configurations [Assignment: organization-defined frequency] to determine if the process, standards, tools, tool options and tool configurations selected and employed can satisfy the following security and privacy requirements: [Assignment: organization-defined security and privacy requirements].
+
+## Orientación complementaria
+
+Development tools include programming languages and computer-aided design systems. Reviews of development processes include the use of maturity models to determine the potential effectiveness of such processes. Maintaining the integrity of changes to tools and processes facilitates effective supply chain risk assessment and mitigation. Such integrity requires configuration control throughout the system development life cycle to track authorized changes and prevent unauthorized changes.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SA-15(01) Quality Metrics**: Require the developer of the system, system component, or system service to:
+a. Define quality metrics at the beginning of the development process; and
+b. Provide evidence of meeting the quality metrics [Selection (one or more): [Assignment: organization-defined frequency]; [Assignment: organization-defined program review milestones]; upon delivery].
+- **SA-15(02) Security and Privacy Tracking Tools**: Require the developer of the system, system component, or system service to select and employ security and privacy tracking tools for use during the development process.
+- **SA-15(03) Criticality Analysis**: Require the developer of the system, system component, or system service to perform a criticality analysis:
+a. At the following decision points in the system development life cycle: [Assignment: organization-defined decision points in the system development life cycle]; and
+b. At the following level of rigor: [Assignment: organization-defined breadth and depth of criticality analysis].
+- **SA-15(04) Threat Modeling and Vulnerability Analysis**: 
+- **SA-15(05) Attack Surface Reduction**: Require the developer of the system, system component, or system service to reduce attack surfaces to [Assignment: organization-defined thresholds].
+- **SA-15(06) Continuous Improvement**: Require the developer of the system, system component, or system service to implement an explicit process to continuously improve the development process.
+- **SA-15(07) Automated Vulnerability Analysis**: Require the developer of the system, system component, or system service [Assignment: organization-defined frequency] to:
+a. Perform an automated vulnerability analysis using [Assignment: organization-defined tools];
+b. Determine the exploitation potential for discovered vulnerabilities;
+c. Determine potential risk mitigations for delivered vulnerabilities; and
+d. Deliver the outputs of the tools and results of the analysis to [Assignment: organization-defined personnel or roles].
+- **SA-15(08) Reuse of Threat and Vulnerability Information**: Require the developer of the system, system component, or system service to use threat modeling and vulnerability analyses from similar systems, components, or services to inform the current development process.
+- **SA-15(09) Use of Live Data**: 
+- **SA-15(10) Incident Response Plan**: Require the developer of the system, system component, or system service to provide, implement, and test an incident response plan.
+- **SA-15(11) Archive System or Component**: Require the developer of the system or system component to archive the system or component to be released or delivered together with the corresponding evidence supporting the final security and privacy review.
+- **SA-15(12) Minimize Personally Identifiable Information**: Require the developer of the system or system component to minimize the use of personally identifiable information in development and test environments.
+- **SA-15(13) Logging Syntax**: Require the developer of the system, system component, or system service to use [Assignment: organization-defined secure logging format] to log [assignment: organization-defined event types] at [assignment: organization-defined level of detail].
+
+## Patrones que referencian este control
+
+- [SP-012 · Ciclo de desarrollo seguro](../../../patrones/SP-012/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-041 · Baseline seguro de aplicaciones (archivado)](../../../patrones/SP-041/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+- [SP-053 · Pruebas de conocimiento cero](../../../patrones/SP-053/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.8, A.8.25, A.8.28, A.8.30
+- **iso_27002_2022**: 5.8, 8.25, 8.28, 8.30
+- **cobit_2019**: APO11, BAI03
+- **pci_dss_v4**: 6.2.1, 6.2.3, 6.2.4
+- **nist_csf_2**: ID.RA-01, ID.RA-09, PR.PS-04, PR.PS-06
+- **cis_controls_v8**: CIS 16.1, CIS 16.6
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 5, 6
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 8.25, 8.28, 8.33
+- **rbi_csf**: Annex1.6, ITGRCA.12
+- **fisc**: FISC.T6, FISC.O10
+- **lgpd_bcb**: 
+- **hkma_tme1**: 5.3
+- **mlps_2**: 8.1.9.4
+- **dnb_good_practice**: DNB.10.4
+- **cra**: CRA.I.1, CRA.I.2a
+- **swift_cscf**: 
+- **cbb_tm**: TM-7
+- **cbuae**: CR-6
+- **nca_ecc**: 1-6, 2-14
+- **qatar_nia**: SD
+- **sama_csf**: 1.4, 3.2
+- **uae_ia**: T10
+- **bog_cisd**: CISD-SDLC
+- **bom_ctrm**: 3.11
+- **cbe_csf**: CTO-4
+- **sa_js2**: JS2-SA
+- **bcbs_239**: Principle 6
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.ID, CG.TE
+- **ecb_croe**: CROE.2.3.4, CROE.2.6.1
+- **ffiec_is**: II.C.17
+- **iosco_cyber**: PROT-6
+- **nydfs_500**: 500.5, 500.8
+- **sebi_cscrf**: PR.AS, PR.IP
+- **nerc_cip**: CIP-013-2
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 5.10
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: F, H
+- **fips_140**: FIPS 140-3 §7.11
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 3 — SAR
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: §11.10(a)
+- **fda_cyber**: SPDF-1, ST-1
+- **hitrust_csf**: 10.b, 10.d
+- **iso_27799**: 14.2, 14.3
+- **lloyds_ms**: 
+- **naic_ds**: 4-config
+- **nhs_dspt**: 
+- **pra_ss1_23**: P3.1, P3.3
+- **solvency_ii**: EIOPA-ICT-4.11
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: AIS-02, AIS-04
+- **csa_aicm**: AIS-02, AIS-04, AIS-11, MDS-10
+- **ccss_v9**: 1.02.7
+- **mica**: 
+- **basel_sco60**: SCO60.51, SCO60.52
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MAP 2.3, MEASURE 2.1, MEASURE 2.13, MANAGE 4.2
+- **eu_ai_act**: Art.9(6)-(8), Art.17
+- **nist_800_171_r3**: 
+- **nist_ssdf**: PO.1.1, PO.1.2, PO.1.3, PO.3.1, PO.3.2, PO.3.3, PO.4.1, PO.4.2, PO.5.1, PO.5.2, PS.3.1, PW.1.1, PW.6.1, PW.6.2, PW.7.2, PW.8.2, RV.1.3, RV.2.1, RV.2.2, RV.3.4
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A4.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: BES.4.5, BES.8.5, DEV.1.1, DEV.1.2, DEV.2.6, DEV.4.5, DEV.4.6, DEV.4.7
+- **bsi_c5**: DEV-01, DEV-02
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

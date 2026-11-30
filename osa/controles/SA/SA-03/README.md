@@ -1,0 +1,136 @@
+# SA-03 · System Development Life Cycle
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-03.json)
+
+## Requisito original (inglés)
+
+a. Acquire, develop, and manage the system using [Assignment: organization-defined system development life cycle] that incorporates information security and privacy considerations;
+b. Define and document information security and privacy roles and responsibilities throughout the system development life cycle;
+c. Identify individuals having information security and privacy roles and responsibilities; and
+d. Integrate the organizational information security and privacy risk management process into system development life cycle activities.
+
+## Orientación complementaria
+
+A system development life cycle process provides the foundation for the successful development, implementation, and operation of organizational systems. The integration of security and privacy considerations early in the system development life cycle is a foundational principle of systems security engineering and privacy engineering. To apply the required controls within the system development life cycle requires a basic understanding of information security and privacy, threats, vulnerabilities, adverse impacts, and risk to critical mission and business functions. The security engineering principles in SA-08 help individuals properly design, code, and test systems and system components. Organizations include qualified personnel (e.g., senior agency information security officers, senior agency officials for privacy, security and privacy architects, and security and privacy engineers) in system development life cycle processes to ensure that established security and privacy requirements are incorporated into organizational systems. Role-based security and privacy training programs can ensure that individuals with key security and privacy roles and responsibilities have the experience, skills, and expertise to conduct assigned system development life cycle activities.
+
+The effective integration of security and privacy requirements into enterprise architecture also helps to ensure that important security and privacy considerations are addressed throughout the system life cycle and that those considerations are directly related to organizational mission and business processes. This process also facilitates the integration of the information security and privacy architectures into the enterprise architecture, consistent with the risk management strategy of the organization. Because the system development life cycle involves multiple organizations, (e.g., external suppliers, developers, integrators, service providers), acquisition and supply chain risk management functions and controls play significant roles in the effective management of the system during the life cycle.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SA-03(01) Manage Preproduction Environment**: Protect system preproduction environments commensurate with risk throughout the system development life cycle for the system, system component, or system service.
+- **SA-03(02) Use of Live or Operational Data**: a. Approve, document, and control the use of live data in preproduction environments for the system, system component, or system service; and
+b. Protect preproduction environments for the system, system component, or system service at the same impact or classification level as any live data in use within the preproduction environments.
+- **SA-03(03) Technology Refresh**: Plan for and implement a technology refresh schedule for the system throughout the system development life cycle.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-004 · Publicación y localización SOA](../../../patrones/SP-004/README.md)
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-024 · Patrón iPhone](../../../patrones/SP-024/README.md)
+- [SP-025 · Monitoreo y detección avanzada](../../../patrones/SP-025/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.2, A.5.8, A.8.25, A.8.31, A.8.33
+- **iso_27002_2022**: 5.2, 5.8, 8.25, 8.31, 8.33
+- **cobit_2019**: BAI01, BAI03, BAI11, EDM04
+- **pci_dss_v4**: 6.2.1, 6.5.5
+- **nist_csf_2**: ID.AM-08, PR.PS-06
+- **cis_controls_v8**: CIS 16.1
+- **soc2_tsc**: CC5.2, CC8.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.6.1.2, A.6.1.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(e)
+- **apra_cps_234**: 
+- **mas_trm**: 5, 6
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.34, Hygiene.36, SecNumCloud.15.1
+- **osfi_b13**: B-13.2.1, B-13.2.2
+- **finma_circular**: IV.A(28), IV.A(36), IV.A(37)
+- **gdpr**: Art.25(1), Art.28(1)
+- **dora**: Art.7(1), Art.8(5)
+- **bio2**: 5.8, 8.25
+- **rbi_csf**: Annex1.6, ITGRCA.12
+- **fisc**: FISC.T1, FISC.T6, FISC.O10
+- **lgpd_bcb**: 
+- **hkma_tme1**: 5.3
+- **mlps_2**: 8.1.9.4, 8.1.9.5
+- **dnb_good_practice**: DNB.19.3
+- **cra**: CRA.I.1
+- **swift_cscf**: 
+- **cbb_tm**: TM-7
+- **cbuae**: CR-6
+- **nca_ecc**: 1-6
+- **qatar_nia**: SD
+- **sama_csf**: 1.4, 3.2
+- **uae_ia**: T10
+- **bog_cisd**: CISD-IX, CISD-SDLC
+- **bom_ctrm**: 1.3, 3.11, 3.7
+- **cbe_csf**: CTO-4
+- **sa_js2**: JS2-SA
+- **bcbs_239**: Principle 2, Principle 6
+- **bot_cyber**: A2.7, A6.2, A6.3
+- **ffiec_is**: I.C, II.C.17, II.C.2
+- **iosco_cyber**: PROT-6
+- **nydfs_500**: 500.8
+- **sebi_cscrf**: PR.AS, PR.IP
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 5.10
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: H
+- **fips_140**: FIPS 140-3 §7.11
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 3 — SAR
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.1, SYSC 13.8.4
+- **fda_21_cfr_11**: §11.10(a)
+- **fda_cyber**: SPDF-1
+- **hitrust_csf**: 09.b, 10.a, 10.d
+- **iso_27799**: 14.1, 14.2
+- **lloyds_ms**: BP2.1, MS1.1
+- **naic_ds**: 4-config
+- **nhs_dspt**: 
+- **pra_ss1_23**: P3.1, P5.5
+- **solvency_ii**: EIOPA-ICT-4.11
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: AIS-04, AIS-06, IVS-07
+- **csa_aicm**: AIS-04, AIS-06, AIS-11, AIS-15, I&S-07, MDS-02, MDS-04, MDS-10, MDS-11
+- **ccss_v9**: 
+- **mica**: Art.62(5)
+- **basel_sco60**: SCO60.52
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 1.2, GOVERN 1.7, GOVERN 2.1, GOVERN 4.1
+- **eu_ai_act**: Art.9(1)-(2), Art.17
+- **nist_800_171_r3**: 
+- **nist_ssdf**: PO.2.1, PO.5.1
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A3.a, A4.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.10.1, TEST.3.1, DEV.1.1
+- **bsi_c5**: OIS-10, OPS-08, DEV-01, DEV-07, DEV-11, DEV-12
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

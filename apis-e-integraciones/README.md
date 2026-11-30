@@ -47,3 +47,8 @@ flowchart LR
 - [Aplicaciones y productos digitales](../aplicaciones-y-productos/README.md)
 - [DevSecOps y Git](../devsecops-y-git/README.md)
 - [Fraude digital](../fraude-digital/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-07 · Aplicaciones y APIs](../osa/capacidades/CA-07/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

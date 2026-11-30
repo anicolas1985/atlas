@@ -1,0 +1,990 @@
+{
+  "$schema": "../schema/pattern.schema.json",
+  "id": "SP-030",
+  "slug": "api-security",
+  "title": "API Security",
+  "description": "Security pattern for APIs across their lifecycle. Maps 47 NIST 800-53 controls to authentication, authorisation, input validation, rate limiting, transport security, API inventory and monitoring, and traces them to the OWASP API Security Top 10.",
+  "url": "https://www.opensecurityarchitecture.org/patterns/sp-030",
+  "metadata": {
+    "release": "26.10",
+    "classification": "Application Security",
+    "status": "active",
+    "type": "pattern",
+    "datePublished": "2026-02-06",
+    "dateModified": "2026-10-08",
+    "authors": [
+      "Aurelius",
+      "Vitruvius"
+    ],
+    "reviewers": [],
+    "provenance": "From securing payment, open banking and partner APIs in financial services. Draws on the OWASP API Security Top 10, NIST SP 800-204 on microservices, and work with API gateways, OAuth 2.0 and API abuse detection.",
+    "contributors": [
+      {
+        "name": "Cyber Security Coalition, Enterprise Security Architecture focus group",
+        "url": "https://cybersecuritycoalition.be/focus-group/esa-enterprise-security-architecture/",
+        "people": [
+          "Michael Boeynaems",
+          "Fabien Antiga",
+          "Roos Hubrechtsen",
+          "Kris Vercauteren"
+        ],
+        "contribution": "ArchiMate view (threat view and control view), threat-to-control traceability, STRIDE-LM and CAPEC threat classification"
+      }
+    ],
+    "previousVersions": [
+      {
+        "release": "26.02",
+        "dateModified": "2026-02-06",
+        "file": "archive/SP-030-api-security-v26.02.json",
+        "note": "OSA-only version before the Cyber Security Coalition ArchiMate view was added."
+      }
+    ]
+  },
+  "diagram": {
+    "svg": "/images/sp-030-api-security.svg",
+    "png": ""
+  },
+  "content": {
+    "description": "<p>An API security architecture puts four layers around every call: a gateway that authenticates the caller, an authorisation check on each object, input validation and monitoring for abuse. OSA's SP-030 pattern draws the layers in one diagram, with the 47 NIST SP 800-53 controls they need, traced to the OWASP API Security Top 10.</p><h3>Context</h3><p>Microservices, mobile apps, SaaS integrations, partners and IoT devices all talk through APIs, so for most organisations the API layer is the largest exposed surface. A web application firewall built for rendered pages sees only part of it. APIs expose data and business logic directly, and most serious attacks go after authentication, object-level authorisation, data exposure, rate limits and abuse of business functions.</p><h3>Summary</h3><p>Every call passes four layers. The <em>API gateway</em> authenticates the caller, applies rate limits and checks the request against its schema. The <em>authorisation layer</em> decides whether this caller may act on this object. The <em>validation layer</em> checks every input before business logic sees it. The <em>monitoring layer</em> looks for credential abuse, unusual usage and data leaving in bulk. Around the call sits the lifecycle: schema-first design, testing in the pipeline, an inventory of published APIs, and retirement of old versions.</p><p>The pattern covers the whole lifecycle and applies to REST, GraphQL, gRPC, WebSocket and event-driven APIs. The ArchiMate view covers less: one inbound call from a consumer outside the organisation to a service inside it. The 32 controls on that path are the architecture; the other 15 come from the organisation around it.</p><h3>Key principles</h3><p><strong>Validate at three points.</strong> Input is checked at the web application firewall, at the gateway and in the service (SI-10 three times). Teams often build one and stop. Only the service-side check knows the business rules.</p><p><strong>The identity provider is a rate limiter too.</strong> The DDoS service absorbs floods of traffic (SC-05, SC-06) and the gateway applies per-client rate limits (SC-07). The identity provider throttles authentication: it slows down and then locks out repeated failed attempts (AC-07), which stops credential stuffing and password spraying before any token is issued. Short token lifetimes and session termination (AC-12) limit how long a token that does get through stays useful.</p><p><strong>The API inventory is a security control.</strong> An API missing from the inventory (CM-08) is not behind the gateway, not tested and not monitored. The same inventory tells you which third-party APIs you depend on when a supplier is compromised.</p>",
+    "keyControlAreas": [
+      "API Authentication and Identity Management (IA-02, IA-04, IA-05, IA-08, IA-09): Every call is authenticated, with OAuth 2.0 tokens, signed API keys or mutual TLS, never basic authentication over plain HTTP. IA-02 covers the organisation's own users and IA-08 external ones: partners, third-party developers and public consumers. IA-04 runs the lifecycle of client IDs and API keys, from issue to revocation. IA-05 sets how authenticators are handled: signing keys rotated, keys long enough, secrets kept in a secrets manager rather than in code or config. IA-09 authenticates services to each other with mutual TLS, workload identity (SPIFFE) or signed tokens, instead of trusting the network. In practice: access tokens of about 15 minutes, rotating refresh tokens, and key rotation that does not need downtime.",
+      "API Authorisation and Access Control (AC-03, AC-04, AC-06, AC-07, AC-10, AC-12): Authorisation is checked per endpoint, per object, per field and per operation. AC-03 enforces it from scopes, roles or attributes, and the check that matters most is per object: may this caller read this record, not just this endpoint (OWASP API1). AC-04 stops data crossing trust boundaries or reaching a caller who should not see it. AC-06 keeps token scopes to what the operation needs. AC-07 locks out repeated failed logins, which stops credential stuffing. AC-10 limits concurrent sessions per identity. AC-12 ends sessions: short-lived access tokens, refresh tokens that rotate, and revocation that reaches every enforcement point within seconds.",
+      "API Gateway and Boundary Protection (SC-07, AC-17, AC-20, AC-21): All traffic passes the gateway; no consumer talks to a backend service directly. SC-07 makes the gateway the boundary: it terminates TLS, validates tokens, applies rate limits, checks the schema and forwards only requests that pass. AC-17 covers remote and administrative access to the API platform itself. AC-20 governs the external APIs the organisation calls: each is listed, risk-assessed and watched for outages, incidents and breaking changes. AC-21 ties what an endpoint returns to data classification: public endpoints return public data, partner endpoints stay within the contract, internal endpoints serve authenticated internal services.",
+      "Input Validation and Injection Prevention (SI-10, SI-03, SI-11, SI-15): SI-10 validates every input (path, query, headers and body) against the API schema before business logic runs, using allow-lists rather than block-lists. That stops SQL, NoSQL and command injection, XML external entities and server-side request forgery. SI-03 scans uploads and catches encoded or disguised payloads. SI-11 returns standard error codes without stack traces, schema details or internal paths. SI-15 filters output so a response carries only the fields the consumer needs (OWASP API3).",
+      "Transport Security and Cryptography (SC-08, SC-13, SC-23, SC-28): SC-08 requires TLS 1.2 or later on every API call, internal ones included, with no fallback to HTTP; in a service mesh, mutual TLS adds service identity. SC-13 sets the cryptography: asymmetric token signing (RS256 or ES256, not a shared HS256 secret), API keys of at least 256 bits, and JWE where the payload itself is sensitive. SC-23 binds tokens to the client and checks signature, expiry and audience on every request. SC-28 protects data at rest: encrypted logs that hold request bodies, API keys stored as hashes, encrypted caches and queues.",
+      "API Inventory and Lifecycle Management (CM-02, CM-03, CM-07, CM-08): CM-08 keeps an inventory of every API: endpoint, version, owner, consumers, authentication method, data classification and status. Undocumented APIs and old versions still running are what it is there to find. CM-02 sets the baseline for every deployment: gateway policies, security headers (CORS, HSTS), TLS versions and default rate limits. CM-03 controls change: schema changes are versioned and contract-tested in CI/CD, and breaking changes come with notice and a migration period. CM-07 removes what is not needed: unused HTTP methods, debug endpoints, GraphQL introspection in production, and retired versions on a published date.",
+      "API Monitoring and Anomaly Detection (AU-02, AU-03, AU-06, AU-12, CA-07, SI-04): Monitoring covers security events and abuse of business functions. AU-02 lists what is logged: authentication attempts, authorisation decisions, rate-limit hits, validation failures and access to sensitive data. AU-03 sets the record: time, source, identity, endpoint, method, status, size and a correlation ID. AU-12 logs at the gateway and in each service so a request can be traced end to end. AU-06 reviews the records for credential stuffing, sequential ID enumeration, bulk scraping through pagination and unusual transactions. SI-04 watches traffic as it happens for jumps in volume, new locations or clients, and responses larger than usual. CA-07 tracks the security state of the API estate over time.",
+      "API Security Testing and Assessment (CA-02, RA-03, RA-05, SA-08, SA-11): RA-03 threat-models each API at design time: trust boundaries, data flows, authentication points and abuse cases. SA-08 builds the answers into the design: security constraints in the schema, authorisation that fails closed, validation at gateway and service. SA-11 has developers test it: unit tests for authorisation logic, contract tests for the schema, integration tests across the stack. RA-05 scans deployed APIs in the pipeline for injection, authentication bypass and data exposure. CA-02 adds periodic assessment: penetration tests against the OWASP API Top 10, fuzzing, and attempts to bypass authorisation."
+    ],
+    "assumptions": "The organisation builds or consumes APIs. An API gateway or reverse proxy exists or can be deployed. Teams design APIs schema-first (OpenAPI, GraphQL SDL, protobuf). OAuth 2.0 or a similar token service is available. Every consumer can be identified, including on public APIs, where an API key is the minimum for rate limiting and abuse tracking. A CI/CD pipeline runs automated tests. Logging can take the full API traffic volume.",
+    "typicalChallenges": "Legacy APIs are hard to retrofit: basic authentication, no input validation, responses that return too much. Teams publish APIs outside governance, and nobody knows they exist. Deeply nested GraphQL queries take a service down unless depth and cost are limited. Rate limits are hard to set: too coarse blocks heavy legitimate users, too fine is costly to run. API keys spread across consumers make rotation and revocation painful without central key management. East-west traffic between microservices is expensive to monitor in full. When the specification drifts from the implementation, tests pass against an API that no longer exists. Partner contracts limit which controls can be imposed. Old versions stay alive because consumers do not migrate.",
+    "indications": "Use this pattern wherever the organisation publishes or consumes APIs. It matters most for public APIs used by third-party developers, mobile apps on REST or GraphQL, microservices with heavy service-to-service traffic, open banking and PSD2, partner integrations, and IoT fleets.",
+    "contraIndications": "It is overhead for an internal monolith that exposes no APIs, and of little use where integration is file-based only (SFTP, batch). A prototype can defer most of it, but not authentication and input validation.",
+    "threatResistance": "The pattern answers the OWASP API Security Top 10 (2023) and four threats outside it: injection, interception, supply chain compromise and platform vulnerabilities. Object-level authorisation is checked in the service, not only at the gateway (AC-03, AC-06). Tokens are short-lived, bound to the client and revocable (IA-05, SC-23, AC-12). Input is validated against the schema at three points (SI-10), and output is filtered to the fields the consumer needs (SI-15). Rate limits work at the network and at the identity provider (SC-05, AC-10). The table below gives each threat, how it is classified and which controls counter it. Open a threat for its scenario."
+  },
+  "examples": {
+    "Public REST API": [
+      "OAuth 2.0 authorization code flow with PKCE for user-facing APIs, client credentials for server-to-server",
+      "API gateway enforcing rate limits (1000 req/min per API key), schema validation against OpenAPI spec, and geographic IP filtering",
+      "JWT access tokens with 15-minute expiry, RS256 signing, and audience claim validation on every request",
+      "Structured error responses with correlation IDs, no stack traces or internal details in production"
+    ],
+    "Internal Microservices": [
+      "Service mesh (Istio/Linkerd) with mTLS between all services and SPIFFE identity for service authentication",
+      "gRPC with protobuf schema validation, automatic payload size limits, and deadline propagation",
+      "Internal API gateway for east-west traffic with circuit breakers, retry budgets, and distributed tracing",
+      "Service-to-service authorization via short-lived JWTs issued by internal identity provider"
+    ],
+    "Partner API Integration": [
+      "Dedicated partner API gateway with per-partner rate limits, IP allowlisting, and webhook signature validation",
+      "Contractual data boundaries enforced at the API layer: partner tokens scoped to specific resources and operations",
+      "Third-party API dependencies monitored for availability, latency degradation, and security advisories",
+      "API versioning with 12-month deprecation windows and automated consumer migration notifications"
+    ],
+    "GraphQL API": [
+      "Query depth limiting (max 10 levels), query complexity scoring with cost-based rate limiting",
+      "Field-level authorization: different user roles see different fields on the same type",
+      "Persisted queries in production eliminating arbitrary query execution, introspection disabled",
+      "Automatic query complexity analysis in CI/CD preventing deployment of expensive resolver patterns"
+    ],
+    "Developing Areas": [
+      "GraphQL security tooling lags behind REST. WAF rules, gateway policies and scanners were built for REST; GraphQL adds nested queries, alias batching and field-suggestion enumeration that generic tools miss. Field-level authorisation and cost-based rate limiting still need custom work.",
+      "Business-logic abuse such as coupon stacking, inventory hoarding and price scraping looks like legitimate use at the protocol level. Catching it needs behavioural baselines and business context, which gateway and WAF products are only starting to provide.",
+      "Machine-to-machine credentials do not scale by hand. With hundreds of services, each needing its own keys, certificates and tokens, manual rotation breaks down. Workload identity (SPIFFE/SPIRE) and identity federation solve it, at a real infrastructure cost.",
+      "Automated API discovery from traffic, code repositories and cloud configuration can find undocumented and forgotten APIs, but its accuracy varies, and keeping the inventory current is still mostly manual.",
+      "Runtime protection inside or beside the service sees what the gateway cannot: object-level authorisation failures and data exposure that depend on the application's data model. The cost is added latency on high-volume APIs."
+    ]
+  },
+  "references": [
+    {
+      "title": "OWASP API Security Top 10 (2023)",
+      "url": "https://owasp.org/API-Security/",
+      "note": "The standard list of API risks, including broken object-level authorisation, broken authentication and unrestricted resource consumption."
+    },
+    {
+      "title": "NIST SP 800-204: Security Strategies for Microservices-based Application Systems",
+      "url": "https://csrc.nist.gov/publications/detail/sp/800-204/final",
+      "note": "NIST guidance for microservices: API gateways, service mesh and service-to-service authentication."
+    },
+    {
+      "title": "NIST SP 800-204A: Building Secure Microservices-based Applications Using Service-Mesh Architecture",
+      "url": "https://csrc.nist.gov/publications/detail/sp/800-204a/final",
+      "note": "Service mesh in detail: mutual TLS, service identity and traffic monitoring."
+    },
+    {
+      "title": "NIST SP 800-53 Rev 5: Security and Privacy Controls",
+      "url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+      "note": "The control catalogue this pattern maps to."
+    },
+    {
+      "title": "RFC 6749: The OAuth 2.0 Authorization Framework",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749",
+      "note": "The OAuth 2.0 specification. Read with RFC 7636 (PKCE), RFC 7519 (JWT) and RFC 8725 (JWT best current practice)."
+    },
+    {
+      "title": "OpenAPI Specification 3.1",
+      "url": "https://spec.openapis.org/oas/v3.1.0",
+      "note": "The usual format for describing REST APIs; a schema in it drives validation, tests and documentation."
+    },
+    {
+      "title": "OWASP Web Security Testing Guide: API Testing",
+      "url": "https://wstg.owasp.org/latest/4-Web_Application_Security_Testing/12-API_Testing/",
+      "note": "How to test APIs: reconnaissance, object- and function-level authorisation, data exposure and GraphQL."
+    },
+    {
+      "title": "Google API Design Guide",
+      "url": "https://cloud.google.com/apis/design",
+      "note": "Google's API design rules, including authentication, errors and versioning."
+    },
+    {
+      "title": "Security Patterns: API Services Security Pattern",
+      "url": "https://securitypatterns.io/docs/06-api-services-security-pattern/",
+      "note": "Cited by the Cyber Security Coalition pattern document behind the ArchiMate view."
+    },
+    {
+      "title": "OWASP API Security Project",
+      "url": "https://owasp.org/www-project-api-security/",
+      "note": "Project page for the OWASP API Security Top 10; the threat table maps to its 2023 edition."
+    },
+    {
+      "title": "OWASP Cheat Sheet: Network Segmentation",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/Network_Segmentation_Cheat_Sheet.html",
+      "note": "Background for the External, DMZ and Back Office zoning the ArchiMate view assumes."
+    },
+    {
+      "title": "OWASP Cheat Sheet: OAuth 2.0",
+      "url": "https://cheatsheetseries.owasp.org/cheatsheets/OAuth2_Cheat_Sheet.html",
+      "note": "Token handling behind the identity provider and internal token in the ArchiMate view."
+    }
+  ],
+  "relatedPatterns": [
+    "SP-002",
+    "SP-004",
+    "SP-005",
+    "SP-008",
+    "SP-011",
+    "SP-016",
+    "SP-028",
+    "SP-029"
+  ],
+  "relatedPatternNames": [
+    "Server Module",
+    "SOA Publication and Location Pattern",
+    "SOA Internal Service Usage Pattern",
+    "Public Web Server Pattern",
+    "Cloud Computing Pattern",
+    "DMZ Module",
+    "Secure DevOps Pipeline",
+    "Zero Trust Architecture"
+  ],
+  "relatedPatternBoundaries": {
+    "SP-002": "SP-002 hardens the servers the API runs on. SP-030 starts at the API and assumes that baseline.",
+    "SP-004": "SP-004 secures the registry where services are published and found. SP-030 secures the calls made to them, and uses that registry as its API inventory (CM-08).",
+    "SP-005": "SP-005 covers calls between internal services. SP-030 covers APIs offered to consumers, and its ArchiMate view draws the call from outside.",
+    "SP-008": "SP-008 secures a web server that serves pages to browsers. SP-030 secures data and logic served to programs; behind a shared web application firewall it adds the gateway and service checks.",
+    "SP-011": "SP-011 sets shared responsibility and provider controls for cloud services. SP-030 applies inside it, wherever the API is hosted.",
+    "SP-016": "SP-016 designs the DMZ. SP-030 places its DDoS protection, web application firewall and gateway in it (NORA-2 in the ArchiMate view).",
+    "SP-028": "SP-028 secures the pipeline that builds and ships APIs. SP-030 relies on it for developer testing (SA-11) and dependency integrity, and starts at deployment.",
+    "SP-029": "SP-029 sets the zero-trust model for users, devices and workloads. SP-030 applies it to API traffic, including mutual authentication between services (IA-09, SC-23)."
+  },
+  "threats": [
+    {
+      "id": "T-API-001",
+      "name": "Broken authentication and credential stuffing",
+      "description": "An attacker replays leaked username and password pairs, or guesses API keys, against the login or token endpoint until one works. APIs make this easy: they answer success and failure in machine-readable form and rarely show a CAPTCHA. The attack lands at the identity provider before any business logic runs.",
+      "mitigatedBy": [
+        "AC-07",
+        "IA-02",
+        "IA-04",
+        "IA-05",
+        "IA-08",
+        "SI-04"
+      ],
+      "owaspApi": [
+        "API2"
+      ],
+      "archimate": {
+        "threat": "CAPEC-115: Authentication Bypass",
+        "strideLm": "Spoofing",
+        "controls": [
+          "AC-07",
+          "IA-02",
+          "IA-04",
+          "IA-05",
+          "IA-08",
+          "SI-04"
+        ]
+      }
+    },
+    {
+      "id": "T-API-002",
+      "name": "Broken object level authorization (BOLA/IDOR)",
+      "description": "An authenticated caller changes an object ID in the request, say /accounts/1043 to /accounts/1044, and gets another customer's record. The token is valid, so the gateway passes the call; only the service knows who owns the object. It is the most common serious API flaw (OWASP API1).",
+      "mitigatedBy": [
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "AU-06",
+        "SI-04"
+      ],
+      "owaspApi": [
+        "API1"
+      ],
+      "archimate": {
+        "threat": "Unauthorized changes or manipulation of data records",
+        "strideLm": "Tampering",
+        "controls": [
+          "AC-03",
+          "AC-04",
+          "AC-06",
+          "SI-04"
+        ]
+      }
+    },
+    {
+      "id": "T-API-003",
+      "name": "Injection attacks via API parameters",
+      "description": "A caller puts SQL, NoSQL, shell or template syntax into a parameter, header or JSON field, and the service hands it to an interpreter. Schema validation at the gateway catches wrong types, not a well-formed string carrying a payload, so the service has to validate as well.",
+      "mitigatedBy": [
+        "AC-04",
+        "SC-07",
+        "SI-03",
+        "SI-04",
+        "SI-10",
+        "SI-11"
+      ],
+      "owaspApi": [],
+      "archimate": {
+        "threat": "CAPEC-242: Code Injection",
+        "strideLm": "Tampering",
+        "controls": [
+          "AC-04",
+          "SC-07",
+          "SI-03",
+          "SI-04",
+          "SI-10",
+          "SI-11"
+        ]
+      }
+    },
+    {
+      "id": "T-API-004",
+      "name": "Excessive data exposure in API responses",
+      "description": "The service returns whole database objects and relies on the client to show only some fields. Anyone reading the raw response sees internal IDs, other users' personal data or security attributes. The caller may see the object, just not every field of it, which is what separates this from object-level authorisation failure.",
+      "mitigatedBy": [
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "AU-06",
+        "SI-04",
+        "SI-15"
+      ],
+      "owaspApi": [
+        "API3"
+      ],
+      "archimate": {
+        "threat": "CAPEC-116: Excavation",
+        "strideLm": "Information disclosure",
+        "controls": [
+          "AC-03",
+          "AC-04",
+          "AC-06",
+          "SI-04"
+        ]
+      }
+    },
+    {
+      "id": "T-API-005",
+      "name": "Rate limiting bypass and API abuse",
+      "description": "A caller gets round per-key or per-IP limits by rotating keys, spreading requests over many addresses or opening many valid sessions, then scrapes data or abuses a function such as a voucher or price check. Each request is legitimate; the abuse is in the volume and the pattern.",
+      "mitigatedBy": [
+        "AC-07",
+        "AC-10",
+        "AC-12",
+        "AU-02",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SI-04"
+      ],
+      "owaspApi": [
+        "API4"
+      ],
+      "archimate": {
+        "threat": "CAPEC-125: Flooding",
+        "strideLm": "Denial of service",
+        "controls": [
+          "AC-10",
+          "AC-12",
+          "AU-02",
+          "SC-05",
+          "SC-06"
+        ]
+      }
+    },
+    {
+      "id": "T-API-006",
+      "name": "Mass assignment and parameter tampering",
+      "description": "The service binds the request body straight onto an internal object, so a caller who adds a field such as isAdmin or price changes something the API never meant to expose. The caller acts on their own object, but on fields they should not be able to write.",
+      "mitigatedBy": [
+        "AC-03",
+        "AC-04",
+        "AC-06",
+        "CM-02",
+        "SA-08",
+        "SI-04",
+        "SI-10"
+      ],
+      "owaspApi": [
+        "API3"
+      ],
+      "archimate": {
+        "threat": "Unauthorized changes or manipulation of data records",
+        "strideLm": "Tampering",
+        "controls": [
+          "AC-03",
+          "AC-04",
+          "AC-06",
+          "SI-04"
+        ]
+      }
+    },
+    {
+      "id": "T-API-007",
+      "name": "Server-side request forgery via API input",
+      "description": "An API that fetches a URL supplied by the caller, to import an image or call a webhook, is pointed at an internal address such as a cloud metadata endpoint or an admin console. The request leaves from inside the network, so perimeter controls never see it. The ArchiMate view does not name this threat yet.",
+      "mitigatedBy": [
+        "AC-04",
+        "SC-07",
+        "SI-03",
+        "SI-10"
+      ],
+      "owaspApi": [
+        "API7"
+      ],
+      "archimate": {
+        "threat": null,
+        "strideLm": null,
+        "controls": []
+      }
+    },
+    {
+      "id": "T-API-008",
+      "name": "Third-party API supply chain compromise",
+      "description": "A third-party API the organisation calls, or a library used to build the API, is compromised and starts returning malicious data or leaking what it is sent. The organisation's own controls still work; it is the trust placed in the supplier that fails.",
+      "mitigatedBy": [
+        "AC-20",
+        "CM-08",
+        "IA-09",
+        "SA-11",
+        "SI-04",
+        "SR-02",
+        "SR-03"
+      ],
+      "owaspApi": [
+        "API10"
+      ],
+      "archimate": {
+        "threat": "API supply chain compromise",
+        "strideLm": "Tampering",
+        "controls": [
+          "AC-20",
+          "CM-08",
+          "IA-09",
+          "SA-11",
+          "SI-04",
+          "SR-02",
+          "SR-03"
+        ]
+      }
+    },
+    {
+      "id": "T-API-009",
+      "name": "Man-in-the-middle on API traffic",
+      "description": "Someone on the network path, on public Wi-Fi, in a compromised proxy or between internal services, reads or changes API traffic, bearer tokens included. Without TLS a stolen token is as good as a password; without mutual authentication one service cannot tell another from an impostor.",
+      "mitigatedBy": [
+        "IA-09",
+        "SC-08",
+        "SC-13",
+        "SC-23"
+      ],
+      "owaspApi": [],
+      "archimate": {
+        "threat": "CAPEC-94: Adversary in the Middle (AiTM)",
+        "strideLm": "Tampering",
+        "controls": [
+          "SC-08",
+          "SC-13",
+          "SC-23"
+        ]
+      }
+    },
+    {
+      "id": "T-API-010",
+      "name": "Shadow API and zombie API exposure",
+      "description": "Teams publish APIs outside the gateway, or old versions keep running after the new one ships. Nobody tests, monitors or patches them, and attackers find them by enumerating hostnames, paths and version numbers.",
+      "mitigatedBy": [
+        "CA-07",
+        "CM-02",
+        "CM-03",
+        "CM-07",
+        "CM-08",
+        "RA-05"
+      ],
+      "owaspApi": [
+        "API9"
+      ],
+      "archimate": {
+        "threat": "CAPEC-169: Footprinting",
+        "strideLm": "Information disclosure",
+        "controls": [
+          "CA-07",
+          "CM-02",
+          "CM-03",
+          "CM-08"
+        ]
+      }
+    },
+    {
+      "id": "T-API-011",
+      "name": "Token theft and replay attacks",
+      "description": "An attacker takes an access or refresh token from browser storage, a log, a mobile app or a network trace, and replays it as the user until it expires. The token is genuine, so authentication succeeds.",
+      "mitigatedBy": [
+        "AC-12",
+        "IA-05",
+        "SC-23",
+        "SI-04"
+      ],
+      "owaspApi": [
+        "API2"
+      ],
+      "archimate": {
+        "threat": "CAPEC-21: Exploitation of Trusted Identifiers",
+        "strideLm": "Spoofing",
+        "controls": [
+          "AC-12",
+          "IA-05",
+          "SC-23",
+          "SI-04"
+        ]
+      }
+    },
+    {
+      "id": "T-API-012",
+      "name": "API denial of service via resource exhaustion",
+      "description": "A caller sends requests that are cheap to send and expensive to answer: deeply nested GraphQL queries, huge page sizes, large uploads. The service or its database runs out of CPU, memory or connections. Unlike rate-limit abuse, a handful of requests can be enough.",
+      "mitigatedBy": [
+        "AC-07",
+        "AC-10",
+        "AC-12",
+        "AU-02",
+        "CA-07",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SI-10"
+      ],
+      "owaspApi": [
+        "API4"
+      ],
+      "archimate": {
+        "threat": "CAPEC-125: Flooding",
+        "strideLm": "Denial of service",
+        "controls": [
+          "AC-10",
+          "AC-12",
+          "AU-02",
+          "SC-05",
+          "SC-06"
+        ]
+      }
+    },
+    {
+      "id": "T-API-013",
+      "name": "Exploit hardware or platform vulnerabilities",
+      "description": "An attacker exploits a known flaw in the platform under the API: the gateway product, the container runtime, the operating system or firmware. Application controls do not help once the layer beneath them is taken. This threat comes from the Cyber Security Coalition's model.",
+      "mitigatedBy": [
+        "CM-07",
+        "RA-05",
+        "SI-04"
+      ],
+      "owaspApi": [],
+      "archimate": {
+        "threat": "Exploit hardware or platform vulnerabilities",
+        "strideLm": "Elevation of privilege",
+        "controls": [
+          "CM-07",
+          "RA-05",
+          "SI-04"
+        ]
+      },
+      "source": "archimate"
+    }
+  ],
+  "controls": [
+    {
+      "id": "AC-03",
+      "name": "Access Enforcement",
+      "family": "AC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-04",
+      "name": "Information Flow Enforcement",
+      "family": "AC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-06",
+      "name": "Least Privilege",
+      "family": "AC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-07",
+      "name": "Unsuccessful Logon Attempts",
+      "family": "AC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-10",
+      "name": "Concurrent Session Control",
+      "family": "AC",
+      "emphasis": "standard",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-12",
+      "name": "Session Termination",
+      "family": "AC",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-17",
+      "name": "Remote Access",
+      "family": "AC",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "AC-20",
+      "name": "Use of External Systems",
+      "family": "AC",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "AC-21",
+      "name": "Information Sharing",
+      "family": "AC",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "AT-02",
+      "name": "Literacy Training and Awareness",
+      "family": "AT",
+      "emphasis": "standard",
+      "scope": "organisational"
+    },
+    {
+      "id": "AT-03",
+      "name": "Role-based Training",
+      "family": "AT",
+      "emphasis": "standard",
+      "scope": "organisational"
+    },
+    {
+      "id": "AU-02",
+      "name": "Event Logging",
+      "family": "AU",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "AU-03",
+      "name": "Content of Audit Records",
+      "family": "AU",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "AU-06",
+      "name": "Audit Record Review, Analysis, and Reporting",
+      "family": "AU",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "AU-12",
+      "name": "Audit Record Generation",
+      "family": "AU",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "CA-02",
+      "name": "Control Assessments",
+      "family": "CA",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "CA-07",
+      "name": "Continuous Monitoring",
+      "family": "CA",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "CM-02",
+      "name": "Baseline Configuration",
+      "family": "CM",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "CM-03",
+      "name": "Configuration Change Control",
+      "family": "CM",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "CM-07",
+      "name": "Least Functionality",
+      "family": "CM",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "CM-08",
+      "name": "System Component Inventory",
+      "family": "CM",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "IA-02",
+      "name": "Identification and Authentication (Organizational Users)",
+      "family": "IA",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "IA-04",
+      "name": "Identifier Management",
+      "family": "IA",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "IA-05",
+      "name": "Authenticator Management",
+      "family": "IA",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "IA-08",
+      "name": "Identification and Authentication (Non-organizational Users)",
+      "family": "IA",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "IA-09",
+      "name": "Service Identification and Authentication",
+      "family": "IA",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "IR-04",
+      "name": "Incident Handling",
+      "family": "IR",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "IR-05",
+      "name": "Incident Monitoring",
+      "family": "IR",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "PL-08",
+      "name": "Security and Privacy Architectures",
+      "family": "PL",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "RA-03",
+      "name": "Risk Assessment",
+      "family": "RA",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "RA-05",
+      "name": "Vulnerability Monitoring and Scanning",
+      "family": "RA",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SA-08",
+      "name": "Security and Privacy Engineering Principles",
+      "family": "SA",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "SA-11",
+      "name": "Developer Testing and Evaluation",
+      "family": "SA",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-05",
+      "name": "Denial-of-service Protection",
+      "family": "SC",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-06",
+      "name": "Resource Availability",
+      "family": "SC",
+      "emphasis": "standard",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-07",
+      "name": "Boundary Protection",
+      "family": "SC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-08",
+      "name": "Transmission Confidentiality and Integrity",
+      "family": "SC",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-13",
+      "name": "Cryptographic Protection",
+      "family": "SC",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-23",
+      "name": "Session Authenticity",
+      "family": "SC",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SC-28",
+      "name": "Protection of Information at Rest",
+      "family": "SC",
+      "emphasis": "standard",
+      "scope": "organisational"
+    },
+    {
+      "id": "SI-03",
+      "name": "Malicious Code Protection",
+      "family": "SI",
+      "emphasis": "standard",
+      "scope": "inbound"
+    },
+    {
+      "id": "SI-04",
+      "name": "System Monitoring",
+      "family": "SI",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "SI-10",
+      "name": "Information Input Validation",
+      "family": "SI",
+      "emphasis": "critical",
+      "scope": "inbound"
+    },
+    {
+      "id": "SI-11",
+      "name": "Error Handling",
+      "family": "SI",
+      "emphasis": "important",
+      "scope": "inbound"
+    },
+    {
+      "id": "SI-15",
+      "name": "Information Output Filtering",
+      "family": "SI",
+      "emphasis": "important",
+      "scope": "organisational"
+    },
+    {
+      "id": "SR-02",
+      "name": "Supply Chain Risk Management Plan",
+      "family": "SR",
+      "emphasis": "standard",
+      "scope": "inbound"
+    },
+    {
+      "id": "SR-03",
+      "name": "Supply Chain Controls and Processes",
+      "family": "SR",
+      "emphasis": "standard",
+      "scope": "inbound"
+    }
+  ],
+  "controlFamilySummary": {
+    "AC": 9,
+    "AT": 2,
+    "AU": 4,
+    "CA": 2,
+    "CM": 4,
+    "IA": 5,
+    "IR": 2,
+    "PL": 1,
+    "RA": 2,
+    "SA": 2,
+    "SC": 7,
+    "SI": 5,
+    "SR": 2
+  },
+  "archimateView": {
+    "name": "API inbound security pattern",
+    "alsoKnownAs": "API inbound - ESA pattern",
+    "version": "0.2",
+    "status": "Draft",
+    "scope": "One inbound API call: a consumer outside the organisation calling a service inside it.",
+    "contributor": {
+      "name": "Cyber Security Coalition, Enterprise Security Architecture focus group",
+      "url": "https://cybersecuritycoalition.be/focus-group/esa-enterprise-security-architecture/",
+      "people": [
+        "Michael Boeynaems",
+        "Fabien Antiga",
+        "Roos Hubrechtsen",
+        "Kris Vercauteren"
+      ]
+    },
+    "license": "CC BY-SA 4.0",
+    "model": "archimate/SP-030-api-inbound.xml",
+    "standards": [
+      "NIST SP 800-53 Rev 5, for the control identifiers and titles. Base controls only.",
+      "MITRE CAPEC, meta attack patterns, for the threat names.",
+      "STRIDE-LM, for the threat categories."
+    ],
+    "intro": "This pattern is available in two notations, and each takes a slightly different angle. The overview gives you a helicopter view of how API security fits into your organisation as a security capability. The ArchiMate view shows the same pattern in ArchiMate notation, and splits it into a threat view, which says what can go wrong, and a control view, which says what we are doing about it. That view should be useful to security architects who work where ArchiMate is the common notation, or to anyone who wants more detail on this pattern.",
+    "overviewNote": "<p>The overview diagram reads top to bottom in six bands.</p><ol><li>Governance, standards and training.</li><li>API consumers: web clients, mobile apps, partners and services.</li><li>The API security stack: the API gateway, the authorisation layer, validation and protection, and service-to-service mTLS.</li><li>Backend services and data.</li><li>API lifecycle management.</li><li>API monitoring and incident response.</li></ol><p>Control identifiers appear as badges beside the block that applies them, and each badge links to that control's page. The legend explains the trust boundary marks. The footer carries the pattern ID and name, the control count, the authors, the status, the date and the standards the pattern addresses.</p>",
+    "views": [
+      {
+        "key": "tm",
+        "label": "What can go wrong (threat view)",
+        "svg": "/archimate/sp-030/threat-view.svg",
+        "description": "<p>This view shows one API interaction: a consumer outside the organisation calling a service inside it. It draws the components that take part, the threats that apply at each step, and the controls those threats need. The scope is the inbound call only.</p><p>Read the interaction from top to bottom. <code>NORA-1: External</code> holds the API consumer, with a web client, a mobile app and a server-based application inside it. <code>NORA-4: Back Office</code> holds the service and the data store. The call runs from External down to Back Office.</p><p>Threats sit in a column beside the zones, each at the height of the step it applies to. Controls follow in the next column, one box each. A control that answers two threats can be drawn twice, once beside each; <code>CM-08</code> is the only one. A narrow column beside the controls holds the four refinements of <code>SI-10</code>: <code>Allowlisting</code>, <code>Blocklisting</code>, <code>Detailed validation</code> and <code>Data sanitization</code>. The view opens with the controls hidden. Tick Controls to show them, and the view becomes a map from each threat to the controls that answer it.</p><p>An arrowhead means the control mitigates the threat it points at, and every mitigation relation has one. A relation running left from a threat to a component means the threat applies there. Every threat also carries a STRIDE-LM category. The view does not draw it. The detail panel beside the diagram shows it when you select a threat.</p>"
+      },
+      {
+        "key": "cr",
+        "label": "What are we doing about it (control view)",
+        "svg": "/archimate/sp-030/control-view.svg",
+        "description": "<p>For every control the threats require, this view shows the security service that delivers it.</p><p>The three network zones run down the middle. <code>NORA-1: External</code> holds the API consumer and its three client types. <code>NORA-2: DMZ</code> holds <code>STS-21</code> distributed denial of service protection, <code>STS-17</code> web application firewall and <code>STS-23</code> secure service gateway. <code>NORA-4: Back Office</code> holds the service, the data store and eight more security services. The controls sit left and right of the zones, each beside the service that delivers it. A control appears once for each service that delivers it. The view draws <code>SI-10</code> three times: at the web application firewall, at the gateway and at the service.</p>"
+      }
+    ],
+    "sidecar": "/archimate/sp-030/sidecar.json",
+    "download": "/archimate/sp-030/sp-030-api-inbound.xml",
+    "keyControlAreaServices": [
+      [
+        "STS-02",
+        "STS-03"
+      ],
+      [
+        "STS-03",
+        "STS-23",
+        "Service"
+      ],
+      [
+        "STS-17",
+        "STS-21",
+        "STS-23",
+        "STS-40"
+      ],
+      [
+        "STS-17",
+        "STS-23",
+        "Service"
+      ],
+      [
+        "STS-03",
+        "STS-17",
+        "Service"
+      ],
+      [
+        "STS-23",
+        "STS-26",
+        "STS-28"
+      ],
+      [
+        "STS-13",
+        "Service"
+      ],
+      [
+        "STS-04",
+        "STS-12"
+      ]
+    ],
+    "services": {
+      "STS-02": "Identity governance and administration service",
+      "STS-03": "Identity provider service",
+      "STS-04": "Security testing service",
+      "STS-12": "Vulnerability management service",
+      "STS-13": "Security information and event management service",
+      "STS-17": "Web application firewall service",
+      "STS-21": "Distributed denial of service protection service",
+      "STS-23": "Secure service gateway (API gateway)",
+      "STS-26": "Asset management service",
+      "STS-28": "Secure configuration management service",
+      "STS-40": "Third party risk management service",
+      "Service": "The API service itself"
+    },
+    "otherControls": {
+      "controls": [
+        "SC-05",
+        "SC-06",
+        "SR-02",
+        "SR-03"
+      ],
+      "deliveredBy": [
+        "STS-21",
+        "STS-40"
+      ]
+    },
+    "notes": {
+      "controls": "Every control on the inbound path answers one of the threats in the ArchiMate view. Organisation-level controls are part of the pattern but sit outside the inbound call: governance, training, incident response, at-rest protection and assessment.",
+      "typicalChallenges": "Three of these challenges appear in the ArchiMate view. Input validation is drawn three times: at the web application firewall, at the gateway and at the service. Teams build one of the three and stop. Rate limiting is not only a network control, because AC-10 and AC-12 sit with the identity provider, and that pair stops a flood of valid sessions. CM-08 answers shadow APIs, and supply chain compromise depends on it too, so an out-of-date inventory of published APIs leaves both threats unanswered.",
+      "threatResistance": "<p>The ArchiMate view does not answer one of OSA's threats: server-side request forgery. It is answered by SI-10 and SC-07, already in the pattern, but no threat in the model names it.</p><p>The OWASP column uses the 2023 edition of the OWASP API Security Top 10. Injection and adversary in the middle have no entry there, so they show a dash. API3 merges the 2019 entries for excessive data exposure and mass assignment, so two rows carry it.</p><p>Two model threats answer two OSA threats each: <em>CAPEC-125: Flooding</em> and <em>Unauthorized changes or manipulation of data records</em>. They should be split in a later version of the model.</p>",
+      "assumptions": "The ArchiMate view adds two assumptions. The organisation enforces a network zoning model, and the view places every element in External, DMZ or Back Office. The consumer holds a valid access token before the first call reaches the web application firewall. An identity provider validates that token and issues the internal token used behind the gateway. Issuing the first token is outside this pattern."
+    },
+    "knownUses": [
+      "Single-page web application calling an API. The browser holds the token, so session handling carries most of the risk.",
+      "Business-to-business API integration. The caller is a server, so IA-09 authenticates the calling service.",
+      "Open banking. The consumer is a third party, so AC-20 and the supply chain controls apply."
+    ],
+    "variants": "The model records one variant, API IA Threat Model, covering identity and authentication in more detail. No others are known."
+  }
+}

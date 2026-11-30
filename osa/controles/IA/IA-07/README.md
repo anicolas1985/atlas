@@ -1,0 +1,118 @@
+# IA-07 · Cryptographic Module Authentication
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/IA-07.json)
+
+## Requisito original (inglés)
+
+Implement mechanisms for authentication to a cryptographic module that meet the requirements of applicable laws, executive orders, directives, policies, regulations, standards, and guidelines for such authentication.
+
+## Orientación complementaria
+
+Authentication mechanisms may be required within a cryptographic module to authenticate an operator accessing the module and to verify that the operator is authorized to assume the requested role and perform services within that role.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-005 · Consumo interno de servicios SOA](../../../patrones/SP-005/README.md)
+- [SP-022 · Seguridad del directorio](../../../patrones/SP-022/README.md)
+- [SP-024 · Patrón iPhone](../../../patrones/SP-024/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.AA-01, PR.AA-03
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.4
+- **anssi**: Hygiene.12, RGS.2.3, SecNumCloud.11.1
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.B.d(59), IV.C(63)
+- **gdpr**: Art.32(1)(a), Rec.83
+- **dora**: Art.9(3)
+- **bio2**: 5.17
+- **rbi_csf**: ITGRCA.16
+- **fisc**: FISC.T4
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.18.3
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-6
+- **qatar_nia**: AC
+- **sama_csf**: 3.1, 3.4
+- **uae_ia**: T9
+- **bom_ctrm**: 3.3
+- **cbe_csf**: CTO-3
+- **bot_cyber**: 
+- **ffiec_is**: II.C.15, II.C.19
+- **hipaa_sr**: §164.312(d)
+- **cmmc_2**: IA
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: C
+- **fips_140**: FIPS 140-3 §7.4
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FCS, CC Part 2 — FIA
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: §11.200(a)(1)
+- **fda_cyber**: SA-1
+- **hitrust_csf**: 10.c
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.7
+- **owasp_masvs_v2**: MASVS-AUTH-2
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: SCO60.61, SCO60.66
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: KONF.3.3
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

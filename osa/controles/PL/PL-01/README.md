@@ -1,0 +1,134 @@
+# PL-01 · Policy and Procedures
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PL-01.json)
+
+## Requisito original (inglés)
+
+a. Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:
+1. [Selection (one or more): Organization-level; Mission/business process-level; System-level] planning policy that:
+(a) Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and
+(b) Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and
+2. Procedures to facilitate the implementation of the planning policy and the associated planning controls;
+b. Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the planning policy and procedures; and
+c. Review and update the current planning:
+1. Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and
+2. Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events].
+
+## Orientación complementaria
+
+Planning policy and procedures for the controls in the PL family implemented within systems and organizations. The risk management strategy is an important factor in establishing such policies and procedures. Policies and procedures contribute to security and privacy assurance. Therefore, it is important that security and privacy programs collaborate on their development. Security and privacy program policies and procedures at the organization level are preferable, in general, and may obviate the need for mission level or system-specific policies and procedures. The policy can be included as part of the general security and privacy policy or be represented by multiple policies that reflect the complex nature of organizations. Procedures can be established for security and privacy programs, for mission/business processes, and for systems, if needed. Procedures describe how the policies or controls are implemented and can be directed at the individual or role that is the object of the procedure. Procedures can be documented in system security and privacy plans or in one or more separate documents. Events that may precipitate an update to planning policy and procedures include, but are not limited to, assessment or audit findings, security incidents or breaches, or changes in laws, executive orders, directives, regulations, policies, standards, and guidelines. Simply restating controls does not constitute an organizational policy or procedure.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 5.2, 5.3, 7.5, A.5.1, A.5.2, A.5.4, A.5.31, A.5.36, A.5.37
+- **iso_27002_2022**: 5.1, 5.2, 5.4, 5.31, 5.36, 5.37
+- **cobit_2019**: APO01, APO13
+- **pci_dss_v4**: 12.1.1, 12.1.2
+- **nist_csf_2**: GV.OC-03, GV.PO-01, GV.PO-02, GV.OV-01, GV.SC-03, ID.IM-01, ID.IM-02, ID.IM-03
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC5.3
+- **finos_ccc**: 
+- **iso_42001_2023**: A.2.2, A.2.3, A.9.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(a)
+- **apra_cps_234**: Para 18
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-3.2
+- **bsi_grundschutz**: ORP.1
+- **anssi**: Hygiene.2, Hygiene.36, SecNumCloud.6.1, SecNumCloud.6.2, RGS.1.3
+- **osfi_b13**: B-13.1.2, B-13.1.3
+- **finma_circular**: IV.A(23), IV.A(24), IV.B.a(48)
+- **gdpr**: Art.24(1), Art.25(1)
+- **dora**: Art.5(1), Art.6(1), Art.9(1)
+- **bio2**: 5.1, 5.2
+- **rbi_csf**: ITGRCA.4, ITGRCA.24
+- **fisc**: FISC.T1, FISC.O1
+- **lgpd_bcb**: LGPD.Art.50, BCB.Art.2, BCB.Art.3, LGPD.BCB.Integration
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.5.3, 8.1.6
+- **dnb_good_practice**: DNB.1.1, DNB.1.2, DNB.5.1, DNB.5.2
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-2, TM-3
+- **cbuae**: CR-14
+- **nca_ecc**: 1-1, 1-3, 1-4
+- **qatar_nia**: GV
+- **sama_csf**: 1.1, 1.2, 1.5
+- **uae_ia**: T1, T3
+- **bog_cisd**: CISD-COMP, CISD-I, CISD-ISMS
+- **bom_ctrm**: 1.3, 3.1
+- **cbe_csf**: GOV-1, GOV-3
+- **cbn_csf**: Part1.3, Part6.2
+- **popia**: s19, s8
+- **sa_js2**: JS2-4, JS2-5
+- **bcbs_239**: Principle 1
+- **bot_cyber**: A1.3
+- **cpmi_pfmi**: CG.GOV, PFMI.P2
+- **ecb_croe**: CROE.2.1.1
+- **ffiec_is**: I.B, II.C.1
+- **hipaa_sr**: §164.308(a)(1)(i), §164.308(a)(2), §164.316(a), §164.316(b)(2)(ii), §164.316(b)(2)(iii)
+- **iosco_cyber**: GOV-1, GOV-2, PFMI-2
+- **nydfs_500**: 500.2, 500.3, 500.4
+- **sebi_cscrf**: GV.PO
+- **cmmc_2**: CA
+- **nerc_cip**: CIP-003-9
+- **nrc_73_54**: 73.54(b), RG5.71-C-PL
+- **tsa_psd**: SD-2 Sec E
+- **ieee_1686**: 
+- **ferc_cip**: Order 706
+- **doe_c2m2**: PROGRAM
+- **api_1164**: 
+- **awia**: AWWA Sec 1
+- **iaea_nss**: Sec 3
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.1
+- **tiber_eu**: TIBER.PREP
+- **pci_hsm**: 1
+- **common_criteria**: 
+- **isae_3402**: Clause 1
+- **fca_sysc_13**: SYSC 13.1-2, SYSC 13.3, SYSC 13.6.5
+- **fda_21_cfr_11**: §11.10(j)
+- **fda_cyber**: 
+- **hitrust_csf**: 00.a, 04.a, 04.b, 05.a, 13.a
+- **iso_27799**: 5.1, 5.2, 6.2
+- **lloyds_ms**: MS8.1, MS8.2
+- **naic_ds**: 4, 4C
+- **nhs_dspt**: NDG-9.1
+- **pra_ss1_23**: P2.1, P2.3
+- **solvency_ii**: Art.41(1), Art.41(3), DR.258, EIOPA-ICT-4.1
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: DSP-01, GRC-01, GRC-03
+- **csa_aicm**: DSP-01, GRC-01, GRC-03, MDS-01
+- **ccss_v9**: 1.01.5, 1.02.5
+- **mica**: Art.34(1), Art.59(1), Art.62(7)
+- **basel_sco60**: SCO60.1, SCO60.3, SCO60.60
+- **bssc**: NOS-01, TIS-01, KMS-01, GSP-01
+- **sec_custody_digital**: SEC-CD-01, SEC-CD-19
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.15.01
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B1.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.5.1
+- **bsi_c5**: OIS-02, SP-01, SP-02
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,118 @@
+# IA-09 · Service Identification and Authentication
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/IA-09.json)
+
+## Requisito original (inglés)
+
+Uniquely identify and authenticate [Assignment: organization-defined system services and applications] before establishing communications with devices, users, or other services or applications.
+
+## Orientación complementaria
+
+Services that may require identification and authentication include web applications using digital certificates or services or applications that query a database. Identification and authentication methods for system services and applications include information or code signing, provenance graphs, and electronic signatures that indicate the sources of services. Decisions regarding the validity of identification and authentication claims can be made by services separate from the services acting on those decisions. This can occur in distributed system architectures. In such situations, the identification and authentication decisions (instead of actual identifiers and authentication data) are provided to the services that need to act on those decisions.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **IA-09(01) Information Exchange**: 
+- **IA-09(02) Transmission of Decisions**: 
+
+## Patrones que referencian este control
+
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.AA-01, PR.AA-03
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC6.1
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 1.2
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.4
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **cbuae**: CR-4
+- **nca_ecc**: 5-1
+- **qatar_nia**: AC
+- **sama_csf**: 3.1
+- **uae_ia**: T9
+- **bom_ctrm**: 3.3
+- **cbe_csf**: CTO-1
+- **bot_cyber**: 
+- **hipaa_sr**: §164.312(d)
+- **cmmc_2**: IA
+- **nerc_cip**: CIP-007-6, CIP-011-3, CIP-012-2
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: Order 2222
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FIA
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: §11.10(h)
+- **fda_cyber**: SA-1
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI03, ASI04, ASI07, ASI10
+- **ncsc_caf**: B2.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: KONF.11.1
+- **bsi_c5**: IAM-08
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

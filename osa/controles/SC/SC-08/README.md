@@ -1,0 +1,156 @@
+# SC-08 · Transmission Confidentiality and Integrity
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SC-08.json)
+
+## Requisito original (inglés)
+
+Protect the [Selection (one or more): confidentiality; integrity] of transmitted information.
+
+## Orientación complementaria
+
+Protecting the confidentiality and integrity of transmitted information applies to internal and external networks as well as any system components that can transmit information, including servers, notebook computers, desktop computers, mobile devices, printers, copiers, scanners, facsimile machines, and radios. Unprotected communication paths are exposed to the possibility of interception and modification. Protecting the confidentiality and integrity of information can be accomplished by physical or logical means. Physical protection can be achieved by using protected distribution systems. A protected distribution system is a wireline or fiber-optics telecommunications system that includes terminals and adequate electromagnetic, acoustical, electrical, and physical controls to permit its use for the unencrypted transmission of classified information. Logical protection can be achieved by employing encryption techniques.
+
+Organizations that rely on commercial providers who offer transmission services as commodity services rather than as fully dedicated services may find it difficult to obtain the necessary assurances regarding the implementation of needed controls for transmission confidentiality and integrity. In such situations, organizations determine what types of confidentiality or integrity services are available in standard, commercial telecommunications service packages. If it is not feasible to obtain the necessary controls and assurances of control effectiveness through appropriate contracting vehicles, organizations can implement appropriate compensating controls.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SC-08(01) Cryptographic Protection**: Implement cryptographic mechanisms to [Selection (one or more): prevent unauthorized disclosure of information; detect changes to information] during transmission.
+- **SC-08(02) Pre- and Post-transmission Handling**: Maintain the [Selection (one or more): confidentiality; integrity] of information during preparation for transmission and during reception.
+- **SC-08(03) Cryptographic Protection for Message Externals**: Implement cryptographic mechanisms to protect message externals unless otherwise protected by [Assignment: organization-defined alternative physical controls].
+- **SC-08(04) Conceal or Randomize Communications**: Implement cryptographic mechanisms to conceal or randomize communication patterns unless otherwise protected by [Assignment: organization-defined alternative physical controls].
+- **SC-08(05) Protected Distribution System**: Implement [Assignment: organization-defined protected distribution system] to [Selection (one or more): prevent unauthorized disclosure of information; detect changes to information] during transmission.
+
+## Patrones que referencian este control
+
+- [SP-005 · Consumo interno de servicios SOA](../../../patrones/SP-005/README.md)
+- [SP-006 · Red inalámbrica privada](../../../patrones/SP-006/README.md)
+- [SP-007 · Hotspot inalámbrico público](../../../patrones/SP-007/README.md)
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+- [SP-015 · Trabajo remoto seguro](../../../patrones/SP-015/README.md)
+- [SP-017 · Zona de red segura](../../../patrones/SP-017/README.md)
+- [SP-022 · Seguridad del directorio](../../../patrones/SP-022/README.md)
+- [SP-023 · Sistemas de control industrial](../../../patrones/SP-023/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-033 · Autenticación con passkeys](../../../patrones/SP-033/README.md)
+- [SP-039 · Cifrado del lado cliente y privacidad](../../../patrones/SP-039/README.md)
+- [SP-040 · Criptografía poscuántica](../../../patrones/SP-040/README.md)
+- [SP-041 · Baseline seguro de aplicaciones (archivado)](../../../patrones/SP-041/README.md)
+- [SP-042 · Gestión de riesgos de terceros](../../../patrones/SP-042/README.md)
+- [SP-047 · Frameworks seguros para agentes de IA](../../../patrones/SP-047/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+- [SP-052 · Identidad descentralizada y credenciales verificables](../../../patrones/SP-052/README.md)
+- [SP-053 · Pruebas de conocimiento cero](../../../patrones/SP-053/README.md)
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.10, A.5.14, A.5.33, A.8.20, A.8.26
+- **iso_27002_2022**: 5.10, 5.14, 5.33, 8.20, 8.26
+- **cobit_2019**: 
+- **pci_dss_v4**: 2.2.7, 4.2.1, 4.2.1.2, 4.2.2, 8.3.2, A2.1.3
+- **nist_csf_2**: PR.DS-02
+- **cis_controls_v8**: CIS 3.10, CIS 4.6, CIS 9.5, CIS 12.3, CIS 12.6
+- **soc2_tsc**: CC6.1, CC6.6, CC6.7, PI1.4
+- **finos_ccc**: CCC-C01
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 3.1, 3-3 SR 4.1
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(h), Art. 21(2)(j)
+- **apra_cps_234**: Para 22-23
+- **mas_trm**: 10, 14
+- **pra_op_resilience**: SS2/21-11.1
+- **bsi_grundschutz**: APP.3.1, CON.1
+- **anssi**: Hygiene.24, RGS.2.3, SecNumCloud.11.1, SecNumCloud.14.2
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.C(63), IV.D(78), IV.D(81)
+- **gdpr**: Art.32(1)(a), Art.5(1)(f), Rec.83
+- **dora**: Art.9(3), Art.9(4)(a)
+- **bio2**: 5.14, 8.20, 8.21
+- **rbi_csf**: Annex1.4, Annex1.10, ITGRCA.16, ITGRCA.20
+- **fisc**: FISC.T4, FISC.T8, FISC.T10, FISC.T11, FISC.T12
+- **lgpd_bcb**: LGPD.Art.33-36, LGPD.Art.46, BCB.Art.3, BCB.Art.14, BCB.PIX, BCB.OpenFinance
+- **hkma_tme1**: 5.1, 6.2, 7.2, 7.5
+- **mlps_2**: 8.1.2.2, 8.1.4.7, 8.1.4.8, 8.4
+- **dnb_good_practice**: DNB.12.3, DNB.18.4, DNB.18.5
+- **cra**: CRA.I.2e, CRA.I.2f, CRA.II.7
+- **swift_cscf**: SWIFT.2.1, SWIFT.2.4A, SWIFT.2.5A, SWIFT.2.6
+- **cbb_tm**: TM-8, TM-9
+- **cbuae**: CR-5, CR-8
+- **nca_ecc**: 2-4, 2-5, 2-8
+- **qatar_nia**: CS
+- **sama_csf**: 3.3, 3.4, 3.8, 4.3
+- **uae_ia**: T8
+- **bog_cisd**: CISD-IX, CISD-VI, CISD-VIII, CISD-XI, CISD-XII, CISD-XIII
+- **bom_ctrm**: 3.10, 3.13, 3.2, 3.4
+- **cbe_csf**: CTO-2, CTO-3, CTO-5, CTO-6, CTO-8
+- **cbn_csf**: Part3.3, Part3.4, Part5.2
+- **popia**: s19
+- **sa_js2**: JS2-7.2, JS2-8.2, JS2-8.3
+- **bcbs_239**: Principle 11, Principle 3
+- **bot_cyber**: A2.2, A2.5, A2.10
+- **cpmi_pfmi**: CG.PR, PFMI.P17, PFMI.P22
+- **ecb_croe**: CROE.2.3.3, CROE.2.3.5
+- **ffiec_is**: II.C.13, II.C.13(b), II.C.15(c), II.C.16, II.C.19, II.C.6, II.C.9
+- **hipaa_sr**: §164.312(c)(1), §164.312(c)(2), §164.312(e)(1), §164.312(e)(2)(i), §164.312(e)(2)(ii)
+- **iosco_cyber**: PROT-3, RR-3
+- **nydfs_500**: 500.15
+- **sebi_cscrf**: EMAIL-SEC, PR.CS, PR.DS, PR.NS
+- **cmmc_2**: SC
+- **nerc_cip**: CIP-005-7, CIP-011-3, CIP-012-2
+- **nrc_73_54**: RG5.71-A-SC
+- **tsa_psd**: 
+- **ieee_1686**: 5.5
+- **ferc_cip**: Order 2222
+- **doe_c2m2**: 
+- **api_1164**: Sec 8
+- **awia**: 
+- **iaea_nss**: Sec 5.6
+- **pci_pts**: E, I, J
+- **fips_140**: 
+- **cbest**: CBEST.9
+- **tiber_eu**: TIBER.CONF
+- **pci_hsm**: 3
+- **common_criteria**: CC Part 2 — FCS, CC Part 2 — FDP, CC Part 2 — FPT
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.3
+- **fda_21_cfr_11**: §11.30, §11.300(d), §11.70
+- **fda_cyber**: SA-2, SA-4
+- **hitrust_csf**: 01.b, 09.e, 09.f, 10.c
+- **iso_27799**: 10.1, 13.1, 13.2, H.2, H.5
+- **lloyds_ms**: BP2.1, BP2.2, MS13.2, MS6.1, MS8.9
+- **naic_ds**: 4-encryption, 4B
+- **nhs_dspt**: NDG-1.1, NDG-9.2, NDG-9.4, NDG-9.6
+- **pra_ss1_23**: 
+- **solvency_ii**: Art.49(3), DR.266-DataSec, EIOPA-Cloud-GL9, EIOPA-ICT-4.6, EIOPA-ICT-4.7
+- **owasp_masvs_v2**: MASVS-NETWORK-1, MASVS-NETWORK-2
+- **csa_ccm_v4**: CEK-03, DSP-10, DSP-17, IPY-03, IVS-03
+- **csa_aicm**: CEK-03, DSP-10, DSP-17, I&S-03, IPY-03
+- **ccss_v9**: 1.01.4, 1.06.4
+- **mica**: Art.76(1), Art.97(1)
+- **basel_sco60**: SCO60.71
+- **bssc**: NOS-04, TIS-05, GSP-13
+- **sec_custody_digital**: 
+- **dpdpa**: Act.8(5), Rules.6(1)(a), Rules.Sch1.B.2, Rules.Sch1.B.7, Rules.Sch2
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.13.08
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI07
+- **ncsc_caf**: B3.b
+- **owasp_llm_top10_2026**: LLM02
+- **bsi_grundschutz_pp**: ASST.4.2, BES.4.6, DLS.2.2, TEST.5.2, ARCH.3.4, ARCH.4.3, ARCH.6.1, ARCH.6.2, BER.7.6, KONF.4.2, KONF.12.1, KONF.12.2, KONF.12.10, KONF.13.2, KONF.13.3, KONF.13.11, KONF.14.1
+- **bsi_c5**: OPS-09, OPS-14, OPS-19, OPS-34, OPS-35, CRY-04, COS-05, COS-06, COS-08, PI-01
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

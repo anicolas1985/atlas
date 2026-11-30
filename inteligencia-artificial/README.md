@@ -37,3 +37,8 @@ flowchart LR
 ## Dominios relacionados
 
 - [Todos los dominios](../README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-10 · IA y agentes](../osa/capacidades/CA-10/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

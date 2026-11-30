@@ -1,0 +1,118 @@
+# AC-21 · Information Sharing
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AC-21.json)
+
+## Requisito original (inglés)
+
+a. Enable authorized users to determine whether access authorizations assigned to a sharing partner match the information’s access and use restrictions for [Assignment: organization-defined information sharing circumstances where user discretion is required]; and
+b. Employ [Assignment: organization-defined automated mechanisms or manual processes] to assist users in making information sharing and collaboration decisions.
+
+## Orientación complementaria
+
+Information sharing applies to information that may be restricted in some manner based on some formal or administrative determination. Examples of such information include, contract-sensitive information, classified information related to special access programs or compartments, privileged information, proprietary information, and personally identifiable information. Security and privacy risk assessments as well as applicable laws, regulations, and policies can provide useful inputs to these determinations. Depending on the circumstances, sharing partners may be defined at the individual, group, or organizational level. Information may be defined by content, type, security category, or special access program or compartment. Access restrictions may include non-disclosure agreements (NDA). Information flow techniques and security attributes may be used to provide automated assistance to users making sharing and collaboration decisions.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AC-21(01) Automated Decision Support**: Employ [Assignment: organization-defined automated mechanisms] to enforce information-sharing decisions by authorized users based on access authorizations of sharing partners and access restrictions on information to be shared.
+- **AC-21(02) Information Search and Retrieval**: Implement information search and retrieval services that enforce [Assignment: organization-defined information sharing restrictions].
+
+## Patrones que referencian este control
+
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-039 · Cifrado del lado cliente y privacidad](../../../patrones/SP-039/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: P6.1
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: 
+- **mas_trm**: 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.4
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 5.15
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.18.5
+- **cra**: 
+- **swift_cscf**: 
+- **qatar_nia**: AC
+- **uae_ia**: T9
+- **bog_cisd**: CISD-VIII
+- **bcbs_239**: Principle 11
+- **ffiec_is**: II.C.13
+- **nydfs_500**: 500.18
+- **cmmc_2**: AC
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: Clause 8
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 8
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: Rules.15
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ASST.3.1, BES.3.1, SENS.5.2, SENS.7.20
+- **bot_cyber**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

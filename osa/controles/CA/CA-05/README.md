@@ -1,0 +1,129 @@
+# CA-05 · Plan of Action and Milestones
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CA-05.json)
+
+## Requisito original (inglés)
+
+a. Develop a plan of action and milestones for the system to document the planned remediation actions of the organization to correct weaknesses or deficiencies noted during the assessment of the controls and to reduce or eliminate known vulnerabilities in the system; and
+b. Update existing plan of action and milestones [Assignment: organization-defined frequency] based on the findings from control assessments, independent audits or reviews, and continuous monitoring activities.
+
+## Orientación complementaria
+
+Plans of action and milestones are useful for any type of organization to track planned remedial actions. Plans of action and milestones are required in authorization packages and subject to federal reporting requirements established by OMB.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CA-05(01) Automation Support for Accuracy and Currency**: Ensure the accuracy, currency, and availability of the plan of action and milestones for the system using [Assignment: organization-defined automated mechanisms].
+
+## Patrones que referencian este control
+
+- [SP-016 · Módulo DMZ](../../../patrones/SP-016/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-043 · Métricas de seguridad](../../../patrones/SP-043/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 8.3, 9.3, 10.2
+- **iso_27002_2022**: 
+- **cobit_2019**: APO12, BAI11, DSS03
+- **pci_dss_v4**: 11.4.4, 12.3.4, 12.4.2.1, A2.1.2
+- **nist_csf_2**: ID.IM-01, ID.IM-02, ID.IM-03
+- **cis_controls_v8**: CIS 18.3
+- **soc2_tsc**: CC4.2, P8.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.5.3
+- **iec_62443**: 2-1 4.4
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: Para 26
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-6.2, PS6/21-1.1
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.36, SecNumCloud.19.1
+- **osfi_b13**: B-13.1.3, B-13.1.4
+- **finma_circular**: IV.B.c(54), IV.B.c(55), IV.D(75)
+- **gdpr**: Art.24(1), Art.32(1)(d)
+- **dora**: Art.6(4)
+- **bio2**: 
+- **rbi_csf**: ITGRCA.22, ITGRCA.30
+- **fisc**: FISC.O7
+- **lgpd_bcb**: LGPD.Art.50, BCB.Art.18, BCB.Art.19
+- **hkma_tme1**: 3.3
+- **mlps_2**: 8.1.7.2, 8.1.9.6
+- **dnb_good_practice**: DNB.16.2, DNB.4.3
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-11, TM-16, TM-4
+- **cbuae**: CR-14, CR-2
+- **nca_ecc**: 1-5, 1-8
+- **qatar_nia**: GV, RM
+- **sama_csf**: 1.3, 1.8, 1.9, 2.2
+- **uae_ia**: T2
+- **bog_cisd**: CISD-COMP, CISD-III, CISD-ISMS, CISD-IV
+- **bom_ctrm**: 1.4, 4.3
+- **cbe_csf**: CRM-1, GOV-3
+- **cbn_csf**: Part2.1, Part2.2, Part6.2
+- **sa_js2**: JS2-6.2, JS2-9
+- **bcbs_239**: Principle 12, Principle 13
+- **bot_cyber**: A5.2
+- **cpmi_pfmi**: CG.LE, PFMI.P3
+- **ecb_croe**: CROE.2.8.1
+- **ffiec_is**: Appendix A, II.C.3, II.C.4, IV.A, IV.A.4
+- **hipaa_sr**: §164.308(a)(1)(i), §164.308(a)(1)(ii)(B), §164.308(a)(8)
+- **iosco_cyber**: LE-1, LE-2
+- **nydfs_500**: 500.2, 500.9
+- **sebi_cscrf**: AUDIT, GV.OV, RC.IM, RS.IM
+- **cmmc_2**: CA
+- **nerc_cip**: CIP-010-4
+- **nrc_73_54**: RG5.71-C-CA, 73.54(d)(4)
+- **tsa_psd**: SD-1 Sec 4, SD-2 Sec E
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: Sec 15
+- **awia**: 
+- **iaea_nss**: Sec 11
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.6, CBEST.7, CBEST.10
+- **tiber_eu**: TIBER.CLOSE, TIBER.REM
+- **pci_hsm**: 10
+- **common_criteria**: 
+- **isae_3402**: Clause 10, Clause 2, Clause 5
+- **fca_sysc_13**: SYSC 13.5.3
+- **fda_21_cfr_11**: 
+- **fda_cyber**: CRA-3, VR-2
+- **hitrust_csf**: 00.b, 03.b, 06.c
+- **iso_27799**: 18.3
+- **lloyds_ms**: 
+- **naic_ds**: 4, 4A, 4E
+- **nhs_dspt**: NDG-5.1, NDG-6.4
+- **pra_ss1_23**: P4.5, P5.1
+- **solvency_ii**: Art.45, Art.46, Art.47
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: AA-04, AA-05, AA-06, CCC-08, GRC-04
+- **csa_aicm**: A&A-04, A&A-05, A&A-06, CCC-08, GRC-04
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: SCO60.74, SCO60.82, SCO60.85
+- **bssc**: KMS-07
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MANAGE 1.2, MANAGE 1.3, MANAGE 1.4
+- **eu_ai_act**: Art.20
+- **nist_800_171_r3**: 03.12.02
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A2.c
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: UMS.2.1, UMS.3.1, UMS.4.1, UMS.6.1, UMS.6.2, VRB.2.1, VRB.4.1, VRB.5.1, PERF.1.2, RISK.1.10, DET.5.2
+- **bsi_c5**: OIS-09, SP-03, IAM-03, CRY-03, COS-03, COM-03
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

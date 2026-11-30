@@ -1,0 +1,136 @@
+# CA-03 · Information Exchange
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CA-03.json)
+
+## Requisito original (inglés)
+
+a. Approve and manage the exchange of information between the system and other systems using [Selection (one or more): interconnection security agreements; information exchange security agreements; memoranda of understanding or agreement; service level agreements; user agreements; nondisclosure agreements; [Assignment: organization-defined type of agreement]];
+b. Document, as part of each exchange agreement, the interface characteristics, security and privacy requirements, controls, and responsibilities for each system, and the impact level of the information communicated; and
+c. Review and update the agreements [Assignment: organization-defined frequency].
+
+## Orientación complementaria
+
+System information exchange requirements apply to information exchanges between two or more systems. System information exchanges include connections via leased lines or virtual private networks, connections to internet service providers, database sharing or exchanges of database transaction information, connections and exchanges with cloud services, exchanges via web-based services, or exchanges of files via file transfer protocols, network protocols (e.g., IPv4, IPv6), email, or other organization-to-organization communications. Organizations consider the risk related to new or increased threats that may be introduced when systems exchange information with other systems that may have different security and privacy requirements and controls. This includes systems within the same organization and systems that are external to the organization. A joint authorization of the systems exchanging information, as described in CA-06(01) or CA-06(02), may help to communicate and reduce risk.
+
+Authorizing officials determine the risk associated with system information exchange and the controls needed for appropriate risk mitigation. The types of agreements selected are based on factors such as the impact level of the information being exchanged, the relationship between the organizations exchanging information (e.g., government to government, government to business, business to business, government or business to service provider, government or business to individual), or the level of access to the organizational system by users of the other system. If systems that exchange information have the same authorizing official, organizations need not develop agreements. Instead, the interface characteristics between the systems (e.g., how the information is being exchanged. how the information is protected) are described in the respective security and privacy plans. If the systems that exchange information have different authorizing officials within the same organization, the organizations can develop agreements or provide the same information that would be provided in the appropriate agreement type from CA-03a in the respective security and privacy plans for the systems. Organizations may incorporate agreement information into formal contracts, especially for information exchanges established between federal agencies and nonfederal organizations (including service providers, contractors, system developers, and system integrators). Risk considerations include systems that share the same networks.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CA-03(01) Unclassified National Security System Connections**: 
+- **CA-03(02) Classified National Security System Connections**: 
+- **CA-03(03) Unclassified Non-national Security System Connections**: 
+- **CA-03(04) Connections to Public Networks**: 
+- **CA-03(05) Restrictions on External System Connections**: 
+- **CA-03(06) Transfer Authorizations**: Verify that individuals or systems transferring data between interconnecting systems have the requisite authorizations (i.e., write permissions or privileges) prior to accepting such data.
+- **CA-03(07) Transitive Information Exchanges**: a. Identify transitive (downstream) information exchanges with other systems through the systems identified in CA-3a; and
+b. Take measures to ensure that transitive (downstream) information exchanges cease when the controls on identified transitive (downstream) systems cannot be verified or validated.
+
+## Patrones que referencian este control
+
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-016 · Módulo DMZ](../../../patrones/SP-016/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-019 · Intercambio seguro de archivos](../../../patrones/SP-019/README.md)
+- [SP-021 · Colaboración en tiempo real](../../../patrones/SP-021/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.14, A.8.21
+- **iso_27002_2022**: 5.14, 8.21
+- **cobit_2019**: APO09
+- **pci_dss_v4**: 12.5.2, 12.5.2.1, 12.9.1
+- **nist_csf_2**: ID.AM-03, PR.DS-01, PR.DS-02, PR.DS-10
+- **cis_controls_v8**: CIS 3.8
+- **soc2_tsc**: CC2.3, CC9.2, P6.1, P6.4
+- **finos_ccc**: 
+- **iso_42001_2023**: A.10.2
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: SS2/21-9.1
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.26, Hygiene.9, SecNumCloud.14.1
+- **osfi_b13**: B-13.2.2, B-13.3.2
+- **finma_circular**: IV.C(62), IV.F(100), V(101)
+- **gdpr**: Art.28(3)(a), Art.32(1)(a)
+- **dora**: Art.9(4)(a)
+- **bio2**: 
+- **rbi_csf**: 
+- **fisc**: FISC.T3, FISC.T9, FISC.T13, FISC.O6
+- **lgpd_bcb**: BCB.Art.11
+- **hkma_tme1**: 5.2, 6.3, 7.2
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: CRA.I.2i, CRA.Info.8f
+- **swift_cscf**: SWIFT.1.1, SWIFT.1.5, SWIFT.2.8
+- **cbuae**: CR-14
+- **nca_ecc**: 2-5, 4-1, 4-2
+- **qatar_nia**: CS
+- **uae_ia**: T8
+- **bog_cisd**: CISD-COMP, CISD-XI, CISD-XIII
+- **bom_ctrm**: 3.9
+- **cbe_csf**: CTO-11, GOV-3
+- **bcbs_239**: Principle 14
+- **bot_cyber**: A2.10
+- **cpmi_pfmi**: PFMI.P22
+- **ecb_croe**: CROE.2.2.3, CROE.2.3.5
+- **ffiec_is**: II.C.20, II.C.6, II.C.9
+- **hipaa_sr**: §164.308(a)(4)(ii)(A), §164.308(b)(1), §164.308(b)(3), §164.314(a)(1), §164.314(a)(2)
+- **iosco_cyber**: GOV-5, ID-2, PFMI-20, PROT-2
+- **nydfs_500**: 500.11
+- **sebi_cscrf**: PR.CS
+- **cmmc_2**: CA
+- **nerc_cip**: CIP-004-7, CIP-011-3, CIP-012-2
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FRU/FTA/FTP
+- **isae_3402**: Clause 7, Clause 8
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 05.b
+- **iso_27799**: 13.1, 13.2, H.2
+- **lloyds_ms**: MS13.1, MS8.9
+- **naic_ds**: 4D
+- **nhs_dspt**: NDG-10.2, NDG-10.3
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.6
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: Art.66(1), Art.66(3)
+- **basel_sco60**: SCO60.54, SCO60.84
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.12.05
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A4.a, B2.b, B3.a, B3.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: STM.1.2, ASST.4.1, ASST.4.5, BES.7.2, ARCH.2.4, KONF.11.7
+- **bsi_c5**: OIS-03, SSO-07
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

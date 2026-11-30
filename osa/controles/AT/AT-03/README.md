@@ -1,0 +1,156 @@
+# AT-03 · Role-based Training
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AT-03.json)
+
+## Requisito original (inglés)
+
+a. Provide role-based security and privacy training to personnel with the following roles and responsibilities: [Assignment: organization-defined roles and responsibilities]:
+1. Before authorizing access to the system, information, or performing assigned duties, and [Assignment: organization-defined frequency] thereafter; and
+2. When required by system changes;
+b. Update role-based training content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and
+c. Incorporate lessons learned from internal or external security incidents or breaches into role-based training.
+
+## Orientación complementaria
+
+Organizations determine the content of training based on the assigned roles and responsibilities of individuals as well as the security and privacy requirements of organizations and the systems to which personnel have authorized access, including technical training specifically tailored for assigned duties. Roles that may require role-based training include senior leaders or management officials (e.g., head of agency/chief executive officer, chief information officer, senior accountable official for risk management, senior agency information security officer, senior agency official for privacy), system owners; authorizing officials; system security officers; privacy officers; acquisition and procurement officials; enterprise architects; systems engineers; software developers; systems security engineers; privacy engineers; system, network, and database administrators; auditors; personnel conducting configuration management activities; personnel performing verification and validation activities; personnel with access to system-level software; control assessors; personnel with contingency planning and incident response duties; personnel with privacy management responsibilities; and personnel with access to personally identifiable information.
+
+Comprehensive role-based training addresses management, operational, and technical roles and responsibilities covering physical, personnel, and technical controls. Role-based training also includes policies, procedures, tools, methods, and artifacts for the security and privacy roles defined. Organizations provide the training necessary for individuals to fulfill their responsibilities related to operations and supply chain risk management within the context of organizational security and privacy programs. Role-based training also applies to contractors who provide services to federal agencies. Types of training include web-based and computer-based training, classroom-style training, and hands-on training (including micro-training). Updating role-based training on a regular basis helps to ensure that the content remains relevant and effective. Events that may precipitate an update to role-based training content include, but are not limited to, assessment or audit findings, security incidents or breaches, or changes in applicable laws, executive orders, directives, regulations, policies, standards, and guidelines.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AT-03(01) Environmental Controls**: Provide [Assignment: organization-defined personnel or roles] with initial and [Assignment: organization-defined frequency] training in the employment and operation of environmental controls.
+- **AT-03(02) Physical Security Controls**: Provide [Assignment: organization-defined personnel or roles] with initial and [Assignment: organization-defined frequency] training in the employment and operation of physical security controls.
+- **AT-03(03) Practical Exercises**: Provide practical exercises in security and privacy training that reinforce training objectives.
+- **AT-03(04) Suspicious Communications and Anomalous System Behavior**: 
+- **AT-03(05) Processing Personally Identifiable Information**: Provide [Assignment: organization-defined personnel or roles] with initial and [Assignment: organization-defined frequency] training in the employment and operation of personally identifiable information processing and transparency controls.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-006 · Red inalámbrica privada](../../../patrones/SP-006/README.md)
+- [SP-007 · Hotspot inalámbrico público](../../../patrones/SP-007/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-012 · Ciclo de desarrollo seguro](../../../patrones/SP-012/README.md)
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-019 · Intercambio seguro de archivos](../../../patrones/SP-019/README.md)
+- [SP-021 · Colaboración en tiempo real](../../../patrones/SP-021/README.md)
+- [SP-027 · Uso seguro de LLM](../../../patrones/SP-027/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-031 · Monitoreo y respuesta de seguridad](../../../patrones/SP-031/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-036 · Respuesta a incidentes](../../../patrones/SP-036/README.md)
+- [SP-043 · Métricas de seguridad](../../../patrones/SP-043/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+- [SP-048 · IA ofensiva y defensa ante deepfakes](../../../patrones/SP-048/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.6.3
+- **iso_27002_2022**: 6.3
+- **cobit_2019**: APO07, BAI08
+- **pci_dss_v4**: 6.2.2, 9.1.2, 9.5.1, 9.5.1.3, 10.1.2, 11.1.2
+- **nist_csf_2**: PR.AT-01, PR.AT-02
+- **cis_controls_v8**: CIS 14.9, CIS 16.9
+- **soc2_tsc**: CC1.4, CC2.2
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.6
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(g)
+- **apra_cps_234**: Para 19-20
+- **mas_trm**: 
+- **pra_op_resilience**: SS2/21-17.1
+- **bsi_grundschutz**: ORP.2, ORP.3
+- **anssi**: Hygiene.4, SecNumCloud.8.3
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48), IV.B.a(49), IV.B.b(50)
+- **gdpr**: Art.29, Art.32(4), Art.47(2)(n)
+- **dora**: Art.13(6), Art.5(4)
+- **bio2**: 6.3
+- **rbi_csf**: Annex1.23
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.47, BCB.Art.4
+- **hkma_tme1**: 3.2, 4.3
+- **mlps_2**: 8.1.8.2
+- **dnb_good_practice**: DNB.8.2, DNB.9.2
+- **cra**: 
+- **swift_cscf**: SWIFT.7.2
+- **cbb_tm**: TM-3
+- **cbuae**: CR-11
+- **nca_ecc**: 1-10
+- **qatar_nia**: HR
+- **sama_csf**: 1.6
+- **uae_ia**: T5
+- **bog_cisd**: CISD-X, CISD-XV
+- **bom_ctrm**: 3.8
+- **cbe_csf**: GOV-4
+- **cbn_csf**: Part1.2, Part8
+- **sa_js2**: JS2-8.6
+- **bot_cyber**: A1.5, A3.1, A4.1, A5.1
+- **cpmi_pfmi**: CG.GOV, CG.LE
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2, CROE.2.8.2
+- **ffiec_is**: I.A, I.C, II.C.7, II.C.7(e), IV.A.1
+- **hipaa_sr**: §164.308(a)(5)(i), §164.308(a)(5)(ii)(A), §164.308(a)(5)(ii)(B), §164.308(a)(5)(ii)(C), §164.308(a)(5)(ii)(D)
+- **iosco_cyber**: PROT-4
+- **nydfs_500**: 500.10, 500.14
+- **sebi_cscrf**: CAPACITY, PR.AT
+- **cmmc_2**: AT
+- **nerc_cip**: CIP-004-7
+- **nrc_73_54**: RG5.71-C-AT
+- **tsa_psd**: SD-2 Sec H
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: WORKFORCE
+- **api_1164**: Sec 13
+- **awia**: AWWA Sec 8
+- **iaea_nss**: Sec 9
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.5.1, SYSC 13.6.1
+- **fda_21_cfr_11**: §11.10(i)
+- **fda_cyber**: 
+- **hitrust_csf**: 02.b
+- **iso_27799**: 7.2
+- **lloyds_ms**: CRM.1, MS8.13
+- **naic_ds**: 4-training, 4B
+- **nhs_dspt**: NDG-1.3, NDG-2.2, NDG-2.3, NDG-3.1, NDG-3.2
+- **pra_ss1_23**: P2.3, P3.6
+- **solvency_ii**: DR.266
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: DCS-11, HRS-11, HRS-12
+- **csa_aicm**: DCS-11, HRS-11, HRS-12, HRS-14
+- **ccss_v9**: 1.04.4
+- **mica**: 
+- **basel_sco60**: SCO60.60, SCO60.74
+- **bssc**: GSP-03
+- **sec_custody_digital**: SEC-CD-19
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 2.2, MAP 3.4
+- **eu_ai_act**: Art.4, Art.26(1)-(2)
+- **nist_800_171_r3**: 03.02.02
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI09
+- **ncsc_caf**: A1.b, B6.b, C1.e, D2.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.3.1, PERS.3.7, PERS.4.1, PERS.4.2, BES.5.1, SENS.1.1, SENS.2.5, SENS.7.1, SENS.8.11, SENS.8.12, SENS.10.1, SENS.10.2, SENS.10.3, SENS.10.4, SENS.10.5, SENS.11.1, SENS.11.2, SENS.11.3
+- **bsi_c5**: HR-03, PS-03, CRY-02, DEV-04
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

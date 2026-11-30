@@ -1,0 +1,153 @@
+# CM-07 · Least Functionality
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CM-07.json)
+
+## Requisito original (inglés)
+
+a. Configure the system to provide only [Assignment: organization-defined mission essential capabilities]; and
+b. Prohibit or restrict the use of the following functions, ports, protocols, software, and/or services: [Assignment: organization-defined prohibited or restricted functions, system ports, protocols, software, and/or services].
+
+## Orientación complementaria
+
+Systems provide a wide variety of functions and services. Some of the functions and services routinely provided by default may not be necessary to support essential organizational missions, functions, or operations. Additionally, it is sometimes convenient to provide multiple services from a single system component, but doing so increases risk over limiting the services provided by that single component. Where feasible, organizations limit component functionality to a single function per component. Organizations consider removing unused or unnecessary software and disabling unused or unnecessary physical and logical ports and protocols to prevent unauthorized connection of components, transfer of information, and tunneling. Organizations employ network scanning tools, intrusion detection and prevention systems, and end-point protection technologies, such as firewalls and host-based intrusion detection systems, to identify and prevent the use of prohibited functions, protocols, ports, and services. Least functionality can also be achieved as part of the fundamental design and development of the system (see SA-08, SC-02, and SC-03).
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CM-07(01) Periodic Review**: a. Review the system [Assignment: organization-defined frequency] to identify unnecessary and/or nonsecure functions, ports, protocols, software, and services; and
+b. Disable or remove [Assignment: organization-defined functions, ports, protocols, software, and services within the system deemed to be unnecessary and/or nonsecure].
+- **CM-07(02) Prevent Program Execution**: Prevent program execution in accordance with [Selection (one or more): [Assignment: organization-defined policies, rules of behavior, and/or access agreements regarding software program usage and restrictions]; rules authorizing the terms and conditions of software program usage].
+- **CM-07(03) Registration Compliance**: Ensure compliance with [Assignment: organization-defined registration requirements for functions, ports, protocols, and services].
+- **CM-07(04) Unauthorized Software — Deny-by-exception**: a. Identify [Assignment: organization-defined software programs not authorized to execute on the system];
+b. Employ an allow-all, deny-by-exception policy to prohibit the execution of unauthorized software programs on the system; and
+c. Review and update the list of unauthorized software programs [Assignment: organization-defined frequency].
+- **CM-07(05) Authorized Software — Allow-by-exception**: a. Identify [Assignment: organization-defined software programs authorized to execute on the system];
+b. Employ a deny-all, permit-by-exception policy to allow the execution of authorized software programs on the system; and
+c. Review and update the list of authorized software programs [Assignment: organization-defined frequency].
+- **CM-07(06) Confined Environments with Limited Privileges**: Require that the following user-installed software execute in a confined physical or virtual machine environment with limited privileges: [Assignment: organization-defined user-installed software].
+- **CM-07(07) Code Execution in Protected Environments**: Allow execution of binary or machine-executable code only in confined physical or virtual machine environments and with the explicit approval of [Assignment: organization-defined personnel or roles] when such code is:
+a. Obtained from sources with limited or no warranty; and/or
+b. Without the provision of source code.
+- **CM-07(08) Binary or Machine Executable Code**: a. Prohibit the use of binary or machine-executable code from sources with limited or no warranty or without the provision of source code; and
+b. Allow exceptions only for compelling mission or operational requirements and with the approval of the authorizing official.
+- **CM-07(09) Prohibiting The Use of Unauthorized Hardware**: a. Identify [Assignment: organization-defined hardware components authorized for system use];
+b. Prohibit the use or connection of unauthorized hardware components;
+c. Review and update the list of authorized hardware components [Assignment: organization-defined frequency].
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-016 · Módulo DMZ](../../../patrones/SP-016/README.md)
+- [SP-023 · Sistemas de control industrial](../../../patrones/SP-023/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-037 · Gestión de usuarios privilegiados](../../../patrones/SP-037/README.md)
+- [SP-038 · Gestión de vulnerabilidades y parcheo](../../../patrones/SP-038/README.md)
+- [SP-041 · Baseline seguro de aplicaciones (archivado)](../../../patrones/SP-041/README.md)
+- [SP-047 · Frameworks seguros para agentes de IA](../../../patrones/SP-047/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+- [SP-053 · Pruebas de conocimiento cero](../../../patrones/SP-053/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.8.19
+- **iso_27002_2022**: 8.19
+- **cobit_2019**: BAI10
+- **pci_dss_v4**: 1.2.5, 1.2.6, 1.2.7, 2.2.3, 2.2.4, 2.2.5, 12.2.1
+- **nist_csf_2**: PR.PS-01, PR.PS-03, PR.PS-05
+- **cis_controls_v8**: CIS 1.2, CIS 2.2, CIS 2.3, CIS 2.5, CIS 2.6, CIS 2.7, CIS 4.6, CIS 4.8, CIS 9.1, CIS 9.4, CIS 10.3, CIS 16.10
+- **soc2_tsc**: CC6.1, CC6.6, CC6.8
+- **finos_ccc**: CCC-C14
+- **iso_42001_2023**: A.9.4
+- **iec_62443**: 3-3 SR 7.6, 3-3 SR 7.7
+- **asd_e8**: E8-1, E8-1 ML1, E8-1 ML2, E8-1 ML3, E8-3, E8-3 ML1, E8-3 ML2, E8-3 ML3, E8-4, E8-4 ML1, E8-4 ML2, E8-4 ML3
+- **nis2**: Art. 21(2)(g)
+- **apra_cps_234**: 
+- **mas_trm**: 11
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: APP.1.1, NET.1.2, NET.3.1, SYS.1.1, SYS.2.1
+- **anssi**: Hygiene.18, Hygiene.20, SecNumCloud.13.1
+- **osfi_b13**: B-13.2.2, B-13.3.2
+- **finma_circular**: IV.A(28), IV.C(64), IV.C(65)
+- **gdpr**: Art.25(1), Art.25(2), Art.32(1)(b)
+- **dora**: Art.7(1), Art.9(1)
+- **bio2**: 5.37, 8.1, 8.18, 8.19, 8.9
+- **rbi_csf**: Annex1.2, Annex1.5
+- **fisc**: FISC.T7, FISC.T14
+- **lgpd_bcb**: 
+- **hkma_tme1**: 5.2
+- **mlps_2**: 8.1.10.4, 8.1.4.4
+- **dnb_good_practice**: DNB.13.2, DNB.20.1, DNB.3.2
+- **cra**: CRA.I.2b, CRA.I.2j, CRA.Info.8e
+- **swift_cscf**: SWIFT.1.1, SWIFT.1.4, SWIFT.2.10, SWIFT.2.2, SWIFT.2.3
+- **cbuae**: CR-7
+- **nca_ecc**: 2-14, 2-3, 2-6, 5-1
+- **qatar_nia**: OS
+- **sama_csf**: 3.3, 3.5
+- **uae_ia**: T7
+- **bog_cisd**: CISD-VI
+- **bom_ctrm**: 3.12, 3.2
+- **cbe_csf**: CTO-6, CTO-7
+- **cbn_csf**: Part3.3
+- **popia**: s19
+- **sa_js2**: JS2-7.2, JS2-8.4
+- **bot_cyber**: A2.6
+- **cpmi_pfmi**: CG.PR
+- **ecb_croe**: CROE.2.3.4
+- **ffiec_is**: II.C.10, II.C.11, II.C.13(e), II.C.15(a)
+- **sebi_cscrf**: PR.ES, PR.IP
+- **cmmc_2**: CM
+- **nerc_cip**: CIP-003-9, CIP-005-7, CIP-007-6, CIP-010-4
+- **nrc_73_54**: RG5.71-B-CM
+- **tsa_psd**: 
+- **ieee_1686**: 5.6, 5.9
+- **ferc_cip**: Order 887
+- **doe_c2m2**: ASSET
+- **api_1164**: Sec 7
+- **awia**: 
+- **iaea_nss**: Sec 5.4
+- **pci_pts**: 
+- **fips_140**: FIPS 140-3 §7.6
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FMT
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.1
+- **fda_21_cfr_11**: §11.10(f)
+- **fda_cyber**: 
+- **hitrust_csf**: 09.a
+- **iso_27799**: 6.3
+- **lloyds_ms**: MS8.10, MS8.4
+- **naic_ds**: 4-config, 4B
+- **nhs_dspt**: NDG-4.4
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.8
+- **owasp_masvs_v2**: MASVS-PLATFORM-1, MASVS-PLATFORM-2
+- **csa_ccm_v4**: UEM-02, UEM-10
+- **csa_aicm**: UEM-02, UEM-10
+- **ccss_v9**: 1.02.1, 1.05.4
+- **mica**: Art.68(1), Art.62(5)
+- **basel_sco60**: SCO60.51, SCO60.64, SCO60.65
+- **bssc**: NOS-03, TIS-03
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MAP 3.3
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.04.06, 03.04.08
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI02, ASI04, ASI05, ASI07
+- **ncsc_caf**: B4.a, B4.b, B4.c, B5.b
+- **owasp_llm_top10_2026**: LLM01, LLM03, LLM10
+- **bsi_grundschutz_pp**: ASST.2.3, ASST.3.11, ASST.7.1, SENS.2.4, SENS.7.10, SENS.8.5, ARCH.5.1, ARCH.7.1, KONF.2.4, KONF.3.7, KONF.3.8, KONF.4.4, KONF.6.1, KONF.6.8, KONF.6.10, KONF.7.10, KONF.7.11, KONF.7.12, KONF.7.13, KONF.7.15, KONF.10.4, KONF.11.7, KONF.12.3, KONF.12.5, KONF.12.6, KONF.14.1, KONF.14.3
+- **bsi_c5**: AM-12, OPS-26, OPS-34, OPS-35, COS-02, COS-03, PSS-11
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

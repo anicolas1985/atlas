@@ -1,0 +1,151 @@
+# SA-09 · External System Services
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-09.json)
+
+## Requisito original (inglés)
+
+a. Require that providers of external system services comply with organizational security and privacy requirements and employ the following controls: [Assignment: organization-defined controls];
+b. Define and document organizational oversight and user roles and responsibilities with regard to external system services; and
+c. Employ the following processes, methods, and techniques to monitor control compliance by external service providers on an ongoing basis: [Assignment: organization-defined processes, methods, and techniques].
+
+## Orientación complementaria
+
+External system services are provided by an external provider, and the organization has no direct control over the implementation of the required controls or the assessment of control effectiveness. Organizations establish relationships with external service providers in a variety of ways, including through business partnerships, contracts, interagency agreements, lines of business arrangements, licensing agreements, joint ventures, and supply chain exchanges. The responsibility for managing risks from the use of external system services remains with authorizing officials. For services external to organizations, a chain of trust requires that organizations establish and retain a certain level of confidence that each provider in the consumer-provider relationship provides adequate protection for the services rendered. The extent and nature of this chain of trust vary based on relationships between organizations and the external providers. Organizations document the basis for the trust relationships so that the relationships can be monitored. External system services documentation includes government, service providers, end user security roles and responsibilities, and service-level agreements. Service-level agreements define the expectations of performance for implemented controls, describe measurable outcomes, and identify remedies and response requirements for identified instances of noncompliance.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SA-09(01) Risk Assessments and Organizational Approvals**: a. Conduct an organizational assessment of risk prior to the acquisition or outsourcing of information security services; and
+b. Verify that the acquisition or outsourcing of dedicated information security services is approved by [Assignment: organization-defined personnel or roles].
+- **SA-09(02) Identification of Functions, Ports, Protocols, and Services**: Require providers of the following external system services to identify the functions, ports, protocols, and other services required for the use of such services: [Assignment: organization-defined external system services].
+- **SA-09(03) Establish and Maintain Trust Relationship with Providers**: Establish, document, and maintain trust relationships with external service providers based on the following requirements, properties, factors, or conditions: [Assignment: organization-defined security and privacy requirements, properties, factors, or conditions defining acceptable trust relationships].
+- **SA-09(04) Consistent Interests of Consumers and Providers**: Take the following actions to verify that the interests of [Assignment: organization-defined external service providers] are consistent with and reflect organizational interests: [Assignment: organization-defined actions].
+- **SA-09(05) Processing, Storage, and Service Location**: Restrict the location of [Selection (one or more): information processing; information or data; system services] to [Assignment: organization-defined locations] based on [Assignment: organization-defined requirements or conditions].
+- **SA-09(06) Organization-controlled Cryptographic Keys**: Maintain exclusive control of cryptographic keys for encrypted material stored or transmitted through an external system.
+- **SA-09(07) Organization-controlled Integrity Checking**: Provide the capability to check the integrity of information while it resides in the external system.
+- **SA-09(08) Processing and Storage Location — U.S. Jurisdiction**: Restrict the geographic location of information processing and data storage to facilities located within in the legal jurisdictional boundary of the United States.
+
+## Patrones que referencian este control
+
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-017 · Zona de red segura](../../../patrones/SP-017/README.md)
+- [SP-027 · Uso seguro de LLM](../../../patrones/SP-027/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-034 · Ciberresiliencia](../../../patrones/SP-034/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-036 · Respuesta a incidentes](../../../patrones/SP-036/README.md)
+- [SP-037 · Gestión de usuarios privilegiados](../../../patrones/SP-037/README.md)
+- [SP-038 · Gestión de vulnerabilidades y parcheo](../../../patrones/SP-038/README.md)
+- [SP-042 · Gestión de riesgos de terceros](../../../patrones/SP-042/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+- [SP-047 · Frameworks seguros para agentes de IA](../../../patrones/SP-047/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+- [SP-052 · Identidad descentralizada y credenciales verificables](../../../patrones/SP-052/README.md)
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.2, A.5.4, A.5.8, A.5.14, A.5.22, A.5.23, A.8.21
+- **iso_27002_2022**: 5.2, 5.4, 5.8, 5.14, 5.22, 5.23, 8.21
+- **cobit_2019**: APO08, APO09, APO10
+- **pci_dss_v4**: 12.8.1, 12.8.2, 12.8.3, 12.8.4, 12.8.5, 12.9.1, 12.9.2
+- **nist_csf_2**: GV.OC-05, GV.SC-04, GV.SC-05, GV.SC-06, GV.SC-07, GV.SC-08, GV.SC-09, GV.SC-10, ID.AM-02, ID.AM-04, DE.CM-06
+- **cis_controls_v8**: CIS 8.12, CIS 15.1, CIS 15.4, CIS 15.5, CIS 15.6
+- **soc2_tsc**: CC1.3, CC2.3, CC9.2, P6.4, P6.5
+- **finos_ccc**: 
+- **iso_42001_2023**: A.10.2, A.10.4
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(d)
+- **apra_cps_234**: Para 29-33
+- **mas_trm**: 16
+- **pra_op_resilience**: SS1/21-5.2, SS1/21-5.3, SS1/21-9.1, SS2/21-3.1, SS2/21-5.1, SS2/21-6.1, SS2/21-6.2, SS2/21-7.1, SS2/21-8.1, SS2/21-9.1, SS2/21-10.1, SS2/21-11.1, SS2/21-12.1, SS2/21-13.1, SS2/21-14.1, SS2/21-16.1
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.26, Hygiene.42, Hygiene.9, SecNumCloud.16.1, SecNumCloud.16.2
+- **osfi_b13**: B-13.4.1, B-13.4.2
+- **finma_circular**: IV.F(100), V(101), V(102), V(103), V(104)
+- **gdpr**: Art.28(1), Art.28(3), Art.44, Art.46(1), Art.46(2)
+- **dora**: Art.28(1)(a), Art.28(2), Art.28(5), Art.30(2), Art.30(3)
+- **bio2**: 5.19, 5.20, 5.22, 5.23, 6.6, 8.21, 8.30
+- **rbi_csf**: Annex1.11, ITGRCA.9, ITGRCA.10
+- **fisc**: FISC.T9, FISC.O6
+- **lgpd_bcb**: LGPD.Art.23-26, LGPD.Art.33-36, BCB.Art.11, BCB.Art.12, BCB.Art.13, BCB.Art.14, BCB.Art.15, BCB.Art.16, BCB.Art.11-Supp, BCB.OpenFinance
+- **hkma_tme1**: 3.3, 6.3, 7.2, 9.1, 9.4
+- **mlps_2**: 8.1.10.12, 8.1.9.3, 8.1.9.4, 8.1.9.7, 8.2
+- **dnb_good_practice**: DNB.14.1, DNB.14.2, DNB.16.3
+- **cra**: CRA.I.2i, CRA.Info.8f
+- **swift_cscf**: SWIFT.2.8
+- **cbb_tm**: TM-15
+- **cbuae**: CR-12
+- **nca_ecc**: 4-1, 4-2
+- **qatar_nia**: SD
+- **sama_csf**: 4.1, 4.2, 4.3
+- **uae_ia**: T10
+- **bog_cisd**: CISD-SDLC, CISD-XI, CISD-XII, CISD-XIII, CISD-XVI
+- **bom_ctrm**: 3.10, 3.9
+- **cbe_csf**: CTO-11, OVM-1
+- **cbn_csf**: Part2.4, Part5.1
+- **popia**: s20, s21, s72
+- **sa_js2**: JS2-8.7
+- **bcbs_239**: Principle 14
+- **bot_cyber**: A2.10
+- **cpmi_pfmi**: CG.ID, PFMI.P17, PFMI.P22, PFMI.P3
+- **ecb_croe**: CROE.2.2.2, CROE.2.2.3
+- **ffiec_is**: II.C.14, II.C.20, II.C.6
+- **hipaa_sr**: §164.308(b)(1), §164.308(b)(3), §164.314(a)(1), §164.314(a)(2), §164.314(b)(1), §164.314(b)(2)
+- **iosco_cyber**: GOV-5, ID-2, PFMI-20, PROT-7
+- **nydfs_500**: 500.10, 500.11
+- **sebi_cscrf**: GV.SC, PR.CS
+- **nerc_cip**: CIP-013-2
+- **nrc_73_54**: RG5.71-C-SR
+- **tsa_psd**: SD-2 Sec E
+- **ieee_1686**: 
+- **ferc_cip**: Order 829
+- **doe_c2m2**: THIRD
+- **api_1164**: Sec 12
+- **awia**: AWWA Sec 7
+- **iaea_nss**: 
+- **pci_pts**: H
+- **fips_140**: 
+- **cbest**: CBEST.3, CBEST.8
+- **tiber_eu**: TIBER.PROV
+- **pci_hsm**: 
+- **common_criteria**: CCRA
+- **isae_3402**: Clause 7, Clause 8
+- **fca_sysc_13**: SYSC 13.9.1, SYSC 13.9.2, SYSC 13.9.3, SYSC 13.9.5
+- **fda_21_cfr_11**: 
+- **fda_cyber**: TR-3
+- **hitrust_csf**: 05.b
+- **iso_27799**: 14.1, 15.1, 15.2
+- **lloyds_ms**: BP2.2, MS13.1, MS6.1, MS8.8, MS9.3
+- **naic_ds**: 4-personnel, 4D
+- **nhs_dspt**: NDG-10.1, NDG-10.2, NDG-10.3
+- **pra_ss1_23**: 
+- **solvency_ii**: Art.49(1), Art.49(2), Art.49(3), DR.272, DR.274, EIOPA-Cloud-GL11, EIOPA-Cloud-GL3
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: DSP-13, DSP-14, DSP-19, IPY-02, IPY-03, STA-06, STA-09, STA-12, UEM-14
+- **csa_aicm**: DSP-13, DSP-14, DSP-19, DSP-23, IPY-02, IPY-03, MDS-12, STA-06, STA-09, STA-12, STA-16, UEM-14
+- **ccss_v9**: 
+- **mica**: Art.66(1), Art.66(3)
+- **basel_sco60**: SCO60.4, SCO60.41, SCO60.53, SCO60.54, SCO60.65, SCO60.83, SCO60.84
+- **bssc**: GSP-07
+- **sec_custody_digital**: SEC-CD-01, SEC-CD-09, SEC-CD-10, SEC-CD-17
+- **dpdpa**: Act.16, Act.6(6), Act.8(1), Act.8(2), Act.8(5), Act.8(7), Rules.13(4), Rules.15, Rules.6(1)(f), Rules.8(3), Rules.Sch1.B.7
+- **nist_ai_rmf_1**: GOVERN 3.2, GOVERN 6.1, MAP 4.1, MAP 4.2, MANAGE 3.1
+- **eu_ai_act**: Art.25(4)
+- **nist_800_171_r3**: 03.16.03
+- **nist_ssdf**: PO.1.3, PW.4.4
+- **owasp_agentic_top10_2026**: ASI04
+- **ncsc_caf**: A4.a, C1.e
+- **owasp_llm_top10_2026**: LLM04
+- **bsi_grundschutz_pp**: STM.1.2, ASST.3.10, BES.1.4, BES.1.5, BES.1.6, BES.1.7, BES.2.2, BES.2.3, BES.2.6, BES.4.4, BES.4.7, BES.5.2, BES.5.3, BES.5.4, BES.5.5, BES.5.6, BES.5.9, BES.5.11, BES.5.12, BES.5.13, BES.5.14, BES.7.4, DLS.1.1, DLS.2.3, DLS.3.1, DLS.3.4, NOT.4.13, KONF.2.7, DEV.4.2
+- **bsi_c5**: OIS-03, PS-01, CRY-18, DEV-02, SSO-01, SSO-04, SSO-05, PSS-12
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

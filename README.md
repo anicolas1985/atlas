@@ -2,7 +2,15 @@
 
 *Advanced Technical Library for Architecture and Security*
 
-Biblioteca de arquitectura e ingeniería de seguridad. Elegí el tema; cada dominio contiene diseños, patrones, ingenierías, controles, fuentes y preguntas rectoras. Las propuestas no equivalen a aprobación ni implementación.
+Base de conocimiento de seguridad basada en OSA, extendida con arquitecturas e ingenierías internas.
+
+| Explorá | Qué encontrás |
+|---|---|
+| **[Modelo de capacidades](osa/capacidades/README.md)** | 13 áreas, 52 capacidades L1, 207 subcapacidades L2 |
+| **[Patrones de seguridad](osa/patrones/README.md)** | Fichas, diagramas, amenazas, controles y ejemplos |
+| **[Catálogo de controles](osa/controles/README.md)** | NIST y relaciones con frameworks y patrones |
+| **[Portal local con buscador](osa/portal/index.html)** | Descargar o clonar TST y abrir el HTML localmente; GitHub muestra el código HTML, no un sitio desplegado |
+| [Fuente OSA y trazabilidad](osa/README.md) | Versionado y datos originales |
 
 ## Explorá por tema
 
@@ -32,3 +40,4 @@ Biblioteca de arquitectura e ingeniería de seguridad. Elegí el tema; cada domi
 - [¿Cómo protejo un pipeline?](devsecops-y-git/arquitecturas/entrega-segura-desde-el-cambio-hasta-produccion/README.md)
 
 [Administración y trazabilidad](_interno/README.md)
+

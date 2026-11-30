@@ -1,0 +1,109 @@
+# PE-19 · Information Leakage
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PE-19.json)
+
+## Requisito original (inglés)
+
+Protect the system from information leakage due to electromagnetic signals emanations.
+
+## Orientación complementaria
+
+Information leakage is the intentional or unintentional release of data or information to an untrusted environment from electromagnetic signals emanations. The security categories or classifications of systems (with respect to confidentiality), organizational security policies, and risk tolerance guide the selection of controls employed to protect systems against information leakage due to electromagnetic signals emanations.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **PE-19(01) National Emissions Policies and Procedures**: Protect system components, associated data communications, and networks in accordance with national Emissions Security policies and procedures based on the security category or classification of the information.
+
+## Patrones que referencian este control
+
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.7.5, A.7.8, A.8.12
+- **iso_27002_2022**: 7.5, 7.8, 8.12
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.AA-06
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.37, SecNumCloud.12.2
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.C(63), IV.D(78)
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 8.12
+- **rbi_csf**: 
+- **fisc**: FISC.F1
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.1.9
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **qatar_nia**: PS
+- **sama_csf**: 3.7
+- **uae_ia**: T6
+- **ffiec_is**: II.C.8
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: A
+- **fips_140**: FIPS 140-3 §7.7, FIPS 140-3 §7.8
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: §11.200(a)(3)
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: PHYS.1
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GEB.2.4, ARCH.3.2
+- **bot_cyber**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,137 @@
+# RA-02 · Security Categorization
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/RA-02.json)
+
+## Requisito original (inglés)
+
+a. Categorize the system and information it processes, stores, and transmits;
+b. Document the security categorization results, including supporting rationale, in the security plan for the system; and
+c. Verify that the authorizing official or authorizing official designated representative reviews and approves the security categorization decision.
+
+## Orientación complementaria
+
+Security categories describe the potential adverse impacts or negative consequences to organizational operations, organizational assets, and individuals if organizational information and systems are compromised through a loss of confidentiality, integrity, or availability. Security categorization is also a type of asset loss characterization in systems security engineering processes that is carried out throughout the system development life cycle. Organizations can use privacy risk assessments or privacy impact assessments to better understand the potential adverse effects on individuals. [CNSSI 1253] provides additional guidance on categorization for national security systems.
+
+Organizations conduct the security categorization process as an organization-wide activity with the direct involvement of chief information officers, senior agency information security officers, senior agency officials for privacy, system owners, mission and business owners, and information owners or stewards. Organizations consider the potential adverse impacts to other organizations and, in accordance with [USA PATRIOT] and Homeland Security Presidential Directives, potential national-level adverse impacts.
+
+Security categorization processes facilitate the development of inventories of information assets and, along with CM-8, mappings to specific system components where information is processed, stored, or transmitted. The security categorization process is revisited throughout the system development life cycle to ensure that the security categories remain accurate and relevant.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **RA-02(01) Impact-level Prioritization**: Conduct an impact-level prioritization of organizational systems to obtain additional granularity on system impact levels.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-025 · Monitoreo y detección avanzada](../../../patrones/SP-025/README.md)
+- [SP-038 · Gestión de vulnerabilidades y parcheo](../../../patrones/SP-038/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.12
+- **iso_27002_2022**: 5.12
+- **cobit_2019**: APO12, APO14
+- **pci_dss_v4**: 9.4.2
+- **nist_csf_2**: ID.AM-05, ID.RA-04, ID.RA-05
+- **cis_controls_v8**: CIS 3.1, CIS 3.7
+- **soc2_tsc**: CC2.1, CC3.1, CC6.1, C1.1
+- **finos_ccc**: CCC-C16
+- **iso_42001_2023**: A.5.2
+- **iec_62443**: 2-1 4.3
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: Para 21
+- **mas_trm**: 
+- **pra_op_resilience**: PS6/21-2.1
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.41, Hygiene.8, SecNumCloud.9.1
+- **osfi_b13**: B-13.1.3, B-13.3.1
+- **finma_circular**: IV.B.c(54), IV.B.c(55), IV.D(78)
+- **gdpr**: Art.30(1), Art.35(7)(a)
+- **dora**: Art.8(1), Art.8(4)
+- **bio2**: 5.12, 5.13
+- **rbi_csf**: ITGRCA.25
+- **fisc**: FISC.O9
+- **lgpd_bcb**: BCB.Art.5-Supp
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.9.1
+- **dnb_good_practice**: DNB.2.2, DNB.4.1, DNB.6.1
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-4, TM-9
+- **cbuae**: CR-2
+- **nca_ecc**: 1-5, 2-1, 2-7
+- **qatar_nia**: AM, RM
+- **sama_csf**: 1.8, 2.1
+- **uae_ia**: T2, T4
+- **bog_cisd**: CISD-III
+- **bom_ctrm**: 1.4, 2.1
+- **cbe_csf**: CRM-1, CRM-2
+- **cbn_csf**: Part2.1, Part3.1
+- **popia**: s17
+- **sa_js2**: JS2-6.1, JS2-6.2
+- **bcbs_239**: Principle 4, Principle 8
+- **bot_cyber**: A2.1, A2.2, S9
+- **cpmi_pfmi**: CG.ID, PFMI.P3
+- **ecb_croe**: CROE.2.2.1, CROE.2.2.2
+- **ffiec_is**: II.A, II.B, II.C.5
+- **hipaa_sr**: §164.308(a)(1)(i), §164.308(a)(1)(ii)(A), §164.308(a)(1)(ii)(B), §164.308(a)(7)(ii)(E)
+- **iosco_cyber**: ID-1, ID-3, ID-4
+- **nydfs_500**: 500.9
+- **sebi_cscrf**: CLASSIFY, ID.AM, ID.RA
+- **cmmc_2**: RA
+- **nerc_cip**: CIP-002-5.1a
+- **nrc_73_54**: 73.54(a), RG5.71-C-PL
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: THREAT, RISK
+- **api_1164**: Sec 4
+- **awia**: Sec 2013(a), AWWA Sec 2
+- **iaea_nss**: Sec 4
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.3
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: Clause 1, Clause 3
+- **fca_sysc_13**: SYSC 13.5.2
+- **fda_21_cfr_11**: §11.1, §11.2
+- **fda_cyber**: SPDF-2
+- **hitrust_csf**: 00.b, 03.a, 07.a, 07.b
+- **iso_27799**: 5.3, 8.1, 8.2
+- **lloyds_ms**: MS10.2
+- **naic_ds**: 3, 4A
+- **nhs_dspt**: NDG-5.3
+- **pra_ss1_23**: P1.1, P1.2
+- **solvency_ii**: Art.44(2), DR.266-DataSec, EIOPA-ICT-4.3
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: DCS-05, DSP-04
+- **csa_aicm**: DCS-05, DSP-04
+- **ccss_v9**: 
+- **mica**: Art.35(1)
+- **basel_sco60**: SCO60.1, SCO60.2, SCO60.4
+- **bssc**: GSP-02
+- **sec_custody_digital**: SEC-CD-09
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 1.3, MAP 3.3
+- **eu_ai_act**: Art.6(4)
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A2.a, A3.a, B3.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.7.1, ASST.2.4, BES.4.1
+- **bsi_c5**: AM-01, AM-09
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

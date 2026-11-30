@@ -1,0 +1,116 @@
+# RA-06 · Technical Surveillance Countermeasures Survey
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/RA-06.json)
+
+## Requisito original (inglés)
+
+Employ a technical surveillance countermeasures survey at [Assignment: organization-defined locations] [Selection (one or more): [Assignment: organization-defined frequency]; when the following events or indicators occur: [Assignment: organization-defined events or indicators]].
+
+## Orientación complementaria
+
+A technical surveillance countermeasures survey is a service provided by qualified personnel to detect the presence of technical surveillance devices and hazards and to identify technical security weaknesses that could be used in the conduct of a technical penetration of the surveyed facility. Technical surveillance countermeasures surveys also provide evaluations of the technical security posture of organizations and facilities and include visual, electronic, and physical examinations of surveyed facilities, internally and externally. The surveys also provide useful input for risk assessments and information regarding organizational exposure to potential adversaries.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: IV.B.c(54), IV.B.c(56), IV.B.c(57), IV.D(75), IV.D(76)
+- **gdpr**: 
+- **dora**: Art.25(1), Art.26
+- **bio2**: 
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: BCB.Art.10
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: CRA.II.3
+- **swift_cscf**: 
+- **cbuae**: CR-10
+- **bog_cisd**: CISD-X
+- **bom_ctrm**: 2.1, 4.3
+- **cbe_csf**: CTO-9, OVM-3
+- **cbn_csf**: Part2.3
+- **sa_js2**: JS2-6.2, JS2-7.7
+- **cpmi_pfmi**: CG.ID, CG.TE
+- **ecb_croe**: CROE.2.6.1
+- **iosco_cyber**: TEST-2
+- **nydfs_500**: 500.9
+- **sebi_cscrf**: DE.VA, VAPT
+- **cmmc_2**: RA
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.4
+- **tiber_eu**: TIBER.RT
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GEB.2.3, DET.4.19
+- **bot_cyber**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,117 @@
+# SA-02 · Allocation of Resources
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-02.json)
+
+## Requisito original (inglés)
+
+a. Determine the high-level information security and privacy requirements for the system or system service in mission and business process planning;
+b. Determine, document, and allocate the resources required to protect the system or system service as part of the organizational capital planning and investment control process; and
+c. Establish a discrete line item for information security and privacy in organizational programming and budgeting documentation.
+
+## Orientación complementaria
+
+Resource allocation for information security and privacy includes funding for system and services acquisition, sustainment, and supply chain-related risks throughout the system development life cycle.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC3.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.5
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.36, SecNumCloud.15.1
+- **osfi_b13**: B-13.1.2
+- **finma_circular**: IV.A(23), IV.A(24), IV.A(25)
+- **gdpr**: Art.25(1), Art.32(1)
+- **dora**: Art.6(1)
+- **bio2**: 
+- **rbi_csf**: 
+- **fisc**: FISC.T1
+- **lgpd_bcb**: 
+- **hkma_tme1**: 3.1
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.1.1
+- **cra**: CRA.I.1
+- **swift_cscf**: 
+- **cbb_tm**: TM-5
+- **nca_ecc**: 1-6
+- **qatar_nia**: GV, SD
+- **uae_ia**: T10
+- **bog_cisd**: CISD-SDLC
+- **bom_ctrm**: 1.3, 3.7
+- **cpmi_pfmi**: PFMI.P15
+- **ffiec_is**: I.C
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 10.a
+- **iso_27799**: 
+- **lloyds_ms**: MS8.1
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.1
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: Art.34(5), Art.35(1), Art.41(1), Art.54(1), Art.62(1)
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MAP 1.6, MANAGE 2.1
+- **eu_ai_act**: Art.17
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.8.1, BES.2.1, BES.2.4, BES.2.5, BES.8.3
+- **bot_cyber**: A6.1
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

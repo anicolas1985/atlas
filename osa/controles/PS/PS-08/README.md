@@ -1,0 +1,119 @@
+# PS-08 · Personnel Sanctions
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PS-08.json)
+
+## Requisito original (inglés)
+
+a. Employ a formal sanctions process for individuals failing to comply with established information security and privacy policies and procedures; and
+b. Notify [Assignment: organization-defined personnel or roles] within [Assignment: organization-defined time period] when a formal employee sanctions process is initiated, identifying the individual sanctioned and the reason for the sanction.
+
+## Orientación complementaria
+
+Organizational sanctions reflect applicable laws, executive orders, directives, regulations, policies, standards, and guidelines. Sanctions processes are described in access agreements and can be included as part of general personnel policies for organizations and/or specified in security and privacy policies. Organizations consult with the Office of the General Counsel regarding matters of employee sanctions.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 7.3, A.6.4
+- **iso_27002_2022**: 6.4
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC1.1, CC1.5, CC7.4, P8.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.3.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.2
+- **anssi**: Hygiene.7, SecNumCloud.8.4
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48)
+- **gdpr**: Art.32(4)
+- **dora**: Art.5(4)
+- **bio2**: 6.4
+- **rbi_csf**: 
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.47
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **nca_ecc**: 1-9
+- **qatar_nia**: HR
+- **sama_csf**: 1.7
+- **uae_ia**: T5
+- **bog_cisd**: CISD-XV
+- **bom_ctrm**: 3.8
+- **cbe_csf**: CD-1, GOV-2
+- **cbn_csf**: Part9
+- **sa_js2**: JS2-8.6
+- **bot_cyber**: 
+- **ecb_croe**: CROE.2.3.2
+- **ffiec_is**: II.C.7
+- **hipaa_sr**: §164.308(a)(1)(ii)(C), §164.308(a)(3)(ii)(C)
+- **iosco_cyber**: GOV-4
+- **cmmc_2**: PS
+- **nerc_cip**: 
+- **nrc_73_54**: RG5.71-C-PS
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.6.4
+- **fda_21_cfr_11**: §11.10(j)
+- **fda_cyber**: 
+- **hitrust_csf**: 02.b
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 10
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: Art.34(1), Art.36(1), Art.65(1)
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: SEC-CD-16
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B1.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: VRB.7.1, PERS.5.1
+- **bsi_c5**: HR-04, IAM-06
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

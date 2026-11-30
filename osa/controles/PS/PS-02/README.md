@@ -1,0 +1,124 @@
+# PS-02 · Position Risk Designation
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PS-02.json)
+
+## Requisito original (inglés)
+
+a. Assign a risk designation to all organizational positions;
+b. Establish screening criteria for individuals filling those positions; and
+c. Review and update position risk designations [Assignment: organization-defined frequency].
+
+## Orientación complementaria
+
+Position risk designations reflect Office of Personnel Management (OPM) policy and guidance. Proper position designation is the foundation of an effective and consistent suitability and personnel security program. The Position Designation System (PDS) assesses the duties and responsibilities of a position to determine the degree of potential damage to the efficiency or integrity of the service due to misconduct of an incumbent of a position and establishes the risk level of that position. The PDS assessment also determines if the duties and responsibilities of the position present the potential for position incumbents to bring about a material adverse effect on national security and the degree of that potential effect, which establishes the sensitivity level of a position. The results of the assessment determine what level of investigation is conducted for a position. Risk designations can guide and inform the types of authorizations that individuals receive when accessing organizational information and information systems. Position screening criteria include explicit information security role appointment requirements. Parts 1400 and 731 of Title 5, Code of Federal Regulations, establish the requirements for organizations to evaluate relevant covered positions for a position sensitivity and position risk designation commensurate with the duties and responsibilities of those positions.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: APO07
+- **pci_dss_v4**: 12.7.1
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC1.4
+- **finos_ccc**: 
+- **iso_42001_2023**: A.3.2
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: Para 18
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-5.1, SS2/21-17.1
+- **bsi_grundschutz**: ORP.2
+- **anssi**: Hygiene.15, Hygiene.7, SecNumCloud.8.1
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48), IV.B.c(54)
+- **gdpr**: Art.32(4)
+- **dora**: Art.5(4)
+- **bio2**: 5.2
+- **rbi_csf**: 
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.47
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.7.1, DNB.8.1, DNB.8.3
+- **cra**: 
+- **swift_cscf**: 
+- **nca_ecc**: 1-9
+- **qatar_nia**: HR
+- **sama_csf**: 1.5, 1.7
+- **uae_ia**: T5
+- **bog_cisd**: CISD-XV
+- **bom_ctrm**: 1.2, 3.8
+- **cbe_csf**: CD-1, GOV-2
+- **cbn_csf**: Part1.2, Part9
+- **sa_js2**: JS2-8.6
+- **bcbs_239**: Principle 1
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.GOV
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2
+- **ffiec_is**: I.B, II.C.7, II.C.7(a), II.C.7(c)
+- **hipaa_sr**: §164.308(a)(3)(i), §164.308(a)(3)(ii)(A), §164.308(a)(3)(ii)(B)
+- **iosco_cyber**: GOV-4
+- **nydfs_500**: 500.10
+- **sebi_cscrf**: GV.RR
+- **cmmc_2**: PS
+- **nerc_cip**: CIP-004-7
+- **nrc_73_54**: RG5.71-C-PS
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: WORKFORCE
+- **api_1164**: Sec 13
+- **awia**: AWWA Sec 8
+- **iaea_nss**: Sec 9
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 1
+- **common_criteria**: 
+- **isae_3402**: Clause 9
+- **fca_sysc_13**: SYSC 13.6.1, SYSC 13.6.2, SYSC 13.6.4
+- **fda_21_cfr_11**: §11.10(i)
+- **fda_cyber**: 
+- **hitrust_csf**: 02.a
+- **iso_27799**: 6.2, 7.1
+- **lloyds_ms**: 
+- **naic_ds**: 4-personnel
+- **nhs_dspt**: 
+- **pra_ss1_23**: P2.2, P2.4
+- **solvency_ii**: Art.42
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: Art.34(1), Art.54(1)
+- **basel_sco60**: SCO60.60
+- **bssc**: GSP-04
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B1.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: PERS.3.4, PERS.3.6, PERS.5.3
+- **bsi_c5**: HR-01
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

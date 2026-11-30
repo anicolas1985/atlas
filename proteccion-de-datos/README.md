@@ -39,3 +39,8 @@ flowchart LR
 ## Dominios relacionados
 
 - [Criptografía y certificados](../criptografia-y-certificados/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-08 · Datos e información](../osa/capacidades/CA-08/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

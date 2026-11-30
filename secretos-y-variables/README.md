@@ -43,3 +43,10 @@ flowchart LR
 - [Contenedores y Kubernetes](../contenedores-y-kubernetes/README.md)
 - [Cloud e infraestructura](../cloud-e-infraestructura/README.md)
 - [Fraude digital](../fraude-digital/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-04 · Identidad y accesos](../osa/capacidades/CA-04/README.md)
+- [CA-07 · Aplicaciones y APIs](../osa/capacidades/CA-07/README.md)
+- [CA-09 · Cloud y plataformas](../osa/capacidades/CA-09/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

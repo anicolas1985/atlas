@@ -1,0 +1,134 @@
+# PL-04 · Rules of Behavior
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PL-04.json)
+
+## Requisito original (inglés)
+
+a. Establish and provide to individuals requiring access to the system, the rules that describe their responsibilities and expected behavior for information and system usage, security, and privacy;
+b. Receive a documented acknowledgment from such individuals, indicating that they have read, understand, and agree to abide by the rules of behavior, before authorizing access to information and the system;
+c. Review and update the rules of behavior [Assignment: organization-defined frequency]; and
+d. Require individuals who have acknowledged a previous version of the rules of behavior to read and re-acknowledge [Selection (one or more): [Assignment: organization-defined frequency]; when the rules are revised or updated].
+
+## Orientación complementaria
+
+Rules of behavior represent a type of access agreement for organizational users. Other types of access agreements include nondisclosure agreements, conflict-of-interest agreements, and acceptable use agreements (see PS-06). Organizations consider rules of behavior based on individual user roles and responsibilities and differentiate between rules that apply to privileged users and rules that apply to general users. Establishing rules of behavior for some types of non-organizational users, including individuals who receive information from federal systems, is often not feasible given the large number of such users and the limited nature of their interactions with the systems. Rules of behavior for organizational and non-organizational users can also be established in AC-08. The related controls section provides a list of controls that are relevant to organizational rules of behavior. PL-04b, the documented acknowledgment portion of the control, may be satisfied by the literacy training and awareness and role-based training programs conducted by organizations if such training includes rules of behavior. Documented acknowledgements for rules of behavior include electronic or physical signatures and electronic agreement check boxes or radio buttons.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **PL-04(01) Social Media and External Site/Application Usage Restrictions**: Include in the rules of behavior, restrictions on:
+a. Use of social media, social networking sites, and external sites/applications;
+b. Posting organizational information on public websites; and
+c. Use of organization-provided identifiers (e.g., email addresses) and authentication secrets (e.g., passwords) for creating accounts on external sites/applications.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-024 · Patrón iPhone](../../../patrones/SP-024/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-036 · Respuesta a incidentes](../../../patrones/SP-036/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.4, A.5.10, A.6.2
+- **iso_27002_2022**: 5.4, 5.10, 6.2
+- **cobit_2019**: MEA03
+- **pci_dss_v4**: 3.7.8, 8.3.8, 12.1.3, 12.2.1, 12.6.3, 12.6.3.2
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC1.1, CC1.5, CC2.2
+- **finos_ccc**: 
+- **iso_42001_2023**: A.9.2, A.9.4
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.5
+- **anssi**: Hygiene.1, Hygiene.3, SecNumCloud.8.2
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48), IV.B.a(49)
+- **gdpr**: Art.29, Art.39(1)(b)
+- **dora**: Art.5(4)
+- **bio2**: 5.10, 5.31, 6.2
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: LGPD.Art.47, LGPD.Art.50, BCB.Art.4
+- **hkma_tme1**: 4.3, 4.4
+- **mlps_2**: 8.1.6
+- **dnb_good_practice**: DNB.9.1
+- **cra**: 
+- **swift_cscf**: 
+- **cbuae**: CR-14
+- **nca_ecc**: 1-7
+- **qatar_nia**: GV, HR
+- **uae_ia**: T3, T5
+- **bog_cisd**: CISD-COMP, CISD-I
+- **cbe_csf**: GOV-3
+- **cbn_csf**: Part1.3, Part7.1
+- **sa_js2**: JS2-4
+- **bcbs_239**: Principle 1
+- **cpmi_pfmi**: CG.GOV
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2
+- **ffiec_is**: I.A, I.B, II.C.1, II.C.7, II.C.7(d)
+- **hipaa_sr**: §164.308(a)(1)(ii)(C), §164.310(b), §164.316(a)
+- **iosco_cyber**: PROT-4
+- **nydfs_500**: 500.4
+- **sebi_cscrf**: GV.PO
+- **cmmc_2**: AT
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: TIBER.CONF, TIBER.PREP
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: Clause 2
+- **fca_sysc_13**: SYSC 13.5.1, SYSC 13.6.5
+- **fda_21_cfr_11**: §11.10(j)
+- **fda_cyber**: TR-1, TR-3
+- **hitrust_csf**: 00.a, 02.a, 02.b, 04.a
+- **iso_27799**: 18.1, 7.2, 8.3, 9.4
+- **lloyds_ms**: MS8.13
+- **naic_ds**: 10, 4-training
+- **nhs_dspt**: NDG-1.3, NDG-2.1
+- **pra_ss1_23**: P2.3, P3.6
+- **solvency_ii**: 
+- **owasp_masvs_v2**: MASVS-PRIVACY-3
+- **csa_ccm_v4**: HRS-02, HRS-08, HRS-13
+- **csa_aicm**: HRS-02, HRS-08, HRS-13
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: SCO60.60
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 3.2, MAP 2.2
+- **eu_ai_act**: Art.26(1)-(2)
+- **nist_800_171_r3**: 03.15.03
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B1.a, B1.b, B6.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ASST.3.1, PERS.3.2, PERS.3.3, GEB.3.4, GEB.7.2, SENS.2.4, SENS.2.6, SENS.2.7, SENS.2.8, SENS.4.1, SENS.4.2, SENS.5.1, SENS.5.3, SENS.5.5, SENS.6.1, SENS.6.2, SENS.7.3, SENS.7.6, SENS.7.7, SENS.7.11, SENS.7.14, SENS.7.17, SENS.7.18, SENS.7.19, SENS.7.24, SENS.8.1, SENS.8.2, SENS.8.4, SENS.8.5, SENS.8.6, SENS.8.7, SENS.8.9, SENS.8.10, SENS.9.1, SENS.9.3, SENS.9.5, SENS.9.6, SENS.10.2, SENS.10.5
+- **bot_cyber**: A1.4
+- **bsi_c5**: HR-02, AM-08, AM-12, IAM-09
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

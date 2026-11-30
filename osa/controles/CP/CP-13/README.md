@@ -1,0 +1,119 @@
+# CP-13 · Alternative Security Mechanisms
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CP-13.json)
+
+## Requisito original (inglés)
+
+Employ [Assignment: organization-defined alternative or supplemental security mechanisms] for satisfying [Assignment: organization-defined security functions] when the primary means of implementing the security function is unavailable or compromised.
+
+## Orientación complementaria
+
+Use of alternative security mechanisms supports system resiliency, contingency planning, and continuity of operations. To ensure mission and business continuity, organizations can implement alternative or supplemental security mechanisms. The mechanisms may be less effective than the primary mechanisms. However, having the capability to readily employ alternative or supplemental mechanisms enhances mission and business continuity that might otherwise be adversely impacted if operations had to be curtailed until the primary means of implementing the functions was restored. Given the cost and level of effort required to provide such alternative capabilities, the alternative or supplemental mechanisms are only applied to critical security capabilities provided by systems, system components, or system services. For example, an organization may issue one-time pads to senior executives, officials, and system administrators if multi-factor tokens—the standard means for achieving secure authentication— are compromised.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.29
+- **iso_27002_2022**: 5.29
+- **cobit_2019**: DSS04
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 8
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: DER.4
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: Art.11(1)
+- **bio2**: 5.29
+- **rbi_csf**: ITGRCA.29
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 4.1
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-14
+- **cbuae**: CR-13
+- **nca_ecc**: 3-1
+- **qatar_nia**: BC
+- **uae_ia**: T12
+- **bog_cisd**: CISD-BCM
+- **bom_ctrm**: 5.2
+- **cbe_csf**: OVM-2
+- **cbn_csf**: Part3.7
+- **sa_js2**: JS2-7.5
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.RR
+- **ecb_croe**: CROE.2.5.2
+- **hipaa_sr**: §164.308(a)(7)(ii)(C)
+- **iosco_cyber**: PFMI-17, RR-2
+- **sebi_cscrf**: RC.RP
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.8.1
+- **fda_21_cfr_11**: 
+- **fda_cyber**: SA-6
+- **hitrust_csf**: 
+- **iso_27799**: 17.2
+- **lloyds_ms**: MS8.6
+- **naic_ds**: 
+- **nhs_dspt**: NDG-7.4
+- **pra_ss1_23**: 
+- **solvency_ii**: DR.266-BCP, EIOPA-ICT-4.10
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: NOT.3.6
+- **bsi_c5**: IAM-03
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

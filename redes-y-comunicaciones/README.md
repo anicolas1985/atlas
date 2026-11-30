@@ -39,3 +39,8 @@ flowchart LR
 ## Dominios relacionados
 
 - [Cloud e infraestructura](../cloud-e-infraestructura/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-06 · Redes e infraestructura](../osa/capacidades/CA-06/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

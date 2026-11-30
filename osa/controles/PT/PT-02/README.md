@@ -1,0 +1,133 @@
+# PT-02 · Authority to Process Personally Identifiable Information
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PT-02-authority-to-process-personally-identifiable-information.json)
+
+## Requisito original (inglés)
+
+a. Determine and document the [Assignment: organization-defined authority] that permits the [Assignment: organization-defined processing] of personally identifiable information; and
+b. Restrict the [Assignment: organization-defined processing] of personally identifiable information to only that which is authorized.
+
+## Orientación complementaria
+
+The processing of personally identifiable information is an operation or set of operations that the information system or organization performs with respect to personally identifiable information across the information life cycle. Processing includes but is not limited to creation, collection, use, processing, storage, maintenance, dissemination, disclosure, and disposal. Processing operations also include logging, generation, and transformation, as well as analysis techniques, such as data mining.
+
+Organizations may be subject to laws, executive orders, directives, regulations, or policies that establish the organization’s authority and thereby limit certain types of processing of personally identifiable information or establish other requirements related to the processing. Organizational personnel consult with the senior agency official for privacy and legal counsel regarding such authority, particularly if the organization is subject to multiple jurisdictions or sources of authority. For organizations whose processing is not determined according to legal authorities, the organization’s policies and determinations govern how they process personally identifiable information. While processing of personally identifiable information may be legally permissible, privacy risks may still arise. Privacy risk assessments can identify the privacy risks associated with the authorized processing of personally identifiable information and support solutions to manage such risks.
+
+Organizations consider applicable requirements and organizational policies to determine how to document this authority. For federal agencies, the authority to process personally identifiable information is documented in privacy policies and notices, system of records notices, privacy impact assessments, [PRIVACT] statements, computer matching agreements and notices, contracts, information sharing agreements, memoranda of understanding, and other documentation.
+
+Organizations take steps to ensure that personally identifiable information is only processed for authorized purposes, including training organizational personnel on the authorized processing of personally identifiable information and monitoring and auditing organizational use of personally identifiable information.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **PT-02(01) Data Tagging**: Attach data tags containing [Assignment: organization-defined authorized processing] to [Assignment: organization-defined elements of personally identifiable information].
+- **PT-02(02) Automation**: Manage enforcement of the authorized processing of personally identifiable information using [Assignment: organization-defined automated mechanisms].
+
+## Patrones que referencian este control
+
+- [SP-027 · Uso seguro de LLM](../../../patrones/SP-027/README.md)
+- [SP-039 · Cifrado del lado cliente y privacidad](../../../patrones/SP-039/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+- [SP-052 · Identidad descentralizada y credenciales verificables](../../../patrones/SP-052/README.md)
+- [SP-053 · Pruebas de conocimiento cero](../../../patrones/SP-053/README.md)
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: APO14
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: P2.1, P3.1, P4.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.5.4, A.7.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: CON.2
+- **anssi**: SecNumCloud.19.3
+- **osfi_b13**: B-13.1.3
+- **finma_circular**: IV.D(78), IV.D(79)
+- **gdpr**: Art.12(1), Art.12(7), Art.13(1), Art.13(2), Art.14(1), Art.14(2), Art.5(1)(a), Art.6(1)
+- **dora**: 
+- **bio2**: 5.34
+- **rbi_csf**: Annex1.15
+- **fisc**: FISC.O9
+- **lgpd_bcb**: LGPD.Art.6, LGPD.Art.7, LGPD.Art.10, LGPD.Art.23-26, LGPD.BCB.Integration
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.4.11
+- **dnb_good_practice**: 
+- **cra**: CRA.I.2g
+- **swift_cscf**: 
+- **cbb_tm**: TM-9
+- **cbuae**: CR-5
+- **nca_ecc**: 2-7
+- **bom_ctrm**: 3.10
+- **cbe_csf**: CTO-2
+- **cbn_csf**: Part3.4, Part5.1, Part7.1
+- **popia**: s11, s57-59, s9
+- **sa_js2**: JS2-8.2
+- **bot_cyber**: 
+- **ecb_croe**: CROE.2.3.3
+- **ffiec_is**: II.C.16
+- **iosco_cyber**: PROT-3
+- **sebi_cscrf**: DATALOC, PR.DS
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.9
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FPR
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 06.a, 06.b, 13.a, 13.c, 13.e
+- **iso_27799**: 18.1, 18.2, 5.3, 8.2
+- **lloyds_ms**: MS7.1
+- **naic_ds**: 
+- **nhs_dspt**: NDG-1.1, NDG-10.2, NDG-5.2
+- **pra_ss1_23**: 
+- **solvency_ii**: Art.49(3), EIOPA-Cloud-GL9
+- **owasp_masvs_v2**: MASVS-PRIVACY-1, MASVS-PRIVACY-2
+- **csa_ccm_v4**: DSP-08, DSP-12
+- **csa_aicm**: DSP-08, DSP-12
+- **ccss_v9**: 
+- **mica**: Art.62(9), Art.98(1)
+- **basel_sco60**: 
+- **bssc**: GSP-09
+- **sec_custody_digital**: 
+- **dpdpa**: Act.4, Act.6(6), Act.7, Act.9(3), Rules.Sch2
+- **nist_ai_rmf_1**: GOVERN 1.1, MAP 1.1
+- **eu_ai_act**: Art.4a, Art.50(3)
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GC.3.1
+- **bsi_c5**: INQ-01
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,112 @@
+# PM-26 · Complaint Management
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PM-26.json)
+
+## Requisito original (inglés)
+
+Implement a process for receiving and responding to complaints, concerns, or questions from individuals about the organizational security and privacy practices that includes:
+a. Mechanisms that are easy to use and readily accessible by the public;
+b. All information necessary for successfully filing complaints;
+c. Tracking mechanisms to ensure all complaints received are reviewed and addressed within [Assignment: organization-defined time period];
+d. Acknowledgement of receipt of complaints, concerns, or questions from individuals within [Assignment: organization-defined time period]; and
+e. Response to complaints, concerns, or questions from individuals within [Assignment: organization-defined time period].
+
+## Orientación complementaria
+
+Complaints, concerns, and questions from individuals can serve as valuable sources of input to organizations and ultimately improve operational models, uses of technology, data collection practices, and controls. Mechanisms that can be used by the public include telephone hotline, email, or web-based forms. The information necessary for successfully filing complaints includes contact information for the senior agency official for privacy or other official designated to receive complaints. Privacy complaints may also include personally identifiable information which is handled in accordance with relevant policies and processes.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC2.3, P8.1
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: CON.2
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 5.34
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 4.4
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **bot_cyber**: 
+- **iosco_cyber**: REG-1
+- **nydfs_500**: 500.17
+- **sebi_cscrf**: RC.CO, RS.CO
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 06.b, 13.c, 13.d
+- **iso_27799**: 16.3, 18.2
+- **lloyds_ms**: MS7.1
+- **naic_ds**: 6-a
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: Act.13, Act.8(10), Act.8(9), Rules.14(1)-(2), Rules.14(3), Rules.9
+- **nist_ai_rmf_1**: GOVERN 5.1, GOVERN 5.2, MAP 5.2, MEASURE 3.3, MANAGE 4.1
+- **eu_ai_act**: Art.27, Art.86
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: PERF.4.1
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

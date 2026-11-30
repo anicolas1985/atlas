@@ -39,3 +39,8 @@ flowchart LR
 - [Secretos y variables](../secretos-y-variables/README.md)
 - [Contenedores y Kubernetes](../contenedores-y-kubernetes/README.md)
 - [Redes y comunicaciones](../redes-y-comunicaciones/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-09 · Cloud y plataformas](../osa/capacidades/CA-09/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

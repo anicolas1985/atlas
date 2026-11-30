@@ -1,0 +1,113 @@
+# SC-11 · Trusted Path
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SC-11.json)
+
+## Requisito original (inglés)
+
+a. Provide a [Selection (one): physically; logically] isolated trusted communications path for communications between the user and the trusted components of the system; and
+b. Permit users to invoke the trusted communications path for communications between the user and the following security functions of the system, including at a minimum, authentication and re-authentication: [Assignment: organization-defined security functions].
+
+## Orientación complementaria
+
+Trusted paths are mechanisms by which users can communicate (using input devices such as keyboards) directly with the security functions of systems with the requisite assurance to support security policies. Trusted path mechanisms can only be activated by users or the security functions of organizational systems. User responses that occur via trusted paths are protected from modification by and disclosure to untrusted applications. Organizations employ trusted paths for trustworthy, high-assurance connections between security functions of systems and users, including during system logons. The original implementations of trusted paths employed an out-of-band signal to initiate the path, such as using the <BREAK> key, which does not transmit characters that can be spoofed. In later implementations, a key combination that could not be hijacked was used (e.g., the <CTRL> + <ALT> + <DEL> keys). Such key combinations, however, are platform-specific and may not provide a trusted path implementation in every case. The enforcement of trusted communications paths is provided by a specific implementation that meets the reference monitor concept.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **SC-11(01) Irrefutable Communications Path**: a. Provide a trusted communications path that is irrefutably distinguishable from other communications paths; and
+b. Initiate the trusted communications path for communications between the [Assignment: organization-defined security functions] of the system and the user.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.DS-02, PR.DS-10
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.24, Hygiene.28, SecNumCloud.14.2
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.B.d(59), IV.C(63)
+- **gdpr**: Art.32(1)(a)
+- **dora**: 
+- **bio2**: 
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **qatar_nia**: CS
+- **uae_ia**: T8
+- **ffiec_is**: II.C.9
+- **cmmc_2**: SC
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FRU/FTA/FTP
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: 
+- **bot_cyber**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

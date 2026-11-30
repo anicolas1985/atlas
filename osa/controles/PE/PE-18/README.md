@@ -1,0 +1,120 @@
+# PE-18 · Location of System Components
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PE-18.json)
+
+## Requisito original (inglés)
+
+Position system components within the facility to minimize potential damage from [Assignment: organization-defined physical and environmental hazards] and to minimize the opportunity for unauthorized access.
+
+## Orientación complementaria
+
+Physical and environmental hazards include floods, fires, tornadoes, earthquakes, hurricanes, terrorism, vandalism, an electromagnetic pulse, electrical interference, and other forms of incoming electromagnetic radiation. Organizations consider the location of entry points where unauthorized individuals, while not being granted access, might nonetheless be near systems. Such proximity can increase the risk of unauthorized access to organizational communications using wireless packet sniffers or microphones, or unauthorized disclosure of information.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: True
+
+## Mejoras de control
+
+- **PE-18(01) Facility Site**: 
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.10, A.7.5, A.7.8
+- **iso_27002_2022**: 5.10, 7.5, 7.8
+- **cobit_2019**: DSS01, DSS05
+- **pci_dss_v4**: 9.2.3
+- **nist_csf_2**: PR.AA-06, PR.IR-02
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.5
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: INF.1, INF.2
+- **anssi**: Hygiene.37, Hygiene.38, SecNumCloud.12.1
+- **osfi_b13**: B-13.2.6
+- **finma_circular**: IV.A(28), IV.D(81)
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 7.3, 7.8
+- **rbi_csf**: Annex1.3, ITGRCA.18
+- **fisc**: FISC.F1
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.1.1
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-10
+- **nca_ecc**: 1-11
+- **qatar_nia**: PS
+- **sama_csf**: 3.7
+- **uae_ia**: T6
+- **bog_cisd**: CISD-XIV
+- **bom_ctrm**: 3.5
+- **cbe_csf**: CTO-10
+- **sa_js2**: JS2-PE
+- **bot_cyber**: A2.4
+- **ecb_croe**: CROE.2.3.6
+- **ffiec_is**: II.C.8
+- **hipaa_sr**: §164.310(a)(1), §164.310(b), §164.310(c)
+- **iosco_cyber**: PROT-5
+- **sebi_cscrf**: PR.PE
+- **cmmc_2**: PE
+- **nerc_cip**: CIP-006-6
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: D
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 7
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 08.a
+- **iso_27799**: 11.1, 11.2
+- **lloyds_ms**: PHYS.1
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.5
+- **owasp_masvs_v2**: MASVS-PLATFORM-3
+- **csa_ccm_v4**: DCS-15
+- **csa_aicm**: DCS-15
+- **ccss_v9**: 1.03.4
+- **mica**: 
+- **basel_sco60**: SCO60.64
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: GEB.1.4, GEB.2.3, GEB.6.2, GEB.6.3, GEB.6.4, GEB.9.7, GEB.10.3
+- **bsi_c5**: AM-10
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

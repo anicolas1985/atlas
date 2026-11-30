@@ -1,0 +1,134 @@
+# IR-03 · Incident Response Testing
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/IR-03.json)
+
+## Requisito original (inglés)
+
+Test the effectiveness of the incident response capability for the system [Assignment: organization-defined frequency] using the following tests: [Assignment: organization-defined tests].
+
+## Orientación complementaria
+
+Organizations test incident response capabilities to determine their effectiveness and identify potential weaknesses or deficiencies. Incident response testing includes the use of checklists, walk-through or tabletop exercises, and simulations (parallel or full interrupt). Incident response testing can include a determination of the effects on organizational operations and assets and individuals due to incident response. The use of qualitative and quantitative data aids in determining the effectiveness of incident response processes.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **IR-03(01) Automated Testing**: Test the incident response capability using [Assignment: organization-defined automated mechanisms].
+- **IR-03(02) Coordination with Related Plans**: Coordinate incident response testing with organizational elements responsible for related plans.
+- **IR-03(03) Continuous Improvement**: Use qualitative and quantitative data from testing to:
+a. Determine the effectiveness of incident response processes;
+b. Continuously improve incident response processes; and
+c. Provide incident response measures and metrics that are accurate, consistent, and in a reproducible format.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-025 · Monitoreo y detección avanzada](../../../patrones/SP-025/README.md)
+- [SP-034 · Ciberresiliencia](../../../patrones/SP-034/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-036 · Respuesta a incidentes](../../../patrones/SP-036/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: DSS02
+- **pci_dss_v4**: 12.10.2
+- **nist_csf_2**: ID.IM-02
+- **cis_controls_v8**: CIS 17.7
+- **soc2_tsc**: CC7.3, CC7.4, CC7.5
+- **finos_ccc**: 
+- **iso_42001_2023**: A.8.4
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(b)
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-6.1, SS1/21-6.2
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.35, SecNumCloud.17.2
+- **osfi_b13**: B-13.2.5, B-13.3.4, B-13.3.5
+- **finma_circular**: IV.A(41), IV.D(75), IV.D(76), IV.D(77)
+- **gdpr**: Art.32(1)(d), Art.33(5)
+- **dora**: Art.17(2), Art.24(1)
+- **bio2**: 5.24, 5.27
+- **rbi_csf**: Annex1.19, ITGRCA.27
+- **fisc**: FISC.O4
+- **lgpd_bcb**: BCB.Art.5
+- **hkma_tme1**: 8.2
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.11.2
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-13
+- **cbuae**: CR-9
+- **nca_ecc**: 2-13
+- **qatar_nia**: IM
+- **sama_csf**: 3.6
+- **uae_ia**: T11
+- **bog_cisd**: CISD-VII, CISD-X
+- **bom_ctrm**: 5.1
+- **cbe_csf**: CD-2
+- **cbn_csf**: Part3.6, Part3.8
+- **sa_js2**: JS2-7.4
+- **bot_cyber**: A1.5
+- **cpmi_pfmi**: CG.RR, CG.TE, PFMI.P17
+- **ecb_croe**: CROE.2.5.1, CROE.2.6.1
+- **ffiec_is**: III.D
+- **hipaa_sr**: §164.308(a)(6)(i)
+- **iosco_cyber**: RR-1, RR-5, TEST-1, TEST-4
+- **nydfs_500**: 500.16
+- **sebi_cscrf**: CCMP, RS.MA
+- **cmmc_2**: IR
+- **nerc_cip**: CIP-008-6
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: RESPONSE
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.10
+- **tiber_eu**: TIBER.BT, TIBER.CLOSE
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: INC-1
+- **hitrust_csf**: 11.a
+- **iso_27799**: 16.1
+- **lloyds_ms**: CRM.3, MS8.5, MS9.2
+- **naic_ds**: 4F-a
+- **nhs_dspt**: NDG-6.1
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.9
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: BCR-10, SEF-04
+- **csa_aicm**: BCR-10, SEF-04
+- **ccss_v9**: 1.06.3
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: SEC-CD-11
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.06.03
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: D1.c, D2.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: REA.1.3
+- **bsi_c5**: OPS-23, SIM-03
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

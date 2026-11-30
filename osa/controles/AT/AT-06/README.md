@@ -1,0 +1,122 @@
+# AT-06 · Training Feedback
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AT-06.json)
+
+## Requisito original (inglés)
+
+Provide feedback on organizational training results to the following personnel [Assignment: organization-defined frequency]: [Assignment: organization-defined personnel].
+
+## Orientación complementaria
+
+Training feedback includes awareness training results and role-based training results. Training results, especially failures of personnel in critical roles, can be indicative of a potentially serious problem. Therefore, it is important that senior managers are made aware of such situations so that they can take appropriate response actions. Training feedback supports the evaluation and update of organizational training described in AT-02b and AT-03b.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: APO07, BAI08
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.6
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(g)
+- **apra_cps_234**: Para 19-20
+- **mas_trm**: 
+- **pra_op_resilience**: SS1/21-6.2
+- **bsi_grundschutz**: ORP.3
+- **anssi**: Hygiene.1, RGS.1.2, SecNumCloud.8.3
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(47), IV.B.a(48), IV.B.a(49), IV.B.b(50), IV.B.b(51), IV.E(92), IV.E(93), IV.F(97)
+- **gdpr**: Art.39(1)(b), Art.47(2)(n)
+- **dora**: Art.13(6), Art.5(4)
+- **bio2**: 6.3
+- **rbi_csf**: Annex1.14, Annex1.23
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.50, BCB.Art.4
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.9.1, DNB.9.3
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-3
+- **cbuae**: CR-11
+- **nca_ecc**: 1-10
+- **qatar_nia**: HR
+- **sama_csf**: 1.6
+- **uae_ia**: T5
+- **bog_cisd**: CISD-XV
+- **bom_ctrm**: 3.8
+- **cbe_csf**: GOV-4
+- **cbn_csf**: Part8
+- **sa_js2**: JS2-8.6
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.GOV, CG.LE
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2, CROE.2.8.1
+- **ffiec_is**: I.A, II.C.7(e)
+- **hipaa_sr**: §164.308(a)(5)(i), §164.308(a)(5)(ii)(A)
+- **iosco_cyber**: PROT-4
+- **sebi_cscrf**: CAPACITY, PR.AT
+- **cmmc_2**: AT
+- **nerc_cip**: CIP-004-7
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.10
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.5.1, SYSC 13.6.1
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 02.b
+- **iso_27799**: 7.2
+- **lloyds_ms**: MS8.13
+- **naic_ds**: 4-training
+- **nhs_dspt**: NDG-2.2, NDG-3.1, NDG-6.4
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MAP 3.4
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B6.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: SENS.1.2
+- **bsi_c5**: HR-03
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

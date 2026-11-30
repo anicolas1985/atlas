@@ -1,0 +1,123 @@
+# RA-10 · Threat Hunting
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/RA-10.json)
+
+## Requisito original (inglés)
+
+a. Establish and maintain a cyber threat hunting capability to:
+1. Search for indicators of compromise in organizational systems; and
+2. Detect, track, and disrupt threats that evade existing controls; and
+b. Employ the threat hunting capability [Assignment: organization-defined frequency].
+
+## Orientación complementaria
+
+Threat hunting is an active means of cyber defense in contrast to traditional protection measures, such as firewalls, intrusion detection and prevention systems, quarantining malicious code in sandboxes, and Security Information and Event Management technologies and systems. Cyber threat hunting involves proactively searching organizational systems, networks, and infrastructure for advanced threats. The objective is to track and disrupt cyber adversaries as early as possible in the attack sequence and to measurably improve the speed and accuracy of organizational responses. Indications of compromise include unusual network traffic, unusual file changes, and the presence of malicious code. Threat hunting teams leverage existing threat intelligence and may create new threat intelligence, which is shared with peer organizations, Information Sharing and Analysis Organizations (ISAO), Information Sharing and Analysis Centers (ISAC), and relevant government departments and agencies.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.7
+- **iso_27002_2022**: 5.7
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: DE.AE-06, DE.AE-07
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 12
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 5.7
+- **rbi_csf**: Annex1.13, Annex1.18, ITGRCA.26
+- **fisc**: 
+- **lgpd_bcb**: BCB.Art.6
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-11, TM-12
+- **cbuae**: CR-3
+- **nca_ecc**: 2-13
+- **qatar_nia**: RM
+- **sama_csf**: 1.9, 3.6
+- **uae_ia**: T2
+- **bom_ctrm**: 4.1
+- **cbe_csf**: CD-1
+- **cbn_csf**: Part3.5, Part4
+- **sa_js2**: JS2-7.3, JS2-7.6
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.DE, CG.ID, CG.SA
+- **ecb_croe**: CROE.2.4, CROE.2.6.2, CROE.2.7.1
+- **ffiec_is**: II.A, II.A.1, III.A
+- **iosco_cyber**: DET-3, ID-3, SA-1
+- **sebi_cscrf**: DE.CM, DE.DP, DE.VA, ID.RA, SOC, VAPT
+- **cmmc_2**: RA
+- **nerc_cip**: CIP-015-1
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: CBEST.2, CBEST.4
+- **tiber_eu**: TIBER.RT, TIBER.TTI
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: CRA-1, MON-3, ST-2, TM-1
+- **hitrust_csf**: 09.c, 10.e
+- **iso_27799**: 
+- **lloyds_ms**: CRM.2, MS10.2
+- **naic_ds**: 
+- **nhs_dspt**: NDG-9.8
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: C2.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: DET.5.6
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

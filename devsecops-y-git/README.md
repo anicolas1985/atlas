@@ -42,3 +42,10 @@ flowchart LR
 - [Aplicaciones y productos digitales](../aplicaciones-y-productos/README.md)
 - [APIs e integraciones](../apis-e-integraciones/README.md)
 - [Fraude digital](../fraude-digital/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-03 · Cadena de suministro y terceros](../osa/capacidades/CA-03/README.md)
+- [CA-07 · Aplicaciones y APIs](../osa/capacidades/CA-07/README.md)
+- [CA-09 · Cloud y plataformas](../osa/capacidades/CA-09/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

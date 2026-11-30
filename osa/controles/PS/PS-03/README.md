@@ -1,0 +1,130 @@
+# PS-03 · Personnel Screening
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/PS-03.json)
+
+## Requisito original (inglés)
+
+a. Screen individuals prior to authorizing access to the system; and
+b. Rescreen individuals in accordance with [Assignment: organization-defined conditions requiring rescreening and, where rescreening is so indicated, the frequency of rescreening].
+
+## Orientación complementaria
+
+Personnel screening and rescreening activities reflect applicable laws, executive orders, directives, regulations, policies, standards, guidelines, and specific criteria established for the risk designations of assigned positions. Examples of personnel screening include background investigations and agency checks. Organizations may define different rescreening conditions and frequencies for personnel accessing systems based on types of information processed, stored, or transmitted by the systems.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **PS-03(01) Classified Information**: Verify that individuals accessing a system processing, storing, or transmitting classified information are cleared and indoctrinated to the highest classification level of the information to which they have access on the system.
+- **PS-03(02) Formal Indoctrination**: Verify that individuals accessing a system processing, storing, or transmitting types of classified information that require formal indoctrination, are formally indoctrinated for all the relevant types of information to which they have access on the system.
+- **PS-03(03) Information Requiring Special Protective Measures**: Verify that individuals accessing a system processing, storing, or transmitting information requiring special protection:
+a. Have valid access authorizations that are demonstrated by assigned official government duties; and
+b. Satisfy [Assignment: organization-defined additional personnel screening criteria].
+- **PS-03(04) Citizenship Requirements**: Verify that individuals accessing a system processing, storing, or transmitting [Assignment: organization-defined information types] meet [Assignment: organization-defined citizenship requirements].
+
+## Patrones que referencian este control
+
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+- [SP-026 · Entorno PCI completo](../../../patrones/SP-026/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.6.1
+- **iso_27002_2022**: 6.1
+- **cobit_2019**: APO07
+- **pci_dss_v4**: 12.7.1
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: CC1.4
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.6
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.2
+- **anssi**: Hygiene.7, SecNumCloud.8.1
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48), IV.F(100)
+- **gdpr**: Art.28(3)(b), Art.32(4)
+- **dora**: Art.5(4)
+- **bio2**: 6.1
+- **rbi_csf**: 
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.47
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.8.1
+- **dnb_good_practice**: DNB.8.1, DNB.8.4
+- **cra**: 
+- **swift_cscf**: SWIFT.5.3A
+- **nca_ecc**: 1-9
+- **qatar_nia**: HR
+- **sama_csf**: 1.7
+- **uae_ia**: T5
+- **bog_cisd**: CISD-XV
+- **bom_ctrm**: 3.8
+- **cbe_csf**: CD-1, GOV-2
+- **cbn_csf**: Part1.2, Part9
+- **popia**: s19
+- **sa_js2**: JS2-8.6
+- **bot_cyber**: A1.4
+- **cpmi_pfmi**: CG.GOV
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2
+- **ffiec_is**: II.C.7, II.C.7(a)
+- **hipaa_sr**: §164.308(a)(3)(i), §164.308(a)(3)(ii)(A), §164.308(a)(3)(ii)(B)
+- **iosco_cyber**: GOV-4
+- **nydfs_500**: 500.10
+- **sebi_cscrf**: GV.RR
+- **cmmc_2**: PS
+- **nerc_cip**: CIP-004-7
+- **nrc_73_54**: RG5.71-C-PS
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: WORKFORCE
+- **api_1164**: Sec 13
+- **awia**: AWWA Sec 8
+- **iaea_nss**: Sec 9
+- **pci_pts**: H
+- **fips_140**: 
+- **cbest**: CBEST.8
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.6.4
+- **fda_21_cfr_11**: §11.10(i), §11.100(b)
+- **fda_cyber**: 
+- **hitrust_csf**: 02.a
+- **iso_27799**: 7.1, 9.3
+- **lloyds_ms**: 
+- **naic_ds**: 4-personnel, 4B
+- **nhs_dspt**: 
+- **pra_ss1_23**: P2.4
+- **solvency_ii**: Art.42
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: HRS-01
+- **csa_aicm**: HRS-01
+- **ccss_v9**: 1.04.4
+- **mica**: 
+- **basel_sco60**: SCO60.55, SCO60.62
+- **bssc**: GSP-04
+- **sec_custody_digital**: SEC-CD-16
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.09.01
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B1.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: PERS.3.5, PERS.3.6, PERS.5.3, BES.4.9
+- **bsi_c5**: HR-01, IAM-07
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

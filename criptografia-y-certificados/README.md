@@ -42,3 +42,9 @@ flowchart LR
 - [Secretos y variables](../secretos-y-variables/README.md)
 - [Protección de datos](../proteccion-de-datos/README.md)
 - [Fraude digital](../fraude-digital/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-04 · Identidad y accesos](../osa/capacidades/CA-04/README.md)
+- [CA-08 · Datos e información](../osa/capacidades/CA-08/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

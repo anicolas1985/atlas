@@ -45,3 +45,9 @@ flowchart LR
 - [Aplicaciones y productos digitales](../aplicaciones-y-productos/README.md)
 - [APIs e integraciones](../apis-e-integraciones/README.md)
 - [DevSecOps y Git](../devsecops-y-git/README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-04 · Identidad y accesos](../osa/capacidades/CA-04/README.md)
+- [CA-05 · Dispositivos y endpoints](../osa/capacidades/CA-05/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

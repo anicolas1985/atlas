@@ -1,0 +1,23 @@
+# SA · System and Services Acquisition
+
+[Volver a controles](../README.md)
+
+- [SA-01 · Policy and Procedures](SA-01/README.md)
+- [SA-02 · Allocation of Resources](SA-02/README.md)
+- [SA-03 · System Development Life Cycle](SA-03/README.md)
+- [SA-04 · Acquisition Process](SA-04/README.md)
+- [SA-05 · System Documentation](SA-05/README.md)
+- [SA-06 · Software Usage Restrictions](SA-06/README.md) (retirado)
+- [SA-07 · User-installed Software](SA-07/README.md) (retirado)
+- [SA-08 · Security and Privacy Engineering Principles](SA-08/README.md)
+- [SA-09 · External System Services](SA-09/README.md)
+- [SA-10 · Developer Configuration Management](SA-10/README.md)
+- [SA-11 · Developer Testing and Evaluation](SA-11/README.md)
+- [SA-15 · Development Process, Standards, and Tools](SA-15/README.md)
+- [SA-16 · Developer-provided Training](SA-16/README.md)
+- [SA-17 · Developer Security and Privacy Architecture and Design](SA-17/README.md)
+- [SA-20 · Customized Development of Critical Components](SA-20/README.md)
+- [SA-21 · Developer Screening](SA-21/README.md)
+- [SA-22 · Unsupported System Components](SA-22/README.md)
+- [SA-23 · Specialization](SA-23/README.md)
+- [SA-24 · Design For Cyber Resiliency](SA-24/README.md)

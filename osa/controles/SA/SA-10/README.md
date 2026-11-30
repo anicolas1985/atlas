@@ -1,0 +1,138 @@
+# SA-10 · Developer Configuration Management
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-10.json)
+
+## Requisito original (inglés)
+
+Require the developer of the system, system component, or system service to:
+a. Perform configuration management during system, component, or service [Selection (one or more): design; development; implementation; operation; disposal];
+b. Document, manage, and control the integrity of changes to [Assignment: organization-defined configuration items under configuration management];
+c. Implement only organization-approved changes to the system, component, or service;
+d. Document approved changes to the system, component, or service and the potential security and privacy impacts of such changes; and
+e. Track security flaws and flaw resolution within the system, component, or service and report findings to [Assignment: organization-defined personnel].
+
+## Orientación complementaria
+
+Organizations consider the quality and completeness of configuration management activities conducted by developers as direct evidence of applying effective security controls. Controls include protecting the master copies of material used to generate security-relevant portions of the system hardware, software, and firmware from unauthorized modification or destruction. Maintaining the integrity of changes to the system, system component, or system service requires strict configuration control throughout the system development life cycle to track authorized changes and prevent unauthorized changes.
+
+The configuration items that are placed under configuration management include the formal model; the functional, high-level, and low-level design specifications; other design data; implementation documentation; source code and hardware schematics; the current running version of the object code; tools for comparing new versions of security-relevant hardware descriptions and source code with previous versions; and test fixtures and documentation. Depending on the mission and business needs of organizations and the nature of the contractual relationships in place, developers may provide configuration management support during the operations and maintenance stage of the system development life cycle.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SA-10(01) Software and Firmware Integrity Verification**: Require the developer of the system, system component, or system service to enable integrity verification of software and firmware components.
+- **SA-10(02) Alternative Configuration Management Processes**: Provide an alternate configuration management process using organizational personnel in the absence of a dedicated developer configuration management team.
+- **SA-10(03) Hardware Integrity Verification**: Require the developer of the system, system component, or system service to enable integrity verification of hardware components.
+- **SA-10(04) Trusted Generation**: Require the developer of the system, system component, or system service to employ tools for comparing newly generated versions of security-relevant hardware descriptions, source code, and object code with previous versions.
+- **SA-10(05) Mapping Integrity for Version Control**: Require the developer of the system, system component, or system service to maintain the integrity of the mapping between the master build data describing the current version of security-relevant hardware, software, and firmware and the on-site master copy of the data for the current version.
+- **SA-10(06) Trusted Distribution**: Require the developer of the system, system component, or system service to execute procedures for ensuring that security-relevant hardware, software, and firmware updates distributed to the organization are exactly as specified by the master copies.
+- **SA-10(07) Security and Privacy Representatives**: Require [Assignment: organization-defined security and privacy representatives] to be included in the [Assignment: organization-defined configuration change management and control process].
+
+## Patrones que referencian este control
+
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-038 · Gestión de vulnerabilidades y parcheo](../../../patrones/SP-038/README.md)
+- [SP-039 · Cifrado del lado cliente y privacidad](../../../patrones/SP-039/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.8.9, A.8.28, A.8.30, A.8.32
+- **iso_27002_2022**: 8.9, 8.28, 8.30, 8.32
+- **cobit_2019**: BAI03, BAI06
+- **pci_dss_v4**: 
+- **nist_csf_2**: ID.RA-09, PR.PS-02, PR.PS-03, PR.PS-06
+- **cis_controls_v8**: CIS 16.2
+- **soc2_tsc**: CC8.1
+- **finos_ccc**: 
+- **iso_42001_2023**: A.6.1.3, A.6.2.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(e)
+- **apra_cps_234**: 
+- **mas_trm**: 6
+- **pra_op_resilience**: SS1/21-11.1
+- **bsi_grundschutz**: 
+- **anssi**: Hygiene.34, Hygiene.36, SecNumCloud.15.4
+- **osfi_b13**: B-13.2.3, B-13.3.2
+- **finma_circular**: IV.A(36), IV.A(37), IV.A(38), IV.A(39)
+- **gdpr**: Art.25(1), Art.32(1)(d)
+- **dora**: Art.8(5), Art.9(4)(e)
+- **bio2**: 8.25, 8.30, 8.32, 8.4
+- **rbi_csf**: Annex1.6, ITGRCA.14
+- **fisc**: FISC.T6, FISC.O3, FISC.O10
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.9.5
+- **dnb_good_practice**: DNB.10.1, DNB.10.5
+- **cra**: CRA.I.1, CRA.I.2f
+- **swift_cscf**: 
+- **cbb_tm**: TM-7
+- **cbuae**: CR-6
+- **nca_ecc**: 1-6, 2-3
+- **qatar_nia**: SD
+- **sama_csf**: 3.2
+- **uae_ia**: T10
+- **bog_cisd**: CISD-SDLC
+- **bom_ctrm**: 3.11, 3.6
+- **cbe_csf**: CTO-12, CTO-4
+- **sa_js2**: JS2-SA
+- **bcbs_239**: Principle 3
+- **bot_cyber**: A2.7
+- **ffiec_is**: II.C.10, II.C.17
+- **iosco_cyber**: PROT-6
+- **sebi_cscrf**: PR.AS, PR.IP
+- **cmmc_2**: CM
+- **nerc_cip**: CIP-013-2
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: B, F
+- **fips_140**: FIPS 140-3 §7.11, FIPS 140-3 §7.5
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 3 — SAR
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.1, SYSC 13.7.4
+- **fda_21_cfr_11**: §11.10(a)
+- **fda_cyber**: 524B-1, PU-1, SA-3, SBOM-1, SBOM-2
+- **hitrust_csf**: 09.a, 10.d
+- **iso_27799**: 14.2
+- **lloyds_ms**: MS8.4
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: P3.1, P3.3, P3.4
+- **solvency_ii**: EIOPA-ICT-4.11
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: SCO60.52
+- **bssc**: NOS-02, TIS-08
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: PO.1.3, PS.1.1, PS.3.1, PW.1.2, PW.4.1, RV.1.1, RV.2.1, RV.2.2
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A4.b
+- **owasp_llm_top10_2026**: LLM04, LLM05
+- **bsi_grundschutz_pp**: BES.5.9, BES.5.10, DEV.2.4, DEV.4.7, DEV.4.10, DEV.5.3, DEV.6.1, DEV.7.1
+- **bsi_c5**: DEV-03, DEV-09, DEV-10
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

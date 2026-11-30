@@ -1,0 +1,125 @@
+# AC-11 · Device Lock
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AC-11.json)
+
+## Requisito original (inglés)
+
+a. Prevent further access to the system by [Selection (one or more): initiating a device lock after [Assignment: organization-defined time period] of inactivity; requiring the user to initiate a device lock before leaving the system unattended]; and
+b. Retain the device lock until the user reestablishes access using established identification and authentication procedures.
+
+## Orientación complementaria
+
+Device locks are temporary actions taken to prevent logical access to organizational systems when users stop work and move away from the immediate vicinity of those systems but do not want to log out because of the temporary nature of their absences. Device locks can be implemented at the operating system level or at the application level. A proximity lock may be used to initiate the device lock (e.g., via a Bluetooth-enabled device or dongle). User-initiated device locking is behavior or policy-based and, as such, requires users to take physical action to initiate the device lock. Device locks are not an acceptable substitute for logging out of systems, such as when organizations require users to log out at the end of workdays.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AC-11(01) Pattern-hiding Displays**: Conceal, via the device lock, information previously visible on the display with a publicly viewable image.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-008 · Servidor web público](../../../patrones/SP-008/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.7.7, A.8.1
+- **iso_27002_2022**: 7.7, 8.1
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 8.2.8, 9.2.4
+- **nist_csf_2**: 
+- **cis_controls_v8**: CIS 4.3
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: 
+- **mas_trm**: 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.4
+- **anssi**: SecNumCloud.10.6
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.B.d(59), IV.C(61)
+- **gdpr**: Art.32(1)(b)
+- **dora**: Art.9(4)(c)
+- **bio2**: 5.15, 7.7
+- **rbi_csf**: Annex1.8, ITGRCA.19
+- **fisc**: FISC.T2
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: SWIFT.2.6
+- **cbb_tm**: TM-6
+- **cbuae**: CR-4
+- **nca_ecc**: 2-2
+- **qatar_nia**: AC
+- **sama_csf**: 3.1
+- **uae_ia**: T9
+- **bog_cisd**: CISD-VIII
+- **bom_ctrm**: 3.3
+- **cbe_csf**: CTO-1
+- **cbn_csf**: Part3.2
+- **sa_js2**: JS2-7.1, JS2-8.1
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.PR
+- **ecb_croe**: CROE.2.3.1
+- **ffiec_is**: II.C.15
+- **hipaa_sr**: §164.310(b), §164.310(c), §164.312(a)(1), §164.312(a)(2)(iii)
+- **iosco_cyber**: PROT-1
+- **sebi_cscrf**: PR.AA
+- **cmmc_2**: AC
+- **nerc_cip**: CIP-007-6
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 5.8
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FRU/FTA/FTP
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: §11.10(d), §11.200(a)(1)(i), §11.200(a)(1)(ii)
+- **fda_cyber**: 
+- **hitrust_csf**: 01.c
+- **iso_27799**: 9.4
+- **lloyds_ms**: MS8.3
+- **naic_ds**: 4-access
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.4
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: HRS-03, UEM-06
+- **csa_aicm**: HRS-03, UEM-06
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.01.10
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: SENS.4.3, SENS.8.1, BER.3.12, BER.3.13, KONF.5.1
+- **bsi_c5**: AM-12, PS-08
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

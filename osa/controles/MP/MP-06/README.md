@@ -1,0 +1,134 @@
+# MP-06 · Media Sanitization
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/MP-06.json)
+
+## Requisito original (inglés)
+
+a. Sanitize [Assignment: organization-defined system media] prior to disposal, release out of organizational control, or release for reuse using [Assignment: organization-defined sanitization techniques and procedures]; and
+b. Employ sanitization mechanisms with the strength and integrity commensurate with the security category or classification of the information.
+
+## Orientación complementaria
+
+Media sanitization applies to all digital and non-digital system media subject to disposal or reuse, whether or not the media is considered removable. Examples include digital media in scanners, copiers, printers, notebook computers, workstations, network components, mobile devices, and non-digital media (e.g., paper and microfilm). The sanitization process removes information from system media such that the information cannot be retrieved or reconstructed. Sanitization techniques—including clearing, purging, cryptographic erase, de-identification of personally identifiable information, and destruction—prevent the disclosure of information to unauthorized individuals when such media is reused or released for disposal. Organizations determine the appropriate sanitization methods, recognizing that destruction is sometimes necessary when other methods cannot be applied to media requiring sanitization. Organizations use discretion on the employment of approved sanitization techniques and procedures for media that contains information deemed to be in the public domain or publicly releasable or information deemed to have no adverse impact on organizations or individuals if released for reuse or disposal. Sanitization of non-digital media includes destruction, removing a classified appendix from an otherwise unclassified document, or redacting selected sections or words from a document by obscuring the redacted sections or words in a manner equivalent in effectiveness to removing them from the document. NSA standards and policies control the sanitization process for media that contains classified information. NARA policies control the sanitization process for controlled unclassified information.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **MP-06(01) Review, Approve, Track, Document, and Verify**: Review, approve, track, document, and verify media sanitization and disposal actions.
+- **MP-06(02) Equipment Testing**: Test sanitization equipment and procedures [Assignment: organization-defined frequency] to ensure that the intended sanitization is being achieved.
+- **MP-06(03) Nondestructive Techniques**: Apply nondestructive sanitization techniques to portable storage devices prior to connecting such devices to the system under the following circumstances: [Assignment: organization-defined circumstances requiring sanitization of portable storage devices].
+- **MP-06(04) Controlled Unclassified Information**: 
+- **MP-06(05) Classified Information**: 
+- **MP-06(06) Media Destruction**: 
+- **MP-06(07) Dual Authorization**: Enforce dual authorization for the sanitization of [Assignment: organization-defined system media].
+- **MP-06(08) Remote Purging or Wiping of Information**: Provide the capability to purge or wipe information from [Assignment: organization-defined systems or system components] [Selection (one): remotely; under the following conditions: [Assignment: organization-defined conditions]].
+
+## Patrones que referencian este control
+
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+- [SP-015 · Trabajo remoto seguro](../../../patrones/SP-015/README.md)
+- [SP-026 · Entorno PCI completo](../../../patrones/SP-026/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.10, A.7.10, A.7.14, A.8.10
+- **iso_27002_2022**: 5.10, 7.10, 7.14, 8.10
+- **cobit_2019**: APO14, BAI09
+- **pci_dss_v4**: 3.2.1, 9.4.6, 9.4.7
+- **nist_csf_2**: 
+- **cis_controls_v8**: CIS 3.5, CIS 4.11
+- **soc2_tsc**: CC6.5, C1.2, P4.3
+- **finos_ccc**: CCC-C16
+- **iso_42001_2023**: A.4.3
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 11
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: CON.6
+- **anssi**: Hygiene.19, SecNumCloud.9.3
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.D(78), IV.E(83), IV.E(84)
+- **gdpr**: Art.17(1), Art.32(1)(a), Art.5(1)(f)
+- **dora**: Art.9(4)(b)
+- **bio2**: 7.10, 7.14, 8.10
+- **rbi_csf**: Annex1.12
+- **fisc**: FISC.O9, FISC.F4
+- **lgpd_bcb**: LGPD.Art.15-16
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.10.1, 8.1.4.10
+- **dnb_good_practice**: DNB.12.2
+- **cra**: CRA.I.2m, CRA.Info.8d
+- **swift_cscf**: 
+- **cbb_tm**: TM-9
+- **cbuae**: CR-5
+- **nca_ecc**: 2-7
+- **qatar_nia**: AM
+- **sama_csf**: 3.9
+- **uae_ia**: T4
+- **bog_cisd**: CISD-V
+- **cbe_csf**: CTO-2
+- **cbn_csf**: Part3.4
+- **popia**: s14, s19
+- **sa_js2**: JS2-8.2
+- **bot_cyber**: A2.2
+- **cpmi_pfmi**: CG.PR
+- **ecb_croe**: CROE.2.3.3
+- **ffiec_is**: II.C.13, II.C.13(c)
+- **hipaa_sr**: §164.310(d)(1), §164.310(d)(2)(i), §164.310(d)(2)(ii)
+- **nydfs_500**: 500.13
+- **sebi_cscrf**: PR.DS
+- **cmmc_2**: MP
+- **nerc_cip**: CIP-003-9, CIP-010-4, CIP-011-3
+- **nrc_73_54**: RG5.71-B-MA
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: K
+- **fips_140**: FIPS 140-3 §7.9
+- **cbest**: CBEST.9
+- **tiber_eu**: TIBER.CONF
+- **pci_hsm**: 5
+- **common_criteria**: CC Part 2 — FDP
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: SA-4
+- **hitrust_csf**: 06.b, 09.f
+- **iso_27799**: 
+- **lloyds_ms**: MS8.7
+- **naic_ds**: 4-asset, 4B
+- **nhs_dspt**: 
+- **pra_ss1_23**: P5.5
+- **solvency_ii**: DR.266-DataSec
+- **owasp_masvs_v2**: MASVS-STORAGE-1
+- **csa_ccm_v4**: CEK-14, DCS-01, DSP-02, DSP-16, UEM-13
+- **csa_aicm**: CEK-14, DCS-01, DSP-02, DSP-16, UEM-13
+- **ccss_v9**: 2.02.1, 2.02.2, 2.02.3
+- **mica**: Art.62(9)
+- **basel_sco60**: SCO60.63
+- **bssc**: GSP-09
+- **sec_custody_digital**: 
+- **dpdpa**: Act.8(7), Rules.8(1)
+- **nist_ai_rmf_1**: GOVERN 1.7
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 03.08.03
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B3.d, B3.e
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ASST.6.1, ASST.6.4, ASST.7.3, ASST.7.4, ASST.7.5, ASST.7.6, ASST.7.7, BES.6.2, SENS.5.5, SENS.5.6, KONF.3.6
+- **bsi_c5**: AM-07, AM-12, PS-08, PI-03
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

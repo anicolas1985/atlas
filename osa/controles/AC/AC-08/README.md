@@ -1,0 +1,128 @@
+# AC-08 · System Use Notification
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AC-08.json)
+
+## Requisito original (inglés)
+
+a. Display [Assignment: organization-defined system use notification message or banner] to users before granting access to the system that provides privacy and security notices consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines and state that:
+1. Users are accessing a U.S. Government system;
+2. System usage may be monitored, recorded, and subject to audit;
+3. Unauthorized use of the system is prohibited and subject to criminal and civil penalties; and
+4. Use of the system indicates consent to monitoring and recording;
+b. Retain the notification message or banner on the screen until users acknowledge the usage conditions and take explicit actions to log on to or further access the system; and
+c. For publicly accessible systems:
+1. Display system use information [Assignment: organization-defined conditions], before granting further access to the publicly accessible system;
+2. Display references, if any, to monitoring, recording, or auditing that are consistent with privacy accommodations for such systems that generally prohibit those activities; and
+3. Include a description of the authorized uses of the system.
+
+## Orientación complementaria
+
+System use notifications can be implemented using messages or warning banners displayed before individuals log in to systems. System use notifications are used only for access via logon interfaces with human users. Notifications are not required when human interfaces do not exist. Based on an assessment of risk, organizations consider whether or not a secondary system use notification is needed to access applications or other system resources after the initial network logon. Organizations consider system use notification messages or banners displayed in multiple languages based on organizational needs and the demographics of system users. Organizations consult with the privacy office for input regarding privacy messaging and the Office of the General Counsel or organizational equivalent for legal review and approval of warning banner content.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.8.5
+- **iso_27002_2022**: 8.5
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(i)
+- **apra_cps_234**: 
+- **mas_trm**: 9
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.4
+- **anssi**: SecNumCloud.10.1
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.B.d(59)
+- **gdpr**: Art.12(1), Art.13(1)
+- **dora**: Art.9(4)(c)
+- **bio2**: 5.15
+- **rbi_csf**: 
+- **fisc**: FISC.T2
+- **lgpd_bcb**: LGPD.Art.9
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **cbb_tm**: TM-6
+- **cbuae**: CR-4
+- **nca_ecc**: 2-2
+- **qatar_nia**: AC
+- **sama_csf**: 3.1
+- **uae_ia**: T9
+- **bog_cisd**: CISD-VIII
+- **bom_ctrm**: 3.3
+- **cbe_csf**: CTO-1
+- **popia**: s18
+- **bot_cyber**: 
+- **ffiec_is**: II.C.15
+- **iosco_cyber**: PROT-1
+- **cmmc_2**: AC
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FRU/FTA/FTP
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 01.c
+- **iso_27799**: 9.5
+- **lloyds_ms**: MS8.3
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: Art.50(1)
+- **nist_800_171_r3**: 03.01.09
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

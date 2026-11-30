@@ -1,0 +1,162 @@
+# AT-02 · Literacy Training and Awareness
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AT-02.json)
+
+## Requisito original (inglés)
+
+a. Provide security and privacy literacy training to system users (including managers, senior executives, and contractors):
+1. As part of initial training for new users and [Assignment: organization-defined frequency] thereafter; and
+2. When required by system changes or following [Assignment: organization-defined events];
+b. Employ the following techniques to increase the security and privacy awareness of system users [Assignment: organization-defined awareness techniques];
+c. Update literacy training and awareness content [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and
+d. Incorporate lessons learned from internal or external security incidents or breaches into literacy training and awareness techniques.
+
+## Orientación complementaria
+
+Organizations provide basic and advanced levels of literacy training to system users, including measures to test the knowledge level of users. Organizations determine the content of literacy training and awareness based on specific organizational requirements, the systems to which personnel have authorized access, and work environments (e.g., telework). The content includes an understanding of the need for security and privacy as well as actions by users to maintain security and personal privacy and to respond to suspected incidents. The content addresses the need for operations security and the handling of personally identifiable information.
+
+Awareness techniques include displaying posters, offering supplies inscribed with security and privacy reminders, displaying logon screen messages, generating email advisories or notices from organizational officials, and conducting awareness events. Literacy training after the initial training described in AT-02a.01 is conducted at a minimum frequency consistent with applicable laws, directives, regulations, and policies. Subsequent literacy training may be satisfied by one or more short ad hoc sessions and include topical information on recent attack schemes, changes to organizational security and privacy policies, revised security and privacy expectations, or a subset of topics from the initial training. Updating literacy training and awareness content on a regular basis helps to ensure that the content remains relevant. Events that may precipitate an update to literacy training and awareness content include, but are not limited to, assessment or audit findings, security incidents or breaches, or changes in applicable laws, executive orders, directives, regulations, policies, standards, and guidelines.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AT-02(01) Practical Exercises**: Provide practical exercises in literacy training that simulate events and incidents.
+- **AT-02(02) Insider Threat**: Provide literacy training on recognizing and reporting potential indicators of insider threat.
+- **AT-02(03) Social Engineering and Mining**: Provide literacy training on recognizing and reporting potential and actual instances of social engineering and social mining.
+- **AT-02(04) Suspicious Communications and Anomalous System Behavior**: Provide literacy training on recognizing suspicious communications and anomalous behavior in organizational systems using [Assignment: organization-defined indicators of malicious code].
+- **AT-02(05) Advanced Persistent Threat**: Provide literacy training on the advanced persistent threat.
+- **AT-02(06) Cyber Threat Environment**: a. Provide literacy training on the cyber threat environment; and
+b. Reflect current cyber threat information in system operations.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-013 · Seguridad de datos](../../../patrones/SP-013/README.md)
+- [SP-014 · Concientización y formación](../../../patrones/SP-014/README.md)
+- [SP-015 · Trabajo remoto seguro](../../../patrones/SP-015/README.md)
+- [SP-018 · Sistema de gestión de seguridad de información](../../../patrones/SP-018/README.md)
+- [SP-019 · Intercambio seguro de archivos](../../../patrones/SP-019/README.md)
+- [SP-021 · Colaboración en tiempo real](../../../patrones/SP-021/README.md)
+- [SP-024 · Patrón iPhone](../../../patrones/SP-024/README.md)
+- [SP-027 · Uso seguro de LLM](../../../patrones/SP-027/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-031 · Monitoreo y respuesta de seguridad](../../../patrones/SP-031/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-033 · Autenticación con passkeys](../../../patrones/SP-033/README.md)
+- [SP-035 · Pruebas ofensivas de seguridad](../../../patrones/SP-035/README.md)
+- [SP-036 · Respuesta a incidentes](../../../patrones/SP-036/README.md)
+- [SP-039 · Cifrado del lado cliente y privacidad](../../../patrones/SP-039/README.md)
+- [SP-043 · Métricas de seguridad](../../../patrones/SP-043/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+- [SP-048 · IA ofensiva y defensa ante deepfakes](../../../patrones/SP-048/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 7.3, A.6.3, A.8.7
+- **iso_27002_2022**: 6.3, 8.7
+- **cobit_2019**: APO07, APO13, BAI08
+- **pci_dss_v4**: 9.5.1.3, 12.6.1, 12.6.2, 12.6.3, 12.6.3.1, 12.6.3.2
+- **nist_csf_2**: PR.AT-01
+- **cis_controls_v8**: CIS 14.1, CIS 14.2, CIS 14.3, CIS 14.4, CIS 14.5, CIS 14.6, CIS 14.7, CIS 14.8
+- **soc2_tsc**: CC1.4, CC2.2
+- **finos_ccc**: 
+- **iso_42001_2023**: A.4.6, A.9.2
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(g)
+- **apra_cps_234**: Para 19-20
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: ORP.2, ORP.3
+- **anssi**: Hygiene.1, Hygiene.3, SecNumCloud.8.3
+- **osfi_b13**: B-13.1.1
+- **finma_circular**: IV.B.a(48), IV.B.a(49), IV.B.b(50), IV.B.b(51)
+- **gdpr**: Art.39(1)(b), Art.47(2)(n)
+- **dora**: Art.13(6), Art.5(4)
+- **bio2**: 6.3
+- **rbi_csf**: Annex1.14, Annex1.23, Annex1.24
+- **fisc**: FISC.O8
+- **lgpd_bcb**: LGPD.Art.47, LGPD.Art.50, BCB.Art.4
+- **hkma_tme1**: 4.3, 7.1
+- **mlps_2**: 8.1.8.2
+- **dnb_good_practice**: DNB.8.2, DNB.9.1, DNB.9.3
+- **cra**: 
+- **swift_cscf**: SWIFT.7.2
+- **cbb_tm**: TM-3
+- **cbuae**: CR-11
+- **nca_ecc**: 1-10
+- **qatar_nia**: HR
+- **sama_csf**: 1.6
+- **uae_ia**: T5
+- **bog_cisd**: CISD-X, CISD-XV
+- **bom_ctrm**: 3.8, 5.3
+- **cbe_csf**: CTO-8, GOV-4
+- **cbn_csf**: Part3.8, Part8
+- **sa_js2**: JS2-8.6
+- **bcbs_239**: Principle 1
+- **bot_cyber**: A1.1, A1.2, A1.4, A1.5, A4.2
+- **cpmi_pfmi**: CG.GOV, CG.LE
+- **ecb_croe**: CROE.2.1.2, CROE.2.3.2, CROE.2.8.2
+- **ffiec_is**: I.A, I.C, II.C.12, II.C.13(e), II.C.7, II.C.7(e)
+- **hipaa_sr**: §164.308(a)(5)(i), §164.308(a)(5)(ii)(A), §164.308(a)(5)(ii)(B), §164.308(a)(5)(ii)(D)
+- **iosco_cyber**: PROT-4
+- **nydfs_500**: 500.10, 500.14
+- **sebi_cscrf**: CAPACITY, PR.AT
+- **cmmc_2**: AT
+- **nerc_cip**: CIP-003-9, CIP-004-7, CIP-008-6, CIP-009-6
+- **nrc_73_54**: RG5.71-C-AT
+- **tsa_psd**: SD-2 Sec H
+- **ieee_1686**: 
+- **ferc_cip**: Order 888
+- **doe_c2m2**: WORKFORCE
+- **api_1164**: Sec 13
+- **awia**: AWWA Sec 8
+- **iaea_nss**: Sec 9
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.5.1, SYSC 13.6.1
+- **fda_21_cfr_11**: §11.10(i)
+- **fda_cyber**: 
+- **hitrust_csf**: 02.b
+- **iso_27799**: 7.2
+- **lloyds_ms**: MS8.13
+- **naic_ds**: 4-training, 4B
+- **nhs_dspt**: NDG-1.3, NDG-2.1, NDG-2.2, NDG-2.3, NDG-3.1
+- **pra_ss1_23**: P2.3, P3.6
+- **solvency_ii**: DR.266
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: HRS-11, HRS-12, HRS-13
+- **csa_aicm**: HRS-11, HRS-12, HRS-13, HRS-14
+- **ccss_v9**: 
+- **mica**: Art.62(7)
+- **basel_sco60**: SCO60.3, SCO60.60
+- **bssc**: GSP-03
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: GOVERN 2.2, GOVERN 4.1
+- **eu_ai_act**: Art.4
+- **nist_800_171_r3**: 03.02.01
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI09
+- **ncsc_caf**: B1.b, B6.a, B6.b, D2.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: PERS.3.2, PERS.3.7, PERS.4.2, PERS.5.2, SENS.1.1, SENS.1.2, SENS.2.1, SENS.2.2, SENS.2.3, SENS.2.4, SENS.2.5, SENS.2.6, SENS.2.7, SENS.2.8, SENS.3.1, SENS.3.2, SENS.3.3, SENS.4.1, SENS.4.2, SENS.4.3, SENS.5.1, SENS.5.2, SENS.5.3, SENS.5.4, SENS.5.5, SENS.5.6, SENS.6.1, SENS.6.2, SENS.7.1, SENS.7.2, SENS.7.3, SENS.7.4, SENS.7.5, SENS.7.6, SENS.7.7, SENS.7.8, SENS.7.9, SENS.7.10, SENS.7.11, SENS.7.12, SENS.7.13, SENS.7.14, SENS.7.15, SENS.7.16, SENS.7.17, SENS.7.18, SENS.7.19, SENS.7.20, SENS.7.21, SENS.7.22, SENS.7.23, SENS.7.24, SENS.8.1, SENS.8.2, SENS.8.3, SENS.8.4, SENS.8.5, SENS.8.6, SENS.8.7, SENS.8.8, SENS.8.9, SENS.8.10, SENS.9.1, SENS.9.2, SENS.9.3, SENS.9.4, SENS.9.5, SENS.9.6, SENS.9.7, SENS.11.1, SENS.11.2, SENS.11.3, SENS.12.1, REA.3.1
+- **bsi_c5**: HR-03, IAM-09, DEV-04, SIM-05
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

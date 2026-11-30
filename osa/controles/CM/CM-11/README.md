@@ -1,0 +1,118 @@
+# CM-11 · User-installed Software
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CM-11.json)
+
+## Requisito original (inglés)
+
+a. Establish [Assignment: organization-defined policies] governing the installation of software by users;
+b. Enforce software installation policies through the following methods: [Assignment: organization-defined methods]; and
+c. Monitor policy compliance [Assignment: organization-defined frequency].
+
+## Orientación complementaria
+
+If provided the necessary privileges, users can install software in organizational systems. To maintain control over the software installed, organizations identify permitted and prohibited actions regarding software installation. Permitted software installations include updates and security patches to existing software and downloading new applications from organization-approved "app stores." Prohibited software installations include software with unknown or suspect pedigrees or software that organizations consider potentially malicious. Policies selected for governing user-installed software are organization-developed or provided by some external entity. Policy enforcement methods can include procedural methods and automated methods.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CM-11(01) Alerts for Unauthorized Installations**: 
+- **CM-11(02) Software Installation with Privileged Status**: Allow user installation of software only with explicit privileged status.
+- **CM-11(03) Automated Enforcement and Monitoring**: Enforce and monitor compliance with software installation policies using [Assignment: organization-defined automated mechanisms].
+
+## Patrones que referencian este control
+
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.8.19
+- **iso_27002_2022**: 8.19
+- **cobit_2019**: BAI10
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.PS-01, PR.PS-02, DE.CM-03, DE.CM-09
+- **cis_controls_v8**: CIS 2.3, CIS 9.4
+- **soc2_tsc**: CC6.8
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: E8-1
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 5.37, 8.18, 8.19
+- **rbi_csf**: Annex1.2
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **qatar_nia**: OS
+- **uae_ia**: T7
+- **bom_ctrm**: 3.12, 3.6
+- **cbe_csf**: CTO-7
+- **sa_js2**: JS2-8.4
+- **bot_cyber**: 
+- **ecb_croe**: CROE.2.3.4
+- **ffiec_is**: II.C.11, II.C.13(e)
+- **sebi_cscrf**: PR.ES, PR.IP
+- **cmmc_2**: CM
+- **nerc_cip**: 
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: MS8.10, MS8.4
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: UEM-02
+- **csa_aicm**: UEM-02
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: ASI05
+- **ncsc_caf**: B4.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ASST.2.3, SENS.2.4, KONF.7.9
+- **bsi_c5**: AM-05
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,108 @@
+# SC-46 · Cross Domain Policy Enforcement
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SC-46.json)
+
+## Requisito original (inglés)
+
+Implement a policy enforcement mechanism [Selection (one): physically; logically] between the physical and/or network interfaces for the connecting security domains.
+
+## Orientación complementaria
+
+For logical policy enforcement mechanisms, organizations avoid creating a logical path between interfaces to prevent the ability to bypass the policy enforcement mechanism. For physical policy enforcement mechanisms, the robustness of physical isolation afforded by the physical implementation of policy enforcement to preclude the presence of logical covert channels penetrating the security domain may be needed. Contact ncdsmo@nsa.gov for more information.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 
+- **nist_csf_2**: 
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: CCC-C09
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 5.1, 3-3 SR 5.2
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: NET.1.1
+- **anssi**: Hygiene.17, Hygiene.23, SecNumCloud.14.1
+- **osfi_b13**: 
+- **finma_circular**: IV.B.d(59), IV.C(62)
+- **gdpr**: 
+- **dora**: Art.9(4)(a)
+- **bio2**: 5.14
+- **rbi_csf**: 
+- **fisc**: FISC.T3, FISC.T13
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **nca_ecc**: 2-5, 5-1
+- **qatar_nia**: CS
+- **bom_ctrm**: 3.2
+- **iosco_cyber**: PROT-2
+- **nerc_cip**: 
+- **nrc_73_54**: 73.54(c)(2), RG5.71-A-SC
+- **tsa_psd**: SD-2 Sec A
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: ARCHITECTURE
+- **api_1164**: Sec 5
+- **awia**: AWWA Sec 4
+- **iaea_nss**: Sec 5.1
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 13.1, H.2
+- **lloyds_ms**: MS8.9
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.6
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: 
+- **bot_cyber**: 
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,110 @@
+# SC-45 · System Time Synchronization
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SC-45.json)
+
+## Requisito original (inglés)
+
+Synchronize system clocks within and between systems and system components.
+
+## Orientación complementaria
+
+Time synchronization of system clocks is essential for the correct execution of many system services, including identification and authentication processes that involve certificates and time-of-day restrictions as part of access control. Denial of service or failure to deny expired credentials may result without properly synchronized clocks within and between systems and system components. Time is commonly expressed in Coordinated Universal Time (UTC), a modern continuation of Greenwich Mean Time (GMT), or local time with an offset from UTC. The granularity of time measurements refers to the degree of synchronization between system clocks and reference clocks, such as clocks synchronizing within hundreds of milliseconds or tens of milliseconds. Organizations may define different time granularities for system components. Time service can be critical to other security capabilities—such as access control and identification and authentication—depending on the nature of the mechanisms used to support the capabilities.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **SC-45(01) Synchronization with Authoritative Time Source**: a. Compare the internal system clocks [Assignment: organization-defined frequency] with [Assignment: organization-defined authoritative time source]; and
+b. Synchronize the internal system clocks to the authoritative time source when the time difference is greater than [Assignment: organization-defined time period].
+- **SC-45(02) Secondary Authoritative Time Source**: a. Identify a secondary authoritative time source that is in a different geographic region than the primary authoritative time source; and
+b. Synchronize the internal system clocks to the secondary authoritative time source if the primary authoritative time source is unavailable.
+
+## Patrones que referencian este control
+
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: 
+- **pci_dss_v4**: 10.6.1, 10.6.2
+- **nist_csf_2**: 
+- **cis_controls_v8**: CIS 8.4
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 2.11
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: Para 22-23
+- **mas_trm**: 14
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: 
+- **anssi**: 
+- **osfi_b13**: B-13.3.3
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: 
+- **bio2**: 8.17
+- **rbi_csf**: 
+- **fisc**: 
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: 
+- **swift_cscf**: 
+- **nca_ecc**: 2-12
+- **bom_ctrm**: 3.13
+- **bot_cyber**: 
+- **nerc_cip**: 
+- **nrc_73_54**: RG5.71-A-SC
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: C1.a
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: KONF.4.5
+- **bsi_c5**: OPS-10, OPS-15
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

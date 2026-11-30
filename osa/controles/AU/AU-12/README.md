@@ -1,0 +1,141 @@
+# AU-12 · Audit Record Generation
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/AU-12.json)
+
+## Requisito original (inglés)
+
+a. Provide audit record generation capability for the event types the system is capable of auditing as defined in AU-2a on [Assignment: organization-defined system components];
+b. Allow [Assignment: organization-defined personnel or roles] to select the event types that are to be logged by specific components of the system; and
+c. Generate audit records for the event types defined in AU-2c that include the audit record content defined in AU-3.
+
+## Orientación complementaria
+
+Audit records can be generated from many different system components. The event types specified in AU-2d are the event types for which audit logs are to be generated and are a subset of all event types for which the system can generate audit records.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **AU-12(01) System-wide and Time-correlated Audit Trail**: Compile audit records from [Assignment: organization-defined system components] into a system-wide (logical or physical) audit trail that is time-correlated to within [Assignment: organization-defined level of tolerance for the relationship between time stamps of individual records in the audit trail].
+- **AU-12(02) Standardized Formats**: Produce a system-wide (logical or physical) audit trail composed of audit records in a standardized format.
+- **AU-12(03) Changes by Authorized Individuals**: Provide and implement the capability for [Assignment: organization-defined individuals or roles] to change the logging to be performed on [Assignment: organization-defined system components] based on [Assignment: organization-defined selectable event criteria] within [Assignment: organization-defined time thresholds].
+- **AU-12(04) Query Parameter Audits of Personally Identifiable Information**: Provide and implement the capability for auditing the parameters of user query events for data sets containing personally identifiable information.
+
+## Patrones que referencian este control
+
+- [SP-012 · Ciclo de desarrollo seguro](../../../patrones/SP-012/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-029 · Arquitectura Zero Trust](../../../patrones/SP-029/README.md)
+- [SP-030 · Seguridad de APIs](../../../patrones/SP-030/README.md)
+- [SP-031 · Monitoreo y respuesta de seguridad](../../../patrones/SP-031/README.md)
+- [SP-032 · Autenticación moderna](../../../patrones/SP-032/README.md)
+- [SP-037 · Gestión de usuarios privilegiados](../../../patrones/SP-037/README.md)
+- [SP-041 · Baseline seguro de aplicaciones (archivado)](../../../patrones/SP-041/README.md)
+- [SP-044 · Ciclo de vida de identidades SaaS](../../../patrones/SP-044/README.md)
+- [SP-045 · Gobierno de IA e IA responsable](../../../patrones/SP-045/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+- [SP-050 · Arquitectura de seguridad móvil](../../../patrones/SP-050/README.md)
+- [SP-054 · Infraestructura de monedas digitales CBDC](../../../patrones/SP-054/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.8.15
+- **iso_27002_2022**: 8.15
+- **cobit_2019**: 
+- **pci_dss_v4**: 5.3.4, 6.4.2, 10.2.1, 10.2.1.1, 10.2.1.2, 10.2.1.3, 10.2.1.4, 10.2.1.5, 10.2.1.6, 10.2.1.7, 10.6.3, A1.2.1
+- **nist_csf_2**: PR.PS-04, DE.CM-01, DE.CM-03, DE.CM-09
+- **cis_controls_v8**: CIS 3.14, CIS 8.2, CIS 8.5, CIS 8.6, CIS 8.7, CIS 8.8, CIS 8.9, CIS 12.5, CIS 13.6
+- **soc2_tsc**: CC7.2, PI1.2, PI1.3, PI1.4, PI1.5
+- **finos_ccc**: CCC-C04, CCC-C17
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 2.8
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: Para 22-23
+- **mas_trm**: 
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: OPS.1.1.5
+- **anssi**: Hygiene.29, SecNumCloud.13.7
+- **osfi_b13**: 
+- **finma_circular**: 
+- **gdpr**: 
+- **dora**: Art.10(1)
+- **bio2**: 8.15
+- **rbi_csf**: Annex1.16, Annex1.17, ITGRCA.15
+- **fisc**: FISC.O2
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.3.5, 8.1.4.3
+- **dnb_good_practice**: 
+- **cra**: CRA.I.2l
+- **swift_cscf**: SWIFT.6.4
+- **cbb_tm**: TM-12
+- **cbuae**: CR-3
+- **nca_ecc**: 2-12
+- **qatar_nia**: OS
+- **uae_ia**: T7
+- **bog_cisd**: CISD-VII
+- **bom_ctrm**: 4.2
+- **cbe_csf**: CD-1
+- **cbn_csf**: Part3.5
+- **sa_js2**: JS2-7.3
+- **bcbs_239**: Principle 4
+- **bot_cyber**: A2.6
+- **cpmi_pfmi**: CG.DE, PFMI.P17
+- **ecb_croe**: CROE.2.4
+- **ffiec_is**: II.C.15, II.C.18, III.B
+- **hipaa_sr**: §164.308(a)(1)(ii)(D), §164.308(a)(5)(ii)(C), §164.312(b)
+- **iosco_cyber**: DET-1, DET-4
+- **nydfs_500**: 500.6
+- **sebi_cscrf**: DE.AU, DE.DP
+- **cmmc_2**: AU
+- **nerc_cip**: CIP-006-6, CIP-007-6
+- **nrc_73_54**: RG5.71-A-AU
+- **tsa_psd**: 
+- **ieee_1686**: 5.2
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: L
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: TIBER.BT
+- **pci_hsm**: 6, 8
+- **common_criteria**: CC Part 2 — FAU
+- **isae_3402**: Clause 4
+- **fca_sysc_13**: SYSC 13.7.5
+- **fda_21_cfr_11**: §11.10(e), §11.50
+- **fda_cyber**: SA-5
+- **hitrust_csf**: 09.g
+- **iso_27799**: 12.4, 9.2
+- **lloyds_ms**: MS2.1, MS8.12
+- **naic_ds**: 4-audit, 4B
+- **nhs_dspt**: 
+- **pra_ss1_23**: P3.3, P3.4, P-IT.2
+- **solvency_ii**: 
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: LOG-11
+- **csa_aicm**: LOG-11
+- **ccss_v9**: 1.04.5, 1.05.2, 2.04.1
+- **mica**: Art.63(2), Art.67(1), Art.68(1), Art.69(1), Art.70(1), Art.72(1), Art.86(1), Art.88(1), Art.92(1), Art.82(1)
+- **basel_sco60**: 
+- **bssc**: NOS-06
+- **sec_custody_digital**: SEC-CD-15
+- **dpdpa**: Rules.6(1)(c)
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: Art.4a, Art.12
+- **nist_800_171_r3**: 03.03.03
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B2.c, B2.d, C1.a
+- **owasp_llm_top10_2026**: LLM01, LLM03, LLM07, LLM09, LLM10
+- **bsi_grundschutz_pp**: BER.2.4, BER.3.4, DET.3.1, DET.3.2, REA.2.4, KONF.12.12, KONF.12.13
+- **bsi_c5**: OPS-10, OPS-13, IAM-06, IAM-07, CRY-11, CRY-14, CRY-17, CRY-18, CRY-19, DEV-08, SSO-08, PSS-04
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

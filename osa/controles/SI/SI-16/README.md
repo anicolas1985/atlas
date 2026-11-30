@@ -1,0 +1,119 @@
+# SI-16 · Memory Protection
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SI-16.json)
+
+## Requisito original (inglés)
+
+Implement the following controls to protect the system memory from unauthorized code execution: [Assignment: organization-defined controls].
+
+## Orientación complementaria
+
+Some adversaries launch attacks with the intent of executing code in non-executable regions of memory or in memory locations that are prohibited. Controls employed to protect memory include data execution prevention and address space layout randomization. Data execution prevention controls can either be hardware-enforced or software-enforced with hardware enforcement providing the greater strength of mechanism.
+
+## Baselines
+
+Bajo: False · Moderado: True · Alto: True
+
+## Mejoras de control
+
+
+## Patrones que referencian este control
+
+
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: DSS05
+- **pci_dss_v4**: 6.2.4
+- **nist_csf_2**: PR.DS-10
+- **cis_controls_v8**: CIS 10.5
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 3-3 SR 3.4
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: Para 22-23
+- **mas_trm**: 11
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: OPS.1.1.4, SYS.1.1, SYS.2.1
+- **anssi**: Hygiene.21
+- **osfi_b13**: B-13.3.2
+- **finma_circular**: IV.C(64), IV.C(65)
+- **gdpr**: 
+- **dora**: Art.10(1)
+- **bio2**: 
+- **rbi_csf**: Annex1.2
+- **fisc**: FISC.T7
+- **lgpd_bcb**: 
+- **hkma_tme1**: 
+- **mlps_2**: 
+- **dnb_good_practice**: 
+- **cra**: CRA.I.2k
+- **swift_cscf**: 
+- **cbuae**: CR-7
+- **nca_ecc**: 2-14, 2-3
+- **qatar_nia**: OS
+- **sama_csf**: 3.3
+- **uae_ia**: T7
+- **bog_cisd**: CISD-VI
+- **cbe_csf**: CTO-7
+- **cbn_csf**: Part3.3
+- **sa_js2**: JS2-7.2, JS2-8.4
+- **bot_cyber**: 
+- **cpmi_pfmi**: CG.PR
+- **ecb_croe**: CROE.2.3.4
+- **ffiec_is**: II.C.12
+- **iosco_cyber**: DET-2
+- **sebi_cscrf**: PR.ES
+- **cmmc_2**: SI
+- **nerc_cip**: 
+- **nrc_73_54**: RG5.71-A-SI
+- **tsa_psd**: 
+- **ieee_1686**: 5.3
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: B
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: CC Part 2 — FPT
+- **isae_3402**: 
+- **fca_sysc_13**: 
+- **fda_21_cfr_11**: 
+- **fda_cyber**: SA-3
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: MS8.10
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: 
+- **owasp_masvs_v2**: MASVS-CODE-4
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: 
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: 
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: KONF.7.16, DEV.2.6, DEV.4.6
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

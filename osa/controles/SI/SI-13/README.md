@@ -1,0 +1,121 @@
+# SI-13 · Predictable Failure Prevention
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SI-13.json)
+
+## Requisito original (inglés)
+
+a. Determine mean time to failure (MTTF) for the following system components in specific environments of operation: [Assignment: organization-defined system components]; and
+b. Provide substitute system components and a means to exchange active and standby components in accordance with the following criteria: [Assignment: organization-defined MTTF substitution criteria].
+
+## Orientación complementaria
+
+While MTTF is primarily a reliability issue, predictable failure prevention is intended to address potential failures of system components that provide security capabilities. Failure rates reflect installation-specific consideration rather than the industry-average. Organizations define the criteria for the substitution of system components based on the MTTF value with consideration for the potential harm from component failures. The transfer of responsibilities between active and standby components does not compromise safety, operational readiness, or security capabilities. The preservation of system state variables is also critical to help ensure a successful transfer process. Standby components remain available at all times except for maintenance issues or recovery failures in progress.
+
+## Baselines
+
+Bajo: False · Moderado: False · Alto: False
+
+## Mejoras de control
+
+- **SI-13(01) Transferring Component Responsibilities**: Take system components out of service by transferring component responsibilities to substitute components no later than [Assignment: organization-defined fraction or percentage] of mean time to failure.
+- **SI-13(02) Time Limit on Process Execution Without Supervision**: 
+- **SI-13(03) Manual Transfer Between Components**: Manually initiate transfers between active and standby system components when the use of the active component reaches [Assignment: organization-defined percentage] of the mean time to failure.
+- **SI-13(04) Standby Component Installation and Notification**: If system component failures are detected:
+a. Ensure that the standby components are successfully and transparently installed within [Assignment: organization-defined time period]; and
+b. [Selection (one or more): Activate [Assignment: organization-defined alarm]; Automatically shut down the system; [Assignment: organization-defined action]].
+- **SI-13(05) Failover Capability**: Provide [Selection (one): real-time; near real-time] [Assignment: organization-defined failover capability] for the system.
+
+## Patrones que referencian este control
+
+- [SP-034 · Ciberresiliencia](../../../patrones/SP-034/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 
+- **iso_27002_2022**: 
+- **cobit_2019**: BAI04
+- **pci_dss_v4**: 
+- **nist_csf_2**: PR.IR-03
+- **cis_controls_v8**: 
+- **soc2_tsc**: 
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: 
+- **apra_cps_234**: 
+- **mas_trm**: 7
+- **pra_op_resilience**: 
+- **bsi_grundschutz**: DER.4
+- **anssi**: SecNumCloud.13.3, SecNumCloud.18.1
+- **osfi_b13**: 
+- **finma_circular**: IV.A(28), IV.A(29), IV.E(89)
+- **gdpr**: 
+- **dora**: Art.7(1), Art.9(2)
+- **bio2**: 
+- **rbi_csf**: ITGRCA.9, ITGRCA.11
+- **fisc**: FISC.O2, FISC.O13
+- **lgpd_bcb**: 
+- **hkma_tme1**: 9.4
+- **mlps_2**: 
+- **dnb_good_practice**: DNB.11.4
+- **cra**: CRA.I.2h
+- **swift_cscf**: 
+- **cbb_tm**: TM-5
+- **cbuae**: CR-13
+- **qatar_nia**: BC
+- **bog_cisd**: CISD-BCM
+- **cbe_csf**: OVM-2
+- **cbn_csf**: Part3.7
+- **sa_js2**: JS2-7.5
+- **bcbs_239**: Principle 5
+- **bot_cyber**: S8
+- **sebi_cscrf**: PR.MA
+- **nerc_cip**: CIP-009-6
+- **nrc_73_54**: 
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: 
+- **api_1164**: 
+- **awia**: 
+- **iaea_nss**: 
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.7.2, SYSC 13.8.2
+- **fda_21_cfr_11**: 
+- **fda_cyber**: SA-6
+- **hitrust_csf**: 
+- **iso_27799**: 
+- **lloyds_ms**: 
+- **naic_ds**: 
+- **nhs_dspt**: 
+- **pra_ss1_23**: 
+- **solvency_ii**: EIOPA-ICT-4.8
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: 
+- **csa_aicm**: 
+- **ccss_v9**: 
+- **mica**: Art.68(5), Art.62(5)
+- **basel_sco60**: 
+- **bssc**: 
+- **sec_custody_digital**: 
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MEASURE 2.5, MEASURE 2.6
+- **eu_ai_act**: Art.15(1)-(4)
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: 
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: ARCH.8.1, ARCH.8.3, KONF.9.3
+- **bsi_c5**: 
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -1,0 +1,131 @@
+# CP-04 · Contingency Plan Testing
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/CP-04.json)
+
+## Requisito original (inglés)
+
+a. Test the contingency plan for the system [Assignment: organization-defined frequency] using the following tests to determine the effectiveness of the plan and the readiness to execute the plan: [Assignment: organization-defined tests].
+b. Review the contingency plan test results; and
+c. Initiate corrective actions, if needed.
+
+## Orientación complementaria
+
+Methods for testing contingency plans to determine the effectiveness of the plans and identify potential weaknesses include checklists, walk-through and tabletop exercises, simulations (parallel or full interrupt), and comprehensive exercises. Organizations conduct testing based on the requirements in contingency plans and include a determination of the effects on organizational operations, assets, and individuals due to contingency operations. Organizations have flexibility and discretion in the breadth, depth, and timelines of corrective actions.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **CP-04(01) Coordinate with Related Plans**: Coordinate contingency plan testing with organizational elements responsible for related plans.
+- **CP-04(02) Alternate Processing Site**: Test the contingency plan at the alternate processing site:
+a. To familiarize contingency personnel with the facility and available resources; and
+b. To evaluate the capabilities of the alternate processing site to support contingency operations.
+- **CP-04(03) Automated Testing**: Test the contingency plan using [Assignment: organization-defined automated mechanisms].
+- **CP-04(04) Full Recovery and Reconstitution**: Include a full recovery and reconstitution of the system to a known state as part of contingency plan testing.
+- **CP-04(05) Self-challenge**: Employ [Assignment: organization-defined mechanisms] to [Assignment: organization-defined system or system component] to disrupt and adversely affect the system or system component.
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-034 · Ciberresiliencia](../../../patrones/SP-034/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: A.5.29, A.5.30
+- **iso_27002_2022**: 5.29, 5.30
+- **cobit_2019**: DSS04
+- **pci_dss_v4**: 
+- **nist_csf_2**: ID.IM-02, RC.RP-03
+- **cis_controls_v8**: CIS 11.5
+- **soc2_tsc**: CC4.1, CC7.5, A1.3
+- **finos_ccc**: 
+- **iso_42001_2023**: 
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(c)
+- **apra_cps_234**: 
+- **mas_trm**: 8
+- **pra_op_resilience**: SS1/21-6.1, SS1/21-6.2, SS2/21-10.1
+- **bsi_grundschutz**: DER.4
+- **anssi**: Hygiene.35, SecNumCloud.18.2
+- **osfi_b13**: B-13.2.6, B-13.3.5
+- **finma_circular**: IV.E(94), IV.E(95), IV.E(96), IV.F(97)
+- **gdpr**: Art.32(1)(d)
+- **dora**: Art.11(6), Art.11(7)
+- **bio2**: 5.29, 5.30
+- **rbi_csf**: ITGRCA.28, ITGRCA.29
+- **fisc**: FISC.O5
+- **lgpd_bcb**: 
+- **hkma_tme1**: 9.4, 9.5
+- **mlps_2**: 8.1.10.11, 8.1.10.9
+- **dnb_good_practice**: DNB.11.2
+- **cra**: 
+- **swift_cscf**: SWIFT.7.4A
+- **cbb_tm**: TM-14
+- **cbuae**: CR-13
+- **nca_ecc**: 3-1, 3-2
+- **qatar_nia**: BC
+- **uae_ia**: T12
+- **bog_cisd**: CISD-BCM, CISD-X
+- **bom_ctrm**: 5.2
+- **cbe_csf**: OVM-2
+- **cbn_csf**: Part3.6, Part3.7, Part3.8
+- **sa_js2**: JS2-7.5
+- **bot_cyber**: A2.7, A2.9
+- **cpmi_pfmi**: CG.RR, CG.TE, PFMI.P17
+- **ecb_croe**: CROE.2.5.2, CROE.2.6.1
+- **hipaa_sr**: §164.308(a)(7)(i), §164.308(a)(7)(ii)(D)
+- **iosco_cyber**: LE-1, PFMI-17, RR-5, TEST-1, TEST-4, TEST-5
+- **nydfs_500**: 500.16
+- **sebi_cscrf**: BCP-DR, CCMP, RC.IM, RC.RP
+- **nerc_cip**: CIP-009-6
+- **nrc_73_54**: RG5.71-B-CP
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: 
+- **doe_c2m2**: RESPONSE
+- **api_1164**: Sec 11
+- **awia**: Sec 2013(b)
+- **iaea_nss**: Sec 8
+- **pci_pts**: 
+- **fips_140**: 
+- **cbest**: 
+- **tiber_eu**: 
+- **pci_hsm**: 
+- **common_criteria**: 
+- **isae_3402**: 
+- **fca_sysc_13**: SYSC 13.8.1, SYSC 13.8.2, SYSC 13.9.5
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 
+- **hitrust_csf**: 12.b, 12.c
+- **iso_27799**: 17.1
+- **lloyds_ms**: CRM.3, MS8.6, MS9.2
+- **naic_ds**: 4F-b
+- **nhs_dspt**: NDG-7.1, NDG-7.3
+- **pra_ss1_23**: P5.4
+- **solvency_ii**: DR.266-BCP, DR.274, EIOPA-ICT-4.10
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: BCR-04, BCR-06, BCR-10
+- **csa_aicm**: BCR-04, BCR-06, BCR-10
+- **ccss_v9**: 1.06.3
+- **mica**: Art.68(5), Art.62(6)
+- **basel_sco60**: SCO60.23, SCO60.53
+- **bssc**: GSP-06
+- **sec_custody_digital**: SEC-CD-12, SEC-CD-13
+- **dpdpa**: 
+- **nist_ai_rmf_1**: MEASURE 2.7
+- **eu_ai_act**: 
+- **nist_800_171_r3**: 
+- **nist_ssdf**: 
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: B5.a, D1.c
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: DLS.3.6, DLS.4.1, NOT.2.1, NOT.3.4, NOT.4.16, NOT.4.17
+- **bsi_c5**: PS-02, OPS-08, BCM-04
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.

@@ -39,3 +39,8 @@ flowchart LR
 ## Dominios relacionados
 
 - [Todos los dominios](../README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-11 · Detección y operaciones de seguridad](../osa/capacidades/CA-11/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

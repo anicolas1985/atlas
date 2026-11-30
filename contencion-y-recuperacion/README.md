@@ -39,3 +39,9 @@ flowchart LR
 ## Dominios relacionados
 
 - [Todos los dominios](../README.md)
+
+## Conocimiento de referencia OSA
+
+- [CA-12 · Respuesta a incidentes y continuidad](../osa/capacidades/CA-12/README.md)
+- [CA-13 · Continuidad y recuperación de TI](../osa/capacidades/CA-13/README.md)
+- [Catálogo completo de patrones](../osa/patrones/README.md)

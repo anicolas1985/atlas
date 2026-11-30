@@ -1,0 +1,175 @@
+# SA-04 · Acquisition Process
+
+**Estado:** No marcado como retirado
+
+[Familia](../README.md) · [JSON completo](../../../datos-originales/data/controls/SA-04.json)
+
+## Requisito original (inglés)
+
+Include the following requirements, descriptions, and criteria, explicitly or by reference, using [Selection (one or more): standardized contract language; [Assignment: organization-defined contract language]] in the acquisition contract for the system, system component, or system service:
+a. Security and privacy functional requirements;
+b. Strength of mechanism requirements;
+c. Security and privacy assurance requirements;
+d. Controls needed to satisfy the security and privacy requirements.
+e. Security and privacy documentation requirements;
+f. Requirements for protecting security and privacy documentation;
+g. Description of the system development environment and environment in which the system is intended to operate;
+h. Allocation of responsibility or identification of parties responsible for information security, privacy, and supply chain risk management; and
+i. Acceptance criteria.
+
+## Orientación complementaria
+
+Security and privacy functional requirements are typically derived from the high-level security and privacy requirements described in SA-2. The derived requirements include security and privacy capabilities, functions, and mechanisms. Strength requirements associated with such capabilities, functions, and mechanisms include degree of correctness, completeness, resistance to tampering or bypass, and resistance to direct attack. Assurance requirements include development processes, procedures, and methodologies as well as the evidence from development and assessment activities that provide grounds for confidence that the required functionality is implemented and possesses the required strength of mechanism. [SP 800-160-1] describes the process of requirements engineering as part of the system development life cycle.
+
+Controls can be viewed as descriptions of the safeguards and protection capabilities appropriate for achieving the particular security and privacy objectives of the organization and for reflecting the security and privacy requirements of stakeholders. Controls are selected and implemented in order to satisfy system requirements and include developer and organizational responsibilities. Controls can include technical, administrative, and physical aspects. In some cases, the selection and implementation of a control may necessitate additional specification by the organization in the form of derived requirements or instantiated control parameter values. The derived requirements and control parameter values may be necessary to provide the appropriate level of implementation detail for controls within the system development life cycle.
+
+Security and privacy documentation requirements address all stages of the system development life cycle. Documentation provides user and administrator guidance for the implementation and operation of controls. The level of detail required in such documentation is based on the security categorization or classification level of the system and the degree to which organizations depend on the capabilities, functions, or mechanisms to meet risk response expectations. Requirements can include mandated configuration settings that specify allowed functions, ports, protocols, and services. Acceptance criteria for systems, system components, and system services are defined in the same manner as the criteria for any organizational acquisition or procurement.
+
+Organizations can determine other requirements that support security and operations, to include responsibilities for the organization and developer, and notification and timing requirements for support, maintenance and updates.
+
+## Baselines
+
+Bajo: True · Moderado: True · Alto: True
+
+## Mejoras de control
+
+- **SA-04(01) Functional Properties of Controls**: Require the developer of the system, system component, or system service to provide a description of the functional properties of the controls to be implemented.
+- **SA-04(02) Design and Implementation Information for Controls**: Require the developer of the system, system component, or system service to provide design and implementation information for the controls that includes: [Selection (one or more): security-relevant external system interfaces; high-level design; low-level design; source code or hardware schematics; [Assignment: organization-defined design and implementation information]] at [Assignment: organization-defined level of detail].
+- **SA-04(03) Development Methods, Techniques, and Practices**: Require the developer of the system, system component, or system service to demonstrate the use of a system development life cycle process that includes:
+a. [Assignment: organization-defined systems engineering methods];
+b. [Assignment: organization-defined [Selection (one or more): systems security; privacy] engineering methods]; and
+c. [Assignment: organization-defined software development methods; testing, evaluation, assessment, verification, and validation methods; and quality control processes].
+- **SA-04(04) Assignment of Components to Systems**: 
+- **SA-04(05) System, Component, and Service Configurations**: Require the developer of the system, system component, or system service to:
+a. Deliver the system, component, or service with [Assignment: organization-defined security configurations] implemented; and
+b. Use the configurations as the default for any subsequent system, component, or service reinstallation or upgrade.
+- **SA-04(06) Use of Information Assurance Products**: a. Employ only government off-the-shelf or commercial off-the-shelf information assurance and information assurance-enabled information technology products that compose an NSA-approved solution to protect classified information when the networks used to transmit the information are at a lower classification level than the information being transmitted; and
+b. Ensure that these products have been evaluated and/or validated by NSA or in accordance with NSA-approved procedures.
+- **SA-04(07) NIAP-approved Protection Profiles**: a. Limit the use of commercially provided information assurance and information assurance-enabled information technology products to those products that have been successfully evaluated against a National Information Assurance partnership (NIAP)-approved Protection Profile for a specific technology type, if such a profile exists; and
+b. Require, if no NIAP-approved Protection Profile exists for a specific technology type but a commercially provided information technology product relies on cryptographic functionality to enforce its security policy, that the cryptographic module is FIPS-validated or NSA-approved.
+- **SA-04(08) Continuous Monitoring Plan for Controls**: Require the developer of the system, system component, or system service to produce a plan for continuous monitoring of control effectiveness that is consistent with the continuous monitoring program of the organization.
+- **SA-04(09) Functions, Ports, Protocols, and Services in Use**: Require the developer of the system, system component, or system service to identify the functions, ports, protocols, and services intended for organizational use.
+- **SA-04(10) Use of Approved PIV Products**: Employ only information technology products on the FIPS 201-approved products list for Personal Identity Verification (PIV) capability implemented within organizational systems.
+- **SA-04(11) System of Records**: Include [Assignment: organization-defined Privacy Act requirements] in the acquisition contract for the operation of a system of records on behalf of an organization to accomplish an organizational mission or function.
+- **SA-04(12) Data Ownership**: a. Include organizational data ownership requirements in the acquisition contract; and
+b. Require all data to be removed from the contractor’s system and returned to the organization within [Assignment: organization-defined time frame].
+
+## Patrones que referencian este control
+
+- [SP-001 · Módulo cliente](../../../patrones/SP-001/README.md)
+- [SP-002 · Módulo servidor](../../../patrones/SP-002/README.md)
+- [SP-011 · Computación cloud](../../../patrones/SP-011/README.md)
+- [SP-012 · Ciclo de desarrollo seguro](../../../patrones/SP-012/README.md)
+- [SP-027 · Uso seguro de LLM](../../../patrones/SP-027/README.md)
+- [SP-028 · Pipeline DevOps seguro](../../../patrones/SP-028/README.md)
+- [SP-037 · Gestión de usuarios privilegiados](../../../patrones/SP-037/README.md)
+- [SP-040 · Criptografía poscuántica](../../../patrones/SP-040/README.md)
+- [SP-041 · Baseline seguro de aplicaciones (archivado)](../../../patrones/SP-041/README.md)
+- [SP-042 · Gestión de riesgos de terceros](../../../patrones/SP-042/README.md)
+- [SP-046 · Gestión de superficie de ataque externa](../../../patrones/SP-046/README.md)
+- [SP-047 · Frameworks seguros para agentes de IA](../../../patrones/SP-047/README.md)
+- [SP-048 · IA ofensiva y defensa ante deepfakes](../../../patrones/SP-048/README.md)
+- [SP-049 · IA en operaciones de seguridad](../../../patrones/SP-049/README.md)
+- [SP-051 · Seguridad de activos tokenizados](../../../patrones/SP-051/README.md)
+- [SP-052 · Identidad descentralizada y credenciales verificables](../../../patrones/SP-052/README.md)
+- [SP-053 · Pruebas de conocimiento cero](../../../patrones/SP-053/README.md)
+
+## Mapeos a marcos
+
+- **iso_27001_2022**: 8.1, A.5.8, A.5.20, A.5.23, A.8.28, A.8.29, A.8.30
+- **iso_27002_2022**: 5.8, 5.20, 5.23, 8.28, 8.29, 8.30
+- **cobit_2019**: APO09, APO10, BAI02, BAI03, MEA03
+- **pci_dss_v4**: 12.8.2, 12.8.5
+- **nist_csf_2**: GV.SC-05, GV.SC-06, GV.SC-07, GV.SC-08, GV.SC-09, GV.SC-10, ID.AM-08, ID.RA-09, ID.IM-03, DE.CM-06
+- **cis_controls_v8**: CIS 15.4
+- **soc2_tsc**: CC5.2, CC9.2, P6.4, P6.5
+- **finos_ccc**: 
+- **iso_42001_2023**: A.10.3, A.6.2.2
+- **iec_62443**: 
+- **asd_e8**: 
+- **nis2**: Art. 21(2)(d), Art. 21(2)(e), Art. 24
+- **apra_cps_234**: Para 29-33
+- **mas_trm**: 16, 5
+- **pra_op_resilience**: SS2/21-3.1, SS2/21-5.1, SS2/21-6.1
+- **bsi_grundschutz**: ORP.5
+- **anssi**: Hygiene.42, SecNumCloud.15.1, SecNumCloud.16.1
+- **osfi_b13**: B-13.2.3, B-13.4.1
+- **finma_circular**: IV.F(100), V(101), V(102), V(103)
+- **gdpr**: Art.28(1), Art.28(3), Art.28(3)(a)
+- **dora**: Art.28(1)(a), Art.30(2), Art.30(3)
+- **bio2**: 5.19, 5.20, 5.23, 5.31, 5.8, 8.26, 8.29, 8.30, 8.6
+- **rbi_csf**: Annex1.6, Annex1.11, ITGRCA.10, ITGRCA.12
+- **fisc**: FISC.T6, FISC.T9, FISC.O6, FISC.O10
+- **lgpd_bcb**: BCB.Art.11, BCB.Art.12, BCB.Art.16, BCB.Art.11-Supp
+- **hkma_tme1**: 
+- **mlps_2**: 8.1.9.3, 8.1.9.4, 8.3, 8.5
+- **dnb_good_practice**: DNB.14.1, DNB.14.2, DNB.3.2
+- **cra**: CRA.I.1, CRA.I.2b, CRA.I.2e, CRA.I.2j, CRA.II.1, CRA.Info.8f
+- **swift_cscf**: 
+- **cbb_tm**: TM-15, TM-7
+- **cbuae**: CR-12, CR-6
+- **nca_ecc**: 1-6, 1-7, 2-14, 4-1
+- **qatar_nia**: SD
+- **sama_csf**: 1.4, 3.2, 4.1, 4.2
+- **uae_ia**: T10
+- **bog_cisd**: CISD-IX, CISD-SDLC, CISD-XII, CISD-XVI
+- **bom_ctrm**: 3.1, 3.11, 3.9
+- **cbe_csf**: CTO-11, CTO-4, OVM-1
+- **cbn_csf**: Part2.4, Part5.1, Part5.2
+- **popia**: s21
+- **sa_js2**: JS2-8.7, JS2-SA
+- **bcbs_239**: Principle 4
+- **bot_cyber**: A2.7, A2.10
+- **cpmi_pfmi**: PFMI.P17, PFMI.P22
+- **ecb_croe**: CROE.2.2.3
+- **ffiec_is**: II.C.14, II.C.17, II.C.2, II.C.20
+- **hipaa_sr**: §164.308(b)(1), §164.308(b)(3), §164.314(a)(1), §164.314(a)(2)
+- **iosco_cyber**: PROT-6, PROT-7
+- **nydfs_500**: 500.11, 500.8
+- **sebi_cscrf**: GV.SC, PR.AS
+- **nerc_cip**: CIP-013-2
+- **nrc_73_54**: RG5.71-C-SR
+- **tsa_psd**: 
+- **ieee_1686**: 
+- **ferc_cip**: Order 829
+- **doe_c2m2**: THIRD
+- **api_1164**: Sec 12
+- **awia**: AWWA Sec 7
+- **iaea_nss**: Sec 6
+- **pci_pts**: G, H
+- **fips_140**: FIPS 140-3 §7.11, FIPS 140-3 §7.2
+- **cbest**: CBEST.8
+- **tiber_eu**: TIBER.PROV
+- **pci_hsm**: 2
+- **common_criteria**: CC Part 1 — PP, CC Part 1 — ST, CC Part 3 — SAR, CCRA
+- **isae_3402**: Clause 7
+- **fca_sysc_13**: SYSC 13.9.1, SYSC 13.9.2, SYSC 13.9.3
+- **fda_21_cfr_11**: 
+- **fda_cyber**: 524B-1, SBOM-1
+- **hitrust_csf**: 05.b, 06.a, 09.b, 10.a
+- **iso_27799**: 14.1, 15.1, 18.1
+- **lloyds_ms**: BP2.1, MS13.1, MS8.8
+- **naic_ds**: 4D
+- **nhs_dspt**: NDG-10.1, NDG-10.2, NDG-10.3
+- **pra_ss1_23**: P1.3
+- **solvency_ii**: Art.49(1), Art.49(2), DR.272, EIOPA-Cloud-GL3
+- **owasp_masvs_v2**: 
+- **csa_ccm_v4**: CCC-05, DSP-13, IPY-01, IPY-02, IPY-03, IPY-04, IVS-07, STA-03, STA-09, STA-10, UEM-03
+- **csa_aicm**: CCC-05, DSP-13, I&S-07, IPY-01, IPY-02, IPY-03, IPY-04, MDS-12, STA-03, STA-09, STA-10, STA-15, UEM-03
+- **ccss_v9**: 
+- **mica**: Art.66(1), Art.66(3)
+- **basel_sco60**: SCO60.4, SCO60.54
+- **bssc**: TIS-03, TIS-06, KMS-03, GSP-07
+- **sec_custody_digital**: SEC-CD-10
+- **dpdpa**: Act.8(2), Rules.6(1)(f)
+- **nist_ai_rmf_1**: GOVERN 6.1, MAP 1.6, MAP 4.2, MANAGE 1.1
+- **eu_ai_act**: Art.25(4)
+- **nist_800_171_r3**: 
+- **nist_ssdf**: PO.1.3, PW.4.1
+- **owasp_agentic_top10_2026**: 
+- **ncsc_caf**: A2.c, A4.a, A4.b
+- **owasp_llm_top10_2026**: 
+- **bsi_grundschutz_pp**: BES.1.7, BES.2.1, BES.2.3, BES.4.2, BES.4.3, BES.4.4, BES.4.5, BES.4.6, BES.4.7, BES.4.8, BES.5.2, BES.5.3, BES.5.4, BES.5.5, BES.5.8, BES.5.12, BES.6.2, BES.6.3, BES.6.6, BES.7.1, BES.7.4, DLS.4.1, DEV.4.9
+- **bsi_c5**: CRY-18, DEV-01, DEV-02, SSO-01
+
+Fuente: [Open Security Architecture](https://www.opensecurityarchitecture.org/controls/), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Traducción parcial de títulos y taxonomía; texto técnico original identificado en inglés. No equivale a requisito corporativo aprobado.
