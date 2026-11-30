@@ -1,0 +1,37 @@
+name: Importar catálogo OSA en ATLAS
+on:
+  push:
+    branches: [TST]
+    paths:
+      - '_interno/osa-importacion/**'
+      - '.github/workflows/importar-osa.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/TST'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Obtener ATLAS y datos públicos fijados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraHeader=Authorization: Basic $auth" fetch --quiet origin "$GITHUB_REF"
+          git checkout --quiet --detach "$GITHUB_SHA"
+          git init -q "$RUNNER_TEMP/osa-data"
+          git -C "$RUNNER_TEMP/osa-data" remote add origin https://github.com/opensecurityarchitecture/osa-data.git
+          git -C "$RUNNER_TEMP/osa-data" fetch --quiet --depth=1 origin 24214adf59806a060ddcef6582089283e5183d42
+          git -C "$RUNNER_TEMP/osa-data" checkout --quiet --detach FETCH_HEAD
+          python3 _interno/osa-importacion/importar.py "$RUNNER_TEMP/osa-data"
+          git config user.name "ATLAS OSA import"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Incorporar base OSA completa y portal local de ATLAS"
+          git -c "http.extraHeader=Authorization: Basic $auth" push origin "HEAD:$GITHUB_REF"
