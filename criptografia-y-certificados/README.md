@@ -1,0 +1,39 @@
+# Criptografía y certificados
+
+Proteger datos y comunicaciones mediante claves custodiadas y certificados con ciclo de vida.
+
+[Volver a ATLAS](../README.md)
+
+```mermaid
+flowchart LR
+    N0["Consumidor"]
+    N1["Servicio criptográfico"]
+    N2["Custodia de claves"]
+    N3["Verificador"]
+    N0 --> N1 --> N2 --> N3
+```
+
+## Encontrá lo que necesitás
+
+| Necesidad | Acceso |
+|---|---|
+| Diseñar o revisar | [Arquitecturas](arquitecturas/README.md) |
+| Elegir una solución recurrente | [Patrones](patrones/README.md) |
+| Implementar o integrar | [Ingenierías](ingenierias/README.md) |
+| Verificar y aportar evidencia | [Controles y validaciones](controles/README.md) |
+| Entender el alcance | [Fundamentos](fundamentos/README.md) |
+| Consultar fuentes y normativa | [Referencias](referencias/README.md) |
+| Evaluar una solución | [Preguntas rectoras](preguntas-rectoras.md) |
+
+## Arquitecturas disponibles
+
+- [Custodia y uso de claves criptográficas](arquitecturas/custodia-y-uso-de-claves-criptograficas/README.md)
+- [Emisión renovación y revocación de certificados](arquitecturas/emision-renovacion-y-revocacion-de-certificados/README.md)
+
+## Dominios relacionados
+
+- [Identidad y autenticación](../identidad-y-autenticacion/README.md)
+- [Autorización y accesos](../autorizacion-y-accesos/README.md)
+- [Secretos y variables](../secretos-y-variables/README.md)
+- [Protección de datos](../proteccion-de-datos/README.md)
+- [Fraude digital](../fraude-digital/README.md)

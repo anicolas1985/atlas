@@ -2,47 +2,33 @@
 
 *Advanced Technical Library for Architecture and Security*
 
-Catálogo interno de Ingeniería y Arquitectura de Seguridad. Una célula puede consultar qué diseño aplica, por qué se eligió y cómo verificarlo. Las referencias publicadas indican su estado de revisión.
+Biblioteca de arquitectura e ingeniería de seguridad. Elegí el tema; cada dominio contiene diseños, patrones, ingenierías, controles, fuentes y preguntas rectoras. Las propuestas no equivalen a aprobación ni implementación.
 
-| ¿Qué necesitás? | Por dónde empezar |
+## Explorá por tema
+
+| Dominio | Qué resuelve |
 |---|---|
-| Diseñar o revisar una solución | **[Arquitecturas](arquitecturas/README.md)** · Explorá por capacidad OSA o por nombre. Cada ficha identifica el diseño objetivo y sus criterios de aceptación. |
-| Obtener un artefacto | **[Ingenierías](ingenierias/README.md)** · Índice de distribución por plataforma y versión. La primera ficha de artefacto está pendiente de publicación. |
+| [Identidad y autenticación](identidad-y-autenticacion/README.md) | Establecer identidades de personas y cargas, sesiones y recuperación de autenticadores. |
+| [Autorización y accesos](autorizacion-y-accesos/README.md) | Decidir y aplicar permisos sobre recursos, servicios y cuentas privilegiadas. |
+| [Secretos y variables](secretos-y-variables/README.md) | Separar configuración no sensible de credenciales y entregar secretos por identidad y ambiente. |
+| [Criptografía y certificados](criptografia-y-certificados/README.md) | Proteger datos y comunicaciones mediante claves custodiadas y certificados con ciclo de vida. |
+| [Aplicaciones y productos digitales](aplicaciones-y-productos/README.md) | Preservar intención, autorización, integridad y estado de las operaciones digitales. |
+| [APIs e integraciones](apis-e-integraciones/README.md) | Exponer y consumir servicios y mensajes con fronteras explícitas de confianza. |
+| [DevSecOps y Git](devsecops-y-git/README.md) | Preservar integridad del cambio y del artefacto desplegado. |
+| [Contenedores y Kubernetes](contenedores-y-kubernetes/README.md) | Aislar cargas, minimizar privilegios y proteger plano de control. |
+| [Cloud e infraestructura](cloud-e-infraestructura/README.md) | Separar cuentas y ambientes mediante guardrails y auditoría. |
+| [Redes y comunicaciones](redes-y-comunicaciones/README.md) | Autorizar flujos entre zonas y controlar exposición y egreso. |
+| [Protección de datos](proteccion-de-datos/README.md) | Minimizar exposición y controlar intercambio, retención y eliminación. |
+| [Fraude digital](fraude-digital/README.md) | Vincular señales, autenticación e intención para prevenir abuso. |
+| [Inteligencia artificial](inteligencia-artificial/README.md) | Acotar datos, herramientas y acciones de modelos y agentes. |
+| [Monitoreo y detección](monitoreo-y-deteccion/README.md) | Recolectar y correlacionar eventos con cobertura e integridad. |
+| [Contención y recuperación](contencion-y-recuperacion/README.md) | Limitar propagación y restaurar desde un estado confiable. |
 
-## Cómo se relacionan diseño, artefacto y evidencia
+## Accesos rápidos
 
-El diagrama muestra el recorrido previsto para una ingeniería publicada.
+- [¿Dónde guardo una API key?](secretos-y-variables/arquitecturas/gestion-de-secretos-para-aplicaciones/README.md)
+- [¿Cómo publico una API?](apis-e-integraciones/arquitecturas/publicacion-de-apis-mediante-gateway/README.md)
+- [¿Cómo obtengo acceso privilegiado temporal?](autorizacion-y-accesos/arquitecturas/acceso-privilegiado-temporal/README.md)
+- [¿Cómo protejo un pipeline?](devsecops-y-git/arquitecturas/entrega-segura-desde-el-cambio-hasta-produccion/README.md)
 
-```mermaid
-flowchart TD
-    A[Arquitectura de referencia] -->|Define qué comprobar| B[Criterios de aceptación]
-    A -->|Se implementa mediante| C[Ingeniería versionada]
-    C -->|Entrega| D[Artefacto y pruebas reutilizables]
-    D --> E[Integración en la solución]
-    B --> E
-    E -->|Registra versión y resultado| F[Evidencia de la implementación]
-```
-
-Antes de adoptar un artefacto, comprobá la compatibilidad de la versión y el alcance de su validación. La célula registra qué versión usa y prueba los controles que dependen de su integración. SAE revisa esas declaraciones y evalúa con el responsable el impacto de los cambios de arquitectura.
-
-## Estructura de carpetas
-
-```text
-ATLAS/
-├── arquitecturas/       Índice por capacidad y nombre
-├── ingenierias/         Fichas de distribución de artefactos
-├── dominios/            Fichas técnicas, perfiles y vistas de arquitectura
-├── recorridos/          Guías de lectura por trabajo a realizar
-├── marcos-y-fuentes/    Normativa y referencias de diseño
-├── registros/           Implementaciones, brechas, transiciones y excepciones
-├── fundamentos/         Criterios editoriales y relaciones entre diseños
-├── controles-internos/  Controles de calidad y trazabilidad de ATLAS
-├── scripts-internos/    Validaciones, índices y análisis de impacto
-└── .github/             Automatización del repositorio
-```
-
-**Recorridos:** [DevSecOps](recorridos/devsecops.md) · [Seguridad de productos](recorridos/seguridad-de-productos.md).
-
-**Para revisar un diseño:** [Fuentes](marcos-y-fuentes/README.md) · [Dependencias entre arquitecturas](fundamentos/relaciones.md) · [Implementaciones y excepciones](registros/README.md).
-
-**Para mantener el catálogo:** [Criterios editoriales](fundamentos/README.md) · [Controles internos](controles-internos/README.md) · [Scripts internos](scripts-internos/README.md).
+[Administración y trazabilidad](_interno/README.md)

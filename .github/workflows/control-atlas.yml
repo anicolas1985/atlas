@@ -18,9 +18,15 @@ jobs:
           git -c "http.extraHeader=Authorization: Basic $auth" fetch --quiet origin "$GITHUB_REF"
           git checkout --quiet --detach "$GITHUB_SHA"
       - name: Validar catálogo y enlaces
-        run: python3 scripts-internos/control.py validar
+        run: |
+          script=scripts-internos/control.py
+          if [ -f _interno/scripts-internos/control.py ]; then script=_interno/scripts-internos/control.py; fi
+          python3 "$script" validar
       - name: Analizar impacto del PR
         if: github.event_name == 'pull_request'
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
-        run: python3 scripts-internos/control.py impacto --base "$BASE" >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          script=scripts-internos/control.py
+          if [ -f _interno/scripts-internos/control.py ]; then script=_interno/scripts-internos/control.py; fi
+          python3 "$script" impacto --base "$BASE" >> "$GITHUB_STEP_SUMMARY"
