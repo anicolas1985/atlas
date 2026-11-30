@@ -25,6 +25,11 @@ flowchart LR
 | Consultar fuentes y normativa | [Referencias](referencias/README.md) |
 | Evaluar una solución | [Preguntas rectoras](preguntas-rectoras.md) |
 
+## Profundización técnica
+
+- [Amenazas, controles y pruebas](controles/amenazas-y-pruebas.md)
+- [Guía de ingeniería e implementación](ingenierias/guia-tecnica.md)
+
 ## Arquitecturas disponibles
 
 - [Aislamiento selectivo de cargas comprometidas](arquitecturas/aislamiento-selectivo-de-cargas-comprometidas/README.md)

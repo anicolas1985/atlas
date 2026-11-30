@@ -25,6 +25,11 @@ flowchart LR
 | Consultar fuentes y normativa | [Referencias](referencias/README.md) |
 | Evaluar una solución | [Preguntas rectoras](preguntas-rectoras.md) |
 
+## Profundización técnica
+
+- [Amenazas, controles y pruebas](controles/amenazas-y-pruebas.md)
+- [Guía de ingeniería e implementación](ingenierias/guia-tecnica.md)
+
 ## Arquitecturas disponibles
 
 - [Confianza en dispositivos y señales](arquitecturas/confianza-en-dispositivos-y-senales/README.md)
