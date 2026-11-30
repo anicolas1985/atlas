@@ -2,6 +2,13 @@
 
 Capacidades OSA relacionadas: CA-06. Patrones: SP-016, SP-017, SP-029, SP-015. Correspondencia temática, no equivalencia ni cumplimiento certificado.
 
+## Patrones de consulta directa
+
+- [SP-016 · DMZ](https://www.opensecurityarchitecture.org/patterns/sp-016/)
+- [SP-017 · Zona de red segura](https://www.opensecurityarchitecture.org/patterns/sp-017/)
+- [SP-029 · Arquitectura Zero Trust](https://www.opensecurityarchitecture.org/patterns/sp-029/)
+- [SP-015 · Trabajo remoto seguro](https://www.opensecurityarchitecture.org/patterns/sp-015/)
+
 - [Modelo de capacidades OSA](https://www.opensecurityarchitecture.org/foundations/capability-model/)
 - [Catálogo de patrones OSA](https://www.opensecurityarchitecture.org/patterns/)
 - [Catálogo de controles OSA](https://www.opensecurityarchitecture.org/controls/)

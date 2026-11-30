@@ -2,6 +2,12 @@
 
 Capacidades OSA relacionadas: CA-09. Patrones: SP-011, SP-002, SP-028. Correspondencia temática, no equivalencia ni cumplimiento certificado.
 
+## Patrones de consulta directa
+
+- [SP-011 · Computación cloud](https://www.opensecurityarchitecture.org/patterns/sp-011/)
+- [SP-002 · Módulo servidor](https://www.opensecurityarchitecture.org/patterns/sp-002/)
+- [SP-028 · Pipeline DevOps seguro](https://www.opensecurityarchitecture.org/patterns/sp-028/)
+
 - [Modelo de capacidades OSA](https://www.opensecurityarchitecture.org/foundations/capability-model/)
 - [Catálogo de patrones OSA](https://www.opensecurityarchitecture.org/patterns/)
 - [Catálogo de controles OSA](https://www.opensecurityarchitecture.org/controls/)
