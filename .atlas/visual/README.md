@@ -18,3 +18,6 @@ Los patrones con un `diagrama.json` junto a su README generan su diagrama Mermai
 - `python3 .atlas/visual/build_diagramas.py --check` falla si algún README está desactualizado respecto de su `diagrama.json`.
 - Los enlaces usan la rama indicada en `BASE` dentro del script; actualizarla si cambia la rama de publicación.
 - Mermaid decide la disposición: con muchas etapas el diagrama se extiende en diagonal. Mantener cada patrón en torno a cinco etapas y cuatro controles por etapa.
+
+### Parametría fundamentada e ingeniería
+Si el patrón tiene un `parametros.json`, el generador completa dos bloques del README: la tabla de parametría fundamentada (`<!-- atlas:parametros -->`) y el diagrama componente → artefacto → prueba (`<!-- atlas:ingenieria -->`). Reglas: un parámetro sin fundamento figura como "criterio a resolver"; "identificada" significa fuente citada pero no contrastada con la cláusula; solo es obligatorio si cita un instrumento formal aplicable; un mapeo entre marcos no implica equivalencia. Ejemplo: patrón API REST.

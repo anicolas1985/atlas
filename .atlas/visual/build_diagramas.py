@@ -15,6 +15,19 @@ Formato de `diagrama.json` (los enlaces son rutas relativas a la carpeta del pat
   "ciclo": "mejorar",                       # opcional: flecha de la última etapa a la primera
   "grupos": [{"titulo": "...", "items": [{"nombre": "...", "enlace": "..."}]}]
 }
+
+Si hay un `parametros.json`, el README debe tener además los marcadores
+`<!-- atlas:parametros -->` (tabla de parametría fundamentada) y
+`<!-- atlas:ingenieria -->` (diagrama componente -> artefacto -> prueba).
+Formato de `parametros.json`:
+{
+  "componentes": [{"nombre": "...", "artefactos": [{"nombre": "...", "enlace": "config.yaml"}],
+                   "pruebas": [{"nombre": "...", "enlace": "Validacion.md"}]}],
+  "parametros": [{"nombre": "...", "valor": "...", "componente": "...",
+                  "fundamento": [{"marco": "...", "clausula": "...", "enlace": "https://..."}],
+                  "caracter": "advisory|descriptive|formally_binding",
+                  "revision": "identificada|revisada|hipotesis", "prueba": "V02"}]
+}
 """
 import argparse
 import json
@@ -85,27 +98,91 @@ def construir(datos, carpeta):
     return "\n".join(lineas)
 
 
-def actualizar(readme, mermaid):
-    """Reemplaza el bloque entre marcadores; falla si faltan los marcadores."""
-    patron = re.compile(re.escape(INICIO) + r".*?" + re.escape(FIN), re.S)
+def actualizar(readme, mermaid, nombre="diagrama"):
+    """Reemplaza el bloque Mermaid entre marcadores; falla si faltan."""
+    inicio, fin = f"<!-- atlas:{nombre} -->", f"<!-- /atlas:{nombre} -->"
+    return _reemplazar(readme, f"```mermaid\n{mermaid}\n```", inicio, fin, nombre)
+
+
+def _reemplazar(readme, contenido, inicio, fin, nombre):
+    patron = re.compile(re.escape(inicio) + r".*?" + re.escape(fin), re.S)
     if not patron.search(readme):
-        raise ValueError("el README no tiene los marcadores atlas:diagrama")
-    bloque = f"{INICIO}\n```mermaid\n{mermaid}\n```\n{FIN}"
-    return patron.sub(lambda _: bloque, readme, count=1)
+        raise ValueError(f"el README no tiene los marcadores atlas:{nombre}")
+    return patron.sub(lambda _: f"{inicio}\n{contenido}\n{fin}", readme, count=1)
+
+
+CARACTER = {"advisory": "sugerido", "descriptive": "descriptivo", "formally_binding": "obligatorio por instrumento formal"}
+REVISION = {"identificada": "identificada, sin contrastar con la cláusula", "revisada": "revisada contra la cláusula",
+            "hipotesis": "hipótesis de laboratorio, sin fundamento normativo"}
+
+
+def _celda(texto):
+    return str(texto).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def tabla_parametros(datos):
+    """Tabla Markdown de parametría fundamentada. Sin fundamento no se afirma ninguno."""
+    filas = ["| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |",
+             "|---|---|---|---|---|---|---|"]
+    for p in datos["parametros"]:
+        fund = "; ".join(
+            (f"[{_celda(f['marco'])}]({f['enlace']})" if f.get("enlace") else _celda(f["marco"]))
+            + (f" · {_celda(f['clausula'])}" if f.get("clausula") else "")
+            for f in p.get("fundamento", [])) or "Sin fundamento normativo: criterio a resolver"
+        filas.append("| " + " | ".join([
+            _celda(p["nombre"]), f"`{_celda(p['valor'])}`", _celda(p["componente"]), fund,
+            CARACTER[p["caracter"]], REVISION[p["revision"]], _celda(p.get("prueba", "—"))]) + " |")
+    return "\n".join(filas)
+
+
+def construir_ingenieria(datos, carpeta):
+    """Mermaid componente -> artefactos de ingeniería, con sus pruebas (línea punteada)."""
+    lineas = ["flowchart LR"]
+    clics = []
+    for i, comp in enumerate(datos["componentes"], 1):
+        lineas.append(f' subgraph K{i}["{_etiqueta(comp["nombre"])}"]')
+        lineas.append("  direction LR")
+        lineas.append(f'  C{i}["{_etiqueta(comp["nombre"])}"]')
+        for j, art in enumerate(comp.get("artefactos", []), 1):
+            nodo = f"a{i}_{j}"
+            lineas.append(f'  C{i} --> {nodo}["{_etiqueta(art["nombre"])}"]')
+            if art.get("enlace"):
+                clics.append((nodo, _url(art["enlace"], carpeta)))
+        for j, prueba in enumerate(comp.get("pruebas", []), 1):
+            nodo = f"t{i}_{j}"
+            lineas.append(f'  C{i} -. "se verifica con" .-> {nodo}["{_etiqueta(prueba["nombre"])}"]')
+            if prueba.get("enlace"):
+                clics.append((nodo, _url(prueba["enlace"], carpeta)))
+        lineas.append(" end")
+    if len(datos["componentes"]) > 1:
+        lineas.append(" " + " ~~~ ".join(f"K{i}" for i in range(1, len(datos["componentes"]) + 1)))
+    for nodo, url in clics:
+        lineas.append(f' click {nodo} "{url}" "{TOOLTIP}" _blank')
+    return "\n".join(lineas)
+
+
+def _carpetas(raiz):
+    return sorted({a.parent for n in ("diagrama.json", "parametros.json") for a in raiz.rglob(n)})
 
 
 def main(raiz, solo_comprobar):
     pendientes = []
-    for archivo in sorted(raiz.rglob("diagrama.json")):
-        carpeta = archivo.parent
+    for carpeta in _carpetas(raiz):
         readme = carpeta / "README.md"
         rel = carpeta.relative_to(raiz).as_posix()
-        datos = json.loads(archivo.read_text(encoding="utf8"))
-        nuevo = actualizar(readme.read_text(encoding="utf8"), construir(datos, rel))
-        if nuevo != readme.read_text(encoding="utf8"):
+        original = texto = readme.read_text(encoding="utf8")
+        if (carpeta / "diagrama.json").exists():
+            datos = json.loads((carpeta / "diagrama.json").read_text(encoding="utf8"))
+            texto = actualizar(texto, construir(datos, rel))
+        if (carpeta / "parametros.json").exists():
+            datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
+            texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",
+                                "<!-- /atlas:parametros -->", "parametros")
+            texto = actualizar(texto, construir_ingenieria(datos, rel), "ingenieria")
+        if texto != original:
             pendientes.append(rel)
             if not solo_comprobar:
-                readme.write_text(nuevo, encoding="utf8")
+                readme.write_text(texto, encoding="utf8")
     if solo_comprobar and pendientes:
         print("README desactualizados:", *pendientes, sep="\n  ")
         return 1

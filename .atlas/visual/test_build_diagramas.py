@@ -41,5 +41,44 @@ class Pruebas(unittest.TestCase):
             b.actualizar("# T\n", "x")
 
 
+PARAMS = {
+    "componentes": [
+        {"nombre": "Gateway", "artefactos": [{"nombre": "Config", "enlace": "config.yaml"}],
+         "pruebas": [{"nombre": "Token inválido", "enlace": "Validacion.md"}]},
+        {"nombre": "Backend", "artefactos": [{"nombre": "Contrato"}], "pruebas": []},
+    ],
+    "parametros": [
+        {"nombre": "Algoritmos", "valor": "RS256", "componente": "Gateway",
+         "fundamento": [{"marco": "RFC 8725", "clausula": "sección 3.1", "enlace": "https://x.invalid/rfc"}],
+         "caracter": "advisory", "revision": "identificada", "prueba": "V02"},
+        {"nombre": "Timeout", "valor": "2000 ms | lab", "componente": "Gateway", "fundamento": [],
+         "caracter": "advisory", "revision": "hipotesis"},
+    ],
+}
+
+
+class PruebasParametria(unittest.TestCase):
+    def test_tabla_con_y_sin_fundamento(self):
+        t = b.tabla_parametros(PARAMS)
+        self.assertIn("[RFC 8725](https://x.invalid/rfc) · sección 3.1", t)
+        self.assertIn("identificada, sin contrastar con la cláusula", t)
+        self.assertIn("Sin fundamento normativo: criterio a resolver", t)
+        self.assertIn("hipótesis de laboratorio", t)
+        self.assertIn("2000 ms \\| lab", t)  # la barra vertical no rompe la tabla
+
+    def test_ingenieria_enlaza_artefactos_y_pruebas(self):
+        m = b.construir_ingenieria(PARAMS, CARPETA)
+        self.assertTrue(m.startswith("flowchart LR"))
+        self.assertIn('C1 -. "se verifica con" .-> t1_1', m)
+        self.assertIn("click a1_1", m)
+        self.assertNotIn("click a2_1", m)  # artefacto sin enlace
+
+    def test_marcadores_propios(self):
+        txt = "x\n<!-- atlas:parametros -->\nviejo\n<!-- /atlas:parametros -->\ny\n"
+        nuevo = b._reemplazar(txt, "TABLA", "<!-- atlas:parametros -->", "<!-- /atlas:parametros -->", "parametros")
+        self.assertIn("TABLA", nuevo)
+        self.assertNotIn("viejo", nuevo)
+
+
 if __name__ == "__main__":
     unittest.main()

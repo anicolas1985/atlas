@@ -212,6 +212,92 @@ flowchart TD
  L --> T
 ```
 
+### Parametría fundamentada según marcos
+
+Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u obligatorio por instrumento formal citado. *Revisión*: "identificada" significa que la fuente está citada pero no se contrastó con la cláusula. Un mapeo entre marcos no implica equivalencia. Los valores sin fundamento son hipótesis de laboratorio o criterios a resolver.
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Flujo OAuth | `authorization_code` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Método PKCE | `S256` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Redirect URI | `coincidencia exacta` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Vigencia del access token | `300 s` | Authorization Server | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
+| Algoritmos permitidos | `RS256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Emisor y audiencia | `iss y aud verificados` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Clave JWKS desconocida | `rechazar si no es verificable` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V08 |
+| Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Cuota por sujeto | `60 por minuto` | Gateway | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API4:2023 (la existencia de cuota; el valor es hipótesis) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Timeout de solicitud | `2000 ms` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Autorización por objeto | `obligatoria` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3, AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Origen del tenant | `contexto de identidad verificado` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Decisión por defecto | `denegar` | Backend | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | V09 |
+| Respuesta permitida | `solo id y name` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API3:2023 | sugerido | identificada, sin contrastar con la cláusula | V04 |
+| Acceso directo desde internet | `denegado` | Backend | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
+| Consultas parametrizadas | `sí` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Filtro por tenant | `obligatorio` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Rol de la base | `solo lectura del recurso` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+<!-- /atlas:parametros -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+```mermaid
+flowchart LR
+ subgraph K1["Authorization Server"]
+  direction LR
+  C1["Authorization Server"]
+  C1 --> a1_1["Configuración del flujo OAuth"]
+ end
+ subgraph K2["Gateway"]
+  direction LR
+  C2["Gateway"]
+  C2 --> a2_1["Configuración del gateway"]
+  C2 --> a2_2["Contrato OpenAPI"]
+  C2 -. "se verifica con" .-> t2_1["Token inválido o algoritmo no permitido"]
+  C2 -. "se verifica con" .-> t2_2["Cuota excedida"]
+  C2 -. "se verifica con" .-> t2_3["Clave desconocida con JWKS caído"]
+ end
+ subgraph K3["Backend"]
+  direction LR
+  C3["Backend"]
+  C3 --> a3_1["Configuración del backend"]
+  C3 --> a3_2["Contrato OpenAPI"]
+  C3 -. "se verifica con" .-> t3_1["Objeto de otro tenant"]
+  C3 -. "se verifica con" .-> t3_2["Servicio de políticas no disponible"]
+  C3 -. "se verifica con" .-> t3_3["Acceso directo desde internet"]
+ end
+ subgraph K4["Base de datos"]
+  direction LR
+  C4["Base de datos"]
+  C4 --> a4_1["Configuración de la base"]
+ end
+ subgraph K5["Telemetría y SIEM"]
+  direction LR
+  C5["Telemetría y SIEM"]
+  C5 --> a5_1["Campos y exclusiones de eventos"]
+  C5 -. "se verifica con" .-> t5_1["Pérdida de telemetría"]
+ end
+ K1 ~~~ K2 ~~~ K3 ~~~ K4 ~~~ K5
+ click a1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click a2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click a2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/openapi.yaml" "Abrir en el repositorio" _blank
+ click t2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click t2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click t2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click a3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click a3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/openapi.yaml" "Abrir en el repositorio" _blank
+ click t3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click t3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click t3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click a4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click a5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click t5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+```
+<!-- /atlas:ingenieria -->
+
 ## Amenazas y validación
 
 | Amenaza | Mitigación | Prueba |
