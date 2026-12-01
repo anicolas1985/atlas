@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Resiliencia y Recuperación](../.atlas/visual/domain-13.svg)
 
-# 13. Resiliencia y Recuperación
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Resiliencia y Recuperación
 
 Derivar recuperación de impacto al negocio, probar restauraciones y proteger copias de compromisos correlacionados.
 
@@ -14,7 +16,11 @@ Derivar recuperación de impacto al negocio, probar restauraciones y proteger co
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [SP-034](../osa/patterns/sp-034.md) — candidato a revisar y mapear
+## Patrones de referencia
+
+- [Ciberresiliencia](../Patrones/Fichas/ciberresiliencia.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
