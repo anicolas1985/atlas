@@ -62,3 +62,7 @@ Conservar ID estable. Ejecutar refresh antes del commit; si el movimiento ya fue
 
 ## Límites
 Grafo inicial limitado a entidades registradas y relaciones padre/hijo. Dashboard cuenta pendientes explícitos, no cobertura total. Generador de secuencias acepta el subconjunto plano de YAML de flows.yaml; no reemplaza diagramas revisados ni infiere controles. No hay ingestión autónoma, IA, actualización OSCAL, PR automático ni promoción automática. Ejecución CI no confirmada. El alcance All In de F01 sigue pendiente.
+
+## Exportar a SharePoint
+
+[Manual de exportación HTML](SharePoint.md). El exportador genera un paquete de revisión local, no publica automáticamente.
