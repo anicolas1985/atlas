@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Gobierno y Riesgo](../.atlas/visual/domain-01.svg)
 
-# 01. Gobierno y Riesgo
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Gobierno y Riesgo
 
 Definir responsabilidades, apetito de riesgo, decisiones y mediciones sin confundir indicadores con cumplimiento.
 
@@ -15,8 +17,14 @@ Definir responsabilidades, apetito de riesgo, decisiones y mediciones sin confun
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [SP-018](../osa/patterns/sp-018.md) — candidato a revisar y mapear
-- [SP-043](../osa/patterns/sp-043.md) — candidato a revisar y mapear
+## Patrones de referencia
+
+- [Sistema de gestión de seguridad de la información](../Patrones/Fichas/sistema-de-gestion-de-seguridad-de-la-informacion.md)
+- [Seguridad del directorio ejecutivo](../Patrones/Fichas/seguridad-del-directorio-ejecutivo.md)
+- [Entorno PCI](../Patrones/Fichas/entorno-pci.md)
+- [Métricas y mediciones de seguridad](../Patrones/Fichas/metricas-y-mediciones-de-seguridad.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
