@@ -1634,6 +1634,2922 @@
         "repo_osa": "osa/patrones/SP-042/README.md"
       },
       "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-002",
+      "titulo": "Módulo servidor",
+      "area": "CA-09",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 34,
+      "controles_nist": [
+        "AC-03",
+        "AC-05",
+        "AC-06",
+        "AC-07",
+        "AC-10",
+        "AU-02",
+        "AU-03",
+        "AU-06",
+        "AU-08",
+        "AU-09",
+        "AU-11",
+        "CM-02",
+        "CM-06",
+        "CM-07",
+        "CM-08",
+        "CP-09",
+        "CP-10",
+        "IR-04",
+        "IR-05",
+        "IR-06",
+        "PE-02",
+        "PE-03",
+        "PE-05",
+        "PE-06",
+        "PE-09",
+        "PE-16",
+        "RA-05",
+        "SC-02",
+        "SC-10",
+        "SC-12",
+        "SC-13",
+        "SI-02",
+        "SI-05",
+        "SI-07"
+      ],
+      "areas_clave": [
+        {
+          "area": "Control de acceso y gestión de privilegios",
+          "controles": [
+            "AC-03",
+            "AC-05",
+            "AC-06",
+            "AC-07",
+            "AC-10"
+          ]
+        },
+        {
+          "area": "Auditoría, monitoreo y análisis",
+          "controles": [
+            "AU-02",
+            "AU-03",
+            "AU-06",
+            "AU-08",
+            "AU-09",
+            "AU-11"
+          ]
+        },
+        {
+          "area": "Gestión de configuración y hardening de servidores",
+          "controles": [
+            "CM-02",
+            "CM-06",
+            "CM-07",
+            "CM-08"
+          ]
+        },
+        {
+          "area": "Protección física y ambiental",
+          "controles": [
+            "PE-02",
+            "PE-03",
+            "PE-05",
+            "PE-06",
+            "PE-09",
+            "PE-16"
+          ]
+        },
+        {
+          "area": "Gestión de vulnerabilidades y ciclo de parches",
+          "controles": [
+            "RA-05",
+            "SI-02",
+            "SI-05",
+            "SI-07"
+          ]
+        },
+        {
+          "area": "Servicios criptográficos y comunicaciones seguras",
+          "controles": [
+            "SC-12",
+            "SC-13",
+            "SC-02",
+            "SC-10"
+          ]
+        },
+        {
+          "area": "Respuesta a incidentes y recuperación",
+          "controles": [
+            "IR-04",
+            "IR-05",
+            "IR-06",
+            "CP-09",
+            "CP-10"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Línea base de seguridad para cualquier servidor, sea físico, virtual o en cloud. La frontera es el sistema operativo y sus servicios; las aplicaciones se protegen en otros patrones.",
+        "componentes": [
+          "Línea base de configuración y hardening por imagen.",
+          "Gestión de identidades privilegiadas sobre el servidor.",
+          "Monitoreo y registro de eventos del sistema.",
+          "Gestión de parches y de vulnerabilidades."
+        ],
+        "diagrama": "flowchart LR\n  IM[\"Imagen base aprobada\"] --> CF[\"Configuración endurecida\"]\n  CF --> PR[\"Acceso privilegiado controlado\"]\n  PR --> SV[\"Servidor en operación\"]\n  SV --> LG[\"Registro de eventos\"]\n  SV --> PA[\"Parcheo por plazo\"]\n  LG --> SO[\"Revisión y alertas\"]\n  PA --> VU[\"Verificación de vulnerabilidades\"]",
+        "decisiones": [
+          {
+            "decision": "Imágenes base aprobadas y versionadas",
+            "motivo": "Cada servidor nace igual; las desviaciones se detectan contra una referencia."
+          },
+          {
+            "decision": "Acceso administrativo solo por canal controlado",
+            "motivo": "Un administrador con acceso directo y sin registro es el punto más débil del servidor."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Configuración manual por servidor",
+            "estado": "descartada",
+            "pros": [
+              "Flexible en el momento."
+            ],
+            "contras": [
+              "Deriva de configuración.",
+              "Imposible de auditar a escala."
+            ],
+            "motivo": "La deriva es inevitable sin una referencia común."
+          },
+          {
+            "nombre": "Solo hardening inicial, sin verificación continua",
+            "estado": "descartada",
+            "pros": [
+              "Esfuerzo acotado."
+            ],
+            "contras": [
+              "La configuración cambia con el tiempo."
+            ],
+            "motivo": "Sin verificación continua, el hardening se pierde en meses."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Inventario de servidores con propietario.",
+          "Canal de acceso administrativo definido.",
+          "Pipeline de construcción de imágenes disponible."
+        ],
+        "pasos": [
+          {
+            "titulo": "Construir la imagen base",
+            "detalle": [
+              "Partir de una imagen oficial y aplicar la línea base de hardening.",
+              "Eliminar servicios y paquetes innecesarios.",
+              "Firmar la imagen y registrar su versión."
+            ],
+            "verificacion": "Ninguna imagen se despliega sin firma válida.",
+            "evidencia": "Registro de construcción e imagen firmada."
+          },
+          {
+            "titulo": "Configurar el acceso administrativo",
+            "detalle": [
+              "Permitir administración solo desde el canal controlado.",
+              "Deshabilitar el acceso directo con contraseña.",
+              "Registrar cada sesión administrativa."
+            ],
+            "verificacion": "Ningún acceso administrativo ocurre fuera del canal.",
+            "evidencia": "Registro de sesiones administrativas."
+          },
+          {
+            "titulo": "Activar el registro",
+            "detalle": [
+              "Enviar eventos de autenticación, cambios y ejecución al registro central.",
+              "Definir retención según la clasificación del servidor.",
+              "Probar la alerta de un cambio no autorizado."
+            ],
+            "verificacion": "Un cambio no autorizado genera alerta.",
+            "evidencia": "Prueba de alerta documentada."
+          },
+          {
+            "titulo": "Gestionar parches y vulnerabilidades",
+            "detalle": [
+              "Escanear el servidor con frecuencia definida.",
+              "Aplicar parches según criticidad y plazo.",
+              "Registrar excepciones con vencimiento."
+            ],
+            "verificacion": "No hay vulnerabilidades críticas fuera de plazo.",
+            "evidencia": "Reporte de escaneo y de parches."
+          },
+          {
+            "titulo": "Verificar la deriva",
+            "detalle": [
+              "Comparar la configuración real contra la imagen aprobada.",
+              "Corregir o reportar cada desvío.",
+              "Revisar la línea base cada ciclo."
+            ],
+            "verificacion": "Cada desvío tiene corrección o excepción aprobada.",
+            "evidencia": "Informe de comparación de configuración."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Imágenes firmadas y versionadas.",
+          "Ningún acceso administrativo fuera del canal controlado.",
+          "Verificación de deriva realizada en el último ciclo."
+        ]
+      },
+      "carpeta": "CA-09-cloud-y-plataformas/SP-002-modulo-servidor",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-002/",
+        "repo_osa": "osa/patrones/SP-002/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-011",
+      "titulo": "Computación cloud",
+      "area": "CA-09",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 49,
+      "controles_nist": [
+        "AC-01",
+        "AC-02",
+        "AC-03",
+        "AC-04",
+        "AC-13",
+        "AT-01",
+        "AT-02",
+        "AT-03",
+        "AU-06",
+        "CA-01",
+        "CA-02",
+        "CA-03",
+        "CA-04",
+        "CA-06",
+        "CA-07",
+        "CM-01",
+        "CM-02",
+        "CM-03",
+        "CM-04",
+        "CM-05",
+        "IA-01",
+        "IA-02",
+        "IA-03",
+        "IA-05",
+        "PS-06",
+        "PS-07",
+        "SA-01",
+        "SA-02",
+        "SA-03",
+        "SA-04",
+        "SA-05",
+        "SA-09",
+        "SA-10",
+        "SA-11",
+        "SC-01",
+        "SC-02",
+        "SC-03",
+        "SC-04",
+        "SC-05",
+        "SC-06",
+        "SC-07",
+        "SC-08",
+        "SC-09",
+        "SC-11",
+        "SC-12",
+        "SC-18",
+        "SI-02",
+        "SI-03",
+        "SI-04"
+      ],
+      "areas_clave": [
+        {
+          "area": "Control de acceso y federación de identidad",
+          "controles": [
+            "AC-01",
+            "AC-02",
+            "AC-03",
+            "AC-04",
+            "AC-13"
+          ]
+        },
+        {
+          "area": "Concientización en seguridad cloud",
+          "controles": [
+            "AT-01",
+            "AT-02",
+            "AT-03"
+          ]
+        },
+        {
+          "area": "Monitoreo y evaluación continuos",
+          "controles": [
+            "CA-01",
+            "CA-02",
+            "CA-03",
+            "CA-04",
+            "CA-06",
+            "CA-07",
+            "AU-06"
+          ]
+        },
+        {
+          "area": "Gestión de configuración e infraestructura como código",
+          "controles": [
+            "CM-01",
+            "CM-02",
+            "CM-03",
+            "CM-04",
+            "CM-05"
+          ]
+        },
+        {
+          "area": "Identidad y autenticación",
+          "controles": [
+            "IA-01",
+            "IA-02",
+            "IA-03",
+            "IA-05"
+          ]
+        },
+        {
+          "area": "Gestión de proveedores y servicios externos",
+          "controles": [
+            "SA-01",
+            "SA-02",
+            "SA-03",
+            "SA-04",
+            "SA-05",
+            "SA-09",
+            "SA-10",
+            "SA-11",
+            "PS-06",
+            "PS-07"
+          ]
+        },
+        {
+          "area": "Protección de comunicaciones y datos",
+          "controles": [
+            "SC-01",
+            "SC-02",
+            "SC-03",
+            "SC-04",
+            "SC-05",
+            "SC-06",
+            "SC-07",
+            "SC-08",
+            "SC-09",
+            "SC-11",
+            "SC-12",
+            "SC-18",
+            "SI-02",
+            "SI-03",
+            "SI-04"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Modelo de responsabilidad compartida para servicios en cloud. La frontera está en la matriz de responsabilidad: qué asume el proveedor y qué asume la organización.",
+        "componentes": [
+          "Matriz de responsabilidad compartida por servicio.",
+          "Identidad federada y acceso por rol.",
+          "Infraestructura como código con revisión.",
+          "Monitoreo continuo de la configuración."
+        ],
+        "diagrama": "flowchart LR\n  ID[\"Identidad federada\"] --> RL[\"Acceso por rol\"]\n  RL --> IC[\"Infraestructura como código\"]\n  IC --> RV[\"Revisión y aprobación\"]\n  RV --> CL[\"Recursos en cloud\"]\n  CL --> MO[\"Monitoreo de configuración\"]\n  MO --> DR[\"Detección de desvíos\"]\n  DR --> IC",
+        "decisiones": [
+          {
+            "decision": "Infraestructura declarada como código",
+            "motivo": "Los cambios quedan revisados y versionados; la consola no es la fuente de verdad."
+          },
+          {
+            "decision": "Identidad federada desde el proveedor de identidad corporativo",
+            "motivo": "Evita cuentas locales sin dueño en cada cuenta cloud."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Administración por consola sin código",
+            "estado": "descartada",
+            "pros": [
+              "Rápida para cambios puntuales."
+            ],
+            "contras": [
+              "Sin trazabilidad.",
+              "Deriva entre ambientes."
+            ],
+            "motivo": "No permite auditar ni reproducir el estado."
+          },
+          {
+            "nombre": "Cuentas locales por cuenta cloud",
+            "estado": "descartada",
+            "pros": [
+              "Independiente del proveedor de identidad."
+            ],
+            "contras": [
+              "Cuentas sin baja.",
+              "Múltiples credenciales por persona."
+            ],
+            "motivo": "Multiplica el riesgo de cuentas huérfanas."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Matriz de responsabilidad del proveedor aprobada.",
+          "Proveedor de identidad corporativo integrado.",
+          "Repositorio de infraestructura como código."
+        ],
+        "pasos": [
+          {
+            "titulo": "Definir la matriz de responsabilidad",
+            "detalle": [
+              "Listar cada servicio cloud en uso.",
+              "Asignar responsabilidad por control: proveedor, organización o compartida.",
+              "Aprobar la matriz con el área de riesgo."
+            ],
+            "verificacion": "Cada servicio en uso tiene su responsabilidad asignada.",
+            "evidencia": "Matriz de responsabilidad aprobada."
+          },
+          {
+            "titulo": "Federar la identidad",
+            "detalle": [
+              "Integrar el proveedor cloud con el proveedor de identidad corporativo.",
+              "Asignar roles por función, no por persona.",
+              "Deshabilitar cuentas locales de administración."
+            ],
+            "verificacion": "No existen cuentas locales activas en la plataforma.",
+            "evidencia": "Listado de cuentas y roles."
+          },
+          {
+            "titulo": "Declarar la infraestructura como código",
+            "detalle": [
+              "Versionar cada recurso en el repositorio.",
+              "Revisar cada cambio antes de aplicarlo.",
+              "Bloquear cambios manuales fuera del pipeline."
+            ],
+            "verificacion": "Ningún recurso productivo se modifica fuera del pipeline.",
+            "evidencia": "Historial de cambios y aprobaciones."
+          },
+          {
+            "titulo": "Monitorear la configuración",
+            "detalle": [
+              "Activar el monitoreo de configuración del proveedor.",
+              "Enviar alertas de desvío a la operación.",
+              "Corregir o registrar cada desvío."
+            ],
+            "verificacion": "Cada desvío genera alerta y tiene tratamiento.",
+            "evidencia": "Registro de alertas y tratamiento."
+          },
+          {
+            "titulo": "Revisar la responsabilidad compartida",
+            "detalle": [
+              "Revisar la matriz cada vez que cambia un servicio.",
+              "Verificar que los controles asignados a la organización existen.",
+              "Documentar las brechas."
+            ],
+            "verificacion": "La matriz refleja los servicios en uso.",
+            "evidencia": "Acta de revisión de la matriz."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Matriz de responsabilidad aprobada y vigente.",
+          "Recursos productivos gestionados solo por pipeline.",
+          "Ninguna cuenta local activa de administración."
+        ]
+      },
+      "carpeta": "CA-09-cloud-y-plataformas/SP-011-computacion-cloud",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-011/",
+        "repo_osa": "osa/patrones/SP-011/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-027",
+      "titulo": "Uso seguro de LLM",
+      "area": "CA-10",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 17,
+      "controles_nist": [
+        "AC-03",
+        "AC-04",
+        "AU-02",
+        "AU-03",
+        "AU-06",
+        "CA-07",
+        "PT-02",
+        "PT-03",
+        "RA-08",
+        "SA-04",
+        "SA-09",
+        "SA-11",
+        "SC-04",
+        "SC-07",
+        "SI-03",
+        "SI-10",
+        "SR-02"
+      ],
+      "areas_clave": [
+        {
+          "area": "Clasificación de datos en contextos de LLM",
+          "controles": [
+            "AC-04",
+            "PT-02",
+            "PT-03",
+            "SC-04"
+          ]
+        },
+        {
+          "area": "Seguridad de prompts",
+          "controles": [
+            "SI-10",
+            "SI-03",
+            "SC-07"
+          ]
+        },
+        {
+          "area": "Jailbreaking y evasión de funciones de seguridad",
+          "controles": [
+            "SI-10",
+            "AC-03",
+            "SA-11"
+          ]
+        },
+        {
+          "area": "Validación de salidas y riesgo de alucinación",
+          "controles": [
+            "SI-10",
+            "CA-07",
+            "SA-11"
+          ]
+        },
+        {
+          "area": "Seguridad del proveedor y residencia de datos",
+          "controles": [
+            "SA-09",
+            "SA-04",
+            "PT-02"
+          ]
+        },
+        {
+          "area": "Ataques de inferencia de privacidad en modelos ajustados",
+          "controles": [
+            "PT-02",
+            "PT-03",
+            "RA-08"
+          ]
+        },
+        {
+          "area": "Extracción de modelos y protección del prompt de sistema",
+          "controles": [
+            "SR-02",
+            "SA-09",
+            "AU-02"
+          ]
+        },
+        {
+          "area": "Auditoría de interacciones con LLM",
+          "controles": [
+            "AU-02",
+            "AU-03",
+            "AU-06",
+            "CA-07"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Uso de modelos de lenguaje en productos y procesos. La frontera está en lo que entra al modelo y en lo que el sistema hace con su salida; el prompt no es una frontera de seguridad.",
+        "componentes": [
+          "Filtro de datos de entrada según clasificación.",
+          "Modelo y proveedor con residencia de datos definida.",
+          "Validación de salidas antes de usarlas.",
+          "Registro de interacciones para auditoría."
+        ],
+        "diagrama": "flowchart LR\n  US[\"Usuario\"] --> FI[\"Filtro de entrada por clasificación\"]\n  FI --> MO[\"Modelo de lenguaje\"]\n  MO --> VS[\"Validación de salida\"]\n  VS --> AC[\"Acción controlada\"]\n  FI --> RG[\"Registro de interacciones\"]\n  VS --> RG\n  AC -.->|requiere aprobación| HU[\"Revisión humana\"]",
+        "decisiones": [
+          {
+            "decision": "Ningún dato clasificado como confidencial entra al modelo sin aprobación",
+            "motivo": "Los proveedores de modelos pueden retener o usar los datos según el contrato."
+          },
+          {
+            "decision": "Las salidas se validan antes de ejecutar cualquier acción",
+            "motivo": "La salida del modelo no es confiable y no debe ejecutar acciones sin control."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Confiar en el prompt de sistema como control",
+            "estado": "descartada",
+            "pros": [
+              "Sin desarrollo adicional."
+            ],
+            "contras": [
+              "Se puede evadir con instrucciones en el contenido."
+            ],
+            "motivo": "El prompt no es una frontera de seguridad."
+          },
+          {
+            "nombre": "Modelo local sin proveedor externo",
+            "estado": "evaluada",
+            "pros": [
+              "Control total de los datos."
+            ],
+            "contras": [
+              "Costo de infraestructura y capacidades más limitadas."
+            ],
+            "motivo": "Se evalúa para datos de mayor sensibilidad."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Clasificación de datos vigente.",
+          "Contrato con el proveedor del modelo revisado por el área legal.",
+          "Registro central de eventos disponible."
+        ],
+        "pasos": [
+          {
+            "titulo": "Clasificar los datos de entrada",
+            "detalle": [
+              "Definir qué clasificaciones pueden entrar al modelo.",
+              "Implementar un filtro que bloquee datos fuera de política.",
+              "Probar el filtro con casos de datos sensibles."
+            ],
+            "verificacion": "Ningún dato de clasificación restringida llega al modelo en pruebas.",
+            "evidencia": "Resultados de pruebas del filtro."
+          },
+          {
+            "titulo": "Evaluar el proveedor del modelo",
+            "detalle": [
+              "Revisar residencia de datos, retención y uso para entrenamiento.",
+              "Documentar el resultado en el registro de riesgo.",
+              "Definir qué se puede enviar a cada proveedor."
+            ],
+            "verificacion": "El contrato cubre retención y uso de datos.",
+            "evidencia": "Evaluación del proveedor firmada."
+          },
+          {
+            "titulo": "Validar las salidas",
+            "detalle": [
+              "Verificar formato y contenido antes de usar la salida.",
+              "Bloquear salidas que contengan datos sensibles.",
+              "Requerir aprobación humana para acciones irreversibles."
+            ],
+            "verificacion": "Una salida fuera de formato no llega a la acción.",
+            "evidencia": "Pruebas de validación de salida."
+          },
+          {
+            "titulo": "Proteger el prompt de sistema",
+            "detalle": [
+              "Separar instrucciones del sistema y contenido del usuario.",
+              "Probar intentos de extracción del prompt.",
+              "Registrar los intentos detectados."
+            ],
+            "verificacion": "Los intentos de extracción no revelan instrucciones internas.",
+            "evidencia": "Resultado de pruebas de extracción."
+          },
+          {
+            "titulo": "Auditar las interacciones",
+            "detalle": [
+              "Registrar entrada, salida y decisión de cada interacción relevante.",
+              "Revisar muestras periódicamente.",
+              "Documentar incidentes de uso indebido."
+            ],
+            "verificacion": "Cada interacción relevante tiene registro.",
+            "evidencia": "Muestra de registros revisada."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Filtro de entrada probado con datos sensibles.",
+          "Validación de salida activa para toda acción.",
+          "Evaluación del proveedor del modelo vigente."
+        ]
+      },
+      "carpeta": "CA-10-ia-y-agentes/SP-027-uso-seguro-de-llm",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-027/",
+        "repo_osa": "osa/patrones/SP-027/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-045",
+      "titulo": "Gobierno de IA e IA responsable",
+      "area": "CA-10",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 32,
+      "controles_nist": [
+        "AC-05",
+        "AC-06",
+        "AT-02",
+        "AT-03",
+        "AU-02",
+        "AU-03",
+        "AU-06",
+        "CA-02",
+        "CA-07",
+        "CM-02",
+        "CM-03",
+        "CM-04",
+        "PL-02",
+        "PM-09",
+        "PM-14",
+        "PM-25",
+        "PM-28",
+        "PS-06",
+        "PT-02",
+        "PT-03",
+        "PT-04",
+        "PT-05",
+        "RA-03",
+        "RA-07",
+        "RA-08",
+        "RA-09",
+        "SA-03",
+        "SA-08",
+        "SA-10",
+        "SA-11",
+        "SI-04",
+        "SI-10"
+      ],
+      "areas_clave": [
+        {
+          "area": "Establecimiento del sistema de gestión de IA",
+          "controles": [
+            "PM-09",
+            "PM-28",
+            "PM-14",
+            "PL-02"
+          ]
+        },
+        {
+          "area": "Gobierno de datos de entrenamiento",
+          "controles": [
+            "SI-10",
+            "PM-25",
+            "PT-02",
+            "PT-04",
+            "SA-03"
+          ]
+        },
+        {
+          "area": "Gestión del ciclo de vida del modelo",
+          "controles": [
+            "SA-11",
+            "SA-08",
+            "SA-10",
+            "CM-02",
+            "CM-03",
+            "CM-04"
+          ]
+        },
+        {
+          "area": "Transparencia y explicabilidad",
+          "controles": [
+            "PT-05",
+            "PT-03",
+            "AU-02",
+            "AU-03"
+          ]
+        },
+        {
+          "area": "Evaluación de riesgo e impacto de IA",
+          "controles": [
+            "RA-03",
+            "RA-07",
+            "RA-08",
+            "RA-09"
+          ]
+        },
+        {
+          "area": "Supervisión humana y anulación",
+          "controles": [
+            "AC-05",
+            "PS-06",
+            "AT-02",
+            "AT-03",
+            "AC-06"
+          ]
+        },
+        {
+          "area": "Monitoreo de IA responsable",
+          "controles": [
+            "CA-07",
+            "SI-04",
+            "AU-06",
+            "CA-02"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Gobierno de los sistemas de IA: datos de entrenamiento, transparencia, supervisión humana y evaluación de impacto. La frontera es la decisión que el sistema toma sobre personas.",
+        "componentes": [
+          "Registro de datos de entrenamiento y su origen.",
+          "Evaluación de impacto antes del despliegue.",
+          "Mecanismo de supervisión humana con capacidad de anulación.",
+          "Monitoreo de desempeño y sesgo."
+        ],
+        "diagrama": "flowchart LR\n  DT[\"Datos de entrenamiento con origen\"] --> EV[\"Evaluación de impacto\"]\n  EV --> DP[\"Despliegue aprobado\"]\n  DP --> DE[\"Decisión del sistema\"]\n  DE --> SU{\"Supervisión humana\"}\n  SU -->|anula| CO[\"Corrección\"]\n  SU -->|aprueba| RE[\"Resultado registrado\"]\n  RE --> MN[\"Monitoreo de desempeño\"]\n  MN --> EV",
+        "decisiones": [
+          {
+            "decision": "Evaluación de impacto obligatoria antes de desplegar",
+            "motivo": "Un modelo que decide sobre personas sin evaluación previa no puede justificarse ante un auditor."
+          },
+          {
+            "decision": "Supervisión humana con capacidad de anulación en decisiones de alto impacto",
+            "motivo": "La explicación no alcanza si nadie puede revertir la decisión."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Desplegar y evaluar después",
+            "estado": "descartada",
+            "pros": [
+              "Entrega más rápida."
+            ],
+            "contras": [
+              "El daño ocurre antes de la evaluación."
+            ],
+            "motivo": "La evaluación posterior no evita el daño."
+          },
+          {
+            "nombre": "Supervisión solo por muestreo mensual",
+            "estado": "evaluada",
+            "pros": [
+              "Costo bajo."
+            ],
+            "contras": [
+              "Decisiones de alto impacto sin revisión."
+            ],
+            "motivo": "Válida solo para decisiones de bajo impacto."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Política de uso de IA aprobada por la dirección.",
+          "Inventario de sistemas de IA en uso.",
+          "Responsable de gobierno de IA designado."
+        ],
+        "pasos": [
+          {
+            "titulo": "Inventariar los sistemas de IA",
+            "detalle": [
+              "Listar cada sistema, su propósito y las personas afectadas.",
+              "Clasificar el impacto de cada uno.",
+              "Asignar un responsable por sistema."
+            ],
+            "verificacion": "Todo sistema de IA en uso figura en el inventario.",
+            "evidencia": "Inventario de sistemas clasificado."
+          },
+          {
+            "titulo": "Documentar los datos de entrenamiento",
+            "detalle": [
+              "Registrar origen, licencia y consentimiento de los datos.",
+              "Verificar representatividad y sesgos conocidos.",
+              "Guardar la versión de los datos usada."
+            ],
+            "verificacion": "Cada conjunto de datos tiene origen y licencia documentados.",
+            "evidencia": "Registro de datos de entrenamiento."
+          },
+          {
+            "titulo": "Evaluar el impacto",
+            "detalle": [
+              "Identificar daños posibles por grupo afectado.",
+              "Definir métricas de equidad y de error aceptable.",
+              "Aprobar o rechazar el despliegue con el responsable."
+            ],
+            "verificacion": "Ninguna evaluación de alto impacto queda sin aprobación.",
+            "evidencia": "Evaluación de impacto firmada."
+          },
+          {
+            "titulo": "Establecer la supervisión humana",
+            "detalle": [
+              "Definir qué decisiones requieren revisión humana.",
+              "Asegurar que el revisor puede anular la decisión.",
+              "Registrar cada anulación y su motivo."
+            ],
+            "verificacion": "Cada decisión de alto impacto tiene revisión registrada.",
+            "evidencia": "Registro de revisiones y anulaciones."
+          },
+          {
+            "titulo": "Monitorear el desempeño",
+            "detalle": [
+              "Medir error y sesgo en producción con frecuencia definida.",
+              "Activar revisión si una métrica sale de rango.",
+              "Reevaluar ante cambios del modelo o de datos."
+            ],
+            "verificacion": "Una métrica fuera de rango dispara revisión.",
+            "evidencia": "Reportes de desempeño y acciones."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Inventario de sistemas de IA completo y clasificado.",
+          "Evaluación de impacto aprobada para cada sistema de alto impacto.",
+          "Supervisión humana con anulación probada."
+        ]
+      },
+      "carpeta": "CA-10-ia-y-agentes/SP-045-gobierno-de-ia-e-ia-responsable",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-045/",
+        "repo_osa": "osa/patrones/SP-045/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-047",
+      "titulo": "Frameworks seguros para agentes de IA",
+      "area": "CA-10",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 25,
+      "controles_nist": [
+        "AC-03",
+        "AC-04",
+        "AC-05",
+        "AC-06",
+        "AU-02",
+        "AU-03",
+        "CA-07",
+        "CM-02",
+        "CM-03",
+        "CM-04",
+        "CM-07",
+        "CM-08",
+        "IA-04",
+        "IR-01",
+        "IR-04",
+        "IR-06",
+        "PM-09",
+        "RA-03",
+        "SA-04",
+        "SA-11",
+        "SC-07",
+        "SC-28",
+        "SC-39",
+        "SI-04",
+        "SI-10"
+      ],
+      "areas_clave": [
+        {
+          "area": "Aislamiento de ejecución de agentes y endurecimiento del entorno",
+          "controles": [
+            "SC-07",
+            "CM-07",
+            "SC-39",
+            "AC-06"
+          ]
+        },
+        {
+          "area": "Gobierno de registro de herramientas y plugins",
+          "controles": [
+            "CM-08",
+            "CM-03",
+            "SA-04",
+            "SA-11",
+            "AC-03"
+          ]
+        },
+        {
+          "area": "Arquitectura de guardrails",
+          "controles": [
+            "SI-10",
+            "AC-04",
+            "CM-02",
+            "SC-07"
+          ]
+        },
+        {
+          "area": "Seguridad del pipeline RAG y almacenes de datos",
+          "controles": [
+            "SC-28",
+            "AC-04",
+            "SI-10",
+            "CM-08"
+          ]
+        },
+        {
+          "area": "Comunicación y confianza multiagente",
+          "controles": [
+            "AC-04",
+            "AC-05",
+            "IA-04",
+            "AU-03"
+          ]
+        },
+        {
+          "area": "Gobierno de costos, recursos y autonomía",
+          "controles": [
+            "AC-06",
+            "AU-02",
+            "PM-09",
+            "CA-07"
+          ]
+        },
+        {
+          "area": "Gestión del ciclo de vida y despliegue de agentes",
+          "controles": [
+            "CM-03",
+            "CM-04",
+            "SA-11",
+            "RA-03",
+            "CM-02"
+          ]
+        },
+        {
+          "area": "Respuesta a incidentes y contención de fallos de agentes",
+          "controles": [
+            "IR-04",
+            "IR-06",
+            "IR-01",
+            "SI-04"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Controles para agentes autónomos que llaman herramientas y actúan por sí mismos. La frontera es el conjunto de herramientas y permisos que el agente puede usar; todo lo demás queda fuera.",
+        "componentes": [
+          "Registro de herramientas con permisos explícitos.",
+          "Guardrails que validan cada acción antes de ejecutarla.",
+          "Aislamiento de la ejecución del agente.",
+          "Control de costo y de alcance por tarea."
+        ],
+        "diagrama": "flowchart LR\n  AG[\"Agente\"] --> RT[\"Registro de herramientas\"]\n  RT --> GR{\"Guardrail de acción\"}\n  GR -->|permitida| EJ[\"Ejecución aislada\"]\n  GR -->|fuera de alcance| BL[\"Bloqueo y registro\"]\n  EJ --> LG[\"Registro de acciones\"]\n  EJ --> CO[\"Control de costo\"]\n  LG --> RV[\"Revisión periódica\"]",
+        "decisiones": [
+          {
+            "decision": "Herramientas explícitamente registradas; lo no registrado no existe para el agente",
+            "motivo": "Un agente con acceso implícito a herramientas es imposible de auditar."
+          },
+          {
+            "decision": "Guardrail antes de ejecutar, no después",
+            "motivo": "Un registro posterior documenta el daño, no lo evita."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Agente con acceso amplio y revisión posterior",
+            "estado": "descartada",
+            "pros": [
+              "Menor fricción de desarrollo."
+            ],
+            "contras": [
+              "El daño ocurre antes de la revisión."
+            ],
+            "motivo": "No es aceptable para acciones con efectos externos."
+          },
+          {
+            "nombre": "Agente sin herramientas, solo respuestas",
+            "estado": "evaluada",
+            "pros": [
+              "Riesgo mínimo."
+            ],
+            "contras": [
+              "Capacidad limitada."
+            ],
+            "motivo": "Válido para casos de solo consulta."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Lista de herramientas aprobadas por el área de seguridad.",
+          "Entorno de ejecución aislado disponible.",
+          "Política de costos y de alcance por tarea."
+        ],
+        "pasos": [
+          {
+            "titulo": "Registrar las herramientas",
+            "detalle": [
+              "Listar cada herramienta con su función y su permiso mínimo.",
+              "Aprobar cada herramienta antes de habilitarla.",
+              "Revisar el registro cada trimestre."
+            ],
+            "verificacion": "Ninguna herramienta no registrada es alcanzable por el agente.",
+            "evidencia": "Registro de herramientas aprobadas."
+          },
+          {
+            "titulo": "Implementar guardrails",
+            "detalle": [
+              "Validar parámetros de cada llamada contra la política.",
+              "Bloquear acciones fuera del alcance de la tarea.",
+              "Requerir aprobación para acciones irreversibles."
+            ],
+            "verificacion": "Una acción fuera de alcance queda bloqueada en pruebas.",
+            "evidencia": "Pruebas de guardrails."
+          },
+          {
+            "titulo": "Aislar la ejecución",
+            "detalle": [
+              "Ejecutar el agente en un entorno sin acceso a recursos no declarados.",
+              "Limitar red, archivos y tiempo de ejecución.",
+              "Destruir el entorno al terminar la tarea."
+            ],
+            "verificacion": "El agente no puede acceder a recursos no declarados.",
+            "evidencia": "Prueba de aislamiento documentada."
+          },
+          {
+            "titulo": "Controlar costo y alcance",
+            "detalle": [
+              "Definir un presupuesto por tarea.",
+              "Cortar la ejecución al alcanzar el límite.",
+              "Registrar consumo por agente."
+            ],
+            "verificacion": "Ninguna tarea supera el presupuesto sin aprobación.",
+            "evidencia": "Reporte de consumo y de cortes."
+          },
+          {
+            "titulo": "Auditar las acciones",
+            "detalle": [
+              "Registrar cada llamada con parámetros y resultado.",
+              "Revisar muestras de acciones bloqueadas.",
+              "Documentar incidentes de comportamiento inesperado."
+            ],
+            "verificacion": "Cada acción tiene registro.",
+            "evidencia": "Muestra de registros revisada."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Registro de herramientas aprobado y vigente.",
+          "Guardrails probados con acciones fuera de alcance.",
+          "Aislamiento de ejecución verificado."
+        ]
+      },
+      "carpeta": "CA-10-ia-y-agentes/SP-047-frameworks-seguros-para-agentes-de-ia",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-047/",
+        "repo_osa": "osa/patrones/SP-047/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-048",
+      "titulo": "IA ofensiva y defensa ante deepfakes",
+      "area": "CA-10",
+      "estado_osa": "Borrador",
+      "controles_nist_unicos": 19,
+      "controles_nist": [
+        "AT-02",
+        "AT-03",
+        "AU-02",
+        "CA-07",
+        "IA-02",
+        "IA-03",
+        "IR-04",
+        "PM-16",
+        "PS-06",
+        "RA-03",
+        "RA-05",
+        "SA-04",
+        "SA-08",
+        "SA-11",
+        "SC-23",
+        "SI-03",
+        "SI-04",
+        "SI-05",
+        "SI-10"
+      ],
+      "areas_clave": [
+        {
+          "area": "Detección de deepfakes y verificación de autenticidad",
+          "controles": [
+            "SI-10",
+            "SC-23",
+            "SA-11",
+            "SA-08"
+          ]
+        },
+        {
+          "area": "Suplantación de ejecutivos y verificación de instrucciones de alto valor",
+          "controles": [
+            "IA-02",
+            "IA-03",
+            "IR-04",
+            "PS-06"
+          ]
+        },
+        {
+          "area": "Detección de phishing generado por IA",
+          "controles": [
+            "AT-02",
+            "AT-03",
+            "SI-03",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Controles contra identidades sintéticas",
+          "controles": [
+            "IA-02",
+            "SA-04",
+            "SA-11",
+            "RA-05"
+          ]
+        },
+        {
+          "area": "Defensa contra clonación de voz y vishing",
+          "controles": [
+            "IA-02",
+            "AT-02",
+            "IR-04",
+            "SC-23"
+          ]
+        },
+        {
+          "area": "Inteligencia de amenazas adversarial con IA",
+          "controles": [
+            "PM-16",
+            "RA-03",
+            "SI-05",
+            "CA-07"
+          ]
+        },
+        {
+          "area": "Investigación de vulnerabilidades acelerada por IA",
+          "controles": [
+            "RA-05",
+            "SI-05",
+            "PM-16",
+            "RA-03"
+          ]
+        },
+        {
+          "area": "Controles de procedencia y divulgación de contenido de IA",
+          "controles": [
+            "AU-02",
+            "SA-08",
+            "SC-23"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Amenazas en las que el atacante usa IA generativa para imitar voces, videos o mensajes de personas de confianza. La frontera es el proceso de verificación de instrucciones de alto valor, que no debe depender de reconocer a la persona.",
+        "componentes": [
+          "Verificación fuera de banda para instrucciones de alto valor.",
+          "Detección de contenido sintético donde sea viable.",
+          "Formación y simulacros por rol.",
+          "Registro de intentos y de verificaciones."
+        ],
+        "diagrama": "flowchart LR\n  IN[\"Instrucción de alto valor\"] --> VE{\"Verificación fuera de banda\"}\n  VE -->|confirmada| EJ[\"Ejecución\"]\n  VE -->|no confirmada| BL[\"Bloqueo y alerta\"]\n  IN --> DP[\"Detección de contenido sintético\"]\n  DP --> VE\n  BL --> RG[\"Registro del intento\"]",
+        "decisiones": [
+          {
+            "decision": "La verificación no depende de reconocer la voz ni el video",
+            "motivo": "Un deepfake de calidad suficiente supera la percepción humana."
+          },
+          {
+            "decision": "Canal de verificación distinto del canal de la instrucción",
+            "motivo": "Si ambos canales pueden ser suplantados, la verificación no sirve."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Confiar en reconocer la voz del ejecutivo",
+            "estado": "descartada",
+            "pros": [
+              "Sin costo."
+            ],
+            "contras": [
+              "Ya no es confiable."
+            ],
+            "motivo": "Los deepfakes de voz son hoy suficientemente buenos para engañar."
+          },
+          {
+            "nombre": "Detección automática como único control",
+            "estado": "evaluada",
+            "pros": [
+              "Escalable."
+            ],
+            "contras": [
+              "Falsos positivos y negativos.",
+              "Carrera tecnológica."
+            ],
+            "motivo": "Complemento, no reemplazo de la verificación."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Lista de instrucciones de alto valor definida.",
+          "Canal de verificación independiente habilitado.",
+          "Procedimiento de escalamiento aprobado."
+        ],
+        "pasos": [
+          {
+            "titulo": "Definir las instrucciones de alto valor",
+            "detalle": [
+              "Listar transferencias, cambios de datos bancarios y accesos privilegiados.",
+              "Asignar el monto o criterio que dispara la verificación.",
+              "Aprobar la lista con el área de finanzas y seguridad."
+            ],
+            "verificacion": "Toda instrucción de la lista requiere verificación.",
+            "evidencia": "Lista aprobada."
+          },
+          {
+            "titulo": "Establecer la verificación fuera de banda",
+            "detalle": [
+              "Definir un canal independiente para confirmar cada instrucción.",
+              "Usar un código o una llamada a un número registrado previamente.",
+              "Prohibir confirmar por el mismo canal de la instrucción."
+            ],
+            "verificacion": "La verificación nunca usa el canal de la instrucción.",
+            "evidencia": "Procedimiento de verificación."
+          },
+          {
+            "titulo": "Incorporar la detección de contenido sintético",
+            "detalle": [
+              "Evaluar herramientas de detección sobre casos de prueba.",
+              "Integrar la detección como alerta, no como decisión.",
+              "Medir falsos positivos y negativos."
+            ],
+            "verificacion": "La detección se evalúa con casos conocidos.",
+            "evidencia": "Resultados de evaluación."
+          },
+          {
+            "titulo": "Formar y simular",
+            "detalle": [
+              "Diseñar simulacros de instrucción falsa por rol.",
+              "Medir si la persona aplica el procedimiento.",
+              "Repetir la formación según resultados."
+            ],
+            "verificacion": "Los simulacros muestran aplicación del procedimiento.",
+            "evidencia": "Resultados de simulacros."
+          },
+          {
+            "titulo": "Registrar intentos",
+            "detalle": [
+              "Registrar cada intento detectado con su contexto.",
+              "Revisar los intentos y ajustar el procedimiento.",
+              "Informar tendencias a la dirección."
+            ],
+            "verificacion": "Cada intento detectado tiene registro y revisión.",
+            "evidencia": "Registro de intentos y revisiones."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Procedimiento de verificación fuera de banda vigente.",
+          "Simulacros realizados con resultados registrados.",
+          "Ninguna instrucción de alto valor ejecutada sin verificación."
+        ]
+      },
+      "carpeta": "CA-10-ia-y-agentes/SP-048-ia-ofensiva-y-defensa-ante-deepfakes",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-048/",
+        "repo_osa": "osa/patrones/SP-048/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-025",
+      "titulo": "Monitoreo y detección avanzada",
+      "area": "CA-11",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 27,
+      "controles_nist": [
+        "AC-02",
+        "AC-04",
+        "AC-17",
+        "AC-18",
+        "AC-20",
+        "AU-02",
+        "AU-06",
+        "CM-01",
+        "CM-02",
+        "CM-03",
+        "CM-05",
+        "CM-06",
+        "IR-01",
+        "IR-03",
+        "IR-05",
+        "RA-01",
+        "RA-02",
+        "RA-03",
+        "RA-05",
+        "SA-03",
+        "SA-06",
+        "SA-07",
+        "SA-08",
+        "SI-03",
+        "SI-04",
+        "SI-06",
+        "SI-07"
+      ],
+      "areas_clave": [
+        {
+          "area": "Monitoreo de eventos de seguridad y SIEM",
+          "controles": [
+            "AU-02",
+            "AU-06",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Línea base de configuración y detección de desvíos",
+          "controles": [
+            "CM-01",
+            "CM-02",
+            "CM-03",
+            "CM-05",
+            "CM-06"
+          ]
+        },
+        {
+          "area": "Inteligencia de vulnerabilidades y de riesgo",
+          "controles": [
+            "RA-01",
+            "RA-02",
+            "RA-03",
+            "RA-05"
+          ]
+        },
+        {
+          "area": "Monitoreo de accesos e identidades",
+          "controles": [
+            "AC-02",
+            "AC-04",
+            "AC-17",
+            "AC-18",
+            "AC-20"
+          ]
+        },
+        {
+          "area": "Integración con respuesta a incidentes",
+          "controles": [
+            "IR-01",
+            "IR-03",
+            "IR-05"
+          ]
+        },
+        {
+          "area": "Integridad de software e información",
+          "controles": [
+            "SI-03",
+            "SI-06",
+            "SI-07"
+          ]
+        },
+        {
+          "area": "Arquitectura del sistema y prácticas de desarrollo seguro",
+          "controles": [
+            "SA-03",
+            "SA-06",
+            "SA-07",
+            "SA-08"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Detección avanzada de actividad adversaria dentro del entorno, asumiendo que la prevención falló. La frontera es la cobertura de fuentes de eventos y la capacidad de correlacionarlas.",
+        "componentes": [
+          "Fuentes de eventos de endpoints, red, identidad y aplicaciones.",
+          "SIEM con reglas de detección versionadas.",
+          "Monitoreo de cambios de configuración.",
+          "Integración con el proceso de respuesta."
+        ],
+        "diagrama": "flowchart LR\n  EN[\"Endpoints\"] --> SI[\"SIEM\"]\n  RD[\"Red\"] --> SI\n  ID[\"Identidad\"] --> SI\n  AP[\"Aplicaciones\"] --> SI\n  SI --> RG[\"Reglas de detección versionadas\"]\n  RG --> AL[\"Alerta\"]\n  AL --> RS[\"Respuesta a incidentes\"]\n  RS --> PR[\"Prueba de detección\"]\n  PR --> RG",
+        "decisiones": [
+          {
+            "decision": "Reglas de detección versionadas y probadas",
+            "motivo": "Una regla sin prueba puede dejar de funcionar sin que nadie lo note."
+          },
+          {
+            "decision": "Cobertura de fuentes medida y publicada",
+            "motivo": "Una fuente conectada no implica detección si el evento no llega."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "SIEM sin reglas propias, solo reglas del proveedor",
+            "estado": "descartada",
+            "pros": [
+              "Activación rápida."
+            ],
+            "contras": [
+              "Sin control sobre lo que se detecta."
+            ],
+            "motivo": "La cobertura depende de decisiones que no controlamos."
+          },
+          {
+            "nombre": "Detección solo por firmas",
+            "estado": "descartada",
+            "pros": [
+              "Bajo falso positivo en amenazas conocidas."
+            ],
+            "contras": [
+              "No detecta comportamientos nuevos."
+            ],
+            "motivo": "Insuficiente frente a técnicas sin firma."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Inventario de fuentes de eventos.",
+          "SIEM operativo con retención definida.",
+          "Equipo de operación con turnos definidos."
+        ],
+        "pasos": [
+          {
+            "titulo": "Conectar las fuentes",
+            "detalle": [
+              "Incorporar endpoints, red, identidad y aplicaciones en prioridad.",
+              "Verificar que cada evento llega con su marca de tiempo correcta.",
+              "Medir la cobertura por tipo de fuente."
+            ],
+            "verificacion": "Cada fuente prioritaria envía eventos con hora correcta.",
+            "evidencia": "Cobertura de fuentes medida."
+          },
+          {
+            "titulo": "Escribir y versionar reglas",
+            "detalle": [
+              "Diseñar reglas por técnica de ataque.",
+              "Versionar cada regla en el repositorio.",
+              "Documentar el propósito y el falso positivo esperado."
+            ],
+            "verificacion": "Cada regla tiene propósito documentado y versión.",
+            "evidencia": "Repositorio de reglas."
+          },
+          {
+            "titulo": "Probar la detección",
+            "detalle": [
+              "Simular técnicas con pruebas controladas.",
+              "Verificar que la alerta se genera.",
+              "Registrar el resultado por regla."
+            ],
+            "verificacion": "Cada regla crítica se dispara en la prueba.",
+            "evidencia": "Resultados de pruebas de detección."
+          },
+          {
+            "titulo": "Monitorear cambios",
+            "detalle": [
+              "Detectar cambios de configuración fuera de la línea base.",
+              "Alertar sobre desvíos de identidad.",
+              "Revisar las alertas diariamente."
+            ],
+            "verificacion": "Un cambio fuera de línea base genera alerta.",
+            "evidencia": "Registro de alertas atendidas."
+          },
+          {
+            "titulo": "Integrar con respuesta",
+            "detalle": [
+              "Derivar cada alerta válida al proceso de incidentes.",
+              "Medir el tiempo entre detección y triage.",
+              "Revisar falsos positivos cada mes."
+            ],
+            "verificacion": "Toda alerta válida llega a respuesta.",
+            "evidencia": "Métricas de tiempo de detección."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Cobertura de fuentes prioritarias verificada.",
+          "Reglas críticas probadas en el último ciclo.",
+          "Alertas válidas derivadas a respuesta."
+        ]
+      },
+      "carpeta": "CA-11-deteccion-y-operaciones-de-seguridad/SP-025-monitoreo-y-deteccion-avanzada",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-025/",
+        "repo_osa": "osa/patrones/SP-025/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-031",
+      "titulo": "Monitoreo y respuesta de seguridad",
+      "area": "CA-11",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 32,
+      "controles_nist": [
+        "AC-02",
+        "AT-02",
+        "AT-03",
+        "AU-02",
+        "AU-03",
+        "AU-04",
+        "AU-05",
+        "AU-06",
+        "AU-07",
+        "AU-08",
+        "AU-09",
+        "AU-12",
+        "CA-07",
+        "CP-09",
+        "CP-10",
+        "IR-02",
+        "IR-04",
+        "IR-05",
+        "IR-06",
+        "IR-07",
+        "IR-08",
+        "PM-14",
+        "PM-16",
+        "PS-04",
+        "PS-07",
+        "RA-03",
+        "RA-05",
+        "SC-07",
+        "SI-04",
+        "SI-05",
+        "SI-07",
+        "SR-10"
+      ],
+      "areas_clave": [
+        {
+          "area": "Recolección de telemetría y gestión de logs",
+          "controles": [
+            "AU-02",
+            "AU-03",
+            "AU-04",
+            "AU-05",
+            "AU-08",
+            "AU-12",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Correlación, analítica e ingeniería de detección",
+          "controles": [
+            "AU-06",
+            "AU-07",
+            "SI-04",
+            "CA-07",
+            "RA-05",
+            "PM-16"
+          ]
+        },
+        {
+          "area": "Triage, enriquecimiento y orquestación de alertas",
+          "controles": [
+            "IR-04",
+            "IR-05",
+            "IR-07",
+            "SI-05",
+            "PM-14"
+          ]
+        },
+        {
+          "area": "Respuesta automatizada y manual",
+          "controles": [
+            "IR-04",
+            "IR-06",
+            "IR-08",
+            "SC-07",
+            "AC-02",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Forense, preservación de evidencia y recuperación",
+          "controles": [
+            "AU-09",
+            "IR-04",
+            "CP-09",
+            "CP-10",
+            "SI-07"
+          ]
+        },
+        {
+          "area": "Operaciones del SOC y dotación",
+          "controles": [
+            "AT-02",
+            "AT-03",
+            "IR-02",
+            "PS-04",
+            "PS-07"
+          ]
+        },
+        {
+          "area": "Integración de inteligencia de amenazas",
+          "controles": [
+            "PM-16",
+            "RA-03",
+            "RA-05",
+            "SI-05",
+            "SR-10"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Pipeline completo de detección y respuesta: telemetría, correlación, triage, respuesta y recuperación. La frontera es el ciclo completo; una capa sola no alcanza.",
+        "componentes": [
+          "Recolección de telemetría con gestión de logs.",
+          "Correlación y analítica de detección.",
+          "Triage y orquestación de alertas.",
+          "Respuesta automatizada y manual."
+        ],
+        "diagrama": "flowchart LR\n  TE[\"Telemetría\"] --> CO[\"Correlación\"]\n  CO --> TR[\"Triage\"]\n  TR --> OR[\"Orquestación\"]\n  OR --> AU[\"Respuesta automatizada\"]\n  OR --> MA[\"Respuesta manual del SOC\"]\n  AU --> RE[\"Recuperación\"]\n  MA --> RE\n  RE --> LE[\"Lecciones y reglas\"]\n  LE --> CO",
+        "decisiones": [
+          {
+            "decision": "Triage con criterio documentado, no solo por volumen",
+            "motivo": "Una cola sin criterio prioriza lo ruidoso sobre lo importante."
+          },
+          {
+            "decision": "Respuesta automatizada solo para acciones reversibles",
+            "motivo": "Una automatización irreversible ante un falso positivo causa su propio incidente."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "SOC sin automatización",
+            "estado": "evaluada",
+            "pros": [
+              "Control total de cada acción."
+            ],
+            "contras": [
+              "Escala mal con el volumen."
+            ],
+            "motivo": "Válido en etapas iniciales."
+          },
+          {
+            "nombre": "Automatizar toda la respuesta",
+            "estado": "descartada",
+            "pros": [
+              "Velocidad máxima."
+            ],
+            "contras": [
+              "Falsos positivos con daño propio."
+            ],
+            "motivo": "La automatización total no es segura sin madurez de detección."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Telemetría de fuentes prioritarias.",
+          "Criterios de triage aprobados.",
+          "Equipo del SOC con turnos y roles definidos."
+        ],
+        "pasos": [
+          {
+            "titulo": "Definir la telemetría",
+            "detalle": [
+              "Priorizar fuentes según activos críticos.",
+              "Fijar retención por tipo de evento.",
+              "Verificar la integridad de los logs."
+            ],
+            "verificacion": "Los logs prioritarios tienen integridad verificada.",
+            "evidencia": "Política de telemetría y retención."
+          },
+          {
+            "titulo": "Establecer el triage",
+            "detalle": [
+              "Definir severidad según impacto y confianza.",
+              "Asignar un responsable por severidad.",
+              "Documentar el criterio de escalamiento."
+            ],
+            "verificacion": "Cada alerta recibe severidad y responsable.",
+            "evidencia": "Matriz de severidad."
+          },
+          {
+            "titulo": "Automatizar lo reversible",
+            "detalle": [
+              "Identificar acciones reversibles: bloqueo temporal, aislamiento de cuenta.",
+              "Automatizar solo esas acciones con umbral de confianza.",
+              "Registrar cada acción automática."
+            ],
+            "verificacion": "Ninguna acción irreversible se ejecuta sin humano.",
+            "evidencia": "Lista de acciones automáticas aprobadas."
+          },
+          {
+            "titulo": "Operar el SOC",
+            "detalle": [
+              "Definir turnos y cobertura.",
+              "Practicar el procedimiento con ejercicios.",
+              "Medir tiempo de detección y de respuesta."
+            ],
+            "verificacion": "La cobertura de turnos está completa.",
+            "evidencia": "Plan de turnos y métricas."
+          },
+          {
+            "titulo": "Cerrar el ciclo",
+            "detalle": [
+              "Revisar cada incidente con lecciones.",
+              "Convertir lecciones en reglas o controles.",
+              "Verificar que la regla nueva se dispara."
+            ],
+            "verificacion": "Cada lección tiene una acción asignada.",
+            "evidencia": "Registro de lecciones y reglas nuevas."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Telemetría prioritaria con integridad verificada.",
+          "Acciones automáticas limitadas a las reversibles aprobadas.",
+          "Métricas de detección y respuesta publicadas."
+        ]
+      },
+      "carpeta": "CA-11-deteccion-y-operaciones-de-seguridad/SP-031-monitoreo-y-respuesta-de-seguridad",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-031/",
+        "repo_osa": "osa/patrones/SP-031/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-035",
+      "titulo": "Pruebas ofensivas de seguridad",
+      "area": "CA-11",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 22,
+      "controles_nist": [
+        "AC-01",
+        "AT-03",
+        "AU-06",
+        "CA-02",
+        "CA-05",
+        "CA-07",
+        "CA-08",
+        "CM-04",
+        "IR-04",
+        "PL-04",
+        "PM-04",
+        "PM-09",
+        "PM-14",
+        "PM-16",
+        "PS-06",
+        "PS-07",
+        "RA-03",
+        "RA-05",
+        "RA-07",
+        "SA-11",
+        "SA-15",
+        "SI-04"
+      ],
+      "areas_clave": [
+        {
+          "area": "Pruebas de penetración y evaluación de vulnerabilidades",
+          "controles": [
+            "CA-08",
+            "RA-05",
+            "RA-03",
+            "CA-02",
+            "SA-11"
+          ]
+        },
+        {
+          "area": "Operaciones de red team y simulación de adversarios",
+          "controles": [
+            "CA-08",
+            "PM-16",
+            "RA-03",
+            "SI-04",
+            "AT-03"
+          ]
+        },
+        {
+          "area": "Colaboración purple team y validación de detección",
+          "controles": [
+            "CA-08",
+            "CA-07",
+            "AU-06",
+            "SI-04",
+            "PM-14"
+          ]
+        },
+        {
+          "area": "Pruebas guiadas por inteligencia: CBEST, TIBER-EU y AASE",
+          "controles": [
+            "PM-16",
+            "RA-03",
+            "CA-08",
+            "IR-04",
+            "CA-02"
+          ]
+        },
+        {
+          "area": "Gestión de remediación y mejora continua",
+          "controles": [
+            "CA-05",
+            "PM-04",
+            "RA-07",
+            "CM-04",
+            "SA-15"
+          ]
+        },
+        {
+          "area": "Simulación automatizada de brechas y ataques",
+          "controles": [
+            "CA-07",
+            "CA-08",
+            "SI-04",
+            "RA-05",
+            "PM-14"
+          ]
+        },
+        {
+          "area": "Marco legal, ético y de gobierno",
+          "controles": [
+            "PL-04",
+            "PS-06",
+            "PS-07",
+            "AC-01",
+            "PM-09"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Pruebas ofensivas controladas contra los propios sistemas, para verificar si los controles frenan y detectan técnicas reales. La frontera es el alcance y las reglas de cada prueba, aprobadas antes de empezar.",
+        "componentes": [
+          "Pruebas de penetración con alcance definido.",
+          "Red team con objetivos y reglas de enfrentamiento.",
+          "Purple team para validar la detección.",
+          "Gestión de la remediación de hallazgos."
+        ],
+        "diagrama": "flowchart LR\n  AL[\"Alcance y reglas aprobadas\"] --> PP[\"Pentest\"]\n  AL --> RT[\"Red team\"]\n  PP --> HA[\"Hallazgos\"]\n  RT --> HA\n  HA --> PU[\"Purple team: validar detección\"]\n  PU --> RE[\"Remediación con plazo\"]\n  RE --> RV[\"Reprueba\"]\n  RV --> AL",
+        "decisiones": [
+          {
+            "decision": "Alcance y reglas firmados antes de cualquier prueba",
+            "motivo": "Sin autorización escrita, la prueba es un ataque."
+          },
+          {
+            "decision": "Validación de detección con purple team después de cada hallazgo",
+            "motivo": "Un hallazgo corregido sin validar la detección puede seguir sin alerta."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Pruebas sin aviso a la operación",
+            "estado": "evaluada",
+            "pros": [
+              "Mide la respuesta real."
+            ],
+            "contras": [
+              "Riesgo de interrumpir operación.",
+              "Requiere fuera de dominio legal."
+            ],
+            "motivo": "Solo para ejercicios de red team con autorización de la dirección."
+          },
+          {
+            "nombre": "Solo escaneo automático",
+            "estado": "descartada",
+            "pros": [
+              "Bajo costo."
+            ],
+            "contras": [
+              "No prueba la cadena de explotación."
+            ],
+            "motivo": "No demuestra si los controles frenan un ataque real."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Autorización escrita de la dirección.",
+          "Marco legal y ético aprobado.",
+          "Equipo de operación informado según el alcance."
+        ],
+        "pasos": [
+          {
+            "titulo": "Definir el alcance y las reglas",
+            "detalle": [
+              "Listar los sistemas incluidos y excluidos.",
+              "Definir reglas de enfrentamiento y horarios.",
+              "Obtener autorización escrita."
+            ],
+            "verificacion": "Ninguna prueba se ejecuta sin autorización firmada.",
+            "evidencia": "Autorización y reglas firmadas."
+          },
+          {
+            "titulo": "Ejecutar pentest",
+            "detalle": [
+              "Probar sistemas en alcance con metodología documentada.",
+              "Clasificar hallazgos por explotabilidad e impacto.",
+              "Registrar evidencia de cada hallazgo."
+            ],
+            "verificacion": "Cada hallazgo tiene evidencia reproducible.",
+            "evidencia": "Informe de pentest."
+          },
+          {
+            "titulo": "Ejecutar red team",
+            "detalle": [
+              "Definir objetivos concretos del ejercicio.",
+              "Ejecutar la cadena de ataque dentro de las reglas.",
+              "Registrar qué controles frenaron y cuáles no."
+            ],
+            "verificacion": "El ejercicio responde qué objetivo se alcanzó.",
+            "evidencia": "Informe de red team."
+          },
+          {
+            "titulo": "Validar detección en purple team",
+            "detalle": [
+              "Compartir técnicas con la operación.",
+              "Verificar que cada técnica generó alerta.",
+              "Crear o ajustar reglas donde faltó detección."
+            ],
+            "verificacion": "Cada técnica probada tiene alerta o regla nueva.",
+            "evidencia": "Matriz de técnicas y detecciones."
+          },
+          {
+            "titulo": "Remediar y reprobar",
+            "detalle": [
+              "Asignar plazo por criticidad a cada hallazgo.",
+              "Reprobar el hallazgo después de corregirlo.",
+              "Cerrar solo con evidencia de la reprueba."
+            ],
+            "verificacion": "Ningún hallazgo crítico queda cerrado sin reprueba.",
+            "evidencia": "Registro de remediación y reprueba."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Autorización escrita para cada prueba.",
+          "Hallazgos críticos remediados y reprobados.",
+          "Detecciones validadas para técnicas probadas."
+        ]
+      },
+      "carpeta": "CA-11-deteccion-y-operaciones-de-seguridad/SP-035-pruebas-ofensivas-de-seguridad",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-035/",
+        "repo_osa": "osa/patrones/SP-035/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-038",
+      "titulo": "Gestión de vulnerabilidades y parcheo",
+      "area": "CA-11",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 20,
+      "controles_nist": [
+        "AU-06",
+        "CA-02",
+        "CA-07",
+        "CM-02",
+        "CM-03",
+        "CM-04",
+        "CM-06",
+        "CM-08",
+        "PL-02",
+        "PM-05",
+        "PM-09",
+        "PM-14",
+        "PM-16",
+        "RA-02",
+        "RA-03",
+        "RA-05",
+        "SA-09",
+        "SA-10",
+        "SI-02",
+        "SI-04"
+      ],
+      "areas_clave": [
+        {
+          "area": "Descubrimiento de activos e inventario",
+          "controles": [
+            "CM-08",
+            "CM-08"
+          ]
+        },
+        {
+          "area": "Escaneo y detección de vulnerabilidades",
+          "controles": [
+            "RA-05",
+            "SI-02",
+            "CA-07",
+            "SI-04",
+            "CM-06"
+          ]
+        },
+        {
+          "area": "Priorización basada en riesgo",
+          "controles": [
+            "RA-03",
+            "RA-05",
+            "PM-16",
+            "CA-02",
+            "RA-02"
+          ]
+        },
+        {
+          "area": "Ciclo de vida de parches",
+          "controles": [
+            "SI-02",
+            "CM-03",
+            "CM-04",
+            "CM-02",
+            "SA-10"
+          ]
+        },
+        {
+          "area": "Gestión de excepciones y aceptación de riesgo",
+          "controles": [
+            "RA-03",
+            "CA-02",
+            "PM-09",
+            "PL-02",
+            "CM-03"
+          ]
+        },
+        {
+          "area": "Métricas, reportes y gobierno",
+          "controles": [
+            "CA-07",
+            "PM-14",
+            "RA-05",
+            "AU-06",
+            "PM-05"
+          ]
+        },
+        {
+          "area": "Automatización e integración de herramientas",
+          "controles": [
+            "RA-05",
+            "SI-02",
+            "CM-03",
+            "CA-07",
+            "SA-09"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Proceso continuo de descubrir, evaluar, priorizar, parchar y verificar vulnerabilidades. La frontera es el inventario: no se puede parchar lo que no se conoce.",
+        "componentes": [
+          "Inventario de activos actualizado.",
+          "Escaneo de vulnerabilidades continuo.",
+          "Priorización por riesgo.",
+          "Gestión de parches y de excepciones."
+        ],
+        "diagrama": "flowchart LR\n  IN[\"Inventario de activos\"] --> ES[\"Escaneo continuo\"]\n  ES --> PR[\"Priorización por riesgo\"]\n  PR --> PA[\"Parche con plazo\"]\n  PR --> EX[\"Excepción con vencimiento\"]\n  PA --> VE[\"Verificación\"]\n  EX --> RV[\"Revisión de excepción\"]\n  VE --> ME[\"Métricas\"]\n  RV --> ME",
+        "decisiones": [
+          {
+            "decision": "Priorizar por riesgo y no por cantidad de hallazgos",
+            "motivo": "Corregir todos los hallazgos de igual forma no reduce el riesgo más expuesto."
+          },
+          {
+            "decision": "Excepciones con vencimiento y dueño",
+            "motivo": "Una excepción sin vencimiento se vuelve una vulnerabilidad permanente."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Parchar en orden de llegada",
+            "estado": "descartada",
+            "pros": [
+              "Simple de operar."
+            ],
+            "contras": [
+              "Deja expuesto lo más crítico."
+            ],
+            "motivo": "No reduce el riesgo."
+          },
+          {
+            "nombre": "Escaneo anual",
+            "estado": "descartada",
+            "pros": [
+              "Bajo costo."
+            ],
+            "contras": [
+              "Foto estática."
+            ],
+            "motivo": "Las vulnerabilidades aparecen entre escaneos."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Inventario de activos con dueño.",
+          "Herramienta de escaneo con cobertura del inventario.",
+          "Criterios de criticidad aprobados."
+        ],
+        "pasos": [
+          {
+            "titulo": "Descubrir y mantener el inventario",
+            "detalle": [
+              "Descubrir activos en red y en cloud.",
+              "Asignar dueño y criticidad a cada activo.",
+              "Comparar el inventario contra el descubrimiento cada mes."
+            ],
+            "verificacion": "Todo activo descubierto está en el inventario.",
+            "evidencia": "Inventario con dueño y criticidad."
+          },
+          {
+            "titulo": "Escanear de forma continua",
+            "detalle": [
+              "Programar escaneos según criticidad del activo.",
+              "Autenticar los escaneos para obtener cobertura real.",
+              "Medir la cobertura del escaneo."
+            ],
+            "verificacion": "La cobertura de escaneo es la del inventario.",
+            "evidencia": "Reporte de cobertura."
+          },
+          {
+            "titulo": "Priorizar por riesgo",
+            "detalle": [
+              "Combinar severidad, explotabilidad y exposición.",
+              "Ordenar la cola por riesgo, no por fecha.",
+              "Revisar la priorización cada semana."
+            ],
+            "verificacion": "La cola de remediación sigue el orden de riesgo.",
+            "evidencia": "Cola priorizada con criterio."
+          },
+          {
+            "titulo": "Parchar con plazo",
+            "detalle": [
+              "Asignar plazo según criticidad.",
+              "Aplicar el parche en ventana aprobada.",
+              "Registrar la fecha de corrección."
+            ],
+            "verificacion": "Ningún hallazgo crítico supera su plazo.",
+            "evidencia": "Reporte de parches y plazos."
+          },
+          {
+            "titulo": "Gestionar excepciones y medir",
+            "detalle": [
+              "Registrar cada excepción con dueño y vencimiento.",
+              "Revisar excepciones vencidas.",
+              "Publicar métricas de cierre y de antigüedad."
+            ],
+            "verificacion": "No hay excepciones vencidas sin aprobación.",
+            "evidencia": "Métricas y excepciones revisadas."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Inventario con cobertura del escaneo verificada.",
+          "Hallazgos críticos dentro de plazo.",
+          "Excepciones con dueño y vencimiento."
+        ]
+      },
+      "carpeta": "CA-11-deteccion-y-operaciones-de-seguridad/SP-038-gestion-de-vulnerabilidades-y-parcheo",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-038/",
+        "repo_osa": "osa/patrones/SP-038/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-046",
+      "titulo": "Gestión de superficie de ataque externa",
+      "area": "CA-11",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 28,
+      "controles_nist": [
+        "AC-17",
+        "AC-20",
+        "AU-02",
+        "AU-12",
+        "CA-02",
+        "CA-07",
+        "CM-02",
+        "CM-03",
+        "CM-08",
+        "CM-11",
+        "CM-13",
+        "IA-09",
+        "IR-04",
+        "PM-05",
+        "PM-14",
+        "PM-16",
+        "RA-03",
+        "RA-05",
+        "RA-07",
+        "RA-09",
+        "SA-04",
+        "SA-09",
+        "SC-07",
+        "SC-20",
+        "SC-23",
+        "SI-02",
+        "SI-04",
+        "SI-05"
+      ],
+      "areas_clave": [
+        {
+          "area": "Descubrimiento de activos e inventario continuo",
+          "controles": [
+            "CM-08",
+            "CM-13",
+            "PM-05",
+            "RA-09"
+          ]
+        },
+        {
+          "area": "Higiene de DNS y dominios",
+          "controles": [
+            "SC-20",
+            "CM-02",
+            "CM-03"
+          ]
+        },
+        {
+          "area": "Evaluación continua de vulnerabilidades y exposición",
+          "controles": [
+            "RA-05",
+            "CA-07",
+            "SI-04",
+            "RA-03"
+          ]
+        },
+        {
+          "area": "Gestión de superficie cloud y API",
+          "controles": [
+            "AC-20",
+            "SA-09",
+            "SC-07",
+            "AC-17"
+          ]
+        },
+        {
+          "area": "Ciclo de vida de certificados y TLS",
+          "controles": [
+            "SC-23",
+            "SC-20",
+            "IA-09"
+          ]
+        },
+        {
+          "area": "Superficie de terceros y cadena de suministro",
+          "controles": [
+            "SA-09",
+            "SA-04",
+            "PM-16"
+          ]
+        },
+        {
+          "area": "Priorización de remediación y respuesta",
+          "controles": [
+            "RA-07",
+            "SI-02",
+            "IR-04",
+            "SI-05"
+          ]
+        },
+        {
+          "area": "Gobierno y métricas del programa EASM",
+          "controles": [
+            "CA-02",
+            "PM-14",
+            "AU-02",
+            "AU-12",
+            "CM-11"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Superficie externa de la organización: activos, servicios e información expuestos a internet que un adversario puede descubrir. La frontera es lo que es visible desde afuera, incluidos entornos olvidados.",
+        "componentes": [
+          "Descubrimiento continuo de activos externos.",
+          "Higiene de DNS y de subdominios.",
+          "Gestión de certificados y TLS.",
+          "Priorización de exposiciones."
+        ],
+        "diagrama": "flowchart LR\n  DE[\"Descubrimiento externo\"] --> IN[\"Inventario de exposición\"]\n  IN --> DN[\"Higiene de DNS\"]\n  IN --> CE[\"Certificados y TLS\"]\n  IN --> VU[\"Vulnerabilidades expuestas\"]\n  VU --> PR[\"Priorización\"]\n  PR --> RE[\"Remediación\"]\n  RE --> DE",
+        "decisiones": [
+          {
+            "decision": "Descubrimiento continuo y no anual",
+            "motivo": "Los activos externos cambian a diario, incluidos los que nadie recuerda."
+          },
+          {
+            "decision": "Subdominios huérfanos dados de baja o reclamados",
+            "motivo": "Un subdominio abandonado puede ser tomado por un atacante."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Inventario manual de activos públicos",
+            "estado": "descartada",
+            "pros": [
+              "Control directo."
+            ],
+            "contras": [
+              "Incompleto por definición."
+            ],
+            "motivo": "Lo que se olvida es lo que más se explota."
+          },
+          {
+            "nombre": "Escaneo de puertos aislado",
+            "estado": "descartada",
+            "pros": [
+              "Simple."
+            ],
+            "contras": [
+              "No ve activos en cloud ni subdominios."
+            ],
+            "motivo": "Cubre solo una parte de la superficie."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Lista de dominios corporativos.",
+          "Autorización para escanear activos propios.",
+          "Responsable de DNS designado."
+        ],
+        "pasos": [
+          {
+            "titulo": "Descubrir activos externos",
+            "detalle": [
+              "Enumerar dominios y subdominios.",
+              "Identificar direcciones y servicios expuestos.",
+              "Incluir activos en cloud y terceros autorizados."
+            ],
+            "verificacion": "Todo activo expuesto aparece en el inventario.",
+            "evidencia": "Inventario de exposición."
+          },
+          {
+            "titulo": "Revisar la higiene de DNS",
+            "detalle": [
+              "Verificar registros huérfanos y apuntados a servicios dados de baja.",
+              "Reclamar o eliminar subdominios abandonados.",
+              "Revisar la configuración de correo."
+            ],
+            "verificacion": "No hay registros huérfanos.",
+            "evidencia": "Reporte de higiene de DNS."
+          },
+          {
+            "titulo": "Gestionar certificados",
+            "detalle": [
+              "Inventariar certificados con fecha de vencimiento.",
+              "Renovar con anticipación.",
+              "Alertar sobre certificados débiles."
+            ],
+            "verificacion": "Ningún certificado vence sin renovación.",
+            "evidencia": "Inventario de certificados."
+          },
+          {
+            "titulo": "Evaluar vulnerabilidades expuestas",
+            "detalle": [
+              "Escanear los activos externos con autorización.",
+              "Priorizar por exposición e impacto.",
+              "Registrar cada hallazgo con dueño."
+            ],
+            "verificacion": "Cada hallazgo externo tiene dueño.",
+            "evidencia": "Reporte de hallazgos externos."
+          },
+          {
+            "titulo": "Remediar y medir",
+            "detalle": [
+              "Corregir o dar de baja el activo.",
+              "Verificar la corrección desde afuera.",
+              "Publicar la reducción de superficie."
+            ],
+            "verificacion": "Cada corrección se verifica desde afuera.",
+            "evidencia": "Métricas de superficie."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Inventario externo continuo.",
+          "Subdominios huérfanos eliminados o reclamados.",
+          "Hallazgos externos críticos dentro de plazo."
+        ]
+      },
+      "carpeta": "CA-11-deteccion-y-operaciones-de-seguridad/SP-046-gestion-de-superficie-de-ataque-externa",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-046/",
+        "repo_osa": "osa/patrones/SP-046/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-034",
+      "titulo": "Ciberresiliencia",
+      "area": "CA-12",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 30,
+      "controles_nist": [
+        "AC-02",
+        "CA-02",
+        "CA-07",
+        "CP-02",
+        "CP-04",
+        "CP-06",
+        "CP-07",
+        "CP-09",
+        "CP-10",
+        "IA-02",
+        "IA-05",
+        "IR-03",
+        "PL-02",
+        "PM-08",
+        "PM-09",
+        "PM-11",
+        "PM-14",
+        "PM-30",
+        "RA-03",
+        "RA-09",
+        "SA-08",
+        "SC-07",
+        "SC-12",
+        "SC-13",
+        "SC-28",
+        "SC-32",
+        "SC-36",
+        "SI-07",
+        "SI-13",
+        "SI-17"
+      ],
+      "areas_clave": [
+        {
+          "area": "Identificación de servicios críticos y tolerancia al impacto",
+          "controles": [
+            "PM-08",
+            "PM-11",
+            "PL-02",
+            "RA-03",
+            "RA-09"
+          ]
+        },
+        {
+          "area": "Arquitectura resiliente y degradación controlada",
+          "controles": [
+            "SA-08",
+            "SC-36",
+            "SC-07",
+            "SC-32",
+            "SI-13",
+            "SI-17"
+          ]
+        },
+        {
+          "area": "Respaldo inmutable y protección de datos",
+          "controles": [
+            "CP-09",
+            "CP-06",
+            "SC-28",
+            "SI-07",
+            "SC-13"
+          ]
+        },
+        {
+          "area": "Entorno de recuperación aislado",
+          "controles": [
+            "CP-07",
+            "CP-10",
+            "CP-02",
+            "SC-07",
+            "AC-02"
+          ]
+        },
+        {
+          "area": "Resiliencia de identidad y acceso",
+          "controles": [
+            "IA-02",
+            "IA-05",
+            "AC-02",
+            "CP-02",
+            "SC-12"
+          ]
+        },
+        {
+          "area": "Pruebas, ejercicios y mejora continua",
+          "controles": [
+            "CP-04",
+            "IR-03",
+            "PM-14",
+            "CA-02",
+            "CA-07"
+          ]
+        },
+        {
+          "area": "Alineación regulatoria y gobierno",
+          "controles": [
+            "PM-08",
+            "PM-09",
+            "PM-30",
+            "PL-02",
+            "SA-08"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Capacidad de anticipar, resistir, recuperarse y adaptarse a eventos cibernéticos adversos. La frontera es el servicio crítico: se diseña para que siga funcionando degradado y se recupere desde un estado confiable.",
+        "componentes": [
+          "Servicios críticos con tolerancia al impacto definida.",
+          "Respaldo inmutable y protegido.",
+          "Entorno de recuperación aislado.",
+          "Ejercicios periódicos de recuperación."
+        ],
+        "diagrama": "flowchart LR\n  SC[\"Servicio crítico\"] --> RS[\"Degradación controlada\"]\n  SC --> RI[\"Respaldo inmutable\"]\n  RI --> ER[\"Entorno de recuperación aislado\"]\n  ER --> VE[\"Verificación de integridad\"]\n  VE --> RE[\"Restauración\"]\n  RE --> EJ[\"Ejercicio periódico\"]\n  EJ --> SC",
+        "decisiones": [
+          {
+            "decision": "Respaldo inmutable fuera del alcance del atacante",
+            "motivo": "Un respaldo que el atacante puede borrar no sirve para recuperarse."
+          },
+          {
+            "decision": "Recuperación en entorno aislado antes de reconectar",
+            "motivo": "Restaurar en la red comprometida reinstala el compromiso."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Respaldo común, sin inmutabilidad",
+            "estado": "descartada",
+            "pros": [
+              "Costo menor."
+            ],
+            "contras": [
+              "Puede ser cifrado o borrado por el atacante."
+            ],
+            "motivo": "No garantiza recuperación."
+          },
+          {
+            "nombre": "Recuperación directa en producción",
+            "estado": "descartada",
+            "pros": [
+              "Tiempo menor en el papel."
+            ],
+            "contras": [
+              "Reinfecta el entorno."
+            ],
+            "motivo": "El riesgo de reinfección es inaceptable."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Lista de servicios críticos aprobada por la dirección.",
+          "Objetivos de tiempo y de punto de recuperación definidos.",
+          "Entorno de recuperación disponible."
+        ],
+        "pasos": [
+          {
+            "titulo": "Identificar servicios críticos",
+            "detalle": [
+              "Listar servicios con impacto alto si se interrumpen.",
+              "Definir la tolerancia al impacto de cada uno.",
+              "Aprobar la lista con el negocio."
+            ],
+            "verificacion": "Cada servicio crítico tiene tolerancia definida.",
+            "evidencia": "Lista aprobada."
+          },
+          {
+            "titulo": "Diseñar la degradación controlada",
+            "detalle": [
+              "Definir qué funciones se mantienen ante falla parcial.",
+              "Probar el modo degradado.",
+              "Documentar el procedimiento de conmutación."
+            ],
+            "verificacion": "El modo degradado se prueba y cumple lo definido.",
+            "evidencia": "Prueba de degradación."
+          },
+          {
+            "titulo": "Configurar respaldo inmutable",
+            "detalle": [
+              "Guardar copias con bloqueo de borrado por período definido.",
+              "Separar credenciales de respaldo del entorno de producción.",
+              "Verificar la integridad de cada copia."
+            ],
+            "verificacion": "Ninguna copia puede borrarse dentro del período.",
+            "evidencia": "Registro de copias y verificación."
+          },
+          {
+            "titulo": "Preparar el entorno de recuperación",
+            "detalle": [
+              "Aislar la red de recuperación.",
+              "Restaurar en el entorno aislado y verificar integridad.",
+              "Reconectar solo después de la verificación."
+            ],
+            "verificacion": "Ninguna restauración se reconecta sin verificación.",
+            "evidencia": "Acta de restauración verificada."
+          },
+          {
+            "titulo": "Ejercitar y medir",
+            "detalle": [
+              "Ejecutar un ejercicio de recuperación por ciclo.",
+              "Medir tiempo real frente al objetivo.",
+              "Corregir las brechas encontradas."
+            ],
+            "verificacion": "El tiempo medido cumple el objetivo o tiene plan de corrección.",
+            "evidencia": "Acta de ejercicio con tiempos."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Respaldo inmutable verificado.",
+          "Ejercicio de recuperación realizado con tiempos medidos.",
+          "Servicios críticos con tolerancia aprobada."
+        ]
+      },
+      "carpeta": "CA-12-respuesta-a-incidentes-y-continuidad/SP-034-ciberresiliencia",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-034/",
+        "repo_osa": "osa/patrones/SP-034/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
+    },
+    {
+      "id": "SP-036",
+      "titulo": "Respuesta a incidentes",
+      "area": "CA-12",
+      "estado_osa": "Publicado",
+      "controles_nist_unicos": 27,
+      "controles_nist": [
+        "AC-02",
+        "AC-04",
+        "AT-03",
+        "AU-02",
+        "AU-03",
+        "AU-06",
+        "AU-09",
+        "CA-02",
+        "CA-07",
+        "CM-02",
+        "CP-10",
+        "IR-01",
+        "IR-02",
+        "IR-04",
+        "IR-05",
+        "IR-06",
+        "IR-07",
+        "IR-08",
+        "PL-02",
+        "PL-04",
+        "PM-14",
+        "PS-01",
+        "PS-07",
+        "RA-05",
+        "SC-07",
+        "SI-04",
+        "SI-07"
+      ],
+      "areas_clave": [
+        {
+          "area": "Programa y preparación de respuesta a incidentes",
+          "controles": [
+            "IR-01",
+            "IR-02",
+            "IR-08",
+            "PL-02",
+            "PM-14"
+          ]
+        },
+        {
+          "area": "Detección, clasificación y triage",
+          "controles": [
+            "IR-04",
+            "IR-05",
+            "SI-04",
+            "AU-06",
+            "CA-07"
+          ]
+        },
+        {
+          "area": "Estrategias de contención",
+          "controles": [
+            "IR-04",
+            "SC-07",
+            "AC-02",
+            "AC-04",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Manejo de evidencia e investigación forense",
+          "controles": [
+            "AU-09",
+            "IR-04",
+            "AU-02",
+            "AU-03",
+            "SI-04"
+          ]
+        },
+        {
+          "area": "Comunicación y gestión de partes interesadas",
+          "controles": [
+            "IR-06",
+            "IR-07",
+            "PM-14",
+            "PL-04"
+          ]
+        },
+        {
+          "area": "Erradicación y recuperación",
+          "controles": [
+            "IR-04",
+            "CP-10",
+            "SI-07",
+            "CM-02",
+            "RA-05"
+          ]
+        },
+        {
+          "area": "Revisión posterior al incidente y mejora continua",
+          "controles": [
+            "IR-04",
+            "IR-06",
+            "CA-02",
+            "PM-14",
+            "AT-03"
+          ]
+        },
+        {
+          "area": "Estructura y preparación del equipo de respuesta",
+          "controles": [
+            "IR-02",
+            "PS-01",
+            "PS-07",
+            "AT-03",
+            "PM-14"
+          ]
+        }
+      ],
+      "arquitectura": {
+        "resumen": "Enfoque organizado para contener daños, reducir tiempos de recuperación y aprender de cada incidente. La frontera es el proceso: roles, comunicación y decisiones definidos antes del incidente.",
+        "componentes": [
+          "Plan de respuesta con roles y contactos.",
+          "Procedimiento de contención por tipo de incidente.",
+          "Manejo de evidencia.",
+          "Revisión posterior con acciones asignadas."
+        ],
+        "diagrama": "flowchart LR\n  DT[\"Detección\"] --> TR[\"Triage y clasificación\"]\n  TR --> CO[\"Contención\"]\n  CO --> EV[\"Preservación de evidencia\"]\n  EV --> ER[\"Erradicación y recuperación\"]\n  ER --> RP[\"Revisión posterior\"]\n  RP --> AC[\"Acciones asignadas\"]\n  AC --> PL[\"Actualización del plan\"]",
+        "decisiones": [
+          {
+            "decision": "Roles y contactos definidos antes del incidente",
+            "motivo": "Durante un incidente no hay tiempo para decidir quién decide."
+          },
+          {
+            "decision": "Preservar evidencia antes de contener cuando sea posible",
+            "motivo": "Contener sin registrar borra la evidencia del atacante."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Respuesta improvisada por cada incidente",
+            "estado": "descartada",
+            "pros": [
+              "Sin preparación."
+            ],
+            "contras": [
+              "Decisiones lentas y contradictorias."
+            ],
+            "motivo": "No escala ni produce aprendizaje."
+          },
+          {
+            "nombre": "Plan sin ejercicios",
+            "estado": "descartada",
+            "pros": [
+              "Esfuerzo menor."
+            ],
+            "contras": [
+              "El plan no se valida."
+            ],
+            "motivo": "Un plan no probado falla cuando se necesita."
+          }
+        ]
+      },
+      "ingenieria": {
+        "prerequisitos": [
+          "Lista de roles y contactos actualizada.",
+          "Herramienta de gestión de incidentes disponible.",
+          "Acuerdo con el área legal sobre notificaciones."
+        ],
+        "pasos": [
+          {
+            "titulo": "Definir el plan y los roles",
+            "detalle": [
+              "Asignar responsable de incidentes, comunicación y técnico.",
+              "Definir criterios de severidad.",
+              "Publicar contactos de guardia."
+            ],
+            "verificacion": "Cada rol tiene titular y suplente.",
+            "evidencia": "Plan de respuesta aprobado."
+          },
+          {
+            "titulo": "Clasificar y contener",
+            "detalle": [
+              "Clasificar el incidente por severidad y tipo.",
+              "Aplicar el procedimiento de contención del tipo.",
+              "Registrar cada decisión con hora."
+            ],
+            "verificacion": "Cada decisión de contención queda registrada.",
+            "evidencia": "Registro de incidente."
+          },
+          {
+            "titulo": "Preservar evidencia",
+            "detalle": [
+              "Capturar memoria, registros y artefactos antes de modificar sistemas.",
+              "Documentar la cadena de custodia.",
+              "Guardar copias verificadas."
+            ],
+            "verificacion": "La evidencia tiene cadena de custodia.",
+            "evidencia": "Registro de custodia."
+          },
+          {
+            "titulo": "Erradicar y recuperar",
+            "detalle": [
+              "Eliminar el acceso del atacante.",
+              "Restaurar servicios desde estado confiable.",
+              "Verificar que no quedan artefactos."
+            ],
+            "verificacion": "Ningún artefacto queda tras la erradicación.",
+            "evidencia": "Verificación de erradicación."
+          },
+          {
+            "titulo": "Revisar y mejorar",
+            "detalle": [
+              "Realizar revisión posterior sin búsqueda de culpables.",
+              "Asignar acciones con fecha y responsable.",
+              "Actualizar el plan con las lecciones."
+            ],
+            "verificacion": "Cada incidente tiene acciones asignadas.",
+            "evidencia": "Acta de revisión posterior."
+          }
+        ],
+        "criterios_aceptacion": [
+          "Plan de respuesta con roles y suplentes.",
+          "Evidencia preservada con cadena de custodia en cada incidente.",
+          "Revisión posterior con acciones cerradas."
+        ]
+      },
+      "carpeta": "CA-12-respuesta-a-incidentes-y-continuidad/SP-036-respuesta-a-incidentes",
+      "fuentes": {
+        "osa": "https://www.opensecurityarchitecture.org/patterns/sp-036/",
+        "repo_osa": "osa/patrones/SP-036/README.md"
+      },
+      "licencia": "CC BY-SA 4.0 (OSA); controles NIST SP 800-53 Rev 5 dominio público"
     }
   ]
 }
