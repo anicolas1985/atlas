@@ -43,6 +43,7 @@ def inventory():
     add(".atlas/feature-01/README.md","Modelo transversal","f01")
     add(".atlas/feature-01/Engineering-Hub.md","Architecture & Engineering Hub","engineering-hub")
     add(".atlas/feature-01/Fuentes.md","Fuentes y autoridad","fuentes-f01")
+    add(".atlas/feature-01/Patrones-por-Capacidad.md","Patrones por capacidad","patrones-capacidad")
     entities=[]
     for p in sorted(ROOT.glob("*/atlas-id.json")):
         data=json.loads(read(p.relative_to(ROOT)))
@@ -50,6 +51,8 @@ def inventory():
             key=slug(data["name"])
             add(p.parent.relative_to(ROOT)/"README.md",data["name"],key,data["id"][-2:])
             entities.append((p.parent,key,data["id"][-2:]))
+            patterns=p.parent.relative_to(ROOT)/"Patrones.md"
+            if (ROOT/patterns).is_file():add(patterns,data["name"]+" · Patrones",key+"-patrones",data["id"][-2:])
             engineering=p.parent.relative_to(ROOT)/"Ingeniería.md"
             if (ROOT/engineering).is_file():add(engineering,data["name"]+" · Ingeniería",key+"-engineering",data["id"][-2:])
     for directory,key,num in entities:
@@ -58,17 +61,14 @@ def inventory():
             data=json.loads(read(marker.relative_to(ROOT)))
             if data.get("type") not in ("capability","pattern"):continue
             folder=marker.parent.relative_to(ROOT)
-            k=slug(data["name"])
+            k=slug(data["id"])
             add(folder/"README.md",data["name"],k,num)
             if data["type"]=="capability":
                 engineering=folder/"Ingeniería.md"
                 if (ROOT/engineering).is_file():add(engineering,data["name"]+" · Ingeniería",k+"-engineering",num)
             if data["type"]=="pattern":
-                for file,title in [("Baseline.md","Parametría"),("Implementacion.md","Implementación"),("Operacion.md","Operación"),("Validacion.md","Validación")]:
+                for file,title in [("Baseline.md","Parametría"),("Implementacion.md","Implementación"),("Operacion.md","Operación"),("Validacion.md","Validación"),("contrato.json","Contrato de flujos"),("config.yaml","Configuración"),("openapi.yaml","OpenAPI")]:
                     if (ROOT/folder/file).is_file():add(folder/file,data["name"]+" · "+title,k+"-"+slug(title),num)
-    api=Path("07. Product Security y DevSecOps/Seguridad de APIs/Patrones/API REST")
-    for file,title,key in [("README.md","API REST · OAuth y JWT","api-rest-oauth-jwt"),("Validacion.md","API REST · Validación","api-rest-validacion"),("config.yaml","API REST · Configuración de laboratorio","api-rest-config"),("openapi.yaml","API REST · Contrato OpenAPI","api-rest-openapi")]:
-        if (ROOT/api/file).is_file():add(api/file,title,key,"07")
     for e in json.loads(read(".atlas/visual/pattern-catalog.json")):
         add("Patrones/Fichas/"+e["slug"]+".md",e["name"],"referencia-"+e["slug"])
         pages["referencia-"+e["slug"]]["reference"]=e
@@ -81,7 +81,7 @@ def clean_md(text):
     text=re.sub(r"^<[/]?(?:div|sub|details|summary)[^>]*>.*$", "", text, flags=re.M)
     text=re.sub(r"\b(?:SP-\d{3}|CAP-[A-Z0-9-]+|PAT-[A-Z0-9-]+|DOM-\d{2})\b","referencia de origen",text)
     return text
-def diagram(code):
+def diagram(code, marker):
     # Render a simple static message/flow table rather than showing Mermaid source.
     rows=[]
     for line in code.splitlines():
@@ -108,13 +108,13 @@ def diagram(code):
     height=100+len(rows)*step
     xs={n:80+i*(width-160)/max(1,len(names)-1) for i,n in enumerate(names)}
     svg=[f'<svg viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Secuencia de arquitectura" style="background:#f1f7fa;border-radius:12px">']
-    svg.append('<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#177b96"/></marker></defs>')
+    svg.append(f'<defs><marker id="{marker}" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#177b96"/></marker></defs>')
     for n,x in xs.items():
         svg.append(f'<rect x="{x-65}" y="12" width="130" height="45" rx="7" fill="#12354c"/><text x="{x}" y="39" font-size="12" text-anchor="middle" fill="#fff">{esc(labels.get(n,n)[:22])}</text><path d="M{x} 57V{height-14}" stroke="#a7bdca" stroke-dasharray="4 5"/>')
     for i,(a,b,msg) in enumerate(rows):
         y=89+i*step; x1=xs[a];x2=xs[b]
         if a==b:continue
-        svg.append(f'<path d="M{x1} {y}H{x2}" stroke="#177b96" stroke-width="2" marker-end="url(#arrow)"/>')
+        svg.append(f'<path d="M{x1} {y}H{x2}" stroke="#177b96" stroke-width="2" marker-end="url(#{marker})"/>')
         for j,line in enumerate(textwrap.wrap(msg, max(18,int(abs(x2-x1)/7)))[:3]):
             svg.append(f'<text x="{(x1+x2)/2}" y="{y-9-j*13}" text-anchor="middle" font-size="12" fill="#12354c">{esc(line)}</text>')
     svg.append("</svg>")
@@ -127,7 +127,7 @@ def make_renderer(pages,key,single):
     original=md.renderer.rules.get("fence")
     def fence(tokens,idx,options,env):
         t=tokens[idx]
-        if t.info.strip()=="mermaid":return diagram(t.content)
+        if t.info.strip()=="mermaid":return diagram(t.content, "arrow-"+key+"-"+str(idx))
         return original(tokens,idx,options,env) if original else "<pre><code>"+esc(t.content)+"</code></pre>"
     md.renderer.rules["fence"]=fence
     def rewrite(tokens):
@@ -171,7 +171,7 @@ def section(pages,key,single):
     p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
     body=""
     if key=="index":
-        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones","engineering-hub","fuentes-f01","dynamic-secrets","api-rest-oauth-jwt"))+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
+        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones","engineering-hub","fuentes-f01","patrones-capacidad","pat-iam-dynamic-secrets","pat-07-api-rest-oauth-jwt"))+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
     elif "reference" in p:
         e=p["reference"]
         # Explicitly include only the 55 registered external references, not internal files.
@@ -182,13 +182,13 @@ def section(pages,key,single):
         original=re.sub(r"^# [^\n]+\n","",original,count=1)
         # Preserve technical control mappings in a collapsed source section.
         body=render(clean_md(read(p["path"])))+'<details><summary>Documentación de referencia original (idioma de origen)</summary>'+render(original)+'</details>'+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
-    elif p["path"].endswith(".yaml"):
+    elif p["path"].endswith((".yaml",".json")):
         body="<p>Ejemplo sintético sujeto a revisión; no configuración corporativa.</p><pre><code>"+esc(read(p["path"]))+"</code></pre>"
     else:body=render(clean_md(read(p["path"])))
     return f'<section class="page" id="{esc(key)}"><h2>{esc(title)}</h2>{body}</section>'
 def shell(pages,keys,single,rev):
     title="ATLAS · Biblioteca de seguridad" if single else pages[keys[0]]["title"]
-    nav=''.join(f'<a href="{("#" if single else "")+k+("" if single else ".html")}">{esc(pages[k]["title"])}</a>' for k in ("index","explorar","patrones","engineering-hub"))
+    nav=''.join(f'<a href="{("#" if single else "")+k+("" if single else ".html")}">{esc(pages[k]["title"])}</a>' for k in ("index","explorar","patrones","engineering-hub","patrones-capacidad"))
     return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><style>{STYLE}</style></head><body><main><header><img alt="ATLAS" src="{asset(".atlas/visual/hero.svg")}"><h1>{esc(title)}</h1><p>Architecture · Security Engineering · Knowledge as Code</p></header><nav>{nav}</nav><aside class="notice"><strong>Borrador SAE · revisión previa a distribución.</strong> No constituye normativa autónoma ni aprobación de publicación.</aside><div id="excluded" class="notice">Los artefactos internos no seleccionados, incluyendo .engineering, no forman parte de esta exportación. Algunas referencias externas requieren acceso autorizado.</div>{"".join(section(pages,k,single) for k in keys)}<footer>ATLAS · revisión Git {esc(rev)} · Material de referencia sujeto a revisión técnica y de sensibilidad.</footer></main></body></html>'
 def main():
     parser=argparse.ArgumentParser()
@@ -204,8 +204,10 @@ def main():
     if subprocess.check_output(["git","-C",str(ROOT),"status","--porcelain","--untracked-files=no"],text=True).strip():rev+=" (cambios locales)"
     out.mkdir(parents=True)
     allpage=shell(pages,list(pages),True,rev)
-    if len(allpage.encode())>10_000_000:raise ValueError("Single HTML exceeds conservative 10 MB limit")
-    (out/"ATLAS.html").write_text(allpage,encoding="utf-8")
+    if len(allpage.encode())<=10_000_000:
+        (out/"ATLAS.html").write_text(allpage,encoding="utf-8")
+    else:
+        print("Single HTML exceeds 10 MB; producing complete multipage package.",file=__import__("sys").stderr)
     folder=out/"paginas";folder.mkdir()
     for key in pages:
         data=shell(pages,[key],False,rev)
