@@ -11,7 +11,7 @@ Vincular el traspaso a titular, operación, estado y vencimiento.
 ## Contexto, alcance y frontera
 ¿Qué condición de negocio debe preservarse de punta a punta? La revisión identifica el actor que solicita la operación, el componente que toma la decisión y el punto donde se hace efectiva. 
 
-**Dependencia de diseño.** [Autenticación de personas y gestión de sesión](../../../identidad-y-autenticacion/arquitecturas/autenticacion-de-personas-y-gestion-de-sesion/README.md). En el current debe quedar documentado el alcance efectivamente heredado y la evidencia de la parte local.
+**Dependencia de diseño.** [Autenticación de personas y gestión de sesión](../../../identidad-y-autenticacion/01-autenticacion-de-personas-y-sesion/README.md). En el current debe quedar documentado el alcance efectivamente heredado y la evidencia de la parte local.
 ## Falla, exposición y criterio de uso
 Un traspaso vencido o ya consumido queda inutilizable. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current

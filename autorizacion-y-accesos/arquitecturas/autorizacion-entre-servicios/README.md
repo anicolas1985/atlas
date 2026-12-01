@@ -11,7 +11,7 @@ Asignar permisos a la identidad del servicio y al propósito de la integración.
 ## Contexto, alcance y frontera
 ¿Quién puede hacer qué sobre qué recurso? La revisión identifica el actor que solicita la operación, el componente que toma la decisión y el punto donde se hace efectiva. 
 
-**Dependencia de diseño.** [Identidad de cargas de trabajo](../../../identidad-y-autenticacion/arquitecturas/identidad-de-cargas-de-trabajo/README.md). En el current debe quedar documentado el alcance efectivamente heredado y la evidencia de la parte local.
+**Dependencia de diseño.** [Identidad de cargas de trabajo](../../../identidad-y-autenticacion/03-identidad-de-cargas-de-trabajo/README.md). En el current debe quedar documentado el alcance efectivamente heredado y la evidencia de la parte local.
 ## Falla, exposición y criterio de uso
 Ante una credencial inválida denegar antes de ejecutar acciones. Registrar el escenario, el supuesto que lo habilita y la condición que cambiaría la alternativa elegida. La evaluación de una implementación previa debe identificar el perfil y el evento que obliga a migrar.
 ## Verificación y current

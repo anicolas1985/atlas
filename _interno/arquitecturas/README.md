@@ -24,9 +24,9 @@ Sin ficha asignada en este índice.
 
 ### CA-04 · Identidades y accesos
 
-- [Identidad de cargas de trabajo](../../identidad-y-autenticacion/arquitecturas/identidad-de-cargas-de-trabajo/README.md)
-- [Autenticación de personas y gestión de sesión](../../identidad-y-autenticacion/arquitecturas/autenticacion-de-personas-y-gestion-de-sesion/README.md)
-- [Enrolamiento y recuperación de autenticadores](../../identidad-y-autenticacion/arquitecturas/enrolamiento-y-recuperacion-de-autenticadores/README.md)
+- [Identidad de cargas de trabajo](../../identidad-y-autenticacion/03-identidad-de-cargas-de-trabajo/README.md)
+- [Autenticación de personas y gestión de sesión](../../identidad-y-autenticacion/01-autenticacion-de-personas-y-sesion/README.md)
+- [Enrolamiento y recuperación de autenticadores](../../identidad-y-autenticacion/02-enrolamiento-y-recuperacion/README.md)
 - [Autorización delegada por el usuario](../../autorizacion-y-accesos/arquitecturas/autorizacion-delegada-por-el-usuario/README.md)
 - [Autorización entre servicios](../../autorizacion-y-accesos/arquitecturas/autorizacion-entre-servicios/README.md)
 - [Autorización sobre recursos de negocio](../../autorizacion-y-accesos/arquitecturas/autorizacion-sobre-recursos-de-negocio/README.md)

@@ -5,7 +5,7 @@
 - [Confirmación e integridad de operaciones](../../aplicaciones-y-productos/arquitecturas/confirmacion-e-integridad-de-operaciones/README.md)
 - [Ejecución única ante reintentos y concurrencia](../../aplicaciones-y-productos/arquitecturas/ejecucion-unica-ante-reintentos-y-concurrencia/README.md)
 - [Continuidad segura de operaciones entre canales](../../aplicaciones-y-productos/arquitecturas/continuidad-segura-de-operaciones-entre-canales/README.md)
-- [Autenticación de personas y gestión de sesión](../../identidad-y-autenticacion/arquitecturas/autenticacion-de-personas-y-gestion-de-sesion/README.md)
+- [Autenticación de personas y gestión de sesión](../../identidad-y-autenticacion/01-autenticacion-de-personas-y-sesion/README.md)
 - [Autorización delegada por el usuario](../../autorizacion-y-accesos/arquitecturas/autorizacion-delegada-por-el-usuario/README.md)
 - [Autorización sobre recursos de negocio](../../autorizacion-y-accesos/arquitecturas/autorizacion-sobre-recursos-de-negocio/README.md)
 - [Publicación de APIs mediante gateway](../../apis-e-integraciones/arquitecturas/publicacion-de-apis-mediante-gateway/README.md)
