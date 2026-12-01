@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """ATLAS maintenance: local, read-only by default; explicit writes only."""
 import argparse
-import hashlib
 import json
 import os
 import re
@@ -9,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, HTTPRedirectHandler
 
 ROOT = Path(__file__).resolve().parents[2]
 META = "atlas-id.json"
@@ -28,7 +27,7 @@ def safe(root, path):
 def discover(root):
     out = {}
     for p in sorted(root.rglob(META)):
-        if ".git" in p.parts or "osa" in p.relative_to(root).parts:
+        if p.is_symlink() or ".git" in p.relative_to(root).parts or "osa" in p.relative_to(root).parts:
             continue
         obj = json.loads(p.read_text(encoding="utf-8"))
         key = obj["id"]
@@ -125,6 +124,10 @@ def process_links(root, mapping, apply=False):
             safe(root, source).write_text(new_content, encoding="utf-8")
     return {"proposed_link_changes":changes,"unresolved_links":issues}
 
+class NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise ValueError("Unexpected redirect")
+
 def monitor(root):
     registry = json.loads((root / ".atlas/feature-02/sources.json").read_text(encoding="utf-8"))
     results = []
@@ -137,7 +140,7 @@ def monitor(root):
         if u.scheme != "https" or u.netloc != "api.github.com" or not re.fullmatch(r"/repos/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/commits", u.path) or u.query != "per_page=1":
             raise ValueError("Unauthorized source endpoint")
         try:
-            with urlopen(Request(url, headers={"User-Agent":"ATLAS-source-monitor","Accept":"application/vnd.github+json"}), timeout=15) as res:
+            with build_opener(NoRedirect()).open(Request(url, headers={"User-Agent":"ATLAS-source-monitor","Accept":"application/vnd.github+json"}), timeout=15) as res:
                 if res.geturl() != url:
                     raise ValueError("Unexpected redirect")
                 obj = json.loads(res.read(2_000_000))
