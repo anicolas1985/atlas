@@ -48,6 +48,8 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 
 ## Architecture & Engineering Hub
 
+[Modelo transversal de arquitectura e ingeniería](.atlas/feature-01/README.md)
+
 | Perspectiva | Acceso |
 |---|---|
 | **Security Patterns** | [Catálogo por nombre](Patrones/README.md) · [Dynamic Secrets](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/README.md) |
@@ -61,8 +63,8 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 
 | Alcance | Estado verificable |
 |---|---|
-| Dominios | 13 fichas iniciales; no representan cobertura técnica completa. |
-| Ingeniería | Patrón Dynamic Secrets incorporado; no validado empíricamente. |
+| Dominios | 13 dominios y 90 fichas de capacidades de referencia; no representan cobertura técnica completa. |
+| Ingeniería | Referencias iniciales por capacidad y patrón Dynamic Secrets; no validados empíricamente. |
 | Fuentes | Material OSA preservado; consolidación y revisión pendientes. |
 | Mantenimiento | Feature 02 incorporado parcialmente; ejecución de CI no confirmada. |
 | Publicación | SAE En Construcción; sin promoción a otras audiencias. |

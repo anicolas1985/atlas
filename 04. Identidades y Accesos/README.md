@@ -7,15 +7,15 @@
 Separar identidad, autenticación, autorización y ciclo de vida; minimizar privilegios persistentes.
 
 ## Capacidades de alcance
-- Gestión de Identidades — desarrollo pendiente
-- Autenticación — desarrollo pendiente
-- Autorización — desarrollo pendiente
-- Accesos Privilegiados — desarrollo pendiente
-- Identidades No Humanas — desarrollo pendiente
-- Federación de Identidades — desarrollo pendiente
+- [Gestión de Identidades](Gesti%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería
+- [Autenticación](Autenticaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Autorización](Autorizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Accesos Privilegiados](Accesos%20Privilegiados/README.md) — referencia inicial de arquitectura e ingeniería
+- [Identidades No Humanas](Identidades%20No%20Humanas/README.md) — referencia inicial de arquitectura e ingeniería
+- [Federación de Identidades](Federaci%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería
 - [Gestión de Secretos](Gestión%20de%20Secretos/README.md)
-- Accesos Just-in-Time — desarrollo pendiente
-- Zero Trust — desarrollo pendiente
+- [Accesos Just-in-Time](Accesos%20Just-in-Time/README.md) — referencia inicial de arquitectura e ingeniería
+- [Zero Trust](Zero%20Trust/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -33,4 +33,4 @@ Separar identidad, autenticación, autorización y ciclo de vida; minimizar priv
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

@@ -7,14 +7,14 @@
 Clasificar datos, minimizar exposición y separar gestión de claves del consumo de información.
 
 ## Capacidades de alcance
-- Clasificación de Información — desarrollo pendiente
-- Cifrado — desarrollo pendiente
-- Gestión de Claves — desarrollo pendiente
-- Certificados Digitales — desarrollo pendiente
-- Prevención de Fuga de Datos — desarrollo pendiente
-- Seguridad de Bases de Datos — desarrollo pendiente
-- Tokenización — desarrollo pendiente
-- Privacidad — desarrollo pendiente
+- [Clasificación de Información](Clasificaci%C3%B3n%20de%20Informaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Cifrado](Cifrado/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Claves](Gesti%C3%B3n%20de%20Claves/README.md) — referencia inicial de arquitectura e ingeniería
+- [Certificados Digitales](Certificados%20Digitales/README.md) — referencia inicial de arquitectura e ingeniería
+- [Prevención de Fuga de Datos](Prevenci%C3%B3n%20de%20Fuga%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Bases de Datos](Seguridad%20de%20Bases%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería
+- [Tokenización](Tokenizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Privacidad](Privacidad/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -32,4 +32,4 @@ Clasificar datos, minimizar exposición y separar gestión de claves del consumo
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

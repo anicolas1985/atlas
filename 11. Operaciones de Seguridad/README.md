@@ -7,15 +7,15 @@
 Relacionar telemetría, detección, triage y respuesta; medir cobertura y resultados con evidencia.
 
 ## Capacidades de alcance
-- SOC — desarrollo pendiente
-- SIEM — desarrollo pendiente
-- SOAR — desarrollo pendiente
-- Detection Engineering — desarrollo pendiente
-- Threat Intelligence — desarrollo pendiente
-- Threat Hunting — desarrollo pendiente
-- Gestión de Vulnerabilidades — desarrollo pendiente
-- Attack Surface Management — desarrollo pendiente
-- Offensive Security — desarrollo pendiente
+- [SOC](SOC/README.md) — referencia inicial de arquitectura e ingeniería
+- [SIEM](SIEM/README.md) — referencia inicial de arquitectura e ingeniería
+- [SOAR](SOAR/README.md) — referencia inicial de arquitectura e ingeniería
+- [Detection Engineering](Detection%20Engineering/README.md) — referencia inicial de arquitectura e ingeniería
+- [Threat Intelligence](Threat%20Intelligence/README.md) — referencia inicial de arquitectura e ingeniería
+- [Threat Hunting](Threat%20Hunting/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Vulnerabilidades](Gesti%C3%B3n%20de%20Vulnerabilidades/README.md) — referencia inicial de arquitectura e ingeniería
+- [Attack Surface Management](Attack%20Surface%20Management/README.md) — referencia inicial de arquitectura e ingeniería
+- [Offensive Security](Offensive%20Security/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -32,4 +32,4 @@ Relacionar telemetría, detección, triage y respuesta; medir cobertura y result
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

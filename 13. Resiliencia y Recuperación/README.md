@@ -7,11 +7,11 @@
 Derivar recuperación de impacto al negocio, probar restauraciones y proteger copias de compromisos correlacionados.
 
 ## Capacidades de alcance
-- Continuidad del Negocio — desarrollo pendiente
-- Disaster Recovery — desarrollo pendiente
-- Backup y Restauración — desarrollo pendiente
-- Resiliencia ante Ransomware — desarrollo pendiente
-- Pruebas de Resiliencia — desarrollo pendiente
+- [Continuidad del Negocio](Continuidad%20del%20Negocio/README.md) — referencia inicial de arquitectura e ingeniería
+- [Disaster Recovery](Disaster%20Recovery/README.md) — referencia inicial de arquitectura e ingeniería
+- [Backup y Restauración](Backup%20y%20Restauraci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Resiliencia ante Ransomware](Resiliencia%20ante%20Ransomware/README.md) — referencia inicial de arquitectura e ingeniería
+- [Pruebas de Resiliencia](Pruebas%20de%20Resiliencia/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -23,4 +23,4 @@ Derivar recuperación de impacto al negocio, probar restauraciones y proteger co
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

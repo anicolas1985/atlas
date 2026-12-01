@@ -7,13 +7,13 @@
 Limitar rutas de comunicación, verificar identidad de extremos y observar flujos; evitar confianza implícita por ubicación.
 
 ## Capacidades de alcance
-- Segmentación — desarrollo pendiente
-- Microsegmentación — desarrollo pendiente
-- Seguridad Perimetral — desarrollo pendiente
-- Acceso Remoto — desarrollo pendiente
-- Seguridad DNS — desarrollo pendiente
-- Protección DDoS — desarrollo pendiente
-- Comunicaciones Seguras — desarrollo pendiente
+- [Segmentación](Segmentaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Microsegmentación](Microsegmentaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad Perimetral](Seguridad%20Perimetral/README.md) — referencia inicial de arquitectura e ingeniería
+- [Acceso Remoto](Acceso%20Remoto/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad DNS](Seguridad%20DNS/README.md) — referencia inicial de arquitectura e ingeniería
+- [Protección DDoS](Protecci%C3%B3n%20DDoS/README.md) — referencia inicial de arquitectura e ingeniería
+- [Comunicaciones Seguras](Comunicaciones%20Seguras/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -33,4 +33,4 @@ Limitar rutas de comunicación, verificar identidad de extremos y observar flujo
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

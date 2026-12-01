@@ -7,11 +7,11 @@
 Definir escalamiento, contención proporcional, preservación de evidencia y recuperación coordinada.
 
 ## Capacidades de alcance
-- Gestión de Incidentes — desarrollo pendiente
-- Análisis Forense — desarrollo pendiente
-- Contención y Erradicación — desarrollo pendiente
-- Gestión de Evidencias — desarrollo pendiente
-- Gestión de Crisis — desarrollo pendiente
+- [Gestión de Incidentes](Gesti%C3%B3n%20de%20Incidentes/README.md) — referencia inicial de arquitectura e ingeniería
+- [Análisis Forense](An%C3%A1lisis%20Forense/README.md) — referencia inicial de arquitectura e ingeniería
+- [Contención y Erradicación](Contenci%C3%B3n%20y%20Erradicaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Evidencias](Gesti%C3%B3n%20de%20Evidencias/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Crisis](Gesti%C3%B3n%20de%20Crisis/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -23,4 +23,4 @@ Definir escalamiento, contención proporcional, preservación de evidencia y rec
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

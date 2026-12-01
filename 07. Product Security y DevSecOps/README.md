@@ -7,19 +7,19 @@
 Integrar decisiones de seguridad desde diseño hasta despliegue; preservar trazabilidad de código, dependencias y artefactos.
 
 ## Capacidades de alcance
-- Secure by Design — desarrollo pendiente
-- Secure SDLC — desarrollo pendiente
-- Threat Modeling — desarrollo pendiente
-- Seguridad de Repositorios Git — desarrollo pendiente
-- Seguridad de Pipelines — desarrollo pendiente
-- Seguridad de APIs — desarrollo pendiente
-- Seguridad de Aplicaciones — desarrollo pendiente
-- Software Supply Chain — desarrollo pendiente
-- Gestión de Dependencias — desarrollo pendiente
-- Gestión de Variables — desarrollo pendiente
-- Seguridad de Artefactos — desarrollo pendiente
-- Security Gates — desarrollo pendiente
-- Security Testing — desarrollo pendiente
+- [Secure by Design](Secure%20by%20Design/README.md) — referencia inicial de arquitectura e ingeniería
+- [Secure SDLC](Secure%20SDLC/README.md) — referencia inicial de arquitectura e ingeniería
+- [Threat Modeling](Threat%20Modeling/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Repositorios Git](Seguridad%20de%20Repositorios%20Git/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Pipelines](Seguridad%20de%20Pipelines/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de APIs](Seguridad%20de%20APIs/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Aplicaciones](Seguridad%20de%20Aplicaciones/README.md) — referencia inicial de arquitectura e ingeniería
+- [Software Supply Chain](Software%20Supply%20Chain/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Dependencias](Gesti%C3%B3n%20de%20Dependencias/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Variables](Gesti%C3%B3n%20de%20Variables/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Artefactos](Seguridad%20de%20Artefactos/README.md) — referencia inicial de arquitectura e ingeniería
+- [Security Gates](Security%20Gates/README.md) — referencia inicial de arquitectura e ingeniería
+- [Security Testing](Security%20Testing/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -34,4 +34,4 @@ Integrar decisiones de seguridad desde diseño hasta despliegue; preservar traza
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

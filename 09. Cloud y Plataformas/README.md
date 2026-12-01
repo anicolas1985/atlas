@@ -7,15 +7,15 @@
 Diseñar guardrails, identidades de workloads, aislamiento y responsabilidad compartida por plataforma.
 
 ## Capacidades de alcance
-- Cloud Landing Zones — desarrollo pendiente
-- Seguridad de Contenedores — desarrollo pendiente
-- Kubernetes — desarrollo pendiente
-- Serverless — desarrollo pendiente
-- Infrastructure as Code — desarrollo pendiente
-- Policy as Code — desarrollo pendiente
-- Cloud Security Posture — desarrollo pendiente
-- Virtualización — desarrollo pendiente
-- Servicios Gestionados — desarrollo pendiente
+- [Cloud Landing Zones](Cloud%20Landing%20Zones/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad de Contenedores](Seguridad%20de%20Contenedores/README.md) — referencia inicial de arquitectura e ingeniería
+- [Kubernetes](Kubernetes/README.md) — referencia inicial de arquitectura e ingeniería
+- [Serverless](Serverless/README.md) — referencia inicial de arquitectura e ingeniería
+- [Infrastructure as Code](Infrastructure%20as%20Code/README.md) — referencia inicial de arquitectura e ingeniería
+- [Policy as Code](Policy%20as%20Code/README.md) — referencia inicial de arquitectura e ingeniería
+- [Cloud Security Posture](Cloud%20Security%20Posture/README.md) — referencia inicial de arquitectura e ingeniería
+- [Virtualización](Virtualizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
+- [Servicios Gestionados](Servicios%20Gestionados/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -27,4 +27,4 @@ Diseñar guardrails, identidades de workloads, aislamiento y responsabilidad com
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

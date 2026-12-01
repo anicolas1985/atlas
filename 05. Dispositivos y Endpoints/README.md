@@ -7,11 +7,11 @@
 Controlar estado, configuración, vulnerabilidades y capacidad de aislamiento de dispositivos.
 
 ## Capacidades de alcance
-- Protección de Endpoints — desarrollo pendiente
-- Dispositivos Móviles — desarrollo pendiente
-- BYOD — desarrollo pendiente
-- Hardening — desarrollo pendiente
-- Gestión de Parches — desarrollo pendiente
+- [Protección de Endpoints](Protecci%C3%B3n%20de%20Endpoints/README.md) — referencia inicial de arquitectura e ingeniería
+- [Dispositivos Móviles](Dispositivos%20M%C3%B3viles/README.md) — referencia inicial de arquitectura e ingeniería
+- [BYOD](BYOD/README.md) — referencia inicial de arquitectura e ingeniería
+- [Hardening](Hardening/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Parches](Gesti%C3%B3n%20de%20Parches/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -27,4 +27,4 @@ Controlar estado, configuración, vulnerabilidades y capacidad de aislamiento de
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.

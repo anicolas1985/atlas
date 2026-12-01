@@ -7,10 +7,10 @@
 Evaluar criticidad, acceso a datos, dependencias, continuidad y obligaciones contractuales antes de contratar y durante el servicio.
 
 ## Capacidades de alcance
-- Evaluación de Proveedores — desarrollo pendiente
-- Servicios Externalizados — desarrollo pendiente
-- Riesgo de Terceros — desarrollo pendiente
-- Seguridad Contractual — desarrollo pendiente
+- [Evaluación de Proveedores](Evaluaci%C3%B3n%20de%20Proveedores/README.md) — referencia inicial de arquitectura e ingeniería
+- [Servicios Externalizados](Servicios%20Externalizados/README.md) — referencia inicial de arquitectura e ingeniería
+- [Riesgo de Terceros](Riesgo%20de%20Terceros/README.md) — referencia inicial de arquitectura e ingeniería
+- [Seguridad Contractual](Seguridad%20Contractual/README.md) — referencia inicial de arquitectura e ingeniería
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
@@ -22,4 +22,4 @@ Evaluar criticidad, acceso a datos, dependencias, continuidad y obligaciones con
 Clasificación temática propuesta; revisión e integración técnica pendientes.
 
 
-Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
+Estado: capacidades con referencias iniciales de arquitectura e ingeniería; profundidad, revisión y validación pendientes según cada ficha. No constituye obligación normativa.
