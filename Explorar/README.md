@@ -1,3 +1,5 @@
+![ATLAS · Arquitectura de seguridad](../.atlas/visual/hero.svg)
+
 [Inicio](../README.md)
 # Explorar ATLAS
 
@@ -12,4 +14,11 @@
 
 Índice inicial; cobertura restante pendiente.
 
-[Índice por identificador persistente](Por-ID.md)
+[Catálogo por nombre](../Patrones/README.md)
+
+<details>
+<summary>Administración y trazabilidad</summary>
+
+[Índice técnico por identificador](Por-ID.md)
+
+</details>
