@@ -7,8 +7,8 @@ import json, os, glob, shutil
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, '_interno', 'osa-patrones.json')
 DOCS = os.path.join(RAIZ, 'docs')
-LICENCIA = 'Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna de ATLAS. Ver ATRIBUCION.md.'
 ATRIB = 'https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md'
+LICENCIA = 'Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna de ATLAS. Ver [ATRIBUCION.md](' + ATRIB + ').'
 
 def mermaid(p):
     l = ['flowchart TD', f'  P["{p["id"]} · {p["titulo"]}"]']
@@ -31,31 +31,21 @@ def generar_carpetas(patrones):
             ruta = os.path.join(base, viejo)
             if os.path.exists(ruta):
                 os.remove(ruta)
+        for sub in ['01-arquitectura', '02-ingenieria', '03-diagrama']:
+            shutil.rmtree(os.path.join(base, sub), ignore_errors=True)
         ctrl = ', '.join(p['controles_nist'])
-        escribir(os.path.join(base, '01-arquitectura', 'README.md'), '\n'.join([
-            f'# {p["id"]} · {p["titulo"]} · 01 Arquitectura', '', LICENCIA, '',
-            p['arquitectura']['resumen'], '', '## Componentes y decisiones', ''] +
-            [f'- {c}' for c in p['arquitectura']['componentes']] +
-            ['', '## Controles de referencia', '', ctrl + '.', '',
-             '[Ingeniería](../02-ingenieria/README.md) · [Diagrama](../03-diagrama/README.md) · [Volver](../README.md)', '']))
-        escribir(os.path.join(base, '02-ingenieria', 'README.md'), '\n'.join([
-            f'# {p["id"]} · {p["titulo"]} · 02 Ingeniería', '',
-            'Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.', ''] +
-            [f'{i+1}. {x}' for i, x in enumerate(p['ingenieria']['pasos'])] +
-            ['', '[Arquitectura](../01-arquitectura/README.md) · [Diagrama](../03-diagrama/README.md) · [Volver](../README.md)', '']))
-        escribir(os.path.join(base, '03-diagrama', 'README.md'), '\n'.join([
-            f'# {p["id"]} · {p["titulo"]} · 03 Diagrama', '',
-            'Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST). GitHub lo renderiza.', '',
-            '```mermaid', mermaid(p), '```', '',
-            '[Arquitectura](../01-arquitectura/README.md) · [Ingeniería](../02-ingenieria/README.md) · [Volver](../README.md)', '']))
-        escribir(os.path.join(base, 'README.md'), '\n'.join([
+        lineas = [
             f'# {p["id"]} · {p["titulo"]}', '', LICENCIA, '',
             f'**Estado OSA:** {p["estado_osa"]} · **Controles NIST únicos:** {p["controles_nist_unicos"]}', '',
-            '| Sección | Contenido |', '|---|---|',
-            '| [01 Arquitectura](01-arquitectura/README.md) | Componentes, decisiones y controles de referencia |',
-            '| [02 Ingeniería](02-ingenieria/README.md) | Pasos de implementación propuestos |',
-            '| [03 Diagrama](03-diagrama/README.md) | Mapa de áreas y controles |', '',
-            f'Fuente: [sitio OSA]({p["fuentes"]["osa"]}) · [Atribución]({ATRIB})', '']))
+            '## Arquitectura', '', p['arquitectura']['resumen'], '',
+            '### Componentes y decisiones', ''] + [f'- {c}' for c in p['arquitectura']['componentes']] + [
+            '', '### Controles de referencia', '', ctrl + '.', '',
+            '## Ingeniería', '', 'Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.', ''] + [
+            f'{i+1}. {x}' for i, x in enumerate(p['ingenieria']['pasos'])] + [
+            '', '## Diagrama', '', 'Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).', '',
+            '```mermaid', mermaid(p), '```', '',
+            f'Fuente: [sitio OSA]({p["fuentes"]["osa"]}) · [Atribución]({ATRIB})', '']
+        escribir(os.path.join(base, 'README.md'), '\n'.join(lineas))
 
 def generar_sitio(data):
     os.makedirs(DOCS, exist_ok=True)
