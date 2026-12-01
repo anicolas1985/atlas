@@ -37,8 +37,8 @@ def chip(x, y, label, w=44):
     """Chip de control enlazado a su página en OSA."""
     slug = label.lower()
     add(f'<a href="https://www.opensecurityarchitecture.org/controls/{slug}/" target="_blank">')
-    rect(x, y, w, 14, C["mid"], C["light"], rx=7, sw=0.5, opacity=0.35)
-    text(x + w / 2, y + 10, label, size=7.5, color=C["light"], weight=600, anchor="middle")
+    rect(x, y, w, 14, "#dbeef5", C["mid"], rx=7, sw=0.5)
+    text(x + w / 2, y + 10, label, size=7.5, color=C["mid"], weight=600, anchor="middle")
     add("</a>")
 
 
@@ -80,19 +80,19 @@ def build(spec):
     col = spec["columns"]
     for key in ("lifecycle", "domains", "threats"):
         c = col[key]
-        rect(c["x"], c["y"], c["w"], c["h"], C["white"], C["navy"], rx=6, dash=None, sw=1.2)
+        rect(c["x"], c["y"], c["w"], c["h"], C["white"], C["mid"], rx=6, dash=None, sw=1)
         column_header(c["x"] + 8, c["y"] + 6, c["w"] - 16, c["title"])
 
     # Ciclo de vida
     lx = 28
     lw = 264
     for s in spec["stages"]:
-        rect(lx, s["y"], lw, s["h"], C["navy"], C["navy"], rx=4)
-        add(f'<circle cx="{lx + 16}" cy="{s["y"] + 16}" r="10" fill="{C["light"]}"/>')
-        text(lx + 16, s["y"] + 20, str(s["n"]), size=11, color=C["white"], weight=700, anchor="middle")
-        text(lx + 34, s["y"] + 19, s["title"], size=10, color=C["white"], weight=700)
+        rect(lx, s["y"], lw, s["h"], C["white"], C["mid"], rx=5, sw=1.5)
+        add(f'<circle cx="{lx + 18}" cy="{s["y"] + 18}" r="11" fill="{C["light"]}"/>')
+        text(lx + 18, s["y"] + 22, str(s["n"]), size=11, color=C["white"], weight=700, anchor="middle")
+        text(lx + 36, s["y"] + 20, s["title"], size=10, color=C["navy"], weight=700)
         for i, ln in enumerate(s["lines"]):
-            text(lx + 34, s["y"] + 32 + i * 11, ln, size=8, color="#cfe8f3")
+            text(lx + 36, s["y"] + 31 + i * 10, ln, size=8, color=C["muted"])
         chip_row(lx + 34, s["y"] + s["h"] - 18, s["chips"])
     # Flechas entre etapas y bucle MEJORAR
     for a, b in zip(spec["stages"], spec["stages"][1:]):
@@ -106,16 +106,18 @@ def build(spec):
 
     # ISO
     iso = spec["iso"]
-    rect(iso["x"], iso["y"], iso["w"], iso["h"], C["navy"], rx=4)
+    rect(iso["x"], iso["y"], iso["w"], iso["h"], C["bar"], rx=4)
     text(iso["x"] + iso["w"] / 2, iso["y"] + 15, iso["lines"][0], size=8.5, color=C["white"], weight=700, anchor="middle")
     text(iso["x"] + iso["w"] / 2, iso["y"] + 28, iso["lines"][1], size=6.5, color=C["light"], anchor="middle")
 
     # Dominios
     for d in spec["domain_boxes"]:
+        head = C["mid"] if d["title"] in ("TRANSPARENCY", "HUMAN OVERSIGHT") else C["navy"]
         rect(d["x"], d["y"], d["w"], d["h"], C["white"], C["light"], rx=4, sw=1)
-        text(d["x"] + d["w"] / 2, d["y"] + 15, d["title"], size=8, color=C["navy"], weight=700, anchor="middle", ls=0.5)
+        rect(d["x"], d["y"], d["w"], 20, head, None, rx=4)
+        text(d["x"] + d["w"] / 2, d["y"] + 14, d["title"], size=8, color=C["white"], weight=700, anchor="middle", ls=0.5)
         for i, ln in enumerate(d["lines"]):
-            text(d["x"] + d["w"] / 2, d["y"] + 27 + i * 10, ln, size=6.8, color=C["muted"], anchor="middle")
+            text(d["x"] + d["w"] / 2, d["y"] + 31 + i * 9, ln, size=6.8, color=C["muted"], anchor="middle")
         if d.get("gap"):
             text(d["x"] + d["w"] / 2, d["y"] + d["h"] - 24, d["gap"], size=6.5, color="#b45309", anchor="middle")
         if d["chips"]:
@@ -161,6 +163,17 @@ def build(spec):
     text(20, 620, f["title"], size=10, color=C["navy"], weight=700)
     text(20, 634, f["sub"], size=7.5, color=C["muted"])
     text(20, 700, f["source"], size=7, color=C["muted"])
+    lx0 = 20
+    add(f'<line x1="{lx0}" y1="668" x2="{lx0+34}" y2="668" stroke="{C["navy"]}" stroke-width="1.5"/>')
+    text(lx0 + 40, 671, "Control flow", size=7, color=C["muted"])
+    add(f'<line x1="{lx0+130}" y1="668" x2="{lx0+164}" y2="668" stroke="{C["light"]}" stroke-width="1.5" stroke-dasharray="5 3"/>')
+    text(lx0 + 170, 671, "Continuous improvement", size=7, color=C["muted"])
+    rect(lx0+300, 662, 18, 12, "#fdecec", C["light"], rx=2)
+    text(lx0 + 324, 671, "Critical threat", size=7, color=C["muted"])
+    rect(lx0+400, 662, 18, 12, "#fff4e5", "#f59e0b", rx=2)
+    text(lx0 + 424, 671, "Moderate threat", size=7, color=C["muted"])
+    rect(lx0+500, 662, 18, 12, "#ecfdf5", "#22c55e", rx=2)
+    text(lx0 + 524, 671, "Low threat", size=7, color=C["muted"])
     add("</svg>")
     return "\n".join(out)
 
