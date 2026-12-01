@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Product Security y DevSecOps](../.atlas/visual/domain-07.svg)
 
-# 07. Product Security y DevSecOps
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Product Security y DevSecOps
 
 Integrar decisiones de seguridad desde diseño hasta despliegue; preservar trazabilidad de código, dependencias y artefactos.
 
@@ -22,7 +24,14 @@ Integrar decisiones de seguridad desde diseño hasta despliegue; preservar traza
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [Catálogo OSA existente](../osa/patterns/README.md) — mapeo pendiente.
+## Patrones de referencia
+
+- [Ciclo de desarrollo seguro](../Patrones/Fichas/ciclo-de-desarrollo-seguro.md)
+- [Pipeline DevOps seguro](../Patrones/Fichas/pipeline-devops-seguro.md)
+- [Seguridad de APIs](../Patrones/Fichas/seguridad-de-apis.md)
+- [Baseline de aplicaciones seguras](../Patrones/Fichas/baseline-de-aplicaciones-seguras.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
