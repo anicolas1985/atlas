@@ -72,10 +72,78 @@ Un catálogo de métricas con definición, fuente y frecuencia, y un tablero por
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Definir cinco o seis métricas con dueño y fuente.
-2. Construir los tableros por audiencia desde los datos de origen.
-3. Revisar mensualmente cuáles métricas cambian decisiones.
-4. Eliminar o reemplazar las que no cambian nada.
+### Prerrequisitos
+
+- Fuentes de datos de SIEM, vulnerabilidades, incidentes y formación disponibles.
+- Responsable del catálogo de métricas designado.
+- Acuerdo de la dirección sobre las decisiones que las métricas deben apoyar.
+
+### 1. Definir el catálogo de métricas
+
+Pasos:
+
+- Elegir entre cinco y ocho métricas que apoyen decisiones concretas.
+- Para cada una, registrar definición, fórmula, fuente, frecuencia y dueño.
+- Definir la acción que dispara cada umbral.
+
+**Verificación:** Toda métrica del catálogo tiene dueño, fuente y acción asociada.
+
+**Evidencia:** Catálogo de métricas aprobado.
+
+### 2. Construir el pipeline de datos
+
+Pasos:
+
+- Conectar cada fuente y normalizar los datos a una misma escala temporal.
+- Validar la calidad del dato: completitud, duplicados y fechas.
+- Guardar el resultado con trazabilidad a la fuente.
+
+**Verificación:** Un valor de métrica puede rastrearse hasta el evento de origen.
+
+**Evidencia:** Registro de ejecución del pipeline y controles de calidad.
+
+### 3. Diseñar los tableros
+
+Pasos:
+
+- Crear un tablero para la dirección con tendencia y riesgo.
+- Crear un tablero técnico con detalle operativo.
+- Probar que cada tablero responde a una decisión concreta.
+
+**Verificación:** Cada gráfico del tablero de dirección responde a una decisión registrada.
+
+**Evidencia:** Tableros publicados y revisión con la dirección.
+
+### 4. Establecer el ciclo de revisión
+
+Pasos:
+
+- Revisar mensualmente qué métricas cambiaron una decisión.
+- Reemplazar o eliminar las que no cambian decisiones.
+- Documentar cada cambio del catálogo.
+
+**Verificación:** El catálogo no tiene métricas sin decisión asociada.
+
+**Evidencia:** Acta de revisión y versión del catálogo.
+
+### 5. Comunicar resultados
+
+Pasos:
+
+- Preparar el resumen ejecutivo con tres mensajes y una acción propuesta.
+- Presentar tendencias, no solo valores puntuales.
+- Registrar la respuesta de la dirección.
+
+**Verificación:** Cada presentación termina con una decisión o una acción asignada.
+
+**Evidencia:** Resumen ejecutivo y registro de decisiones.
+
+### Criterios de aceptación
+
+- Catálogo de métricas vigente con dueño y acción por métrica.
+- Pipeline con trazabilidad verificada en el último ciclo.
+- Revisión mensual de utilidad realizada.
+
 
 ## Mapa de áreas de control
 

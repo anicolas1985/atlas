@@ -69,10 +69,90 @@ Plataformas de colaboración con invitados externos, acceso condicionado y reten
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Configurar invitados externos con aprobación y vencimiento.
-2. Definir la matriz de permisos por clasificación de información.
-3. Configurar retención y eliminación.
-4. Activar alertas sobre compartición externa masiva.
+### Prerrequisitos
+
+- Plataformas de colaboración definidas y aprobadas.
+- Clasificación de la información vigente.
+- Proceso de aprobación para invitados externos.
+
+### 1. Configurar invitados externos
+
+Pasos:
+
+- Permitir invitados solo con aprobación de un responsable interno.
+- Definir un vencimiento máximo por invitación.
+- Limitar el acceso del invitado a los espacios aprobados.
+
+**Verificación:** Ningún invitado tiene acceso sin vencimiento vigente.
+
+**Evidencia:** Listado de invitados con aprobador y fecha de vencimiento.
+
+### 2. Definir la matriz de permisos
+
+Pasos:
+
+- Asociar cada clasificación de información a un conjunto de permisos.
+- Restringir compartir pantalla, grabar y descargar según la clasificación.
+- Deshabilitar la compartición pública de enlaces para información confidencial.
+
+**Verificación:** La configuración coincide con la matriz aprobada.
+
+**Evidencia:** Matriz de permisos y captura de la configuración aplicada.
+
+### 3. Configurar retención y eliminación
+
+Pasos:
+
+- Definir el plazo de retención por tipo de conversación y de archivo.
+- Configurar la eliminación automática al vencer el plazo.
+- Excluir de la eliminación automática lo que tenga retención legal.
+
+**Verificación:** Ningún archivo supera el plazo sin excepción aprobada.
+
+**Evidencia:** Configuración de retención y registro de eliminaciones.
+
+### 4. Activar el monitoreo
+
+Pasos:
+
+- Enviar los eventos de la plataforma al registro central.
+- Configurar alertas por compartición masiva o hacia dominios externos.
+- Revisar las alertas diariamente en la primera etapa.
+
+**Verificación:** Una compartición masiva genera alerta en menos de una hora.
+
+**Evidencia:** Prueba de alerta y registro de alertas atendidas.
+
+### 5. Formar a los usuarios
+
+Pasos:
+
+- Explicar qué información puede compartirse y con quién.
+- Mostrar cómo verificar un invitado.
+- Registrar la formación por usuario.
+
+**Verificación:** Cada usuario con acceso a invitados tiene formación registrada.
+
+**Evidencia:** Registro de formación por usuario.
+
+### 6. Revisar accesos
+
+Pasos:
+
+- Revisar mensualmente los invitados vigentes.
+- Dar de baja a los invitados vencidos o sin uso.
+- Revisar la configuración frente a cambios de la plataforma.
+
+**Verificación:** No hay invitados vencidos activos.
+
+**Evidencia:** Revisión mensual firmada.
+
+### Criterios de aceptación
+
+- Invitados con aprobación y vencimiento en el 100% de los casos.
+- Matriz de permisos aplicada y verificada.
+- Retención configurada y probada.
+
 
 ## Mapa de áreas de control
 

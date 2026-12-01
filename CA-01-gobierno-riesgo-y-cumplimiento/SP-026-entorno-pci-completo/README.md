@@ -61,10 +61,90 @@ Entorno de datos de tarjetas con alcance delimitado por segmentación probada. L
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Delimitar el alcance y validar el inventario de componentes.
-2. Probar la segmentación desde fuera del entorno.
-3. Habilitar cifrado, gestión de claves y registro en todo el alcance.
-4. Programar escaneos de vulnerabilidades y revisión de cambios.
+### Prerrequisitos
+
+- Diagrama de flujo de datos de tarjetas actualizado.
+- Inventario de sistemas y de personas con acceso.
+- Proveedor de claves (HSM o KMS) disponible.
+
+### 1. Delimitar el alcance
+
+Pasos:
+
+- Identificar todo sistema que almacena, procesa o transmite datos de tarjetas.
+- Marcar los sistemas conectados que quedan en alcance por conectividad.
+- Mantener el inventario actualizado con cada cambio de arquitectura.
+
+**Verificación:** Cada sistema conectado tiene una clasificación de alcance aprobada.
+
+**Evidencia:** Inventario de alcance firmado y diagrama de flujos.
+
+### 2. Segmentar y probar la segmentación
+
+Pasos:
+
+- Crear zonas separadas para el entorno de datos de tarjetas.
+- Bloquear el tráfico entre zonas excepto los flujos aprobados.
+- Probar la segmentación desde fuera del entorno con escaneo y pruebas manuales.
+
+**Verificación:** Ningún flujo no aprobado llega al entorno desde fuera de la zona.
+
+**Evidencia:** Informe de pruebas de segmentación con evidencia de bloqueo.
+
+### 3. Cifrar datos y gestionar claves
+
+Pasos:
+
+- Cifrar los datos de tarjetas en reposo y en tránsito.
+- Almacenar las claves en HSM o KMS con separación de funciones.
+- Definir la rotación de claves y el procedimiento de reemplazo.
+
+**Verificación:** Ninguna clave se exporta en texto claro y la rotación se ejecuta en el plazo.
+
+**Evidencia:** Registro de rotaciones y de accesos a claves.
+
+### 4. Registrar y revisar
+
+Pasos:
+
+- Activar el registro de acceso y de cambios en todos los sistemas del alcance.
+- Enviar los registros al SIEM con retención definida.
+- Revisar diariamente las alertas de acceso indebido.
+
+**Verificación:** Todo acceso a datos de tarjetas genera un registro revisado.
+
+**Evidencia:** Muestra de revisiones diarias y de alertas atendidas.
+
+### 5. Gestionar vulnerabilidades y cambios
+
+Pasos:
+
+- Escanear el alcance con la frecuencia exigida por el estándar.
+- Aplicar parches con plazo según criticidad.
+- Revisar cada cambio en el alcance antes de desplegarlo.
+
+**Verificación:** No hay vulnerabilidades críticas abiertas fuera de plazo.
+
+**Evidencia:** Reportes de escaneo, parches y cambios aprobados.
+
+### 6. Validar el cumplimiento
+
+Pasos:
+
+- Revisar los requisitos del estándar contra la evidencia de cada sistema.
+- Corregir las brechas antes de la evaluación externa.
+- Mantener un registro de excepciones con compensación documentada.
+
+**Verificación:** Cada requisito aplicable tiene evidencia vigente.
+
+**Evidencia:** Matriz de cumplimiento y registro de excepciones.
+
+### Criterios de aceptación
+
+- Alcance delimitado y segmentación probada en el último ciclo.
+- Claves custodiadas fuera del entorno de aplicación.
+- Ninguna brecha crítica abierta sin compensación aprobada.
+
 
 ## Mapa de áreas de control
 

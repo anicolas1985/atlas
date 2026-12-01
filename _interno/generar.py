@@ -49,8 +49,11 @@ def generar_carpetas(patrones):
                 '**Pros:** ' + '; '.join(a['pros']) + '.', '',
                 '**Contras:** ' + '; '.join(a['contras']) + '.', '',
                 f'**Motivo:** {a["motivo"]}', ''] for a in arq['alternativas']], []) + [
-            '## Ingeniería', '', 'Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.', ''] + [
-            f'{i+1}. {x}' for i, x in enumerate(p['ingenieria']['pasos'])] + [
+            '## Ingeniería', '', 'Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.', '',
+            '### Prerrequisitos', ''] + [f'- {x}' for x in p['ingenieria']['prerequisitos']] + [''] + sum([[
+                f'### {i+1}. {st["titulo"]}', '', 'Pasos:', ''] + [f'- {d}' for d in st['detalle']] + [
+                '', f'**Verificación:** {st["verificacion"]}', '', f'**Evidencia:** {st["evidencia"]}', ''] for i, st in enumerate(p['ingenieria']['pasos'])], []) + [
+            '### Criterios de aceptación', ''] + [f'- {x}' for x in p['ingenieria']['criterios_aceptacion']] + ['',
             '', '## Mapa de áreas de control', '', 'Áreas clave del patrón en OSA y controles NIST asociados.', '',
             '```mermaid', mermaid(p), '```', '',
             f'Fuente: [sitio OSA]({p["fuentes"]["osa"]}) · [Atribución]({ATRIB})', '']
@@ -76,13 +79,15 @@ nav input{width:100%;padding:8px;border:1px solid var(--line);border-radius:6px;
 nav h3{font-size:13px;color:var(--mut);margin:14px 0 6px;text-transform:uppercase;letter-spacing:.04em}
 nav a{display:block;padding:6px 8px;border-radius:6px;color:var(--fg);text-decoration:none;font-size:14px}
 nav a:hover,nav a.on{background:var(--bg);color:var(--acc)}
-main{padding:24px;max-width:900px}
+main{padding:24px;max-width:1280px;margin:0 auto;width:100%}
 .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
 .tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--bg);color:var(--mut);border:1px solid var(--line);margin-right:6px}
 h2{font-size:18px;margin:0 0 6px}h4{margin:14px 0 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
 ul,ol{margin:0;padding-left:20px}li{margin:4px 0}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;vertical-align:top}
 .mermaid{background:var(--bg);border-radius:8px;padding:12px;overflow:auto}
+.mermaid svg{width:100%!important;max-width:none!important;height:auto!important;min-height:420px}
+.paso{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
 .hint{color:var(--mut);font-size:13px}
 @media (max-width:760px){.wrap{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid var(--line)}}
 </style></head>
@@ -140,8 +145,19 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
     const ha = document.createElement('h4'); ha.textContent='01 · Arquitectura componentes y decisiones'; a.appendChild(ha);
     a.appendChild(lista('ul', p.arquitectura.componentes)); main.appendChild(a);
     const e = document.createElement('div'); e.className='card';
-    const he = document.createElement('h4'); he.textContent='02 · Ingeniería pasos propuestos'; e.appendChild(he);
-    e.appendChild(lista('ol', p.ingenieria.pasos)); main.appendChild(e);
+    const he = document.createElement('h4'); he.textContent='Ingeniería · implementación detallada'; e.appendChild(he);
+    const ph = document.createElement('h4'); ph.textContent='Prerrequisitos'; e.appendChild(ph);
+    e.appendChild(lista('ul', p.ingenieria.prerequisitos));
+    p.ingenieria.pasos.forEach((st, i) => {
+      const sub = document.createElement('div'); sub.className='paso';
+      const sh = document.createElement('h3'); sh.textContent=(i+1)+'. '+st.titulo; sh.style.fontSize='15px'; sub.appendChild(sh);
+      sub.appendChild(lista('ul', st.detalle));
+      const v = document.createElement('p'); v.innerHTML=''; const vb=document.createElement('strong'); vb.textContent='Verificación: '; v.appendChild(vb); v.appendChild(document.createTextNode(st.verificacion)); sub.appendChild(v);
+      const ev = document.createElement('p'); const eb=document.createElement('strong'); eb.textContent='Evidencia: '; ev.appendChild(eb); ev.appendChild(document.createTextNode(st.evidencia)); sub.appendChild(ev);
+      e.appendChild(sub);
+    });
+    const hca = document.createElement('h4'); hca.textContent='Criterios de aceptación'; e.appendChild(hca);
+    e.appendChild(lista('ul', p.ingenieria.criterios_aceptacion)); main.appendChild(e);
     const d = document.createElement('div'); d.className='card';
     const hd = document.createElement('h4'); hd.textContent='Diagrama de arquitectura'; d.appendChild(hd);
     const code = document.createElement('div'); code.className='mermaid';

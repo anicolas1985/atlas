@@ -68,10 +68,90 @@ Un programa con contenido por rol, ciclo de vida del personal y un canal de repo
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Diseñar el contenido por rol con casos del propio negocio.
-2. Integrar la formación con el alta, el cambio y la baja de personal.
-3. Incluir cláusulas de formación en los contratos de terceros.
-4. Publicar el canal de reporte y medir cuántos casos llegan.
+### Prerrequisitos
+
+- Inventario de roles con su nivel de privilegio.
+- Integración del alta y baja de personal con el área de RRHH.
+- Canal de reporte definido (formulario, correo o herramienta).
+
+### 1. Diseñar el contenido por rol
+
+Pasos:
+
+- Agrupar a las personas por rol y por nivel de acceso.
+- Escribir casos concretos del negocio para cada grupo.
+- Definir qué debe saber cada grupo, en términos de acción.
+
+**Verificación:** Cada rol tiene al menos un caso práctico de su trabajo.
+
+**Evidencia:** Plan de contenido por rol aprobado.
+
+### 2. Integrar con el ciclo de personal
+
+Pasos:
+
+- Incluir la formación en el alta del personal, con plazo de finalización.
+- Requerir formación nueva ante cambio de puesto.
+- Vincular la baja con la revocación de accesos y la devolución de equipos.
+
+**Verificación:** Ninguna persona con acceso privilegiado queda sin formación vigente.
+
+**Evidencia:** Reporte de formación completada por persona y rol.
+
+### 3. Ejecutar la formación
+
+Pasos:
+
+- Dar la formación en formatos cortos y repetidos, no en un solo evento anual.
+- Incluir ejercicios prácticos sobre el sistema de trabajo real.
+- Registrar asistencia y resultados de cada ejercicio.
+
+**Verificación:** Cada ejercicio tiene resultado registrado.
+
+**Evidencia:** Registro de formación y resultados de ejercicios.
+
+### 4. Simular y medir
+
+Pasos:
+
+- Diseñar simulacros de phishing y de ingeniería social por rol.
+- Medir el reporte correcto, no solo el clic.
+- Dar retroalimentación inmediata a cada persona.
+
+**Verificación:** La tasa de reporte correcto sube entre ciclos.
+
+**Evidencia:** Métricas de simulacros por rol y tendencia.
+
+### 5. Operar el canal de reporte
+
+Pasos:
+
+- Confirmar al reportante la recepción en un plazo corto.
+- Clasificar el reporte y derivarlo al equipo de respuesta.
+- Garantizar que no hay represalias y documentarlo en la política.
+
+**Verificación:** Todo reporte recibe confirmación y clasificación.
+
+**Evidencia:** Registro de reportes con tiempos de respuesta.
+
+### 6. Revisar y ajustar
+
+Pasos:
+
+- Cada trimestre, comparar métricas con incidentes reales.
+- Ajustar el contenido por rol según los incidentes.
+- Documentar los cambios en el plan.
+
+**Verificación:** El plan se actualiza con cada incidente relevante.
+
+**Evidencia:** Plan de formación versionado.
+
+### Criterios de aceptación
+
+- Formación vigente para todo el personal con acceso privilegiado.
+- Canal de reporte operativo con confirmación en plazo.
+- Revisión trimestral de métricas realizada.
+
 
 ## Mapa de áreas de control
 

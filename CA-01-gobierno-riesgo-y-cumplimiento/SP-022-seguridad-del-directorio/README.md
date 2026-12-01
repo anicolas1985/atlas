@@ -66,10 +66,90 @@ Canal dedicado para el material del directorio, con identidad fuerte por directo
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Elegir la plataforma de distribución y configurar lectura controlada.
-2. Forzar autenticación fuerte para todos los directores.
-3. Definir qué dispositivos se permiten y cómo se gestionan.
-4. Activar registro y revisar accesos cada trimestre.
+### Prerrequisitos
+
+- Lista de directores y de personas de secretaría autorizadas.
+- Acuerdo con la plataforma de distribución o definición del canal interno.
+- Política de clasificación de los materiales del directorio.
+
+### 1. Definir el canal de distribución
+
+Pasos:
+
+- Evaluar plataforma dedicada contra solución interna con lectura controlada.
+- Configurar el canal sin descarga para material clasificado como confidencial.
+- Separar el canal del correo habitual y de los repositorios generales.
+
+**Verificación:** El canal no permite descargar material marcado como sin descarga.
+
+**Evidencia:** Documento de decisión del canal y prueba de descarga bloqueada.
+
+### 2. Configurar autenticación fuerte
+
+Pasos:
+
+- Registrar un factor resistente al phishing para cada director.
+- Desactivar métodos de recuperación débiles (SMS o contraseña sola).
+- Definir el proceso de alta y baja de directores con verificación de identidad.
+
+**Verificación:** Ningún director puede iniciar sesión solo con contraseña.
+
+**Evidencia:** Reporte de factores registrados por director.
+
+### 3. Controlar dispositivos
+
+Pasos:
+
+- Definir qué dispositivos se permiten (gestionados o de solo lectura).
+- Aplicar bloqueo de pantalla, cifrado y versión mínima del sistema operativo.
+- Revisar cada dispositivo fuera de la política antes de habilitar el acceso.
+
+**Verificación:** Dispositivo no conforme recibe solo acceso de solo lectura o queda bloqueado.
+
+**Evidencia:** Inventario de dispositivos y estado de cumplimiento.
+
+### 4. Habilitar el registro de accesos
+
+Pasos:
+
+- Activar el log de lectura, descarga y compartición por documento.
+- Enviar los eventos al registro central con retención definida.
+- Configurar alertas por acceso desde ubicaciones o dispositivos no habituales.
+
+**Verificación:** Cada lectura queda registrada con usuario, documento, fecha y dispositivo.
+
+**Evidencia:** Muestra de registros revisada y alertas probadas.
+
+### 5. Gobernar el material
+
+Pasos:
+
+- Clasificar cada documento antes de subirlo.
+- Retirar el material cuando vence su vigencia.
+- Revisar la lista de accesos cada trimestre.
+
+**Verificación:** No hay material vencido con acceso activo.
+
+**Evidencia:** Revisión trimestral de accesos firmada por la secretaría.
+
+### 6. Probar y ensayar
+
+Pasos:
+
+- Simular un director con dispositivo no conforme.
+- Simular una filtración y ejecutar la revocación de accesos.
+- Documentar tiempos de respuesta.
+
+**Verificación:** La revocación completa ocurre dentro del plazo definido.
+
+**Evidencia:** Acta de ensayo con tiempos medidos.
+
+### Criterios de aceptación
+
+- Autenticación fuerte activa para todos los directores.
+- Descarga bloqueada para material confidencial.
+- Ensayo de revocación realizado en el último semestre.
+
 
 ## Mapa de áreas de control
 

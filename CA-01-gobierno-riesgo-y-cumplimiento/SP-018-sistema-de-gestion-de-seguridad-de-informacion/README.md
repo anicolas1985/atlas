@@ -62,10 +62,90 @@ Un sistema de gestión con dirección responsable, alcance definido, ciclo de ri
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Crear el documento de alcance y aprobarlo por la dirección.
-2. Armar el registro de riesgos con dueño y criterio de aceptación.
-3. Definir el calendario de revisión por la dirección y el registro de actas.
-4. Vincular cada control a un indicador de la métrica de SP-043.
+### Prerrequisitos
+
+- Respaldo formal de la dirección para iniciar el sistema.
+- Inventario de procesos y sistemas en alcance.
+- Responsable designado con tiempo asignado.
+
+### 1. Definir el alcance
+
+Pasos:
+
+- Listar procesos, sistemas, ubicaciones y unidades de negocio incluidas.
+- Documentar cada exclusión con su justificación y su riesgo residual.
+- Revisar el alcance con las áreas de negocio afectadas.
+
+**Verificación:** Todo proceso con datos sensibles aparece en el alcance o tiene una exclusión justificada.
+
+**Evidencia:** Documento de alcance firmado por la dirección.
+
+### 2. Redactar y aprobar la política
+
+Pasos:
+
+- Definir objetivos, roles y responsabilidades en la política.
+- Alinear la política con los requisitos regulatorios aplicables.
+- Obtener aprobación formal de la dirección y registrar la fecha de vigencia.
+
+**Verificación:** La política se puede rastrear a cada control del catálogo.
+
+**Evidencia:** Política firmada con fecha de vigencia y de revisión.
+
+### 3. Armar el registro de riesgos
+
+Pasos:
+
+- Identificar amenazas por proceso en alcance.
+- Asignar dueño de negocio a cada riesgo.
+- Definir el criterio de aceptación y el tratamiento (mitigar, transferir, aceptar, evitar).
+
+**Verificación:** Ningún riesgo de nivel alto queda sin dueño ni tratamiento.
+
+**Evidencia:** Registro de riesgos con dueño, tratamiento y fecha de revisión.
+
+### 4. Establecer la revisión por la dirección
+
+Pasos:
+
+- Fijar la periodicidad (al menos anual, y ante cambios relevantes).
+- Preparar el orden del día con indicadores de SP-043.
+- Registrar decisiones y responsables en acta.
+
+**Verificación:** Existe acta de cada revisión con decisiones asignadas.
+
+**Evidencia:** Actas firmadas y plan de acción con estado.
+
+### 5. Operar el ciclo de mejora
+
+Pasos:
+
+- Abrir una acción por cada hallazgo de auditoría o de incidente.
+- Cerrar cada acción con evidencia verificable.
+- Revisar acciones vencidas en el comité de seguridad.
+
+**Verificación:** Ninguna acción vencida sin justificación aprobada.
+
+**Evidencia:** Plan de acción con fechas, responsables y cierre con evidencia.
+
+### 6. Auditar el sistema
+
+Pasos:
+
+- Planificar auditoría interna con muestreo de controles.
+- Comparar la práctica contra la política y el registro de riesgos.
+- Emitir informe con hallazgos clasificados.
+
+**Verificación:** Informe de auditoría con hallazgos y acciones asignadas.
+
+**Evidencia:** Informe de auditoría interna y seguimiento de hallazgos.
+
+### Criterios de aceptación
+
+- Alcance, política y registro de riesgos aprobados y vigentes.
+- Revisión por la dirección realizada en el último ciclo.
+- Ningún hallazgo crítico abierto sin plan aprobado.
+
 
 ## Mapa de áreas de control
 

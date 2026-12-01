@@ -70,10 +70,91 @@ Un proceso de tres etapas: clasificar el proveedor por criticidad, evaluarlo ant
 
 Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.
 
-1. Crear el inventario de proveedores y clasificar cada uno.
-2. Armar el cuestionario de evaluación proporcional a la criticidad.
-3. Incorporar las cláusulas tipo al proceso de compras.
-4. Programar la reevaluación según la criticidad.
+### Prerrequisitos
+
+- Inventario de proveedores con servicio y tipo de dato.
+- Criterio de criticidad aprobado.
+- Modelo de cláusulas de seguridad redactado con el área legal.
+
+### 1. Clasificar por criticidad
+
+Pasos:
+
+- Asignar un nivel de criticidad según el dato al que accede y el impacto de una interrupción.
+- Identificar el dueño interno de cada proveedor.
+- Registrar la clasificación en el inventario.
+
+**Verificación:** Todo proveedor tiene nivel de criticidad y dueño interno.
+
+**Evidencia:** Inventario de proveedores clasificado.
+
+### 2. Evaluar antes de contratar
+
+Pasos:
+
+- Aplicar el cuestionario de seguridad proporcional al nivel de criticidad.
+- Solicitar evidencia: certificaciones, informes de prueba o auditorías del proveedor.
+- Registrar hallazgos y decidir: aprobar, aprobar con condiciones o rechazar.
+
+**Verificación:** Ningún proveedor crítico se aprueba sin evidencia verificada.
+
+**Evidencia:** Evaluación firmada y decisión registrada.
+
+### 3. Negociar cláusulas
+
+Pasos:
+
+- Incluir obligación de notificar incidentes en un plazo definido.
+- Incluir derecho de auditoría o de revisión de evidencia.
+- Incluir subcontratación con aprobación previa y responsabilidad del proveedor.
+- Incluir la devolución o borrado de datos al terminar.
+
+**Verificación:** El contrato contiene las cláusulas obligatorias del modelo.
+
+**Evidencia:** Contrato con cláusulas verificadas por el área legal.
+
+### 4. Monitorear durante la relación
+
+Pasos:
+
+- Recibir y revisar evidencia periódica según la criticidad.
+- Verificar el estado de los incidentes notificados por el proveedor.
+- Registrar cualquier cambio de servicio o de subcontratistas.
+
+**Verificación:** La evidencia periódica llega en el plazo acordado.
+
+**Evidencia:** Registro de evidencia recibida y revisiones.
+
+### 5. Reevaluar
+
+Pasos:
+
+- Reevaluar proveedores críticos anualmente y los de riesgo medio cada dos años.
+- Reevaluar ante incidente, cambio de servicio o cambio de dueño del proveedor.
+- Actualizar la clasificación si cambia el alcance.
+
+**Verificación:** Ningún proveedor crítico supera el plazo de reevaluación.
+
+**Evidencia:** Calendario de reevaluaciones cumplido.
+
+### 6. Preparar la salida
+
+Pasos:
+
+- Documentar el plan de salida para cada proveedor crítico.
+- Verificar la capacidad de recuperar los datos en formato utilizable.
+- Probar el plan al menos una vez por ciclo en un caso simulado.
+
+**Verificación:** El plan de salida se ha probado en el último ciclo.
+
+**Evidencia:** Plan de salida y acta de prueba.
+
+### Criterios de aceptación
+
+- 100% de proveedores clasificados y con dueño.
+- Cláusulas obligatorias en los contratos de proveedores críticos.
+- Plan de salida probado para cada proveedor crítico.
+
 
 ## Mapa de áreas de control
 
