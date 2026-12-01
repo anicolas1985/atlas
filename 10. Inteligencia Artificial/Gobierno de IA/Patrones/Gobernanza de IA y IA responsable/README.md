@@ -63,21 +63,23 @@ flowchart TB
   D4["Supervisión humana · brecha ISO 40 %"]
  end
  subgraph TRANS["Transparencia y supervisión"]
-  direction TB
+  direction LR
   t1["Aviso de privacidad"]
   t2["Separación de funciones"]
   t3["Acceso con privilegio mínimo"]
   t4["Registro de eventos"]
   t5["Revisión de registros de auditoría"]
+  t1 ~~~ t2 ~~~ t3 ~~~ t4 ~~~ t5
  end
  subgraph REL["Patrones relacionados (clic para ver en el repositorio)"]
-  direction TB
+  direction LR
   p1["Integración segura de IA"]
   p2["Seguridad de datos"]
   p3["Ciclo de desarrollo seguro"]
   p4["Gestión de riesgo de terceros"]
   p5["Métricas de seguridad"]
   p6["DevOps seguro"]
+  p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5 ~~~ p6
  end
  E5 ~~~ DOM
  DOM ~~~ TRANS
