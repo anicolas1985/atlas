@@ -1,6 +1,6 @@
 # Engineering Hub transversal
 
-[Feature 01](README.md) · [Fuentes](Fuentes.md)
+[Feature 01](README.md) · [Patrones por capacidad](Patrones-por-Capacidad.md) · [Fuentes](Fuentes.md)
 
 - [01. Gobierno y Riesgo](../../01.%20Gobierno%20y%20Riesgo/Ingenier%C3%ADa.md)
 - [02. Personas y Concientización](../../02.%20Personas%20y%20Concientizaci%C3%B3n/Ingenier%C3%ADa.md)
@@ -16,4 +16,4 @@
 - [12. Respuesta a Incidentes](../../12.%20Respuesta%20a%20Incidentes/Ingenier%C3%ADa.md)
 - [13. Resiliencia y Recuperación](../../13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Ingenier%C3%ADa.md)
 
-90 especificaciones semánticas de flujos y fichas de ingeniería propuestas. No constituyen contratos wire ni configuraciones de producción. Los patrones concretos se especializan con protocolos, payloads, parámetros, pruebas y referencias exactas.
+90 escenarios de referencia (uno por capacidad) y 90 especificaciones semánticas de flujos y fichas de ingeniería propuestas. No constituyen contratos wire ni configuraciones de producción. Los patrones concretos se especializan con protocolos, payloads, parámetros, pruebas y referencias exactas.
