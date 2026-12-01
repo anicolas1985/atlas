@@ -86,7 +86,26 @@ def diagram(code):
         for k,v in re.findall(r"(\w+)\[([^\]]+)\]",line):labels[k]=v
     out=['<div class="notice">Flujos de arquitectura · representación estática</div><table><thead><tr><th>Origen</th><th>Comunicación</th><th>Destino</th></tr></thead><tbody>']
     for a,b,msg in rows:out.append(f"<tr><td>{esc(labels.get(a,a))}</td><td>{esc(msg)}</td><td>{esc(labels.get(b,b))}</td></tr>")
-    return "".join(out)+"</tbody></table>"
+    # Static vector sequence: numbered arrows, component names and payloads.
+    import textwrap
+    names=list(dict.fromkeys([x for a,b,msg in rows for x in (a,b)]))
+    if len(names)>8 or len(rows)>60:return "".join(out)+"</tbody></table>"
+    width=max(760,len(names)*160)
+    step=76
+    height=100+len(rows)*step
+    xs={n:80+i*(width-160)/max(1,len(names)-1) for i,n in enumerate(names)}
+    svg=[f'<svg viewBox="0 0 {width} {height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Secuencia de arquitectura" style="background:#f1f7fa;border-radius:12px">']
+    svg.append('<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#177b96"/></marker></defs>')
+    for n,x in xs.items():
+        svg.append(f'<rect x="{x-65}" y="12" width="130" height="45" rx="7" fill="#12354c"/><text x="{x}" y="39" font-size="12" text-anchor="middle" fill="#fff">{esc(labels.get(n,n)[:22])}</text><path d="M{x} 57V{height-14}" stroke="#a7bdca" stroke-dasharray="4 5"/>')
+    for i,(a,b,msg) in enumerate(rows):
+        y=89+i*step; x1=xs[a];x2=xs[b]
+        if a==b:continue
+        svg.append(f'<path d="M{x1} {y}H{x2}" stroke="#177b96" stroke-width="2" marker-end="url(#arrow)"/>')
+        for j,line in enumerate(textwrap.wrap(msg, max(18,int(abs(x2-x1)/7)))[:3]):
+            svg.append(f'<text x="{(x1+x2)/2}" y="{y-9-j*13}" text-anchor="middle" font-size="12" fill="#12354c">{esc(line)}</text>')
+    svg.append("</svg>")
+    return "".join(svg)+'<details><summary>Detalle textual de comunicaciones</summary>'+"".join(out)+"</tbody></table></details>"
 def make_renderer(pages,key,single):
     md=MarkdownIt("commonmark",{"html":False,"linkify":False}).enable("table")
     path=Path(pages[key]["path"])
@@ -134,7 +153,7 @@ def make_renderer(pages,key,single):
     return render
 def card(key,page,single):
     href="#"+key if single else key+".html"
-    return f'<a class="card" href="{esc(href)}">{esc(page["title"])}</a>'
+    return f'<a class="card" href="{esc(href)}">' + (f'<img alt="" src="{asset(".atlas/visual/domain-"+page["domain"]+".svg")}">' if page.get("domain") else esc(page["title"])) + '</a>'
 def section(pages,key,single):
     p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
     body=""
@@ -142,8 +161,14 @@ def section(pages,key,single):
         body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones") or k=="dynamic-secrets")+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
     elif "reference" in p:
         e=p["reference"]
-        # Do not reproduce internal mirrors. The named reference remains usable.
-        body=render(clean_md(read(p["path"])))+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
+        # Explicitly include only the 55 registered external references, not internal files.
+        source=e["source"]
+        if not re.fullmatch(r"osa/patterns/sp-\d{3}\.md",source):
+            raise ValueError("Unexpected reference path")
+        original=read(source)
+        original=re.sub(r"^# [^\n]+\n","",original,count=1)
+        # Preserve technical control mappings in a collapsed source section.
+        body=render(clean_md(read(p["path"])))+'<details><summary>Documentación de referencia original (idioma de origen)</summary>'+render(original)+'</details>'+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
     else:body=render(clean_md(read(p["path"])))
     return f'<section class="page" id="{esc(key)}"><h2>{esc(title)}</h2>{body}</section>'
 def shell(pages,keys,single,rev):
