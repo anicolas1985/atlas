@@ -17,66 +17,75 @@ El diagrama es Mermaid nativo y se renderiza en GitHub. Muestra las etapas, los 
 ```mermaid
 flowchart TB
  subgraph S1["1 · Clasificar y evaluar riesgo"]
-  direction LR
+  direction TB
   a1["Evaluación de riesgos"]
   a2["Evaluación de impacto en privacidad"]
   a3["Análisis de criticidad"]
+  a1 ~~~ a2 ~~~ a3
  end
  subgraph S2["2 · Gobernar datos de entrenamiento"]
-  direction LR
+  direction TB
   b1["Validación de entradas"]
   b2["Consentimiento"]
   b3["Minimización de PII en pruebas y entrenamiento"]
   b4["Ciclo de vida del desarrollo de sistemas"]
+  b1 ~~~ b2 ~~~ b3 ~~~ b4
  end
  subgraph S3["3 · Desarrollar y validar"]
-  direction LR
+  direction TB
   c1["Pruebas y evaluación del desarrollador"]
   c2["Principios de ingeniería de seguridad y privacidad"]
   c3["Configuración base"]
   c4["Gestión de configuración del desarrollador"]
+  c1 ~~~ c2 ~~~ c3 ~~~ c4
  end
  subgraph S4["4 · Desplegar y aprobar"]
-  direction LR
+  direction TB
   d1["Control de cambios de configuración"]
   d2["Análisis de impacto"]
   d3["Respuesta al riesgo"]
+  d1 ~~~ d2 ~~~ d3
  end
  subgraph S5["5 · Monitorear y revisar"]
-  direction LR
+  direction TB
   e1["Monitoreo continuo"]
   e2["Monitoreo del sistema"]
   e3["Evaluación de controles"]
+  e1 ~~~ e2 ~~~ e3
  end
  S1 --> S2 --> S3 --> S4 --> S5
  S5 -. "mejorar" .-> S1
+ S5 ~~~ DOM
+ DOM ~~~ TRANS
+ TRANS ~~~ REL
 
  subgraph DOM["Dominios de gobierno"]
-  direction LR
+  direction TB
   D1["Datos de entrenamiento · brecha ISO 20-30 %"]
   D2["Ciclo de vida del modelo · brecha ISO 40-60 %"]
   D3["Transparencia · brecha ISO 20 %"]
   D4["Supervisión humana · brecha ISO 40 %"]
+  D1 ~~~ D2 ~~~ D3 ~~~ D4
  end
  subgraph TRANS["Transparencia y supervisión"]
-  direction LR
+  direction TB
   t1["Aviso de privacidad"]
   t2["Separación de funciones"]
   t3["Acceso con privilegio mínimo"]
   t4["Registro de eventos"]
   t5["Revisión de registros de auditoría"]
+  t1 ~~~ t2 ~~~ t3 ~~~ t4 ~~~ t5
  end
  subgraph REL["Patrones relacionados (clic para ver en el repositorio)"]
-  direction LR
+  direction TB
   p1["Integración segura de IA"]
   p2["Seguridad de datos"]
   p3["Ciclo de desarrollo seguro"]
   p4["Gestión de riesgo de terceros"]
   p5["Métricas de seguridad"]
   p6["DevOps seguro"]
+  p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5 ~~~ p6
  end
- S2 -.- DOM
- S4 -.- TRANS
 
  click a1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
  click a2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
