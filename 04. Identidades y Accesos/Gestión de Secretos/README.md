@@ -1,3 +1,5 @@
+![ATLAS · Arquitectura de seguridad](../../.atlas/visual/domain-04.svg)
+
 [ATLAS](../../README.md) / [Identidades y Accesos](../README.md)
 # Gestión de Secretos
 
