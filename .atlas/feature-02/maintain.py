@@ -152,13 +152,16 @@ def monitor(root):
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("command", choices=["audit","index","repair-links","monitor"])
+    parser.add_argument("command", choices=["audit","index","repair-links","monitor","refresh","dashboard","graph","diagrams","plan"])
     parser.add_argument("--base", default="HEAD")
     parser.add_argument("--apply", action="store_true")
     args=parser.parse_args()
     root=ROOT
     entities=discover(root)
-    if args.command=="monitor":
+    if args.command in ("dashboard","graph","diagrams","plan","refresh"):
+        from knowledge import execute
+        result=execute(root,entities,args,sys.modules[__name__])
+    elif args.command=="monitor":
         result={"sources":monitor(root)}
     elif args.command=="index":
         path=Path("Explorar/Por-ID.md")
@@ -173,7 +176,7 @@ def main():
         result["rename_map"]=mapping
         result["coverage_gaps"]=[{"id":key,"missing":[f for f in ["Baseline.md","Implementacion.md","Operacion.md","Validacion.md"] if not (root / e["path"]).parent.joinpath(f).is_file()]} for key,e in entities.items() if e["type"]=="pattern"]
     print(json.dumps(result,ensure_ascii=False,indent=2))
-    return int(bool(result.get("unresolved_links"))) if args.command=="audit" else 0
+    return int(bool(result.get("unresolved_links") or result.get("errors"))) if args.command in ("audit","refresh","graph","diagrams") else 0
 
 if __name__=="__main__":
     sys.exit(main())
