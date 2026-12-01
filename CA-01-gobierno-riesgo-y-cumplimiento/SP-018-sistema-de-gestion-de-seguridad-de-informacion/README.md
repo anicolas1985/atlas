@@ -4,20 +4,59 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.06.2 · **Controles NIST únicos:** 36
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  D["Dirección"] --> PO["Política aprobada"]
+  PO --> AL["Alcance por escrito"]
+  AL --> RI["Registro de riesgos con dueño"]
+  RI --> TR["Tratamiento o aceptación"]
+  TR --> CO["Controles operativos (otros patrones)"]
+  CO --> EV["Evidencia"]
+  EV --> RV["Revisión por la dirección"]
+  RV --> MJ["Plan de mejora"]
+  MJ --> RI
+```
+
 ## Arquitectura
 
 Un sistema de gestión con dirección responsable, alcance definido, ciclo de riesgos y revisión. Las fronteras son el alcance del sistema de gestión y la responsabilidad de la dirección; los controles operativos viven en otros patrones.
 
-### Componentes y decisiones
+### Componentes
 
 - Definir por escrito el alcance: procesos, sistemas, ubicaciones y exclusiones justificadas.
 - Aprobar la política por la dirección y asignar responsables por proceso.
 - Registrar riesgos con dueño de negocio, tratamiento y aceptación formal.
 - Revisar el sistema por la dirección a intervalos fijos y con plan de mejora.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AT-01, AT-02, AT-03, AU-01, CA-01, CA-02, CA-03, CA-04, CA-05, CA-07, IR-01, PL-01, PL-02, PL-04, PL-09, PL-10, PM-01, PM-02, PM-03, PM-06, PM-09, PM-11, PM-13, PM-29, PM-31, PS-01, PS-09, RA-01, RA-02, RA-03, RA-07, RA-09, SA-02, SR-01, SR-02, SR-03.
+| Decisión | Motivo |
+|---|---|
+| Alcance escrito y aprobado por la dirección | Sin alcance definido no hay auditoría verificable ni límite para los controles. |
+| Riesgo con dueño de negocio | Si el riesgo queda en seguridad, nadie decide aceptarlo y nadie lo paga. |
+| Revisión por la dirección a intervalo fijo | Sin revisión periódica el sistema se degrada y deja de reflejar el negocio. |
+
+### Alternativas evaluadas
+
+#### Solo controles técnicos, sin sistema de gestión · descartada
+
+**Pros:** Implementación rápida.; Sin responsables ni métricas de gobierno..
+
+**Contras:** No es auditable.; No sostiene decisiones de riesgo..
+
+**Motivo:** No escala a más de un equipo ni sobrevive a un cambio de personal.
+
+#### Certificación completa desde el primer día · evaluada
+
+**Pros:** Reconocimiento externo.; Estructura probada..
+
+**Contras:** Costo y tiempo altos para una primera etapa.; Alcance rígido antes de entender los procesos..
+
+**Motivo:** Se usa como referencia para el diseño, no como primera etapa.
 
 ## Ingeniería
 
@@ -28,9 +67,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Definir el calendario de revisión por la dirección y el registro de actas.
 4. Vincular cada control a un indicador de la métrica de SP-043.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

@@ -135,6 +135,49 @@
           "Aprobar la política por la dirección y asignar responsables por proceso.",
           "Registrar riesgos con dueño de negocio, tratamiento y aceptación formal.",
           "Revisar el sistema por la dirección a intervalos fijos y con plan de mejora."
+        ],
+        "diagrama": "flowchart LR\n  D[\"Dirección\"] --> PO[\"Política aprobada\"]\n  PO --> AL[\"Alcance por escrito\"]\n  AL --> RI[\"Registro de riesgos con dueño\"]\n  RI --> TR[\"Tratamiento o aceptación\"]\n  TR --> CO[\"Controles operativos (otros patrones)\"]\n  CO --> EV[\"Evidencia\"]\n  EV --> RV[\"Revisión por la dirección\"]\n  RV --> MJ[\"Plan de mejora\"]\n  MJ --> RI",
+        "decisiones": [
+          {
+            "decision": "Alcance escrito y aprobado por la dirección",
+            "motivo": "Sin alcance definido no hay auditoría verificable ni límite para los controles."
+          },
+          {
+            "decision": "Riesgo con dueño de negocio",
+            "motivo": "Si el riesgo queda en seguridad, nadie decide aceptarlo y nadie lo paga."
+          },
+          {
+            "decision": "Revisión por la dirección a intervalo fijo",
+            "motivo": "Sin revisión periódica el sistema se degrada y deja de reflejar el negocio."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Solo controles técnicos, sin sistema de gestión",
+            "estado": "descartada",
+            "pros": [
+              "Implementación rápida.",
+              "Sin responsables ni métricas de gobierno."
+            ],
+            "contras": [
+              "No es auditable.",
+              "No sostiene decisiones de riesgo."
+            ],
+            "motivo": "No escala a más de un equipo ni sobrevive a un cambio de personal."
+          },
+          {
+            "nombre": "Certificación completa desde el primer día",
+            "estado": "evaluada",
+            "pros": [
+              "Reconocimiento externo.",
+              "Estructura probada."
+            ],
+            "contras": [
+              "Costo y tiempo altos para una primera etapa.",
+              "Alcance rígido antes de entender los procesos."
+            ],
+            "motivo": "Se usa como referencia para el diseño, no como primera etapa."
+          }
         ]
       },
       "ingenieria": {
@@ -228,6 +271,61 @@
           "Autenticación fuerte por director, sin secretos compartidos.",
           "Dispositivos gestionados o flujo de lectura que no deje copias en el equipo.",
           "Registro de accesos y de cambios de dispositivo."
+        ],
+        "diagrama": "flowchart LR\n  DI[\"Director con dispositivo gestionado\"] --> AF[\"Autenticación fuerte\"]\n  AF --> CA[\"Canal dedicado de distribución\"]\n  CA --> LC[\"Lectura controlada sin descarga\"]\n  LC --> RG[\"Registro de accesos\"]\n  RG --> AU[\"Revisión periódica\"]",
+        "decisiones": [
+          {
+            "decision": "Canal dedicado distinto del correo",
+            "motivo": "El correo habitual multiplica copias y reenvíos sin control."
+          },
+          {
+            "decision": "Lectura sin descarga para material sensible",
+            "motivo": "Reduce la superficie cuando el dispositivo del director no está gestionado."
+          },
+          {
+            "decision": "Autenticación fuerte por director, sin secretos compartidos",
+            "motivo": "Las contraseñas compartidas o reutilizadas son el punto de entrada más probable."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Correo cifrado con adjuntos",
+            "estado": "descartada",
+            "pros": [
+              "Familiar para los directores.",
+              "Sin costo adicional."
+            ],
+            "contras": [
+              "Cada reenvío crea una copia fuera de control.",
+              "No permite revocar el acceso."
+            ],
+            "motivo": "No controla copias ni permite revocación."
+          },
+          {
+            "nombre": "Carpeta compartida con permisos",
+            "estado": "descartada",
+            "pros": [
+              "Barata y conocida."
+            ],
+            "contras": [
+              "Permite descarga y sincronización.",
+              "Sin registro de lectura detallado."
+            ],
+            "motivo": "Permite copiar el material sin dejar rastro útil."
+          },
+          {
+            "nombre": "Plataforma dedicada de directorio",
+            "estado": "evaluada",
+            "pros": [
+              "Controles nativos de lectura y revocación.",
+              "Registro de accesos."
+            ],
+            "contras": [
+              "Costo y período de adopción.",
+              "Requiere que los directores la usen."
+            ],
+            "motivo": "Opción válida si el volumen de materiales lo justifica."
+          }
         ]
       },
       "ingenieria": {
@@ -357,6 +455,47 @@
           "Segmentación verificada con pruebas desde fuera del entorno.",
           "Cifrado en tránsito y en reposo, con custodia de claves separada.",
           "Registro y revisión de accesos y de cambios sobre todo el entorno."
+        ],
+        "diagrama": "flowchart LR\n  IN[\"Internet\"] --> WA[\"Borde y WAF\"]\n  WA --> DM[\"DMZ\"]\n  DM --> SG{\"Segmentación verificada\"}\n  SG --> CDE[\"Entorno de datos de tarjetas\"]\n  CDE --> KM[\"Claves en HSM o KMS\"]\n  CDE --> LG[\"Registro centralizado\"]\n  LG --> SO[\"SIEM y revisión\"]\n  RC[\"Red corporativa\"] -.->|sin ruta directa| CDE",
+        "decisiones": [
+          {
+            "decision": "Reducir el alcance del entorno de datos de tarjetas por segmentación",
+            "motivo": "Cada sistema dentro del alcance hereda todos los controles del estándar."
+          },
+          {
+            "decision": "Claves con custodia separada del entorno de aplicación",
+            "motivo": "Quien usa la clave no debería poder también exportarla."
+          },
+          {
+            "decision": "Registro centralizado y revisado",
+            "motivo": "Sin registro revisado no se puede demostrar cumplimiento ni detectar uso indebido."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Entorno completo sin segmentación",
+            "estado": "descartada",
+            "pros": [
+              "Sin cambios de red."
+            ],
+            "contras": [
+              "Todo el entorno entra en alcance.",
+              "Costo de cumplimiento muy alto."
+            ],
+            "motivo": "El costo de mantener todo el entorno dentro del alcance supera el beneficio."
+          },
+          {
+            "nombre": "Tokenización con proveedor de pagos",
+            "estado": "evaluada",
+            "pros": [
+              "Reduce drásticamente el alcance."
+            ],
+            "contras": [
+              "Dependencia del proveedor.",
+              "Requiere contrato y control del tercero."
+            ],
+            "motivo": "Depende del modelo de negocio; se evalúa caso por caso."
+          }
         ]
       },
       "ingenieria": {
@@ -475,6 +614,60 @@
           "Un tablero para la dirección y otro para el equipo técnico.",
           "Revisión periódica de las métricas que dejan de cambiar decisiones.",
           "Comparación con la industria solo cuando la definición es la misma."
+        ],
+        "diagrama": "flowchart LR\n  F1[\"SIEM\"] --> PI[\"Pipeline de datos\"]\n  F2[\"Vulnerabilidades\"] --> PI\n  F3[\"Incidentes\"] --> PI\n  F4[\"RRHH y formación\"] --> PI\n  PI --> CM[\"Catálogo de métricas con dueño\"]\n  CM --> TD[\"Tablero para la dirección\"]\n  CM --> TT[\"Tablero técnico\"]\n  TD --> DC[\"Decisión y acción\"]\n  TT --> DC\n  DC --> RV[\"Revisión: ¿cambió algo?\"]\n  RV --> CM",
+        "decisiones": [
+          {
+            "decision": "Cada métrica con dueño, fuente y acción asociada",
+            "motivo": "Una métrica sin acción asociada es decoración."
+          },
+          {
+            "decision": "Dos tableros según audiencia",
+            "motivo": "La dirección y el equipo técnico necesitan datos distintos."
+          },
+          {
+            "decision": "Revisión periódica de qué métricas cambian decisiones",
+            "motivo": "Las métricas que dejan de influir se reemplazan."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Planilla mensual manual",
+            "estado": "descartada",
+            "pros": [
+              "Simple y rápida al inicio."
+            ],
+            "contras": [
+              "Errores y atraso.",
+              "No escala."
+            ],
+            "motivo": "El costo de consolidación manual crece con cada fuente."
+          },
+          {
+            "nombre": "Plataforma comercial de gobierno y riesgo",
+            "estado": "evaluada",
+            "pros": [
+              "Integraciones listas.",
+              "Tableros estándar."
+            ],
+            "contras": [
+              "Costo de licencia.",
+              "Riesgo de dependencia."
+            ],
+            "motivo": "Se evalúa cuando la cantidad de fuentes lo justifique."
+          },
+          {
+            "nombre": "Métricas técnicas crudas para la dirección",
+            "estado": "descartada",
+            "pros": [
+              "Fáciles de obtener."
+            ],
+            "contras": [
+              "No permiten decidir.",
+              "Generan falsa sensación de control."
+            ],
+            "motivo": "La dirección necesita tendencias y riesgo, no conteos."
+          }
         ]
       },
       "ingenieria": {
@@ -574,6 +767,58 @@
           "Alta, cambio de puesto y baja del personal con controles de acceso acordes.",
           "Personal de terceros con las mismas obligaciones.",
           "Canal de reporte sin castigo por reportar."
+        ],
+        "diagrama": "flowchart LR\n  AL[\"Alta de personal\"] --> PR[\"Plan de formación por rol\"]\n  PR --> FO[\"Formación práctica\"]\n  FO --> SI[\"Simulacros\"]\n  SI --> ME[\"Métricas de comportamiento\"]\n  ME --> PR\n  RE[\"Canal de reporte\"] --> EQ[\"Equipo de respuesta\"]\n  FO --> RE",
+        "decisiones": [
+          {
+            "decision": "Contenido por rol con casos del negocio",
+            "motivo": "Un curso genérico no cambia la conducta de quien tiene privilegios."
+          },
+          {
+            "decision": "Formación ligada al alta, cambio y baja",
+            "motivo": "Los cambios de puesto son el momento de mayor riesgo de acceso indebido."
+          },
+          {
+            "decision": "Canal de reporte sin castigo",
+            "motivo": "Si reportar cuesta, la gente no reporta."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Curso anual genérico",
+            "estado": "descartada",
+            "pros": [
+              "Fácil de administrar."
+            ],
+            "contras": [
+              "Efecto bajo y medible.",
+              "No cambia comportamientos."
+            ],
+            "motivo": "No produce cambios de conducta medibles."
+          },
+          {
+            "nombre": "Simulacros de phishing como única medida",
+            "estado": "evaluada",
+            "pros": [
+              "Medición concreta."
+            ],
+            "contras": [
+              "Enseña a reconocer solo un tipo de engaño.",
+              "Puede generar desconfianza."
+            ],
+            "motivo": "Útil como complemento, no como única medida."
+          },
+          {
+            "nombre": "Recompensas por reportar",
+            "estado": "evaluada",
+            "pros": [
+              "Incentiva el reporte."
+            ],
+            "contras": [
+              "Puede incentivar falsos reportes."
+            ],
+            "motivo": "No se adoptó por ahora; se revisa con datos de reportes."
+          }
         ]
       },
       "ingenieria": {
@@ -682,6 +927,57 @@
           "Controles de compartir pantalla, grabar y descargar según la clasificación.",
           "Retención y eliminación de conversaciones y archivos definidas.",
           "Monitoreo de accesos anómalos y de compartición externa."
+        ],
+        "diagrama": "flowchart LR\n  UI[\"Usuario interno\"] --> PL[\"Plataforma de colaboración\"]\n  EX[\"Invitado externo\"] --> AP{\"Aprobación y vencimiento\"}\n  AP --> PL\n  PL --> PO[\"Política por clasificación\"]\n  PO --> DL[\"Prevención de fuga\"]\n  PL --> RT[\"Retención y eliminación\"]\n  PL --> AU[\"Registro de auditoría\"]\n  AU --> AL[\"Alertas por compartición masiva\"]",
+        "decisiones": [
+          {
+            "decision": "Invitados externos con aprobación y vencimiento",
+            "motivo": "Un invitado olvidado es una cuenta activa sin dueño."
+          },
+          {
+            "decision": "Permisos por clasificación de la información",
+            "motivo": "Compartir pantalla no tiene el mismo riesgo que compartir una base de datos."
+          },
+          {
+            "decision": "Retención y eliminación definidas",
+            "motivo": "Sin plazo, las conversaciones acumulan información que nadie revisa."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Bloquear plataformas no corporativas",
+            "estado": "descartada",
+            "pros": [
+              "Control total del canal."
+            ],
+            "contras": [
+              "Empuja el uso a canales sin control.",
+              "Afecta la productividad."
+            ],
+            "motivo": "Genera shadow IT y no reduce el riesgo."
+          },
+          {
+            "nombre": "Invitados sin control",
+            "estado": "descartada",
+            "pros": [
+              "Sin fricción."
+            ],
+            "contras": [
+              "Acceso externo sin dueño."
+            ],
+            "motivo": "No es aceptable para información sensible."
+          },
+          {
+            "nombre": "DLP solo en correo",
+            "estado": "descartada",
+            "pros": [
+              "Ya existe en muchas organizaciones."
+            ],
+            "contras": [
+              "No cubre chat ni videoconferencia."
+            ],
+            "motivo": "Deja fuera el canal que más se usa."
+          }
         ]
       },
       "ingenieria": {
@@ -817,6 +1113,58 @@
           "Evaluación previa proporcional a la criticidad.",
           "Cláusulas de seguridad, notificación de incidentes y derecho de auditoría.",
           "Plan de salida y devolución o borrado de datos al terminar."
+        ],
+        "diagrama": "flowchart LR\n  PV[\"Proveedor\"] --> CL[\"Clasificación por criticidad\"]\n  CL --> EV[\"Evaluación proporcional\"]\n  EV --> CT[\"Contrato con cláusulas\"]\n  CT --> MO[\"Monitoreo continuo\"]\n  MO --> RE[\"Reevaluación\"]\n  MO --> IN[\"Incidente del proveedor\"]\n  IN --> NO[\"Notificación y respuesta\"]\n  CT --> SA[\"Plan de salida\"]\n  SA --> DV[\"Devolución o borrado de datos\"]",
+        "decisiones": [
+          {
+            "decision": "Evaluación proporcional a la criticidad",
+            "motivo": "Evaluar igual a un proveedor de nómina y a uno de datos de clientes no tiene sentido."
+          },
+          {
+            "decision": "Cláusulas tipo en el proceso de compras",
+            "motivo": "Negociar cada cláusula desde cero demora y genera excepciones."
+          },
+          {
+            "decision": "Plan de salida obligatorio para proveedores críticos",
+            "motivo": "Si no hay salida, la dependencia se vuelve un riesgo estratégico."
+          }
+        ],
+        "alternativas": [
+          {
+            "nombre": "Evaluación igual para todos",
+            "estado": "descartada",
+            "pros": [
+              "Simple de aplicar."
+            ],
+            "contras": [
+              "Costo y tiempo desproporcionados.",
+              "Sobre-evaluación de proveedores de bajo riesgo."
+            ],
+            "motivo": "Consume la capacidad del equipo sin mejorar el riesgo real."
+          },
+          {
+            "nombre": "Cuestionario anual como única evidencia",
+            "estado": "descartada",
+            "pros": [
+              "Bajo costo."
+            ],
+            "contras": [
+              "Es una foto estática.",
+              "No detecta cambios entre evaluaciones."
+            ],
+            "motivo": "No refleja el riesgo vigente."
+          },
+          {
+            "nombre": "Certificaciones del proveedor como única evidencia",
+            "estado": "evaluada",
+            "pros": [
+              "Verificable de forma externa."
+            ],
+            "contras": [
+              "No cubre el alcance específico del servicio."
+            ],
+            "motivo": "Se acepta como complemento, no como reemplazo de la evaluación."
+          }
         ]
       },
       "ingenieria": {

@@ -34,15 +34,24 @@ def generar_carpetas(patrones):
         for sub in ['01-arquitectura', '02-ingenieria', '03-diagrama']:
             shutil.rmtree(os.path.join(base, sub), ignore_errors=True)
         ctrl = ', '.join(p['controles_nist'])
+        arq = p['arquitectura']
         lineas = [
             f'# {p["id"]} · {p["titulo"]}', '', LICENCIA, '',
             f'**Estado OSA:** {p["estado_osa"]} · **Controles NIST únicos:** {p["controles_nist_unicos"]}', '',
-            '## Arquitectura', '', p['arquitectura']['resumen'], '',
-            '### Componentes y decisiones', ''] + [f'- {c}' for c in p['arquitectura']['componentes']] + [
-            '', '### Controles de referencia', '', ctrl + '.', '',
+            '## Diagrama de arquitectura', '', 'Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.', '',
+            '```mermaid', arq['diagrama'], '```', '',
+            '## Arquitectura', '', arq['resumen'], '',
+            '### Componentes', ''] + [f'- {c}' for c in arq['componentes']] + [
+            '', '### Decisiones de diseño', '', '| Decisión | Motivo |', '|---|---|'] + [
+            f'| {d["decision"]} | {d["motivo"]} |' for d in arq['decisiones']] + [
+            '', '### Alternativas evaluadas', ''] + sum([[
+                f'#### {a["nombre"]} · {a["estado"]}', '',
+                '**Pros:** ' + '; '.join(a['pros']) + '.', '',
+                '**Contras:** ' + '; '.join(a['contras']) + '.', '',
+                f'**Motivo:** {a["motivo"]}', ''] for a in arq['alternativas']], []) + [
             '## Ingeniería', '', 'Pasos de implementación propuestos. Validar con el equipo antes de tomarlos como norma.', ''] + [
             f'{i+1}. {x}' for i, x in enumerate(p['ingenieria']['pasos'])] + [
-            '', '## Diagrama', '', 'Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).', '',
+            '', '## Mapa de áreas de control', '', 'Áreas clave del patrón en OSA y controles NIST asociados.', '',
             '```mermaid', mermaid(p), '```', '',
             f'Fuente: [sitio OSA]({p["fuentes"]["osa"]}) · [Atribución]({ATRIB})', '']
         escribir(os.path.join(base, 'README.md'), '\n'.join(lineas))
@@ -134,9 +143,27 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
     const he = document.createElement('h4'); he.textContent='02 · Ingeniería pasos propuestos'; e.appendChild(he);
     e.appendChild(lista('ol', p.ingenieria.pasos)); main.appendChild(e);
     const d = document.createElement('div'); d.className='card';
-    const hd = document.createElement('h4'); hd.textContent='03 · Diagrama'; d.appendChild(hd);
+    const hd = document.createElement('h4'); hd.textContent='Diagrama de arquitectura'; d.appendChild(hd);
     const code = document.createElement('div'); code.className='mermaid';
-    code.textContent = mermaidCode(p); d.appendChild(code); main.appendChild(d);
+    code.textContent = p.arquitectura.diagrama; d.appendChild(code); main.appendChild(d);
+    const dd = document.createElement('div'); dd.className='card';
+    const hdd = document.createElement('h4'); hdd.textContent='Decisiones de diseño'; dd.appendChild(hdd);
+    const tdd = document.createElement('table');
+    tdd.innerHTML = '<tr><th>Decisión</th><th>Motivo</th></tr>';
+    p.arquitectura.decisiones.forEach(x => { const tr = document.createElement('tr');
+      const c1 = document.createElement('td'); c1.textContent = x.decision;
+      const c2 = document.createElement('td'); c2.textContent = x.motivo;
+      tr.appendChild(c1); tr.appendChild(c2); tdd.appendChild(tr); });
+    dd.appendChild(tdd); main.appendChild(dd);
+    const al = document.createElement('div'); al.className='card';
+    const hal = document.createElement('h4'); hal.textContent='Alternativas evaluadas'; al.appendChild(hal);
+    p.arquitectura.alternativas.forEach(x => {
+      const h3 = document.createElement('h3'); h3.textContent = x.nombre+' · '+x.estado; h3.style.fontSize='15px'; al.appendChild(h3);
+      const pp = document.createElement('p'); pp.textContent = 'Pros: '+x.pros.join('; ')+'.'; al.appendChild(pp);
+      const pc = document.createElement('p'); pc.textContent = 'Contras: '+x.contras.join('; ')+'.'; al.appendChild(pc);
+      const pm = document.createElement('p'); pm.textContent = 'Motivo: '+x.motivo; al.appendChild(pm);
+    });
+    main.appendChild(al);
     const k = document.createElement('div'); k.className='card';
     const hk = document.createElement('h4'); hk.textContent='Áreas de control y controles NIST'; k.appendChild(hk);
     const t = document.createElement('table');

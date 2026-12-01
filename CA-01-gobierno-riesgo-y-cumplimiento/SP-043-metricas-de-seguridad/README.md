@@ -4,20 +4,69 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 19
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  F1["SIEM"] --> PI["Pipeline de datos"]
+  F2["Vulnerabilidades"] --> PI
+  F3["Incidentes"] --> PI
+  F4["RRHH y formación"] --> PI
+  PI --> CM["Catálogo de métricas con dueño"]
+  CM --> TD["Tablero para la dirección"]
+  CM --> TT["Tablero técnico"]
+  TD --> DC["Decisión y acción"]
+  TT --> DC
+  DC --> RV["Revisión: ¿cambió algo?"]
+  RV --> CM
+```
+
 ## Arquitectura
 
 Un catálogo de métricas con definición, fuente y frecuencia, y un tablero por audiencia. La frontera es el dato: cada métrica tiene un origen auditable y un dueño.
 
-### Componentes y decisiones
+### Componentes
 
 - Catálogo de métricas con definición, fuente, frecuencia y dueño.
 - Un tablero para la dirección y otro para el equipo técnico.
 - Revisión periódica de las métricas que dejan de cambiar decisiones.
 - Comparación con la industria solo cuando la definición es la misma.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AT-02, AT-03, AU-02, AU-06, CA-02, CA-05, CA-07, CA-08, IR-04, IR-05, PL-02, PM-06, PM-09, PM-13, PM-14, RA-03, RA-05, SI-02, SI-04.
+| Decisión | Motivo |
+|---|---|
+| Cada métrica con dueño, fuente y acción asociada | Una métrica sin acción asociada es decoración. |
+| Dos tableros según audiencia | La dirección y el equipo técnico necesitan datos distintos. |
+| Revisión periódica de qué métricas cambian decisiones | Las métricas que dejan de influir se reemplazan. |
+
+### Alternativas evaluadas
+
+#### Planilla mensual manual · descartada
+
+**Pros:** Simple y rápida al inicio..
+
+**Contras:** Errores y atraso.; No escala..
+
+**Motivo:** El costo de consolidación manual crece con cada fuente.
+
+#### Plataforma comercial de gobierno y riesgo · evaluada
+
+**Pros:** Integraciones listas.; Tableros estándar..
+
+**Contras:** Costo de licencia.; Riesgo de dependencia..
+
+**Motivo:** Se evalúa cuando la cantidad de fuentes lo justifique.
+
+#### Métricas técnicas crudas para la dirección · descartada
+
+**Pros:** Fáciles de obtener..
+
+**Contras:** No permiten decidir.; Generan falsa sensación de control..
+
+**Motivo:** La dirección necesita tendencias y riesgo, no conteos.
 
 ## Ingeniería
 
@@ -28,9 +77,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Revisar mensualmente cuáles métricas cambian decisiones.
 4. Eliminar o reemplazar las que no cambian nada.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

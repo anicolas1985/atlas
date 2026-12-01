@@ -4,20 +4,58 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 30
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  IN["Internet"] --> WA["Borde y WAF"]
+  WA --> DM["DMZ"]
+  DM --> SG{"Segmentación verificada"}
+  SG --> CDE["Entorno de datos de tarjetas"]
+  CDE --> KM["Claves en HSM o KMS"]
+  CDE --> LG["Registro centralizado"]
+  LG --> SO["SIEM y revisión"]
+  RC["Red corporativa"] -.->|sin ruta directa| CDE
+```
+
 ## Arquitectura
 
 Entorno de datos de tarjetas con alcance delimitado por segmentación probada. La frontera es el entorno de datos de tarjetas: todo lo que entre o salga pasa por controles de cifrado, acceso y registro.
 
-### Componentes y decisiones
+### Componentes
 
 - Inventario y diagrama del alcance, actualizados con cada cambio.
 - Segmentación verificada con pruebas desde fuera del entorno.
 - Cifrado en tránsito y en reposo, con custodia de claves separada.
 - Registro y revisión de accesos y de cambios sobre todo el entorno.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AC-02, AC-06, AC-18, AC-19, AU-02, AU-06, AU-08, AU-09, CA-07, CM-02, CM-03, CM-08, IR-01, MP-03, MP-06, PE-03, PE-07, PS-03, RA-03, RA-05, SC-07, SC-09, SC-12, SC-13, SI-02, SI-03, SI-04, SI-05, SI-06, SI-07.
+| Decisión | Motivo |
+|---|---|
+| Reducir el alcance del entorno de datos de tarjetas por segmentación | Cada sistema dentro del alcance hereda todos los controles del estándar. |
+| Claves con custodia separada del entorno de aplicación | Quien usa la clave no debería poder también exportarla. |
+| Registro centralizado y revisado | Sin registro revisado no se puede demostrar cumplimiento ni detectar uso indebido. |
+
+### Alternativas evaluadas
+
+#### Entorno completo sin segmentación · descartada
+
+**Pros:** Sin cambios de red..
+
+**Contras:** Todo el entorno entra en alcance.; Costo de cumplimiento muy alto..
+
+**Motivo:** El costo de mantener todo el entorno dentro del alcance supera el beneficio.
+
+#### Tokenización con proveedor de pagos · evaluada
+
+**Pros:** Reduce drásticamente el alcance..
+
+**Contras:** Dependencia del proveedor.; Requiere contrato y control del tercero..
+
+**Motivo:** Depende del modelo de negocio; se evalúa caso por caso.
 
 ## Ingeniería
 
@@ -28,9 +66,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Habilitar cifrado, gestión de claves y registro en todo el alcance.
 4. Programar escaneos de vulnerabilidades y revisión de cambios.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

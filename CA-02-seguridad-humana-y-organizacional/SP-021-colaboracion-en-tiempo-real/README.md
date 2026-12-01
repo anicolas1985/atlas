@@ -4,20 +4,66 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 19
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  UI["Usuario interno"] --> PL["Plataforma de colaboración"]
+  EX["Invitado externo"] --> AP{"Aprobación y vencimiento"}
+  AP --> PL
+  PL --> PO["Política por clasificación"]
+  PO --> DL["Prevención de fuga"]
+  PL --> RT["Retención y eliminación"]
+  PL --> AU["Registro de auditoría"]
+  AU --> AL["Alertas por compartición masiva"]
+```
+
 ## Arquitectura
 
 Plataformas de colaboración con invitados externos, acceso condicionado y retención definida. La frontera es la sesión o el espacio compartido con alguien de afuera.
 
-### Componentes y decisiones
+### Componentes
 
 - Invitados externos con aprobación y vencimiento.
 - Controles de compartir pantalla, grabar y descargar según la clasificación.
 - Retención y eliminación de conversaciones y archivos definidas.
 - Monitoreo de accesos anómalos y de compartición externa.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AC-02, AC-17, AC-20, AT-02, AT-03, AU-02, AU-06, AU-09, CA-02, CA-03, CM-03, CP-09, IA-02, IA-04, IR-04, IR-07, RA-03, RA-05, SI-11.
+| Decisión | Motivo |
+|---|---|
+| Invitados externos con aprobación y vencimiento | Un invitado olvidado es una cuenta activa sin dueño. |
+| Permisos por clasificación de la información | Compartir pantalla no tiene el mismo riesgo que compartir una base de datos. |
+| Retención y eliminación definidas | Sin plazo, las conversaciones acumulan información que nadie revisa. |
+
+### Alternativas evaluadas
+
+#### Bloquear plataformas no corporativas · descartada
+
+**Pros:** Control total del canal..
+
+**Contras:** Empuja el uso a canales sin control.; Afecta la productividad..
+
+**Motivo:** Genera shadow IT y no reduce el riesgo.
+
+#### Invitados sin control · descartada
+
+**Pros:** Sin fricción..
+
+**Contras:** Acceso externo sin dueño..
+
+**Motivo:** No es aceptable para información sensible.
+
+#### DLP solo en correo · descartada
+
+**Pros:** Ya existe en muchas organizaciones..
+
+**Contras:** No cubre chat ni videoconferencia..
+
+**Motivo:** Deja fuera el canal que más se usa.
 
 ## Ingeniería
 
@@ -28,9 +74,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Configurar retención y eliminación.
 4. Activar alertas sobre compartición externa masiva.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

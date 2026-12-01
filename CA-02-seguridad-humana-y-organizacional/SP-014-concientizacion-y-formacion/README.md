@@ -4,20 +4,65 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 15
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  AL["Alta de personal"] --> PR["Plan de formación por rol"]
+  PR --> FO["Formación práctica"]
+  FO --> SI["Simulacros"]
+  SI --> ME["Métricas de comportamiento"]
+  ME --> PR
+  RE["Canal de reporte"] --> EQ["Equipo de respuesta"]
+  FO --> RE
+```
+
 ## Arquitectura
 
 Un programa con contenido por rol, ciclo de vida del personal y un canal de reporte simple. La frontera es el personal, propio o de terceros, que tiene acceso.
 
-### Componentes y decisiones
+### Componentes
 
 - Contenido por rol, con prácticas concretas, no un curso genérico.
 - Alta, cambio de puesto y baja del personal con controles de acceso acordes.
 - Personal de terceros con las mismas obligaciones.
 - Canal de reporte sin castigo por reportar.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AT-01, AT-02, AT-03, AT-04, CP-03, IR-02, PL-04, PS-02, PS-03, PS-04, PS-05, PS-06, PS-07, PS-08, RA-03.
+| Decisión | Motivo |
+|---|---|
+| Contenido por rol con casos del negocio | Un curso genérico no cambia la conducta de quien tiene privilegios. |
+| Formación ligada al alta, cambio y baja | Los cambios de puesto son el momento de mayor riesgo de acceso indebido. |
+| Canal de reporte sin castigo | Si reportar cuesta, la gente no reporta. |
+
+### Alternativas evaluadas
+
+#### Curso anual genérico · descartada
+
+**Pros:** Fácil de administrar..
+
+**Contras:** Efecto bajo y medible.; No cambia comportamientos..
+
+**Motivo:** No produce cambios de conducta medibles.
+
+#### Simulacros de phishing como única medida · evaluada
+
+**Pros:** Medición concreta..
+
+**Contras:** Enseña a reconocer solo un tipo de engaño.; Puede generar desconfianza..
+
+**Motivo:** Útil como complemento, no como única medida.
+
+#### Recompensas por reportar · evaluada
+
+**Pros:** Incentiva el reporte..
+
+**Contras:** Puede incentivar falsos reportes..
+
+**Motivo:** No se adoptó por ahora; se revisa con datos de reportes.
 
 ## Ingeniería
 
@@ -28,9 +73,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Incluir cláusulas de formación en los contratos de terceros.
 4. Publicar el canal de reporte y medir cuántos casos llegan.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

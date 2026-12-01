@@ -4,20 +4,63 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 17
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  DI["Director con dispositivo gestionado"] --> AF["Autenticación fuerte"]
+  AF --> CA["Canal dedicado de distribución"]
+  CA --> LC["Lectura controlada sin descarga"]
+  LC --> RG["Registro de accesos"]
+  RG --> AU["Revisión periódica"]
+```
+
 ## Arquitectura
 
 Canal dedicado para el material del directorio, con identidad fuerte por director, acceso registrado y dispositivos gestionados. La frontera es el canal de distribución; el correo habitual queda fuera.
 
-### Componentes y decisiones
+### Componentes
 
 - Canal aprobado con lectura controlada y sin descarga cuando el material lo exige.
 - Autenticación fuerte por director, sin secretos compartidos.
 - Dispositivos gestionados o flujo de lectura que no deje copias en el equipo.
 - Registro de accesos y de cambios de dispositivo.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AC-01, AC-02, AC-03, AC-20, AU-03, AU-08, AU-09, AU-10, AU-11, IA-02, IA-04, IA-05, IA-07, SC-08, SC-09, SC-12, SC-17.
+| Decisión | Motivo |
+|---|---|
+| Canal dedicado distinto del correo | El correo habitual multiplica copias y reenvíos sin control. |
+| Lectura sin descarga para material sensible | Reduce la superficie cuando el dispositivo del director no está gestionado. |
+| Autenticación fuerte por director, sin secretos compartidos | Las contraseñas compartidas o reutilizadas son el punto de entrada más probable. |
+
+### Alternativas evaluadas
+
+#### Correo cifrado con adjuntos · descartada
+
+**Pros:** Familiar para los directores.; Sin costo adicional..
+
+**Contras:** Cada reenvío crea una copia fuera de control.; No permite revocar el acceso..
+
+**Motivo:** No controla copias ni permite revocación.
+
+#### Carpeta compartida con permisos · descartada
+
+**Pros:** Barata y conocida..
+
+**Contras:** Permite descarga y sincronización.; Sin registro de lectura detallado..
+
+**Motivo:** Permite copiar el material sin dejar rastro útil.
+
+#### Plataforma dedicada de directorio · evaluada
+
+**Pros:** Controles nativos de lectura y revocación.; Registro de accesos..
+
+**Contras:** Costo y período de adopción.; Requiere que los directores la usen..
+
+**Motivo:** Opción válida si el volumen de materiales lo justifica.
 
 ## Ingeniería
 
@@ -28,9 +71,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Definir qué dispositivos se permiten y cómo se gestionan.
 4. Activar registro y revisar accesos cada trimestre.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

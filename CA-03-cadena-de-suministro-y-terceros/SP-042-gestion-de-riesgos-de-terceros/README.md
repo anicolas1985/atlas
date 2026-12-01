@@ -4,20 +4,67 @@ Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (C
 
 **Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 20
 
+## Diagrama de arquitectura
+
+Propuesta de diseño para el tema. Validar con arquitectura antes de adoptarla.
+
+```mermaid
+flowchart LR
+  PV["Proveedor"] --> CL["Clasificación por criticidad"]
+  CL --> EV["Evaluación proporcional"]
+  EV --> CT["Contrato con cláusulas"]
+  CT --> MO["Monitoreo continuo"]
+  MO --> RE["Reevaluación"]
+  MO --> IN["Incidente del proveedor"]
+  IN --> NO["Notificación y respuesta"]
+  CT --> SA["Plan de salida"]
+  SA --> DV["Devolución o borrado de datos"]
+```
+
 ## Arquitectura
 
 Un proceso de tres etapas: clasificar el proveedor por criticidad, evaluarlo antes de contratar y monitorearlo durante la relación. La frontera es el acceso del proveedor a datos y sistemas.
 
-### Componentes y decisiones
+### Componentes
 
 - Clasificación por criticidad y tipo de dato que toca.
 - Evaluación previa proporcional a la criticidad.
 - Cláusulas de seguridad, notificación de incidentes y derecho de auditoría.
 - Plan de salida y devolución o borrado de datos al terminar.
 
-### Controles de referencia
+### Decisiones de diseño
 
-AC-03, AC-06, CA-07, CP-02, IR-06, IR-08, PL-02, PM-09, PM-14, PS-07, RA-03, RA-05, SA-04, SA-09, SC-08, SC-28, SR-02, SR-03, SR-05, SR-06.
+| Decisión | Motivo |
+|---|---|
+| Evaluación proporcional a la criticidad | Evaluar igual a un proveedor de nómina y a uno de datos de clientes no tiene sentido. |
+| Cláusulas tipo en el proceso de compras | Negociar cada cláusula desde cero demora y genera excepciones. |
+| Plan de salida obligatorio para proveedores críticos | Si no hay salida, la dependencia se vuelve un riesgo estratégico. |
+
+### Alternativas evaluadas
+
+#### Evaluación igual para todos · descartada
+
+**Pros:** Simple de aplicar..
+
+**Contras:** Costo y tiempo desproporcionados.; Sobre-evaluación de proveedores de bajo riesgo..
+
+**Motivo:** Consume la capacidad del equipo sin mejorar el riesgo real.
+
+#### Cuestionario anual como única evidencia · descartada
+
+**Pros:** Bajo costo..
+
+**Contras:** Es una foto estática.; No detecta cambios entre evaluaciones..
+
+**Motivo:** No refleja el riesgo vigente.
+
+#### Certificaciones del proveedor como única evidencia · evaluada
+
+**Pros:** Verificable de forma externa..
+
+**Contras:** No cubre el alcance específico del servicio..
+
+**Motivo:** Se acepta como complemento, no como reemplazo de la evaluación.
 
 ## Ingeniería
 
@@ -28,9 +75,9 @@ Pasos de implementación propuestos. Validar con el equipo antes de tomarlos com
 3. Incorporar las cláusulas tipo al proceso de compras.
 4. Programar la reevaluación según la criticidad.
 
-## Diagrama
+## Mapa de áreas de control
 
-Generado desde `_interno/osa-patrones.json` (áreas clave y controles NIST).
+Áreas clave del patrón en OSA y controles NIST asociados.
 
 ```mermaid
 flowchart TD

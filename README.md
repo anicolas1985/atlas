@@ -14,7 +14,7 @@ Mini sitio y documentación de los patrones de **CA-01 a CA-03** de Open Securit
 | [CA-02 · Seguridad humana y organizacional](CA-02-seguridad-humana-y-organizacional/README.md) | SP-014, SP-021 |
 | [CA-03 · Cadena de suministro y terceros](CA-03-cadena-de-suministro-y-terceros/README.md) | SP-042 |
 
-Cada patrón tiene su README con tres secciones: arquitectura, ingeniería y diagrama.
+Cada patrón tiene su README con: diagrama de arquitectura, decisiones de diseño, alternativas evaluadas o descartadas (con pros, contras y motivo), ingeniería y mapa de áreas de control.
 
 ## Licencia
 
