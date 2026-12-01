@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Redes e Infraestructura](../.atlas/visual/domain-06.svg)
 
-# 06. Redes e Infraestructura
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Redes e Infraestructura
 
 Limitar rutas de comunicación, verificar identidad de extremos y observar flujos; evitar confianza implícita por ubicación.
 
@@ -16,7 +18,19 @@ Limitar rutas de comunicación, verificar identidad de extremos y observar flujo
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [Catálogo OSA existente](../osa/patterns/README.md) — mapeo pendiente.
+## Patrones de referencia
+
+- [Módulo servidor](../Patrones/Fichas/modulo-servidor.md)
+- [Red inalámbrica privada](../Patrones/Fichas/red-inalambrica-privada.md)
+- [Red inalámbrica pública](../Patrones/Fichas/red-inalambrica-publica.md)
+- [Servidor web público](../Patrones/Fichas/servidor-web-publico.md)
+- [Trabajo remoto seguro](../Patrones/Fichas/trabajo-remoto-seguro.md)
+- [Zona desmilitarizada](../Patrones/Fichas/zona-desmilitarizada.md)
+- [Zona de red segura](../Patrones/Fichas/zona-de-red-segura.md)
+- [Cifrado TLS para correo electrónico](../Patrones/Fichas/cifrado-tls-para-correo-electronico.md)
+- [Sistemas de control industrial](../Patrones/Fichas/sistemas-de-control-industrial.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
