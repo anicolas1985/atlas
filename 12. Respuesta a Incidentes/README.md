@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Respuesta a Incidentes](../.atlas/visual/domain-12.svg)
 
-# 12. Respuesta a Incidentes
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Respuesta a Incidentes
 
 Definir escalamiento, contención proporcional, preservación de evidencia y recuperación coordinada.
 
@@ -14,7 +16,11 @@ Definir escalamiento, contención proporcional, preservación de evidencia y rec
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [SP-036](../osa/patterns/sp-036.md) — candidato a revisar y mapear
+## Patrones de referencia
+
+- [Respuesta a incidentes](../Patrones/Fichas/respuesta-a-incidentes.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
