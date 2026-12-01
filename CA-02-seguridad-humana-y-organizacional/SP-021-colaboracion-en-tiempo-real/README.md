@@ -2,7 +2,7 @@
 
 Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna de ATLAS. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
-**Estado OSA:** Publicado · 26.02 · **Controles NIST únicos:** 19
+**Estado OSA:** Publicado · **Controles NIST únicos:** 19
 
 ## Diagrama de arquitectura
 

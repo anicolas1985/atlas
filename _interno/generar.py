@@ -59,6 +59,23 @@ def generar_carpetas(patrones):
             f'Fuente: [sitio OSA]({p["fuentes"]["osa"]}) · [Atribución]({ATRIB})', '']
         escribir(os.path.join(base, 'README.md'), '\n'.join(lineas))
 
+def generar_areas(patrones):
+    nombres = {'CA-01': ('gobierno-riesgo-y-cumplimiento', 'Gobierno, riesgo y cumplimiento'),
+               'CA-02': ('seguridad-humana-y-organizacional', 'Seguridad humana y organizacional'),
+               'CA-03': ('cadena-de-suministro-y-terceros', 'Cadena de suministro y terceros'),
+               'CA-09': ('cloud-y-plataformas', 'Cloud y plataformas'),
+               'CA-10': ('ia-y-agentes', 'IA y agentes'),
+               'CA-11': ('deteccion-y-operaciones-de-seguridad', 'Detección y operaciones de seguridad'),
+               'CA-12': ('respuesta-a-incidentes-y-continuidad', 'Respuesta a incidentes y continuidad')}
+    for ca, (slug, nombre) in nombres.items():
+        grupo = [p for p in patrones if p['area'] == ca]
+        carpeta = os.path.join(RAIZ, f'{ca}-{slug}')
+        filas = [f'| [{p["id"]} · {p["titulo"]}]({os.path.basename(p["carpeta"])}/README.md) | {p["controles_nist_unicos"]} | {p["estado_osa"]} |' for p in grupo]
+        lineas = [f'# {ca} · {nombre}', '', LICENCIA, '',
+                  f'Área {ca} del catálogo OSA. Un documento por patrón, con diagrama de arquitectura, decisiones, alternativas, ingeniería y criterios.', '',
+                  '| Patrón | Controles NIST únicos | Estado OSA |', '|---|---|---|'] + (filas or ['| Sin patrones en el repositorio | — | — |']) + ['']
+        escribir(os.path.join(carpeta, 'README.md'), '\n'.join(lineas))
+
 def generar_sitio(data):
     os.makedirs(DOCS, exist_ok=True)
     with open(os.path.join(DOCS, 'patrones.json'), 'w', encoding='utf-8') as f:
@@ -218,6 +235,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px
 def main():
     data = json.load(open(DATOS, encoding='utf-8'))
     generar_carpetas(data['patrones'])
+    generar_areas(data['patrones'])
     generar_sitio(data)
     print('generado:', len(data['patrones']), 'patrones')
 
