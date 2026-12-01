@@ -22,4 +22,4 @@
 [Índice contextual](Explorar/README.md) · [Patrones OSA preservados](osa/patterns/README.md) · [Administración técnica](.atlas/README.md)
 
 ## Estado
-Primer despliegue de construcción. La aceptación integral requiere completar y revisar patrones, implementaciones, referencias y vacíos. No se ha promovido a SAE Approved ni a audiencias más amplias. F02 diferido.
+Primer despliegue de construcción. La aceptación integral requiere completar y revisar patrones, implementaciones, referencias y vacíos. No se ha promovido a SAE Approved ni a audiencias más amplias. F02 en construcción, con mantenimiento manual asistido y sin publicación automática. [Feature 02](.atlas/feature-02/README.md).
