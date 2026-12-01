@@ -14,105 +14,106 @@ Adaptación del patrón SP-045 de Open Security Architecture (CC BY-SA 4.0). Los
 
 El diagrama es Mermaid nativo y se renderiza en GitHub. Muestra las etapas, los controles relacionados (cada uno enlaza a sus parámetros en este repositorio) y los patrones relacionados (enlazan al catálogo interno). Es una vista esquemática y no reproduce la disposición del original de OSA.
 
+<!-- atlas:diagrama -->
 ```mermaid
 flowchart TB
  subgraph S1["Etapa 1 · Clasificar y evaluar riesgo"]
   direction TB
   E1["1 · Clasificar y evaluar riesgo"]
-  E1 --> a1["Evaluación de riesgos"]
-  E1 --> a2["Evaluación de impacto en privacidad"]
-  E1 --> a3["Análisis de criticidad"]
+  E1 --> c1_1["Evaluación de riesgos"]
+  E1 --> c1_2["Evaluación de impacto en privacidad"]
+  E1 --> c1_3["Análisis de criticidad"]
  end
  subgraph S2["Etapa 2 · Gobernar datos de entrenamiento"]
   direction TB
   E2["2 · Gobernar datos de entrenamiento"]
-  E2 --> b1["Validación de entradas"]
-  E2 --> b2["Consentimiento"]
-  E2 --> b3["Minimización de PII en pruebas y entrenamiento"]
-  E2 --> b4["Ciclo de vida del desarrollo de sistemas"]
+  E2 --> c2_1["Validación de entradas"]
+  E2 --> c2_2["Consentimiento"]
+  E2 --> c2_3["Minimización de PII en pruebas y entrenamiento"]
+  E2 --> c2_4["Ciclo de vida del desarrollo de sistemas"]
  end
  subgraph S3["Etapa 3 · Desarrollar y validar"]
   direction TB
   E3["3 · Desarrollar y validar"]
-  E3 --> c1["Pruebas y evaluación del desarrollador"]
-  E3 --> c2["Principios de ingeniería de seguridad y privacidad"]
-  E3 --> c3["Configuración base"]
-  E3 --> c4["Gestión de configuración del desarrollador"]
+  E3 --> c3_1["Pruebas y evaluación del desarrollador"]
+  E3 --> c3_2["Principios de ingeniería de seguridad y privacidad"]
+  E3 --> c3_3["Configuración base"]
+  E3 --> c3_4["Gestión de configuración del desarrollador"]
  end
  subgraph S4["Etapa 4 · Desplegar y aprobar"]
   direction TB
   E4["4 · Desplegar y aprobar"]
-  E4 --> d1["Control de cambios de configuración"]
-  E4 --> d2["Análisis de impacto"]
-  E4 --> d3["Respuesta al riesgo"]
+  E4 --> c4_1["Control de cambios de configuración"]
+  E4 --> c4_2["Análisis de impacto"]
+  E4 --> c4_3["Respuesta al riesgo"]
  end
  subgraph S5["Etapa 5 · Monitorear y revisar"]
   direction TB
   E5["5 · Monitorear y revisar"]
-  E5 --> e1["Monitoreo continuo"]
-  E5 --> e2["Monitoreo del sistema"]
-  E5 --> e3["Evaluación de controles"]
+  E5 --> c5_1["Monitoreo continuo"]
+  E5 --> c5_2["Monitoreo del sistema"]
+  E5 --> c5_3["Evaluación de controles"]
  end
  E1 --> E2 --> E3 --> E4 --> E5
  E5 -. "mejorar" .-> E1
- subgraph DOM["Dominios de gobierno"]
-  direction TB
-  D1["Datos de entrenamiento · brecha ISO 20-30 %"]
-  D2["Ciclo de vida del modelo · brecha ISO 40-60 %"]
-  D3["Transparencia · brecha ISO 20 %"]
-  D4["Supervisión humana · brecha ISO 40 %"]
- end
- subgraph TRANS["Transparencia y supervisión"]
+ subgraph G1["Dominios de gobierno"]
   direction LR
-  t1["Aviso de privacidad"]
-  t2["Separación de funciones"]
-  t3["Acceso con privilegio mínimo"]
-  t4["Registro de eventos"]
-  t5["Revisión de registros de auditoría"]
-  t1 ~~~ t2 ~~~ t3 ~~~ t4 ~~~ t5
+  g1_1["Datos de entrenamiento · brecha ISO 20-30 %"]
+  g1_2["Ciclo de vida del modelo · brecha ISO 40-60 %"]
+  g1_3["Transparencia · brecha ISO 20 %"]
+  g1_4["Supervisión humana · brecha ISO 40 %"]
+  g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
  end
- subgraph REL["Patrones relacionados (clic para ver en el repositorio)"]
+ subgraph G2["Transparencia y supervisión"]
   direction LR
-  p1["Integración segura de IA"]
-  p2["Seguridad de datos"]
-  p3["Ciclo de desarrollo seguro"]
-  p4["Gestión de riesgo de terceros"]
-  p5["Métricas de seguridad"]
-  p6["DevOps seguro"]
-  p1 ~~~ p2 ~~~ p3 ~~~ p4 ~~~ p5 ~~~ p6
+  g2_1["Aviso de privacidad"]
+  g2_2["Separación de funciones"]
+  g2_3["Acceso con privilegio mínimo"]
+  g2_4["Registro de eventos"]
+  g2_5["Revisión de registros de auditoría"]
+  g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
  end
- E5 ~~~ DOM
- DOM ~~~ TRANS
- TRANS ~~~ REL
- click a1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click a2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click a3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click b1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click b2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click b3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click b4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click c1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click c2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click c3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click c4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click d1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click d2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click d3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click e1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click e2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click e3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click t1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click t2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click t3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click t4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click t5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Ver parámetros de control en el repositorio" _blank
- click p1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
- click p2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
- click p3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
- click p4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
- click p5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
- click p6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Ver catálogo de patrones en el repositorio" _blank
+ subgraph G3["Patrones relacionados (clic para ver en el repositorio)"]
+  direction LR
+  g3_1["Integración segura de IA"]
+  g3_2["Seguridad de datos"]
+  g3_3["Ciclo de desarrollo seguro"]
+  g3_4["Gestión de riesgo de terceros"]
+  g3_5["Métricas de seguridad"]
+  g3_6["DevOps seguro"]
+  g3_1 ~~~ g3_2 ~~~ g3_3 ~~~ g3_4 ~~~ g3_5 ~~~ g3_6
+ end
+ E5 ~~~ G1 ~~~ G2 ~~~ G3
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click c5_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Gobierno%20de%20IA/Patrones/Gobernanza%20de%20IA%20y%20IA%20responsable/Baseline.md" "Abrir en el repositorio" _blank
+ click g3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
+ click g3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
+ click g3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
+ click g3_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
+ click g3_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
+ click g3_6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Patrones.md" "Abrir en el repositorio" _blank
 ```
+<!-- /atlas:diagrama -->
 
 Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo.
 

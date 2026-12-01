@@ -41,6 +41,88 @@ flowchart LR
 
 El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
 
+### Vista por etapas y controles
+
+<!-- atlas:diagrama -->
+```mermaid
+flowchart TB
+ subgraph S1["Etapa 1 · Cliente obtiene el token"]
+  direction TB
+  E1["1 · Cliente obtiene el token"]
+  E1 --> c1_1["Authorization code con PKCE"]
+  E1 --> c1_2["Redirect URI exacta"]
+ end
+ subgraph S2["Etapa 2 · Borde filtra el tráfico"]
+  direction TB
+  E2["2 · Borde filtra el tráfico"]
+  E2 --> c2_1["WAF y protección volumétrica"]
+ end
+ subgraph S3["Etapa 3 · Gateway valida el token"]
+  direction TB
+  E3["3 · Gateway valida el token"]
+  E3 --> c3_1["Firma, emisor, audiencia y algoritmo"]
+  E3 --> c3_2["JWKS preconfigurado"]
+  E3 --> c3_3["Cuota por sujeto"]
+ end
+ subgraph S4["Etapa 4 · Backend autoriza el objeto"]
+  direction TB
+  E4["4 · Backend autoriza el objeto"]
+  E4 --> c4_1["Autorización por objeto y tenant"]
+  E4 --> c4_2["Denegar por defecto"]
+  E4 --> c4_3["Backend no alcanzable desde internet"]
+ end
+ subgraph S5["Etapa 5 · Datos y evidencia"]
+  direction TB
+  E5["5 · Datos y evidencia"]
+  E5 --> c5_1["Consulta parametrizada por tenant"]
+  E5 --> c5_2["Respuesta limitada a id y name"]
+  E5 --> c5_3["Evento sin token ni payload"]
+ end
+ E1 --> E2 --> E3 --> E4 --> E5
+ subgraph G1["Amenazas cubiertas (OWASP API Security 2023)"]
+  direction LR
+  g1_1["Acceso a objetos ajenos (BOLA)"]
+  g1_2["Autenticación rota"]
+  g1_3["Propiedades de objeto no autorizadas"]
+  g1_4["Consumo de recursos sin límite"]
+  g1_5["Inventario de APIs"]
+  g1_6["Pérdida de telemetría"]
+  g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6
+ end
+ subgraph G2["Fundamentos"]
+  direction LR
+  g2_1["RFC 9700 · OAuth"]
+  g2_2["RFC 8725 · JWT"]
+  g2_3["RFC 8705 · token ligado a certificado"]
+  g2_4["OWASP API Security 2023"]
+  g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
+ end
+ E5 ~~~ G1 ~~~ G2
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#detalle-de-interfaces-y-datos" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c5_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+<!-- /atlas:diagrama -->
+
 ## Secuencia de extremo a extremo
 
 ```mermaid

@@ -10,3 +10,11 @@ Identidad visual nativa de GitHub, transversal a F01 y F02. Los SVG son declarat
 - Verificar legibilidad y navegación en GitHub en modo claro y oscuro después de cambios.
 
 El diseño no requiere GitHub Pages ni publicación externa. La generación automática de tarjetas desde metadatos queda pendiente de integración con F02.
+
+## Diagramas de patrones como código
+Los patrones con un `diagrama.json` junto a su README generan su diagrama Mermaid con `python3 .atlas/visual/build_diagramas.py`. El diagrama vive entre los marcadores `<!-- atlas:diagrama -->` y `<!-- /atlas:diagrama -->` del README; no se edita a mano.
+
+- Cada etapa es un nodo con flechas hacia sus controles. Los nombres son legibles y cada clic abre documentación del repositorio (los `enlace` son rutas relativas a la carpeta del patrón).
+- `python3 .atlas/visual/build_diagramas.py --check` falla si algún README está desactualizado respecto de su `diagrama.json`.
+- Los enlaces usan la rama indicada en `BASE` dentro del script; actualizarla si cambia la rama de publicación.
+- Mermaid decide la disposición: con muchas etapas el diagrama se extiende en diagonal. Mantener cada patrón en torno a cinco etapas y cuatro controles por etapa.

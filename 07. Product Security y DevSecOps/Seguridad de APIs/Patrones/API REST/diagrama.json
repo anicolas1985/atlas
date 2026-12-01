@@ -1,0 +1,129 @@
+{
+  "etapas": [
+    {
+      "nombre": "1 · Cliente obtiene el token",
+      "controles": [
+        {
+          "nombre": "Authorization code con PKCE",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Redirect URI exacta",
+          "enlace": "config.yaml"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Borde filtra el tráfico",
+      "controles": [
+        {
+          "nombre": "WAF y protección volumétrica",
+          "enlace": "README.md#detalle-de-interfaces-y-datos"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Gateway valida el token",
+      "controles": [
+        {
+          "nombre": "Firma, emisor, audiencia y algoritmo",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "JWKS preconfigurado",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Cuota por sujeto",
+          "enlace": "Validacion.md"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Backend autoriza el objeto",
+      "controles": [
+        {
+          "nombre": "Autorización por objeto y tenant",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Backend no alcanzable desde internet",
+          "enlace": "Validacion.md"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Datos y evidencia",
+      "controles": [
+        {
+          "nombre": "Consulta parametrizada por tenant",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Respuesta limitada a id y name",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Evento sin token ni payload",
+          "enlace": "Validacion.md"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas (OWASP API Security 2023)",
+      "items": [
+        {
+          "nombre": "Acceso a objetos ajenos (BOLA)",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Autenticación rota",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Propiedades de objeto no autorizadas",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Consumo de recursos sin límite",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Inventario de APIs",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Pérdida de telemetría",
+          "enlace": "Validacion.md"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos",
+      "items": [
+        {
+          "nombre": "RFC 9700 · OAuth",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 8725 · JWT",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 8705 · token ligado a certificado",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security 2023",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}
