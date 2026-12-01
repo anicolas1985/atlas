@@ -1,0 +1,176 @@
+#!/usr/bin/env python3
+"""Export ATLAS review HTML locally; never uploads or grants access."""
+import argparse
+import base64
+import html
+import json
+import re
+import subprocess
+import unicodedata
+import zipfile
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+from markdown_it import MarkdownIt
+
+ROOT=Path(__file__).resolve().parents[2]
+STYLE="""*{box-sizing:border-box}body{margin:0;background:#eef3f7;color:#132c40;font:16px/1.65 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:28px}header{background:linear-gradient(125deg,#071421,#12354c);color:#eafaff;padding:40px 34px;border-radius:18px;border:1px solid #36738a}header img{width:100%;max-width:950px}header h1{font-size:clamp(25px,4vw,43px);margin:8px 0;line-height:1.15}header p{color:#bce4ef}nav{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0}nav a,.card{border:1px solid #a9c5d2;border-radius:12px;padding:14px;text-decoration:none;background:white;color:#123d57}a{color:#126081}a:hover{text-decoration:underline}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}.card{display:block;font-weight:700;min-height:90px}.card img{display:block;width:100%;max-width:380px}.card small{display:block;font-weight:400;color:#425c70}.notice{background:#fff5da;border-left:4px solid #bb8b27;padding:13px 18px;margin:18px 0}section.page{background:white;border:1px solid #d8e3eb;border-radius:16px;margin:22px 0;padding:26px;overflow-wrap:anywhere}h2{color:#153e57;border-bottom:2px solid #d5e8ef;padding-bottom:7px}h3{color:#1c586e}table{border-collapse:collapse;width:100%;display:block;overflow:auto}td,th{border:1px solid #d4e1e9;padding:9px;text-align:left}th{background:#e5f0f5}pre{white-space:pre-wrap;background:#edf3f7;padding:16px;border-radius:8px}code{font-size:.9em}img,svg{max-width:100%;height:auto}details{border:1px solid #d8e3eb;border-radius:8px;padding:12px;margin:12px 0}footer{font-size:13px;color:#475e70;margin:30px 0}@media(max-width:600px){main{padding:12px}section.page{padding:16px}header{padding:22px}}"""
+def slug(s):
+    s=unicodedata.normalize("NFKD",s).encode("ascii","ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+","-",s).strip("-")
+def esc(s):return html.escape(str(s),quote=True)
+def read(path):
+    p=(ROOT/path).resolve()
+    if not p.is_relative_to(ROOT.resolve()) or not p.is_file():
+        raise ValueError("Missing or outside repository: "+str(path))
+    return p.read_text(encoding="utf-8")
+def asset(path):
+    # Only the versioned ATLAS visual assets. No arbitrary files or remote images.
+    if not re.fullmatch(r"\.atlas/visual/(hero|domain-\d\d)\.svg",str(path)):
+        return ""
+    data=read(path)
+    if re.search(r"<\s*script|<\s*foreignObject|\bon\w+\s*=|(?:href|src)\s*=",data,re.I):
+        raise ValueError("Unsafe visual asset: "+str(path))
+    return "data:image/svg+xml;base64,"+base64.b64encode(data.encode()).decode()
+def inventory():
+    pages={}
+    def add(path,title,key,domain=None):
+        if key in pages:raise ValueError("Duplicate page "+key)
+        read(path)
+        pages[key]={"path":str(path),"title":title,"domain":domain}
+    add("README.md","ATLAS","index")
+    add("Explorar/README.md","Explorar conocimiento","explorar")
+    add("Patrones/README.md","Patrones de seguridad","patrones")
+    entities=[]
+    for p in sorted(ROOT.glob("*/atlas-id.json")):
+        data=json.loads(read(p.relative_to(ROOT)))
+        if data.get("type")=="domain":
+            key=slug(data["name"])
+            add(p.parent.relative_to(ROOT)/"README.md",data["name"],key,data["id"][-2:])
+            entities.append((p.parent,key,data["id"][-2:]))
+    for directory,key,num in entities:
+        for marker in sorted(directory.rglob("atlas-id.json")):
+            if marker.parent==directory:continue
+            data=json.loads(read(marker.relative_to(ROOT)))
+            if data.get("type") not in ("capability","pattern"):continue
+            folder=marker.parent.relative_to(ROOT)
+            k=slug(data["name"])
+            add(folder/"README.md",data["name"],k,num)
+            if data["type"]=="pattern":
+                for file,title in [("Baseline.md","Parametría"),("Implementacion.md","Implementación"),("Operacion.md","Operación"),("Validacion.md","Validación")]:
+                    if (ROOT/folder/file).is_file():add(folder/file,data["name"]+" · "+title,k+"-"+slug(title),num)
+    for e in json.loads(read(".atlas/visual/pattern-catalog.json")):
+        add("Patrones/Fichas/"+e["slug"]+".md",e["name"],"referencia-"+e["slug"])
+        pages["referencia-"+e["slug"]]["reference"]=e
+    return pages
+def clean_md(text):
+    # Internal details not distributed. Technical code in explicitly selected
+    # engineering documents remains, as reference material requiring review.
+    text=re.sub(r"<details>\s*<summary>(?:Administraci[oó]n|Referencia t[eé]cnica)[\s\S]*?</details>","",text,flags=re.I)
+    text=re.sub(r"^!\[[^\n]*\]\([^\n]*\.svg\)\s*\n","",text,flags=re.M)
+    text=re.sub(r"^<[/]?(?:div|sub|details|summary)[^>]*>.*$", "", text, flags=re.M)
+    text=re.sub(r"\b(?:SP-\d{3}|CAP-[A-Z0-9-]+|PAT-[A-Z0-9-]+|DOM-\d{2})\b","referencia de origen",text)
+    return text
+def diagram(code):
+    # Render a simple static message/flow table rather than showing Mermaid source.
+    rows=[]
+    for line in code.splitlines():
+        m=re.match(r"\s*(\w+)\s*(?:-->>|->>)\s*(\w+)\s*:\s*(.*)",line)
+        if m:rows.append(m.groups());continue
+        m=re.match(r"\s*(\w+)\s*-->\|([^|]+)\|\s*(\w+)",line)
+        if m:rows.append((m[1],m[3],m[2]));continue
+    if not rows:return '<p class="notice">Diagrama pendiente de representación HTML. Consultar arquitectura en la biblioteca original.</p>'
+    labels={}
+    for line in code.splitlines():
+        m=re.match(r"\s*participant (\w+) as (.*)",line)
+        if m:labels[m[1]]=m[2]
+        for k,v in re.findall(r"(\w+)\[([^\]]+)\]",line):labels[k]=v
+    out=['<div class="notice">Flujos de arquitectura · representación estática</div><table><thead><tr><th>Origen</th><th>Comunicación</th><th>Destino</th></tr></thead><tbody>']
+    for a,b,msg in rows:out.append(f"<tr><td>{esc(labels.get(a,a))}</td><td>{esc(msg)}</td><td>{esc(labels.get(b,b))}</td></tr>")
+    return "".join(out)+"</tbody></table>"
+def make_renderer(pages,key,single):
+    md=MarkdownIt("commonmark",{"html":False,"linkify":False}).enable("table")
+    path=Path(pages[key]["path"])
+    by_path={e["path"]:k for k,e in pages.items()}
+    def target(k):return "#"+k if single else k+".html"
+    original=md.renderer.rules.get("fence")
+    def fence(tokens,idx,options,env):
+        t=tokens[idx]
+        if t.info.strip()=="mermaid":return diagram(t.content)
+        return original(tokens,idx,options,env) if original else "<pre><code>"+esc(t.content)+"</code></pre>"
+    md.renderer.rules["fence"]=fence
+    def rewrite(tokens):
+        for t in tokens:
+            if t.children:rewrite(t.children)
+            if t.type not in ("link_open","image"):continue
+            attr="href" if t.type=="link_open" else "src"
+            raw=t.attrGet(attr) or ""
+            u=urlsplit(raw)
+            if t.type=="image":
+                if u.scheme or u.netloc:
+                    t.attrSet("src","");continue
+                p=(ROOT/path.parent/unquote(u.path)).resolve()
+                t.attrSet("src",asset(p.relative_to(ROOT).as_posix()) if p.is_relative_to(ROOT.resolve()) else "")
+                continue
+            if u.scheme in ("https","http") and u.netloc:
+                t.attrSet("rel","noopener noreferrer");continue
+            if u.scheme or u.netloc:
+                t.attrSet("href","#");continue
+            if not u.path:
+                t.attrSet("href",target(key));continue
+            p=(ROOT/path.parent/unquote(u.path)).resolve()
+            rel=p.relative_to(ROOT).as_posix() if p.is_relative_to(ROOT.resolve()) else ""
+            if rel in by_path:t.attrSet("href",target(by_path[rel]))
+            elif rel.startswith("osa/patterns/sp-"):
+                # Source attribution rather than copying the internal source mirror.
+                e=pages[key].get("reference")
+                t.attrSet("href","https://www.opensecurityarchitecture.org/patterns/"+Path(rel).stem+"/" if e else target("patrones"))
+            elif rel=="osa/README.md":t.attrSet("href","https://www.opensecurityarchitecture.org/")
+            else:t.attrSet("href","#excluded")
+    def render(text):
+        env={}
+        tokens=md.parse(text,env)
+        rewrite(tokens)
+        return md.renderer.render(tokens,md.options,env)
+    return render
+def card(key,page,single):
+    href="#"+key if single else key+".html"
+    return f'<a class="card" href="{esc(href)}">{esc(page["title"])}</a>'
+def section(pages,key,single):
+    p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
+    body=""
+    if key=="index":
+        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones") or k=="dynamic-secrets")+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
+    elif "reference" in p:
+        e=p["reference"]
+        # Do not reproduce internal mirrors. The named reference remains usable.
+        body=render(clean_md(read(p["path"])))+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
+    else:body=render(clean_md(read(p["path"])))
+    return f'<section class="page" id="{esc(key)}"><h2>{esc(title)}</h2>{body}</section>'
+def shell(pages,keys,single,rev):
+    title="ATLAS · Biblioteca de seguridad" if single else pages[keys[0]]["title"]
+    nav=''.join(f'<a href="{("#" if single else "")+k+("" if single else ".html")}">{esc(pages[k]["title"])}</a>' for k in ("index","explorar","patrones"))
+    return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><style>{STYLE}</style></head><body><main><header><img alt="ATLAS" src="{asset(".atlas/visual/hero.svg")}"><h1>{esc(title)}</h1><p>Architecture · Security Engineering · Knowledge as Code</p></header><nav>{nav}</nav><aside class="notice"><strong>Borrador SAE · revisión previa a distribución.</strong> No constituye normativa autónoma ni aprobación de publicación.</aside><div id="excluded" class="notice">Los artefactos de administración e ingeniería interna no forman parte de esta exportación. Algunas referencias externas requieren acceso autorizado.</div>{"".join(section(pages,k,single) for k in keys)}<footer>ATLAS · revisión Git {esc(rev)} · Material de referencia sujeto a revisión técnica y de sensibilidad.</footer></main></body></html>'
+def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--output",default="dist/atlas-sharepoint")
+    parser.add_argument("--draft-review",action="store_true",required=True,help="Explicitly acknowledge that this is a review package, not publication")
+    args=parser.parse_args()
+    out=(ROOT/args.output).resolve()
+    if not out.is_relative_to((ROOT/"dist").resolve()) or out==(ROOT/"dist").resolve():
+        raise ValueError("Output must be a dedicated subfolder of dist/")
+    if out.exists():raise ValueError("Output already exists; use a new directory to avoid stale or overwritten files")
+    pages=inventory()
+    rev=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()[:12]
+    out.mkdir(parents=True)
+    allpage=shell(pages,list(pages),True,rev)
+    if len(allpage.encode())>10_000_000:raise ValueError("Single HTML exceeds conservative 10 MB limit")
+    (out/"ATLAS.html").write_text(allpage,encoding="utf-8")
+    folder=out/"paginas";folder.mkdir()
+    for key in pages:
+        data=shell(pages,[key],False,rev)
+        if len(data.encode())>10_000_000:raise ValueError("Page too large: "+key)
+        (folder/(key+".html")).write_text(data,encoding="utf-8")
+    with zipfile.ZipFile(out/"ATLAS-paginas.zip","w",zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(folder.glob("*.html")):z.write(p,p.name)
+    print(json.dumps({"status":"draft_review","pages":len(pages),"output":str(out),"published":False},ensure_ascii=False))
+if __name__=="__main__":main()
