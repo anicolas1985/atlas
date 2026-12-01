@@ -166,12 +166,12 @@ def make_renderer(pages,key,single):
     return render
 def card(key,page,single):
     href="#"+key if single else key+".html"
-    return f'<a class="card" aria-label="{esc(page["title"])}" href="{esc(href)}">' + (f'<img alt="" src="{asset(".atlas/visual/domain-"+page["domain"]+".svg")}">' if page.get("domain") else esc(page["title"])) + '</a>'
+    return f'<a class="card" aria-label="{esc(page["title"])}" href="{esc(href)}">' + (f'<img alt="" src="{asset(".atlas/visual/domain-"+page["domain"]+".svg")}">' if page.get("domain") and re.fullmatch(r"\d\d\. [^/]+/README\.md",page["path"]) else esc(page["title"])) + '</a>'
 def section(pages,key,single):
     p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
     body=""
     if key=="index":
-        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones","engineering-hub","fuentes-f01","patrones-capacidad","pat-iam-dynamic-secrets","pat-07-api-rest-oauth-jwt"))+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
+        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and re.fullmatch(r"\d\d\. [^/]+/README\.md",e["path"]))+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones","engineering-hub","fuentes-f01","patrones-capacidad","pat-iam-dynamic-secrets","pat-07-api-rest-oauth-jwt"))+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
     elif "reference" in p:
         e=p["reference"]
         # Explicitly include only the 55 registered external references, not internal files.
