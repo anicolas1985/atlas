@@ -56,46 +56,67 @@ def _url(enlace, carpeta):
     return BASE + quote(destino, safe="/") + (almohadilla + quote(ancla, safe="-_") if ancla else "")
 
 
-def construir(datos, carpeta):
-    """Devuelve el texto Mermaid (sin las vallas ```) para los datos de un patrón."""
-    lineas = ["flowchart TB"]
-    clics = []
+def construir(datos, carpeta=None):
+    """Devuelve el Mermaid (sin vallas) de la vista por etapas: una sola fila, solo las etapas.
+
+    Los controles y los enlaces van en la tabla que acompaña al diagrama (`tabla_etapas`),
+    porque los enlaces `click` de Mermaid pueden estar bloqueados según dónde se vea.
+    """
     etapas = datos["etapas"]
+    lineas = ["flowchart LR"]
     for i, etapa in enumerate(etapas, 1):
-        lineas.append(f' subgraph S{i}["Etapa {_etiqueta(etapa["nombre"])}"]')
-        lineas.append("  direction TB")
-        lineas.append(f'  E{i}["{_etiqueta(etapa["nombre"])}"]')
-        for j, control in enumerate(etapa.get("controles", []), 1):
-            nodo = f"c{i}_{j}"
-            lineas.append(f'  E{i} --> {nodo}["{_etiqueta(control["nombre"])}"]')
-            if control.get("enlace"):
-                clics.append((nodo, _url(control["enlace"], carpeta)))
-        lineas.append(" end")
+        n = len(etapa.get("controles", []))
+        lineas.append(f'  E{i}["{_etiqueta(etapa["nombre"])}<br/>{n} control{"" if n == 1 else "es"}"]:::etapa')
     if len(etapas) > 1:
-        lineas.append(" " + " --> ".join(f"E{i}" for i in range(1, len(etapas) + 1)))
+        lineas.append("  " + " --> ".join(f"E{i}" for i in range(1, len(etapas) + 1)))
     if datos.get("ciclo") and len(etapas) > 1:
-        lineas.append(f' E{len(etapas)} -. "{_etiqueta(datos["ciclo"])}" .-> E1')
-    ids_grupo = []
-    for k, grupo in enumerate(datos.get("grupos", []), 1):
-        gid = f"G{k}"
-        ids_grupo.append(gid)
-        lineas.append(f' subgraph {gid}["{_etiqueta(grupo["titulo"])}"]')
-        lineas.append("  direction LR")
-        items = []
-        for j, item in enumerate(grupo["items"], 1):
-            nodo = f"g{k}_{j}"
-            items.append(nodo)
-            lineas.append(f'  {nodo}["{_etiqueta(item["nombre"])}"]')
-            if item.get("enlace"):
-                clics.append((nodo, _url(item["enlace"], carpeta)))
-        if len(items) > 1:
-            lineas.append("  " + " ~~~ ".join(items))
-        lineas.append(" end")
-    if ids_grupo:
-        lineas.append(" " + " ~~~ ".join([f"E{len(etapas)}"] + ids_grupo))
-    for nodo, url in clics:
-        lineas.append(f' click {nodo} "{url}" "{TOOLTIP}" _blank')
+        lineas.append(f'  E{len(etapas)} -. "{_etiqueta(datos["ciclo"])}" .-> E1')
+    lineas.append("  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px")
     return "\n".join(lineas)
+
+
+def _enlace_md(enlace, carpeta=None):
+    """Enlace Markdown relativo al README del patrón (funciona en GitHub aunque `click` esté bloqueado)."""
+    if enlace.startswith(("http://", "https://")):
+        return enlace
+    ruta, almohadilla, ancla = enlace.partition("#")
+    return quote(ruta, safe="/.") + (almohadilla + ancla if ancla else "")
+
+
+def _vinculo(nombre, enlace):
+    return f"[{_celda(nombre)}]({_enlace_md(enlace)})" if enlace else _celda(nombre)
+
+
+def tabla_etapas(datos):
+    """Tabla Etapa -> Control -> Dónde se define o se prueba, con enlaces relativos."""
+    filas = ["| Etapa | Control | Dónde se define o se prueba |", "|---|---|---|"]
+    for etapa in datos["etapas"]:
+        for k, c in enumerate(etapa.get("controles", [])):
+            destino = _vinculo(c["enlace"], c["enlace"]) if c.get("enlace") else "—"
+            filas.append(f"| {_celda(etapa['nombre']) if k == 0 else ''} | {_celda(c['nombre'])} | {destino} |")
+    return "\n".join(filas)
+
+
+def listas_grupos(datos):
+    """Un bloque por grupo (amenazas, fundamentos, patrones relacionados) con enlaces relativos."""
+    out = []
+    for g in datos.get("grupos", []):
+        items = " · ".join(_vinculo(i["nombre"], i.get("enlace")) for i in g["items"])
+        out.append(f"**{_celda(g['titulo'])}:** {items}")
+    return "\n\n".join(out)
+
+
+def construir_vista(datos, carpeta=None):
+    """Contenido completo del bloque `atlas:diagrama`: diagrama, leyenda, tabla y grupos."""
+    partes = [f"```mermaid\n{construir(datos, carpeta)}\n```",
+              "_Leyenda: la flecha continua marca la secuencia entre etapas"
+              + (f"; la punteada, «{_etiqueta(datos['ciclo'])}» (mejora continua)" if datos.get("ciclo") else "")
+              + ". Los enlaces de la tabla son relativos y se pueden usar desde cualquier vista._",
+              tabla_etapas(datos)]
+    grupos = listas_grupos(datos)
+    if grupos:
+        partes.append(grupos)
+    return "\n\n".join(partes)
 
 
 def actualizar(readme, mermaid, nombre="diagrama"):
@@ -173,7 +194,7 @@ def main(raiz, solo_comprobar):
         original = texto = readme.read_text(encoding="utf8")
         if (carpeta / "diagrama.json").exists():
             datos = json.loads((carpeta / "diagrama.json").read_text(encoding="utf8"))
-            texto = actualizar(texto, construir(datos, rel))
+            texto = _reemplazar(texto, construir_vista(datos, rel), INICIO, FIN, "diagrama")
         if (carpeta / "parametros.json").exists():
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",

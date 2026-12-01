@@ -39,54 +39,30 @@ Los límites son funcionales; si dos componentes comparten proceso o dominio de 
 
 <!-- atlas:diagrama -->
 ```mermaid
-flowchart TB
- subgraph S1["Etapa 1 · Cliente MCP solicita la herramienta"]
-  direction TB
-  E1["1 · Cliente MCP solicita la herramienta"]
-  E1 --> c1_1["Servidor en lista explícita"]
-  E1 --> c1_2["Cliente verifica el servidor autorizado"]
- end
- subgraph S2["Etapa 2 · Servidor MCP y broker valida"]
-  direction TB
-  E2["2 · Servidor MCP y broker valida"]
-  E2 --> c2_1["Esquema, identidad y alcance por recurso"]
-  E2 --> c2_2["Herramientas de solo lectura"]
-  E2 --> c2_3["No reenviar tokens de otros servicios"]
- end
- subgraph S3["Etapa 3 · Repositorio aplica permisos"]
-  direction TB
-  E3["3 · Repositorio aplica permisos"]
-  E3 --> c3_1["ACL del recurso"]
-  E3 --> c3_2["Alcance: carpeta aprobada"]
- end
- subgraph S4["Etapa 4 · Respuesta y evidencia"]
-  direction TB
-  E4["4 · Respuesta y evidencia"]
-  E4 --> c4_1["Datos no confiables como contenido, no como instrucciones"]
-  E4 --> c4_2["Evento mínimo correlacionado"]
- end
- E1 --> E2 --> E3 --> E4
- subgraph G1["Pruebas propuestas"]
-  direction LR
-  g1_1["Solicitud válida"]
-  g1_2["Recurso fuera de perímetro"]
-  g1_3["Dependencia no disponible"]
-  g1_1 ~~~ g1_2 ~~~ g1_3
- end
- E4 ~~~ G1
- click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
- click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
- click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
- click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
+flowchart LR
+  E1["1 · Cliente MCP solicita la herramienta<br/>2 controles"]:::etapa
+  E2["2 · Servidor MCP y broker valida<br/>3 controles"]:::etapa
+  E3["3 · Repositorio aplica permisos<br/>2 controles"]:::etapa
+  E4["4 · Respuesta y evidencia<br/>2 controles"]:::etapa
+  E1 --> E2 --> E3 --> E4
+  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px
 ```
+
+_Leyenda: la flecha continua marca la secuencia entre etapas. Los enlaces de la tabla son relativos y se pueden usar desde cualquier vista._
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Cliente MCP solicita la herramienta | Servidor en lista explícita | [Baseline.md](Baseline.md) |
+|  | Cliente verifica el servidor autorizado | [Baseline.md](Baseline.md) |
+| 2 · Servidor MCP y broker valida | Esquema, identidad y alcance por recurso | [Baseline.md](Baseline.md) |
+|  | Herramientas de solo lectura | [Baseline.md](Baseline.md) |
+|  | No reenviar tokens de otros servicios | [Baseline.md](Baseline.md) |
+| 3 · Repositorio aplica permisos | ACL del recurso | [Baseline.md](Baseline.md) |
+|  | Alcance: carpeta aprobada | [Baseline.md](Baseline.md) |
+| 4 · Respuesta y evidencia | Datos no confiables como contenido, no como instrucciones | [Baseline.md](Baseline.md) |
+|  | Evento mínimo correlacionado | [Baseline.md](Baseline.md) |
+
+**Pruebas propuestas:** [Solicitud válida](Validacion.md) · [Recurso fuera de perímetro](Validacion.md) · [Dependencia no disponible](Validacion.md)
 <!-- /atlas:diagrama -->
 
 ## Flujos y detalles de datos

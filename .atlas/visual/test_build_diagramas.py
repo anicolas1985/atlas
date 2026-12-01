@@ -17,17 +17,27 @@ CARPETA = "10. Área/Cap/Patrones/Mi patrón"
 
 
 class Pruebas(unittest.TestCase):
-    def test_estructura_y_clics(self):
+    def test_vista_en_una_fila(self):
         m = b.construir(DATOS, CARPETA)
-        self.assertTrue(m.startswith("flowchart TB"))
+        self.assertTrue(m.startswith("flowchart LR"))
         self.assertIn("E1 --> E2", m)
         self.assertIn('E2 -. "mejorar" .-> E1', m)
-        self.assertIn("g1_1 ~~~ g1_2", m)
-        self.assertIn(b.BASE + "10.%20%C3%81rea/Cap/Patrones/Mi%20patr%C3%B3n/Baseline.md", m)
-        self.assertIn("Validacion.md#caso", m)
-        self.assertIn(b.BASE + "10.%20%C3%81rea/Cap/Patrones.md", m)  # sube dos niveles
-        self.assertNotIn('"comillas"', m)
-        self.assertNotIn("click g1_2", m)  # sin enlace, sin clic
+        self.assertIn("1 control\"]", m)  # singular
+        self.assertIn("classDef etapa", m)
+        self.assertNotIn("click", m)  # los enlaces van en la tabla, no en clics
+        self.assertNotIn("subgraph", m)
+
+    def test_tabla_con_enlaces_relativos(self):
+        t = b.tabla_etapas(DATOS)
+        self.assertIn("[Baseline.md](Baseline.md)", t)
+        self.assertIn("[Validacion.md#caso](Validacion.md#caso)", t)
+        self.assertNotIn("https://", t)  # relativos: funcionan en cualquier rama
+
+    def test_vista_completa_incluye_grupos_y_leyenda(self):
+        v = b.construir_vista(DATOS, CARPETA)
+        self.assertIn("```mermaid", v)
+        self.assertIn("_Leyenda:", v)
+        self.assertIn("**Grupo:** [X](../../Patrones.md) · Y", v)  # sin enlace queda como texto
 
     def test_actualizar_es_idempotente(self):
         readme = f"# T\n{b.INICIO}\nviejo\n{b.FIN}\nresto\n"
