@@ -15,12 +15,12 @@ Si la identidad expira o el emisor deja de ser confiable, denegar nuevas entrega
 ## Verificación y current
 **identidad-de-cargas-de-trabajo-aceptacion.** Contrastar una carga habilitada con otra de distinto ambiente y registrar identidad y resultado. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
-[Identidad y autenticación](../../fundamentos/contexto-previo.md) · [Implementaciones, gaps y excepciones](../../../_interno/registros/README.md) · [Controles del catálogo](../../../_interno/controles-internos/README.md)
+[Identidad y autenticación](../00-fundamentos/contexto-previo.md) · [Implementaciones, gaps y excepciones](../../_interno/registros/README.md) · [Controles del catálogo](../../_interno/controles-internos/README.md)
 
 ## Referencias del dominio
 
-[Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../../patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](../../controles/rechazo-de-identidad-de-otro-ambiente.md)
+[Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../compartidos/patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](controles/rechazo-de-identidad-de-otro-ambiente.md)
 
 ## Alcance de las fuentes
 
-[infraestructura cloud y kubernetes, §3.8](../../../_interno/marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
+[infraestructura cloud y kubernetes, §3.8](../../_interno/marcos-y-fuentes/normativa-interna/si-nor-09/infraestructura-cloud-y-kubernetes.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

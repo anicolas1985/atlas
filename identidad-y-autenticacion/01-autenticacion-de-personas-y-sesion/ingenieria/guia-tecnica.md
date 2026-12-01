@@ -4,7 +4,7 @@
 
 ## Antes de implementar
 
-Responder [preguntas rectoras](../preguntas-rectoras.md) y elegir [arquitectura](../arquitecturas/README.md). Identificar responsables, dependencias y fronteras.
+Responder [preguntas rectoras](../../00-fundamentos/preguntas-rectoras.md) y elegir [arquitectura](../README.md). Identificar responsables, dependencias y fronteras.
 
 ## Diseño e implementación
 
@@ -20,4 +20,4 @@ Identificar RP, IdP y tipo de cliente; usar Authorization Code con PKCE cuando c
 
 Ejecutar en ambiente autorizado, conservar resultado esperado/observado y evidencia minimizada; versionar configuración y pruebas. Definir reversión y repetir pruebas cuando cambien permisos o fronteras.
 
-[Mapa de amenazas](../controles/amenazas-y-pruebas.md) · [OSA SP-032](https://www.opensecurityarchitecture.org/patterns/sp-032/) · [Dominio](../README.md)
+[Mapa de amenazas](../../compartidos/amenazas-y-pruebas.md) · [OSA SP-032](https://www.opensecurityarchitecture.org/patterns/sp-032/) · [Dominio](../../README.md)

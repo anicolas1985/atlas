@@ -4,46 +4,23 @@ Establecer identidades de personas y cargas, sesiones y recuperación de autenti
 
 [Volver a ATLAS](../README.md)
 
-```mermaid
-flowchart LR
-    N0["Persona o carga"]
-    N1["Proveedor de identidad"]
-    N2["Validación de token"]
-    N3["Aplicación"]
-    N0 --> N1 --> N2 --> N3
-```
+## Temas del dominio
 
-## Encontrá lo que necesitás
+| Orden | Tema | Qué resuelve |
+|---|---|---|
+| 00 | [Fundamentos](00-fundamentos/README.md) | Contexto previo y preguntas rectoras del dominio. |
+| 01 | [Autenticación de personas y sesión](01-autenticacion-de-personas-y-sesion/README.md) | Verificar a la persona y mantener la sesión con confianza acotada. |
+| 02 | [Enrolamiento y recuperación](02-enrolamiento-y-recuperacion/README.md) | Registrar autenticadores y recuperar el acceso sin degradar la confianza. **Pendiente de contenido.** |
+| 03 | [Identidad de cargas de trabajo](03-identidad-de-cargas-de-trabajo/README.md) | Establecer la identidad de servicios y procesos sin credenciales de persona. |
 
-| Necesidad | Acceso |
-|---|---|
-| Diseñar o revisar | [Arquitecturas](arquitecturas/README.md) |
-| Elegir una solución recurrente | [Patrones](patrones/README.md) |
-| Implementar o integrar | [Ingenierías](ingenierias/README.md) |
-| Verificar y aportar evidencia | [Controles y validaciones](controles/README.md) |
-| Entender el alcance | [Fundamentos](fundamentos/README.md) |
-| Consultar fuentes y normativa | [Referencias](referencias/README.md) |
-| Evaluar una solución | [Preguntas rectoras](preguntas-rectoras.md) |
+## Compartidos
 
-## Profundización técnica
+Ítems que aplican a más de un tema, escritos una sola vez.
 
-- [Amenazas, controles y pruebas](controles/amenazas-y-pruebas.md)
-- [Guía de ingeniería e implementación](ingenierias/guia-tecnica.md)
+- [Amenazas y pruebas](compartidos/amenazas-y-pruebas.md)
+- [Vinculación de identidad y contexto](compartidos/patrones/vinculacion-de-identidad-y-contexto.md)
 
-## Arquitecturas disponibles
-
-- [Autenticación de personas y gestión de sesión](arquitecturas/autenticacion-de-personas-y-gestion-de-sesion/README.md)
-- [Enrolamiento y recuperación de autenticadores](arquitecturas/enrolamiento-y-recuperacion-de-autenticadores/README.md)
-- [Identidad de cargas de trabajo](arquitecturas/identidad-de-cargas-de-trabajo/README.md)
-
-## Dominios relacionados
-
-- [Autorización y accesos](../autorizacion-y-accesos/README.md)
-- [Secretos y variables](../secretos-y-variables/README.md)
-- [Criptografía y certificados](../criptografia-y-certificados/README.md)
-- [Fraude digital](../fraude-digital/README.md)
-
-## Conocimiento de referencia OSA
+## Relación con OSA
 
 - [CA-04 · Identidad y accesos](../osa/capacidades/CA-04/README.md)
 - [Catálogo completo de patrones](../osa/patrones/README.md)

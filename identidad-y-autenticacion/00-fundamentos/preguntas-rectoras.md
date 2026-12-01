@@ -9,4 +9,4 @@ Responder por solución y ambiente; registrar decisión, responsable, evidencia 
 - ¿Cómo se revocan sesiones y separan ambientes?
 - ¿Qué dependencia de otro dominio condiciona la decisión y quién mantiene el control?
 
-[Volver al dominio](README.md)
+[Volver al dominio](../README.md)

@@ -15,12 +15,12 @@ Una sesión revocada debe perder acceso dentro del plazo justificado en el perfi
 ## Verificación y current
 **autenticacion-de-personas-y-gestion-de-sesion-aceptacion.** Probar vencimiento, revocación y sesión concurrente en todos los componentes que la aceptan. Registrar versión, ambiente, resultado y límites observados. Un cambio de la política, el mecanismo o la frontera que sustentó la prueba exige revisar el alcance afectado.
 ## Navegación
-[Identidad y autenticación](../../fundamentos/contexto-previo.md) · [Implementaciones, gaps y excepciones](../../../_interno/registros/README.md) · [Controles del catálogo](../../../_interno/controles-internos/README.md)
+[Identidad y autenticación](../00-fundamentos/contexto-previo.md) · [Implementaciones, gaps y excepciones](../../_interno/registros/README.md) · [Controles del catálogo](../../_interno/controles-internos/README.md)
 
 ## Referencias del dominio
 
-[Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../../patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](../../controles/rechazo-de-identidad-de-otro-ambiente.md)
+[Vista de contexto](vistas/contexto.md) · [Patrón: Vinculación de identidad y contexto](../compartidos/patrones/vinculacion-de-identidad-y-contexto.md) · [Criterio compartido: Rechazo de identidad de otro ambiente](../03-identidad-de-cargas-de-trabajo/controles/rechazo-de-identidad-de-otro-ambiente.md)
 
 ## Alcance de las fuentes
 
-[web, §3.4](../../../_interno/marcos-y-fuentes/normativa-interna/si-nor-09/web.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.
+[web, §3.4](../../_interno/marcos-y-fuentes/normativa-interna/si-nor-09/web.md). Referencia de revisión para el ámbito indicado. Los detalles del target son criterios de ingeniería propuestos; cualquier obligación específica debe cotejarse con el texto vigente.

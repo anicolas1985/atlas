@@ -15,4 +15,4 @@ flowchart LR
 
 [Contexto anterior](contexto-previo.md)
 
-[Preguntas rectoras](../preguntas-rectoras.md) · [Referencias](../referencias/README.md)
+[Preguntas rectoras](preguntas-rectoras.md) · [Referencias](../referencias/README.md)

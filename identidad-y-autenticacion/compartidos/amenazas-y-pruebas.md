@@ -10,4 +10,4 @@
 
 Registrar ambiente, versión, responsable, aplicabilidad, evidencia y brechas.
 
-[Guía de ingeniería](../ingenierias/guia-tecnica.md) · [Preguntas rectoras](../preguntas-rectoras.md) · [Dominio](../README.md)
+[Guía de ingeniería](../01-autenticacion-de-personas-y-sesion/ingenieria/guia-tecnica.md) · [Preguntas rectoras](../00-fundamentos/preguntas-rectoras.md) · [Dominio](../README.md)
