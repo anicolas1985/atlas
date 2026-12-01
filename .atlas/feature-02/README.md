@@ -49,3 +49,7 @@ En .atlas/feature-02/derived: graph.json, coverage.json, Dashboard.md, source-in
 ## Límites
 
 Renombres: conservar ID estable y usar git mv; revisar propuesta antes de aplicar. Reparador de enlaces inline simples; no valida anchors, enlaces HTML ni enlaces externos. No hay validación empírica, ingestión automática, integración OSCAL completa, ni promoción/publicación automática. El workflow de esta rama se dispara por push; los disparos manuales y programados desde la rama predeterminada no se presumen disponibles. No se altera main.
+
+## Informes de CI
+
+Cada push a la rama de construcción genera un artefacto privado de revisión ATLAS-F02-reports y, si la exportación pasa la auditoría, ATLAS-HTML-review. Retención configurada de 7 días. No se publican a SharePoint ni se promueve contenido. La comprobación HTML valida destinos internos e IDs duplicados, no el render visual ni la compatibilidad con SharePoint. Los enlaces excluidos del perímetro de exportación se contabilizan por separado.
