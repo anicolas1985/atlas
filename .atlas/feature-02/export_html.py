@@ -153,7 +153,7 @@ def make_renderer(pages,key,single):
     return render
 def card(key,page,single):
     href="#"+key if single else key+".html"
-    return f'<a class="card" href="{esc(href)}">' + (f'<img alt="" src="{asset(".atlas/visual/domain-"+page["domain"]+".svg")}">' if page.get("domain") else esc(page["title"])) + '</a>'
+    return f'<a class="card" aria-label="{esc(page["title"])}" href="{esc(href)}">' + (f'<img alt="" src="{asset(".atlas/visual/domain-"+page["domain"]+".svg")}">' if page.get("domain") else esc(page["title"])) + '</a>'
 def section(pages,key,single):
     p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
     body=""
@@ -186,6 +186,7 @@ def main():
     if out.exists():raise ValueError("Output already exists; use a new directory to avoid stale or overwritten files")
     pages=inventory()
     rev=subprocess.check_output(["git","-C",str(ROOT),"rev-parse","HEAD"],text=True).strip()[:12]
+    if subprocess.check_output(["git","-C",str(ROOT),"status","--porcelain","--untracked-files=no"],text=True).strip():rev+=" (cambios locales)"
     out.mkdir(parents=True)
     allpage=shell(pages,list(pages),True,rev)
     if len(allpage.encode())>10_000_000:raise ValueError("Single HTML exceeds conservative 10 MB limit")
