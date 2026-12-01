@@ -11,3 +11,5 @@
 | Control y artefacto | [Parametría](../04.%20Identidades%20y%20Accesos/Gestión%20de%20Secretos/Patrones/Dynamic%20Secrets/Baseline.md) · [Pruebas](../04.%20Identidades%20y%20Accesos/Gestión%20de%20Secretos/Patrones/Dynamic%20Secrets/Validacion.md) |
 
 Índice inicial; cobertura restante pendiente.
+
+[Índice por identificador persistente](Por-ID.md)
