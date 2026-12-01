@@ -40,6 +40,9 @@ def inventory():
     add("README.md","ATLAS","index")
     add("Explorar/README.md","Explorar conocimiento","explorar")
     add("Patrones/README.md","Patrones de seguridad","patrones")
+    add(".atlas/feature-01/README.md","Modelo transversal","f01")
+    add(".atlas/feature-01/Engineering-Hub.md","Architecture & Engineering Hub","engineering-hub")
+    add(".atlas/feature-01/Fuentes.md","Fuentes y autoridad","fuentes-f01")
     entities=[]
     for p in sorted(ROOT.glob("*/atlas-id.json")):
         data=json.loads(read(p.relative_to(ROOT)))
@@ -47,6 +50,8 @@ def inventory():
             key=slug(data["name"])
             add(p.parent.relative_to(ROOT)/"README.md",data["name"],key,data["id"][-2:])
             entities.append((p.parent,key,data["id"][-2:]))
+            engineering=p.parent.relative_to(ROOT)/"Ingeniería.md"
+            if (ROOT/engineering).is_file():add(engineering,data["name"]+" · Ingeniería",key+"-engineering",data["id"][-2:])
     for directory,key,num in entities:
         for marker in sorted(directory.rglob("atlas-id.json")):
             if marker.parent==directory:continue
@@ -55,9 +60,15 @@ def inventory():
             folder=marker.parent.relative_to(ROOT)
             k=slug(data["name"])
             add(folder/"README.md",data["name"],k,num)
+            if data["type"]=="capability":
+                engineering=folder/"Ingeniería.md"
+                if (ROOT/engineering).is_file():add(engineering,data["name"]+" · Ingeniería",k+"-engineering",num)
             if data["type"]=="pattern":
                 for file,title in [("Baseline.md","Parametría"),("Implementacion.md","Implementación"),("Operacion.md","Operación"),("Validacion.md","Validación")]:
                     if (ROOT/folder/file).is_file():add(folder/file,data["name"]+" · "+title,k+"-"+slug(title),num)
+    api=Path("07. Product Security y DevSecOps/Seguridad de APIs/Patrones/API REST")
+    for file,title,key in [("README.md","API REST · OAuth y JWT","api-rest-oauth-jwt"),("Validacion.md","API REST · Validación","api-rest-validacion"),("config.yaml","API REST · Configuración de laboratorio","api-rest-config"),("openapi.yaml","API REST · Contrato OpenAPI","api-rest-openapi")]:
+        if (ROOT/api/file).is_file():add(api/file,title,key,"07")
     for e in json.loads(read(".atlas/visual/pattern-catalog.json")):
         add("Patrones/Fichas/"+e["slug"]+".md",e["name"],"referencia-"+e["slug"])
         pages["referencia-"+e["slug"]]["reference"]=e
@@ -76,8 +87,10 @@ def diagram(code):
     for line in code.splitlines():
         m=re.match(r"\s*(\w+)\s*(?:-->>|->>)\s*(\w+)\s*:\s*(.*)",line)
         if m:rows.append(m.groups());continue
-        m=re.match(r"\s*(\w+)\s*-->\|([^|]+)\|\s*(\w+)",line)
+        m=re.match(r"\s*(\w+)(?:\[[^\n]*?\]|\{[^\n]*?\})?\s*-->\|([^|]+)\|\s*(\w+)",line)
         if m:rows.append((m[1],m[3],m[2]));continue
+        m=re.match(r"\s*(\w+)(?:\[[^\n]*?\]|\{[^\n]*?\})?\s*-->\s*(\w+)",line)
+        if m:rows.append((m[1],m[2],"Flujo"));continue
     if not rows:return '<p class="notice">Diagrama pendiente de representación HTML. Consultar arquitectura en la biblioteca original.</p>'
     labels={}
     for line in code.splitlines():
@@ -142,7 +155,7 @@ def make_renderer(pages,key,single):
             elif rel.startswith("osa/patterns/sp-"):
                 # Source attribution rather than copying the internal source mirror.
                 e=pages[key].get("reference")
-                t.attrSet("href","https://www.opensecurityarchitecture.org/patterns/"+Path(rel).stem+"/" if e else target("patrones"))
+                t.attrSet("href","https://www.opensecurityarchitecture.org/patterns/"+Path(rel).stem+"/" if re.fullmatch(r"sp-\d{3}",Path(rel).stem) else target("patrones"))
             elif rel=="osa/README.md":t.attrSet("href","https://www.opensecurityarchitecture.org/")
             else:t.attrSet("href","#excluded")
     def render(text):
@@ -158,7 +171,7 @@ def section(pages,key,single):
     p=pages[key];title=p["title"];render=make_renderer(pages,key,single)
     body=""
     if key=="index":
-        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones") or k=="dynamic-secrets")+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
+        body='<h2>Mapa de capacidades</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if e.get("domain") and e["path"].count("/")==1)+'</div><h2>Explorar</h2><div class="grid">'+''.join(card(k,e,single) for k,e in pages.items() if k in ("explorar","patrones","engineering-hub","fuentes-f01","dynamic-secrets","api-rest-oauth-jwt"))+'</div><p>Biblioteca de referencia, en construcción. El conocimiento no constituye normativa autónoma.</p>'
     elif "reference" in p:
         e=p["reference"]
         # Explicitly include only the 55 registered external references, not internal files.
@@ -169,12 +182,14 @@ def section(pages,key,single):
         original=re.sub(r"^# [^\n]+\n","",original,count=1)
         # Preserve technical control mappings in a collapsed source section.
         body=render(clean_md(read(p["path"])))+'<details><summary>Documentación de referencia original (idioma de origen)</summary>'+render(original)+'</details>'+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
+    elif p["path"].endswith(".yaml"):
+        body="<p>Ejemplo sintético sujeto a revisión; no configuración corporativa.</p><pre><code>"+esc(read(p["path"]))+"</code></pre>"
     else:body=render(clean_md(read(p["path"])))
     return f'<section class="page" id="{esc(key)}"><h2>{esc(title)}</h2>{body}</section>'
 def shell(pages,keys,single,rev):
     title="ATLAS · Biblioteca de seguridad" if single else pages[keys[0]]["title"]
-    nav=''.join(f'<a href="{("#" if single else "")+k+("" if single else ".html")}">{esc(pages[k]["title"])}</a>' for k in ("index","explorar","patrones"))
-    return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><style>{STYLE}</style></head><body><main><header><img alt="ATLAS" src="{asset(".atlas/visual/hero.svg")}"><h1>{esc(title)}</h1><p>Architecture · Security Engineering · Knowledge as Code</p></header><nav>{nav}</nav><aside class="notice"><strong>Borrador SAE · revisión previa a distribución.</strong> No constituye normativa autónoma ni aprobación de publicación.</aside><div id="excluded" class="notice">Los artefactos de administración e ingeniería interna no forman parte de esta exportación. Algunas referencias externas requieren acceso autorizado.</div>{"".join(section(pages,k,single) for k in keys)}<footer>ATLAS · revisión Git {esc(rev)} · Material de referencia sujeto a revisión técnica y de sensibilidad.</footer></main></body></html>'
+    nav=''.join(f'<a href="{("#" if single else "")+k+("" if single else ".html")}">{esc(pages[k]["title"])}</a>' for k in ("index","explorar","patrones","engineering-hub"))
+    return f'<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(title)}</title><style>{STYLE}</style></head><body><main><header><img alt="ATLAS" src="{asset(".atlas/visual/hero.svg")}"><h1>{esc(title)}</h1><p>Architecture · Security Engineering · Knowledge as Code</p></header><nav>{nav}</nav><aside class="notice"><strong>Borrador SAE · revisión previa a distribución.</strong> No constituye normativa autónoma ni aprobación de publicación.</aside><div id="excluded" class="notice">Los artefactos internos no seleccionados, incluyendo .engineering, no forman parte de esta exportación. Algunas referencias externas requieren acceso autorizado.</div>{"".join(section(pages,k,single) for k in keys)}<footer>ATLAS · revisión Git {esc(rev)} · Material de referencia sujeto a revisión técnica y de sensibilidad.</footer></main></body></html>'
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--output",default="dist/atlas-sharepoint")
