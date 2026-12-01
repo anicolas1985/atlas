@@ -1,3 +1,5 @@
+![ATLAS · Arquitectura de seguridad](../../../../.atlas/visual/domain-04.svg)
+
 [Patrón](README.md)
 # Operación
 
