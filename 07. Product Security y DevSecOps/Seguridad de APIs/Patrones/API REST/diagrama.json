@@ -1,4 +1,8 @@
 {
+  "historia": {
+    "problema": "Un cliente pide `GET /v1/resources/r-123`. Para responder sin riesgo hay que resolver, en orden, cuatro preguntas: quién es, si su credencial vale, si puede ver *ese* objeto de *ese* tenant y si queda rastro de lo que pasó. Cuando una falla aparecen las amenazas de OWASP API Security 2023 que cubre este patrón: acceso a objetos ajenos, autenticación rota, exceso de datos, consumo sin límite, rutas olvidadas y pérdida de telemetría.",
+    "idea": "Ninguna capa decide sola. El WAF filtra tráfico pero no conoce permisos; el Gateway valida el token pero no sabe de quién es cada objeto; solo el backend puede decidirlo. Por eso el recorrido tiene cinco etapas y cada una responde una pregunta distinta."
+  },
   "etapas": [
     {
       "nombre": "1 · Cliente obtiene el token",
@@ -11,7 +15,9 @@
           "nombre": "Redirect URI exacta",
           "enlace": "config.yaml"
         }
-      ]
+      ],
+      "pregunta": "¿Cómo obtiene el cliente una credencial difícil de interceptar o reutilizar?",
+      "si_falla": "un código o token robado podría usarse desde otro cliente (RFC 9700 describe este riesgo)."
     },
     {
       "nombre": "2 · Borde filtra el tráfico",
@@ -20,7 +26,9 @@
           "nombre": "WAF y protección volumétrica",
           "enlace": "README.md#detalle-de-interfaces-y-datos"
         }
-      ]
+      ],
+      "pregunta": "¿Es tráfico legítimo y soportable?",
+      "si_falla": "el volumen o el tráfico malicioso llega hasta la identidad y el backend. El WAF es opcional en este patrón: depende del riesgo de la API."
     },
     {
       "nombre": "3 · Gateway valida el token",
@@ -37,7 +45,9 @@
           "nombre": "Cuota por sujeto",
           "enlace": "Validacion.md"
         }
-      ]
+      ],
+      "pregunta": "¿El token es auténtico, vigente y emitido para esta API?",
+      "si_falla": "responde 401 y no consulta al backend (caso V02)."
     },
     {
       "nombre": "4 · Backend autoriza el objeto",
@@ -54,7 +64,9 @@
           "nombre": "Backend no alcanzable desde internet",
           "enlace": "Validacion.md"
         }
-      ]
+      ],
+      "pregunta": "¿Este usuario puede ver este objeto de este tenant?",
+      "si_falla": "responde 404 uniforme sin datos (caso V03)."
     },
     {
       "nombre": "5 · Datos y evidencia",
@@ -71,7 +83,9 @@
           "nombre": "Evento sin token ni payload",
           "enlace": "Validacion.md"
         }
-      ]
+      ],
+      "pregunta": "¿Se devuelve solo lo necesario y queda evidencia sin filtrar secretos?",
+      "si_falla": "hay sobreexposición de campos o falta cobertura de telemetría (casos V04 y V07)."
     }
   ],
   "grupos": [

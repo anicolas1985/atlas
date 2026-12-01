@@ -4,7 +4,57 @@
 
 > Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
 
+## El recorrido de una petición
+
+<!-- atlas:diagrama -->
+**El problema.** Un cliente pide `GET /v1/resources/r-123`. Para responder sin riesgo hay que resolver, en orden, cuatro preguntas: quién es, si su credencial vale, si puede ver *ese* objeto de *ese* tenant y si queda rastro de lo que pasó. Cuando una falla aparecen las amenazas de OWASP API Security 2023 que cubre este patrón: acceso a objetos ajenos, autenticación rota, exceso de datos, consumo sin límite, rutas olvidadas y pérdida de telemetría.
+
+**La idea.** Ninguna capa decide sola. El WAF filtra tráfico pero no conoce permisos; el Gateway valida el token pero no sabe de quién es cada objeto; solo el backend puede decidirlo. Por eso el recorrido tiene cinco etapas y cada una responde una pregunta distinta.
+
+```mermaid
+flowchart LR
+  E1["1 · Cliente obtiene el token<br/>2 controles"]:::etapa
+  E2["2 · Borde filtra el tráfico<br/>1 control"]:::etapa
+  E3["3 · Gateway valida el token<br/>3 controles"]:::etapa
+  E4["4 · Backend autoriza el objeto<br/>3 controles"]:::etapa
+  E5["5 · Datos y evidencia<br/>3 controles"]:::etapa
+  E1 --> E2 --> E3 --> E4 --> E5
+  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px
+```
+
+_Leyenda: la flecha continua marca la secuencia entre etapas._
+
+- **1 · Cliente obtiene el token** — _¿Cómo obtiene el cliente una credencial difícil de interceptar o reutilizar?_<br>Si falla: un código o token robado podría usarse desde otro cliente (RFC 9700 describe este riesgo).
+- **2 · Borde filtra el tráfico** — _¿Es tráfico legítimo y soportable?_<br>Si falla: el volumen o el tráfico malicioso llega hasta la identidad y el backend. El WAF es opcional en este patrón: depende del riesgo de la API.
+- **3 · Gateway valida el token** — _¿El token es auténtico, vigente y emitido para esta API?_<br>Si falla: responde 401 y no consulta al backend (caso V02).
+- **4 · Backend autoriza el objeto** — _¿Este usuario puede ver este objeto de este tenant?_<br>Si falla: responde 404 uniforme sin datos (caso V03).
+- **5 · Datos y evidencia** — _¿Se devuelve solo lo necesario y queda evidencia sin filtrar secretos?_<br>Si falla: hay sobreexposición de campos o falta cobertura de telemetría (casos V04 y V07).
+
+**Controles y dónde se definen o se prueban** (enlaces relativos, válidos en cualquier vista):
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Cliente obtiene el token | Authorization code con PKCE | [config.yaml](config.yaml) |
+|  | Redirect URI exacta | [config.yaml](config.yaml) |
+| 2 · Borde filtra el tráfico | WAF y protección volumétrica | [README.md#detalle-de-interfaces-y-datos](README.md#detalle-de-interfaces-y-datos) |
+| 3 · Gateway valida el token | Firma, emisor, audiencia y algoritmo | [Validacion.md](Validacion.md) |
+|  | JWKS preconfigurado | [config.yaml](config.yaml) |
+|  | Cuota por sujeto | [Validacion.md](Validacion.md) |
+| 4 · Backend autoriza el objeto | Autorización por objeto y tenant | [Validacion.md](Validacion.md) |
+|  | Denegar por defecto | [config.yaml](config.yaml) |
+|  | Backend no alcanzable desde internet | [Validacion.md](Validacion.md) |
+| 5 · Datos y evidencia | Consulta parametrizada por tenant | [config.yaml](config.yaml) |
+|  | Respuesta limitada a id y name | [Validacion.md](Validacion.md) |
+|  | Evento sin token ni payload | [Validacion.md](Validacion.md) |
+
+**Amenazas cubiertas (OWASP API Security 2023):** [Acceso a objetos ajenos (BOLA)](Validacion.md) · [Autenticación rota](Validacion.md) · [Propiedades de objeto no autorizadas](Validacion.md) · [Consumo de recursos sin límite](Validacion.md) · [Inventario de APIs](Validacion.md) · [Pérdida de telemetría](Validacion.md)
+
+**Fundamentos:** [RFC 9700 · OAuth](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · JWT](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · token ligado a certificado](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos)
+<!-- /atlas:diagrama -->
+
 ## Arquitectura
+
+El mismo recorrido, visto por zonas de confianza. Los códigos F01–F10 son los flujos que detalla la sección «Detalle de interfaces y datos».
 
 ```mermaid
 flowchart LR
@@ -40,42 +90,6 @@ flowchart LR
 ```
 
 El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
-
-### Vista por etapas y controles
-
-<!-- atlas:diagrama -->
-```mermaid
-flowchart LR
-  E1["1 · Cliente obtiene el token<br/>2 controles"]:::etapa
-  E2["2 · Borde filtra el tráfico<br/>1 control"]:::etapa
-  E3["3 · Gateway valida el token<br/>3 controles"]:::etapa
-  E4["4 · Backend autoriza el objeto<br/>3 controles"]:::etapa
-  E5["5 · Datos y evidencia<br/>3 controles"]:::etapa
-  E1 --> E2 --> E3 --> E4 --> E5
-  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px
-```
-
-_Leyenda: la flecha continua marca la secuencia entre etapas. Los enlaces de la tabla son relativos y se pueden usar desde cualquier vista._
-
-| Etapa | Control | Dónde se define o se prueba |
-|---|---|---|
-| 1 · Cliente obtiene el token | Authorization code con PKCE | [config.yaml](config.yaml) |
-|  | Redirect URI exacta | [config.yaml](config.yaml) |
-| 2 · Borde filtra el tráfico | WAF y protección volumétrica | [README.md#detalle-de-interfaces-y-datos](README.md#detalle-de-interfaces-y-datos) |
-| 3 · Gateway valida el token | Firma, emisor, audiencia y algoritmo | [Validacion.md](Validacion.md) |
-|  | JWKS preconfigurado | [config.yaml](config.yaml) |
-|  | Cuota por sujeto | [Validacion.md](Validacion.md) |
-| 4 · Backend autoriza el objeto | Autorización por objeto y tenant | [Validacion.md](Validacion.md) |
-|  | Denegar por defecto | [config.yaml](config.yaml) |
-|  | Backend no alcanzable desde internet | [Validacion.md](Validacion.md) |
-| 5 · Datos y evidencia | Consulta parametrizada por tenant | [config.yaml](config.yaml) |
-|  | Respuesta limitada a id y name | [Validacion.md](Validacion.md) |
-|  | Evento sin token ni payload | [Validacion.md](Validacion.md) |
-
-**Amenazas cubiertas (OWASP API Security 2023):** [Acceso a objetos ajenos (BOLA)](Validacion.md) · [Autenticación rota](Validacion.md) · [Propiedades de objeto no autorizadas](Validacion.md) · [Consumo de recursos sin límite](Validacion.md) · [Inventario de APIs](Validacion.md) · [Pérdida de telemetría](Validacion.md)
-
-**Fundamentos:** [RFC 9700 · OAuth](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · JWT](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · token ligado a certificado](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos)
-<!-- /atlas:diagrama -->
 
 ## Secuencia de extremo a extremo
 
@@ -198,58 +212,13 @@ Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u oblig
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
-```mermaid
-flowchart LR
- subgraph K1["Authorization Server"]
-  direction LR
-  C1["Authorization Server"]
-  C1 --> a1_1["Configuración del flujo OAuth"]
- end
- subgraph K2["Gateway"]
-  direction LR
-  C2["Gateway"]
-  C2 --> a2_1["Configuración del gateway"]
-  C2 --> a2_2["Contrato OpenAPI"]
-  C2 -. "se verifica con" .-> t2_1["Token inválido o algoritmo no permitido"]
-  C2 -. "se verifica con" .-> t2_2["Cuota excedida"]
-  C2 -. "se verifica con" .-> t2_3["Clave desconocida con JWKS caído"]
- end
- subgraph K3["Backend"]
-  direction LR
-  C3["Backend"]
-  C3 --> a3_1["Configuración del backend"]
-  C3 --> a3_2["Contrato OpenAPI"]
-  C3 -. "se verifica con" .-> t3_1["Objeto de otro tenant"]
-  C3 -. "se verifica con" .-> t3_2["Servicio de políticas no disponible"]
-  C3 -. "se verifica con" .-> t3_3["Acceso directo desde internet"]
- end
- subgraph K4["Base de datos"]
-  direction LR
-  C4["Base de datos"]
-  C4 --> a4_1["Configuración de la base"]
- end
- subgraph K5["Telemetría y SIEM"]
-  direction LR
-  C5["Telemetría y SIEM"]
-  C5 --> a5_1["Campos y exclusiones de eventos"]
-  C5 -. "se verifica con" .-> t5_1["Pérdida de telemetría"]
- end
- K1 ~~~ K2 ~~~ K3 ~~~ K4 ~~~ K5
- click a1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click a2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click a2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/openapi.yaml" "Abrir en el repositorio" _blank
- click t2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click t2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click t2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click a3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click a3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/openapi.yaml" "Abrir en el repositorio" _blank
- click t3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click t3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click t3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click a4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click a5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click t5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
-```
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Authorization Server | [Configuración del flujo OAuth](config.yaml) | — |
+| Gateway | [Configuración del gateway](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Token inválido o algoritmo no permitido](Validacion.md)<br>[Cuota excedida](Validacion.md)<br>[Clave desconocida con JWKS caído](Validacion.md) |
+| Backend | [Configuración del backend](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Objeto de otro tenant](Validacion.md)<br>[Servicio de políticas no disponible](Validacion.md)<br>[Acceso directo desde internet](Validacion.md) |
+| Base de datos | [Configuración de la base](config.yaml) | — |
+| Telemetría y SIEM | [Campos y exclusiones de eventos](config.yaml) | [Pérdida de telemetría](Validacion.md) |
 <!-- /atlas:ingenieria -->
 
 ## Amenazas y validación

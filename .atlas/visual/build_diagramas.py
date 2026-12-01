@@ -106,17 +106,42 @@ def listas_grupos(datos):
     return "\n\n".join(out)
 
 
+def relato(datos):
+    """Introducción narrativa opcional: problema, idea y recorrido paso a paso."""
+    h = datos.get("historia", {})
+    partes = []
+    if h.get("problema"):
+        partes.append(f"**El problema.** {h['problema']}")
+    if h.get("idea"):
+        partes.append(f"**La idea.** {h['idea']}")
+    return "\n\n".join(partes)
+
+
+def paso_a_paso(datos):
+    """Lista numerada: pregunta que responde cada etapa y qué pasa si falla (campos opcionales)."""
+    out = []
+    for etapa in datos["etapas"]:
+        linea = f"- **{_celda(etapa['nombre'])}**"
+        if etapa.get("pregunta"):
+            linea += f" — _{_celda(etapa['pregunta'])}_"
+        if etapa.get("si_falla"):
+            linea += f"<br>Si falla: {_celda(etapa['si_falla'])}"
+        out.append(linea)
+    return "\n".join(out) if any(e.get("pregunta") for e in datos["etapas"]) else ""
+
+
 def construir_vista(datos, carpeta=None):
-    """Contenido completo del bloque `atlas:diagrama`: diagrama, leyenda, tabla y grupos."""
-    partes = [f"```mermaid\n{construir(datos, carpeta)}\n```",
+    """Contenido completo del bloque `atlas:diagrama`: relato, diagrama, paso a paso, tabla y grupos."""
+    partes = [relato(datos),
+              f"```mermaid\n{construir(datos, carpeta)}\n```",
               "_Leyenda: la flecha continua marca la secuencia entre etapas"
               + (f"; la punteada, «{_etiqueta(datos['ciclo'])}» (mejora continua)" if datos.get("ciclo") else "")
-              + ". Los enlaces de la tabla son relativos y se pueden usar desde cualquier vista._",
-              tabla_etapas(datos)]
-    grupos = listas_grupos(datos)
-    if grupos:
-        partes.append(grupos)
-    return "\n\n".join(partes)
+              + "._",
+              paso_a_paso(datos),
+              "**Controles y dónde se definen o se prueban** (enlaces relativos, válidos en cualquier vista):",
+              tabla_etapas(datos),
+              listas_grupos(datos)]
+    return "\n\n".join(p for p in partes if p)
 
 
 def actualizar(readme, mermaid, nombre="diagrama"):
@@ -156,30 +181,14 @@ def tabla_parametros(datos):
     return "\n".join(filas)
 
 
-def construir_ingenieria(datos, carpeta):
-    """Mermaid componente -> artefactos de ingeniería, con sus pruebas (línea punteada)."""
-    lineas = ["flowchart LR"]
-    clics = []
-    for i, comp in enumerate(datos["componentes"], 1):
-        lineas.append(f' subgraph K{i}["{_etiqueta(comp["nombre"])}"]')
-        lineas.append("  direction LR")
-        lineas.append(f'  C{i}["{_etiqueta(comp["nombre"])}"]')
-        for j, art in enumerate(comp.get("artefactos", []), 1):
-            nodo = f"a{i}_{j}"
-            lineas.append(f'  C{i} --> {nodo}["{_etiqueta(art["nombre"])}"]')
-            if art.get("enlace"):
-                clics.append((nodo, _url(art["enlace"], carpeta)))
-        for j, prueba in enumerate(comp.get("pruebas", []), 1):
-            nodo = f"t{i}_{j}"
-            lineas.append(f'  C{i} -. "se verifica con" .-> {nodo}["{_etiqueta(prueba["nombre"])}"]')
-            if prueba.get("enlace"):
-                clics.append((nodo, _url(prueba["enlace"], carpeta)))
-        lineas.append(" end")
-    if len(datos["componentes"]) > 1:
-        lineas.append(" " + " ~~~ ".join(f"K{i}" for i in range(1, len(datos["componentes"]) + 1)))
-    for nodo, url in clics:
-        lineas.append(f' click {nodo} "{url}" "{TOOLTIP}" _blank')
-    return "\n".join(lineas)
+def tabla_ingenieria(datos):
+    """Tabla Componente -> Artefactos -> Pruebas (con enlaces relativos)."""
+    filas = ["| Componente | Artefactos de ingeniería | Se verifica con |", "|---|---|---|"]
+    for comp in datos["componentes"]:
+        arts = "<br>".join(_vinculo(x["nombre"], x.get("enlace")) for x in comp.get("artefactos", [])) or "—"
+        pruebas = "<br>".join(_vinculo(x["nombre"], x.get("enlace")) for x in comp.get("pruebas", [])) or "—"
+        filas.append(f"| {_celda(comp['nombre'])} | {arts} | {pruebas} |")
+    return "\n".join(filas)
 
 
 def _carpetas(raiz):
@@ -199,7 +208,7 @@ def main(raiz, solo_comprobar):
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",
                                 "<!-- /atlas:parametros -->", "parametros")
-            texto = actualizar(texto, construir_ingenieria(datos, rel), "ingenieria")
+            texto = _reemplazar(texto, tabla_ingenieria(datos), "<!-- atlas:ingenieria -->", "<!-- /atlas:ingenieria -->", "ingenieria")
         if texto != original:
             pendientes.append(rel)
             if not solo_comprobar:

@@ -76,12 +76,18 @@ class PruebasParametria(unittest.TestCase):
         self.assertIn("hipótesis de laboratorio", t)
         self.assertIn("2000 ms \\| lab", t)  # la barra vertical no rompe la tabla
 
-    def test_ingenieria_enlaza_artefactos_y_pruebas(self):
-        m = b.construir_ingenieria(PARAMS, CARPETA)
-        self.assertTrue(m.startswith("flowchart LR"))
-        self.assertIn('C1 -. "se verifica con" .-> t1_1', m)
-        self.assertIn("click a1_1", m)
-        self.assertNotIn("click a2_1", m)  # artefacto sin enlace
+    def test_ingenieria_es_tabla_con_enlaces_relativos(self):
+        m = b.tabla_ingenieria(PARAMS)
+        self.assertIn("| Gateway | [Config](config.yaml) | [Token inválido](Validacion.md) |", m)
+        self.assertIn("| Backend | Contrato | — |", m)  # sin enlace queda texto; sin pruebas, guion
+
+    def test_relato_y_paso_a_paso_son_opcionales(self):
+        self.assertEqual(b.relato(DATOS), "")
+        self.assertEqual(b.paso_a_paso(DATOS), "")
+        rico = dict(DATOS, historia={"problema": "P", "idea": "I"})
+        rico["etapas"] = [dict(DATOS["etapas"][0], pregunta="¿Quién?", si_falla="401"), DATOS["etapas"][1]]
+        self.assertIn("**El problema.** P", b.construir_vista(rico, CARPETA))
+        self.assertIn("— _¿Quién?_<br>Si falla: 401", b.paso_a_paso(rico))
 
     def test_marcadores_propios(self):
         txt = "x\n<!-- atlas:parametros -->\nviejo\n<!-- /atlas:parametros -->\ny\n"

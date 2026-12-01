@@ -27,7 +27,9 @@ flowchart LR
   classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px
 ```
 
-_Leyenda: la flecha continua marca la secuencia entre etapas; la punteada, «mejorar» (mejora continua). Los enlaces de la tabla son relativos y se pueden usar desde cualquier vista._
+_Leyenda: la flecha continua marca la secuencia entre etapas; la punteada, «mejorar» (mejora continua)._
+
+**Controles y dónde se definen o se prueban** (enlaces relativos, válidos en cualquier vista):
 
 | Etapa | Control | Dónde se define o se prueba |
 |---|---|---|
