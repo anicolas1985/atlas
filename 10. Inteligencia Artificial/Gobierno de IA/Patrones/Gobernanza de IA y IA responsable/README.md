@@ -12,7 +12,7 @@ Adaptación del patrón SP-045 de Open Security Architecture (CC BY-SA 4.0). Los
 
 ## Arquitectura y puntos de validación
 
-El diagrama fuente es Mermaid; el SVG es derivado.
+El diagrama de referencia es `diagrama.svg`, generado desde `fuente/sp045_spec.json` con `fuente/render.py`. El bloque Mermaid es una vista esquemática de flujo y no reproduce la disposición del original.
 
 ```mermaid
 flowchart TB
