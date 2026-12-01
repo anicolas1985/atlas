@@ -1,68 +1,51 @@
 # Feature 02 — Continuous Knowledge Management
 
-Estado: implementación incremental en SAE-En-Construccion. No confiere autoridad normativa ni promueve contenido a otras audiencias.
+[Inicio](../../README.md) · [F01](../feature-01/README.md) · [Patrones](../feature-01/Patrones-por-Capacidad.md) · [HTML](SharePoint.md)
 
-## Trabajar desde un IDE (VS Code, Cursor, etc.)
+F02 mantiene F01; no modifica automáticamente conocimiento ni promueve ramas. Las referencias no son obligaciones corporativas.
 
-Requisitos: Git, Python 3.10+, acceso autorizado al repositorio. No requiere API key ni instalar paquetes Python. Abrir la raíz del repositorio en el IDE.
+## Operación en IDE
 
-Primera vez:
-```bash
-git clone --branch SAE-En-Construccion https://github.com/anicolas1985/atlas.git
-cd atlas
-```
+Git y Python 3.10+. Exportación HTML requiere markdown-it-py==3.0.0.
 
-Cada sesión, con el árbol limpio:
 ```bash
 git switch SAE-En-Construccion
 git pull --ff-only
-```
-
-Editar Markdown, modelos declarativos o metadatos desde el IDE. Para mover carpetas usar git mv y conservar atlas-id.json.
-
-Antes de publicar:
-```bash
-python3 .atlas/feature-02/maintain.py refresh
-python3 .atlas/feature-02/maintain.py refresh --apply
+python3 .atlas/feature-02/f02.py audit
+python3 .atlas/feature-02/f02.py refresh
+python3 .atlas/feature-02/f02.py refresh --apply
 python3 .atlas/feature-02/test_maintain.py
-python3 .atlas/feature-02/maintain.py audit
-git status --short
+python3 .atlas/feature-02/test_f02.py
 git diff
-git diff --cached
+git status --short
 ```
-Revisar errores y resolver destinos ambiguos antes de continuar. Seleccionar los cambios en Source Control del IDE o usar git add con rutas explícitas; luego:
-```bash
-git commit -m "ATLAS: actualizar conocimiento"
-git push origin SAE-En-Construccion
-```
-No usar force push. Si hay divergencias, resolverlas antes de publicar. Las comprobaciones de GitHub Actions son de solo lectura. No promueven ramas.
 
-## Comandos
+Revisar y seleccionar cambios; commit y push explícitos. No force push.
+
 | Comando | Resultado |
 |---|---|
-| audit | Enlaces locales y artefactos faltantes |
-| index | Índice por ID |
-| repair-links | Propuesta de reparación por renombre |
-| graph | Grafo de entidades registradas |
-| dashboard | Inventario y vacíos explícitos |
-| diagrams | Secuencias Mermaid derivadas de flows.yaml |
-| refresh | Reparación, índice, grafo, dashboard y diagramas |
-| monitor | Consulta revisiones públicas autorizadas |
-| plan | Propuesta de revisión de fuentes y vacíos |
+| f02.py audit | IDs, jerarquía, enlaces y contratos; detecta afirmaciones de pruebas sin referencia de evidencia |
+| f02.py refresh | Grafo de entidades, flujos, pruebas, controles candidatos y fuentes; dashboard y cobertura |
+| f02.py impact --base SHA | Impacto jerárquico de cambios rastreados por Git |
+| f02.py plan | Observación pública de fuentes y propuestas de revisión |
+| maintain.py repair-links --base SHA | Reparación propuesta por renombres; --apply modifica enlaces |
+| maintain.py diagrams | Secuencia legacy YAML derivada |
 
-Todos son de solo lectura por defecto; --apply escribe artefactos locales, no hace commit ni push. Para consultar fuentes y guardar propuesta:
+--apply en f02.py solo escribe derivados cuando la auditoría no detecta errores ni enlaces no resueltos. No hace commit/push. No prueba arquitectura ni autentica la evidencia referenciada. Impacto semántico transversal requiere revisión humana.
+
+## Fuentes
+
 ```bash
-python3 .atlas/feature-02/maintain.py plan
-python3 .atlas/feature-02/maintain.py plan --apply
+python3 .atlas/feature-02/f02.py plan
+python3 .atlas/feature-02/f02.py plan --apply
 ```
-Revisar .atlas/feature-02/derived/review-plan.json. No ejecuta contenido remoto ni importa textos. Actualizar last_sha en sources.json solo tras revisar la revisión y licencia. No enviar documentación interna a servicios externos.
 
-## Renombrar o mover
-Conservar ID estable. Ejecutar refresh antes del commit; si el movimiento ya fue confirmado, indicar --base SHA_ANTERIOR. Si se movió desde el explorador del IDE, agregar los archivos al staging primero para permitir detección Git. Revisar enlaces ambiguos y cambios antes de aplicar. El reparador cubre enlaces Markdown inline simples y renombres detectados; no garantiza reparar anchors, enlaces externos compartidos, HTML ni referencias indirectas.
+13 endpoints candidatos de repositorios públicos. No enviar documentación interna. Una revisión de Git no equivale a edición de una norma; revisar licencia, vigencia, cláusulas y alcance antes de actualizar last_sha. Fuentes no disponibles o sin baseline se reportan. No se ingiere contenido remoto automáticamente.
+
+## Derivados
+
+En .atlas/feature-02/derived: graph.json, coverage.json, Dashboard.md, source-index.json, impact.json y review-plan.json (según comando). También Explorar/Por-ID.md. No editar derivados a mano. Los modelos especializados OpenAPI/legacy se registran sin inventar métricas de pruebas.
 
 ## Límites
-Grafo inicial limitado a entidades registradas y relaciones padre/hijo. Dashboard cuenta pendientes explícitos, no cobertura total. Generador de secuencias acepta el subconjunto plano de YAML de flows.yaml; no reemplaza diagramas revisados ni infiere controles. No hay ingestión autónoma, IA, actualización OSCAL, PR automático ni promoción automática. Ejecución CI no confirmada. El alcance All In de F01 sigue pendiente.
 
-## Exportar a SharePoint
-
-[Manual de exportación HTML](SharePoint.md). El exportador genera un paquete de revisión local, no publica automáticamente.
+Renombres: conservar ID estable y usar git mv; revisar propuesta antes de aplicar. Reparador de enlaces inline simples; no valida anchors, enlaces HTML ni enlaces externos. No hay validación empírica, ingestión automática, integración OSCAL completa, ni promoción/publicación automática. El workflow de esta rama se dispara por push; los disparos manuales y programados desde la rama predeterminada no se presumen disponibles. No se altera main.

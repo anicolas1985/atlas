@@ -5,7 +5,8 @@ on:
       - SAE-En-Construccion
     paths:
       - '**/*.md'
-      - '**/atlas-id.json'
+      - '**/*.json'
+      - '**/*.yaml'
       - '.atlas/feature-02/**'
       - '.github/workflows/atlas-integrity.yml'
   workflow_dispatch:
@@ -14,7 +15,7 @@ permissions:
 jobs:
   integrity:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Clone exact revision
         env:
@@ -23,9 +24,13 @@ jobs:
           gh repo clone "$GITHUB_REPOSITORY" . -- --no-checkout
           git checkout --detach "$GITHUB_SHA"
       - name: Run maintenance unit tests
-        run: python3 .atlas/feature-02/test_maintain.py
-      - name: Audit local links and coverage
-        run: python3 .atlas/feature-02/maintain.py audit
+        run: |
+          python3 .atlas/feature-02/test_maintain.py
+          python3 .atlas/feature-02/test_f02.py
+      - name: Audit and derive F01 knowledge
+        run: |
+          python3 .atlas/feature-02/f02.py audit
+          python3 .atlas/feature-02/f02.py refresh --apply
       - name: Inspect public source revisions
         if: github.event_name == 'workflow_dispatch'
-        run: python3 .atlas/feature-02/maintain.py monitor
+        run: python3 .atlas/feature-02/f02.py plan
