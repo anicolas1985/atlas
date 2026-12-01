@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Resolver administrado y validación DNSSEC",
+  "capability": "Seguridad DNS",
+  "source": {
+    "url": "https://www.rfc-editor.org/rfc/rfc4035.html",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente corporativo",
+      "to": "Resolver recursivo",
+      "interface": "DNS por canal autorizado; UDP/TCP 53 o DoT según diseño",
+      "example": {
+        "qname": "example.invalid",
+        "qtype": "A",
+        "client_ref": "e-01",
+        "query_id": "123"
+      },
+      "validate_at": "Resolver recursivo",
+      "validation": "Resolver valida política de consulta y cadena DNSSEC cuando zona firmada; gestiona respuestas bogus"
+    },
+    {
+      "id": "F02",
+      "from": "Resolver recursivo",
+      "to": "DNS autoritativo",
+      "interface": "DNS respuesta y registro",
+      "example": {
+        "qname": "example.invalid",
+        "rcode": "SERVFAIL",
+        "dnssec_status": "bogus",
+        "policy": "validation-failed"
+      },
+      "validate_at": "DNS autoritativo",
+      "validation": "Cliente consume solo resolver autorizado; política de salida restringe bypass según caso"
+    },
+    {
+      "id": "F03",
+      "from": "Resolver recursivo",
+      "to": "Cliente corporativo",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Resolver recursivo",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Resolver recursivo",
+    "parameters": {
+      "resolver_allowlist": "explicit",
+      "dnssec_validation": "enabled",
+      "bogus": "SERVFAIL"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Respuesta firmada inválidamente en zona de laboratorio",
+      "expected": "Resolver no entrega datos como válidos",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

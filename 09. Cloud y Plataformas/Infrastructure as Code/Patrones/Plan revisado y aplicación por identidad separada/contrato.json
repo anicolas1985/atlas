@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Plan revisado y aplicación por identidad separada",
+  "capability": "Infrastructure as Code",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Repositorio IaC",
+      "to": "Runner de plan y gate",
+      "interface": "Pull request y plan JSON",
+      "example": {
+        "commit": "abc123",
+        "plan_digest": "sha256:example",
+        "resource": "storage-a",
+        "public_access": "false"
+      },
+      "validate_at": "Runner de plan y gate",
+      "validation": "Gate evalúa plan y política; revisor comprueba versión y alcance; estado protegido"
+    },
+    {
+      "id": "F02",
+      "from": "Runner de plan y gate",
+      "to": "Proveedor cloud",
+      "interface": "API de apply con identidad acotada",
+      "example": {
+        "plan_digest": "sha256:example",
+        "change_ref": "CHG-01",
+        "environment": "lab"
+      },
+      "validate_at": "Proveedor cloud",
+      "validation": "Runner aplica plan aprobado, verifica cambios y drift posterior"
+    },
+    {
+      "id": "F03",
+      "from": "Runner de plan y gate",
+      "to": "Repositorio IaC",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Runner de plan y gate",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Runner de plan y gate",
+    "parameters": {
+      "state_backend": "encrypted-and-locked",
+      "plan_apply_digest": "match",
+      "apply_identity": "restricted"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Plan intenta exponer almacenamiento público no autorizado",
+      "expected": "Gate rechaza según regla; no aplicar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

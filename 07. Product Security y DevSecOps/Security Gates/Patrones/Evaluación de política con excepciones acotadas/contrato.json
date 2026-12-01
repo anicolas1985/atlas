@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Evaluación de política con excepciones acotadas",
+  "capability": "Security Gates",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Herramientas de seguridad",
+      "to": "Motor de políticas",
+      "interface": "JSON de hallazgos y resultados",
+      "example": {
+        "finding_id": "F-01",
+        "severity": "high",
+        "exploitable": "true",
+        "artifact_digest": "sha256:example",
+        "test_status": "pass"
+      },
+      "validate_at": "Motor de políticas",
+      "validation": "Motor valida integridad de resultado, política, riesgo y excepción por digest o alcance"
+    },
+    {
+      "id": "F02",
+      "from": "Motor de políticas",
+      "to": "Control de promoción",
+      "interface": "Decisión versionada",
+      "example": {
+        "decision_id": "G-01",
+        "result": "deny",
+        "rule_id": "block-exploitable",
+        "exception_ref": "null"
+      },
+      "validate_at": "Control de promoción",
+      "validation": "Deployer comprueba decisión para digest exacto; no aceptar resultado de build previo"
+    },
+    {
+      "id": "F03",
+      "from": "Motor de políticas",
+      "to": "Herramientas de seguridad",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Motor de políticas",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Motor de políticas",
+    "parameters": {
+      "policy_version": "required",
+      "exceptions": "scope-and-expiry",
+      "missing_required_result": "explicit-deny-in-lab"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Excepción vencida para hallazgo bloqueante",
+      "expected": "Rechazar promoción y registrar motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

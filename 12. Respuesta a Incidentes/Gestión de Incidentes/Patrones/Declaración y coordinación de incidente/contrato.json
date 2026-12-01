@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Declaración y coordinación de incidente",
+  "capability": "Gestión de Incidentes",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "SOC",
+      "to": "Coordinador de incidentes",
+      "interface": "Ticket de escalamiento autenticado",
+      "example": {
+        "case_id": "I-01",
+        "asset_id": "e-01",
+        "severity": "high",
+        "evidence_ref": "E-01",
+        "impact": "under-review"
+      },
+      "validate_at": "Coordinador de incidentes",
+      "validation": "Coordinador confirma alcance, severidad y autoridad de acciones; preserva evidencia"
+    },
+    {
+      "id": "F02",
+      "from": "Coordinador de incidentes",
+      "to": "Equipos técnicos y gobierno",
+      "interface": "Registro de incidente y tarea",
+      "example": {
+        "incident_id": "IR-01",
+        "owner": "incident-commander",
+        "action": "assess",
+        "decision_ref": "D-01"
+      },
+      "validate_at": "Equipos técnicos y gobierno",
+      "validation": "Equipo acepta tarea y confirma resultado; notificaciones legales por rol competente"
+    },
+    {
+      "id": "F03",
+      "from": "Coordinador de incidentes",
+      "to": "SOC",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Coordinador de incidentes",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Coordinador de incidentes",
+    "parameters": {
+      "severity_matrix": "approved",
+      "decision_log": "required",
+      "notification": "jurisdiction-specific"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Incidente crítico con canal primario no disponible",
+      "expected": "Activar canal alternativo y registrar escalamiento",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

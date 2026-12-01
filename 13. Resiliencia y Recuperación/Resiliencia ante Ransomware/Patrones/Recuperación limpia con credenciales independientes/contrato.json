@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Recuperación limpia con credenciales independientes",
+  "capability": "Resiliencia ante Ransomware",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Equipo de crisis",
+      "to": "Administrador de recuperación aislada",
+      "interface": "Manifiesto de copia y autorización de recuperación",
+      "example": {
+        "incident_id": "IR-01",
+        "backup_ref": "B-01",
+        "clean_env": "DR-01",
+        "credential_domain": "recovery"
+      },
+      "validate_at": "Administrador de recuperación aislada",
+      "validation": "Equipo verifica independencia administrativa, integridad y ausencia de señales de compromiso antes de reconectar"
+    },
+    {
+      "id": "F02",
+      "from": "Administrador de recuperación aislada",
+      "to": "Servicio restaurado",
+      "interface": "Restauración y habilitación controlada",
+      "example": {
+        "restore_ref": "R-01",
+        "scan_ref": "S-01",
+        "functional_test": "pass",
+        "reconnect_approval": "A-01"
+      },
+      "validate_at": "Servicio restaurado",
+      "validation": "Dueño confirma funcionalidad y seguridad; preservar evidencia y monitorear recurrencia"
+    },
+    {
+      "id": "F03",
+      "from": "Administrador de recuperación aislada",
+      "to": "Equipo de crisis",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Administrador de recuperación aislada",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Administrador de recuperación aislada",
+    "parameters": {
+      "recovery_identity": "independent",
+      "network": "isolated-until-approved",
+      "restore": "verified"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Credenciales de producción comprometidas en ejercicio",
+      "expected": "Recuperación mantiene acceso independiente; no reconectar sin aprobación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

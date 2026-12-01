@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Contención con aprobación e idempotencia",
+  "capability": "SOAR",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/61/r3/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Alerta confirmada",
+      "to": "Orquestador SOAR",
+      "interface": "Webhook autenticado de caso",
+      "example": {
+        "case_id": "I-01",
+        "asset_id": "e-01",
+        "action": "isolate",
+        "approval_ref": "A-01"
+      },
+      "validate_at": "Orquestador SOAR",
+      "validation": "SOAR verifica activo, precondiciones, aprobación, duplicados y alcance"
+    },
+    {
+      "id": "F02",
+      "from": "Orquestador SOAR",
+      "to": "Consola EDR",
+      "interface": "API autenticada del EDR",
+      "example": {
+        "action_id": "I-01-isolate-e-01",
+        "device_id": "e-01",
+        "action": "isolate"
+      },
+      "validate_at": "Consola EDR",
+      "validation": "EDR aplica control y confirma estado; SOAR verifica resultado y rollback"
+    },
+    {
+      "id": "F03",
+      "from": "Orquestador SOAR",
+      "to": "Alerta confirmada",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Orquestador SOAR",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador SOAR",
+    "parameters": {
+      "idempotency_key": "case-action-asset",
+      "impact_approval": "required",
+      "timeout": "contextual"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Webhook repetido para misma acción",
+      "expected": "No repetir efecto; devolver estado previo o reconciliar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

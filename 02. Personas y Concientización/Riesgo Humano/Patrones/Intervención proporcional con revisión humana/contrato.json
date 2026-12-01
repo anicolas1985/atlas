@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Intervención proporcional con revisión humana",
+  "capability": "Riesgo Humano",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Canal de reporte",
+      "to": "Analista autorizado",
+      "interface": "Formulario restringido",
+      "example": {
+        "signal_id": "S-001",
+        "subject_ref": "p-001",
+        "context": "reported-error",
+        "purpose": "training"
+      },
+      "validate_at": "Analista autorizado",
+      "validation": "Analista verifica finalidad, contexto y evita inferencias no sustentadas"
+    },
+    {
+      "id": "F02",
+      "from": "Analista autorizado",
+      "to": "Responsable de intervención",
+      "interface": "Expediente de intervención",
+      "example": {
+        "signal_id": "S-001",
+        "action": "coaching",
+        "reviewer": "role-hr",
+        "retention_class": "limited"
+      },
+      "validate_at": "Responsable de intervención",
+      "validation": "Responsable verifica autoridad y proporcionalidad"
+    },
+    {
+      "id": "F03",
+      "from": "Analista autorizado",
+      "to": "Canal de reporte",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Analista autorizado",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Analista autorizado",
+    "parameters": {
+      "automated_sanctions": "disabled",
+      "access": "need-to-know",
+      "retention": "purpose-defined"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Se recibe una señal ambigua sin corroboración",
+      "expected": "No sancionar automáticamente; solicitar revisión humana",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Due diligence de SaaS crítico",
+  "capability": "Evaluación de Proveedores",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Solicitante y proveedor",
+      "to": "Evaluador de terceros",
+      "interface": "Cuestionario y evidencias con acceso restringido",
+      "example": {
+        "vendor_id": "V-001",
+        "service_id": "S-01",
+        "data_class": "restricted",
+        "subprocessor_ref": "SP-01"
+      },
+      "validate_at": "Evaluador de terceros",
+      "validation": "Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades"
+    },
+    {
+      "id": "F02",
+      "from": "Evaluador de terceros",
+      "to": "Decisión de contratación",
+      "interface": "Informe de condiciones",
+      "example": {
+        "vendor_id": "V-001",
+        "risk_id": "R-01",
+        "condition": "restore-evidence",
+        "status": "conditional"
+      },
+      "validate_at": "Decisión de contratación",
+      "validation": "Compras verifica condiciones antes de adjudicación"
+    },
+    {
+      "id": "F03",
+      "from": "Evaluador de terceros",
+      "to": "Solicitante y proveedor",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Evaluador de terceros",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Evaluador de terceros",
+    "parameters": {
+      "tier": "criticality-based",
+      "evidence_freshness": "contextual",
+      "approval": "delegated"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "No existe evidencia de recuperación del servicio crítico",
+      "expected": "Condicionar aprobación o elevar riesgo; no marcar control verificado",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

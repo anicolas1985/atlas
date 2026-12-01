@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Admisión de pod con perfil restringido",
+  "capability": "Seguridad de Contenedores",
+  "source": {
+    "url": "https://kubernetes.io/docs/concepts/security/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Pipeline de despliegue",
+      "to": "Pod Security Admission",
+      "interface": "HTTPS Kubernetes API Pod manifest",
+      "example": {
+        "namespace": "lab",
+        "runAsNonRoot": "true",
+        "allowPrivilegeEscalation": "false",
+        "seccompProfile": "RuntimeDefault"
+      },
+      "validate_at": "Pod Security Admission",
+      "validation": "Admisión evalúa perfil y versión del estándar; kubelet aplica contexto; política de firma es control separado"
+    },
+    {
+      "id": "F02",
+      "from": "Pod Security Admission",
+      "to": "Runtime Kubernetes",
+      "interface": "Pod admitido y evento",
+      "example": {
+        "pod": "app-a",
+        "namespace": "lab",
+        "policy": "restricted",
+        "decision": "allow"
+      },
+      "validate_at": "Runtime Kubernetes",
+      "validation": "Runtime verifica identidad y límites configurados; observar eventos de incumplimiento"
+    },
+    {
+      "id": "F03",
+      "from": "Pod Security Admission",
+      "to": "Pipeline de despliegue",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Pod Security Admission",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Pod Security Admission",
+    "parameters": {
+      "enforce": "restricted",
+      "version": "pin-to-supported-minor",
+      "exceptions": "explicit"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Pod privilegiado en namespace restringido de laboratorio",
+      "expected": "Admisión rechaza creación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Aprovisionamiento y baja SCIM",
+  "capability": "Gestión de Identidades",
+  "source": {
+    "url": "https://www.rfc-editor.org/rfc/rfc7644.html",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Fuente autoritativa de personas",
+      "to": "Orquestador IAM",
+      "interface": "Evento ABM autenticado y reconciliación",
+      "example": {
+        "person_id": "p-001",
+        "event_id": "e-001",
+        "employment_status": "terminated",
+        "effective_at": "2030-01-01T00:00:00Z"
+      },
+      "validate_at": "Orquestador IAM",
+      "validation": "IAM verifica origen, orden de eventos, identidad única y mapeo de cuenta"
+    },
+    {
+      "id": "F02",
+      "from": "Orquestador IAM",
+      "to": "Aplicación SCIM",
+      "interface": "HTTPS SCIM PATCH /Users/{id}",
+      "example": {
+        "op": "replace",
+        "path": "active",
+        "value": "false",
+        "externalId": "p-001"
+      },
+      "validate_at": "Aplicación SCIM",
+      "validation": "Proveedor SCIM autentica cliente y verifica recurso; IAM confirma baja y revocación de sesión por mecanismo aparte"
+    },
+    {
+      "id": "F03",
+      "from": "Orquestador IAM",
+      "to": "Fuente autoritativa de personas",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Orquestador IAM",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador IAM",
+    "parameters": {
+      "idempotency": "event-id",
+      "reconciliation": "required",
+      "session_revocation": "separate"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Destino responde 500 a la baja",
+      "expected": "Reintentar de forma controlada, escalar y verificar cierre; no marcar baja completa",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

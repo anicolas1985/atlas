@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Responsabilidad compartida en almacenamiento",
+  "capability": "Servicios Gestionados",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Equipo consumidor",
+      "to": "Control de configuración del cliente",
+      "interface": "API cloud autenticada",
+      "example": {
+        "resource_id": "bucket-lab",
+        "public_access": "false",
+        "encryption": "provider-kms",
+        "owner": "team-a"
+      },
+      "validate_at": "Control de configuración del cliente",
+      "validation": "Cliente valida política, exposición, cifrado y logging de su responsabilidad; proveedor gestiona infraestructura según servicio"
+    },
+    {
+      "id": "F02",
+      "from": "Control de configuración del cliente",
+      "to": "Servicio gestionado",
+      "interface": "Configuración aplicada y evidencia",
+      "example": {
+        "resource_id": "bucket-lab",
+        "public_access": "false",
+        "config_version": "1",
+        "audit_ref": "E-01"
+      },
+      "validate_at": "Servicio gestionado",
+      "validation": "Verificador consulta configuración efectiva y prueba permisos"
+    },
+    {
+      "id": "F03",
+      "from": "Control de configuración del cliente",
+      "to": "Equipo consumidor",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Control de configuración del cliente",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Control de configuración del cliente",
+    "parameters": {
+      "public_access": "deny-in-lab",
+      "customer_responsibilities": "documented",
+      "restore_test": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Configuración pública por error en ambiente controlado",
+      "expected": "Bloquear o detectar según control configurado y verificar remediación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

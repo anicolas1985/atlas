@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Copia segregada y prueba de restauración",
+  "capability": "Backup y Restauración",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Servicio de datos",
+      "to": "Gestor de backup aislado",
+      "interface": "Canal autenticado de copia",
+      "example": {
+        "dataset_id": "DS-01",
+        "backup_id": "B-01",
+        "cutoff": "2030-01-01T00:00:00Z",
+        "checksum_ref": "H-01"
+      },
+      "validate_at": "Gestor de backup aislado",
+      "validation": "Gestor verifica alcance, permisos, integridad y retención; administración separada de origen"
+    },
+    {
+      "id": "F02",
+      "from": "Gestor de backup aislado",
+      "to": "Entorno de restauración",
+      "interface": "Restauración autorizada a entorno aislado",
+      "example": {
+        "backup_id": "B-01",
+        "restore_ref": "R-01",
+        "checksum_verified": "true",
+        "functional_test": "required"
+      },
+      "validate_at": "Entorno de restauración",
+      "validation": "Operador comprueba consistencia de aplicación, no solo checksum"
+    },
+    {
+      "id": "F03",
+      "from": "Gestor de backup aislado",
+      "to": "Servicio de datos",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Gestor de backup aislado",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Gestor de backup aislado",
+    "parameters": {
+      "retention": "approved",
+      "immutability": "contextual",
+      "restore_test": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Copia de prueba falla validación de integridad",
+      "expected": "No declarar recuperable; usar versión alternativa y escalar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "NetworkPolicy default-deny y RBAC por namespace",
+  "capability": "Kubernetes",
+  "source": {
+    "url": "https://kubernetes.io/docs/concepts/security/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "ServiceAccount y pod cliente",
+      "to": "API server y CNI compatible",
+      "interface": "HTTPS API y conexión TCP entre pods",
+      "example": {
+        "service_account": "frontend",
+        "namespace": "lab",
+        "verb": "get",
+        "resource": "pods",
+        "dst_port": "8443"
+      },
+      "validate_at": "API server y CNI compatible",
+      "validation": "API server aplica RBAC por recurso; CNI aplica NetworkPolicy según selectores, no sustituye RBAC"
+    },
+    {
+      "id": "F02",
+      "from": "API server y CNI compatible",
+      "to": "Pod de destino",
+      "interface": "Decisión de API y tráfico admitido",
+      "example": {
+        "subject": "frontend",
+        "verb": "get",
+        "namespace": "lab",
+        "network_policy": "frontend-to-api"
+      },
+      "validate_at": "Pod de destino",
+      "validation": "Destino autentica workload y autoriza aplicación"
+    },
+    {
+      "id": "F03",
+      "from": "API server y CNI compatible",
+      "to": "ServiceAccount y pod cliente",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "API server y CNI compatible",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "API server y CNI compatible",
+    "parameters": {
+      "rbac": "namespace-scoped",
+      "network_default": "deny",
+      "dns_egress": "explicit"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Pod no seleccionado intenta acceder a backend",
+      "expected": "Conexión bloqueada; verificar CNI efectivamente aplica políticas",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

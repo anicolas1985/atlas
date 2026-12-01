@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Pull request protegido y revisión independiente",
+  "capability": "Seguridad de Repositorios Git",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Desarrollador",
+      "to": "Servicio Git",
+      "interface": "HTTPS/SSH autenticado para push y PR",
+      "example": {
+        "actor": "dev-01",
+        "branch": "feature-a",
+        "commit": "abc123",
+        "pr_id": "12"
+      },
+      "validate_at": "Servicio Git",
+      "validation": "Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto"
+    },
+    {
+      "id": "F02",
+      "from": "Servicio Git",
+      "to": "Rama protegida",
+      "interface": "Merge autorizado",
+      "example": {
+        "target_branch": "main",
+        "commit": "def456",
+        "review_ref": "R-01",
+        "checks": "pass"
+      },
+      "validate_at": "Rama protegida",
+      "validation": "Repositorio verifica revisión válida y ausencia de bypass no autorizado"
+    },
+    {
+      "id": "F03",
+      "from": "Servicio Git",
+      "to": "Desarrollador",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Servicio Git",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Servicio Git",
+    "parameters": {
+      "direct_push": "restricted",
+      "required_checks": "policy-defined",
+      "stale_review": "dismiss-on-material-change"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Push directo sin autorización a rama protegida",
+      "expected": "Rechazar y registrar intento",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

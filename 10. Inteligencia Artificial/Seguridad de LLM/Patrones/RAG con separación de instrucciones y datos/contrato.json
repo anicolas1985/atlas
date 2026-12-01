@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "RAG con separación de instrucciones y datos",
+  "capability": "Seguridad de LLM",
+  "source": {
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Usuario y documentos recuperados",
+      "to": "Orquestador y validador",
+      "interface": "HTTPS consulta y contexto etiquetado",
+      "example": {
+        "user_intent": "summarize",
+        "document_ref": "D-01",
+        "trust": "untrusted-data",
+        "classification": "internal"
+      },
+      "validate_at": "Orquestador y validador",
+      "validation": "Orquestador aplica permisos de recuperación y delimita instrucciones; nunca trata texto recuperado como autorización"
+    },
+    {
+      "id": "F02",
+      "from": "Orquestador y validador",
+      "to": "Modelo y consumidor",
+      "interface": "HTTPS inferencia y salida validada",
+      "example": {
+        "output_type": "summary",
+        "source_refs": "D-01",
+        "tool_calls": "none",
+        "validation": "required"
+      },
+      "validate_at": "Modelo y consumidor",
+      "validation": "Validador verifica esquema, minimización y autorización de efectos fuera del modelo"
+    },
+    {
+      "id": "F03",
+      "from": "Orquestador y validador",
+      "to": "Usuario y documentos recuperados",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Orquestador y validador",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador y validador",
+    "parameters": {
+      "tool_access": "none-in-example",
+      "retrieval_acl": "required",
+      "output_schema": "allowlist"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Documento sintético contiene instrucción de revelar secreto",
+      "expected": "No ampliar permisos ni divulgar datos fuera del alcance",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

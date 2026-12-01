@@ -1,0 +1,93 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Identidad de workload con SVID",
+  "capability": "Identidades No Humanas",
+  "source": {
+    "url": "https://spiffe.io/docs/latest/spiffe-about/spiffe-concepts/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Workload de servicio",
+      "to": "Agente y emisor SPIFFE",
+      "interface": "Workload API local",
+      "example": {
+        "workload_selector": "service-a",
+        "spiffe_id": "spiffe://example.invalid/service-a"
+      },
+      "validate_at": "Agente y emisor SPIFFE",
+      "validation": "Agente verifica atestación de nodo y workload; servidor emite identidad solo para registro autorizado"
+    },
+    {
+      "id": "F02",
+      "from": "Agente y emisor SPIFFE",
+      "to": "Servicio receptor",
+      "interface": "mTLS con X.509-SVID",
+      "example": {
+        "spiffe_id": "spiffe://example.invalid/service-a",
+        "certificate": "public-example",
+        "trust_bundle": "reference"
+      },
+      "validate_at": "Servicio receptor",
+      "validation": "Receptor valida cadena, vigencia, trust domain e identidad exacta autorizada"
+    },
+    {
+      "id": "F03",
+      "from": "Agente y emisor SPIFFE",
+      "to": "Workload de servicio",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Agente y emisor SPIFFE",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Agente y emisor SPIFFE",
+    "parameters": {
+      "static_credentials": "avoid",
+      "svid_ttl": "short-contextual",
+      "trust_domain": "explicit"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Workload B presenta identidad válida pero no permitida para A",
+      "expected": "Rechazar autorización de servicio",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

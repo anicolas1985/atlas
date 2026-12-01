@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Separación de configuración y secretos",
+  "capability": "Gestión de Variables",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Repositorio de variables no sensibles",
+      "to": "Pipeline de configuración",
+      "interface": "YAML versionado y validación de esquema",
+      "example": {
+        "environment": "lab",
+        "key": "FEATURE_FLAG",
+        "value": "true",
+        "classification": "non-sensitive"
+      },
+      "validate_at": "Pipeline de configuración",
+      "validation": "Pipeline verifica clasificación, esquema y scope; bloquea material secreto en este canal"
+    },
+    {
+      "id": "F02",
+      "from": "Pipeline de configuración",
+      "to": "Workload",
+      "interface": "Inyección por configuración de runtime",
+      "example": {
+        "config_version": "v1",
+        "FEATURE_FLAG": "true",
+        "secret_ref": "external-reference-only"
+      },
+      "validate_at": "Workload",
+      "validation": "Workload valida tipo y presencia; recupera secreto por canal independiente"
+    },
+    {
+      "id": "F03",
+      "from": "Pipeline de configuración",
+      "to": "Repositorio de variables no sensibles",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Pipeline de configuración",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Pipeline de configuración",
+    "parameters": {
+      "secrets_in_config": "deny",
+      "environment_scope": "explicit",
+      "log_values": "allowlist"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Variable sintética marcada como secreto en repositorio de configuración",
+      "expected": "Detener promoción y registrar referencia sin revelar valor",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

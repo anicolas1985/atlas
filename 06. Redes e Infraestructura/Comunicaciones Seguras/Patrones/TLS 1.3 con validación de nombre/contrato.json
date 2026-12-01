@@ -1,0 +1,94 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "TLS 1.3 con validación de nombre",
+  "capability": "Comunicaciones Seguras",
+  "source": {
+    "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente TLS",
+      "to": "Handshake autenticado",
+      "interface": "TCP/TLS 1.3 handshake",
+      "example": {
+        "server_name": "svc.example.invalid",
+        "supported_versions": "TLS1.3",
+        "key_share": "ephemeral-example"
+      },
+      "validate_at": "Handshake autenticado",
+      "validation": "Cliente valida cadena, nombre, vigencia y política de confianza; servidor prueba posesión de clave"
+    },
+    {
+      "id": "F02",
+      "from": "Handshake autenticado",
+      "to": "Servidor TLS",
+      "interface": "Canal cifrado con datos de aplicación",
+      "example": {
+        "tls_version": "1.3",
+        "peer": "svc.example.invalid",
+        "application_data": "encrypted"
+      },
+      "validate_at": "Servidor TLS",
+      "validation": "Aplicación mantiene autenticación y autorización propias; no registra claves de sesión"
+    },
+    {
+      "id": "F03",
+      "from": "Handshake autenticado",
+      "to": "Cliente TLS",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Handshake autenticado",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Handshake autenticado",
+    "parameters": {
+      "preferred_tls": "1.3",
+      "peer_verification": "required",
+      "legacy_exception": "explicit"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Certificado de otro nombre o vencido",
+      "expected": "Abortar conexión; no desactivar validación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

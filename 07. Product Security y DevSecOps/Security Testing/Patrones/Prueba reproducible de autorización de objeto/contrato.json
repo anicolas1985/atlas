@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Prueba reproducible de autorización de objeto",
+  "capability": "Security Testing",
+  "source": {
+    "url": "https://owasp.org/projects/ASVS",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Ejecutor autorizado",
+      "to": "Aplicación de laboratorio",
+      "interface": "HTTPS solicitud con identidad sintética",
+      "example": {
+        "test_id": "V-01",
+        "subject": "tenant-a-user",
+        "resource_id": "tenant-b-resource",
+        "method": "GET"
+      },
+      "validate_at": "Aplicación de laboratorio",
+      "validation": "Aplicación verifica autorización real de objeto; ejecutor compara respuesta esperada"
+    },
+    {
+      "id": "F02",
+      "from": "Aplicación de laboratorio",
+      "to": "Registro de resultados",
+      "interface": "Resultado de prueba versionado",
+      "example": {
+        "test_id": "V-01",
+        "expected": "404",
+        "actual": "404",
+        "build_digest": "sha256:example",
+        "evidence_ref": "E-01"
+      },
+      "validate_at": "Registro de resultados",
+      "validation": "Revisor valida ambiente, datos, versión y ausencia de efecto no autorizado"
+    },
+    {
+      "id": "F03",
+      "from": "Aplicación de laboratorio",
+      "to": "Ejecutor autorizado",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Aplicación de laboratorio",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Aplicación de laboratorio",
+    "parameters": {
+      "target": "lab-only",
+      "dataset": "synthetic",
+      "assertion": "no-cross-tenant-data"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Prueba devuelve 200 con objeto ajeno",
+      "expected": "Registrar fallo bloqueante según política y retest tras corrección",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

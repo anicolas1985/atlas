@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Eliminación por propósito y retención",
+  "capability": "Privacidad",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Responsable de datos",
+      "to": "Orquestador de retención",
+      "interface": "Solicitud autorizada de eliminación",
+      "example": {
+        "request_id": "P-01",
+        "subject_ref": "s-01",
+        "purpose": "expired",
+        "legal_hold": "false"
+      },
+      "validate_at": "Orquestador de retención",
+      "validation": "Responsable verifica identidad cuando aplique, base legal, retención y bloqueos legales"
+    },
+    {
+      "id": "F02",
+      "from": "Orquestador de retención",
+      "to": "Sistemas y registro de evidencia",
+      "interface": "Tarea de eliminación por repositorio",
+      "example": {
+        "dataset_id": "DS-01",
+        "subject_ref": "s-01",
+        "action": "delete",
+        "request_id": "P-01"
+      },
+      "validate_at": "Sistemas y registro de evidencia",
+      "validation": "Sistema confirma alcance y resultado; respaldos según política de expiración y restauración"
+    },
+    {
+      "id": "F03",
+      "from": "Orquestador de retención",
+      "to": "Responsable de datos",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Orquestador de retención",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador de retención",
+    "parameters": {
+      "legal_hold": "honor",
+      "retention": "approved-by-purpose",
+      "deletion_confirmation": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Dataset sujeto a legal hold",
+      "expected": "No eliminar indebidamente; registrar excepción y responsable",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

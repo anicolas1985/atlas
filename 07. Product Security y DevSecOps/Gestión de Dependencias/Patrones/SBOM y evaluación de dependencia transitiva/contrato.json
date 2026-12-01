@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "SBOM y evaluación de dependencia transitiva",
+  "capability": "Gestión de Dependencias",
+  "source": {
+    "url": "https://cyclonedx.org/specification/overview/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Repositorio y lockfile",
+      "to": "Generador SBOM y SCA",
+      "interface": "Manifiesto/lockfile de build",
+      "example": {
+        "component": "pkg:npm/example@1.0.0",
+        "dependency_scope": "runtime",
+        "lock_digest": "sha256:example"
+      },
+      "validate_at": "Generador SBOM y SCA",
+      "validation": "Generador relaciona versión resuelta y árbol transitivo; SCA correlaciona advisory y contexto"
+    },
+    {
+      "id": "F02",
+      "from": "Generador SBOM y SCA",
+      "to": "Backlog y gate",
+      "interface": "CycloneDX JSON y hallazgo",
+      "example": {
+        "bom_ref": "component-01",
+        "purl": "pkg:npm/example@1.0.0",
+        "finding_ref": "F-01",
+        "reachability": "unknown"
+      },
+      "validate_at": "Backlog y gate",
+      "validation": "Gate evalúa política contextual y excepción; desconocido no equivale a no explotable"
+    },
+    {
+      "id": "F03",
+      "from": "Generador SBOM y SCA",
+      "to": "Repositorio y lockfile",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Generador SBOM y SCA",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Generador SBOM y SCA",
+    "parameters": {
+      "lockfile": "required",
+      "source_allowlist": "explicit",
+      "sbom_scope": "declared"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Dependencia resuelta no aparece en SBOM",
+      "expected": "Marcar inventario incompleto; no declarar cobertura completa",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

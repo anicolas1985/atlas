@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "ZTNA hacia aplicación privada",
+  "capability": "Acceso Remoto",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Usuario remoto",
+      "to": "Broker de acceso",
+      "interface": "HTTPS con MFA y postura",
+      "example": {
+        "subject": "u-01",
+        "device_ref": "d-01",
+        "requested_resource": "app-a",
+        "auth_context": "strong"
+      },
+      "validate_at": "Broker de acceso",
+      "validation": "Broker valida autenticación, postura, asignación y ventana"
+    },
+    {
+      "id": "F02",
+      "from": "Broker de acceso",
+      "to": "Aplicación privada",
+      "interface": "Túnel o proxy por aplicación",
+      "example": {
+        "session_ref": "S-01",
+        "resource": "app-a",
+        "subject": "u-01"
+      },
+      "validate_at": "Aplicación privada",
+      "validation": "Aplicación verifica identidad y permiso; no expone red completa"
+    },
+    {
+      "id": "F03",
+      "from": "Broker de acceso",
+      "to": "Usuario remoto",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Broker de acceso",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Broker de acceso",
+    "parameters": {
+      "resources": "explicit-allowlist",
+      "session_recheck": "risk-based",
+      "admin_access": "separate"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Usuario autenticado solicita app no asignada",
+      "expected": "Denegar sin crear ruta hacia aplicación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

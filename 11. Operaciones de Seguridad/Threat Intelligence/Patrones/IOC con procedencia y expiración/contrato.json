@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "IOC con procedencia y expiración",
+  "capability": "Threat Intelligence",
+  "source": {
+    "url": "https://oasis-open.github.io/cti-documentation/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Fuente de inteligencia autorizada",
+      "to": "Curación CTI",
+      "interface": "STIX 2.1/TAXII según fuente",
+      "example": {
+        "type": "indicator",
+        "pattern": "[domain-name:value='example.invalid']",
+        "valid_from": "2030-01-01",
+        "confidence": "50"
+      },
+      "validate_at": "Curación CTI",
+      "validation": "Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos"
+    },
+    {
+      "id": "F02",
+      "from": "Curación CTI",
+      "to": "SIEM o herramienta defensiva",
+      "interface": "Indicador curado",
+      "example": {
+        "indicator_ref": "I-01",
+        "action": "detect-only",
+        "valid_until": "2030-01-08",
+        "source_ref": "F-01"
+      },
+      "validate_at": "SIEM o herramienta defensiva",
+      "validation": "Consumidor respeta TTL y política; no convierte confianza en certeza"
+    },
+    {
+      "id": "F03",
+      "from": "Curación CTI",
+      "to": "Fuente de inteligencia autorizada",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Curación CTI",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Curación CTI",
+    "parameters": {
+      "expired": "exclude",
+      "automatic_blocking": "separate-policy",
+      "source_provenance": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Indicador vencido o sin origen",
+      "expected": "No aplicar bloqueo automático; marcar para revisión",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}
