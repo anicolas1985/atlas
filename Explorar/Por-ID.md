@@ -1,4 +1,6 @@
-# Índice por identificador
+![ATLAS · Arquitectura de seguridad](../.atlas/visual/hero.svg)
+
+# Índice técnico por identificador
 
 Generado desde atlas-id.json; no editar a mano.
 
