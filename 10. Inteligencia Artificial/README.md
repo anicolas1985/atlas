@@ -1,6 +1,8 @@
-[ATLAS](../README.md)
+![Inteligencia Artificial](../.atlas/visual/domain-10.svg)
 
-# 10. Inteligencia Artificial
+[Inicio](../README.md) · [Explorar](../Explorar/README.md) · [Patrones](../Patrones/README.md)
+
+# Inteligencia Artificial
 
 Delimitar confianza de instrucciones, datos, herramientas y modelos; restringir acciones por identidad y alcance.
 
@@ -15,9 +17,14 @@ Delimitar confianza de instrucciones, datos, herramientas y modelos; restringir 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?
 
-## Referencias iniciales
-- [SP-027](../osa/patterns/sp-027.md) — candidato a revisar y mapear
-- [SP-045](../osa/patterns/sp-045.md) — candidato a revisar y mapear
-- [SP-047](../osa/patterns/sp-047.md) — candidato a revisar y mapear
+## Patrones de referencia
+
+- [Uso seguro de LLM](../Patrones/Fichas/uso-seguro-de-llm.md)
+- [Gobierno de IA e IA responsable](../Patrones/Fichas/gobierno-de-ia-e-ia-responsable.md)
+- [Frameworks seguros para agentes de IA](../Patrones/Fichas/frameworks-seguros-para-agentes-de-ia.md)
+- [IA ofensiva y defensa ante deepfakes](../Patrones/Fichas/ia-ofensiva-y-defensa-ante-deepfakes.md)
+
+Clasificación temática propuesta; revisión e integración técnica pendientes.
+
 
 Estado: ficha inicial; no constituye cobertura técnica completa ni obligación normativa.
