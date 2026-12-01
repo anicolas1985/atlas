@@ -1,9 +1,35 @@
-# ATLAS
-**Advanced Technical Library for Architecture and Security**
+![ATLAS — Advanced Technical Library for Architecture and Security](.atlas/visual/hero.svg)
 
-> SAE — En Construcción. Biblioteca de referencia, arquitectura e ingeniería; no constituye normativa autónoma.
+<div align="center">
+
+**SECURITY ARCHITECTURE · SECURITY ENGINEERING · KNOWLEDGE AS CODE**
+
+SAE · En Construcción · Biblioteca privada de referencia
+
+</div>
+
+| [Explorar conocimiento](Explorar/README.md) | [Catálogo de patrones](osa/patterns/README.md) | [Índice por ID](Explorar/Por-ID.md) |
+|:---:|:---:|:---:|
+
+ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de seguridad en una biblioteca navegable, versionada y trazable. Su contenido orienta el diseño; no constituye normativa autónoma.
 
 ## Explorar por dominio
+
+**Security Capability Map** · Seleccioná una tarjeta para ingresar al dominio.
+
+| | |
+|:---:|:---:|
+| [![01. Gobierno y Riesgo](.atlas/visual/domain-01.svg)](01.%20Gobierno%20y%20Riesgo/README.md) | [![02. Personas y Concientización](.atlas/visual/domain-02.svg)](02.%20Personas%20y%20Concientizaci%C3%B3n/README.md) |
+| [![03. Seguridad de Terceros](.atlas/visual/domain-03.svg)](03.%20Seguridad%20de%20Terceros/README.md) | [![04. Identidades y Accesos](.atlas/visual/domain-04.svg)](04.%20Identidades%20y%20Accesos/README.md) |
+| [![05. Dispositivos y Endpoints](.atlas/visual/domain-05.svg)](05.%20Dispositivos%20y%20Endpoints/README.md) | [![06. Redes e Infraestructura](.atlas/visual/domain-06.svg)](06.%20Redes%20e%20Infraestructura/README.md) |
+| [![07. Product Security y DevSecOps](.atlas/visual/domain-07.svg)](07.%20Product%20Security%20y%20DevSecOps/README.md) | [![08. Protección de Datos](.atlas/visual/domain-08.svg)](08.%20Protecci%C3%B3n%20de%20Datos/README.md) |
+| [![09. Cloud y Plataformas](.atlas/visual/domain-09.svg)](09.%20Cloud%20y%20Plataformas/README.md) | [![10. Inteligencia Artificial](.atlas/visual/domain-10.svg)](10.%20Inteligencia%20Artificial/README.md) |
+| [![11. Operaciones de Seguridad](.atlas/visual/domain-11.svg)](11.%20Operaciones%20de%20Seguridad/README.md) | [![12. Respuesta a Incidentes](.atlas/visual/domain-12.svg)](12.%20Respuesta%20a%20Incidentes/README.md) |
+| [![13. Resiliencia y Recuperación](.atlas/visual/domain-13.svg)](13.%20Resiliencia%20y%20Recuperaci%C3%B3n/README.md) | **ATLAS** · Arquitectura, seguridad e ingeniería |
+
+<details>
+<summary>Ver dominios en formato textual y descripción</summary>
+
 - [01. Gobierno y Riesgo](01.%20Gobierno%20y%20Riesgo/README.md) — Definir responsabilidades, apetito de riesgo, decisiones y mediciones sin confundir indicadores con cumplimiento.
 - [02. Personas y Concientización](02.%20Personas%20y%20Concientizaci%C3%B3n/README.md) — Integrar formación por rol, canales de reporte y aprendizaje de incidentes; medir conductas y no solamente asistencia.
 - [03. Seguridad de Terceros](03.%20Seguridad%20de%20Terceros/README.md) — Evaluar criticidad, acceso a datos, dependencias, continuidad y obligaciones contractuales antes de contratar y durante el servicio.
@@ -18,8 +44,32 @@
 - [12. Respuesta a Incidentes](12.%20Respuesta%20a%20Incidentes/README.md) — Definir escalamiento, contención proporcional, preservación de evidencia y recuperación coordinada.
 - [13. Resiliencia y Recuperación](13.%20Resiliencia%20y%20Recuperaci%C3%B3n/README.md) — Derivar recuperación de impacto al negocio, probar restauraciones y proteger copias de compromisos correlacionados.
 
-## Explorar por otras perspectivas
-[Índice contextual](Explorar/README.md) · [Patrones OSA preservados](osa/patterns/README.md) · [Administración técnica](.atlas/README.md)
+</details>
 
-## Estado
-Primer despliegue de construcción. La aceptación integral requiere completar y revisar patrones, implementaciones, referencias y vacíos. No se ha promovido a SAE Approved ni a audiencias más amplias. F02 en construcción, con mantenimiento manual asistido y sin publicación automática. [Feature 02](.atlas/feature-02/README.md).
+## Architecture & Engineering Hub
+
+| Perspectiva | Acceso |
+|---|---|
+| **Security Patterns** | [Catálogo OSA preservado](osa/patterns/README.md) · [Dynamic Secrets](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/README.md) |
+| **Architecture Gallery** | [Arquitectura y secuencia Dynamic Secrets](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/README.md#arquitectura-y-l%C3%ADmites-de-confianza) |
+| **Engineering Hub** | [Implementación Vault](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/Implementacion.md) · [Flujos declarativos](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/.engineering/flows.yaml) |
+| **Security Baselines** | [Parametría de referencia](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/Baseline.md) |
+| **Operational Readiness** | [Operación](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/Operacion.md) · [Validación y métricas](04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Secretos/Patrones/Dynamic%20Secrets/Validacion.md) |
+| **Governance Hub** | [Especificación maestra](.atlas/Master-Specification.md) · [Administración](.atlas/README.md) |
+| **Continuous Knowledge Management** | [Feature 02 · Manual de mantenimiento](.atlas/feature-02/README.md) · [Registro de vacíos](.atlas/Vac%C3%ADos.md) |
+
+## Estado del conocimiento
+
+| Alcance | Estado verificable |
+|---|---|
+| Dominios | 13 fichas iniciales; no representan cobertura técnica completa. |
+| Ingeniería | Patrón Dynamic Secrets incorporado; no validado empíricamente. |
+| Fuentes | Material OSA preservado; consolidación y revisión pendientes. |
+| Mantenimiento | Feature 02 incorporado parcialmente; ejecución de CI no confirmada. |
+| Publicación | SAE En Construcción; sin promoción a otras audiencias. |
+
+[Consultar pendientes](.atlas/Vac%C3%ADos.md) · [Modelo semántico](.atlas/ontology.yaml)
+
+---
+
+<sub>ATLAS / SAE · Visual First · Progressive Disclosure · Private by Default</sub>
