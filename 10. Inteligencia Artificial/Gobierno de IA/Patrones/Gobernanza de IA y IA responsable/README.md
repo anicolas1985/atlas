@@ -12,77 +12,100 @@ Adaptación del patrón SP-045 de Open Security Architecture (CC BY-SA 4.0). Los
 
 ## Arquitectura y puntos de validación
 
-El diagrama es Mermaid nativo: se renderiza en GitHub sin archivos adicionales. Es una vista esquemática y no reproduce la disposición del original de OSA.
+El diagrama es Mermaid nativo y se renderiza en GitHub. Muestra las etapas, los controles relacionados (cada uno enlaza a su página en OSA) y los patrones relacionados. Es una vista esquemática y no reproduce la disposición del original de OSA.
 
 ```mermaid
 flowchart TB
- TOP["AI GOVERNANCE AND RESPONSIBLE AI — MANAGEMENT SYSTEM"]:::bar
- subgraph ROW["Diagrama"]
+ subgraph S1["1 · Clasificar y evaluar riesgo"]
   direction LR
-  subgraph C1["AI GOVERNANCE LIFECYCLE"]
-   direction TB
-   S1["1 · Classify &amp; Risk Assess<br/>AI system risk tier (EU AI Act)<br/>Impact assessment: rights, society, environment<br/>RA-03 · RA-08 · RA-09"]:::stage
-   S2["2 · Govern Training Data<br/>Provenance, quality, bias assessment<br/>Consent, PII minimisation, labelling QA<br/>SI-10 · PT-04 · PM-25 · SA-03"]:::stage
-   S3["3 · Develop &amp; Validate<br/>Bias testing, fairness metrics, robustness<br/>Explainability, version control, baselines<br/>SA-11 · SA-08 · CM-02 · SA-10"]:::stage
-   S4["4 · Deploy &amp; Approve<br/>Approval gate, conformity assessment, docs<br/>CM-03 · CM-04 · RA-07"]:::stage
-   S5["5 · Monitor &amp; Review<br/>Drift detection, fairness metrics, AIMS audit<br/>CA-07 · SI-04 · CA-02"]:::stage
-   S1 --> S2 --> S3 --> S4 --> S5
-   S5 -. "IMPROVE" .-> S1
-  end
-  subgraph C2["GOVERNANCE DOMAINS"]
-   direction TB
-   ISO["ISO/IEC 42001:2023 AI MANAGEMENT SYSTEM<br/>37 clauses · NIST 800-53 baseline = 53% coverage"]:::iso
-   subgraph G1["fila 1"]
-    direction LR
-    TD["TRAINING DATA<br/>Provenance · Quality · Bias · Labelling · Consent<br/>ISO gap: 20-30%"]:::dom
-    ML["MODEL LIFECYCLE<br/>Develop · Validate · Deploy · Version · Retire · Baseline<br/>ISO gap: 40-60%"]:::dom
-   end
-   subgraph G2["fila 2"]
-    direction LR
-    TR["TRANSPARENCY<br/>Explainability · Disclosure · Contestability · Audit trails<br/>ISO gap: 20%"]:::dom
-    HO["HUMAN OVERSIGHT<br/>Autonomy spectrum · Override · Escalation · Review<br/>ISO gap: 40%"]:::dom
-   end
-   subgraph G3["fila 3"]
-    direction LR
-    IA["IMPACT ASSESSMENT<br/>Rights · Society · Environment · Conformity · EU AI Act"]:::dom
-    AM["AI MONITORING<br/>Concept drift · Fairness metrics · Accuracy · Anomaly detection"]:::dom
-   end
-   PD["PRIVACY &amp; DATA PROTECTION<br/>Lawful basis · Purpose limitation · PII minimisation · Consent"]:::dom
-   ISO ~~~ G1 ~~~ G2 ~~~ G3 ~~~ PD
-  end
-  subgraph C3["KEY THREATS"]
-   direction TB
-   T1["T-AIG-001 · Training data bias<br/>Discriminatory outputs across protected groups"]:::crit
-   T2["T-AIG-002 · Opaque AI decisions<br/>No explainability in regulated contexts"]:::crit
-   T3["T-AIG-003 · Training data poisoning<br/>Corrupted model behaviour at scale"]:::crit
-   T4["T-AIG-009 · Insufficient human oversight<br/>High-risk autonomous decisions unchecked"]:::crit
-   T5["T-AIG-004 · Uncontrolled deployment<br/>No impact assessment or approval gate"]:::mod
-   T6["T-AIG-005 · Concept drift<br/>Degrading accuracy and fairness over time"]:::mod
-   T7["T-AIG-006 · Unlawful data processing<br/>Training on PII without consent or basis"]:::mod
-   T8["T-AIG-011 · Regulatory non-compliance<br/>EU AI Act or equivalent legislation breach"]:::low
-   T9["T-AIG-012 · Unassessed societal harm<br/>AI deployed without impact assessment"]:::low
-   T1 ~~~ T2 ~~~ T3 ~~~ T4 ~~~ T5 ~~~ T6 ~~~ T7 ~~~ T8 ~~~ T9
-  end
-  C1 ~~~ C2 ~~~ C3
+  a1["Evaluación de riesgos"]
+  a2["Evaluación de impacto en privacidad"]
+  a3["Análisis de criticidad"]
  end
- CTL["PM-09 · PM-28 · PM-32 | PL-02 · PM-14 | AC-05 · AC-06 · PS-06 | AT-02 · AT-03 | AU-02 · AU-12"]:::ctl
- REL["RELATED PATTERNS &amp; KEY REFERENCES<br/>SP-027 Secure AI Integration · SP-013 Data Security · SP-012 Secure SDLC · SP-042 Third Party Risk · SP-043 Security Metrics · SP-028 Secure DevOps"]:::rel
- REF["ISO/IEC 42001:2023 · EU AI Act (2024/1689) · NIST AI RMF (100-1) · OECD AI Principles · NIST SP 800-218A · UK AI Safety Institute · IEEE 7010-2020"]:::ref
- TOP ~~~ CTL
- CTL ~~~ ROW
- ROW ~~~ REL
- REL ~~~ REF
+ subgraph S2["2 · Gobernar datos de entrenamiento"]
+  direction LR
+  b1["Validación de entradas"]
+  b2["Consentimiento"]
+  b3["Minimización de PII en pruebas y entrenamiento"]
+  b4["Ciclo de vida del desarrollo de sistemas"]
+ end
+ subgraph S3["3 · Desarrollar y validar"]
+  direction LR
+  c1["Pruebas y evaluación del desarrollador"]
+  c2["Principios de ingeniería de seguridad y privacidad"]
+  c3["Configuración base"]
+  c4["Gestión de configuración del desarrollador"]
+ end
+ subgraph S4["4 · Desplegar y aprobar"]
+  direction LR
+  d1["Control de cambios de configuración"]
+  d2["Análisis de impacto"]
+  d3["Respuesta al riesgo"]
+ end
+ subgraph S5["5 · Monitorear y revisar"]
+  direction LR
+  e1["Monitoreo continuo"]
+  e2["Monitoreo del sistema"]
+  e3["Evaluación de controles"]
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ S5 -. "mejorar" .-> S1
 
- classDef bar fill:#00171F,stroke:#00171F,color:#ffffff,font-weight:bold
- classDef ctl fill:#e0f2fe,stroke:#007EA7,color:#003459
- classDef stage fill:#003459,stroke:#003459,color:#ffffff
- classDef iso fill:#003459,stroke:#003459,color:#00A8E8
- classDef dom fill:#ffffff,stroke:#00A8E8,color:#003459
- classDef crit fill:#fde8e8,stroke:#00A8E8,color:#7a1010
- classDef mod fill:#fff7e6,stroke:#f59e0b,color:#7a3e05
- classDef low fill:#ecfdf5,stroke:#22c55e,color:#14532d
- classDef rel fill:#ffffff,stroke:#00A8E8,color:#003459
- classDef ref fill:#e0f2fe,stroke:#007EA7,color:#003459
+ subgraph DOM["Dominios de gobierno"]
+  direction LR
+  D1["Datos de entrenamiento · brecha ISO 20-30 %"]
+  D2["Ciclo de vida del modelo · brecha ISO 40-60 %"]
+  D3["Transparencia · brecha ISO 20 %"]
+  D4["Supervisión humana · brecha ISO 40 %"]
+ end
+ subgraph TRANS["Transparencia y supervisión"]
+  direction LR
+  t1["Aviso de privacidad"]
+  t2["Separación de funciones"]
+  t3["Acceso con privilegio mínimo"]
+  t4["Registro de eventos"]
+  t5["Revisión de registros de auditoría"]
+ end
+ subgraph REL["Patrones relacionados (clic para ver en OSA)"]
+  direction LR
+  p1["Integración segura de IA"]
+  p2["Seguridad de datos"]
+  p3["Ciclo de desarrollo seguro"]
+  p4["Gestión de riesgo de terceros"]
+  p5["Métricas de seguridad"]
+  p6["DevOps seguro"]
+ end
+ S2 -.- DOM
+ S4 -.- TRANS
+
+ click a1 "https://www.opensecurityarchitecture.org/controls/ra-03/" "Ver control en OSA" _blank
+ click a2 "https://www.opensecurityarchitecture.org/controls/ra-08/" "Ver control en OSA" _blank
+ click a3 "https://www.opensecurityarchitecture.org/controls/ra-09/" "Ver control en OSA" _blank
+ click b1 "https://www.opensecurityarchitecture.org/controls/si-10/" "Ver control en OSA" _blank
+ click b2 "https://www.opensecurityarchitecture.org/controls/pt-04/" "Ver control en OSA" _blank
+ click b3 "https://www.opensecurityarchitecture.org/controls/pm-25/" "Ver control en OSA" _blank
+ click b4 "https://www.opensecurityarchitecture.org/controls/sa-03/" "Ver control en OSA" _blank
+ click c1 "https://www.opensecurityarchitecture.org/controls/sa-11/" "Ver control en OSA" _blank
+ click c2 "https://www.opensecurityarchitecture.org/controls/sa-08/" "Ver control en OSA" _blank
+ click c3 "https://www.opensecurityarchitecture.org/controls/cm-02/" "Ver control en OSA" _blank
+ click c4 "https://www.opensecurityarchitecture.org/controls/sa-10/" "Ver control en OSA" _blank
+ click d1 "https://www.opensecurityarchitecture.org/controls/cm-03/" "Ver control en OSA" _blank
+ click d2 "https://www.opensecurityarchitecture.org/controls/cm-04/" "Ver control en OSA" _blank
+ click d3 "https://www.opensecurityarchitecture.org/controls/ra-07/" "Ver control en OSA" _blank
+ click e1 "https://www.opensecurityarchitecture.org/controls/ca-07/" "Ver control en OSA" _blank
+ click e2 "https://www.opensecurityarchitecture.org/controls/si-04/" "Ver control en OSA" _blank
+ click e3 "https://www.opensecurityarchitecture.org/controls/ca-02/" "Ver control en OSA" _blank
+ click t1 "https://www.opensecurityarchitecture.org/controls/pt-05/" "Ver control en OSA" _blank
+ click t2 "https://www.opensecurityarchitecture.org/controls/ac-05/" "Ver control en OSA" _blank
+ click t3 "https://www.opensecurityarchitecture.org/controls/ac-06/" "Ver control en OSA" _blank
+ click t4 "https://www.opensecurityarchitecture.org/controls/au-02/" "Ver control en OSA" _blank
+ click t5 "https://www.opensecurityarchitecture.org/controls/au-06/" "Ver control en OSA" _blank
+ click p1 "https://www.opensecurityarchitecture.org/patterns/sp-027/" "Ver patrón en OSA" _blank
+ click p2 "https://www.opensecurityarchitecture.org/patterns/sp-013/" "Ver patrón en OSA" _blank
+ click p3 "https://www.opensecurityarchitecture.org/patterns/sp-012/" "Ver patrón en OSA" _blank
+ click p4 "https://www.opensecurityarchitecture.org/patterns/sp-042/" "Ver patrón en OSA" _blank
+ click p5 "https://www.opensecurityarchitecture.org/patterns/sp-043/" "Ver patrón en OSA" _blank
+ click p6 "https://www.opensecurityarchitecture.org/patterns/sp-028/" "Ver patrón en OSA" _blank
 ```
 
 Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo.
