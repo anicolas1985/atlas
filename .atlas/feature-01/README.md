@@ -1,6 +1,6 @@
 # Feature 01 — Knowledge Library
 
-[Inicio](../../README.md)
+[Inicio](../../README.md) · [Engineering Hub](Engineering-Hub.md) · [Fuentes y autoridad](Fuentes.md)
 
 ## Propósito
 Biblioteca de arquitectura e ingeniería transversal a los 13 dominios. El conocimiento no equivale a controles implantados ni a requisitos obligatorios. Las referencias externas y reconstrucciones propuestas se distinguen de Current, Target, GAP y ADR corporativos.
@@ -37,7 +37,7 @@ Cada control propuesto tiene riesgo, alcance, fuente, autoridad, configuración,
 - [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework)
 - [NIST SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 
-Los enlaces se verificaron como referencias públicas; no se declara revisión exhaustiva, equivalencia normativa ni adopción. OSA preservado con atribución y licencia de origen.
+Las fuentes se identificaron como referencias públicas; varias se consultaron directamente; no se declara revisión exhaustiva, equivalencia normativa ni adopción. OSA preservado con atribución y licencia de origen.
 
 ## Criterio de aceptación
 No confundir presencia de ficha con completitud de ingeniería. Estado inicial: 13 dominios, 90 capacidades contando Gestión de Secretos preexistente; profundizar patrones y contratos según aplicabilidad, completar mapeos y validar configuraciones y pruebas. La arquitectura corporativa queda pendiente de evidencia autorizada. 

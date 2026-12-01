@@ -9,6 +9,10 @@
 ## Propósito y riesgo
 Reducir el riesgo de abuso de identidad, objetos y recursos. Aplicar cuando el proceso o recurso esté dentro del alcance de esta capacidad. Dimensionar controles por impacto, exposición, datos y dependencias; no asumir adopción universal.
 
+## Arquitectura e ingeniería detallada
+
+[Flujos, datos, configuración y validación](Ingenier%C3%ADa.md) · [Patrón REST con OAuth y JWT](Patrones/API%20REST/README.md) · [OpenAPI de referencia](Patrones/API%20REST/openapi.yaml)
+
 ## Arquitectura funcional
 
 ```mermaid

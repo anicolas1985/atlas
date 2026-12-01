@@ -1,0 +1,64 @@
+openapi: 3.1.0
+info:
+  title: API REST de referencia ATLAS
+  version: 0.1.0
+  description: Contrato sintético no desplegado ni probado.
+servers:
+  - url: https://api.example.invalid
+paths:
+  /v1/resources/{resource_id}:
+    get:
+      operationId: getResource
+      security:
+        - oauth2: [resources:read]
+      parameters:
+        - name: resource_id
+          in: path
+          required: true
+          schema:
+            type: string
+            pattern: '^r-[a-zA-Z0-9]{1,64}$'
+      responses:
+        '200':
+          description: Recurso autorizado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Resource'
+        '400':
+          description: Entrada inválida
+        '401':
+          description: Credencial ausente o inválida
+        '403':
+          description: Scope insuficiente
+        '404':
+          description: Recurso no encontrado o no visible
+        '429':
+          description: Cuota excedida
+          headers:
+            Retry-After:
+              schema:
+                type: string
+        '503':
+          description: Dependencia no disponible
+components:
+  securitySchemes:
+    oauth2:
+      type: oauth2
+      flows:
+        authorizationCode:
+          authorizationUrl: https://id.example.invalid/authorize
+          tokenUrl: https://id.example.invalid/token
+          scopes:
+            resources:read: Lectura de recursos autorizados
+  schemas:
+    Resource:
+      type: object
+      additionalProperties: false
+      required: [id, name]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+          maxLength: 120

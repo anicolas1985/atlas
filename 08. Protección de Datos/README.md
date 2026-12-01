@@ -6,15 +6,17 @@
 
 Clasificar datos, minimizar exposición y separar gestión de claves del consumo de información.
 
+[**Architecture & Engineering Hub del dominio**](Ingenier%C3%ADa.md)
+
 ## Capacidades de alcance
-- [Clasificación de Información](Clasificaci%C3%B3n%20de%20Informaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
-- [Cifrado](Cifrado/README.md) — referencia inicial de arquitectura e ingeniería
-- [Gestión de Claves](Gesti%C3%B3n%20de%20Claves/README.md) — referencia inicial de arquitectura e ingeniería
-- [Certificados Digitales](Certificados%20Digitales/README.md) — referencia inicial de arquitectura e ingeniería
-- [Prevención de Fuga de Datos](Prevenci%C3%B3n%20de%20Fuga%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería
-- [Seguridad de Bases de Datos](Seguridad%20de%20Bases%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería
-- [Tokenización](Tokenizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
-- [Privacidad](Privacidad/README.md) — referencia inicial de arquitectura e ingeniería
+- [Clasificación de Información](Clasificaci%C3%B3n%20de%20Informaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Clasificaci%C3%B3n%20de%20Informaci%C3%B3n/Ingenier%C3%ADa.md)
+- [Cifrado](Cifrado/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Cifrado/Ingenier%C3%ADa.md)
+- [Gestión de Claves](Gesti%C3%B3n%20de%20Claves/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Claves/Ingenier%C3%ADa.md)
+- [Certificados Digitales](Certificados%20Digitales/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Certificados%20Digitales/Ingenier%C3%ADa.md)
+- [Prevención de Fuga de Datos](Prevenci%C3%B3n%20de%20Fuga%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Prevenci%C3%B3n%20de%20Fuga%20de%20Datos/Ingenier%C3%ADa.md)
+- [Seguridad de Bases de Datos](Seguridad%20de%20Bases%20de%20Datos/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Seguridad%20de%20Bases%20de%20Datos/Ingenier%C3%ADa.md)
+- [Tokenización](Tokenizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Tokenizaci%C3%B3n/Ingenier%C3%ADa.md)
+- [Privacidad](Privacidad/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Privacidad/Ingenier%C3%ADa.md)
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?

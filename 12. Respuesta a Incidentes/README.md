@@ -6,12 +6,14 @@
 
 Definir escalamiento, contención proporcional, preservación de evidencia y recuperación coordinada.
 
+[**Architecture & Engineering Hub del dominio**](Ingenier%C3%ADa.md)
+
 ## Capacidades de alcance
-- [Gestión de Incidentes](Gesti%C3%B3n%20de%20Incidentes/README.md) — referencia inicial de arquitectura e ingeniería
-- [Análisis Forense](An%C3%A1lisis%20Forense/README.md) — referencia inicial de arquitectura e ingeniería
-- [Contención y Erradicación](Contenci%C3%B3n%20y%20Erradicaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
-- [Gestión de Evidencias](Gesti%C3%B3n%20de%20Evidencias/README.md) — referencia inicial de arquitectura e ingeniería
-- [Gestión de Crisis](Gesti%C3%B3n%20de%20Crisis/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Incidentes](Gesti%C3%B3n%20de%20Incidentes/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Incidentes/Ingenier%C3%ADa.md)
+- [Análisis Forense](An%C3%A1lisis%20Forense/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](An%C3%A1lisis%20Forense/Ingenier%C3%ADa.md)
+- [Contención y Erradicación](Contenci%C3%B3n%20y%20Erradicaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Contenci%C3%B3n%20y%20Erradicaci%C3%B3n/Ingenier%C3%ADa.md)
+- [Gestión de Evidencias](Gesti%C3%B3n%20de%20Evidencias/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Evidencias/Ingenier%C3%ADa.md)
+- [Gestión de Crisis](Gesti%C3%B3n%20de%20Crisis/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Crisis/Ingenier%C3%ADa.md)
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?

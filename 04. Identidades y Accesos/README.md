@@ -6,16 +6,18 @@
 
 Separar identidad, autenticación, autorización y ciclo de vida; minimizar privilegios persistentes.
 
+[**Architecture & Engineering Hub del dominio**](Ingenier%C3%ADa.md)
+
 ## Capacidades de alcance
-- [Gestión de Identidades](Gesti%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería
-- [Autenticación](Autenticaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
-- [Autorización](Autorizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería
-- [Accesos Privilegiados](Accesos%20Privilegiados/README.md) — referencia inicial de arquitectura e ingeniería
-- [Identidades No Humanas](Identidades%20No%20Humanas/README.md) — referencia inicial de arquitectura e ingeniería
-- [Federación de Identidades](Federaci%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería
-- [Gestión de Secretos](Gestión%20de%20Secretos/README.md)
-- [Accesos Just-in-Time](Accesos%20Just-in-Time/README.md) — referencia inicial de arquitectura e ingeniería
-- [Zero Trust](Zero%20Trust/README.md) — referencia inicial de arquitectura e ingeniería
+- [Gestión de Identidades](Gesti%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Identidades/Ingenier%C3%ADa.md)
+- [Autenticación](Autenticaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Autenticaci%C3%B3n/Ingenier%C3%ADa.md)
+- [Autorización](Autorizaci%C3%B3n/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Autorizaci%C3%B3n/Ingenier%C3%ADa.md)
+- [Accesos Privilegiados](Accesos%20Privilegiados/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Accesos%20Privilegiados/Ingenier%C3%ADa.md)
+- [Identidades No Humanas](Identidades%20No%20Humanas/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Identidades%20No%20Humanas/Ingenier%C3%ADa.md)
+- [Federación de Identidades](Federaci%C3%B3n%20de%20Identidades/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Federaci%C3%B3n%20de%20Identidades/Ingenier%C3%ADa.md)
+- [Gestión de Secretos](Gestión%20de%20Secretos/README.md) · [Ingeniería](Gestión%20de%20Secretos/Ingenier%C3%ADa.md)
+- [Accesos Just-in-Time](Accesos%20Just-in-Time/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Accesos%20Just-in-Time/Ingenier%C3%ADa.md)
+- [Zero Trust](Zero%20Trust/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Zero%20Trust/Ingenier%C3%ADa.md)
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?

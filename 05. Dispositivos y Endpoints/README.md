@@ -6,12 +6,14 @@
 
 Controlar estado, configuración, vulnerabilidades y capacidad de aislamiento de dispositivos.
 
+[**Architecture & Engineering Hub del dominio**](Ingenier%C3%ADa.md)
+
 ## Capacidades de alcance
-- [Protección de Endpoints](Protecci%C3%B3n%20de%20Endpoints/README.md) — referencia inicial de arquitectura e ingeniería
-- [Dispositivos Móviles](Dispositivos%20M%C3%B3viles/README.md) — referencia inicial de arquitectura e ingeniería
-- [BYOD](BYOD/README.md) — referencia inicial de arquitectura e ingeniería
-- [Hardening](Hardening/README.md) — referencia inicial de arquitectura e ingeniería
-- [Gestión de Parches](Gesti%C3%B3n%20de%20Parches/README.md) — referencia inicial de arquitectura e ingeniería
+- [Protección de Endpoints](Protecci%C3%B3n%20de%20Endpoints/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Protecci%C3%B3n%20de%20Endpoints/Ingenier%C3%ADa.md)
+- [Dispositivos Móviles](Dispositivos%20M%C3%B3viles/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Dispositivos%20M%C3%B3viles/Ingenier%C3%ADa.md)
+- [BYOD](BYOD/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](BYOD/Ingenier%C3%ADa.md)
+- [Hardening](Hardening/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Hardening/Ingenier%C3%ADa.md)
+- [Gestión de Parches](Gesti%C3%B3n%20de%20Parches/README.md) — referencia inicial de arquitectura e ingeniería · [Ingeniería](Gesti%C3%B3n%20de%20Parches/Ingenier%C3%ADa.md)
 
 ## Preguntas regentes (orientativas, no vinculantes)
 ¿Qué activos y procesos protege este dominio? ¿Qué amenazas, dependencias y restricciones determinan su diseño? ¿Qué evidencia permitiría evaluar su efectividad?

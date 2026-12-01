@@ -1,0 +1,172 @@
+# API REST protegida con OAuth 2.0 y JWT
+
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Contrato OpenAPI](openapi.yaml) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
+
+## Arquitectura
+
+```mermaid
+flowchart LR
+ subgraph EXT["Zona no confiable"]
+ C["Cliente"]
+ end
+ subgraph IAM["Identidad"]
+ AS["Authorization Server"]
+ J["JWKS"]
+ end
+ subgraph EDGE["Borde"]
+ W["WAF / protección volumétrica"]
+ G["Gateway: token, cuota y esquema"]
+ end
+ subgraph APP["Zona de aplicación"]
+ B["Backend: autorización de objeto"]
+ P["Política de acceso"]
+ DB[("Datos por tenant")]
+ end
+ subgraph OPS["Observabilidad segregada"]
+ L["Colector y SIEM"]
+ end
+ C -->|"F01 OAuth PKCE"| AS
+ AS -->|"F02 access token"| C
+ C -->|"F03 HTTPS GET + Bearer"| W
+ W -->|"F04 TLS"| G
+ G -->|"F05 HTTPS JWKS"| J
+ G -->|"F06 TLS autenticado"| B
+ B -->|"F07 sujeto, acción, objeto"| P
+ B -->|"F08 consulta parametrizada"| DB
+ G -->|"F10 evento sin token"| L
+ B -->|"F10 decisión sin payload"| L
+```
+
+El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
+
+## Secuencia de extremo a extremo
+
+```mermaid
+sequenceDiagram
+ participant C as Cliente
+ participant AS as Authorization Server
+ participant G as Gateway
+ participant J as JWKS
+ participant B as Backend
+ participant DB as Datos
+ participant L as SIEM
+ C->>AS: F01 authorization code + PKCE
+ AS-->>C: F02 access_token
+ C->>G: F03 GET /v1/resources/r-123 + Bearer
+ G->>J: F05 JWKS si cache requiere actualización
+ J-->>G: Claves públicas
+ G->>G: Validar firma, issuer, aud, exp, scope, cuota
+ alt Token inválido
+ G-->>C: 401
+ else Token válido
+ G->>B: F06 solicitud por canal autenticado
+ B->>B: F07 validar identidad, acción, tenant y objeto
+ alt Objeto no autorizado
+ B-->>G: 404 según política uniforme
+ else Permiso confirmado
+ B->>DB: F08 SELECT parametrizado por tenant y resource_id
+ DB-->>B: F09 datos mínimos
+ B-->>G: 200 Resource
+ end
+ G-->>C: Respuesta filtrada
+ end
+ G->>L: F10 request_id, decisión, status
+ B->>L: F10 decisión de objeto si procesada
+```
+
+## Detalle de interfaces y datos
+
+| Flujo | Interfaz | Campos y clasificación | Validación |
+|---|---|---|---|
+| F01 | HTTPS OAuth 2.0 authorization code + PKCE S256 para cliente interactivo | client_id, redirect_uri, code_challenge, state; code_verifier en token endpoint, confidencial temporal | AS: redirect URI exacta, código y verifier, cliente según tipo; cliente valida state |
+| F02 | HTTPS JSON | access_token, token_type, expires_in; token confidencial | AS emite; cliente protege token y verifica respuesta |
+| F03/F04 | HTTPS GET | Authorization: Bearer, resource_id, X-Request-ID si permitido; token confidencial | Borde valida protocolo; gateway valida token, ruta, cuota y límites; genera identificador confiable |
+| F05 | HTTPS GET JWKS | kid, kty, alg, claves públicas; integridad crítica | URL de JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo |
+| F06 | HTTPS autenticado entre servicios | token o contexto de identidad íntegro y verificable, request_id, resource_id | Backend verifica identidad del intermediario y autenticidad del contexto; no confiar en headers del cliente |
+| F07 | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos de recurso | Backend/PDP decide; deny por defecto; nunca tomar tenant del cliente sin comprobar |
+| F08/F09 | Driver de BD por canal cifrado | tenant_id y resource_id parametrizados; devuelve id y name sintéticos | BD limita rol; filtro por tenant y objeto; backend aplica allowlist de respuesta |
+| F10 | Canal de telemetría autenticado | timestamp UTC, request_id, route, result, reason_code, policy_version; sujeto pseudonimizado si necesario | No token, code_verifier, datos de negocio ni headers crudos; verificar cobertura e integridad |
+
+Ejemplo sintético de solicitud:
+
+```http
+GET /v1/resources/r-123 HTTP/1.1
+Host: api.example.invalid
+Authorization: Bearer <access-token-redacted>
+Accept: application/json
+```
+
+Claims ilustrativos, no token firmado:
+
+```json
+{"iss":"https://id.example.invalid","aud":"resource-api","sub":"user-42","tenant_id":"tenant-a","scope":"resources:read","exp":1893456300,"iat":1893456000}
+```
+
+El claim tenant_id es propio de este escenario, debe provenir de emisor confiable y corresponder al modelo de autorización. No usar un ID token como access token.
+
+Respuesta:
+
+```json
+{"id":"r-123","name":"Recurso de ejemplo"}
+```
+
+## Baseline y configuración
+
+[Parámetros ilustrativos](config.yaml). Valores de TTL, cuota y timeout son hipótesis de laboratorio, no recomendaciones universales. RFC 9700 guía OAuth, RFC 8725 guía validación JWT, RFC 8705 es opción para token ligado al certificado; la política de objeto corresponde a OWASP API1:2023 y NIST AC-3/AC-6. TLS 1.3 preferido según compatibilidad; no desactivar verificación de certificados.
+
+```mermaid
+flowchart TD
+ P["Configuración versionada"] --> A["AS: clientes, redirect, PKCE"]
+ P --> G["Gateway: issuer, aud, algoritmo, cuota"]
+ P --> B["Backend: tenant, objeto, acción"]
+ P --> D["BD: rol y filtro"]
+ P --> L["SIEM: minimización"]
+ A --> T["Pruebas de integración"]
+ G --> T
+ B --> T
+ D --> T
+ L --> T
+```
+
+## Amenazas y validación
+
+| Amenaza | Mitigación | Prueba |
+|---|---|---|
+| BOLA (API1:2023) | Backend verifica objeto y tenant; consulta acotada | V03 |
+| Broken authentication (API2:2023) | Validación JWT y flujo OAuth | V02 |
+| Broken object property authorization (API3:2023) | Allowlist de respuesta | V04 |
+| Unrestricted resource consumption (API4:2023) | Cuotas y límites de procesamiento | V05 |
+| API inventory management (API9:2023) | Catálogo y versionado de rutas | V06 |
+| Pérdida de telemetría | Correlación y detección de interrupciones | V07 |
+
+[Casos detallados](Validacion.md). No probado.
+
+## Operación y escenarios de fallo
+
+```mermaid
+flowchart LR
+ E["Evento de Gateway / Backend"] --> S["Correlación SIEM"]
+ S --> R{"Rechazos o anomalía de cobertura"}
+ R -->|Normal| M["Métricas y tendencia"]
+ R -->|Anomalía| T["Triage SOC"]
+ T --> A["Acción autorizada y retest"]
+ A --> M
+```
+
+- JWKS: usar solo claves previamente confiables dentro de política de cache; kid desconocido sin actualización verificable no autoriza acceso. Evitar refresh ilimitado.
+- PDP no disponible: denegar operación protegida salvo modo de degradación específicamente autorizado y evaluado.
+- BD indisponible: respuesta 503 sin detalles internos. No reintentar operaciones no idempotentes sin protección.
+- Cuota: 429, Retry-After cuando proceda; dimensionar por capacidad y costo de negocio.
+
+## Fuentes
+
+- [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), secciones 2 y 4.
+- [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html), secciones 3.1, 3.8, 3.9, 3.11 y 3.12.
+- [RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html), token ligado a certificado como opción.
+- [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/).
+- [OSA API Security](../../../../osa/patterns/sp-030.md), control AC-03, AC-06, SI-10, SC-08 y amenazas de referencia.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
+
+Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.
