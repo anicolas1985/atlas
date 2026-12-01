@@ -1,8 +1,8 @@
 # SP-022 · Seguridad del directorio
 
-**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](../README.md) · **Controles en el sitio:** 17
+**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 17
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -31,6 +31,6 @@ Las comunicaciones del directorio tienen información que mueve el mercado: estr
 | Auditoría integral y no repudio | AU-03, AU-08 a AU-11 |
 | Sistemas externos y endpoints | AC-20 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-022/) · [Ficha del repositorio](../../../../../osa/patrones/SP-022/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-022/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-022/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

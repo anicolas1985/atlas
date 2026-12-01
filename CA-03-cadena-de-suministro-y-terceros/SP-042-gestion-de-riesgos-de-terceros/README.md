@@ -1,8 +1,8 @@
 # SP-042 · Gestión de riesgos de terceros
 
-**Área:** [CA-03 · Cadena de suministro y terceros](../README.md) · **Controles en el sitio:** 23
+**Área:** [CA-03 · Cadena de suministro y terceros](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 23
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -36,6 +36,6 @@ Un proveedor puede ser nuestro punto de entrada aunque nuestra seguridad sea imp
 | Salida y devolución de datos | CP-02, SA-04, SA-09 |
 | Gobierno del programa | PM-09, PM-14, PL-02 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-042/) · [Ficha del repositorio](../../../../../osa/patrones/SP-042/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-042/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-042/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

@@ -1,8 +1,8 @@
 # SP-026 · Entorno PCI completo
 
-**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](../README.md) · **Controles en el sitio:** 32
+**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 32
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -33,6 +33,6 @@ Si guardamos, procesamos o transmitimos datos de tarjetas, el alcance del entorn
 | Acceso físico y protección de medios | PE-03, PE-07, MP-03, MP-06 |
 | Evaluación de riesgos, cambios e inventario | RA-03, CM-02, CM-03, CM-08, IR-01, PS-03 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-026/) · [Ficha del repositorio](../../../../../osa/patrones/SP-026/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-026/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-026/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

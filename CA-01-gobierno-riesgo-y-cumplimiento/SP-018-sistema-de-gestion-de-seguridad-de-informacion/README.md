@@ -1,8 +1,8 @@
 # SP-018 · Sistema de gestión de seguridad de información
 
-**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](../README.md) · **Controles en el sitio:** 36
+**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 36
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -34,6 +34,6 @@ Es el sistema de gestión que ordena todos los controles. Sin esto, cada área t
 | Gobierno de proveedores y terceros | SR-01, SR-02, SR-03, CA-03 |
 | Evaluación de desempeño, auditoría y mejora | CA-01, CA-02, CA-04, CA-05, CA-07, AU-01, PM-06, PM-31, PL-09 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-018/) · [Ficha del repositorio](../../../../../osa/patrones/SP-018/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-018/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-018/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

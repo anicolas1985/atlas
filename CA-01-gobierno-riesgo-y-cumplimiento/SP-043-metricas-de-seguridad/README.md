@@ -1,8 +1,8 @@
 # SP-043 · Métricas de seguridad
 
-**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](../README.md) · **Controles en el sitio:** 19
+**Área:** [CA-01 · Gobierno, riesgo y cumplimiento](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 19
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -33,6 +33,6 @@ Una métrica sirve si alguien toma una decisión con ella. Si no cambia nada, es
 | Reporte ejecutivo y tableros | PM-06, AU-02, PM-09 |
 | Comparación con la industria | PM-06, RA-03, PM-14 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-043/) · [Ficha del repositorio](../../../../../osa/patrones/SP-043/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-043/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-043/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

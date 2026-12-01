@@ -1,8 +1,8 @@
 # SP-014 · Concientización y formación
 
-**Área:** [CA-02 · Seguridad humana y organizacional](../README.md) · **Controles en el sitio:** 17
+**Área:** [CA-02 · Seguridad humana y organizacional](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 17
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -33,6 +33,6 @@ Los controles técnicos fallan cuando alguien decide saltearlos. El programa de 
 | Concientización en continuidad | CP-03 |
 | Diseño del programa basado en riesgo | RA-03 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-014/) · [Ficha del repositorio](../../../../../osa/patrones/SP-014/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-014/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-014/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)

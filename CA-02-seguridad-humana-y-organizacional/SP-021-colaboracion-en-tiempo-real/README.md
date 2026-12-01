@@ -1,8 +1,8 @@
 # SP-021 · Colaboración en tiempo real
 
-**Área:** [CA-02 · Seguridad humana y organizacional](../README.md) · **Controles en el sitio:** 19
+**Área:** [CA-02 · Seguridad humana y organizacional](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos) · **Controles en el sitio:** 19
 
-> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](../../../ATRIBUCION.md).
+> Base: [Open Security Architecture](https://www.opensecurityarchitecture.org/) (CC BY-SA 4.0). Redacción interna propia en ATLAS, no es traducción. Ver [ATRIBUCION.md](https://github.com/anicolas1985/atlas/blob/FINAL/_interno/esqueleto-osa/ATRIBUCION.md).
 
 ## Por qué importa
 
@@ -33,6 +33,6 @@ Videoconferencia, mensajería y edición compartida crean canales permanentes co
 | Vulnerabilidades y gestión de riesgo | RA-03, RA-05, CA-02 |
 | Gestión de incidentes y concientización | IR-04, IR-07, AT-02, AT-03, SI-11 |
 
-Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-021/) · [Ficha del repositorio](../../../../../osa/patrones/SP-021/README.md)
+Original: [sitio OSA](https://www.opensecurityarchitecture.org/patterns/sp-021/) · [Ficha del repositorio](https://github.com/anicolas1985/atlas/blob/FINAL/osa/patrones/SP-021/README.md)
 
-[Volver a la área](../README.md)
+[Volver a la área](https://github.com/anicolas1985/atlas/tree/FINAL/_interno/esqueleto-osa/fundamentos)
