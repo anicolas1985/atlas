@@ -42,7 +42,7 @@ Las preguntas regentes son guías no vinculantes y no constituyen criterios de a
 README con propósito, aplicabilidad, arquitectura visible, componentes, flujos, parámetros, riesgos, controles, adopción y accesos directos. Documentos especializados: arquitectura, seguridad, implementación, operación, validación, métricas, Reference/Current/Target/GAP/ADR según evidencia. No crear carpetas vacías. YAML/JSON Schema, OSCAL, OpenAPI y formatos nativos según aplicabilidad. SVG derivado; identificadores comunes y equivalencia revisada para Draw.io. Datos sintéticos, sin secretos.
 
 ## Publicación
-Ramas no segregan lectura. No promover ni ampliar acceso sin verificar permisos y clasificación; no incluir historial restringido en distribución amplia. F02 (descubrimiento, ingesta, actualización, reconstrucción y sincronización automática) diferido.
+Ramas no segregan lectura. No promover ni ampliar acceso sin verificar permisos y clasificación; no incluir historial restringido en distribución amplia. F02 autorizado posteriormente para implementación separada; no altera los criterios de aceptación de F01 ni autoriza promoción automática.
 
 ## Aceptación
 Cobertura 13 dominios y capacidades, navegación y referencias válidas, patrones útiles y diagramas legibles, baselines fundamentados, interfaces y ejemplos verificables, operación y pruebas propuestas, semántica consistente, procedencia y licencia, revisión técnica y documental, segregación, registro honesto de vacíos. Un primer commit no satisface por sí mismo la aceptación integral.
