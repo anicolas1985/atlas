@@ -1,0 +1,82 @@
+{
+  "capability": "Seguridad de Agentes",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Identidad",
+        "objetivo",
+        "herramienta",
+        "argumentos"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Broker valida scope y esquema",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Acción autorizada o rechazo",
+        "resultado"
+      ],
+      "validation": "humano aprueba acción significativa"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Allowlist, permisos, presupuesto, stop, aprobación",
+    "values": "contextual_not_corporate",
+    "failure": "Acción fuera del objetivo autorizado: denegar"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "AC-3",
+      "AC-6",
+      "SI-10"
+    ],
+    "related_sources": [
+      "NIST AI RMF 1.0",
+      "NIST AI 600-1"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Acción fuera del objetivo autorizado",
+      "expected": "Acción fuera del objetivo autorizado: denegar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

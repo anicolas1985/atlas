@@ -1,0 +1,83 @@
+{
+  "capability": "Gestión de Variables",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Clave",
+        "valor no sensible",
+        "ambiente",
+        "tipo"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Pipeline valida clasificación y esquema",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Configuración validada",
+        "versión"
+      ],
+      "validation": "workload valida configuración"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Separación secretos/variables, scope, RBAC",
+    "values": "contextual_not_corporate",
+    "failure": "Secreto en flujo no sensible: detener y proteger evidencia"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "CM-6",
+      "AC-6",
+      "IA-5"
+    ],
+    "related_sources": [
+      "NIST SSDF 1.1",
+      "OWASP ASVS",
+      "SLSA 1.2"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Secreto en flujo no sensible",
+      "expected": "Secreto en flujo no sensible: detener y proteger evidencia",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

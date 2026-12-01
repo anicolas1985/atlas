@@ -1,0 +1,81 @@
+{
+  "capability": "Concientización",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Rol",
+        "riesgo",
+        "escenario sintético"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Plataforma verifica población",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Reporte",
+        "resultado agregado",
+        "intervención"
+      ],
+      "validation": "responsable evalúa reporte sin capturar secretos"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Frecuencia, roles, retención, alcance del ejercicio",
+    "values": "contextual_not_corporate",
+    "failure": "Ejercicio fuera de alcance: detener"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "AT-2",
+      "AT-4"
+    ],
+    "related_sources": [
+      "NIST CSF 2.0",
+      "CIS Controls 8.1"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Ejercicio fuera de alcance",
+      "expected": "Ejercicio fuera de alcance: detener",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}
