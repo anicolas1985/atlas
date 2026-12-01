@@ -41,3 +41,7 @@ Las fuentes se identificaron como referencias públicas; varias se consultaron d
 
 ## Criterio de aceptación
 No confundir presencia de ficha con completitud de ingeniería. Estado: 13 dominios, 90 capacidades, 90 escenarios de referencia incluyendo Dynamic Secrets y API REST; profundizar patrones y contratos según aplicabilidad, completar mapeos y validar configuraciones y pruebas. La arquitectura corporativa queda pendiente de evidencia autorizada. 
+
+## Convención editorial de fundamentos
+
+En cada patrón, identificar la base técnica por nombre y versión cuando esté determinada: «Basado en estándar X», «Basado en marco X», «Basado en especificación X» o «Basado en documentación técnica X», según la naturaleza de la fuente. No confundir un patrón OSA, guía o documentación de fabricante con una norma formal. La expresión indica fundamento técnico propuesto, no cobertura exhaustiva, cumplimiento, aprobación ni validación. Conservar atribución y enlaces originales.

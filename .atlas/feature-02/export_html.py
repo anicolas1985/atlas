@@ -42,7 +42,7 @@ def inventory():
     add("Patrones/README.md","Patrones de seguridad","patrones")
     add(".atlas/feature-01/README.md","Modelo transversal","f01")
     add(".atlas/feature-01/Engineering-Hub.md","Architecture & Engineering Hub","engineering-hub")
-    add(".atlas/feature-01/Fuentes.md","Fuentes y autoridad","fuentes-f01")
+    add(".atlas/feature-01/Fuentes.md","Estándares y fundamentos técnicos","fuentes-f01")
     add(".atlas/feature-01/Patrones-por-Capacidad.md","Patrones por capacidad","patrones-capacidad")
     entities=[]
     for p in sorted(ROOT.glob("*/atlas-id.json")):
@@ -181,7 +181,7 @@ def section(pages,key,single):
         original=read(source)
         original=re.sub(r"^# [^\n]+\n","",original,count=1)
         # Preserve technical control mappings in a collapsed source section.
-        body=render(clean_md(read(p["path"])))+'<details><summary>Documentación de referencia original (idioma de origen)</summary>'+render(original)+'</details>'+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
+        body=render(clean_md(read(p["path"])))+'<details><summary>Fundamento técnico OSA · documentación original (idioma de origen)</summary>'+render(original)+'</details>'+'<p>Licencia de la fuente: <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. La clasificación y los títulos traducidos son propuestas de ATLAS.</p>'
     elif p["path"].endswith((".yaml",".json")):
         body="<p>Ejemplo sintético sujeto a revisión; no configuración corporativa.</p><pre><code>"+esc(read(p["path"]))+"</code></pre>"
     else:body=render(clean_md(read(p["path"])))

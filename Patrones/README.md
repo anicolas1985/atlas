@@ -4,11 +4,11 @@
 
 # Catálogo de patrones de seguridad
 
-> Referencias de OSA organizadas por nombres en español. Clasificación temática propuesta, no aprobación técnica. Los estados corresponden al índice importado, no a una verificación actual.
+> Patrones basados en Open Security Architecture (OSA), organizados por nombres en español. Clasificación temática propuesta, no aprobación técnica. Los estados corresponden al índice importado, no a una verificación actual.
 
 ## Gobierno y Riesgo
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Sistema de gestión de seguridad de la información](Fichas/sistema-de-gestion-de-seguridad-de-la-informacion.md) | Publicado en fuente |
 | [Seguridad del directorio ejecutivo](Fichas/seguridad-del-directorio-ejecutivo.md) | Publicado en fuente |
@@ -17,20 +17,20 @@
 
 ## Personas y Concientización
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Concientización y formación](Fichas/concientizacion-y-formacion.md) | Publicado en fuente |
 | [Colaboración en tiempo real](Fichas/colaboracion-en-tiempo-real.md) | Publicado en fuente |
 
 ## Seguridad de Terceros
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Gestión de riesgos de terceros](Fichas/gestion-de-riesgos-de-terceros.md) | Activo en fuente |
 
 ## Identidades y Accesos
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Gestión de identidades](Fichas/gestion-de-identidades.md) | Publicado en fuente |
 | [Arquitectura Zero Trust](Fichas/arquitectura-zero-trust.md) | Activo en fuente |
@@ -42,7 +42,7 @@
 
 ## Dispositivos y Endpoints
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Módulo cliente](Fichas/modulo-cliente.md) | Publicado en fuente |
 | [Privacidad en dispositivos móviles](Fichas/privacidad-en-dispositivos-moviles.md) | Publicado en fuente |
@@ -52,7 +52,7 @@
 
 ## Redes e Infraestructura
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Módulo servidor](Fichas/modulo-servidor.md) | Publicado en fuente |
 | [Red inalámbrica privada](Fichas/red-inalambrica-privada.md) | Publicado en fuente |
@@ -66,7 +66,7 @@
 
 ## Product Security y DevSecOps
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Ciclo de desarrollo seguro](Fichas/ciclo-de-desarrollo-seguro.md) | Activo en fuente |
 | [Pipeline DevOps seguro](Fichas/pipeline-devops-seguro.md) | Activo en fuente |
@@ -75,7 +75,7 @@
 
 ## Protección de Datos
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Seguridad de datos](Fichas/seguridad-de-datos.md) | Publicado en fuente |
 | [Intercambio seguro de archivos](Fichas/intercambio-seguro-de-archivos.md) | Publicado en fuente |
@@ -87,13 +87,13 @@
 
 ## Cloud y Plataformas
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Computación en la nube](Fichas/computacion-en-la-nube.md) | Publicado en fuente |
 
 ## Inteligencia Artificial
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Uso seguro de LLM](Fichas/uso-seguro-de-llm.md) | Activo en fuente |
 | [Gobierno de IA e IA responsable](Fichas/gobierno-de-ia-e-ia-responsable.md) | Activo en fuente |
@@ -102,7 +102,7 @@
 
 ## Operaciones de Seguridad
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Monitoreo y detección avanzada](Fichas/monitoreo-y-deteccion-avanzada.md) | Publicado en fuente |
 | [Monitoreo y respuesta de seguridad](Fichas/monitoreo-y-respuesta-de-seguridad.md) | Activo en fuente |
@@ -113,13 +113,13 @@
 
 ## Respuesta a Incidentes
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Respuesta a incidentes](Fichas/respuesta-a-incidentes.md) | Activo en fuente |
 
 ## Resiliencia y Recuperación
 
-| Patrón | Estado de referencia |
+| Patrón | Estado en OSA |
 |---|---|
 | [Ciberresiliencia](Fichas/ciberresiliencia.md) | Activo en fuente |
 

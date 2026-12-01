@@ -135,9 +135,9 @@ Fallo de dependencia: declarar estado degradado; no otorgar autorización ni dec
 
 [Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
 
-## Fuentes
+## Estándares y fundamentos técnicos
 
-- [Fuente técnica o marco de referencia](https://owasp.org/projects/ASVS).
+- [Basado en estándar OWASP ASVS](https://owasp.org/projects/ASVS).
 - [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
 - [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
 - [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).

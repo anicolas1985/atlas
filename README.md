@@ -50,7 +50,7 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 
 [**Patrones de arquitectura e ingeniería por capacidad**](.atlas/feature-01/Patrones-por-Capacidad.md)
 
-[**Explorar arquitectura e ingeniería de las 90 capacidades**](.atlas/feature-01/Engineering-Hub.md) · [Fuentes y trazabilidad](.atlas/feature-01/Fuentes.md)
+[**Explorar arquitectura e ingeniería de las 90 capacidades**](.atlas/feature-01/Engineering-Hub.md) · [Estándares y trazabilidad](.atlas/feature-01/Fuentes.md)
 
 [Modelo transversal de arquitectura e ingeniería](.atlas/feature-01/README.md)
 
@@ -68,7 +68,7 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 | Alcance | Estado verificable |
 |---|---|
 | Dominios | 13 dominios y 90 fichas de capacidades de referencia; no representan cobertura técnica completa. |
-| Ingeniería | Referencias iniciales por capacidad y patrón Dynamic Secrets; no validados empíricamente. |
+| Ingeniería | 90 escenarios con fundamentos técnicos identificados; revisión detallada y validación empírica pendientes. |
 | Fuentes | Material OSA preservado; consolidación y revisión pendientes. |
 | Mantenimiento | Feature 02 incorporado parcialmente; ejecución de CI no confirmada. |
 | Publicación | SAE En Construcción; sin promoción a otras audiencias. |

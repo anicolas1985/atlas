@@ -1,8 +1,8 @@
-# Fuentes y autoridad
+# Estándares, fundamentos técnicos y autoridad
 
 [Feature 01](README.md)
 
-| Fuente primaria | Uso | Estado |
+| Estándar, marco o fuente técnica | Uso | Estado |
 |---|---|---|
 | [NIST CSF 2.0](https://www.nist.gov/publications/nist-cybersecurity-framework-csf-20) | Resultados y gobierno | Identificada |
 | [SP 800-53 Rev.5, catálogo y OSCAL](https://csrc.nist.gov/projects/risk-management/sp800-53-controls/downloads) | Control y trazabilidad | IDs candidatos por capacidad; revisión de cláusulas pendiente |

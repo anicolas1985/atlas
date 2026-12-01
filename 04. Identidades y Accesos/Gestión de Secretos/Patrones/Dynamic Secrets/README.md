@@ -71,3 +71,10 @@ Orientativas y no vinculantes: ¿El destino permite revocación efectiva? ¿La a
 
 ## Estado corporativo
 Reference: propuesta. Current, Target, GAP y ADR: sin evidencia autorizada; pendientes. No se afirma validación empírica.
+
+## Estándares y fundamentos técnicos
+
+- [Basado en catálogo NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IA-5 y AC-6 como mapeo candidato de gestión de autenticadores y mínimo privilegio.
+- [Documentación técnica de Vault Database Secrets Engine](https://developer.hashicorp.com/vault/docs/secrets/databases): implementación específica de referencia.
+
+Fundamento técnico orientativo; no implica revisión exhaustiva por cláusula, cumplimiento ni validación de la configuración.

@@ -160,13 +160,13 @@ flowchart LR
 - BD indisponible: respuesta 503 sin detalles internos. No reintentar operaciones no idempotentes sin protección.
 - Cuota: 429, Retry-After cuando proceda; dimensionar por capacidad y costo de negocio.
 
-## Fuentes
+## Estándares y fundamentos técnicos
 
-- [RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), secciones 2 y 4.
-- [RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html), secciones 3.1, 3.8, 3.9, 3.11 y 3.12.
-- [RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html), token ligado a certificado como opción.
-- [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/).
+- [Basado en especificación IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), secciones 2 y 4.
+- [Basado en especificación IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html), secciones 3.1, 3.8, 3.9, 3.11 y 3.12.
+- [Basado en especificación IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html), token ligado a certificado como opción.
+- [Basado en OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/).
 - [OSA API Security](../../../../osa/patterns/sp-030.md), control AC-03, AC-06, SI-10, SC-08 y amenazas de referencia.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
+- [Basado en catálogo NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
 
 Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.
