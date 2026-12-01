@@ -6,4 +6,4 @@
 - Formalizar JSON Schema, OSCAL, ontología y grafo completos; el modelo actual es inicial.
 - Relevar arquitectura corporativa y normativa aprobada únicamente desde fuentes autorizadas.
 - Verificar navegación y renderizado; revisar contenidos técnicamente.
-- Resolver segregación de lectura antes de promoción. F02 diferido.
+- Resolver segregación de lectura antes de promoción. F02 autorizado; implementación parcial documentada en [Feature 02](feature-02/README.md).
