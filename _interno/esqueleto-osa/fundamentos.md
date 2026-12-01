@@ -2,9 +2,9 @@
 
 Capa de fundamentos completa: 3 áreas y 7 patrones. Los resúmenes son paráfrasis en español; el contenido original está en inglés en cada enlace.
 
-Fuente: Open Security Architecture, CC BY-SA 4.0. Títulos, resúmenes y nombres de áreas: ATLAS.
+Fuente: Open Security Architecture, CC BY-SA 4.0. Títulos, resúmenes y nombres de áreas: ATLAS. Ver [ATRIBUCION.md](ATRIBUCION.md).
 
-Volver al [esqueleto](README.md).
+Volver al [esqueleto](README.md) · [Protección](proteccion.md) · [Operación](operacion.md).
 
 ## CA-01 · Gobierno, riesgo y cumplimiento
 

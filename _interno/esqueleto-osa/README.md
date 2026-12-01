@@ -54,6 +54,9 @@ Cada control tiene su ficha con patrones que lo usan y mapeos a más de 70 marco
 
 ## Estado de este esqueleto
 
-- Fundamentos: completo en español (ver [fundamentos.md](fundamentos.md)).
-- Protección y Operación: pendientes.
+- Fundamentos: completo en español ([fundamentos.md](fundamentos.md)).
+- Protección: completo en español, 7 áreas y 32 patrones ([proteccion.md](proteccion.md)).
+- Operación: completo en español, CA-11 y CA-12 con 7 patrones ([operacion.md](operacion.md)). CA-13 sin patrones.
 - Controles y marcos: estructura registrada, sin contenido en español.
+
+Licencia y atribución: [ATRIBUCION.md](ATRIBUCION.md).
