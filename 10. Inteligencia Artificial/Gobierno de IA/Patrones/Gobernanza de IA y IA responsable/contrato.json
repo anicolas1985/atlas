@@ -1,0 +1,40 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Gobernanza de IA y IA responsable",
+  "capability": "Gobierno de IA",
+  "source": {
+    "url": "https://www.opensecurityarchitecture.org/patterns/sp-045/",
+    "mapping": "Adaptación de OSA SP-045 (CC BY-SA 4.0); referencias ISO/IEC 42001:2023, EU AI Act (2024/1689), NIST AI RMF 100-1; cláusulas no revisadas en detalle"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Solicitud de sistema de IA",
+      "to": "Evaluación de riesgo y aprobación",
+      "interface": "Registro de caso de uso",
+      "example": {"system_id": "ai-sys-001", "use_case": "classification-assist", "risk_tier": "to-be-assessed"},
+      "validate_at": "Evaluación de riesgo",
+      "validation": "Clasificar nivel de riesgo y evaluar impacto antes de desplegar"
+    },
+    {
+      "id": "F02",
+      "from": "Evaluación de riesgo y aprobación",
+      "to": "Ciclo de desarrollo y datos",
+      "interface": "Expediente de aprobación",
+      "example": {"system_id": "ai-sys-001", "approval_gate": "pending", "data_provenance": "documented"},
+      "validate_at": "Puerta de aprobación",
+      "validation": "Procedencia, consentimiento y pruebas de sesgo y robustez registrados"
+    },
+    {
+      "id": "F03",
+      "from": "Operación en producción",
+      "to": "Monitoreo y revisión",
+      "interface": "Métricas y eventos de modelo",
+      "example": {"system_id": "ai-sys-001", "drift_score": 0.0, "fairness_metric": "pending"},
+      "validate_at": "Monitoreo",
+      "validation": "Detectar deriva y degradación; disparar revisión humana"
+    }
+  ]
+}
