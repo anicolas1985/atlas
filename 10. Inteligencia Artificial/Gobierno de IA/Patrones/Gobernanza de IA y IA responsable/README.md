@@ -12,6 +12,10 @@ Adaptación del patrón SP-045 de Open Security Architecture (CC BY-SA 4.0). Los
 
 ## Arquitectura y puntos de validación
 
+![Gobernanza de IA y IA responsable](diagrama.svg)
+
+Vista esquemática del flujo:
+
 El diagrama de referencia es `diagrama.svg`, generado desde `fuente/sp045_spec.json` con `fuente/render.py`. El bloque Mermaid es una vista esquemática de flujo y no reproduce la disposición del original.
 
 ```mermaid
