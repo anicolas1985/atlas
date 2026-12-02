@@ -1,145 +1,366 @@
 # Triage y escalamiento de alerta
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración y baseline](Baseline.md) · [Validación](Validacion.md) · [Modelo de flujos](contrato.json)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón de referencia propuesto, no validado ni adoptado como arquitectura corporativa. Todos los identificadores, valores, fechas, endpoints y datos son sintéticos. Los contratos son ilustrativos; no equivalen a un wire schema del proveedor.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Una alerta pasa por enriquecimiento, clasificación, plazos y escalamiento hasta una decisión registrada; no prescribe una plataforma de SIEM o SOAR.
 
-## Aplicabilidad y decisiones de diseño
+## Ficha del patrón
 
-Escenario de soc que involucra **SIEM**, **Analista SOC** y **Gestor de incidentes**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | Recepción, enriquecimiento, clasificación, plazos de atención, escalamiento y cierre de alertas de seguridad en un SOC |
+| Fuera de alcance | Detección (reglas y analítica), respuesta técnica a un incidente confirmado y comunicación de crisis |
 
-## Arquitectura y puntos de validación
+## Aplicabilidad
+
+**Úsalo cuando:** un SOC recibe más alertas de las que puede revisar y necesita criterios comunes de prioridad, plazos y escalamiento.
+
+**No lo uses (o adáptalo) cuando:** el volumen es muy bajo y lo gestiona una sola persona con un registro simple, o el proceso ya está cubierto por un servicio gestionado con acuerdos de servicio propios.
+
+## El recorrido de una alerta
+
+<!-- atlas:diagrama -->
+**El problema.** Llega una alerta de inicio de sesión desde un país inusual un viernes por la tarde. El analista de turno la deja «para después» porque hay otras cincuenta; no hay un plazo ni a quién subirla. El lunes se descubre que era una cuenta de administración comprometida y que el atacante estuvo tres días dentro.
+
+**La idea.** Cada alerta se enriquece con contexto, se clasifica por impacto y confianza y recibe un plazo de atención según su prioridad. Si el plazo vence o la prioridad es alta, escala a una persona concreta, y toda decisión (incluido «falso positivo») queda registrada con su motivo.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph Z1["Zona de origen"]
- A["SIEM"]
+ subgraph S1["1 · Recibir con dueño"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Alerta sin dueño no permitida"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph Z2["Zona de decisión / validación"]
- B["Analista SOC"]
- P["Política versionada"]
+ subgraph S2["2 · Enriquecer"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Enriquecimiento previo al triage"]:::ctl
+  sp2 ~~~ c2_1
  end
- subgraph Z3["Zona de ejecución o consumo"]
- C["Gestor de incidentes"]
+ subgraph S3["3 · Priorizar con plazo"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Plazos por prioridad"]:::ctl
+  sp3 ~~~ c3_1
  end
- subgraph Z4["Evidencia segregada"]
- E[("Registro protegido")]
+ subgraph S4["4 · Escalar a una persona"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Escalamiento automático"]:::ctl
+  c4_2["Responsable nombrado y guardia"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2
  end
- A -->|"F01: alert_id, rule_id, asset_id, severity, event_ref"| B
- P -->|"Parámetros y autoridad"| B
- B -->|"F02: case_id, alert_ref, decision, owner"| C
- C -->|"Resultado verificable"| B
- B -->|"F03: decisión o error"| A
- B -->|"F04: evento mínimo"| E
+ subgraph S5["5 · Cerrar con motivo"]
+  direction TB
+  sp5[" "]:::sep
+  c5_1["Motivo de cierre obligatorio"]:::ctl
+  c5_2["Registro sin datos sensibles"]:::ctl
+  sp5 ~~~ c5_1 ~~~ c5_2
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v07" "Abrir en el repositorio" _blank
 ```
 
-Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo. No se supone conectividad de red donde existe un procedimiento humano.
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
-## Flujos y detalles de datos
-
-| Flujo | Origen / destino | Interfaz | Campos | Punto de validación |
-|---|---|---|---|---|
-| F01 | SIEM → Analista SOC | Webhook HTTPS autenticado o integración de casos | alert_id, rule_id, asset_id, severity, event_ref | SOC valida fuente, contexto, cobertura, duplicados e impacto; no confía solo en severidad del producto |
-| F02 | Analista SOC → Gestor de incidentes | Ticket de incidente | case_id, alert_ref, decision, owner | Gestor confirma responsable, severidad y evidencia |
-| F03 | Analista SOC → SIEM | Respuesta o estado del mismo proceso autorizado | correlation_id, decision, reason_code | Origen correlaciona con solicitud; no interpreta error como autorización. |
-| F04 | Analista SOC → Registro protegido | Canal de auditoría autorizado | correlation_id, timestamp, actor_ref, decision, policy_version | Colector valida origen, integridad, minimización y retención. |
-
-Clasificación real por campo a establecer por el dueño; referencias a identidad, recursos y decisiones pueden ser confidenciales. No copiar tokens, claves, payloads sensibles o evidencia completa al log. F01 y F02 son representaciones normalizadas del escenario; la serialización real depende del protocolo o herramienta citada.
-
-### Ejemplo F01
-```json
-{
-  "alert_id": "A-01",
-  "rule_id": "R-01",
-  "asset_id": "e-01",
-  "severity": "high",
-  "event_ref": "E-01"
-}
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Alertas ignoradas o perdidas"]:::amen
+  g1_2["Prioridad mal asignada"]:::amen
+  g1_3["Plazos vencidos sin escalar"]:::amen
+  g1_4["Decisiones sin registro"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (por tema, sin contrastar)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-61 · respuesta a incidentes"]:::fund
+  g2_2["NIST SP 800-53 · IR-4, IR-5"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/SOC/Patrones/Triage%20y%20escalamiento%20de%20alerta/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
-### Ejemplo F02
-```json
-{
-  "case_id": "I-01",
-  "alert_ref": "A-01",
-  "decision": "escalate",
-  "owner": "incident-role"
-}
+- **1 · Recibir con dueño** — _¿Toda alerta queda en la cola y con un responsable?_<br>Si falla: alertas perdidas o ignoradas.
+- **2 · Enriquecer** — _¿Qué activo, qué usuario y qué historial hay detrás?_<br>Si falla: se prioriza a ciegas.
+- **3 · Priorizar con plazo** — _¿Cuál es el impacto, la confianza y cuánto tiempo hay?_<br>Si falla: lo crítico espera detrás de lo trivial.
+- **4 · Escalar a una persona** — _¿Quién sigue si el plazo vence o la prioridad es alta?_<br>Si falla: nadie actúa a tiempo.
+- **5 · Cerrar con motivo** — _¿La decisión queda registrada y mejora la detección?_<br>Si falla: no se aprende ni se audita.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Recibir con dueño | Alerta sin dueño no permitida | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Enriquecer | Enriquecimiento previo al triage | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Priorizar con plazo | Plazos por prioridad | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Escalar a una persona | Escalamiento automático | [Validacion.md#v04](Validacion.md#v04) |
+|  | Responsable nombrado y guardia | [Validacion.md#v05](Validacion.md#v05) |
+| 5 · Cerrar con motivo | Motivo de cierre obligatorio | [Validacion.md#v06](Validacion.md#v06) |
+|  | Registro sin datos sensibles | [Validacion.md#v07](Validacion.md#v07) |
+
+**Riesgos cubiertos:** [Alertas ignoradas o perdidas](Validacion.md#v01) · [Prioridad mal asignada](Validacion.md#v03) · [Plazos vencidos sin escalar](Validacion.md#v04) · [Decisiones sin registro](Validacion.md#v07)
+
+**Fundamentos (por tema, sin contrastar):** [NIST SP 800-61 · respuesta a incidentes](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · IR-4, IR-5](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Las alertas son datos no confiables hasta enriquecerse y clasificarse.
+
+<!-- atlas:arquitectura -->
+**1. De la alerta a la prioridad**
+
+La alerta entra a la cola (F01), se enriquece con contexto del activo y del usuario (F02) y llega al analista con prioridad y plazo (F03).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph DET["Detección<br/>&nbsp;"]
+  D[("🚨 Fuente de detección<br/>las alertas son datos no confiables")]
+ end
+ subgraph TRI["Triage<br/>&nbsp;"]
+  T["📥 Cola de triage<br/>prioridad y plazo"]
+  E[("🔎 Enriquecimiento<br/>activo y usuario")]
+ end
+ subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
+  A(["🧑‍💻 Analista"])
+ end
+ D -->|"F01 · alerta"| T
+ T -->|"F02 · contexto del activo y del usuario"| E
+ T -->|"F03 · alerta enriquecida con prioridad y plazo"| A
+ style DET fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style TRI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
-## Secuencia de validación
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Fuente de detección → Cola de triage | Canal de ingestión | alert_id, regla, activo, usuario, momento | 🔒 dato no confiable | Toda alerta entra a la cola; no hay alertas sin dueño. |
+| F02 | Cola de triage → Enriquecimiento | Consultas internas | criticidad del activo, rol del usuario, historial reciente | 🔒 interno | El contexto decide la prioridad; si falta, se marca y no se descarta. |
+| F03 | Cola de triage → Analista | Cola de trabajo | alerta, contexto, prioridad, plazo, responsable | 🔒 interno | La prioridad sale de impacto y confianza; el plazo, de la prioridad. |
+
+**2. Decidir y escalar**
+
+El analista cierra con un motivo (F06) o escala con evidencia (F04). El escalamiento deja una decisión con responsable (F05).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
+  A(["🧑‍💻 Analista"])
+  X["📟 Escalamiento y guardia"]
+ end
+ subgraph OPS["Registro<br/>&nbsp;"]
+  L[("🗄️ Registro de casos")]
+ end
+ A -->|"F04 · escalamiento con evidencia"| X
+ X -.->|"F05 · decisión y responsable"| L
+ A -.->|"F06 · cierre con motivo"| L
+ style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Analista → Escalamiento y guardia | Canal de escalamiento | alerta, evidencia mínima, motivo del escalamiento | 🔒 interno | El escalamiento nombra a una persona; no basta un canal general. |
+| F05 | Escalamiento y guardia → Registro de casos | Registro de casos | decisión, responsable, hora, evidencia referenciada | 🔒 interno | Toda decisión queda registrada con su responsable. |
+| F06 | Analista → Registro de casos | Registro de casos | alert_id, decisión, motivo, retroalimentación a detección | 🔒 interno | El falso positivo también se cierra con motivo para mejorar la detección. |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
 
 ```mermaid
 sequenceDiagram
- participant A as SIEM
- participant B as Analista SOC
- participant C as Gestor de incidentes
- participant E as Registro protegido
- A->>B: F01 alert_id, rule_id, asset_id, severity, event_ref
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 case_id, alert_ref, decision, owner
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
- B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ participant D as Fuente de detección
+ participant T as Cola de triage
+ participant E as Enriquecimiento
+ participant A as Analista
+ participant X as Escalamiento
+ participant L as Registro de casos
+ D->>T: F01 alerta
+ T->>E: F02 pedir contexto del activo y del usuario
+ E-->>T: Contexto
+ T->>A: F03 alerta enriquecida con prioridad y plazo
+ alt Falso positivo
+ A->>L: F06 cierre con motivo
+ else Requiere escalamiento o plazo vencido
+ A->>X: F04 escalar con evidencia
+ X->>L: F05 decisión y responsable
  end
- B->>E: F04 decisión y correlación
 ```
 
-## Amenaza y defensa
+## Modelo de amenazas y trazabilidad
 
-| Escenario | Control y resultado |
-|---|---|
-| Alerta crítica sin telemetría suficiente | Investigar y registrar incertidumbre; no cerrar sin fundamento |
-| Datos o contexto alterados | SOC valida fuente, contexto, cobertura, duplicados e impacto; no confía solo en severidad del producto |
-| Ejecución fuera de permiso | Gestor confirma responsable, severidad y evidencia |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-## Ingeniería y configuración
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | R · Repudio | Alertas perdidas o sin dueño | Toda alerta entra a la cola con dueño | Alerta sin dueño no permitida | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | T · Manipulación | Prioridad baja por falta de contexto | Enriquecimiento previo a la prioridad; falta de contexto se marca | Enriquecimiento previo al triage | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F03 | D · Denegación de servicio | Una alerta crítica espera detrás de otras de baja prioridad | Prioridad por impacto y confianza con plazo por nivel | Plazos por prioridad | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F04 | D · Denegación de servicio | El plazo vence y nadie escala | Escalamiento automático al vencer el plazo | Escalamiento automático | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | Escalamiento sin persona responsable | Responsable nombrado y guardia | Responsable nombrado y guardia | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | R · Repudio | Decisiones sin registro | Registro de la decisión con responsable | Datos excluidos del registro | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F06 | R · Repudio | Cierres sin motivo que impiden mejorar la detección | Motivo obligatorio y retroalimentación | Motivo de cierre obligatorio | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
-El [baseline](Baseline.md) identifica parámetros y su ubicación; el [contrato](contrato.json) permite inspeccionar flujos y datos. Configurar primero en ambiente autorizado, comprobar alcance y dependencias, validar casos positivos y negativos, registrar cambio y plan de recuperación. No usar los valores sintéticos como política corporativa.
+## Detalle de interfaces y datos
 
-```mermaid
-flowchart TD
- I["Entrada de configuración versionada"] --> P["Analista SOC"]
- P --> T["Validación previa a promoción"]
- T -->|V01 y V02 correctos| C["Gestor de incidentes"]
- T -->|Falla| R["Corregir, no promover"]
- R --> T
+Tabla completa de flujos (generada desde `arquitectura.json`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Fuente de detección → Cola de triage | Canal de ingestión | alert_id, regla, activo, usuario, momento | 🔒 dato no confiable | Toda alerta entra a la cola; no hay alertas sin dueño. |
+| F02 | Cola de triage → Enriquecimiento | Consultas internas | criticidad del activo, rol del usuario, historial reciente | 🔒 interno | El contexto decide la prioridad; si falta, se marca y no se descarta. |
+| F03 | Cola de triage → Analista | Cola de trabajo | alerta, contexto, prioridad, plazo, responsable | 🔒 interno | La prioridad sale de impacto y confianza; el plazo, de la prioridad. |
+| F04 | Analista → Escalamiento y guardia | Canal de escalamiento | alerta, evidencia mínima, motivo del escalamiento | 🔒 interno | El escalamiento nombra a una persona; no basta un canal general. |
+| F05 | Escalamiento y guardia → Registro de casos | Registro de casos | decisión, responsable, hora, evidencia referenciada | 🔒 interno | Toda decisión queda registrada con su responsable. |
+| F06 | Analista → Registro de casos | Registro de casos | alert_id, decisión, motivo, retroalimentación a detección | 🔒 interno | El falso positivo también se cierra con motivo para mejorar la detección. |
+<!-- /atlas:interfaces -->
+
+Ejemplo sintético de una alerta enriquecida (los valores son ficticios):
+
+```json
+{"alert_id": "al-001", "rule": "login-geo-anomaly", "asset_criticality": "alta", "user_role": "administrador", "priority": "P1", "sla_minutes": 15, "owner": "<rol-redacted>"}
 ```
 
-## Operación y fallos
+## Baseline y configuración
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Investigar y registrar incertidumbre; no cerrar sin fundamento"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
+
+### Parametría fundamentada según marcos
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Alerta sin dueño no permitida | `toda alerta con dueño` | Cola de triage | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V01 |
+| Enriquecimiento previo al triage | `obligatorio` | Cola de triage | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
+| Plazos por prioridad | `P1 15 min, P2 60 min, P3 8 h, P4 24 h` | Cola de triage | [NIST SP 800-61 Rev.3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · priorización y plazos (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Escalamiento automático | `al vencer el plazo` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Responsable nombrado y guardia | `requerido` | Escalamiento | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V05 |
+| Motivo de cierre obligatorio | `requerido` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
+| Notificación a la dirección en P1 | `activa` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Datos excluidos del registro | `credenciales y carga completa` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Alerta sin dueño no permitida | `toda alerta con dueño` | toda alerta entra a la cola y tiene un responsable asignado | Alertas que nadie atiende. | Asignar a todo exige capacidad; puede requerir agrupar alertas repetitivas. | V01 |
+| Enriquecimiento previo al triage | `obligatorio` | enriquecer con criticidad del activo y rol del usuario antes de priorizar; si falta, se marca | Se priorizan alertas sin contexto. | Depende de inventarios y directorios actualizados. | V02 |
+| Plazos por prioridad | `P1 15 min, P2 60 min, P3 8 h, P4 24 h` | un plazo de atención por nivel; los valores son hipótesis de laboratorio y deben alinearse con el riesgo y los acuerdos de servicio | Alertas críticas esperan demasiado. | Plazos agresivos sin capacidad se incumplen y pierden credibilidad. | V03 |
+| Escalamiento automático | `al vencer el plazo` | escalar de forma automática a la siguiente persona al vencer el plazo | Un plazo vencido pasa desapercibido. | Escalamientos excesivos si los plazos están mal calibrados. | V04 |
+| Responsable nombrado y guardia | `requerido` | cada escalamiento nombra a una persona y existe una guardia efectiva fuera de horario | Nadie actúa fuera de horario. | Costo de la guardia y fatiga del equipo. | V05 |
+| Motivo de cierre obligatorio | `requerido` | todo cierre, incluido el falso positivo, lleva su motivo y retroalimenta a detección | El ruido de la detección nunca mejora. | Fricción al cerrar rápido; compensar con motivos predefinidos. | V06 |
+| Notificación a la dirección en P1 | `activa` | los P1 se comunican a la dirección con el canal acordado | La dirección se entera tarde de un incidente grave. | Demasiados avisos desgastan el canal. | — |
+| Datos excluidos del registro | `credenciales y carga completa` | referenciar la evidencia, no copiarla; nunca credenciales ni datos personales completos | El registro se vuelve otra copia de datos sensibles. | Menos detalle en el caso: se compensa con referencias a la evidencia. | V07 |
+<!-- /atlas:riesgos -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Cola de triage | [Prioridades y plazos](config.yaml) | [Alerta sin dueño](Validacion.md#v01)<br>[Prioridad con contexto](Validacion.md#v02)<br>[Plazo por prioridad](Validacion.md#v03) |
+| Escalamiento | [Guardia y escalamiento](config.yaml) | [Escalamiento por plazo](Validacion.md#v04)<br>[Responsable nombrado](Validacion.md#v05) |
+| Registro de casos | [Cierre y campos](config.yaml) | [Cierre con motivo](Validacion.md#v06)<br>[Registro sin datos sensibles](Validacion.md#v07) |
+<!-- /atlas:ingenieria -->
+
+## Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
+
+```bash
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
+## Operación y escenarios de fallo
 
-## Preguntas regentes
+- Cola saturada: se aplica la prioridad; lo de prioridad alta no espera detrás de lo de baja.
+- Falta de contexto: la alerta se atiende con la información disponible y se marca; no se descarta.
+- Plazo vencido sin atención: escala de forma automática a la persona siguiente.
+- Fuera de horario: debe existir un responsable de guardia; sin él, el plazo no es creíble.
 
-- ¿Cuál es la fuente autoritativa de alert_id, rule_id, asset_id, severity, event_ref y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de case_id, alert_ref, decision, owner?
-- ¿Qué valor y qué autoridad justifican triage_sla, dedup, closure?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+## Riesgo residual y límites
 
-## Validación y evidencia
+- **Calidad de la detección:** el triage no corrige reglas que generan demasiado ruido; hay que retroalimentar a detección.
+- **Plazos:** los plazos por prioridad son hipótesis de laboratorio; deben alinearse con el riesgo y los acuerdos de servicio de la organización.
+- **Alcance:** no cubre la respuesta técnica a un incidente confirmado.
+- **Referencias:** las guías de respuesta a incidentes se citan por tema, sin contraste de cláusulas; ninguna prueba se ejecutó.
+- **Supuestos:** hay una guardia efectiva, un registro de casos y acceso a contexto de activos y usuarios.
 
-[Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
+## Adopción
+
+1. Definir los niveles de prioridad y los criterios de impacto y confianza.
+2. Fijar plazos de atención y cadena de escalamiento por prioridad, con guardia.
+3. Conectar el enriquecimiento con el inventario de activos y el directorio.
+4. Registrar toda decisión con su motivo, incluidos los falsos positivos.
+5. Medir el cumplimiento de plazos y el ruido por regla, y retroalimentar a detección.
+6. Ejecutar los casos de `Validacion.md` en un ejercicio de mesa y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en guía NIST SP 800-61r3](https://csrc.nist.gov/pubs/sp/800/61/r3/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-61 Rev.3](https://csrc.nist.gov/pubs/sp/800/61/r3/final): respuesta a incidentes (detección, análisis y priorización). Correspondencia temática, sin contrastar.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IR-4, IR-5 y SI-4. Citados sin revisión por cláusula.
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

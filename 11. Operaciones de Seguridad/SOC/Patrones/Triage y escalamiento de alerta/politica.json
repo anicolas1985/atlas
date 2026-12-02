@@ -1,0 +1,113 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Niveles de prioridad definidos",
+      "ruta": "triage.priority_levels",
+      "operador": "no_vacio"
+    },
+    {
+      "descripcion": "Se clasifica por impacto y confianza",
+      "ruta": "triage.classify_by",
+      "operador": "contiene_todos",
+      "valor": [
+        "impact",
+        "confidence"
+      ],
+      "fuente": "NIST SP 800-61"
+    },
+    {
+      "descripcion": "Enriquecimiento previo al triage",
+      "ruta": "triage.enrich_before_triage",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "No se permiten alertas sin dueño",
+      "ruta": "triage.unassigned_alert_allowed",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Plazo P1 acotado",
+      "ruta": "sla.p1_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "Plazo P2 acotado",
+      "ruta": "sla.p2_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        240
+      ]
+    },
+    {
+      "descripcion": "Plazo P3 acotado",
+      "ruta": "sla.p3_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        1440
+      ]
+    },
+    {
+      "descripcion": "Plazo P4 acotado",
+      "ruta": "sla.p4_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        4320
+      ]
+    },
+    {
+      "descripcion": "Escalamiento automático al vencer",
+      "ruta": "sla.auto_escalate_on_breach",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Guardia obligatoria",
+      "ruta": "escalation.oncall_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST IR-4"
+    },
+    {
+      "descripcion": "Responsable nombrado",
+      "ruta": "escalation.named_owner_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "P1 notifica a la dirección",
+      "ruta": "escalation.p1_notify_management",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Motivo de cierre obligatorio",
+      "ruta": "closure.reason_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Retroalimentación a detección",
+      "ruta": "closure.false_positive_feedback_to_detection",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y carga completa",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "full_payload",
+        "personal_data_contents"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

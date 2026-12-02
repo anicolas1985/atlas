@@ -1,0 +1,175 @@
+{
+  "componentes": [
+    {
+      "nombre": "Cola de triage",
+      "artefactos": [
+        {
+          "nombre": "Prioridades y plazos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Alerta sin dueño",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Prioridad con contexto",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Plazo por prioridad",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Escalamiento",
+      "artefactos": [
+        {
+          "nombre": "Guardia y escalamiento",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Escalamiento por plazo",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Responsable nombrado",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de casos",
+      "artefactos": [
+        {
+          "nombre": "Cierre y campos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cierre con motivo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Registro sin datos sensibles",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Alerta sin dueño no permitida",
+      "valor": "toda alerta con dueño",
+      "componente": "Cola de triage",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V01",
+      "recomendado": "toda alerta entra a la cola y tiene un responsable asignado",
+      "riesgo_laxo": "Alertas que nadie atiende.",
+      "riesgo_estricto": "Asignar a todo exige capacidad; puede requerir agrupar alertas repetitivas."
+    },
+    {
+      "nombre": "Enriquecimiento previo al triage",
+      "valor": "obligatorio",
+      "componente": "Cola de triage",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "enriquecer con criticidad del activo y rol del usuario antes de priorizar; si falta, se marca",
+      "riesgo_laxo": "Se priorizan alertas sin contexto.",
+      "riesgo_estricto": "Depende de inventarios y directorios actualizados."
+    },
+    {
+      "nombre": "Plazos por prioridad",
+      "valor": "P1 15 min, P2 60 min, P3 8 h, P4 24 h",
+      "componente": "Cola de triage",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev.3",
+          "clausula": "priorización y plazos (sin contrastar la sección)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "un plazo de atención por nivel; los valores son hipótesis de laboratorio y deben alinearse con el riesgo y los acuerdos de servicio",
+      "riesgo_laxo": "Alertas críticas esperan demasiado.",
+      "riesgo_estricto": "Plazos agresivos sin capacidad se incumplen y pierden credibilidad."
+    },
+    {
+      "nombre": "Escalamiento automático",
+      "valor": "al vencer el plazo",
+      "componente": "Escalamiento",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "escalar de forma automática a la siguiente persona al vencer el plazo",
+      "riesgo_laxo": "Un plazo vencido pasa desapercibido.",
+      "riesgo_estricto": "Escalamientos excesivos si los plazos están mal calibrados."
+    },
+    {
+      "nombre": "Responsable nombrado y guardia",
+      "valor": "requerido",
+      "componente": "Escalamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V05",
+      "recomendado": "cada escalamiento nombra a una persona y existe una guardia efectiva fuera de horario",
+      "riesgo_laxo": "Nadie actúa fuera de horario.",
+      "riesgo_estricto": "Costo de la guardia y fatiga del equipo."
+    },
+    {
+      "nombre": "Motivo de cierre obligatorio",
+      "valor": "requerido",
+      "componente": "Registro de casos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "todo cierre, incluido el falso positivo, lleva su motivo y retroalimenta a detección",
+      "riesgo_laxo": "El ruido de la detección nunca mejora.",
+      "riesgo_estricto": "Fricción al cerrar rápido; compensar con motivos predefinidos."
+    },
+    {
+      "nombre": "Notificación a la dirección en P1",
+      "valor": "activa",
+      "componente": "Escalamiento",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "los P1 se comunican a la dirección con el canal acordado",
+      "riesgo_laxo": "La dirección se entera tarde de un incidente grave.",
+      "riesgo_estricto": "Demasiados avisos desgastan el canal."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y carga completa",
+      "componente": "Registro de casos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "referenciar la evidencia, no copiarla; nunca credenciales ni datos personales completos",
+      "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
+      "riesgo_estricto": "Menos detalle en el caso: se compensa con referencias a la evidencia."
+    }
+  ]
+}

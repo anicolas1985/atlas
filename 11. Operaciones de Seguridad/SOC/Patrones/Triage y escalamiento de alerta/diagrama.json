@@ -1,0 +1,107 @@
+{
+  "historia": {
+    "problema": "Llega una alerta de inicio de sesión desde un país inusual un viernes por la tarde. El analista de turno la deja «para después» porque hay otras cincuenta; no hay un plazo ni a quién subirla. El lunes se descubre que era una cuenta de administración comprometida y que el atacante estuvo tres días dentro.",
+    "idea": "Cada alerta se enriquece con contexto, se clasifica por impacto y confianza y recibe un plazo de atención según su prioridad. Si el plazo vence o la prioridad es alta, escala a una persona concreta, y toda decisión (incluido «falso positivo») queda registrada con su motivo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Recibir con dueño",
+      "pregunta": "¿Toda alerta queda en la cola y con un responsable?",
+      "si_falla": "alertas perdidas o ignoradas.",
+      "controles": [
+        {
+          "nombre": "Alerta sin dueño no permitida",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Enriquecer",
+      "pregunta": "¿Qué activo, qué usuario y qué historial hay detrás?",
+      "si_falla": "se prioriza a ciegas.",
+      "controles": [
+        {
+          "nombre": "Enriquecimiento previo al triage",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Priorizar con plazo",
+      "pregunta": "¿Cuál es el impacto, la confianza y cuánto tiempo hay?",
+      "si_falla": "lo crítico espera detrás de lo trivial.",
+      "controles": [
+        {
+          "nombre": "Plazos por prioridad",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Escalar a una persona",
+      "pregunta": "¿Quién sigue si el plazo vence o la prioridad es alta?",
+      "si_falla": "nadie actúa a tiempo.",
+      "controles": [
+        {
+          "nombre": "Escalamiento automático",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Responsable nombrado y guardia",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Cerrar con motivo",
+      "pregunta": "¿La decisión queda registrada y mejora la detección?",
+      "si_falla": "no se aprende ni se audita.",
+      "controles": [
+        {
+          "nombre": "Motivo de cierre obligatorio",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Registro sin datos sensibles",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Alertas ignoradas o perdidas",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Prioridad mal asignada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Plazos vencidos sin escalar",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Decisiones sin registro",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-61 · respuesta a incidentes",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · IR-4, IR-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}
