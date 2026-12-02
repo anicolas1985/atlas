@@ -116,9 +116,10 @@ def salidas(carpeta):
         extra[carpeta / "pruebas" / "lab" / "test_casos.py"] = (PLANTILLAS / "plantilla_lab.py").read_text(encoding="utf8")
     if (carpeta / "politica.json").exists():
         extra[carpeta / "pruebas" / "test_politica.py"] = (PLANTILLAS / "plantilla_politica.py").read_text(encoding="utf8")
-    return {**extra, carpeta / "Validacion.md": patron.sub(lambda _: f"{inicio}\n{tabla_casos(datos)}\n{fin}", val, count=1),
-            pm / "coleccion.postman_collection.json": _json(coleccion(datos, nombre)),
-            pm / "entorno.ejemplo.postman_environment.json": _json(entorno(datos, nombre))}
+    if any(c.get("peticiones") for c in datos.get("casos", [])):
+        extra[pm / "coleccion.postman_collection.json"] = _json(coleccion(datos, nombre))
+        extra[pm / "entorno.ejemplo.postman_environment.json"] = _json(entorno(datos, nombre))
+    return {**extra, carpeta / "Validacion.md": patron.sub(lambda _: f"{inicio}\n{tabla_casos(datos)}\n{fin}", val, count=1)}
 
 
 def main(raiz, solo_comprobar):

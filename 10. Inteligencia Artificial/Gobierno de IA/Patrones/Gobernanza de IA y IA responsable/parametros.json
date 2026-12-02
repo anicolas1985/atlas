@@ -1,0 +1,254 @@
+{
+  "componentes": [
+    {
+      "nombre": "Evaluación de riesgo",
+      "artefactos": [
+        {
+          "nombre": "Requisitos de ingreso",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro con dueño",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Nivel de riesgo asignado",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Datos y desarrollo",
+      "artefactos": [
+        {
+          "nombre": "Gobierno de datos y validación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Expediente completo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Puerta de aprobación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros de aprobación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Despliegue sin aprobación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Doble aprobación",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Monitoreo y supervisión",
+      "artefactos": [
+        {
+          "nombre": "Deriva y supervisión humana",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Alerta por deriva",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Suspensión por una persona",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de auditoría",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Auditoría sin datos sensibles",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Registro obligatorio",
+      "valor": "dueño y caso de uso",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0",
+          "clausula": "función Govern (correspondencia temática, sin contrastar)",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "todo sistema de IA se registra con un dueño antes de evaluarse",
+      "riesgo_laxo": "Sistemas sin registro operan fuera de gobierno.",
+      "riesgo_estricto": "Fricción para pruebas de concepto: puede exigirse un registro ligero."
+    },
+    {
+      "nombre": "Nivel de riesgo y evaluación de impacto",
+      "valor": "obligatorios antes del despliegue",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2024/1689",
+          "clausula": "gestión de riesgo (artículo sin contrastar; la aplicabilidad depende del caso)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        },
+        {
+          "marco": "ISO/IEC 42001:2023",
+          "clausula": "evaluación de impacto (cláusula sin contrastar)",
+          "enlace": "https://www.iso.org/standard/81230.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "asignar nivel de riesgo y evaluar impacto antes de desplegar; los niveles los define la organización",
+      "riesgo_laxo": "Se despliega sin conocer el impacto.",
+      "riesgo_estricto": "Un nivel demasiado detallado retrasa casos de bajo riesgo."
+    },
+    {
+      "nombre": "Procedencia de los datos",
+      "valor": "documentada y revisada",
+      "componente": "Datos y desarrollo",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2024/1689",
+          "clausula": "gobernanza de datos (artículo sin contrastar)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "documentar el origen, la base de uso y los cambios de los datos de entrenamiento",
+      "riesgo_laxo": "Datos sesgados, envenenados o ilícitos pasan sin detectarse.",
+      "riesgo_estricto": "Documentar todo con el máximo detalle ralentiza los equipos."
+    },
+    {
+      "nombre": "Pruebas de sesgo",
+      "valor": "antes del despliegue y cada 90 días",
+      "componente": "Datos y desarrollo",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "previas al despliegue y periódicas; la frecuencia es criterio del dueño (hipótesis de laboratorio)",
+      "riesgo_laxo": "Un sesgo nuevo opera meses sin detectarse.",
+      "riesgo_estricto": "Pruebas muy frecuentes consumen capacidad y producen ruido."
+    },
+    {
+      "nombre": "Puerta de aprobación",
+      "valor": "obligatoria y registrada",
+      "componente": "Puerta de aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0",
+          "clausula": "funciones Govern y Manage (sin contrastar)",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "ningún despliegue sin aprobación registrada con evidencia",
+      "riesgo_laxo": "Despliegues informales sin responsable.",
+      "riesgo_estricto": "Una puerta lenta empuja a eludirla; definir plazos."
+    },
+    {
+      "nombre": "Doble aprobación en riesgo alto",
+      "valor": "activa",
+      "componente": "Puerta de aprobación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "los sistemas de riesgo alto requieren que aprueben dos personas independientes",
+      "riesgo_laxo": "Un solo actor aprueba un sistema de alto impacto.",
+      "riesgo_estricto": "Demora cuando faltan aprobadores."
+    },
+    {
+      "nombre": "Umbral de deriva",
+      "valor": "PSI 0,2",
+      "componente": "Monitoreo y supervisión",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0",
+          "clausula": "función Measure (sin contrastar)",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V06",
+      "recomendado": "umbral definido por el dueño según el sistema; 0,2 es una heurística habitual de industria, no un requisito normativo (hipótesis)",
+      "riesgo_laxo": "La degradación se detecta tarde.",
+      "riesgo_estricto": "Un umbral muy bajo genera alertas constantes y se ignora."
+    },
+    {
+      "nombre": "Supervisión humana",
+      "valor": "capacidad de suspender",
+      "componente": "Monitoreo y supervisión",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2024/1689",
+          "clausula": "supervisión humana (artículo sin contrastar)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V08",
+      "recomendado": "en decisiones de alto impacto, una persona puede intervenir y suspender",
+      "riesgo_laxo": "Nadie detiene una decisión automatizada dañina.",
+      "riesgo_estricto": "Intervención humana en cada caso elimina el beneficio de automatizar."
+    },
+    {
+      "nombre": "Datos excluidos del registro de auditoría",
+      "valor": "contenido de entrenamiento y datos personales",
+      "componente": "Registro de auditoría",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el registro guarda referencias a la evidencia, no los datos",
+      "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
+      "riesgo_estricto": "Menos detalle forense: se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Retención del registro",
+      "valor": "365 días",
+      "componente": "Registro de auditoría",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "según requisitos aplicables y riesgo (criterio a resolver por el responsable)",
+      "riesgo_laxo": "Se pierde la evidencia antes de una auditoría.",
+      "riesgo_estricto": "Retener de más amplía la exposición de datos."
+    }
+  ]
+}

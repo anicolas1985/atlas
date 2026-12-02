@@ -1,0 +1,40 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+intake:
+  risk_tier_required: true
+  impact_assessment_required: true
+  owner_required: true
+data:
+  provenance_documented: true
+  consent_basis_recorded: true
+  pii_minimized_in_training: true
+validation:
+  bias_testing_before_deploy: true
+  bias_testing_interval_days: 90
+  robustness_testing_before_deploy: true
+approval:
+  gate_required: true
+  dual_approval_for_high_risk: true
+  approval_recorded: true
+monitoring:
+  drift_monitoring: continuous
+  drift_threshold_psi: 0.2
+  alert_to_human_review: true
+oversight:
+  human_override_high_impact: true
+  can_suspend_automated_decision: true
+audit:
+  log_retention_days: 365
+  fields:
+  - timestamp
+  - system_id
+  - risk_tier
+  - approver_role
+  - decision
+  - evidence_ref
+  - policy_version
+  exclude:
+  - training_data_contents
+  - personal_data

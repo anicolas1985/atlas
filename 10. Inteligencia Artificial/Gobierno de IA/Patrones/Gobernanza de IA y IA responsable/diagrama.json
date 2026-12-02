@@ -1,169 +1,121 @@
 {
+  "historia": {
+    "problema": "Un equipo entrena un modelo que prioriza solicitudes de clientes y lo despliega un viernes. Nadie evaluó el sesgo, la procedencia de los datos no está documentada y no hay quien pueda detenerlo si falla. Meses después las decisiones empiezan a discriminar a un grupo y nadie lo detecta, porque tampoco se vigila la deriva. Cuando llega la pregunta de un auditor, no existe un expediente.",
+    "idea": "El sistema recorre cinco etapas con una pregunta cada una: clasificar el riesgo, gobernar los datos, validar antes de salir, aprobar con evidencia y monitorear después. La aprobación es una puerta registrada, no una conversación, y siempre hay una persona que puede detener la decisión automatizada."
+  },
   "etapas": [
     {
-      "nombre": "1 · Clasificar y evaluar riesgo",
+      "nombre": "1 · Clasificar el riesgo",
+      "pregunta": "¿Qué impacto puede tener este sistema y quién responde por él?",
+      "si_falla": "no se sabe qué evidencia exigir; se despliega sin evaluación.",
       "controles": [
         {
-          "nombre": "Evaluación de riesgos",
-          "enlace": "Baseline.md"
+          "nombre": "Registro con dueño",
+          "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Evaluación de impacto en privacidad",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Análisis de criticidad",
-          "enlace": "Baseline.md"
+          "nombre": "Nivel de riesgo y evaluación de impacto",
+          "enlace": "Validacion.md#v02"
         }
       ]
     },
     {
-      "nombre": "2 · Gobernar datos de entrenamiento",
+      "nombre": "2 · Gobernar los datos",
+      "pregunta": "¿De dónde vienen los datos y hay base para usarlos?",
+      "si_falla": "sesgo, envenenamiento o tratamiento ilícito de datos personales.",
       "controles": [
         {
-          "nombre": "Validación de entradas",
-          "enlace": "Baseline.md"
+          "nombre": "Procedencia documentada",
+          "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Consentimiento",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Minimización de PII en pruebas y entrenamiento",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Ciclo de vida del desarrollo de sistemas",
-          "enlace": "Baseline.md"
+          "nombre": "Base de consentimiento registrada",
+          "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "3 · Desarrollar y validar",
+      "nombre": "3 · Validar antes de salir",
+      "pregunta": "¿Se probaron el sesgo y la robustez?",
+      "si_falla": "decisiones discriminatorias o frágiles llegan a producción.",
       "controles": [
         {
-          "nombre": "Pruebas y evaluación del desarrollador",
-          "enlace": "Baseline.md"
+          "nombre": "Pruebas de sesgo",
+          "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Principios de ingeniería de seguridad y privacidad",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Configuración base",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Gestión de configuración del desarrollador",
-          "enlace": "Baseline.md"
+          "nombre": "Pruebas de robustez",
+          "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "4 · Desplegar y aprobar",
+      "nombre": "4 · Aprobar con evidencia",
+      "pregunta": "¿Quién aprueba, con qué expediente y queda registrado?",
+      "si_falla": "despliegue sin puerta o sin responsable.",
       "controles": [
         {
-          "nombre": "Control de cambios de configuración",
-          "enlace": "Baseline.md"
+          "nombre": "Puerta de aprobación",
+          "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Análisis de impacto",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Respuesta al riesgo",
-          "enlace": "Baseline.md"
+          "nombre": "Doble aprobación en riesgo alto",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
-      "nombre": "5 · Monitorear y revisar",
+      "nombre": "5 · Monitorear y supervisar",
+      "pregunta": "¿Se detecta la deriva y una persona puede detener la decisión?",
+      "si_falla": "el sistema se degrada o daña sin que nadie lo note.",
       "controles": [
         {
-          "nombre": "Monitoreo continuo",
-          "enlace": "Baseline.md"
+          "nombre": "Umbral de deriva",
+          "enlace": "Validacion.md#v06"
         },
         {
-          "nombre": "Monitoreo del sistema",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Evaluación de controles",
-          "enlace": "Baseline.md"
+          "nombre": "Supervisión humana",
+          "enlace": "Validacion.md#v08"
         }
       ]
     }
   ],
-  "ciclo": "mejorar",
   "grupos": [
     {
-      "titulo": "Dominios de gobierno",
+      "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Datos de entrenamiento · brecha ISO 20-30 %"
+          "nombre": "Despliegue sin evaluación ni aprobación",
+          "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Ciclo de vida del modelo · brecha ISO 40-60 %"
+          "nombre": "Sesgo y datos sin procedencia",
+          "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Transparencia · brecha ISO 20 %"
+          "nombre": "Deriva no detectada",
+          "enlace": "Validacion.md#v06"
         },
         {
-          "nombre": "Supervisión humana · brecha ISO 40 %"
+          "nombre": "Supervisión humana insuficiente",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
-      "titulo": "Transparencia y supervisión",
+      "titulo": "Fundamentos (por tema, sin contrastar)",
       "items": [
         {
-          "nombre": "Aviso de privacidad",
-          "enlace": "Baseline.md"
+          "nombre": "NIST AI RMF · Govern, Map, Measure, Manage",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "Separación de funciones",
-          "enlace": "Baseline.md"
+          "nombre": "ISO/IEC 42001",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "Acceso con privilegio mínimo",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Registro de eventos",
-          "enlace": "Baseline.md"
-        },
-        {
-          "nombre": "Revisión de registros de auditoría",
-          "enlace": "Baseline.md"
-        }
-      ]
-    },
-    {
-      "titulo": "Patrones relacionados (clic para ver en el repositorio)",
-      "items": [
-        {
-          "nombre": "Integración segura de IA",
-          "enlace": "../../../Patrones.md"
-        },
-        {
-          "nombre": "Seguridad de datos",
-          "enlace": "../../../Patrones.md"
-        },
-        {
-          "nombre": "Ciclo de desarrollo seguro",
-          "enlace": "../../../Patrones.md"
-        },
-        {
-          "nombre": "Gestión de riesgo de terceros",
-          "enlace": "../../../Patrones.md"
-        },
-        {
-          "nombre": "Métricas de seguridad",
-          "enlace": "../../../Patrones.md"
-        },
-        {
-          "nombre": "DevOps seguro",
-          "enlace": "../../../Patrones.md"
+          "nombre": "Reglamento (UE) 2024/1689",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
     }
