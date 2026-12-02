@@ -1,0 +1,187 @@
+{
+  "zonas": [
+    {
+      "id": "CLI",
+      "nombre": "Cliente",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "🤖 Cliente MCP<br/>asistente de IA",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "SRV",
+      "nombre": "Servidor MCP",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "S",
+          "nombre": "🧰 Servidor MCP<br/>solo lectura, recurso acotado"
+        }
+      ]
+    },
+    {
+      "id": "REP",
+      "nombre": "Repositorio",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "📁 Repositorio permitido<br/>su contenido es dato no confiable",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "C",
+      "a": "S",
+      "etiqueta": "tools/call",
+      "vista": "llamada",
+      "interfaz": "JSON-RPC tools/call sobre transporte autenticado",
+      "campos": "name, arguments.resource_id, request_id",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El cliente verifica que el servidor esté en la lista; el servidor valida esquema, identidad y recurso.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un servidor no autorizado se hace pasar por el esperado",
+          "mitigacion": "Lista explícita de servidores en el cliente",
+          "parametros": [
+            "Lista de servidores"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "resource_id manipulado para salir de la carpeta (../)",
+          "mitigacion": "Validar el recurso contra la carpeta aprobada y rechazar recorridos",
+          "parametros": [
+            "Alcance del recurso"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Llamada a una herramienta de escritura o de ejecución",
+          "mitigacion": "Solo herramientas de solo lectura expuestas",
+          "parametros": [
+            "Alcance de las herramientas"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "S",
+      "a": "R",
+      "etiqueta": "lectura del recurso",
+      "vista": "llamada",
+      "interfaz": "API de lectura del recurso con identidad delegada",
+      "campos": "resource_id, acción de lectura, identidad delegada del servidor",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El repositorio aplica su propia ACL; el servidor no reenvía el token del cliente.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Confused deputy: el servidor usa el token del cliente o una identidad más amplia",
+          "mitigacion": "Identidad delegada propia, sin reenvío del token del cliente",
+          "parametros": [
+            "Reenvío del token del cliente",
+            "Identidad del servidor"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "S",
+      "a": "C",
+      "etiqueta": "contenido o rechazo",
+      "vista": "llamada",
+      "interfaz": "Respuesta del mismo proceso autorizado",
+      "campos": "contenido acotado marcado como dato, correlation_id, decisión",
+      "clasificacion": "🔒 dato no confiable",
+      "validacion": "El contenido no se interpreta como instrucción; tamaño acotado; un error no se toma como autorización.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Contenido del repositorio que da órdenes al modelo (inyección indirecta)",
+          "mitigacion": "Marcar y acotar el contenido como dato; solo lectura limita el daño",
+          "parametros": [
+            "Contenido como dato no confiable"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Respuesta enorme o lenta agota recursos o el contexto del modelo",
+          "mitigacion": "Tamaño máximo y timeout",
+          "parametros": [
+            "Tamaño máximo de respuesta",
+            "Timeout de la solicitud"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "S",
+      "a": "L",
+      "etiqueta": "evento sin contenido",
+      "vista": "telemetria",
+      "interfaz": "Canal de auditoría autorizado",
+      "campos": "timestamp (UTC), request_id, client_id, herramienta, referencia del recurso, decisión, reason_code, policy_version",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca el contenido del documento ni tokens; verificar cobertura e integridad.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Lecturas sin atribución",
+          "mitigacion": "client_id y recurso en cada evento",
+          "parametros": [
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V08"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "llamada",
+      "titulo": "1. La llamada a la herramienta",
+      "texto": "El cliente solo habla con servidores de la lista (F01). El servidor valida la llamada y lee con su propia identidad (F02); la respuesta vuelve acotada y marcada como dato (F03)."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento con la herramienta y la referencia al recurso, sin el contenido (F04)."
+    }
+  ]
+}

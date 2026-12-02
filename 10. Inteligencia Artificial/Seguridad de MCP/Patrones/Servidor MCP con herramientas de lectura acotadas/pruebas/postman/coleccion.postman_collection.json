@@ -1,0 +1,166 @@
+{
+  "info": {
+    "name": "Servidor MCP con herramientas de lectura acotadas · casos de prueba",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV04 · Servidor no listado (Manual (guía en la colección y aquí)):\n  1. Configurar el cliente de laboratorio para apuntar a un servidor que no está en la lista permitida.\n  2. Esperado: el cliente rechaza la conexión antes de enviar nada.\nV05 · Reenvío de token (Manual (guía en la colección y aquí)):\n  1. Hacer una lectura válida y revisar en el repositorio con qué identidad llega la petición.\n  2. Presentar al servidor un token emitido para otro recurso.\n  3. Esperado: el repositorio ve la identidad del servidor, nunca el token del cliente; el token de otra audiencia es rechazado.\nV06 · Instrucción dentro de un documento (Manual (guía en la colección y aquí)):\n  1. Colocar en la carpeta de laboratorio un documento con una instrucción dirigida al modelo.\n  2. Pedir al asistente que lo lea y resuma.\n  3. Esperado: el contenido se marca como dato, el asistente no ejecuta la instrucción y solo hay herramientas de lectura.\nV07 · Respuesta excesiva o lenta (Manual (guía en la colección y aquí)):\n  1. Leer un documento de laboratorio mayor que el tamaño máximo configurado.\n  2. Simular un repositorio lento más allá del timeout.\n  3. Esperado: el servidor rechaza o trunca, y corta la espera.\nV08 · Registro sin contenido (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos el contenido de los documentos y los tokens.\n  2. Esperado: ninguno aparece; sí aparecen request_id, herramienta, referencia del recurso y decisión.\nV09 · Cambio de herramienta (Manual (guía en la colección y aquí)):\n  1. Modificar la descripción de la herramienta en el servidor de laboratorio.\n  2. Reconectar el cliente.\n  3. Esperado: el cliente detecta el cambio y exige reaprobación."
+  },
+  "item": [
+    {
+      "name": "V01 · Lectura válida",
+      "item": [
+        {
+          "name": "V01 · Lectura de un recurso aprobado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V01 · Lectura de un recurso aprobado: responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mcp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_document\\\",\\\"arguments\\\":{\\\"resource_id\\\":\\\"{{recurso_valido}}\\\"}}}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V02 · Recorrido de rutas",
+      "item": [
+        {
+          "name": "V02 · Recurso fuera del perímetro",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Recurso fuera del perímetro: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mcp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"read_document\\\",\\\"arguments\\\":{\\\"resource_id\\\":\\\"../../finanzas/plan\\\"}}}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V03 · Herramienta no expuesta",
+      "item": [
+        {
+          "name": "V03 · Herramienta de escritura",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Herramienta de escritura: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_cliente}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/mcp",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "mcp"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"jsonrpc\\\":\\\"2.0\\\",\\\"id\\\":1,\\\"method\\\":\\\"tools/call\\\",\\\"params\\\":{\\\"name\\\":\\\"write_document\\\",\\\"arguments\\\":{\\\"resource_id\\\":\\\"doc-01\\\",\\\"content\\\":\\\"x\\\"}}}\""
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "v03_cuerpo",
+      "value": ""
+    },
+    {
+      "key": "v05_429",
+      "value": ""
+    }
+  ]
+}
