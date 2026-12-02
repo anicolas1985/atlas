@@ -12,7 +12,7 @@
 **La idea.** Ninguna capa decide sola. El WAF filtra tráfico pero no conoce permisos; el Gateway valida el token pero no sabe de quién es cada objeto; solo el backend puede decidirlo. Por eso el recorrido tiene cinco etapas y cada una responde una pregunta distinta.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph S1["1 · Cliente obtiene el token"]
   direction TB
@@ -52,11 +52,11 @@ flowchart LR
   sp5 ~~~ c5_1 ~~~ c5_2 ~~~ c5_3
  end
  S1 --> S2 --> S3 --> S4 --> S5
- style S1 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S2 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S3 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S4 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S5 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
  classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
  classDef sep fill:none,stroke:none,color:none
  click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
@@ -76,7 +76,7 @@ flowchart LR
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph G1["Amenazas cubiertas (OWASP API Security 2023)"]
   direction TB
@@ -155,7 +155,7 @@ El mismo recorrido, visto por zonas de confianza.
 Cómo viaja `GET /v1/resources/r-123` desde el cliente hasta el dato y vuelve: cada salto es una capa que puede rechazarla.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph EXT["Zona no confiable<br/>&nbsp;"]
   C(["👤 Cliente"])
@@ -169,29 +169,40 @@ flowchart LR
   P{{"⚖️ Política de acceso"}}
   DB[("🗄️ Datos por tenant")]
  end
- C -->|"F03 · GET + Bearer"| W
- W -->|"F04 · TLS"| G
- G -->|"F06 · TLS autenticado"| B
+ C -->|"F03 · GET + Bearer 🔒"| W
+ W -->|"F04 · TLS 🔒"| G
+ G -->|"F06 · TLS autenticado 🔒"| B
  B -->|"F07 · ¿permitido?"| P
  B -->|"F08 · consulta parametrizada"| DB
  DB -->|"F09 · id y name"| B
- style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px
- style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
- style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px
- linkStyle 0 stroke:#003459,stroke-width:1.6px
- linkStyle 1 stroke:#003459,stroke-width:1.6px
- linkStyle 2 stroke:#003459,stroke-width:1.6px
- linkStyle 3 stroke:#003459,stroke-width:1.6px
- linkStyle 4 stroke:#003459,stroke-width:1.6px
- linkStyle 5 stroke:#003459,stroke-width:1.6px
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 5 stroke:#2563eb,stroke-width:1.6px
 ```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Cliente → WAF | HTTPS · GET | Authorization: Bearer, resource_id, X-Request-ID si se permite | 🔒 token confidencial | El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable. |
+| F04 | WAF → Gateway | TLS entre WAF y Gateway | Los mismos campos que F03, reenviados | 🔒 token confidencial | El Gateway valida token, ruta, cuota y límites. |
+| F06 | Gateway → Backend | HTTPS autenticado entre servicios | Token o contexto de identidad íntegro y verificable, request_id, resource_id | 🔒 identidad confidencial | El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente. |
+| F07 | Backend → Política de acceso | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos del recurso | interno | El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo. |
+| F08 | Backend → Datos por tenant | Driver de base de datos por canal cifrado | tenant_id y resource_id, siempre parametrizados | interno | La base limita el rol; filtro por tenant y objeto. |
+| F09 | Datos por tenant → Backend | Driver de base de datos por canal cifrado | id y name (datos sintéticos) | dato de negocio mínimo | El Backend aplica la allowlist de respuesta. |
 
 **2. Cómo se obtiene y se comprueba la identidad**
 
 El cliente consigue su token en el Authorization Server (F01–F02). El Gateway no le pregunta al servidor en cada petición: valida la firma con las claves públicas del JWKS (F05).
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph EXT["Zona no confiable<br/>&nbsp;"]
   C(["👤 Cliente"])
@@ -203,23 +214,31 @@ flowchart LR
  subgraph EDGE["Borde<br/>&nbsp;"]
   G["🚪 Gateway<br/>token · cuota · esquema"]
  end
- C -->|"F01 · login OAuth + PKCE"| AS
- AS -->|"F02 · access token"| C
+ C -->|"F01 · login OAuth + PKCE 🔒"| AS
+ AS -->|"F02 · access token 🔒"| C
  G -.->|"F05 · claves públicas"| J
- style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px
- style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px
- style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
- linkStyle 0 stroke:#003459,stroke-width:1.6px
- linkStyle 1 stroke:#003459,stroke-width:1.6px
- linkStyle 2 stroke:#007EA7,stroke-width:1.6px
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
 ```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente → Authorization Server | HTTPS · OAuth 2.0 authorization code + PKCE S256 (cliente interactivo) | client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier | 🔒 code_verifier confidencial, temporal | AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state. |
+| F02 | Authorization Server → Cliente | HTTPS · JSON | access_token, token_type, expires_in | 🔒 token confidencial | El AS emite; el cliente protege el token y verifica la respuesta. |
+| F05 | Gateway → JWKS | HTTPS · GET del JWKS | kid, kty, alg y claves públicas | ✅ integridad crítica | URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo. |
 
 **3. Qué queda registrado**
 
 Gateway y Backend envían un evento por cada decisión, sin token ni datos de negocio (F10), a una zona de observabilidad separada.
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph EDGE["Borde<br/>&nbsp;"]
   G["🚪 Gateway<br/>token · cuota · esquema"]
@@ -232,14 +251,21 @@ flowchart LR
  end
  G -.->|"F10 · evento sin token"| L
  B -.->|"F10 · decisión sin payload"| L
- style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
- style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px
- linkStyle 0 stroke:#f59e0b,stroke-width:1.6px
- linkStyle 1 stroke:#f59e0b,stroke-width:1.6px
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F10 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta | evento sin secretos | Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad. |
+| F10 | Backend → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el Backend | evento sin secretos | Igual que el evento del Gateway. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
@@ -281,16 +307,23 @@ sequenceDiagram
 
 ## Detalle de interfaces y datos
 
-| Flujo | Interfaz | Campos y clasificación | Validación |
-|---|---|---|---|
-| F01 | HTTPS OAuth 2.0 authorization code + PKCE S256 para cliente interactivo | client_id, redirect_uri, code_challenge, state; code_verifier en token endpoint, confidencial temporal | AS: redirect URI exacta, código y verifier, cliente según tipo; cliente valida state |
-| F02 | HTTPS JSON | access_token, token_type, expires_in; token confidencial | AS emite; cliente protege token y verifica respuesta |
-| F03/F04 | HTTPS GET | Authorization: Bearer, resource_id, X-Request-ID si permitido; token confidencial | Borde valida protocolo; gateway valida token, ruta, cuota y límites; genera identificador confiable |
-| F05 | HTTPS GET JWKS | kid, kty, alg, claves públicas; integridad crítica | URL de JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo |
-| F06 | HTTPS autenticado entre servicios | token o contexto de identidad íntegro y verificable, request_id, resource_id | Backend verifica identidad del intermediario y autenticidad del contexto; no confiar en headers del cliente |
-| F07 | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos de recurso | Backend/PDP decide; deny por defecto; nunca tomar tenant del cliente sin comprobar |
-| F08/F09 | Driver de BD por canal cifrado | tenant_id y resource_id parametrizados; devuelve id y name sintéticos | BD limita rol; filtro por tenant y objeto; backend aplica allowlist de respuesta |
-| F10 | Canal de telemetría autenticado | timestamp UTC, request_id, route, result, reason_code, policy_version; sujeto pseudonimizado si necesario | No token, code_verifier, datos de negocio ni headers crudos; verificar cobertura e integridad |
+Tabla completa de flujos (generada desde `arquitectura.json`; los campos de telemetría coinciden con `config.yaml`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente → Authorization Server | HTTPS · OAuth 2.0 authorization code + PKCE S256 (cliente interactivo) | client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier | 🔒 code_verifier confidencial, temporal | AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state. |
+| F02 | Authorization Server → Cliente | HTTPS · JSON | access_token, token_type, expires_in | 🔒 token confidencial | El AS emite; el cliente protege el token y verifica la respuesta. |
+| F03 | Cliente → WAF | HTTPS · GET | Authorization: Bearer, resource_id, X-Request-ID si se permite | 🔒 token confidencial | El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable. |
+| F04 | WAF → Gateway | TLS entre WAF y Gateway | Los mismos campos que F03, reenviados | 🔒 token confidencial | El Gateway valida token, ruta, cuota y límites. |
+| F05 | Gateway → JWKS | HTTPS · GET del JWKS | kid, kty, alg y claves públicas | ✅ integridad crítica | URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo. |
+| F06 | Gateway → Backend | HTTPS autenticado entre servicios | Token o contexto de identidad íntegro y verificable, request_id, resource_id | 🔒 identidad confidencial | El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente. |
+| F07 | Backend → Política de acceso | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos del recurso | interno | El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo. |
+| F08 | Backend → Datos por tenant | Driver de base de datos por canal cifrado | tenant_id y resource_id, siempre parametrizados | interno | La base limita el rol; filtro por tenant y objeto. |
+| F09 | Datos por tenant → Backend | Driver de base de datos por canal cifrado | id y name (datos sintéticos) | dato de negocio mínimo | El Backend aplica la allowlist de respuesta. |
+| F10 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta | evento sin secretos | Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad. |
+| F10 | Backend → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el Backend | evento sin secretos | Igual que el evento del Gateway. |
+<!-- /atlas:interfaces -->
 
 Ejemplo sintético de solicitud:
 

@@ -125,6 +125,20 @@ class PruebasArquitectura(unittest.TestCase):
         self.assertIn('Y -.->|"F02 · avisa"| Z', dos)
         self.assertIn("[(", dos)  # forma de datos
 
+    def test_payload_en_tabla_y_candado_en_flujos_confidenciales(self):
+        datos = {**ARQ, "flujos": [dict(ARQ["flujos"][0], campos="client_id, state", clasificacion="🔒 confidencial",
+                                       validacion="valida state", confidencial=True), ARQ["flujos"][1]]}
+        self.assertIn("🔒", b.construir_arquitectura(datos, "uno"))
+        self.assertNotIn("🔒", b.construir_arquitectura(datos, "dos"))
+        tabla = b.tabla_flujos(datos, "uno")
+        self.assertIn("| F01 | X → Z |", tabla)
+        self.assertIn("client_id, state", tabla)
+        self.assertNotIn("F02", tabla)
+
+    def test_tema_fijo_para_tema_claro_y_oscuro(self):
+        self.assertIn('"theme": "base"', b.construir_arquitectura(ARQ, "uno"))
+        self.assertIn("color:#1f2937", b.construir_arquitectura(ARQ, "uno"))
+
     def test_vistas_markdown_incluye_titulos_y_leyenda(self):
         v = b.vistas_arquitectura(ARQ)
         self.assertEqual(v.count("```mermaid"), 2)

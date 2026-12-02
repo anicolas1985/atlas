@@ -39,7 +39,7 @@ Los límites son funcionales; si dos componentes comparten proceso o dominio de 
 
 <!-- atlas:diagrama -->
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph S1["1 · Cliente MCP solicita la herramienta"]
   direction TB
@@ -71,10 +71,10 @@ flowchart LR
   sp4 ~~~ c4_1 ~~~ c4_2
  end
  S1 --> S2 --> S3 --> S4
- style S1 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S2 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S3 fill:#e0f2fe,stroke:#007EA7,color:#003459
- style S4 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
  classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
  classDef sep fill:none,stroke:none,color:none
  click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
@@ -91,7 +91,7 @@ flowchart LR
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
 ```mermaid
-%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
  subgraph G1["Pruebas propuestas"]
   direction TB

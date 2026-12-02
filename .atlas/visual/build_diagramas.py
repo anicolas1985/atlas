@@ -56,8 +56,11 @@ def _url(enlace, carpeta):
     return BASE + quote(destino, safe="/") + (almohadilla + quote(ancla, safe="-_") if ancla else "")
 
 
-ESTILO_ETAPA = "fill:#e0f2fe,stroke:#007EA7,color:#003459"
-INIT = '%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%'
+ESTILO_ETAPA = "fill:#e0f2fe,stroke:#007EA7,color:#1f2937"
+INIT = ('%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", '
+        '"primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", '
+        '"clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, '
+        '"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%')  # colores fijos: legible en tema claro y oscuro
 SEP = "classDef sep fill:none,stroke:none,color:none"
 CLASES = ("classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459",
           "classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05",
@@ -192,9 +195,9 @@ ZONAS = {  # tipo de zona -> (relleno, borde, leyenda)
 }
 FORMAS = {"": '["{}"]', "actor": '(["{}"])', "datos": '[("{}")]', "decision": '{{{{"{}"}}}}', "doc": '[/"{}"/]'}
 TRAZOS = {  # tipo de flujo -> (estilo de línea Mermaid, color, leyenda)
-    "": ("-->", "#003459", "flujo de la petición"),
-    "identidad": ("-.->", "#007EA7", "consulta de identidad"),
-    "telemetria": ("-.->", "#f59e0b", "telemetría"),
+    "": ("-->", "#2563eb", "flujo de la petición"),
+    "identidad": ("-.->", "#0891b2", "consulta de identidad"),
+    "telemetria": ("-.->", "#d97706", "telemetría"),
 }
 
 
@@ -220,13 +223,25 @@ def construir_arquitectura(datos, vista=None):
     estilos = []
     for k, (_, f) in enumerate(flujos):
         linea, color, _ = TRAZOS[f.get("tipo", "")]
-        lineas.append(f' {f["de"]} {linea}|"{f["id"]} · {_etiqueta(f["etiqueta"])}"| {f["a"]}')
+        lineas.append(f' {f["de"]} {linea}|"{f["id"]} · {_etiqueta(f["etiqueta"])}{" 🔒" if f.get("confidencial") else ""}"| {f["a"]}')
         estilos.append(f" linkStyle {k} stroke:{color},stroke-width:1.6px")
     for z in zonas:
         relleno, borde, _ = ZONAS[z["tipo"]]
-        lineas.append(f" style {z['id']} fill:{relleno},stroke:{borde},stroke-width:1.5px")
+        lineas.append(f" style {z['id']} fill:{relleno},stroke:{borde},stroke-width:1.5px,color:#1f2937")
     lineas.extend(estilos)
     return "\n".join(lineas)
+
+
+def tabla_flujos(datos, vista=None):
+    """Qué viaja en cada flujo: interfaz, campos del payload, clasificación y validación."""
+    filas = ["| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |", "|---|---|---|---|---|---|"]
+    nombre = {n["id"]: re.sub(r"<br/>.*|^[^\w]+", "", n["nombre"]).strip() for z in datos["zonas"] for n in z["nodos"]}
+    for f in datos["flujos"]:
+        if vista is None or f.get("vista") == vista:
+            filas.append("| " + " | ".join([f["id"], f"{nombre[f['de']]} → {nombre[f['a']]}", _celda(f.get("interfaz", "—")),
+                                           _celda(f.get("campos", "—")), _celda(f.get("clasificacion", "—")),
+                                           _celda(f.get("validacion", "—"))]) + " |")
+    return "\n".join(filas)
 
 
 def vistas_arquitectura(datos):
@@ -234,7 +249,7 @@ def vistas_arquitectura(datos):
     out = []
     for v in datos.get("vistas", [{"id": None, "titulo": "", "texto": ""}]):
         cab = f"**{v['titulo']}**\n\n{v['texto']}\n\n" if v["titulo"] else ""
-        out.append(f"{cab}```mermaid\n{construir_arquitectura(datos, v['id'])}\n```")
+        out.append(f"{cab}```mermaid\n{construir_arquitectura(datos, v['id'])}\n```\n\n**Qué viaja en estos flujos**\n\n{tabla_flujos(datos, v['id'])}")
     out.append(leyenda_arquitectura(datos))
     return "\n\n".join(out)
 
@@ -243,7 +258,7 @@ def leyenda_arquitectura(datos):
     zonas = " · ".join(ZONAS[t][2] for t in dict.fromkeys(z["tipo"] for z in datos["zonas"]))
     trazos = " · ".join(("línea continua" if t == "" else "línea punteada azul" if t == "identidad" else "línea punteada naranja")
                         + f" = {TRAZOS[t][2]}" for t in dict.fromkeys(f.get("tipo", "") for f in datos["flujos"]))
-    return f"_Zonas: {zonas}. Flechas: {trazos}. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._"
+    return f"_Zonas: {zonas}. Flechas: {trazos}; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._"
 
 
 def construir_vista(datos, carpeta=""):
@@ -337,6 +352,9 @@ def main(raiz, solo_comprobar):
             datos = json.loads((carpeta / "arquitectura.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, vistas_arquitectura(datos),
                                 "<!-- atlas:arquitectura -->", "<!-- /atlas:arquitectura -->", "arquitectura")
+            if "<!-- atlas:interfaces -->" in texto:
+                texto = _reemplazar(texto, tabla_flujos(datos), "<!-- atlas:interfaces -->",
+                                    "<!-- /atlas:interfaces -->", "interfaces")
         if (carpeta / "parametros.json").exists():
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",

@@ -83,28 +83,48 @@
       "de": "C",
       "a": "AS",
       "etiqueta": "login OAuth + PKCE",
-      "vista": "identidad"
+      "vista": "identidad",
+      "interfaz": "HTTPS · OAuth 2.0 authorization code + PKCE S256 (cliente interactivo)",
+      "campos": "client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier",
+      "clasificacion": "🔒 code_verifier confidencial, temporal",
+      "validacion": "AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state.",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "AS",
       "a": "C",
       "etiqueta": "access token",
-      "vista": "identidad"
+      "vista": "identidad",
+      "interfaz": "HTTPS · JSON",
+      "campos": "access_token, token_type, expires_in",
+      "clasificacion": "🔒 token confidencial",
+      "validacion": "El AS emite; el cliente protege el token y verifica la respuesta.",
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "C",
       "a": "W",
       "etiqueta": "GET + Bearer",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "HTTPS · GET",
+      "campos": "Authorization: Bearer, resource_id, X-Request-ID si se permite",
+      "clasificacion": "🔒 token confidencial",
+      "validacion": "El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable.",
+      "confidencial": true
     },
     {
       "id": "F04",
       "de": "W",
       "a": "G",
       "etiqueta": "TLS",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "TLS entre WAF y Gateway",
+      "campos": "Los mismos campos que F03, reenviados",
+      "clasificacion": "🔒 token confidencial",
+      "validacion": "El Gateway valida token, ruta, cuota y límites.",
+      "confidencial": true
     },
     {
       "id": "F05",
@@ -112,35 +132,60 @@
       "a": "J",
       "etiqueta": "claves públicas",
       "tipo": "identidad",
-      "vista": "identidad"
+      "vista": "identidad",
+      "interfaz": "HTTPS · GET del JWKS",
+      "campos": "kid, kty, alg y claves públicas",
+      "clasificacion": "✅ integridad crítica",
+      "validacion": "URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo.",
+      "confidencial": false
     },
     {
       "id": "F06",
       "de": "G",
       "a": "B",
       "etiqueta": "TLS autenticado",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "HTTPS autenticado entre servicios",
+      "campos": "Token o contexto de identidad íntegro y verificable, request_id, resource_id",
+      "clasificacion": "🔒 identidad confidencial",
+      "validacion": "El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente.",
+      "confidencial": true
     },
     {
       "id": "F07",
       "de": "B",
       "a": "P",
       "etiqueta": "¿permitido?",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "Evaluación local o PDP autenticado",
+      "campos": "subject, tenant, action, resource_id, atributos del recurso",
+      "clasificacion": "interno",
+      "validacion": "El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo.",
+      "confidencial": false
     },
     {
       "id": "F08",
       "de": "B",
       "a": "DB",
       "etiqueta": "consulta parametrizada",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "Driver de base de datos por canal cifrado",
+      "campos": "tenant_id y resource_id, siempre parametrizados",
+      "clasificacion": "interno",
+      "validacion": "La base limita el rol; filtro por tenant y objeto.",
+      "confidencial": false
     },
     {
       "id": "F09",
       "de": "DB",
       "a": "B",
       "etiqueta": "id y name",
-      "vista": "peticion"
+      "vista": "peticion",
+      "interfaz": "Driver de base de datos por canal cifrado",
+      "campos": "id y name (datos sintéticos)",
+      "clasificacion": "dato de negocio mínimo",
+      "validacion": "El Backend aplica la allowlist de respuesta.",
+      "confidencial": false
     },
     {
       "id": "F10",
@@ -148,7 +193,12 @@
       "a": "L",
       "etiqueta": "evento sin token",
       "tipo": "telemetria",
-      "vista": "telemetria"
+      "vista": "telemetria",
+      "interfaz": "Canal de telemetría autenticado",
+      "campos": "timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad.",
+      "confidencial": false
     },
     {
       "id": "F10",
@@ -156,7 +206,12 @@
       "a": "L",
       "etiqueta": "decisión sin payload",
       "tipo": "telemetria",
-      "vista": "telemetria"
+      "vista": "telemetria",
+      "interfaz": "Canal de telemetría autenticado",
+      "campos": "Los mismos campos, emitidos por el Backend",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Igual que el evento del Gateway.",
+      "confidencial": false
     }
   ],
   "vistas": [
