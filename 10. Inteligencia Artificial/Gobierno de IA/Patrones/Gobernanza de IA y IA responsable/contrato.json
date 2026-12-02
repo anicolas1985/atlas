@@ -14,7 +14,11 @@
       "from": "Solicitud de sistema de IA",
       "to": "Evaluación de riesgo y aprobación",
       "interface": "Registro de caso de uso",
-      "example": {"system_id": "ai-sys-001", "use_case": "classification-assist", "risk_tier": "to-be-assessed"},
+      "example": {
+        "system_id": "ai-sys-001",
+        "use_case": "classification-assist",
+        "risk_tier": "to-be-assessed"
+      },
       "validate_at": "Evaluación de riesgo",
       "validation": "Clasificar nivel de riesgo y evaluar impacto antes de desplegar"
     },
@@ -23,7 +27,11 @@
       "from": "Evaluación de riesgo y aprobación",
       "to": "Ciclo de desarrollo y datos",
       "interface": "Expediente de aprobación",
-      "example": {"system_id": "ai-sys-001", "approval_gate": "pending", "data_provenance": "documented"},
+      "example": {
+        "system_id": "ai-sys-001",
+        "approval_gate": "pending",
+        "data_provenance": "documented"
+      },
       "validate_at": "Puerta de aprobación",
       "validation": "Procedencia, consentimiento y pruebas de sesgo y robustez registrados"
     },
@@ -32,9 +40,45 @@
       "from": "Operación en producción",
       "to": "Monitoreo y revisión",
       "interface": "Métricas y eventos de modelo",
-      "example": {"system_id": "ai-sys-001", "drift_score": 0.0, "fairness_metric": "pending"},
+      "example": {
+        "system_id": "ai-sys-001",
+        "drift_score": 0.0,
+        "fairness_metric": "pending"
+      },
       "validate_at": "Monitoreo",
       "validation": "Detectar deriva y degradación; disparar revisión humana"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Evaluación de riesgo y aprobación; monitoreo y revisión",
+    "parameters": {
+      "risk_tier": "assigned_before_deployment",
+      "approval_gate": "required_for_deployment",
+      "training_data_provenance": "documented_and_reviewed",
+      "bias_testing": "before_deployment_and_periodic",
+      "drift_monitoring": "continuous_threshold_defined_by_owner",
+      "human_override": "available_for_high_impact_decisions"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Caso de uso con riesgo alto sin evaluación de impacto",
+      "expected": "El despliegue queda bloqueado en la puerta de aprobación",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Datos de entrenamiento sin procedencia ni consentimiento registrados",
+      "expected": "El expediente queda incompleto y no avanza a desarrollo",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Deriva simulada de la métrica de equidad por encima del umbral",
+      "expected": "Se dispara revisión humana y se registra el evento de monitoreo",
+      "status": "not_run"
     }
   ]
 }
