@@ -1,144 +1,371 @@
 # Registro de aplicabilidad y evidencia
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración y baseline](Baseline.md) · [Validación](Validacion.md) · [Modelo de flujos](contrato.json)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón de referencia propuesto, no validado ni adoptado como arquitectura corporativa. Todos los identificadores, valores, fechas, endpoints y datos son sintéticos. Los contratos son ilustrativos; no equivalen a un wire schema del proveedor.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Cada norma o requisito se decide si aplica, a qué, con qué justificación y con qué evidencia; no emite opinión jurídica ni afirma cumplimiento.
 
-## Aplicabilidad y decisiones de diseño
+## Ficha del patrón
 
-Escenario de cumplimiento regulatorio que involucra **Instrumento publicado**, **Legal y gobierno** y **Matriz de obligaciones**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | Registro de requisitos regulatorios y contractuales, decisión de aplicabilidad con responsable, vínculo con controles y evidencia, y revisión periódica |
+| Fuera de alcance | Asesoría jurídica, interpretación de normas, certificaciones y auditorías externas |
 
-## Arquitectura y puntos de validación
+## Aplicabilidad
+
+**Úsalo cuando:** la organización debe responder a varias normas o contratos y necesita dejar claro qué aplica, quién lo decidió y con qué evidencia se sostiene.
+
+**No lo uses (o adáptalo) cuando:** el requisito es único y trivial, o ya existe un sistema de gestión de cumplimiento con registro de aplicabilidad vigente (adaptar en lugar de duplicar).
+
+## El recorrido de un requisito regulatorio
+
+<!-- atlas:diagrama -->
+**El problema.** Un auditor pregunta por qué una norma de protección de datos «no aplica» al servicio de reportes. Nadie recuerda quién lo decidió ni por qué; la evidencia está en tres hojas de cálculo y dos correos. La organización no puede probar que la decisión fue deliberada.
+
+**La idea.** Cada requisito entra a un registro con una decisión de aplicabilidad firmada por un responsable competente, la justificación, el alcance, los controles que lo sostienen y la evidencia con fecha y dueño. El registro se revisa en fechas fijas y cuando cambia la norma o el negocio.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph Z1["Zona de origen"]
- A["Instrumento publicado"]
+ subgraph S1["1 · Registrar el requisito"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Versión de la fuente registrada"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph Z2["Zona de decisión / validación"]
- B["Legal y gobierno"]
- P["Política versionada"]
+ subgraph S2["2 · Decidir la aplicabilidad"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Decisión por responsable competente"]:::ctl
+  c2_2["Justificación obligatoria"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2
  end
- subgraph Z3["Zona de ejecución o consumo"]
- C["Matriz de obligaciones"]
+ subgraph S3["3 · Asignar controles"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Controles y dueño obligatorios"]:::ctl
+  sp3 ~~~ c3_1
  end
- subgraph Z4["Evidencia segregada"]
- E[("Registro protegido")]
+ subgraph S4["4 · Sostener con evidencia"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Vigencia de la evidencia"]:::ctl
+  c4_2["Evidencia por referencia"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2
  end
- A -->|"F01: instrument_id, clause, effective_date, scope"| B
- P -->|"Parámetros y autoridad"| B
- B -->|"F02: obligation_id, authority, evidence_ref, assessment"| C
- C -->|"Resultado verificable"| B
- B -->|"F03: decisión o error"| A
- B -->|"F04: evento mínimo"| E
+ subgraph S5["5 · Revisar"]
+  direction TB
+  sp5[" "]:::sep
+  c5_1["Revisión periódica"]:::ctl
+  sp5 ~~~ c5_1
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v06" "Abrir en el repositorio" _blank
 ```
 
-Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo. No se supone conectividad de red donde existe un procedimiento humano.
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
-## Flujos y detalles de datos
-
-| Flujo | Origen / destino | Interfaz | Campos | Punto de validación |
-|---|---|---|---|---|
-| F01 | Instrumento publicado → Legal y gobierno | Documento y registro de cláusulas | instrument_id, clause, effective_date, scope | Legal verifica fuente, jurisdicción, vigencia y aplicabilidad |
-| F02 | Legal y gobierno → Matriz de obligaciones | Registro de obligación y evidencia | obligation_id, authority, evidence_ref, assessment | Evaluador valida alcance y evidencia; marco voluntario no equivale a ley |
-| F03 | Legal y gobierno → Instrumento publicado | Respuesta o estado del mismo proceso autorizado | correlation_id, decision, reason_code | Origen correlaciona con solicitud; no interpreta error como autorización. |
-| F04 | Legal y gobierno → Registro protegido | Canal de auditoría autorizado | correlation_id, timestamp, actor_ref, decision, policy_version | Colector valida origen, integridad, minimización y retención. |
-
-Clasificación real por campo a establecer por el dueño; referencias a identidad, recursos y decisiones pueden ser confidenciales. No copiar tokens, claves, payloads sensibles o evidencia completa al log. F01 y F02 son representaciones normalizadas del escenario; la serialización real depende del protocolo o herramienta citada.
-
-### Ejemplo F01
-```json
-{
-  "instrument_id": "REG-EXAMPLE",
-  "clause": "section-x",
-  "effective_date": "2030-01-01",
-  "scope": "entity-a"
-}
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Decisiones sin responsable"]:::amen
+  g1_2["Requisitos sin controles"]:::amen
+  g1_3["Evidencia vencida"]:::amen
+  g1_4["Decisiones que envejecen"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (por tema, sin contrastar)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["ISO/IEC 27001 · requisitos aplicables"]:::fund
+  g2_2["NIST SP 800-53 · PM y CA"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Cumplimiento%20Regulatorio/Patrones/Registro%20de%20aplicabilidad%20y%20evidencia/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
-### Ejemplo F02
-```json
-{
-  "obligation_id": "O-001",
-  "authority": "verified-required",
-  "evidence_ref": "E-001",
-  "assessment": "pending"
-}
+- **1 · Registrar el requisito** — _¿Qué norma o contrato, en qué versión?_<br>Si falla: se trabaja con versiones desactualizadas.
+- **2 · Decidir la aplicabilidad** — _¿Quién decide si aplica y por qué?_<br>Si falla: decisiones que nadie puede defender.
+- **3 · Asignar controles** — _¿Qué controles y qué dueño sostienen el requisito?_<br>Si falla: un requisito que aplica queda sin ejecución.
+- **4 · Sostener con evidencia** — _¿Qué evidencia hay, de cuándo y de quién?_<br>Si falla: evidencia vencida presentada como vigente.
+- **5 · Revisar** — _¿Cuándo se vuelve a mirar la decisión?_<br>Si falla: las decisiones envejecen sin revisión.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Registrar el requisito | Versión de la fuente registrada | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Decidir la aplicabilidad | Decisión por responsable competente | [Validacion.md#v02](Validacion.md#v02) |
+|  | Justificación obligatoria | [Validacion.md#v06](Validacion.md#v06) |
+| 3 · Asignar controles | Controles y dueño obligatorios | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Sostener con evidencia | Vigencia de la evidencia | [Validacion.md#v04](Validacion.md#v04) |
+|  | Evidencia por referencia | [Validacion.md#v05](Validacion.md#v05) |
+| 5 · Revisar | Revisión periódica | [Validacion.md#v06](Validacion.md#v06) |
+
+**Riesgos cubiertos:** [Decisiones sin responsable](Validacion.md#v02) · [Requisitos sin controles](Validacion.md#v03) · [Evidencia vencida](Validacion.md#v04) · [Decisiones que envejecen](Validacion.md#v06)
+
+**Fundamentos (por tema, sin contrastar):** [ISO/IEC 27001 · requisitos aplicables](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · PM y CA](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas de responsabilidad. El registro es la única fuente de la decisión; la evidencia queda referenciada, no copiada.
+
+<!-- atlas:arquitectura -->
+**1. De la norma a la decisión**
+
+Un requisito nuevo o modificado entra al registro (F01). Un responsable competente decide la aplicabilidad (F02) y deja la decisión con su justificación (F06).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph FNT["Fuentes<br/>&nbsp;"]
+  F[/"📜 Normas y contratos<br/>fuentes externas"/]
+ end
+ subgraph REG["Registro<br/>&nbsp;"]
+  R["🗂️ Registro de requisitos"]
+  L[("🗄️ Registro de decisiones")]
+ end
+ subgraph RSP["Responsabilidad<br/>&nbsp;"]
+  C{{"⚖️ Responsable competente"}}
+ end
+ F -->|"F01 · nuevo requisito o cambio"| R
+ R -->|"F02 · solicitar decisión"| C
+ C -.->|"F06 · decisión con justificación"| L
+ style FNT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
 ```
 
-## Secuencia de validación
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Normas y contratos → Registro de requisitos | Alta en el registro | fuente, versión de la norma, texto del requisito | 🔒 interno | Cada requisito entra con la versión de su fuente. |
+| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, alcance propuesto, contexto del negocio | 🔒 interno | La decisión la toma un responsable competente, no un sistema. |
+| F06 | Responsable competente → Registro de decisiones | Registro de decisiones | decisión, justificación, alcance, fecha de revisión, responsable | 🔒 interno | Incluso «no aplica» lleva justificación y fecha de revisión. |
+
+**2. Qué sostiene la decisión**
+
+Si aplica, se asignan controles y dueños (F03), se reúne la evidencia con fecha (F04) y se referencia en el registro (F05).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph REG["Registro<br/>&nbsp;"]
+  L[("🗄️ Registro de decisiones")]
+ end
+ subgraph RSP["Responsabilidad<br/>&nbsp;"]
+  C{{"⚖️ Responsable competente"}}
+  K["🧑‍🔧 Controles y dueños"]
+ end
+ subgraph EVI["Evidencia<br/>&nbsp;"]
+  E[("📎 Evidencia referenciada")]
+ end
+ C -->|"F03 · asignar controles y dueños"| K
+ K -->|"F04 · reunir evidencia con fecha y dueño 🔒"| E
+ E -.->|"F05 · referencia de evidencia"| L
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Responsable competente → Controles y dueños | Asignación formal | requisito, controles, dueño, plazo | 🔒 interno | Un requisito que aplica tiene controles y dueño. |
+| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia a la evidencia, fecha, dueño, vigencia | 🔒 evidencia sensible | Se referencia la evidencia; no se copia al registro. |
+| F05 | Evidencia referenciada → Registro de decisiones | Registro de decisiones | requirement_id, evidence_ref, fecha, dueño | 🔒 interno | El registro apunta a la evidencia, con fecha y dueño. |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
 
 ```mermaid
 sequenceDiagram
- participant A as Instrumento publicado
- participant B as Legal y gobierno
- participant C as Matriz de obligaciones
- participant E as Registro protegido
- A->>B: F01 instrument_id, clause, effective_date, scope
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 obligation_id, authority, evidence_ref, assessment
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
- B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ participant F as Fuente del requisito
+ participant R as Registro de requisitos
+ participant C as Responsable competente
+ participant K as Controles y dueños
+ participant E as Evidencia
+ participant L as Registro de decisiones
+ F->>R: F01 nuevo requisito o cambio
+ R->>C: F02 solicitar decisión de aplicabilidad
+ C->>C: Evaluar alcance y justificación
+ alt No aplica
+ C->>L: F06 decisión con justificación y fecha de revisión
+ else Aplica
+ C->>K: F03 asignar controles y dueños
+ K->>E: F04 reunir evidencia con fecha y dueño
+ E->>L: F05 referencia de evidencia
  end
- B->>E: F04 decisión y correlación
 ```
 
-## Amenaza y defensa
+## Modelo de amenazas y trazabilidad
 
-| Escenario | Control y resultado |
-|---|---|
-| Se importa recomendación de marco no adoptado | Clasificar como referencia; no declarar incumplimiento |
-| Datos o contexto alterados | Legal verifica fuente, jurisdicción, vigencia y aplicabilidad |
-| Ejecución fuera de permiso | Evaluador valida alcance y evidencia; marco voluntario no equivale a ley |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-## Ingeniería y configuración
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | T · Manipulación | Se trabaja con una versión desactualizada de la norma | Registrar la versión de la fuente y revisar ante cambios | Versión de la fuente registrada | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | R · Repudio | Decisiones de aplicabilidad sin responsable identificable | Decisión firmada por un responsable competente | Decisión por responsable competente | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F03 | E · Elevación de privilegios | Un requisito que aplica queda sin controles ni dueño | Asignación obligatoria al aplicar | Controles y dueño obligatorios | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F04 | T · Manipulación | Evidencia vencida o sin fecha presentada como vigente | Evidencia fechada con vigencia | Vigencia de la evidencia | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | Copias de evidencia con datos sensibles en el registro | Referencia en lugar de copia | Evidencia por referencia | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | R · Repudio | Decisiones sin evidencia trazable | Referencia obligatoria en cada entrada que aplica | Evidencia por referencia | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F06 | R · Repudio | Un «no aplica» sin justificación que nadie puede defender | Justificación y fecha de revisión obligatorias | Justificación obligatoria; Revisión periódica | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
-El [baseline](Baseline.md) identifica parámetros y su ubicación; el [contrato](contrato.json) permite inspeccionar flujos y datos. Configurar primero en ambiente autorizado, comprobar alcance y dependencias, validar casos positivos y negativos, registrar cambio y plan de recuperación. No usar los valores sintéticos como política corporativa.
+## Detalle de interfaces y datos
 
-```mermaid
-flowchart TD
- I["Entrada de configuración versionada"] --> P["Legal y gobierno"]
- P --> T["Validación previa a promoción"]
- T -->|V01 y V02 correctos| C["Matriz de obligaciones"]
- T -->|Falla| R["Corregir, no promover"]
- R --> T
+Tabla completa de flujos (generada desde `arquitectura.json`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Normas y contratos → Registro de requisitos | Alta en el registro | fuente, versión de la norma, texto del requisito | 🔒 interno | Cada requisito entra con la versión de su fuente. |
+| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, alcance propuesto, contexto del negocio | 🔒 interno | La decisión la toma un responsable competente, no un sistema. |
+| F03 | Responsable competente → Controles y dueños | Asignación formal | requisito, controles, dueño, plazo | 🔒 interno | Un requisito que aplica tiene controles y dueño. |
+| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia a la evidencia, fecha, dueño, vigencia | 🔒 evidencia sensible | Se referencia la evidencia; no se copia al registro. |
+| F05 | Evidencia referenciada → Registro de decisiones | Registro de decisiones | requirement_id, evidence_ref, fecha, dueño | 🔒 interno | El registro apunta a la evidencia, con fecha y dueño. |
+| F06 | Responsable competente → Registro de decisiones | Registro de decisiones | decisión, justificación, alcance, fecha de revisión, responsable | 🔒 interno | Incluso «no aplica» lleva justificación y fecha de revisión. |
+<!-- /atlas:interfaces -->
+
+Ejemplo sintético de una entrada del registro (los valores son ficticios):
+
+```json
+{"requirement_id": "req-001", "source": "<norma-redacted>", "applies": "si", "scope": ["servicio-reportes"], "decided_by": "<rol-redacted>", "review_date": "2027-06-30", "evidence_ref": "ev-014"}
 ```
 
-## Operación y fallos
+## Baseline y configuración
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Clasificar como referencia; no declarar incumplimiento"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
+
+### Parametría fundamentada según marcos
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Versión de la fuente registrada | `obligatoria` | Registro de requisitos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V01 |
+| Decisión por responsable competente | `obligatoria` | Decisión y justificación | [ISO/IEC 27001](https://www.iso.org/standard/27001) · requisitos legales y contractuales aplicables (cláusula sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Justificación obligatoria | `también en «no aplica»` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
+| Controles y dueño obligatorios | `al aplicar` | Controles y evidencia | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM y CA (citadas sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Vigencia de la evidencia | `365 días` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Evidencia por referencia | `referencia, no copia` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Revisión periódica | `cada 180 días` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
+| Escalamiento de revisiones vencidas | `activo` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Versión de la fuente registrada | `obligatoria` | cada requisito guarda la versión de la norma o contrato de la que viene | Se decide sobre una versión que ya cambió. | Más mantenimiento al cambiar las normas. | V01 |
+| Decisión por responsable competente | `obligatoria` | la decide un responsable competente; el patrón la registra y no la sustituye | Decisiones informales que nadie respalda. | Cuello de botella si hay un solo responsable. | V02 |
+| Justificación obligatoria | `también en «no aplica»` | toda decisión, incluida «no aplica», lleva justificación y alcance | Una exclusión que no se puede defender ante una auditoría. | Más carga documental. | V06 |
+| Controles y dueño obligatorios | `al aplicar` | un requisito que aplica tiene controles y un dueño asignados | Requisitos que aplican pero nadie ejecuta. | Requiere un catálogo de controles y de dueños actualizado. | V03 |
+| Vigencia de la evidencia | `365 días` | la evidencia tiene fecha y vigencia; el plazo lo fija el responsable según el requisito (hipótesis) | Evidencia vencida se presenta como vigente. | Renovar con frecuencia consume tiempo. | V04 |
+| Evidencia por referencia | `referencia, no copia` | el registro apunta a la evidencia; no la copia | El registro se vuelve otro repositorio de datos sensibles. | Si el repositorio de origen cambia, la referencia puede romperse. | V05 |
+| Revisión periódica | `cada 180 días` | revisión en fechas fijas y ante cambios de la fuente; el plazo es criterio del responsable (hipótesis) | Las decisiones envejecen sin que nadie las revise. | Revisiones muy frecuentes pierden profundidad. | V06 |
+| Escalamiento de revisiones vencidas | `activo` | las revisiones vencidas se señalan y escalan | Las revisiones vencidas pasan desapercibidas. | Más avisos si los plazos están mal calibrados. | — |
+<!-- /atlas:riesgos -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Registro de requisitos | [Campos obligatorios y versión de la fuente](config.yaml) | [Versión de la fuente](Validacion.md#v01) |
+| Decisión y justificación | [Reglas de decisión](config.yaml) | [Decisión por responsable](Validacion.md#v02)<br>[Justificación y revisión](Validacion.md#v06) |
+| Controles y evidencia | [Vínculo, evidencia y vigencia](config.yaml) | [Controles y dueño](Validacion.md#v03)<br>[Evidencia vigente](Validacion.md#v04)<br>[Evidencia por referencia](Validacion.md#v05) |
+<!-- /atlas:ingenieria -->
+
+## Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
+
+```bash
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
+## Operación y escenarios de fallo
 
-## Preguntas regentes
+- Cambio de una norma: dispara una revisión de las decisiones que dependen de ella.
+- Evidencia vencida: la entrada pasa a «sin evidencia vigente»; no se considera sostenida.
+- Responsable ausente: la decisión queda pendiente hasta que otro responsable competente la tome.
+- Revisión periódica incumplida: se señala en el registro y se escala.
 
-- ¿Cuál es la fuente autoritativa de instrument_id, clause, effective_date, scope y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de obligation_id, authority, evidence_ref, assessment?
-- ¿Qué valor y qué autoridad justifican source_version, legal_owner, effective_date?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+## Riesgo residual y límites
 
-## Validación y evidencia
+- **No es asesoría jurídica:** la decisión de aplicabilidad corresponde a un responsable competente; este patrón la registra, no la sustituye.
+- **Sin afirmación de cumplimiento:** que haya evidencia no significa que se cumpla; el patrón no lo declara.
+- **Frecuencias:** las fechas de revisión y la vigencia de la evidencia son hipótesis de laboratorio.
+- **Alcance:** no cubre auditorías externas ni certificaciones.
+- **Supuestos:** existe un responsable competente por norma y una fuente confiable de las versiones vigentes de cada norma.
 
-[Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
+## Adopción
+
+1. Inventariar las normas y contratos con obligaciones de seguridad.
+2. Definir quién decide la aplicabilidad de cada una (responsable competente).
+3. Crear el registro con los campos mínimos y la plantilla de justificación.
+4. Vincular cada requisito que aplica con controles y evidencia, con dueño y fecha.
+5. Establecer revisiones periódicas y disparadores de cambio.
+6. Ejecutar los casos de `Validacion.md` sobre un conjunto piloto y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en marco NIST CSF 2.0](https://www.nist.gov/cyberframework).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [ISO/IEC 27001](https://www.iso.org/standard/27001): identificación de requisitos legales y contractuales aplicables. Cláusula sin contrastar; no se afirma conformidad.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): familias PM y CA (gestión de programa y evaluación). Citadas sin revisión por cláusula.
+- Normativa aplicable de cada jurisdicción: fuente primaria de cada requisito, a contrastar por el responsable competente.
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.
