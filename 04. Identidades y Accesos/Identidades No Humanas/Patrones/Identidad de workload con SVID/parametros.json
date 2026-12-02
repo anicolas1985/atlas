@@ -1,0 +1,204 @@
+{
+  "componentes": [
+    {
+      "nombre": "Agente local",
+      "artefactos": [
+        {
+          "nombre": "Atestación y permisos del socket",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Otro proceso pide identidad",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Emisor de identidad",
+      "artefactos": [
+        {
+          "nombre": "Dominio de confianza y vigencia",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Vigencia y credenciales estáticas",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Rotación",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio receptor",
+      "artefactos": [
+        {
+          "nombre": "mTLS y autorización por identidad",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Identidad de otro dominio",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Identidad no autorizada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Identidad válida",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Telemetría y registro",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro sin claves",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Sin credenciales estáticas",
+      "valor": "evitar",
+      "componente": "Emisor de identidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "el workload no guarda claves ni secretos de larga vida; la identidad se obtiene al ejecutarse",
+      "riesgo_laxo": "Una clave estática filtrada se usa sin límite de tiempo.",
+      "riesgo_estricto": "Exige desplegar agente y emisor; migrar servicio a servicio."
+    },
+    {
+      "nombre": "Dominio de confianza",
+      "valor": "explícito",
+      "componente": "Emisor de identidad",
+      "fundamento": [
+        {
+          "marco": "SPIFFE · conceptos",
+          "clausula": "trust domain (versión sin contrastar)",
+          "enlace": "https://spiffe.io/docs/latest/spiffe-about/overview/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "un dominio de confianza definido; los receptores rechazan identidades de otros dominios",
+      "riesgo_laxo": "Se aceptan identidades de dominios no previstos.",
+      "riesgo_estricto": "La federación entre dominios requiere configurarse a propósito."
+    },
+    {
+      "nombre": "Atestación obligatoria",
+      "valor": "activa",
+      "componente": "Agente local",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "la identidad solo se emite tras comprobar qué es el workload (por ejemplo, espacio de nombres y cuenta de servicio)",
+      "riesgo_laxo": "Cualquier proceso obtiene una identidad.",
+      "riesgo_estricto": "Más registros que mantener y selectores que acertar."
+    },
+    {
+      "nombre": "Permisos del socket del agente",
+      "valor": "0660, solo el grupo del workload",
+      "componente": "Agente local",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "el socket local solo es accesible por los workloads previstos",
+      "riesgo_laxo": "Otro proceso del nodo usa el agente.",
+      "riesgo_estricto": "Un permiso demasiado estricto impide que el workload obtenga identidad."
+    },
+    {
+      "nombre": "Vigencia del SVID",
+      "valor": "3600 s",
+      "componente": "Emisor de identidad",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "corta, del orden de minutos a pocas horas; no hay un valor normativo único (hipótesis)",
+      "riesgo_laxo": "Una identidad robada sirve durante más tiempo.",
+      "riesgo_estricto": "Más firmas, más carga y más dependencia del emisor."
+    },
+    {
+      "nombre": "Rotación del SVID",
+      "valor": "a la mitad de la vigencia",
+      "componente": "Agente local",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "renovar antes del vencimiento (por ejemplo, a la mitad de la vigencia); la fracción es criterio de ingeniería",
+      "riesgo_laxo": "Si se renueva tarde, el workload pierde identidad por un fallo transitorio.",
+      "riesgo_estricto": "Renovar demasiado pronto multiplica la carga sobre el emisor."
+    },
+    {
+      "nombre": "mTLS entre servicios",
+      "valor": "obligatorio",
+      "componente": "Servicio receptor",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "toda llamada entre servicios usa mTLS con el SVID",
+      "riesgo_laxo": "Llamadas sin identidad verificable.",
+      "riesgo_estricto": "Impacto en latencia y en herramientas de depuración."
+    },
+    {
+      "nombre": "Autorización por identidad",
+      "valor": "lista explícita de pares",
+      "componente": "Servicio receptor",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "decisión de acceso por identidad (sin contrastar)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V05",
+      "recomendado": "el receptor decide por el nombre de la identidad con denegación por defecto",
+      "riesgo_laxo": "Cualquier servicio con identidad válida llama a todo.",
+      "riesgo_estricto": "Mantener la lista de pares permitidos."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "claves privadas y cabeceras",
+      "componente": "Telemetría y registro",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "nunca registrar claves ni material de identidad",
+      "riesgo_laxo": "El registro expone material utilizable.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con el identificador de la identidad."
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Dominio de confianza explícito",
+      "ruta": "identity.trust_domain",
+      "operador": "no_vacio"
+    },
+    {
+      "descripcion": "Sin credenciales estáticas",
+      "ruta": "identity.static_credentials",
+      "operador": "eq",
+      "valor": "avoid",
+      "fuente": "NIST IA-5"
+    },
+    {
+      "descripcion": "Vigencia del SVID acotada",
+      "ruta": "identity.svid_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        86400
+      ]
+    },
+    {
+      "descripcion": "Rotación antes del vencimiento",
+      "ruta": "identity.rotate_at_fraction_of_ttl",
+      "operador": "entre",
+      "valor": [
+        0.1,
+        0.8
+      ]
+    },
+    {
+      "descripcion": "Atestación obligatoria",
+      "ruta": "attestation.required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La atestación usa selectores",
+      "ruta": "attestation.selectors",
+      "operador": "no_vacio"
+    },
+    {
+      "descripcion": "Socket restringido",
+      "ruta": "attestation.agent_socket_mode",
+      "operador": "en",
+      "valor": [
+        "0660",
+        "0600",
+        "0640"
+      ]
+    },
+    {
+      "descripcion": "mTLS obligatorio",
+      "ruta": "authorization.mtls_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Autorización por identidad",
+      "ruta": "authorization.authorize_by",
+      "operador": "eq",
+      "valor": "spiffe_id"
+    },
+    {
+      "descripcion": "Pares permitidos en lista explícita",
+      "ruta": "authorization.allowed_peers",
+      "operador": "eq",
+      "valor": "explicit_allowlist"
+    },
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "authorization.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "NIST AC-3"
+    },
+    {
+      "descripcion": "La telemetría excluye claves",
+      "ruta": "telemetry.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "private_key",
+        "svid_private_material",
+        "authorization_header"
+      ]
+    },
+    {
+      "descripcion": "La telemetría no registra claves",
+      "ruta": "telemetry.fields",
+      "operador": "no_contiene",
+      "valor": "private_key"
+    }
+  ]
+}

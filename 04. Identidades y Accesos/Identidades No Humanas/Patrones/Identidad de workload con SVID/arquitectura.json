@@ -1,0 +1,209 @@
+{
+  "zonas": [
+    {
+      "id": "WL",
+      "nombre": "Zona del workload",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "W",
+          "nombre": "📦 Workload",
+          "forma": "actor"
+        },
+        {
+          "id": "A",
+          "nombre": "🛂 Agente local<br/>atesta y entrega la identidad"
+        }
+      ]
+    },
+    {
+      "id": "IAM",
+      "nombre": "Emisión de identidad",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "🏛️ Emisor de identidad<br/>firma los SVID"
+        }
+      ]
+    },
+    {
+      "id": "RCV",
+      "nombre": "Servicio receptor",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "⚙️ Servicio receptor<br/>mTLS y autorización"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "W",
+      "a": "A",
+      "etiqueta": "pedir identidad",
+      "vista": "emision",
+      "interfaz": "Workload API local (socket local)",
+      "campos": "solicitud de identidad; sin credenciales",
+      "clasificacion": "✅ canal local",
+      "validacion": "El socket local solo es accesible por el workload; no hay secreto compartido.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Otro proceso del nodo pide identidad usando el socket",
+          "mitigacion": "Permisos del socket y atestación del llamante",
+          "parametros": [
+            "Permisos del socket del agente",
+            "Atestación obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "A",
+      "a": "E",
+      "etiqueta": "solicitud de firma",
+      "vista": "emision",
+      "interfaz": "Canal autenticado agente-emisor",
+      "campos": "clave pública, selectores atestados",
+      "clasificacion": "🔒 interno",
+      "validacion": "El emisor solo firma identidades registradas para esos selectores.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Emisión de una identidad no registrada o más amplia",
+          "mitigacion": "Registro explícito de identidades y selectores",
+          "parametros": [
+            "Atestación obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "A",
+      "a": "W",
+      "etiqueta": "SVID y bundle",
+      "vista": "emision",
+      "interfaz": "Workload API local",
+      "campos": "X.509-SVID, clave privada, bundle de confianza",
+      "clasificacion": "🔒 secreto",
+      "validacion": "La clave privada vive en memoria del workload; no se guarda en disco.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Clave privada del SVID filtrada o guardada en claro",
+          "mitigacion": "Vida corta y clave solo en memoria",
+          "parametros": [
+            "Vigencia del SVID",
+            "Sin credenciales estáticas"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "W",
+      "a": "R",
+      "etiqueta": "mTLS con SVID",
+      "vista": "uso",
+      "interfaz": "mTLS entre servicios",
+      "campos": "certificado de cliente (SVID), solicitud de aplicación",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El receptor verifica cadena, dominio de confianza y autoriza por el nombre de la identidad.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un servicio presenta una identidad de otro dominio de confianza",
+          "mitigacion": "Verificar el dominio de confianza y la cadena",
+          "parametros": [
+            "Dominio de confianza"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un servicio válido llama a una función que no le corresponde",
+          "mitigacion": "Autorización por identidad con lista de pares permitidos",
+          "parametros": [
+            "Autorización por identidad"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Uso de una identidad vencida",
+          "mitigacion": "Rechazar SVID vencidos y rotar de forma continua",
+          "parametros": [
+            "Rotación del SVID"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "evento sin material criptográfico",
+      "vista": "telemetria",
+      "interfaz": "Canal de auditoría autorizado",
+      "campos": "timestamp (UTC), request_id, spiffe_id, decisión, reason_code, policy_version",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca claves privadas ni cabeceras de autorización; verificar cobertura.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Emisiones y decisiones sin atribución",
+          "mitigacion": "Evento por emisión y rotación con la identidad",
+          "parametros": [
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V07"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "emision",
+      "titulo": "1. Cómo el workload obtiene su identidad",
+      "texto": "El workload pide su identidad al agente local (F01). El agente lo atesta, pide la firma al emisor (F02) y entrega un SVID de vida corta (F03)."
+    },
+    {
+      "id": "uso",
+      "titulo": "2. Cómo se usa la identidad",
+      "texto": "Dos servicios se hablan por mTLS con sus SVID (F04). El receptor verifica la cadena y autoriza por el nombre de la identidad."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "3. Qué queda registrado",
+      "texto": "Emisión, rotación y decisiones dejan eventos sin material criptográfico (F05)."
+    }
+  ]
+}

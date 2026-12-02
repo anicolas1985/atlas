@@ -1,0 +1,122 @@
+{
+  "nombre": "Identidad de workload con SVID",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Identidad válida",
+      "preparacion": "Un servicio con SVID válido y autorizado llama al receptor",
+      "criterio": "La llamada se acepta",
+      "evidencia": "Respuesta y evento F05",
+      "modo": "manual",
+      "parametros": [],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desplegar dos workloads de laboratorio con identidad emitida y el par permitido.",
+        "Hacer una llamada mTLS.",
+        "Esperado: el receptor acepta y registra el evento con ambas identidades."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Otro proceso pide identidad",
+      "preparacion": "Un proceso no registrado intenta obtener identidad del agente local",
+      "criterio": "Sin identidad",
+      "evidencia": "Registro del agente",
+      "modo": "manual",
+      "parametros": [
+        "Atestación obligatoria",
+        "Permisos del socket del agente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un proceso sin registro, conectar al socket del agente y pedir identidad.",
+        "Esperado: el agente no emite identidad y registra el intento."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Sin credenciales estáticas",
+      "preparacion": "Escanear el workload en busca de claves de larga vida y comprobar la vigencia del SVID",
+      "criterio": "Sin claves estáticas; vigencia dentro de lo configurado",
+      "evidencia": "Informe del escáner y del certificado",
+      "modo": "manual",
+      "parametros": [
+        "Vigencia del SVID",
+        "Sin credenciales estáticas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar un escáner de secretos sobre la imagen y la configuración del workload.",
+        "Leer el SVID emitido y comprobar su vigencia.",
+        "Esperado: no hay claves estáticas; la vigencia coincide con la configuración."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Identidad de otro dominio",
+      "preparacion": "Presentar un certificado de un dominio de confianza distinto",
+      "criterio": "El receptor rechaza",
+      "evidencia": "Registro del receptor",
+      "modo": "manual",
+      "parametros": [
+        "Dominio de confianza explícito"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un workload de otro dominio de laboratorio, llamar al receptor por mTLS.",
+        "Esperado: el receptor rechaza la conexión."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Identidad no autorizada",
+      "preparacion": "Un servicio con identidad válida llama a una función para la que no está permitido",
+      "criterio": "Rechazo",
+      "evidencia": "Registro del receptor",
+      "modo": "manual",
+      "parametros": [
+        "Autorización por identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una identidad válida que no está en la lista de pares permitidos, llamar al receptor.",
+        "Esperado: el receptor deniega y registra la decisión."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "SVID vencido y rotación",
+      "preparacion": "Dejar vencer un SVID y observar la rotación",
+      "criterio": "Se rechaza el vencido y el workload obtiene uno nuevo antes de vencer",
+      "evidencia": "Registro del agente y del receptor",
+      "modo": "manual",
+      "parametros": [
+        "Rotación del SVID"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Observar la renovación automática del SVID.",
+        "Detener el agente hasta que venza el SVID.",
+        "Esperado: la llamada con el SVID vencido se rechaza; con el agente en marcha, la renovación ocurre antes del vencimiento."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Registro sin claves",
+      "preparacion": "Revisar los eventos generados por V01 a V06",
+      "criterio": "Sin claves privadas ni cabeceras",
+      "evidencia": "Muestra de eventos",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos de la telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar claves privadas y cabeceras de autorización en los eventos.",
+        "Esperado: ninguna aparece; sí aparecen request_id, identidades y decisión."
+      ]
+    }
+  ]
+}
