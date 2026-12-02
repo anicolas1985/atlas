@@ -1,6 +1,6 @@
 # API REST protegida con OAuth 2.0 y JWT
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Contrato OpenAPI](openapi.yaml) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Contrato OpenAPI](openapi.yaml) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
 > Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
 
@@ -298,9 +298,38 @@ Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u oblig
 | Consultas parametrizadas | `sí` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Filtro por tenant | `obligatorio` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Rol de la base | `solo lectura del recurso` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
-| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
+| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 (citado en este README); [NIST SP 800-52 Rev.2](https://csrc.nist.gov/pubs/sp/800/52/r2/final) · soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto) | sugerido | identificada, sin contrastar con la cláusula | — |
 | Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Flujo OAuth | `authorization_code` | authorization_code con PKCE; sin implicit ni password | Permitir implicit o password expone tokens en el navegador o credenciales al cliente. | Los clientes máquina a máquina necesitan otro flujo (client_credentials): se define aparte, no se fuerza este. | — |
+| Método PKCE | `S256` | S256; nunca plain ni ausente | Aceptar `plain` o no exigir PKCE permite usar un código de autorización interceptado. | Clientes antiguos sin S256 dejan de funcionar hasta actualizarse. | — |
+| Redirect URI | `coincidencia exacta` | coincidencia exacta, sin comodines ni prefijos | Comodines o prefijos permiten redirigir el código a un destino del atacante. | Cada entorno o puerto debe registrarse: más fricción operativa. | — |
+| Vigencia del access token | `300 s` | corta, del orden de minutos; el valor sale de la capacidad de revocar y de la carga (no hay valor normativo único) | Un token robado sirve durante más tiempo. | Más renovaciones: más carga y latencia en el Authorization Server, y mayor impacto si este cae. | V02 |
+| Algoritmos permitidos | `RS256` | lista explícita de algoritmos asimétricos; nunca `none` ni HS* con clave pública (RFC 8725 3.1). RS256 es elección de este patrón, no mandato del RFC | Aceptar `none` o confundir algoritmos permite falsificar tokens. | Cambiar de algoritmo exige coordinar el Authorization Server y el Gateway. | V02 |
+| Emisor y audiencia | `iss y aud verificados` | verificar siempre iss y aud contra valores fijos (RFC 8725 3.8 y 3.9) | Aceptar tokens emitidos para otro servicio (confused deputy). | Un error de configuración del aud rechaza todo el tráfico legítimo. | V02 |
+| Clave JWKS desconocida | `rechazar si no es verificable` | rechazar si la clave no se puede verificar; refresco acotado, sin bucles | Refrescar sin límite o confiar en claves de origen arbitrario permite DoS o aceptar claves hostiles. | Una rotación mal coordinada genera 401 masivos hasta que la caché se actualice. | V08 |
+| Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a clientes legítimos. | — |
+| Cuota por sujeto | `60 por minuto` | definir por capacidad y costo de negocio; la existencia de cuota es el requisito (API4:2023), el valor es de cada API | Abuso, scraping y costo descontrolado. | Bloquea lotes y picos legítimos con 429. | V05 |
+| Timeout de solicitud | `2000 ms` | acotado según el percentil alto de la operación legítima (criterio de ingeniería) | Conexiones lentas agotan recursos del Gateway. | Corta operaciones legítimas lentas. | — |
+| Autorización por objeto | `obligatoria` | obligatoria en cada acceso a un objeto (API1:2023) | BOLA: un usuario lee objetos de otros. | Consultar el PDP por objeto agrega latencia y dependencia. | V03 |
+| Origen del tenant | `contexto de identidad verificado` | derivado solo de la identidad verificada, nunca de un parámetro del cliente | El cliente elige su tenant y accede a datos ajenos. | Sin costo relevante. | V03 |
+| Decisión por defecto | `denegar` | denegar ante ausencia de regla o falla del PDP (AC-3) | Un fallo del PDP concede acceso por defecto. | Si el PDP cae, el servicio queda no disponible salvo un modo de degradación autorizado. | V09 |
+| Respuesta permitida | `solo id y name` | allowlist explícita de campos (API3:2023) | Se exponen atributos internos. | Todo campo nuevo requiere cambiar el contrato. | V04 |
+| Acceso directo desde internet | `denegado` | denegado; el backend solo es alcanzable desde el Gateway | Se evita el Gateway y con él token, cuota y esquema. | Diagnosticar desde fuera exige un canal de operación aparte. | V10 |
+| Consultas parametrizadas | `sí` | siempre; sin concatenar entrada del cliente | Inyección de consultas. | Sin costo relevante. | V03 |
+| Filtro por tenant | `obligatorio` | obligatorio en toda consulta, idealmente reforzado en la base | Fuga entre tenants si un desarrollador olvida el filtro. | Las consultas administrativas necesitan otro canal con control propio. | V03 |
+| Rol de la base | `solo lectura del recurso` | mínimo privilegio: solo lectura del recurso (AC-6) | Si el backend se compromete, se puede escribir o borrar. | Las operaciones de escritura necesitan otro rol y otra revisión. | — |
+| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión | Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar. | Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada. | — |
+| Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | nunca registrar token, code_verifier, payload ni header Authorization | Quien lea el SIEM obtiene credenciales utilizables. | Menos contexto forense: se compensa con request_id y hashes. | V07 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
@@ -315,6 +344,19 @@ Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u oblig
 <!-- /atlas:ingenieria -->
 
 ## Amenazas y validación
+
+### Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica_config.py`](pruebas/test_politica_config.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro y que cada parámetro tenga rango, riesgos y un caso que exista en `Validacion.md`. No necesita infraestructura. | Ejecutado: 25 verificaciones pasan; 1 brecha conocida marcada (parámetros sin caso de prueba). Se comprobó que falla si se relaja PKCE, algoritmos o `verify_peer`. |
+| [`pruebas/lab/test_v01_v10.py`](pruebas/lab/test_v01_v10.py) | Casos V01–V06 contra un endpoint de laboratorio autorizado, configurado por variables de entorno. V07–V10 quedan como guía manual. | Escrito, **no ejecutado** contra ningún entorno. |
+
+```bash
+python3 -m pytest pruebas/test_politica_config.py -v   # offline
+LAB_BASE_URL=... python3 -m pytest pruebas/lab -v       # solo laboratorio autorizado
+```
+
 
 | Amenaza | Mitigación | Prueba |
 |---|---|---|

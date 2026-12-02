@@ -2,7 +2,7 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml)
 
-Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados.
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/lab/test_v01_v10.py](pruebas/lab/test_v01_v10.py) (V01–V06 automatizados, V07–V10 manuales) y [pruebas/test_politica_config.py](pruebas/test_politica_config.py) (verificación estática de `config.yaml`).
 
 | ID | Preparación y estímulo | Criterio esperado | Evidencia |
 |---|---|---|---|

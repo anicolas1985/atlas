@@ -1,0 +1,105 @@
+"""Verificación estática de config.yaml contra la regla recomendada de cada parámetro.
+
+No necesita infraestructura: lee los archivos del patrón. Es "política como código":
+si alguien relaja un valor (p. ej. agrega HS256 o desactiva verify_peer), la prueba falla.
+
+Ejecutar:  python3 -m pytest pruebas/test_politica_config.py -v
+Los umbrales marcados "criterio de ingeniería" no son normativos: ajustarlos es una decisión del dueño del patrón.
+"""
+import json
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+RAIZ = Path(__file__).resolve().parent.parent
+CFG = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf8"))
+PARAMS = json.loads((RAIZ / "parametros.json").read_text(encoding="utf8"))["parametros"]
+VALIDACION = (RAIZ / "Validacion.md").read_text(encoding="utf8")
+
+ASIMETRICOS = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
+PROHIBIDOS_EN_TELEMETRIA = {"authorization_header", "access_token", "code_verifier", "raw_payload"}
+
+
+def test_oauth_authorization_code_con_pkce_s256_y_redirect_exacta():  # RFC 9700 (identificada)
+    a = CFG["authorization_server"]
+    assert a["flow"] == "authorization_code"
+    assert a["pkce_method"] == "S256"
+    assert a["redirect_uri_match"] == "exact"
+
+
+def test_token_de_vida_corta():  # criterio de ingeniería, no normativo
+    assert 0 < CFG["authorization_server"]["access_token_ttl_seconds"] <= 900
+
+
+def test_algoritmos_solo_asimetricos_y_sin_none():  # RFC 8725 3.1
+    algs = set(CFG["gateway"]["allowed_algorithms"])
+    assert algs and algs <= ASIMETRICOS
+    assert not {a.lower() for a in algs} & {"none"}
+
+
+def test_emisor_y_audiencia_definidos_y_jwks_https():  # RFC 8725 3.8 y 3.9
+    g = CFG["gateway"]
+    assert g["issuer"].startswith("https://") and g["audience"]
+    assert g["jwks_uri"].startswith("https://")
+    assert g["jwks_unknown_key"] == "reject_if_not_verifiable"
+
+
+def test_tolerancia_de_reloj_acotada():  # criterio de ingeniería
+    assert 0 <= CFG["gateway"]["clock_skew_seconds"] <= 60
+
+
+def test_cuota_y_timeout_definidos():  # API4:2023 exige que exista cuota; el valor es de cada API
+    g = CFG["gateway"]
+    assert g["rate_limit_per_subject_per_minute"] > 0
+    assert 0 < g["request_timeout_ms"] <= 10000  # criterio de ingeniería
+
+
+def test_backend_deniega_por_defecto_y_autoriza_objeto():  # API1:2023, AC-3
+    b = CFG["backend"]
+    assert b["object_authorization"] == "required"
+    assert b["tenant_source"] == "verified_identity_context"
+    assert b["default_decision"] == "deny"
+    assert b["direct_access_from_internet"] == "denied"
+    assert b["response_allowlist"] == ["id", "name"]  # API3:2023
+
+
+def test_base_de_datos_parametrizada_con_filtro_de_tenant_y_minimo_privilegio():  # AC-6
+    d = CFG["database"]
+    assert d["parameterized_queries"] is True
+    assert d["tenant_filter"] == "required"
+    assert "read_only" in d["role"]
+
+
+def test_transporte_tls13_con_verificacion_de_pares():  # SC-8 + NIST SP 800-52r2
+    t = CFG["transport"]
+    assert str(t["preferred_tls"]) == "1.3"
+    assert t["verify_peer"] is True
+
+
+def test_telemetria_excluye_secretos_y_no_los_registra():
+    tel = CFG["telemetry"]
+    assert PROHIBIDOS_EN_TELEMETRIA <= set(tel["exclude"])
+    assert not PROHIBIDOS_EN_TELEMETRIA & set(tel["fields"])
+
+
+@pytest.mark.parametrize("p", [p for p in PARAMS if re.fullmatch(r"V\d+", p.get("prueba", ""))], ids=lambda p: p["nombre"])
+def test_cada_parametro_apunta_a_un_caso_que_existe_en_validacion(p):
+    assert re.search(rf"\|\s*{p['prueba']}\s*\|", VALIDACION), f"{p['prueba']} no está en Validacion.md"
+
+
+def test_todo_parametro_tiene_riesgo_en_ambos_sentidos():
+    faltan = [p["nombre"] for p in PARAMS if not (p.get("riesgo_laxo") and p.get("riesgo_estricto") and p.get("recomendado"))]
+    assert not faltan, f"sin rango o riesgos: {faltan}"
+
+
+def test_no_hay_parametro_marcado_revisado_sin_clausula():
+    mal = [p["nombre"] for p in PARAMS if p["revision"] == "revisada" and not all(f.get("clausula") for f in p["fundamento"])]
+    assert not mal, f"'revisada' exige cláusula: {mal}"
+
+
+@pytest.mark.xfail(strict=False, reason="brecha conocida: parámetros sin caso de prueba en Validacion.md")
+def test_todo_parametro_tiene_caso_de_prueba():
+    sin = [p["nombre"] for p in PARAMS if not re.fullmatch(r"V\d+", p.get("prueba", ""))]
+    assert not sin, f"sin caso de prueba: {sin}"

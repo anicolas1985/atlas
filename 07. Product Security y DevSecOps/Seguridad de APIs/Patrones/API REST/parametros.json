@@ -104,7 +104,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "authorization_code con PKCE; sin implicit ni password",
+      "riesgo_laxo": "Permitir implicit o password expone tokens en el navegador o credenciales al cliente.",
+      "riesgo_estricto": "Los clientes máquina a máquina necesitan otro flujo (client_credentials): se define aparte, no se fuerza este."
     },
     {
       "nombre": "Método PKCE",
@@ -119,7 +122,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "S256; nunca plain ni ausente",
+      "riesgo_laxo": "Aceptar `plain` o no exigir PKCE permite usar un código de autorización interceptado.",
+      "riesgo_estricto": "Clientes antiguos sin S256 dejan de funcionar hasta actualizarse."
     },
     {
       "nombre": "Redirect URI",
@@ -134,7 +140,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "coincidencia exacta, sin comodines ni prefijos",
+      "riesgo_laxo": "Comodines o prefijos permiten redirigir el código a un destino del atacante.",
+      "riesgo_estricto": "Cada entorno o puerto debe registrarse: más fricción operativa."
     },
     {
       "nombre": "Vigencia del access token",
@@ -143,7 +152,10 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "V02"
+      "prueba": "V02",
+      "recomendado": "corta, del orden de minutos; el valor sale de la capacidad de revocar y de la carga (no hay valor normativo único)",
+      "riesgo_laxo": "Un token robado sirve durante más tiempo.",
+      "riesgo_estricto": "Más renovaciones: más carga y latencia en el Authorization Server, y mayor impacto si este cae."
     },
     {
       "nombre": "Algoritmos permitidos",
@@ -158,7 +170,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V02"
+      "prueba": "V02",
+      "recomendado": "lista explícita de algoritmos asimétricos; nunca `none` ni HS* con clave pública (RFC 8725 3.1). RS256 es elección de este patrón, no mandato del RFC",
+      "riesgo_laxo": "Aceptar `none` o confundir algoritmos permite falsificar tokens.",
+      "riesgo_estricto": "Cambiar de algoritmo exige coordinar el Authorization Server y el Gateway."
     },
     {
       "nombre": "Emisor y audiencia",
@@ -173,7 +188,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V02"
+      "prueba": "V02",
+      "recomendado": "verificar siempre iss y aud contra valores fijos (RFC 8725 3.8 y 3.9)",
+      "riesgo_laxo": "Aceptar tokens emitidos para otro servicio (confused deputy).",
+      "riesgo_estricto": "Un error de configuración del aud rechaza todo el tráfico legítimo."
     },
     {
       "nombre": "Clave JWKS desconocida",
@@ -188,7 +206,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V08"
+      "prueba": "V08",
+      "recomendado": "rechazar si la clave no se puede verificar; refresco acotado, sin bucles",
+      "riesgo_laxo": "Refrescar sin límite o confiar en claves de origen arbitrario permite DoS o aceptar claves hostiles.",
+      "riesgo_estricto": "Una rotación mal coordinada genera 401 masivos hasta que la caché se actualice."
     },
     {
       "nombre": "Tolerancia de reloj",
@@ -197,7 +218,10 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería)",
+      "riesgo_laxo": "Abre una ventana en la que se acepta un token ya vencido.",
+      "riesgo_estricto": "Desfases de reloj producen 401 intermitentes a clientes legítimos."
     },
     {
       "nombre": "Cuota por sujeto",
@@ -212,7 +236,10 @@
       ],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "V05"
+      "prueba": "V05",
+      "recomendado": "definir por capacidad y costo de negocio; la existencia de cuota es el requisito (API4:2023), el valor es de cada API",
+      "riesgo_laxo": "Abuso, scraping y costo descontrolado.",
+      "riesgo_estricto": "Bloquea lotes y picos legítimos con 429."
     },
     {
       "nombre": "Timeout de solicitud",
@@ -221,7 +248,10 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "acotado según el percentil alto de la operación legítima (criterio de ingeniería)",
+      "riesgo_laxo": "Conexiones lentas agotan recursos del Gateway.",
+      "riesgo_estricto": "Corta operaciones legítimas lentas."
     },
     {
       "nombre": "Autorización por objeto",
@@ -241,7 +271,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V03"
+      "prueba": "V03",
+      "recomendado": "obligatoria en cada acceso a un objeto (API1:2023)",
+      "riesgo_laxo": "BOLA: un usuario lee objetos de otros.",
+      "riesgo_estricto": "Consultar el PDP por objeto agrega latencia y dependencia."
     },
     {
       "nombre": "Origen del tenant",
@@ -256,7 +289,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V03"
+      "prueba": "V03",
+      "recomendado": "derivado solo de la identidad verificada, nunca de un parámetro del cliente",
+      "riesgo_laxo": "El cliente elige su tenant y accede a datos ajenos.",
+      "riesgo_estricto": "Sin costo relevante."
     },
     {
       "nombre": "Decisión por defecto",
@@ -271,7 +307,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V09"
+      "prueba": "V09",
+      "recomendado": "denegar ante ausencia de regla o falla del PDP (AC-3)",
+      "riesgo_laxo": "Un fallo del PDP concede acceso por defecto.",
+      "riesgo_estricto": "Si el PDP cae, el servicio queda no disponible salvo un modo de degradación autorizado."
     },
     {
       "nombre": "Respuesta permitida",
@@ -286,7 +325,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V04"
+      "prueba": "V04",
+      "recomendado": "allowlist explícita de campos (API3:2023)",
+      "riesgo_laxo": "Se exponen atributos internos.",
+      "riesgo_estricto": "Todo campo nuevo requiere cambiar el contrato."
     },
     {
       "nombre": "Acceso directo desde internet",
@@ -295,7 +337,10 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "V10"
+      "prueba": "V10",
+      "recomendado": "denegado; el backend solo es alcanzable desde el Gateway",
+      "riesgo_laxo": "Se evita el Gateway y con él token, cuota y esquema.",
+      "riesgo_estricto": "Diagnosticar desde fuera exige un canal de operación aparte."
     },
     {
       "nombre": "Consultas parametrizadas",
@@ -310,7 +355,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V03"
+      "prueba": "V03",
+      "recomendado": "siempre; sin concatenar entrada del cliente",
+      "riesgo_laxo": "Inyección de consultas.",
+      "riesgo_estricto": "Sin costo relevante."
     },
     {
       "nombre": "Filtro por tenant",
@@ -325,7 +373,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "V03"
+      "prueba": "V03",
+      "recomendado": "obligatorio en toda consulta, idealmente reforzado en la base",
+      "riesgo_laxo": "Fuga entre tenants si un desarrollador olvida el filtro.",
+      "riesgo_estricto": "Las consultas administrativas necesitan otro canal con control propio."
     },
     {
       "nombre": "Rol de la base",
@@ -340,7 +391,10 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "mínimo privilegio: solo lectura del recurso (AC-6)",
+      "riesgo_laxo": "Si el backend se compromete, se puede escribir o borrar.",
+      "riesgo_estricto": "Las operaciones de escritura necesitan otro rol y otra revisión."
     },
     {
       "nombre": "TLS preferido y verificación de pares",
@@ -351,11 +405,19 @@
           "marco": "NIST SP 800-53 Rev.5",
           "clausula": "SC-8 (citado en este README)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
         }
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—"
+      "prueba": "—",
+      "recomendado": "TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión",
+      "riesgo_laxo": "Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar.",
+      "riesgo_estricto": "Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada."
     },
     {
       "nombre": "Datos excluidos de la telemetría",
@@ -364,7 +426,10 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "V07"
+      "prueba": "V07",
+      "recomendado": "nunca registrar token, code_verifier, payload ni header Authorization",
+      "riesgo_laxo": "Quien lea el SIEM obtiene credenciales utilizables.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y hashes."
     }
   ]
 }

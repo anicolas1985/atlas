@@ -235,6 +235,18 @@ def tabla_parametros(datos):
     return "\n".join(filas)
 
 
+def tabla_riesgos(datos):
+    """Riesgos de la parametría: qué se rompe si el valor queda demasiado laxo o demasiado estricto."""
+    filas = ["| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |",
+             "|---|---|---|---|---|---|"]
+    for x in datos["parametros"]:
+        if x.get("riesgo_laxo"):
+            filas.append("| " + " | ".join([_celda(x["nombre"]), f"`{_celda(x['valor'])}`", _celda(x.get("recomendado", "—")),
+                                            _celda(x["riesgo_laxo"]), _celda(x.get("riesgo_estricto", "—")),
+                                            _celda(x.get("prueba", "—"))]) + " |")
+    return "\n".join(filas)
+
+
 def tabla_ingenieria(datos):
     """Tabla Componente -> Artefactos -> Pruebas (con enlaces relativos)."""
     filas = ["| Componente | Artefactos de ingeniería | Se verifica con |", "|---|---|---|"]
@@ -262,6 +274,9 @@ def main(raiz, solo_comprobar):
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",
                                 "<!-- /atlas:parametros -->", "parametros")
+            if any(x.get("riesgo_laxo") for x in datos["parametros"]):
+                texto = _reemplazar(texto, tabla_riesgos(datos), "<!-- atlas:riesgos -->",
+                                    "<!-- /atlas:riesgos -->", "riesgos")
             texto = _reemplazar(texto, tabla_ingenieria(datos), "<!-- atlas:ingenieria -->", "<!-- /atlas:ingenieria -->", "ingenieria")
         if texto != original:
             pendientes.append(rel)
