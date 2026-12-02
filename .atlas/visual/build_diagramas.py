@@ -56,22 +56,75 @@ def _url(enlace, carpeta):
     return BASE + quote(destino, safe="/") + (almohadilla + quote(ancla, safe="-_") if ancla else "")
 
 
-def construir(datos, carpeta=None):
-    """Devuelve el Mermaid (sin vallas) de la vista por etapas: una sola fila, solo las etapas.
+ESTILO_ETAPA = "fill:#e0f2fe,stroke:#007EA7,color:#003459"
+INIT = '%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%'
+SEP = "classDef sep fill:none,stroke:none,color:none"
+CLASES = ("classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459",
+          "classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05",
+          "classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155")
 
-    Los controles y los enlaces van en la tabla que acompaña al diagrama (`tabla_etapas`),
-    porque los enlaces `click` de Mermaid pueden estar bloqueados según dónde se vea.
+
+def construir(datos, carpeta=""):
+    """Mermaid de la vista por etapas: una columna por etapa con sus controles adentro.
+
+    El ciclo de mejora continua no se dibuja como flecha de retorno (rompe el orden de lectura): se dice en la leyenda.
+    Las etapas se conectan entre sí (no sus nodos internos) para que Mermaid respete la
+    dirección vertical dentro de cada columna. Cada control enlaza a su documento en el repo.
     """
     etapas = datos["etapas"]
-    lineas = ["flowchart LR"]
+    lineas = [INIT, "flowchart LR"]
+    clics = []
     for i, etapa in enumerate(etapas, 1):
-        n = len(etapa.get("controles", []))
-        lineas.append(f'  E{i}["{_etiqueta(etapa["nombre"])}<br/>{n} control{"" if n == 1 else "es"}"]:::etapa')
+        lineas.append(f' subgraph S{i}["{_etiqueta(etapa["nombre"])}"]')
+        lineas.append("  direction TB")
+        lineas.append(f'  sp{i}[" "]:::sep')  # separador invisible: deja aire bajo el título de la columna
+        ids = [f"sp{i}"]
+        for j, c in enumerate(etapa.get("controles", []), 1):
+            nodo = f"c{i}_{j}"
+            ids.append(nodo)
+            lineas.append(f'  {nodo}["{_etiqueta(c["nombre"])}"]:::ctl')
+            if c.get("enlace"):
+                clics.append((nodo, _url(c["enlace"], carpeta)))
+        if len(ids) > 1:
+            lineas.append("  " + " ~~~ ".join(ids))
+        lineas.append(" end")
     if len(etapas) > 1:
-        lineas.append("  " + " --> ".join(f"E{i}" for i in range(1, len(etapas) + 1)))
-    if datos.get("ciclo") and len(etapas) > 1:
-        lineas.append(f'  E{len(etapas)} -. "{_etiqueta(datos["ciclo"])}" .-> E1')
-    lineas.append("  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px")
+        lineas.append(" " + " --> ".join(f"S{i}" for i in range(1, len(etapas) + 1)))
+    for i in range(1, len(etapas) + 1):
+        lineas.append(f" style S{i} {ESTILO_ETAPA}")
+    lineas.extend(" " + c for c in (CLASES[0], SEP))
+    for nodo, url in clics:
+        lineas.append(f' click {nodo} "{url}" "{TOOLTIP}" _blank')
+    return "\n".join(lineas)
+
+
+def construir_grupos(datos, carpeta=""):
+    """Mermaid con los grupos (amenazas, fundamentos...) lado a lado, cada uno en columna."""
+    grupos = datos.get("grupos", [])
+    if not grupos:
+        return ""
+    lineas = [INIT, "flowchart LR"]
+    clics = []
+    clases = ("amen", "fund")
+    for k, g in enumerate(grupos, 1):
+        lineas.append(f' subgraph G{k}["{_etiqueta(g["titulo"])}"]')
+        lineas.append("  direction TB")
+        lineas.append(f'  gsp{k}[" "]:::sep')
+        ids = [f"gsp{k}"]
+        for j, it in enumerate(g["items"], 1):
+            nodo = f"g{k}_{j}"
+            ids.append(nodo)
+            lineas.append(f'  {nodo}["{_etiqueta(it["nombre"])}"]:::{clases[min(k - 1, 1)]}')
+            if it.get("enlace"):
+                clics.append((nodo, _url(it["enlace"], carpeta)))
+        if len(ids) > 1:
+            lineas.append("  " + " ~~~ ".join(ids))
+        lineas.append(" end")
+    if len(grupos) > 1:
+        lineas.append(" " + " ~~~ ".join(f"G{k}" for k in range(1, len(grupos) + 1)))
+    lineas.extend(" " + c for c in CLASES[1:] + (SEP,))
+    for nodo, url in clics:
+        lineas.append(f' click {nodo} "{url}" "{TOOLTIP}" _blank')
     return "\n".join(lineas)
 
 
@@ -130,17 +183,18 @@ def paso_a_paso(datos):
     return "\n".join(out) if any(e.get("pregunta") for e in datos["etapas"]) else ""
 
 
-def construir_vista(datos, carpeta=None):
-    """Contenido completo del bloque `atlas:diagrama`: relato, diagrama, paso a paso, tabla y grupos."""
+def construir_vista(datos, carpeta=""):
+    """Contenido del bloque `atlas:diagrama`: relato, diagrama, grupos, paso a paso y enlaces."""
+    leyenda = ("_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia"
+               + (f"; después de la última etapa se vuelve a la primera («{_etiqueta(datos['ciclo'])}»)" if datos.get("ciclo") else "")
+               + ". Los recuadros son enlaces al documento donde se define o se prueba el control._")
+    grupos = construir_grupos(datos, carpeta)
+    enlaces = ("<details>\n<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>\n\n"
+               + tabla_etapas(datos) + ("\n\n" + listas_grupos(datos) if datos.get("grupos") else "") + "\n\n</details>")
     partes = [relato(datos),
-              f"```mermaid\n{construir(datos, carpeta)}\n```",
-              "_Leyenda: la flecha continua marca la secuencia entre etapas"
-              + (f"; la punteada, «{_etiqueta(datos['ciclo'])}» (mejora continua)" if datos.get("ciclo") else "")
-              + "._",
-              paso_a_paso(datos),
-              "**Controles y dónde se definen o se prueban** (enlaces relativos, válidos en cualquier vista):",
-              tabla_etapas(datos),
-              listas_grupos(datos)]
+              f"```mermaid\n{construir(datos, carpeta)}\n```", leyenda,
+              f"```mermaid\n{grupos}\n```" if grupos else "",
+              paso_a_paso(datos), enlaces]
     return "\n\n".join(p for p in partes if p)
 
 

@@ -39,18 +39,78 @@ Los límites son funcionales; si dos componentes comparten proceso o dominio de 
 
 <!-- atlas:diagrama -->
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
-  E1["1 · Cliente MCP solicita la herramienta<br/>2 controles"]:::etapa
-  E2["2 · Servidor MCP y broker valida<br/>3 controles"]:::etapa
-  E3["3 · Repositorio aplica permisos<br/>2 controles"]:::etapa
-  E4["4 · Respuesta y evidencia<br/>2 controles"]:::etapa
-  E1 --> E2 --> E3 --> E4
-  classDef etapa fill:#e0f2fe,stroke:#007EA7,color:#003459,stroke-width:1.5px
+ subgraph S1["1 · Cliente MCP solicita la herramienta"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Servidor en lista explícita"]:::ctl
+  c1_2["Cliente verifica el servidor autorizado"]:::ctl
+  sp1 ~~~ c1_1 ~~~ c1_2
+ end
+ subgraph S2["2 · Servidor MCP y broker valida"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Esquema, identidad y alcance por recurso"]:::ctl
+  c2_2["Herramientas de solo lectura"]:::ctl
+  c2_3["No reenviar tokens de otros servicios"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2 ~~~ c2_3
+ end
+ subgraph S3["3 · Repositorio aplica permisos"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["ACL del recurso"]:::ctl
+  c3_2["Alcance: carpeta aprobada"]:::ctl
+  sp3 ~~~ c3_1 ~~~ c3_2
+ end
+ subgraph S4["4 · Respuesta y evidencia"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos no confiables como contenido, no como instrucciones"]:::ctl
+  c4_2["Evento mínimo correlacionado"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#003459
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Baseline.md" "Abrir en el repositorio" _blank
 ```
 
-_Leyenda: la flecha continua marca la secuencia entre etapas._
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
-**Controles y dónde se definen o se prueban** (enlaces relativos, válidos en cualquier vista):
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Pruebas propuestas"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Solicitud válida"]:::amen
+  g1_2["Recurso fuera de perímetro"]:::amen
+  g1_3["Dependencia no disponible"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3
+ end
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Seguridad%20de%20MCP/Patrones/Servidor%20MCP%20con%20herramientas%20de%20lectura%20acotadas/Validacion.md" "Abrir en el repositorio" _blank
+```
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
 
 | Etapa | Control | Dónde se define o se prueba |
 |---|---|---|
@@ -65,6 +125,8 @@ _Leyenda: la flecha continua marca la secuencia entre etapas._
 |  | Evento mínimo correlacionado | [Baseline.md](Baseline.md) |
 
 **Pruebas propuestas:** [Solicitud válida](Validacion.md) · [Recurso fuera de perímetro](Validacion.md) · [Dependencia no disponible](Validacion.md)
+
+</details>
 <!-- /atlas:diagrama -->
 
 ## Flujos y detalles de datos

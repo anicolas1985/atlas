@@ -22,13 +22,12 @@ Los patrones con un `diagrama.json` junto a su README generan su diagrama Mermai
 ### Parametría fundamentada e ingeniería
 Si el patrón tiene un `parametros.json`, el generador completa dos bloques del README: la tabla de parametría fundamentada (`<!-- atlas:parametros -->`) y el diagrama componente → artefacto → prueba (`<!-- atlas:ingenieria -->`). Reglas: un parámetro sin fundamento figura como "criterio a resolver"; "identificada" significa fuente citada pero no contrastada con la cláusula; solo es obligatorio si cita un instrumento formal aplicable; un mapeo entre marcos no implica equivalencia. Ejemplo: patrón API REST.
 
-## Vista por etapas: una fila y tabla de enlaces
+## Vista por etapas: una columna por etapa
 
-El bloque `atlas:diagrama` ya no dibuja los controles como nodos. Se genera:
+El bloque `atlas:diagrama` genera, en este orden: relato opcional (`historia`), un diagrama con **una columna por etapa y sus controles adentro** (cada control enlaza a su documento), un segundo diagrama con los grupos (amenazas, fundamentos…) lado a lado, el paso a paso opcional (`pregunta`, `si_falla` por etapa) y, plegada, la misma información como tabla con enlaces relativos.
 
-1. un diagrama `flowchart LR` de una sola fila, con solo las etapas y la cantidad de controles de cada una (cabe en pantalla y se lee sin hacer zoom);
-2. una leyenda;
-3. una tabla *Etapa → Control → Dónde se define o se prueba*, con enlaces **relativos** al README;
-4. un bloque por grupo (amenazas, fundamentos, patrones relacionados) con enlaces relativos.
-
-Motivo: GitHub renderiza Mermaid en un iframe aislado y los enlaces `click` pueden estar bloqueados (reportes de la comunidad; sin confirmar por GitHub). Los enlaces de la tabla funcionan en cualquier vista y en cualquier rama, así que ya no dependen de la rama fija `BASE`. `BASE` queda solo para los clics del diagrama de ingeniería.
+Reglas de maquetación que descubrimos con Mermaid (dagre):
+- Se conectan las **etapas** (`S1 --> S2`), no los nodos internos: así la dirección vertical dentro de cada columna se respeta.
+- Los controles de una columna se apilan con enlaces invisibles `~~~`; un nodo separador invisible deja aire bajo el título.
+- No se dibuja flecha de retorno del ciclo de mejora: rompe el orden de lectura (la etapa 5 pasaba a la izquierda). Se dice en la leyenda.
+- Los `click` pueden estar bloqueados según el visor (reportes de la comunidad de GitHub, sin confirmar por GitHub): por eso existe la tabla con enlaces relativos.

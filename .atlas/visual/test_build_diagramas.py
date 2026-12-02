@@ -17,15 +17,24 @@ CARPETA = "10. Área/Cap/Patrones/Mi patrón"
 
 
 class Pruebas(unittest.TestCase):
-    def test_vista_en_una_fila(self):
+    def test_columnas_por_etapa_con_controles_y_clics(self):
         m = b.construir(DATOS, CARPETA)
-        self.assertTrue(m.startswith("flowchart LR"))
-        self.assertIn("E1 --> E2", m)
-        self.assertIn('E2 -. "mejorar" .-> E1', m)
-        self.assertIn("1 control\"]", m)  # singular
-        self.assertIn("classDef etapa", m)
-        self.assertNotIn("click", m)  # los enlaces van en la tabla, no en clics
-        self.assertNotIn("subgraph", m)
+        self.assertIn("flowchart LR", m)
+        self.assertIn('subgraph S1["1 · Primera"]', m)
+        self.assertIn("S1 --> S2", m)  # se conectan las etapas, no los nodos internos
+        self.assertNotIn(".->", m)  # sin flecha de retorno: rompe el orden de lectura
+        self.assertIn("«mejorar»", b.construir_vista(DATOS, CARPETA))
+        self.assertIn('c1_1["Control A"]:::ctl', m)
+        self.assertIn(b.BASE + "10.%20%C3%81rea/Cap/Patrones/Mi%20patr%C3%B3n/Baseline.md", m)
+        self.assertNotIn('"comillas"', m)  # las comillas se neutralizan
+
+    def test_grupos_lado_a_lado(self):
+        datos = dict(DATOS, grupos=[DATOS["grupos"][0], {"titulo": "Otro", "items": [{"nombre": "Z"}]}])
+        g = b.construir_grupos(datos, CARPETA)
+        self.assertIn("G1 ~~~ G2", g)
+        self.assertIn("g1_1 ~~~ g1_2", g)
+        self.assertNotIn("click g1_2", g)  # sin enlace, sin clic
+        self.assertEqual(b.construir_grupos({"etapas": []}, CARPETA), "")
 
     def test_tabla_con_enlaces_relativos(self):
         t = b.tabla_etapas(DATOS)
@@ -36,7 +45,7 @@ class Pruebas(unittest.TestCase):
     def test_vista_completa_incluye_grupos_y_leyenda(self):
         v = b.construir_vista(DATOS, CARPETA)
         self.assertIn("```mermaid", v)
-        self.assertIn("_Leyenda:", v)
+        self.assertIn("<details>", v)
         self.assertIn("**Grupo:** [X](../../Patrones.md) · Y", v)  # sin enlace queda como texto
 
     def test_actualizar_es_idempotente(self):
