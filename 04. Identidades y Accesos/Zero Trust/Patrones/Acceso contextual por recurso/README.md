@@ -153,10 +153,10 @@ flowchart LR
  subgraph USR["Usuario y dispositivo<br/>&nbsp;"]
   U(["👤 Usuario y dispositivo"])
  end
- subgraph PEP["Aplicación<br/>&nbsp;"]
+ subgraph APL["Aplicación<br/>&nbsp;"]
   PEP["🚪 Punto de aplicación<br/>permite o niega"]
  end
- subgraph DEC["Decisión<br/>&nbsp;"]
+ subgraph DCS["Decisión<br/>&nbsp;"]
   PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
   S[("📡 Señales de contexto")]
  end
@@ -164,8 +164,8 @@ flowchart LR
  PEP -->|"F02 · consulta con identidad y contexto"| PDP
  PDP -->|"F03 · estado del dispositivo y riesgo"| S
  style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style PEP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DCS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -186,10 +186,10 @@ Solo si se permite, el punto de aplicación abre el acceso al recurso (F04). Tod
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph PEP["Aplicación<br/>&nbsp;"]
+ subgraph APL["Aplicación<br/>&nbsp;"]
   PEP["🚪 Punto de aplicación<br/>permite o niega"]
  end
- subgraph DEC["Decisión<br/>&nbsp;"]
+ subgraph DCS["Decisión<br/>&nbsp;"]
   PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
  end
  subgraph REC["Recurso<br/>&nbsp;"]
@@ -200,8 +200,8 @@ flowchart LR
  end
  PEP -->|"F04 · acceso al recurso 🔒"| R
  PDP -.->|"F05 · decisión y motivo"| L
- style PEP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DCS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style REC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px

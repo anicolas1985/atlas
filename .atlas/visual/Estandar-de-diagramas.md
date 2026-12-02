@@ -26,7 +26,7 @@
 | 6 | Parametría fundamentada | Valor, rango recomendado, marco y cláusula, carácter, estado de revisión | `parametros.json` |
 | 7 | Riesgos de la parametría | Qué se rompe si el valor es demasiado laxo y si es demasiado estricto | `parametros.json` |
 | 8 | Ingeniería | Componentes, artefactos y pruebas que los verifican | `parametros.json` |
-| 9 | Trazabilidad | Amenaza → control → parámetro → caso → evidencia | derivada |
+| 9 | Trazabilidad | Amenaza → mitigación → parámetro → caso, dentro de la tabla STRIDE (sección 5); no hay tabla aparte | derivada de `arquitectura.json` |
 | 10 | Pruebas | Casos, política como código, laboratorio, Postman | `casos.json` |
 | 11 | Operación y fallos | Qué pasa si falla una dependencia; telemetría | manual |
 | 12 | Riesgo residual y límites | Qué no cubre el patrón y supuestos | manual |
@@ -47,7 +47,7 @@ Un patrón puede omitir secciones solo si lo declara y explica en la ficha. Las 
 | Parametría fundamentada | ¿Qué valor, con qué base y con qué carácter? | tabla | `parametros.json` | `atlas:parametros` | Sí |
 | Riesgos de la parametría | ¿Qué ocurre si el valor es laxo o estricto? | tabla | `parametros.json` | `atlas:riesgos` | Sí |
 | Ingeniería | ¿Qué artefactos implementan y qué prueba los verifica? | tabla | `parametros.json` | `atlas:ingenieria` | Sí |
-| Trazabilidad | ¿Cada amenaza llega a una prueba? | tabla | derivada | `atlas:trazabilidad` | Recomendado |
+| Trazabilidad | ¿Cada amenaza llega a una prueba? | columnas de la tabla STRIDE (se valida al generar) | `arquitectura.json` | `atlas:stride` | Sí |
 | Validación | ¿Cómo se prueba y con qué evidencia? | tabla + scripts | `casos.json` | `atlas:casos` | Sí |
 | Operación | ¿Qué pasa ante fallos y cómo se escala? | `flowchart` | manual | — | Recomendado |
 
@@ -75,6 +75,8 @@ Un patrón puede omitir secciones solo si lo declara y explica en la ficha. Las 
 - Laboratorio (`pruebas/lab/`): casos contra un endpoint autorizado, por variables de entorno; sin variables, se omiten.
 - Postman: colección generada y entorno de ejemplo con variables vacías; los tokens reales nunca se guardan en el repositorio.
 - Los casos manuales (dependen de la infraestructura) se documentan como pasos, no se simulan.
+- Patrones de proceso (gobernanza, SOC, cumplimiento): sin endpoint HTTP; `lab` queda en falso, todos los casos son manuales (guía paso a paso) y no se genera colección de Postman. La política como código sigue aplicando sobre `config.yaml`.
+- `casos.json` con peticiones genera `pruebas/lab/test_casos.py` y Postman; sin peticiones solo se genera `Validacion.md` y `pruebas/test_politica.py`.
 - Estado de ejecución siempre explícito: "escrito, no ejecutado" hasta que exista evidencia.
 
 ## 7. Verificación antes de publicar

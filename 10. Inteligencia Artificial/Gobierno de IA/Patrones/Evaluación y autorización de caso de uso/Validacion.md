@@ -1,24 +1,19 @@
 # Validación — Evaluación y autorización de caso de uso
 
-[Patrón](README.md) · [Baseline](Baseline.md)
+[Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados.
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
-| Caso | Estímulo | Criterio observable |
-|---|---|---|
-| V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica use_case, status, approved_data, human_review y F04 queda correlacionado. |
-| V02 | Se cambia finalidad a decisión de alto impacto sin revisión | Suspender aprobación para alcance nuevo y evaluar |
-| V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. |
+<!-- atlas:casos -->
+| ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
+|---|---|---|---|---|
+| <a id="v01"></a>V01 | Intentar solicitar una herramienta de IA sin declarar el caso de uso | Se rechaza o queda pendiente | Registro de casos de uso | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Declarar un caso con datos confidenciales y un proveedor sin revisar | No se autoriza hasta cumplir la puerta y revisar al proveedor | Expediente de evaluación | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Declarar un caso que figura en la lista de usos prohibidos | Se bloquea | Registro de decisiones | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Intentar autorizar sin la autoridad competente | Queda pendiente | Registro de decisiones | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Dejar vencer una autorización y cambiar de proveedor | La autorización vence; el cambio dispara una reevaluación | Registro de casos de uso | Manual (guía en la colección y aquí) |
+| <a id="v06"></a>V06 | Usar una herramienta de IA de laboratorio no declarada | Se detecta y se abre un caso de regularización | Alerta y caso | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Revisar los registros de V01 a V06 | Decisiones, sin prompts ni datos personales | Muestra del registro | Manual (guía en la colección y aquí) |
+<!-- /atlas:casos -->
 
-```mermaid
-flowchart LR
- T["V01 / V02 / V03"] --> P["Evaluador de riesgo y privacidad"]
- P --> D["Resultado en Registro de casos IA"]
- P --> E["Evidencia F04"]
- D --> V{"Criterio cumplido"}
- E --> V
- V -->|Sí| R["Registrar resultado observado"]
- V -->|No| F["Hallazgo, corrección y retest"]
-```
-
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

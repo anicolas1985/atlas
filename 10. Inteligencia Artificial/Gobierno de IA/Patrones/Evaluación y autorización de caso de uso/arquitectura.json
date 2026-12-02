@@ -1,0 +1,227 @@
+{
+  "zonas": [
+    {
+      "id": "SOL",
+      "nombre": "Solicitantes",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "S",
+          "nombre": "🧑‍💼 Solicitante del caso de uso",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "🗂️ Registro de casos de uso"
+        },
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro de decisiones",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "GOB",
+      "nombre": "Evaluación y aprobación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "⚖️ Evaluación de riesgo y datos"
+        },
+        {
+          "id": "A",
+          "nombre": "✅ Autoridad de aprobación",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "DET",
+      "nombre": "Detección",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "M",
+          "nombre": "🔭 Detección de uso no declarado",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "S",
+      "a": "R",
+      "etiqueta": "declarar el caso de uso",
+      "vista": "autorizacion",
+      "interfaz": "Formulario de solicitud",
+      "campos": "tarea, herramienta, clases de datos, datos personales, dueño",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin campos mínimos y dueño no se evalúa.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Usos de IA sin declarar ni dueño",
+          "mitigacion": "Declaración obligatoria con dueño",
+          "parametros": [
+            "Declaración obligatoria"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "R",
+      "a": "E",
+      "etiqueta": "evaluar datos, impacto y proveedor",
+      "vista": "autorizacion",
+      "interfaz": "Expediente de evaluación",
+      "campos": "clases de datos, impacto, proveedor, condiciones del proveedor",
+      "clasificacion": "🔒 interno",
+      "validacion": "Los datos permitidos dependen de la clase y del nivel de riesgo.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Datos confidenciales o personales enviados a un proveedor sin condiciones",
+          "mitigacion": "Puerta por clase de datos y revisión del proveedor",
+          "parametros": [
+            "Puerta por clase de datos",
+            "Revisión del proveedor"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un uso prohibido se tramita como uno ordinario",
+          "mitigacion": "Bloqueo de usos prohibidos",
+          "parametros": [
+            "Usos prohibidos bloqueados"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "E",
+      "a": "A",
+      "etiqueta": "recomendación con condiciones",
+      "vista": "autorizacion",
+      "interfaz": "Recomendación formal",
+      "campos": "nivel de riesgo, condiciones propuestas, caducidad",
+      "clasificacion": "🔒 interno",
+      "validacion": "La recomendación lleva condiciones y caducidad; la decisión es de la autoridad.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Autorizaciones sin autoridad competente",
+          "mitigacion": "Decisión por autoridad competente",
+          "parametros": [
+            "Autoridad competente"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "autorización",
+      "vista": "autorizacion",
+      "interfaz": "Registro de decisiones",
+      "campos": "use_case_id, decisión, condiciones, responsable, caducidad",
+      "clasificacion": "✅ integridad crítica",
+      "validacion": "Autorización con condiciones y caducidad; sin renovación, vence.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Autorización sin caducidad que nadie revisa",
+          "mitigacion": "Caducidad obligatoria y reevaluación ante cambios",
+          "parametros": [
+            "Caducidad de la autorización",
+            "Reevaluación ante cambios"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "decisión y motivo",
+      "vista": "autorizacion",
+      "interfaz": "Registro de decisiones",
+      "campos": "decisión, motivo, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un rechazo también queda registrado con su motivo.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Rechazos sin motivo que se repiten",
+          "mitigacion": "Motivo registrado",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "M",
+      "a": "R",
+      "etiqueta": "uso no declarado detectado",
+      "vista": "deteccion",
+      "interfaz": "Alerta de detección",
+      "campos": "herramienta detectada, equipo, momento; sin contenido",
+      "clasificacion": "🔒 interno",
+      "validacion": "La detección aporta indicios, no contenidos de usuarios.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Uso de IA que escapa a toda revisión",
+          "mitigacion": "Monitoreo de uso no declarado y regularización con plazo",
+          "parametros": [
+            "Monitoreo de uso no declarado",
+            "Plazo de regularización"
+          ],
+          "caso": "V06"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "autorizacion",
+      "titulo": "1. De la solicitud a la autorización",
+      "texto": "El solicitante declara el caso (F01). Se evalúan datos, impacto y proveedor (F02), se recomienda con condiciones (F03) y la autoridad decide (F04 o F05)."
+    },
+    {
+      "id": "deteccion",
+      "titulo": "2. Lo que nadie declaró",
+      "texto": "La detección de uso no declarado alimenta el registro (F06) para regularizar, restringir o prohibir."
+    }
+  ]
+}
