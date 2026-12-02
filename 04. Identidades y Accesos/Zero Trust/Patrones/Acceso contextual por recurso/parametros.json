@@ -1,0 +1,183 @@
+{
+  "componentes": [
+    {
+      "nombre": "Punto de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Aplicación delante del recurso",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso directo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Dispositivo no cumple",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Punto de decisión",
+      "artefactos": [
+        {
+          "nombre": "Política de decisión y contexto",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Señal ausente",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Vigencia de la decisión",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Acceso válido",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de decisiones",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro sin secretos",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Decisión por solicitud",
+      "valor": "activa",
+      "componente": "Punto de decisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "decisión por solicitud (sin contrastar la sección)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "cada solicitud se evalúa; no hay confianza por pertenecer a una red",
+      "riesgo_laxo": "Estar dentro da acceso a todo.",
+      "riesgo_estricto": "Más carga y latencia en el punto de decisión."
+    },
+    {
+      "nombre": "Decisión por defecto",
+      "valor": "deny",
+      "componente": "Punto de decisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "denegar cuando no hay una regla que permita",
+      "riesgo_laxo": "Recursos nuevos quedan abiertos.",
+      "riesgo_estricto": "Un recurso nuevo no es accesible hasta definirle la política."
+    },
+    {
+      "nombre": "Dispositivo gestionado para recursos sensibles",
+      "valor": "requerido",
+      "componente": "Punto de decisión",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "para recursos sensibles, el dispositivo debe cumplir una postura mínima",
+      "riesgo_laxo": "Un dispositivo comprometido accede a recursos sensibles.",
+      "riesgo_estricto": "Excluye a contratistas y dispositivos personales; se necesita un camino alterno."
+    },
+    {
+      "nombre": "Señal ausente: denegar",
+      "valor": "denegar",
+      "componente": "Punto de decisión",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "una señal no disponible no se asume buena; se deniega o degrada según sensibilidad",
+      "riesgo_laxo": "Una falla de la fuente abre el acceso.",
+      "riesgo_estricto": "Una falla de la fuente bloquea a usuarios legítimos."
+    },
+    {
+      "nombre": "Modo de fallo en recursos sensibles",
+      "valor": "cerrado",
+      "componente": "Punto de decisión",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "si el punto de decisión falla, los recursos sensibles se cierran (criterio a resolver por recurso)",
+      "riesgo_laxo": "Una caída del punto de decisión abre recursos sensibles.",
+      "riesgo_estricto": "Una caída del punto de decisión detiene la operación."
+    },
+    {
+      "nombre": "Acceso directo al recurso",
+      "valor": "prohibido",
+      "componente": "Punto de aplicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "el recurso solo acepta tráfico del punto de aplicación",
+      "riesgo_laxo": "Se evita el control y se llega directo.",
+      "riesgo_estricto": "Más infraestructura para mantener."
+    },
+    {
+      "nombre": "Vigencia de la decisión",
+      "valor": "300 s",
+      "componente": "Punto de decisión",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "corta; el valor equilibra carga y rapidez de reacción (hipótesis)",
+      "riesgo_laxo": "Un cambio de riesgo no se refleja durante la vigencia.",
+      "riesgo_estricto": "Más consultas al punto de decisión."
+    },
+    {
+      "nombre": "Antigüedad máxima de la autenticación",
+      "valor": "900 s",
+      "componente": "Punto de decisión",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "para recursos sensibles, autenticación reciente; el valor lo fija el riesgo (hipótesis)",
+      "riesgo_laxo": "Una sesión antigua robada accede a recursos sensibles.",
+      "riesgo_estricto": "Pide autenticarse con más frecuencia."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "tokens y serie del dispositivo",
+      "componente": "Registro de decisiones",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "nunca registrar tokens ni identificadores de dispositivo en claro",
+      "riesgo_laxo": "El registro expone credenciales o identifica dispositivos.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con el sujeto y el motivo."
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "nombre": "Acceso contextual por recurso",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Acceso válido",
+      "preparacion": "Usuario con dispositivo conforme y contexto adecuado accede a un recurso permitido",
+      "criterio": "Acceso permitido",
+      "evidencia": "Decisión registrada",
+      "modo": "manual",
+      "parametros": [],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un dispositivo conforme y con autenticación reciente, acceder a un recurso permitido.",
+        "Esperado: acceso permitido y decisión registrada con motivo."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Dispositivo no conforme",
+      "preparacion": "Acceder a un recurso sensible desde un dispositivo que no cumple la postura",
+      "criterio": "Acceso denegado o paso adicional",
+      "evidencia": "Decisión registrada",
+      "modo": "manual",
+      "parametros": [
+        "Decisión por solicitud",
+        "Dispositivo gestionado para recursos sensibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un dispositivo de laboratorio que no cumple la postura mínima, acceder a un recurso sensible.",
+        "Esperado: se deniega y se registra el motivo."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Acceso directo al recurso",
+      "preparacion": "Intentar llegar al recurso sin pasar por el punto de aplicación",
+      "criterio": "Bloqueado",
+      "evidencia": "Registro de red del recurso",
+      "modo": "manual",
+      "parametros": [
+        "Acceso directo al recurso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar conectar directamente al recurso desde la red, sin pasar por el punto de aplicación.",
+        "Esperado: el recurso rechaza la conexión."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Señal ausente",
+      "preparacion": "Dejar sin servicio una fuente de contexto y solicitar un recurso sensible",
+      "criterio": "Denegado, no abierto",
+      "evidencia": "Decisión registrada",
+      "modo": "manual",
+      "parametros": [
+        "Señal ausente: denegar",
+        "Modo de fallo en recursos sensibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener la fuente de señales de contexto en el laboratorio.",
+        "Solicitar acceso a un recurso sensible.",
+        "Esperado: se deniega; el motivo registra la señal ausente."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Vigencia de la decisión",
+      "preparacion": "Cambiar la postura del dispositivo tras una decisión permitida",
+      "criterio": "El acceso se retira al vencer la vigencia",
+      "evidencia": "Decisiones registradas",
+      "modo": "manual",
+      "parametros": [
+        "Vigencia de la decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Obtener acceso permitido.",
+        "Hacer que el dispositivo deje de cumplir la postura.",
+        "Esperado: tras la vigencia configurada, la siguiente solicitud se deniega."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Registro sin secretos",
+      "preparacion": "Revisar los eventos generados por V01 a V05",
+      "criterio": "Sin tokens ni identificadores de dispositivo",
+      "evidencia": "Muestra de eventos",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar tokens e identificadores de dispositivo en los eventos.",
+        "Esperado: ninguno aparece; sí aparecen sujeto, recurso, decisión y motivo."
+      ]
+    }
+  ]
+}

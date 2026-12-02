@@ -1,0 +1,84 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Decisión por solicitud",
+      "ruta": "decision.per_request",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-207"
+    },
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "decision.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "NIST AC-3"
+    },
+    {
+      "descripcion": "Vigencia de la decisión acotada",
+      "ruta": "decision.decision_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        900
+      ]
+    },
+    {
+      "descripcion": "Fallo cerrado en recursos sensibles",
+      "ruta": "decision.fail_mode_sensitive",
+      "operador": "eq",
+      "valor": "closed"
+    },
+    {
+      "descripcion": "Señal ausente: denegar",
+      "ruta": "decision.missing_signal",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Dispositivo gestionado para recursos sensibles",
+      "ruta": "context.require_managed_device_for_sensitive",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Antigüedad de autenticación acotada",
+      "ruta": "context.max_auth_age_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        3600
+      ]
+    },
+    {
+      "descripcion": "Se bloquea el riesgo alto",
+      "ruta": "context.block_on_high_risk",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Sensibilidad asignada a los recursos",
+      "ruta": "resource.sensitivity_assigned",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Sin acceso directo al recurso",
+      "ruta": "resource.direct_access_bypassing_pep",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "El registro excluye tokens y dispositivo",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "access_token",
+        "authorization_header",
+        "device_serial"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda tokens",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "access_token"
+    }
+  ]
+}

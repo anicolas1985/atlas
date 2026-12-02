@@ -1,0 +1,207 @@
+{
+  "zonas": [
+    {
+      "id": "USR",
+      "nombre": "Usuario y dispositivo",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "U",
+          "nombre": "👤 Usuario y dispositivo",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "PEP",
+      "nombre": "Aplicación",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "PEP",
+          "nombre": "🚪 Punto de aplicación<br/>permite o niega"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Decisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "PDP",
+          "nombre": "⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"
+        },
+        {
+          "id": "S",
+          "nombre": "📡 Señales de contexto",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "REC",
+      "nombre": "Recurso",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "🗄️ Recurso protegido"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "U",
+      "a": "PEP",
+      "etiqueta": "solicitud de acceso",
+      "vista": "decision",
+      "interfaz": "HTTPS · solicitud al recurso",
+      "campos": "identidad, recurso, acción",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Ninguna solicitud es de confianza por su origen de red.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Sesión robada usada desde otro dispositivo",
+          "mitigacion": "Decisión por solicitud con contexto del dispositivo",
+          "parametros": [
+            "Decisión por solicitud",
+            "Dispositivo gestionado para recursos sensibles"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "PEP",
+      "a": "PDP",
+      "etiqueta": "consulta con identidad y contexto",
+      "vista": "decision",
+      "interfaz": "Llamada autenticada interna",
+      "campos": "sujeto, recurso, acción, antigüedad de autenticación, señales",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El punto de decisión no confía en lo que declara el cliente; verifica las señales.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El cliente manipula las señales de contexto",
+          "mitigacion": "Señales obtenidas de fuentes confiables, no del cliente",
+          "parametros": [
+            "Señal ausente: denegar"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "PDP",
+      "a": "S",
+      "etiqueta": "estado del dispositivo y riesgo",
+      "vista": "decision",
+      "interfaz": "Consulta a fuentes de contexto",
+      "campos": "postura del dispositivo, nivel de riesgo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una señal ausente no se asume como «cumple».",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una señal de contexto no disponible bloquea o abre el acceso",
+          "mitigacion": "Estrategia de fallo por sensibilidad",
+          "parametros": [
+            "Señal ausente: denegar",
+            "Modo de fallo en recursos sensibles"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "PEP",
+      "a": "R",
+      "etiqueta": "acceso al recurso",
+      "vista": "acceso",
+      "interfaz": "HTTPS autenticado",
+      "campos": "solicitud ya decidida y vigencia corta",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El recurso solo es alcanzable a través del punto de aplicación.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso directo al recurso evitando el punto de aplicación",
+          "mitigacion": "El recurso solo acepta tráfico del punto de aplicación",
+          "parametros": [
+            "Acceso directo al recurso"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una decisión antigua sigue permitiendo el acceso",
+          "mitigacion": "Vigencia corta de la decisión",
+          "parametros": [
+            "Vigencia de la decisión"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "PDP",
+      "a": "L",
+      "etiqueta": "decisión y motivo",
+      "vista": "acceso",
+      "interfaz": "Canal de auditoría autorizado",
+      "campos": "timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones de acceso sin rastro",
+          "mitigacion": "Evento por decisión con motivo",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "decision",
+      "titulo": "1. Cómo se decide",
+      "texto": "La solicitud llega al punto de aplicación (F01), que consulta al punto de decisión (F02). Este reúne las señales de contexto (F03) y decide por recurso."
+    },
+    {
+      "id": "acceso",
+      "titulo": "2. Acceso y registro",
+      "texto": "Solo si se permite, el punto de aplicación abre el acceso al recurso (F04). Toda decisión queda registrada con su motivo (F05)."
+    }
+  ]
+}

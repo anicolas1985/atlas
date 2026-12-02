@@ -1,145 +1,370 @@
-# Acceso contextual por recurso
+# Acceso contextual por recurso (Zero Trust)
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración y baseline](Baseline.md) · [Validación](Validacion.md) · [Modelo de flujos](contrato.json)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón de referencia propuesto, no validado ni adoptado como arquitectura corporativa. Todos los identificadores, valores, fechas, endpoints y datos son sintéticos. Los contratos son ilustrativos; no equivalen a un wire schema del proveedor.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Cada solicitud de acceso se decide por recurso, con la identidad y el contexto del momento, no por pertenecer a una red; no prescribe un producto.
 
-## Aplicabilidad y decisiones de diseño
+## Ficha del patrón
 
-Escenario de zero trust que involucra **Usuario y dispositivo**, **PDP con PEP** y **Aplicación privada**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | Punto de decisión y de aplicación de acceso por recurso, con identidad, estado del dispositivo y contexto; decisión por solicitud y registro |
+| Fuera de alcance | Autenticación primaria, gestión del ciclo de vida de las identidades y segmentación de red interna |
 
-## Arquitectura y puntos de validación
+## Aplicabilidad
+
+**Úsalo cuando:** los recursos se acceden desde redes y dispositivos variados y la pertenencia a la red corporativa ya no es una señal suficiente de confianza.
+
+**No lo uses (o adáptalo) cuando:** el recurso es público, o hay un único sistema aislado con pocos usuarios donde la complejidad no se justifica.
+
+## El recorrido de una solicitud de acceso
+
+<!-- atlas:diagrama -->
+**El problema.** Una persona entra a la VPN con un portátil sin actualizar y, desde ahí, alcanza el sistema de nóminas igual que cualquier otro empleado: estar «dentro» dio acceso a todo. Cuando su sesión es robada, el atacante hereda esa confianza.
+
+**La idea.** Ninguna solicitud se confía por dónde viene. Un punto de decisión evalúa, para cada recurso, quién es, desde qué dispositivo, con qué señales de riesgo y qué sensibilidad tiene el recurso, y un punto de aplicación permite o niega. La decisión es corta, se vuelve a evaluar y queda registrada.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph Z1["Zona de origen"]
- A["Usuario y dispositivo"]
+ subgraph S1["1 · No confiar por la red"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Decisión por solicitud"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph Z2["Zona de decisión / validación"]
- B["PDP con PEP"]
- P["Política versionada"]
+ subgraph S2["2 · Evaluar el contexto"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Dispositivo gestionado para recursos sensibles"]:::ctl
+  c2_2["Señal ausente: denegar"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2
  end
- subgraph Z3["Zona de ejecución o consumo"]
- C["Aplicación privada"]
+ subgraph S3["3 · Decidir y aplicar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Acceso directo al recurso"]:::ctl
+  sp3 ~~~ c3_1
  end
- subgraph Z4["Evidencia segregada"]
- E[("Registro protegido")]
+ subgraph S4["4 · Vigencia corta"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Vigencia de la decisión"]:::ctl
+  sp4 ~~~ c4_1
  end
- A -->|"F01: subject, device_id, posture, observed_at, resource"| B
- P -->|"Parámetros y autoridad"| B
- B -->|"F02: decision_id, resource, decision, policy_version"| C
- C -->|"Resultado verificable"| B
- B -->|"F03: decisión o error"| A
- B -->|"F04: evento mínimo"| E
+ subgraph S5["5 · Registrar"]
+  direction TB
+  sp5[" "]:::sep
+  c5_1["Registro sin secretos"]:::ctl
+  sp5 ~~~ c5_1
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v06" "Abrir en el repositorio" _blank
 ```
 
-Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo. No se supone conectividad de red donde existe un procedimiento humano.
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
-## Flujos y detalles de datos
-
-| Flujo | Origen / destino | Interfaz | Campos | Punto de validación |
-|---|---|---|---|---|
-| F01 | Usuario y dispositivo → PDP con PEP | HTTPS autenticado y señales de postura | subject, device_id, posture, observed_at, resource | PDP comprueba emisor, frescura, riesgo y recurso; PEP aplica decisión acotada |
-| F02 | PDP con PEP → Aplicación privada | Canal proxy por recurso | decision_id, resource, decision, policy_version | Aplicación conserva autorización por acción; no confiar solo en proxy |
-| F03 | PDP con PEP → Usuario y dispositivo | Respuesta o estado del mismo proceso autorizado | correlation_id, decision, reason_code | Origen correlaciona con solicitud; no interpreta error como autorización. |
-| F04 | PDP con PEP → Registro protegido | Canal de auditoría autorizado | correlation_id, timestamp, actor_ref, decision, policy_version | Colector valida origen, integridad, minimización y retención. |
-
-Clasificación real por campo a establecer por el dueño; referencias a identidad, recursos y decisiones pueden ser confidenciales. No copiar tokens, claves, payloads sensibles o evidencia completa al log. F01 y F02 son representaciones normalizadas del escenario; la serialización real depende del protocolo o herramienta citada.
-
-### Ejemplo F01
-```json
-{
-  "subject": "u-01",
-  "device_id": "d-01",
-  "posture": "compliant",
-  "observed_at": "2030-01-01T00:00:00Z",
-  "resource": "app-a"
-}
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Amenazas cubiertas"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Sesión robada desde otro dispositivo"]:::amen
+  g1_2["Acceso directo al recurso"]:::amen
+  g1_3["Señales manipuladas o ausentes"]:::amen
+  g1_4["Decisiones antiguas"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (por tema, sin contrastar)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-207 · Zero Trust"]:::fund
+  g2_2["NIST SP 800-53 · AC-3"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Zero%20Trust/Patrones/Acceso%20contextual%20por%20recurso/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
-### Ejemplo F02
-```json
-{
-  "decision_id": "Z-01",
-  "resource": "app-a",
-  "decision": "allow",
-  "policy_version": "p1"
-}
+- **1 · No confiar por la red** — _¿Estar en la red da acceso?_<br>Si falla: un portátil sin actualizar accede a todo.
+- **2 · Evaluar el contexto** — _¿Quién, desde qué dispositivo, con qué riesgo y para qué recurso?_<br>Si falla: se concede acceso sensible desde un dispositivo no confiable.
+- **3 · Decidir y aplicar** — _¿El recurso solo se alcanza por el punto de aplicación?_<br>Si falla: alguien evita el control y llega directo.
+- **4 · Vigencia corta** — _¿La decisión se vuelve a evaluar pronto?_<br>Si falla: una decisión antigua permite acceso tras un cambio de riesgo.
+- **5 · Registrar** — _¿Cada decisión deja su motivo sin secretos?_<br>Si falla: no se puede explicar un acceso.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · No confiar por la red | Decisión por solicitud | [Validacion.md#v02](Validacion.md#v02) |
+| 2 · Evaluar el contexto | Dispositivo gestionado para recursos sensibles | [Validacion.md#v02](Validacion.md#v02) |
+|  | Señal ausente: denegar | [Validacion.md#v04](Validacion.md#v04) |
+| 3 · Decidir y aplicar | Acceso directo al recurso | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Vigencia corta | Vigencia de la decisión | [Validacion.md#v05](Validacion.md#v05) |
+| 5 · Registrar | Registro sin secretos | [Validacion.md#v06](Validacion.md#v06) |
+
+**Amenazas cubiertas:** [Sesión robada desde otro dispositivo](Validacion.md#v02) · [Acceso directo al recurso](Validacion.md#v03) · [Señales manipuladas o ausentes](Validacion.md#v04) · [Decisiones antiguas](Validacion.md#v05)
+
+**Fundamentos (por tema, sin contrastar):** [NIST SP 800-207 · Zero Trust](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-3](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. El punto de decisión (qué se permite) y el de aplicación (quién lo ejecuta) están separados del recurso.
+
+<!-- atlas:arquitectura -->
+**1. Cómo se decide**
+
+La solicitud llega al punto de aplicación (F01), que consulta al punto de decisión (F02). Este reúne las señales de contexto (F03) y decide por recurso.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph USR["Usuario y dispositivo<br/>&nbsp;"]
+  U(["👤 Usuario y dispositivo"])
+ end
+ subgraph PEP["Aplicación<br/>&nbsp;"]
+  PEP["🚪 Punto de aplicación<br/>permite o niega"]
+ end
+ subgraph DEC["Decisión<br/>&nbsp;"]
+  PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
+  S[("📡 Señales de contexto")]
+ end
+ U -->|"F01 · solicitud de acceso 🔒"| PEP
+ PEP -->|"F02 · consulta con identidad y contexto"| PDP
+ PDP -->|"F03 · estado del dispositivo y riesgo"| S
+ style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PEP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
-## Secuencia de validación
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Usuario y dispositivo → Punto de aplicación | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
+| F02 | Punto de aplicación → Punto de decisión | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
+| F03 | Punto de decisión → Señales de contexto | Consulta a fuentes de contexto | postura del dispositivo, nivel de riesgo | 🔒 interno | Una señal ausente no se asume como «cumple». |
+
+**2. Acceso y registro**
+
+Solo si se permite, el punto de aplicación abre el acceso al recurso (F04). Toda decisión queda registrada con su motivo (F05).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph PEP["Aplicación<br/>&nbsp;"]
+  PEP["🚪 Punto de aplicación<br/>permite o niega"]
+ end
+ subgraph DEC["Decisión<br/>&nbsp;"]
+  PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
+ end
+ subgraph REC["Recurso<br/>&nbsp;"]
+  R["🗄️ Recurso protegido"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Registro protegido")]
+ end
+ PEP -->|"F04 · acceso al recurso 🔒"| R
+ PDP -.->|"F05 · decisión y motivo"| L
+ style PEP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style REC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Punto de aplicación → Recurso protegido | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
+| F05 | Punto de decisión → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
 
 ```mermaid
 sequenceDiagram
- participant A as Usuario y dispositivo
- participant B as PDP con PEP
- participant C as Aplicación privada
- participant E as Registro protegido
- A->>B: F01 subject, device_id, posture, observed_at, resource
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 decision_id, resource, decision, policy_version
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
- B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ participant U as Usuario y dispositivo
+ participant PEP as Punto de aplicación
+ participant PDP as Punto de decisión
+ participant S as Señales de contexto
+ participant R as Recurso
+ participant L as Registro
+ U->>PEP: F01 solicitud de acceso al recurso
+ PEP->>PDP: F02 consulta con identidad y contexto
+ PDP->>S: F03 estado del dispositivo y riesgo
+ S-->>PDP: Señales
+ alt Contexto no cumple
+ PDP-->>PEP: Denegar o exigir paso adicional
+ PEP-->>U: Acceso denegado
+ else Cumple
+ PDP-->>PEP: Permitir con vigencia corta
+ PEP->>R: F04 acceso al recurso
+ R-->>U: Respuesta
  end
- B->>E: F04 decisión y correlación
+ PDP->>L: F05 decisión y motivo
 ```
 
-## Amenaza y defensa
+## Modelo de amenazas y trazabilidad
 
-| Escenario | Control y resultado |
-|---|---|
-| Postura cambia a no conforme o queda vencida | Reevaluar y denegar o restringir según política de riesgo |
-| Datos o contexto alterados | PDP comprueba emisor, frescura, riesgo y recurso; PEP aplica decisión acotada |
-| Ejecución fuera de permiso | Aplicación conserva autorización por acción; no confiar solo en proxy |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-## Ingeniería y configuración
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | S · Suplantación | Sesión robada usada desde otro dispositivo | Decisión por solicitud con contexto del dispositivo | Decisión por solicitud; Dispositivo gestionado para recursos sensibles | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | T · Manipulación | El cliente manipula las señales de contexto | Señales obtenidas de fuentes confiables, no del cliente | Señal ausente: denegar | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | D · Denegación de servicio | Una señal de contexto no disponible bloquea o abre el acceso | Estrategia de fallo por sensibilidad | Señal ausente: denegar; Modo de fallo en recursos sensibles | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | E · Elevación de privilegios | Acceso directo al recurso evitando el punto de aplicación | El recurso solo acepta tráfico del punto de aplicación | Acceso directo al recurso | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F04 | E · Elevación de privilegios | Una decisión antigua sigue permitiendo el acceso | Vigencia corta de la decisión | Vigencia de la decisión | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | R · Repudio | Decisiones de acceso sin rastro | Evento por decisión con motivo | Datos excluidos del registro | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
-El [baseline](Baseline.md) identifica parámetros y su ubicación; el [contrato](contrato.json) permite inspeccionar flujos y datos. Configurar primero en ambiente autorizado, comprobar alcance y dependencias, validar casos positivos y negativos, registrar cambio y plan de recuperación. No usar los valores sintéticos como política corporativa.
+## Detalle de interfaces y datos
 
-```mermaid
-flowchart TD
- I["Entrada de configuración versionada"] --> P["PDP con PEP"]
- P --> T["Validación previa a promoción"]
- T -->|V01 y V02 correctos| C["Aplicación privada"]
- T -->|Falla| R["Corregir, no promover"]
- R --> T
+Tabla completa de flujos (generada desde `arquitectura.json`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Usuario y dispositivo → Punto de aplicación | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
+| F02 | Punto de aplicación → Punto de decisión | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
+| F03 | Punto de decisión → Señales de contexto | Consulta a fuentes de contexto | postura del dispositivo, nivel de riesgo | 🔒 interno | Una señal ausente no se asume como «cumple». |
+| F04 | Punto de aplicación → Recurso protegido | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
+| F05 | Punto de decisión → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
+<!-- /atlas:interfaces -->
+
+Ejemplo sintético de la consulta al punto de decisión (los valores son ficticios):
+
+```json
+{"subject": "usr-001", "resource": "nomina-api", "action": "read", "device_posture": "compliant", "risk": "low", "auth_age_s": 240}
 ```
 
-## Operación y fallos
+## Baseline y configuración
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Reevaluar y denegar o restringir según política de riesgo"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
+
+### Parametría fundamentada según marcos
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Decisión por solicitud | `activa` | Punto de decisión | [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) · decisión por solicitud (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Decisión por defecto | `deny` | Punto de decisión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V01 |
+| Dispositivo gestionado para recursos sensibles | `requerido` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
+| Señal ausente: denegar | `denegar` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Modo de fallo en recursos sensibles | `cerrado` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Acceso directo al recurso | `prohibido` | Punto de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
+| Vigencia de la decisión | `300 s` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Antigüedad máxima de la autenticación | `900 s` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Datos excluidos del registro | `tokens y serie del dispositivo` | Registro de decisiones | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Decisión por solicitud | `activa` | cada solicitud se evalúa; no hay confianza por pertenecer a una red | Estar dentro da acceso a todo. | Más carga y latencia en el punto de decisión. | V02 |
+| Decisión por defecto | `deny` | denegar cuando no hay una regla que permita | Recursos nuevos quedan abiertos. | Un recurso nuevo no es accesible hasta definirle la política. | V01 |
+| Dispositivo gestionado para recursos sensibles | `requerido` | para recursos sensibles, el dispositivo debe cumplir una postura mínima | Un dispositivo comprometido accede a recursos sensibles. | Excluye a contratistas y dispositivos personales; se necesita un camino alterno. | V02 |
+| Señal ausente: denegar | `denegar` | una señal no disponible no se asume buena; se deniega o degrada según sensibilidad | Una falla de la fuente abre el acceso. | Una falla de la fuente bloquea a usuarios legítimos. | V04 |
+| Modo de fallo en recursos sensibles | `cerrado` | si el punto de decisión falla, los recursos sensibles se cierran (criterio a resolver por recurso) | Una caída del punto de decisión abre recursos sensibles. | Una caída del punto de decisión detiene la operación. | V04 |
+| Acceso directo al recurso | `prohibido` | el recurso solo acepta tráfico del punto de aplicación | Se evita el control y se llega directo. | Más infraestructura para mantener. | V03 |
+| Vigencia de la decisión | `300 s` | corta; el valor equilibra carga y rapidez de reacción (hipótesis) | Un cambio de riesgo no se refleja durante la vigencia. | Más consultas al punto de decisión. | V05 |
+| Antigüedad máxima de la autenticación | `900 s` | para recursos sensibles, autenticación reciente; el valor lo fija el riesgo (hipótesis) | Una sesión antigua robada accede a recursos sensibles. | Pide autenticarse con más frecuencia. | — |
+| Datos excluidos del registro | `tokens y serie del dispositivo` | nunca registrar tokens ni identificadores de dispositivo en claro | El registro expone credenciales o identifica dispositivos. | Menos contexto forense: se compensa con el sujeto y el motivo. | V06 |
+<!-- /atlas:riesgos -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Punto de aplicación | [Aplicación delante del recurso](config.yaml) | [Acceso directo](Validacion.md#v03)<br>[Dispositivo no cumple](Validacion.md#v02) |
+| Punto de decisión | [Política de decisión y contexto](config.yaml) | [Señal ausente](Validacion.md#v04)<br>[Vigencia de la decisión](Validacion.md#v05)<br>[Acceso válido](Validacion.md#v01) |
+| Registro de decisiones | [Campos y exclusiones](config.yaml) | [Registro sin secretos](Validacion.md#v06) |
+<!-- /atlas:ingenieria -->
+
+## Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
+
+```bash
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
+## Operación y escenarios de fallo
 
-## Preguntas regentes
+- Punto de decisión no disponible: se aplica la estrategia de fallo definida por recurso (cerrar para lo sensible); documentar la decisión.
+- Señal de contexto no disponible: no se asume «cumple»; se degrada o se deniega según la sensibilidad.
+- Cambio de postura del dispositivo durante la sesión: la vigencia corta obliga a reevaluar.
+- Falsos positivos: un canal de excepciones con caducidad, registrado.
 
-- ¿Cuál es la fuente autoritativa de subject, device_id, posture, observed_at, resource y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de decision_id, resource, decision, policy_version?
-- ¿Qué valor y qué autoridad justifican signal_max_age, continuous_recheck, fallback?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+## Riesgo residual y límites
 
-## Validación y evidencia
+- **Calidad de las señales:** la decisión es tan buena como sus señales; un dispositivo comprometido puede declarar un buen estado.
+- **Disponibilidad:** el punto de decisión se vuelve crítico; su caída afecta al acceso.
+- **Alcance:** no sustituye la autenticación fuerte ni la segmentación de red; es una capa adicional.
+- **Valores:** vigencias y umbrales son hipótesis de laboratorio; referencias sin contrastar; ninguna prueba se ejecutó.
+- **Supuestos:** hay un inventario de recursos con sensibilidad asignada y una fuente fiable de estado del dispositivo.
 
-[Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
+## Adopción
+
+1. Inventariar los recursos y asignarles una sensibilidad.
+2. Elegir uno o dos recursos de alto valor como piloto.
+3. Definir las señales de contexto disponibles y su fiabilidad.
+4. Desplegar el punto de aplicación delante del recurso y operar primero en modo observación.
+5. Pasar a modo de aplicación recurso por recurso con un canal de excepciones.
+6. Ejecutar los casos de `Validacion.md` en un laboratorio autorizado y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en guía NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final): arquitectura Zero Trust (puntos de decisión y de aplicación, decisión por solicitud). Correspondencia temática, sin contrastar.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-2 y AC-17. Citados sin revisión por cláusula.
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

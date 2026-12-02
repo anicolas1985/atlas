@@ -1,24 +1,18 @@
 # Validación — Acceso contextual por recurso
 
-[Patrón](README.md) · [Baseline](Baseline.md)
+[Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados.
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
-| Caso | Estímulo | Criterio observable |
-|---|---|---|
-| V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica decision_id, resource, decision, policy_version y F04 queda correlacionado. |
-| V02 | Postura cambia a no conforme o queda vencida | Reevaluar y denegar o restringir según política de riesgo |
-| V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. |
+<!-- atlas:casos -->
+| ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
+|---|---|---|---|---|
+| <a id="v01"></a>V01 | Usuario con dispositivo conforme y contexto adecuado accede a un recurso permitido | Acceso permitido | Decisión registrada | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Acceder a un recurso sensible desde un dispositivo que no cumple la postura | Acceso denegado o paso adicional | Decisión registrada | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Intentar llegar al recurso sin pasar por el punto de aplicación | Bloqueado | Registro de red del recurso | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Dejar sin servicio una fuente de contexto y solicitar un recurso sensible | Denegado, no abierto | Decisión registrada | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Cambiar la postura del dispositivo tras una decisión permitida | El acceso se retira al vencer la vigencia | Decisiones registradas | Manual (guía en la colección y aquí) |
+| <a id="v06"></a>V06 | Revisar los eventos generados por V01 a V05 | Sin tokens ni identificadores de dispositivo | Muestra de eventos | Manual (guía en la colección y aquí) |
+<!-- /atlas:casos -->
 
-```mermaid
-flowchart LR
- T["V01 / V02 / V03"] --> P["PDP con PEP"]
- P --> D["Resultado en Aplicación privada"]
- P --> E["Evidencia F04"]
- D --> V{"Criterio cumplido"}
- E --> V
- V -->|Sí| R["Registrar resultado observado"]
- V -->|No| F["Hallazgo, corrección y retest"]
-```
-
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.
