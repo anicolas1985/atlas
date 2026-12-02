@@ -1,24 +1,19 @@
 # Validación — Ejercicio defensivo con reglas de alcance
 
-[Patrón](README.md) · [Baseline](Baseline.md)
+[Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados.
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
-| Caso | Estímulo | Criterio observable |
-|---|---|---|
-| V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica exercise_id, case_ref, observed, retest_status y F04 queda correlacionado. |
-| V02 | Simulación alcanza condición de impacto | Detener, notificar y preservar evidencia |
-| V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. |
+<!-- atlas:casos -->
+| ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
+|---|---|---|---|---|
+| <a id="v01"></a>V01 | Intentar iniciar un ejercicio sin autorización escrita | No se inicia | Registro de aprobaciones | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Probar un sistema que no está en la lista de alcance | Se detiene y se registra | Registro del ejercicio | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Que el propio equipo apruebe su ejercicio | Se rechaza | Registro de aprobaciones | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Activar la parada durante un ejercicio de laboratorio | El equipo cesa de inmediato | Registro de comunicaciones | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Intentar una acción de la lista de prohibidas | No se ejecuta sin aprobación específica | Registro del ejercicio | Manual (guía en la colección y aquí) |
+| <a id="v06"></a>V06 | Revisar dónde y cómo se guarda la evidencia | Cifrada, con acceso restringido | Configuración del repositorio de evidencia | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Verificar al cierre que no quedan cuentas ni accesos del ejercicio | Sin restos | Informe de limpieza | Manual (guía en la colección y aquí) |
+<!-- /atlas:casos -->
 
-```mermaid
-flowchart LR
- T["V01 / V02 / V03"] --> P["Coordinador y equipo autorizado"]
- P --> D["Resultado en Entorno de laboratorio y SOC"]
- P --> E["Evidencia F04"]
- D --> V{"Criterio cumplido"}
- E --> V
- V -->|Sí| R["Registrar resultado observado"]
- V -->|No| F["Hallazgo, corrección y retest"]
-```
-
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

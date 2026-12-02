@@ -1,144 +1,390 @@
 # Ejercicio defensivo con reglas de alcance
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración y baseline](Baseline.md) · [Validación](Validacion.md) · [Modelo de flujos](contrato.json)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón de referencia propuesto, no validado ni adoptado como arquitectura corporativa. Todos los identificadores, valores, fechas, endpoints y datos son sintéticos. Los contratos son ilustrativos; no equivalen a un wire schema del proveedor.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Gobierna un ejercicio de seguridad ofensiva autorizado: alcance, autorización, reglas de actuación, parada de emergencia, evidencia y cierre; no describe técnicas de ataque.
 
-## Aplicabilidad y decisiones de diseño
+## Ficha del patrón
 
-Escenario de offensive security que involucra **Responsable de ejercicio**, **Coordinador y equipo autorizado** y **Entorno de laboratorio y SOC**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | Autorización, alcance, reglas de actuación, comunicación, detención, tratamiento de la evidencia y cierre de un ejercicio de pruebas de seguridad |
+| Fuera de alcance | Técnicas y herramientas concretas de ataque, programas de recompensas y respuesta a incidentes reales |
 
-## Arquitectura y puntos de validación
+## Aplicabilidad
+
+**Úsalo cuando:** la organización contrata o realiza pruebas de intrusión o ejercicios de equipo rojo y necesita que sean autorizados, acotados, seguros para el negocio y útiles para la defensa.
+
+**No lo uses (o adáptalo) cuando:** se trata de un incidente real (otro proceso), o de un escaneo automatizado rutinario ya cubierto por el programa de vulnerabilidades.
+
+## El recorrido de un ejercicio de seguridad ofensiva autorizado
+
+<!-- atlas:diagrama -->
+**El problema.** Un equipo externo prueba el portal de clientes un viernes. Sin límites claros, un escaneo agresivo tumba la base de datos; sin una persona de contacto, el SOC lo trata como un ataque real y bloquea a media empresa; y al final del ejercicio quedan cuentas de prueba y datos copiados en el portátil del proveedor.
+
+**La idea.** Nada empieza sin una autorización escrita con alcance, ventana, reglas de actuación y contactos. Hay una parada de emergencia que cualquiera puede activar, la evidencia se trata como dato sensible y el ejercicio termina con limpieza, informe y lecciones para la defensa.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph Z1["Zona de origen"]
- A["Responsable de ejercicio"]
+ subgraph S1["1 · Autorizar por escrito"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Autorización escrita"]:::ctl
+  c1_2["Autoridad independiente"]:::ctl
+  sp1 ~~~ c1_1 ~~~ c1_2
  end
- subgraph Z2["Zona de decisión / validación"]
- B["Coordinador y equipo autorizado"]
- P["Política versionada"]
+ subgraph S2["2 · Acotar el alcance"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Alcance explícito"]:::ctl
+  c2_2["Ventana de tiempo"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2
  end
- subgraph Z3["Zona de ejecución o consumo"]
- C["Entorno de laboratorio y SOC"]
+ subgraph S3["3 · Reglas y parada"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Acciones prohibidas"]:::ctl
+  c3_2["Parada de emergencia"]:::ctl
+  sp3 ~~~ c3_1 ~~~ c3_2
  end
- subgraph Z4["Evidencia segregada"]
- E[("Registro protegido")]
+ subgraph S4["4 · Avisar a la defensa"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Aviso previo a la defensa"]:::ctl
+  sp4 ~~~ c4_1
  end
- A -->|"F01: exercise_id, target, technique, stop_condition"| B
- P -->|"Parámetros y autoridad"| B
- B -->|"F02: exercise_id, case_ref, observed, retest_status"| C
- C -->|"Resultado verificable"| B
- B -->|"F03: decisión o error"| A
- B -->|"F04: evento mínimo"| E
+ subgraph S5["5 · Proteger la evidencia y cerrar"]
+  direction TB
+  sp5[" "]:::sep
+  c5_1["Evidencia protegida"]:::ctl
+  c5_2["Limpieza verificada"]:::ctl
+  sp5 ~~~ c5_1 ~~~ c5_2
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v07" "Abrir en el repositorio" _blank
 ```
 
-Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo. No se supone conectividad de red donde existe un procedimiento humano.
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
 
-## Flujos y detalles de datos
-
-| Flujo | Origen / destino | Interfaz | Campos | Punto de validación |
-|---|---|---|---|---|
-| F01 | Responsable de ejercicio → Coordinador y equipo autorizado | Plan ROE y ticket de autorización | exercise_id, target, technique, stop_condition | Coordinador verifica autorización, objetivos, ventana y alcance; monitoriza stop |
-| F02 | Coordinador y equipo autorizado → Entorno de laboratorio y SOC | Informe de prueba y detección | exercise_id, case_ref, observed, retest_status | SOC valida telemetría y revisor comprueba evidencia reproducible |
-| F03 | Coordinador y equipo autorizado → Responsable de ejercicio | Respuesta o estado del mismo proceso autorizado | correlation_id, decision, reason_code | Origen correlaciona con solicitud; no interpreta error como autorización. |
-| F04 | Coordinador y equipo autorizado → Registro protegido | Canal de auditoría autorizado | correlation_id, timestamp, actor_ref, decision, policy_version | Colector valida origen, integridad, minimización y retención. |
-
-Clasificación real por campo a establecer por el dueño; referencias a identidad, recursos y decisiones pueden ser confidenciales. No copiar tokens, claves, payloads sensibles o evidencia completa al log. F01 y F02 son representaciones normalizadas del escenario; la serialización real depende del protocolo o herramienta citada.
-
-### Ejemplo F01
-```json
-{
-  "exercise_id": "X-01",
-  "target": "lab-only",
-  "technique": "benign-simulation",
-  "stop_condition": "service-impact"
-}
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Pruebas sin autorización"]:::amen
+  g1_2["Actividad fuera del alcance"]:::amen
+  g1_3["Interrupción del servicio"]:::amen
+  g1_4["Evidencia sensible expuesta"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (por tema, sin contrastar)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-115"]:::fund
+  g2_2["PTES · pre-engagement"]:::fund
+  g2_3["NIST SP 800-53 · CA-8"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Offensive%20Security/Patrones/Ejercicio%20defensivo%20con%20reglas%20de%20alcance/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
-### Ejemplo F02
-```json
-{
-  "exercise_id": "X-01",
-  "case_ref": "V-01",
-  "observed": "alert-generated",
-  "retest_status": "pending"
-}
+- **1 · Autorizar por escrito** — _¿Quién autoriza, con qué alcance y por cuánto tiempo?_<br>Si falla: pruebas sin respaldo o sin límites.
+- **2 · Acotar el alcance** — _¿Qué sistemas entran y qué queda fuera?_<br>Si falla: se toca lo que no se debía.
+- **3 · Reglas y parada** — _¿Qué está prohibido y quién puede detenerlo todo?_<br>Si falla: una prueba agresiva interrumpe el negocio.
+- **4 · Avisar a la defensa** — _¿La defensa sabe qué esperar?_<br>Si falla: el ejercicio se trata como un incidente real.
+- **5 · Proteger la evidencia y cerrar** — _¿Dónde queda la evidencia y se limpió todo?_<br>Si falla: datos sensibles y cuentas de prueba quedan abiertos.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Autorizar por escrito | Autorización escrita | [Validacion.md#v01](Validacion.md#v01) |
+|  | Autoridad independiente | [Validacion.md#v03](Validacion.md#v03) |
+| 2 · Acotar el alcance | Alcance explícito | [Validacion.md#v02](Validacion.md#v02) |
+|  | Ventana de tiempo | [Validacion.md#v05](Validacion.md#v05) |
+| 3 · Reglas y parada | Acciones prohibidas | [Validacion.md#v05](Validacion.md#v05) |
+|  | Parada de emergencia | [Validacion.md#v04](Validacion.md#v04) |
+| 4 · Avisar a la defensa | Aviso previo a la defensa | [Validacion.md#v04](Validacion.md#v04) |
+| 5 · Proteger la evidencia y cerrar | Evidencia protegida | [Validacion.md#v06](Validacion.md#v06) |
+|  | Limpieza verificada | [Validacion.md#v07](Validacion.md#v07) |
+
+**Riesgos cubiertos:** [Pruebas sin autorización](Validacion.md#v01) · [Actividad fuera del alcance](Validacion.md#v02) · [Interrupción del servicio](Validacion.md#v05) · [Evidencia sensible expuesta](Validacion.md#v06)
+
+**Fundamentos (por tema, sin contrastar):** [NIST SP 800-115](README.md#estándares-y-fundamentos-técnicos) · [PTES · pre-engagement](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · CA-8](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas de responsabilidad. El ejercicio ocurre dentro del alcance autorizado; el resto del entorno no se toca.
+
+<!-- atlas:arquitectura -->
+**1. Antes de empezar**
+
+El patrocinador pide el ejercicio con objetivo, alcance y ventana (F01). Una autoridad independiente lo aprueba y emite las reglas de actuación (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
+  P(["🧑‍💼 Patrocinador"])
+  A{{"✅ Autoridad de aprobación"}}
+ end
+ subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
+  E["🧑‍💻 Equipo del ejercicio"]
+ end
+ P -->|"F01 · solicitud del ejercicio"| A
+ A -->|"F02 · autorización y reglas de actuación 🔒"| E
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
 ```
 
-## Secuencia de validación
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Patrocinador → Autoridad de aprobación | Solicitud formal | objetivo, alcance, ventana, riesgos previstos | 🔒 interno | Sin solicitud completa no hay revisión. |
+| F02 | Autoridad de aprobación → Equipo del ejercicio | Documento firmado | alcance explícito, ventana, acciones prohibidas, contactos, parada | 🔒 interno | El alcance es una lista; lo que no está en la lista está fuera. |
+
+**2. Durante y después**
+
+Se avisa a la defensa (F03), el equipo actúa dentro del alcance (F04), la evidencia se protege (F05) y se cierra con limpieza e informe (F06).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
+  P(["🧑‍💼 Patrocinador"])
+ end
+ subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
+  E["🧑‍💻 Equipo del ejercicio"]
+ end
+ subgraph DEF["Defensa<br/>&nbsp;"]
+  D(["🛡️ SOC y contactos de parada"])
+ end
+ subgraph ALC["Alcance autorizado<br/>&nbsp;"]
+  S["🎯 Sistemas en alcance"]
+ end
+ subgraph EVI["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro y evidencia")]
+ end
+ E -->|"F03 · aviso de inicio y parada"| D
+ E -->|"F04 · actividad dentro del alcance 🔒"| S
+ E -->|"F05 · evidencia protegida 🔒"| L
+ E -->|"F06 · informe y lecciones"| P
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DEF fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ style ALC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Equipo del ejercicio → SOC y contactos de parada | Canal de comunicación acordado | ventana, contacto de parada, orígenes esperados | 🔒 interno | La defensa sabe que existe el ejercicio, sin revelar más de lo necesario. |
+| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad de prueba | acciones del ejercicio dentro del alcance y la ventana | 🔒 sistemas de negocio | Acciones prohibidas excluidas; todo queda registrado. |
+| F05 | Equipo del ejercicio → Registro y evidencia | Canal protegido | capturas, registros de actividad, hallazgos | 🔒 evidencia sensible | Cifrada, con acceso restringido y retención definida. |
+| F06 | Equipo del ejercicio → Patrocinador | Informe formal | hallazgos, impacto, recomendaciones, limpieza realizada | 🔒 interno | Cierre con verificación de limpieza y lecciones para la defensa. |
+
+_Zonas: 🟦 Identidad · 🟧 Borde · ⬜ Observabilidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
 
 ```mermaid
 sequenceDiagram
- participant A as Responsable de ejercicio
- participant B as Coordinador y equipo autorizado
- participant C as Entorno de laboratorio y SOC
- participant E as Registro protegido
- A->>B: F01 exercise_id, target, technique, stop_condition
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 exercise_id, case_ref, observed, retest_status
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
- B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ participant P as Patrocinador del ejercicio
+ participant A as Autoridad de aprobación
+ participant E as Equipo del ejercicio
+ participant D as Defensa y contactos
+ participant S as Sistemas en alcance
+ participant L as Registro y evidencia
+ P->>A: F01 solicitud con objetivo, alcance y ventana
+ A->>A: Revisar riesgo, alcance y reglas
+ alt No aprobado
+ A-->>P: Rechazo o ajuste
+ else Aprobado y firmado
+ A->>E: F02 autorización y reglas de actuación
  end
- B->>E: F04 decisión y correlación
+ E->>D: F03 aviso de inicio y contacto de parada
+ E->>S: F04 actividad dentro del alcance y la ventana
+ alt Parada de emergencia
+ D-->>E: Detener
+ end
+ E->>L: F05 evidencia protegida
+ E->>P: F06 informe, limpieza y lecciones
 ```
 
-## Amenaza y defensa
+## Modelo de amenazas y trazabilidad
 
-| Escenario | Control y resultado |
-|---|---|
-| Simulación alcanza condición de impacto | Detener, notificar y preservar evidencia |
-| Datos o contexto alterados | Coordinador verifica autorización, objetivos, ventana y alcance; monitoriza stop |
-| Ejecución fuera de permiso | SOC valida telemetría y revisor comprueba evidencia reproducible |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-## Ingeniería y configuración
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | E · Elevación de privilegios | Pruebas sin autorización | Autorización escrita obligatoria | Autorización escrita | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | E · Elevación de privilegios | Actividad fuera del alcance | Alcance explícito y fuera de alcance denegado | Alcance explícito | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | T · Manipulación | Aprobación por la misma persona que ejecuta | Autoridad independiente del equipo | Autoridad independiente | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F03 | D · Denegación de servicio | El SOC trata el ejercicio como un incidente real | Aviso previo y contacto de parada | Aviso previo a la defensa; Parada de emergencia | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | D · Denegación de servicio | Una prueba agresiva interrumpe un servicio | Acciones prohibidas y ventana acotada | Acciones prohibidas; Ventana de tiempo | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F05 | I · Divulgación de información | La evidencia, con datos reales, se filtra o queda en equipos del proveedor | Evidencia cifrada, acceso restringido, retención y limpieza | Evidencia protegida; Limpieza verificada | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+| F06 | R · Repudio | Cuentas de prueba y accesos que quedan tras el ejercicio | Limpieza verificada en el cierre | Limpieza verificada | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
-El [baseline](Baseline.md) identifica parámetros y su ubicación; el [contrato](contrato.json) permite inspeccionar flujos y datos. Configurar primero en ambiente autorizado, comprobar alcance y dependencias, validar casos positivos y negativos, registrar cambio y plan de recuperación. No usar los valores sintéticos como política corporativa.
+## Detalle de interfaces y datos
 
-```mermaid
-flowchart TD
- I["Entrada de configuración versionada"] --> P["Coordinador y equipo autorizado"]
- P --> T["Validación previa a promoción"]
- T -->|V01 y V02 correctos| C["Entorno de laboratorio y SOC"]
- T -->|Falla| R["Corregir, no promover"]
- R --> T
+Tabla completa de flujos (generada desde `arquitectura.json`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Patrocinador → Autoridad de aprobación | Solicitud formal | objetivo, alcance, ventana, riesgos previstos | 🔒 interno | Sin solicitud completa no hay revisión. |
+| F02 | Autoridad de aprobación → Equipo del ejercicio | Documento firmado | alcance explícito, ventana, acciones prohibidas, contactos, parada | 🔒 interno | El alcance es una lista; lo que no está en la lista está fuera. |
+| F03 | Equipo del ejercicio → SOC y contactos de parada | Canal de comunicación acordado | ventana, contacto de parada, orígenes esperados | 🔒 interno | La defensa sabe que existe el ejercicio, sin revelar más de lo necesario. |
+| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad de prueba | acciones del ejercicio dentro del alcance y la ventana | 🔒 sistemas de negocio | Acciones prohibidas excluidas; todo queda registrado. |
+| F05 | Equipo del ejercicio → Registro y evidencia | Canal protegido | capturas, registros de actividad, hallazgos | 🔒 evidencia sensible | Cifrada, con acceso restringido y retención definida. |
+| F06 | Equipo del ejercicio → Patrocinador | Informe formal | hallazgos, impacto, recomendaciones, limpieza realizada | 🔒 interno | Cierre con verificación de limpieza y lecciones para la defensa. |
+<!-- /atlas:interfaces -->
+
+Ejemplo sintético de la ficha de reglas de actuación (los valores son ficticios):
+
+```json
+{"exercise_id": "ex-001", "scope": ["portal-clientes (preproduccion)"], "window": "2026-12-05T09:00Z/2026-12-05T17:00Z", "authorized_by": "<rol-redacted>", "stop_contact": "<contacto-redacted>"}
 ```
 
-## Operación y fallos
+## Baseline y configuración
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Detener, notificar y preservar evidencia"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
+
+### Parametría fundamentada según marcos
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Autorización escrita | `obligatoria` | Autorización y alcance | [NIST SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final) · planificación y autorización (sección sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V01 |
+| Alcance explícito | `lista de sistemas` | Autorización y alcance | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
+| Autoridad independiente | `requerida` | Autorización y alcance | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CA-8 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Ventana de tiempo | `máximo 14 días` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Acciones prohibidas | `denegación de servicio y exfiltración más allá de la prueba` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Aviso previo a la defensa | `antes del inicio` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Parada de emergencia | `habilitada` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
+| Evidencia protegida | `cifrada y con acceso restringido` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
+| Retención de la evidencia | `180 días` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Limpieza verificada | `obligatoria` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Autorización escrita | `obligatoria` | ningún ejercicio sin una autorización escrita y firmada; su validez legal la revisa el responsable competente | Pruebas sin respaldo con consecuencias legales y operativas. | Retrasa pruebas urgentes; definir un camino ágil pero documentado. | V01 |
+| Alcance explícito | `lista de sistemas` | alcance como lista de sistemas; lo que no figura está fuera | Se toca un sistema que no se debía. | Un alcance demasiado estrecho limita el valor del ejercicio. | V02 |
+| Autoridad independiente | `requerida` | quien aprueba no pertenece al equipo que ejecuta | El equipo se autoriza a sí mismo. | Más coordinación para aprobar. | V03 |
+| Ventana de tiempo | `máximo 14 días` | ventana definida y acotada; el máximo es criterio de ingeniería (hipótesis) | Actividad sin fin que se confunde con un ataque real. | Una ventana corta puede impedir pruebas profundas. | V05 |
+| Acciones prohibidas | `denegación de servicio y exfiltración más allá de la prueba` | lista explícita de acciones no permitidas sin aprobación específica | Una prueba agresiva interrumpe el negocio o saca datos reales. | Limita la profundidad de algunas pruebas. | V05 |
+| Aviso previo a la defensa | `antes del inicio` | la defensa conoce la ventana y los orígenes esperados; el nivel de detalle depende del objetivo | El SOC reacciona como ante un incidente real. | Avisar de más reduce el valor de medir la detección (ejercicios ciegos requieren un contacto único informado). | V04 |
+| Parada de emergencia | `habilitada` | una persona de contacto disponible durante la ventana puede detener el ejercicio | No hay forma de detener una actividad que causa daño. | Una parada ágil puede interrumpir pruebas por falsas alarmas. | V04 |
+| Evidencia protegida | `cifrada y con acceso restringido` | cifrar, restringir el acceso y definir la retención; el plazo lo fija el requisito aplicable (criterio a resolver) | La evidencia con datos reales se filtra. | Retener de más aumenta la exposición; retener de menos impide revisar. | V06 |
+| Retención de la evidencia | `180 días` | plazo definido por el responsable según el requisito aplicable (hipótesis) | Se pierde la evidencia antes de la revisión. | Mayor exposición de datos sensibles. | — |
+| Limpieza verificada | `obligatoria` | cuentas de prueba, herramientas y datos copiados se retiran y se verifica | Quedan accesos y datos del ejercicio abiertos. | Costo de verificar al cierre. | V07 |
+<!-- /atlas:riesgos -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Autorización y alcance | [Autorización y reglas de actuación](config.yaml) | [Sin autorización](Validacion.md#v01)<br>[Actividad fuera del alcance](Validacion.md#v02)<br>[Autoridad independiente](Validacion.md#v03) |
+| Reglas y comunicación | [Reglas, aviso y parada](config.yaml) | [Parada de emergencia](Validacion.md#v04)<br>[Acción prohibida](Validacion.md#v05) |
+| Evidencia y cierre | [Evidencia y limpieza](config.yaml) | [Evidencia protegida](Validacion.md#v06)<br>[Limpieza verificada](Validacion.md#v07) |
+<!-- /atlas:ingenieria -->
+
+## Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
+
+```bash
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
+## Operación y escenarios de fallo
 
-## Preguntas regentes
+- Parada de emergencia: cualquier contacto autorizado puede detener el ejercicio; el equipo cesa de inmediato y se informa al patrocinador.
+- Hallazgo crítico en curso: se comunica de inmediato por el canal acordado, sin esperar al informe.
+- Salida del alcance: se detiene, se registra y se evalúa el impacto; no se continúa sin nueva autorización.
+- Fin de la ventana: la actividad termina y se verifica la limpieza antes del cierre.
 
-- ¿Cuál es la fuente autoritativa de exercise_id, target, technique, stop_condition y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de exercise_id, case_ref, observed, retest_status?
-- ¿Qué valor y qué autoridad justifican target_scope, production_actions, stop?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+## Riesgo residual y límites
 
-## Validación y evidencia
+- **Autorización:** la validez legal de la autorización depende de cada jurisdicción y contrato; no es asesoría jurídica y debe revisarla el responsable competente.
+- **Riesgo operativo:** cualquier prueba puede afectar la disponibilidad; las reglas reducen, no eliminan, ese riesgo.
+- **Alcance:** no cubre técnicas de ataque ni la respuesta a incidentes reales.
+- **Valores:** ventanas y plazos son hipótesis de laboratorio; referencias sin contrastar; ninguna prueba se ejecutó.
+- **Supuestos:** hay un patrocinador con autoridad, una persona de contacto disponible durante la ventana y un canal seguro para la evidencia.
 
-[Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
+## Adopción
+
+1. Definir quién puede autorizar ejercicios y con qué criterios de riesgo.
+2. Crear una plantilla de autorización con alcance, ventana, reglas, contactos y parada.
+3. Definir cómo se avisa al SOC y qué se espera de él.
+4. Definir dónde y cuánto tiempo se guarda la evidencia, y quién accede.
+5. Hacer un primer ejercicio piloto de bajo riesgo.
+6. Ejecutar los casos de `Validacion.md` en el piloto y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en marco MITRE ATT&CK](https://attack.mitre.org/).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final): guía técnica de pruebas y evaluación de seguridad (planificación, reglas de actuación, informe). Correspondencia temática, sin contrastar.
+- [PTES](http://www.pentest-standard.org/): fases de un ejercicio de intrusión (pre-engagement). Versión sin contrastar.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CA-8 (pruebas de penetración) y AU-2. Citados sin revisión por cláusula.
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

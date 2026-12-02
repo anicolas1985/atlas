@@ -1,0 +1,231 @@
+{
+  "zonas": [
+    {
+      "id": "GOB",
+      "nombre": "Gobierno del ejercicio",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "🧑‍💼 Patrocinador",
+          "forma": "actor"
+        },
+        {
+          "id": "A",
+          "nombre": "✅ Autoridad de aprobación",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "EQP",
+      "nombre": "Equipo del ejercicio",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "🧑‍💻 Equipo del ejercicio"
+        }
+      ]
+    },
+    {
+      "id": "DEF",
+      "nombre": "Defensa",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🛡️ SOC y contactos de parada",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "ALC",
+      "nombre": "Alcance autorizado",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "S",
+          "nombre": "🎯 Sistemas en alcance"
+        }
+      ]
+    },
+    {
+      "id": "EVI",
+      "nombre": "Evidencia protegida",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro y evidencia",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "P",
+      "a": "A",
+      "etiqueta": "solicitud del ejercicio",
+      "vista": "autorizacion",
+      "interfaz": "Solicitud formal",
+      "campos": "objetivo, alcance, ventana, riesgos previstos",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin solicitud completa no hay revisión.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Pruebas sin autorización",
+          "mitigacion": "Autorización escrita obligatoria",
+          "parametros": [
+            "Autorización escrita"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "A",
+      "a": "E",
+      "etiqueta": "autorización y reglas de actuación",
+      "vista": "autorizacion",
+      "interfaz": "Documento firmado",
+      "campos": "alcance explícito, ventana, acciones prohibidas, contactos, parada",
+      "clasificacion": "🔒 interno",
+      "validacion": "El alcance es una lista; lo que no está en la lista está fuera.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Actividad fuera del alcance",
+          "mitigacion": "Alcance explícito y fuera de alcance denegado",
+          "parametros": [
+            "Alcance explícito"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Aprobación por la misma persona que ejecuta",
+          "mitigacion": "Autoridad independiente del equipo",
+          "parametros": [
+            "Autoridad independiente"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "E",
+      "a": "D",
+      "etiqueta": "aviso de inicio y parada",
+      "vista": "ejecucion",
+      "interfaz": "Canal de comunicación acordado",
+      "campos": "ventana, contacto de parada, orígenes esperados",
+      "clasificacion": "🔒 interno",
+      "validacion": "La defensa sabe que existe el ejercicio, sin revelar más de lo necesario.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El SOC trata el ejercicio como un incidente real",
+          "mitigacion": "Aviso previo y contacto de parada",
+          "parametros": [
+            "Aviso previo a la defensa",
+            "Parada de emergencia"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "E",
+      "a": "S",
+      "etiqueta": "actividad dentro del alcance",
+      "vista": "ejecucion",
+      "interfaz": "Actividad de prueba",
+      "campos": "acciones del ejercicio dentro del alcance y la ventana",
+      "clasificacion": "🔒 sistemas de negocio",
+      "validacion": "Acciones prohibidas excluidas; todo queda registrado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una prueba agresiva interrumpe un servicio",
+          "mitigacion": "Acciones prohibidas y ventana acotada",
+          "parametros": [
+            "Acciones prohibidas",
+            "Ventana de tiempo"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "E",
+      "a": "L",
+      "etiqueta": "evidencia protegida",
+      "vista": "ejecucion",
+      "interfaz": "Canal protegido",
+      "campos": "capturas, registros de actividad, hallazgos",
+      "clasificacion": "🔒 evidencia sensible",
+      "validacion": "Cifrada, con acceso restringido y retención definida.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia, con datos reales, se filtra o queda en equipos del proveedor",
+          "mitigacion": "Evidencia cifrada, acceso restringido, retención y limpieza",
+          "parametros": [
+            "Evidencia protegida",
+            "Limpieza verificada"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "E",
+      "a": "P",
+      "etiqueta": "informe y lecciones",
+      "vista": "ejecucion",
+      "interfaz": "Informe formal",
+      "campos": "hallazgos, impacto, recomendaciones, limpieza realizada",
+      "clasificacion": "🔒 interno",
+      "validacion": "Cierre con verificación de limpieza y lecciones para la defensa.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Cuentas de prueba y accesos que quedan tras el ejercicio",
+          "mitigacion": "Limpieza verificada en el cierre",
+          "parametros": [
+            "Limpieza verificada"
+          ],
+          "caso": "V07"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "autorizacion",
+      "titulo": "1. Antes de empezar",
+      "texto": "El patrocinador pide el ejercicio con objetivo, alcance y ventana (F01). Una autoridad independiente lo aprueba y emite las reglas de actuación (F02)."
+    },
+    {
+      "id": "ejecucion",
+      "titulo": "2. Durante y después",
+      "texto": "Se avisa a la defensa (F03), el equipo actúa dentro del alcance (F04), la evidencia se protege (F05) y se cierra con limpieza e informe (F06)."
+    }
+  ]
+}

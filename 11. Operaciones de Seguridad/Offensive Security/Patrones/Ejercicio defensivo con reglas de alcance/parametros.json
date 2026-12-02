@@ -1,0 +1,199 @@
+{
+  "componentes": [
+    {
+      "nombre": "Autorización y alcance",
+      "artefactos": [
+        {
+          "nombre": "Autorización y reglas de actuación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Sin autorización",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Actividad fuera del alcance",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Autoridad independiente",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Reglas y comunicación",
+      "artefactos": [
+        {
+          "nombre": "Reglas, aviso y parada",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Parada de emergencia",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Acción prohibida",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Evidencia y cierre",
+      "artefactos": [
+        {
+          "nombre": "Evidencia y limpieza",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Evidencia protegida",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Limpieza verificada",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Autorización escrita",
+      "valor": "obligatoria",
+      "componente": "Autorización y alcance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-115",
+          "clausula": "planificación y autorización (sección sin contrastar)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/115/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "ningún ejercicio sin una autorización escrita y firmada; su validez legal la revisa el responsable competente",
+      "riesgo_laxo": "Pruebas sin respaldo con consecuencias legales y operativas.",
+      "riesgo_estricto": "Retrasa pruebas urgentes; definir un camino ágil pero documentado."
+    },
+    {
+      "nombre": "Alcance explícito",
+      "valor": "lista de sistemas",
+      "componente": "Autorización y alcance",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "alcance como lista de sistemas; lo que no figura está fuera",
+      "riesgo_laxo": "Se toca un sistema que no se debía.",
+      "riesgo_estricto": "Un alcance demasiado estrecho limita el valor del ejercicio."
+    },
+    {
+      "nombre": "Autoridad independiente",
+      "valor": "requerida",
+      "componente": "Autorización y alcance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "quien aprueba no pertenece al equipo que ejecuta",
+      "riesgo_laxo": "El equipo se autoriza a sí mismo.",
+      "riesgo_estricto": "Más coordinación para aprobar."
+    },
+    {
+      "nombre": "Ventana de tiempo",
+      "valor": "máximo 14 días",
+      "componente": "Reglas y comunicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "ventana definida y acotada; el máximo es criterio de ingeniería (hipótesis)",
+      "riesgo_laxo": "Actividad sin fin que se confunde con un ataque real.",
+      "riesgo_estricto": "Una ventana corta puede impedir pruebas profundas."
+    },
+    {
+      "nombre": "Acciones prohibidas",
+      "valor": "denegación de servicio y exfiltración más allá de la prueba",
+      "componente": "Reglas y comunicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "lista explícita de acciones no permitidas sin aprobación específica",
+      "riesgo_laxo": "Una prueba agresiva interrumpe el negocio o saca datos reales.",
+      "riesgo_estricto": "Limita la profundidad de algunas pruebas."
+    },
+    {
+      "nombre": "Aviso previo a la defensa",
+      "valor": "antes del inicio",
+      "componente": "Reglas y comunicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "la defensa conoce la ventana y los orígenes esperados; el nivel de detalle depende del objetivo",
+      "riesgo_laxo": "El SOC reacciona como ante un incidente real.",
+      "riesgo_estricto": "Avisar de más reduce el valor de medir la detección (ejercicios ciegos requieren un contacto único informado)."
+    },
+    {
+      "nombre": "Parada de emergencia",
+      "valor": "habilitada",
+      "componente": "Reglas y comunicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "una persona de contacto disponible durante la ventana puede detener el ejercicio",
+      "riesgo_laxo": "No hay forma de detener una actividad que causa daño.",
+      "riesgo_estricto": "Una parada ágil puede interrumpir pruebas por falsas alarmas."
+    },
+    {
+      "nombre": "Evidencia protegida",
+      "valor": "cifrada y con acceso restringido",
+      "componente": "Evidencia y cierre",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "cifrar, restringir el acceso y definir la retención; el plazo lo fija el requisito aplicable (criterio a resolver)",
+      "riesgo_laxo": "La evidencia con datos reales se filtra.",
+      "riesgo_estricto": "Retener de más aumenta la exposición; retener de menos impide revisar."
+    },
+    {
+      "nombre": "Retención de la evidencia",
+      "valor": "180 días",
+      "componente": "Evidencia y cierre",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "plazo definido por el responsable según el requisito aplicable (hipótesis)",
+      "riesgo_laxo": "Se pierde la evidencia antes de la revisión.",
+      "riesgo_estricto": "Mayor exposición de datos sensibles."
+    },
+    {
+      "nombre": "Limpieza verificada",
+      "valor": "obligatoria",
+      "componente": "Evidencia y cierre",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "cuentas de prueba, herramientas y datos copiados se retiran y se verifica",
+      "riesgo_laxo": "Quedan accesos y datos del ejercicio abiertos.",
+      "riesgo_estricto": "Costo de verificar al cierre."
+    }
+  ]
+}
