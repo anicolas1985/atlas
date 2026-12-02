@@ -354,12 +354,11 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Script | Qué hace | Estado |
 |---|---|---|
 | [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
-| [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Ejecuta los casos con peticiones de [`casos.json`](casos.json) contra un endpoint de laboratorio autorizado (variables `LAB_*`). | Escrito, **no ejecutado** contra ningún entorno. |
-| [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman generada desde `casos.json`, con entorno de ejemplo de variables **vacías**. | Escrita, **no ejecutada** contra ningún entorno real. |
+
 
 ```bash
 python3 -m pytest pruebas/test_politica.py -v   # offline
-LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizado
+
 ```
 
 ## Operación y escenarios de fallo
