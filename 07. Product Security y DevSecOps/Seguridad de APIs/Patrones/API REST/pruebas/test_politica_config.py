@@ -57,6 +57,21 @@ def test_cuota_y_timeout_definidos():  # API4:2023 exige que exista cuota; el va
     assert 0 < g["request_timeout_ms"] <= 10000  # criterio de ingeniería
 
 
+def test_jwks_con_cache_acotada_y_limite_de_encabezados():  # criterio de ingeniería
+    g = CFG["gateway"]
+    assert 0 < g["jwks_cache_ttl_seconds"] <= 3600
+    assert 0 < g["max_request_header_bytes"] <= 16384
+
+
+def test_cors_sin_comodin():  # API8:2023
+    origenes = CFG["gateway"]["cors_allowed_origins"]
+    assert isinstance(origenes, list) and "*" not in origenes
+
+
+def test_retencion_de_eventos_definida():  # el valor lo fija el requisito aplicable
+    assert CFG["telemetry"]["retention_days"] > 0
+
+
 def test_backend_deniega_por_defecto_y_autoriza_objeto():  # API1:2023, AC-3
     b = CFG["backend"]
     assert b["object_authorization"] == "required"
@@ -104,6 +119,15 @@ def test_todo_parametro_tiene_riesgo_en_ambos_sentidos():
 def test_no_hay_parametro_marcado_revisado_sin_clausula():
     mal = [p["nombre"] for p in PARAMS if p["revision"] == "revisada" and not all(f.get("clausula") for f in p["fundamento"])]
     assert not mal, f"'revisada' exige cláusula: {mal}"
+
+
+def test_el_modelo_de_amenazas_solo_cita_parametros_y_casos_que_existen():
+    arq = json.loads((RAIZ / "arquitectura.json").read_text(encoding="utf8"))
+    nombres = {p["nombre"] for p in PARAMS}
+    for f in arq["flujos"]:
+        for s in f.get("stride", []):
+            assert set(s["parametros"]) <= nombres, f"{f['id']}: parámetro inexistente"
+            assert s["caso"] is None or s["caso"] in IDS_CASOS, f"{f['id']}: caso inexistente"
 
 
 @pytest.mark.xfail(strict=False, reason="brecha conocida: parámetros sin caso de prueba en Validacion.md")

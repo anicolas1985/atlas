@@ -26,7 +26,7 @@ class Pruebas(unittest.TestCase):
         t = b.tabla_casos(DATOS)
         self.assertIn("A \\| B", t)
         self.assertIn("Manual (guía en la colección y aquí)", t)
-        self.assertEqual(t.count("\n| V"), 4)
+        self.assertEqual(t.count("\n| <a id="), 4)
 
     def test_coleccion_con_cabecera_de_token_solo_si_hay_token(self):
         c = b.coleccion(DATOS, "N")

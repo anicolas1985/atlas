@@ -244,6 +244,38 @@ def tabla_flujos(datos, vista=None):
     return "\n".join(filas)
 
 
+STRIDE = {"S": "Suplantación", "T": "Manipulación", "R": "Repudio", "I": "Divulgación de información",
+          "D": "Denegación de servicio", "E": "Elevación de privilegios"}
+
+
+def validar_referencias(arq, params, casos):
+    """Cada parámetro y caso citado por el modelo de amenazas debe existir; si no, falla con la lista."""
+    nombres = {x["nombre"] for x in params["parametros"]}
+    ids = {c["id"] for c in casos["casos"]}
+    mal = []
+    for f in arq["flujos"]:
+        for t in f.get("stride", []):
+            mal += [f'{f["id"]}: parámetro desconocido «{n}»' for n in t["parametros"] if n not in nombres]
+            if t.get("caso") and t["caso"] not in ids:
+                mal.append(f'{f["id"]}: caso desconocido {t["caso"]}')
+    if mal:
+        raise ValueError("referencias rotas en el modelo de amenazas:\n  " + "\n  ".join(mal))
+
+
+def tabla_stride(arq, casos):
+    """Modelo de amenazas STRIDE por flujo con trazabilidad: amenaza -> mitigación -> parámetros -> caso -> estado."""
+    modo = {c["id"]: c["modo"] for c in casos["casos"]}
+    estado = {"automatizado": "escrito, no ejecutado", "parcial": "escrito en parte, no ejecutado", "manual": "guía manual, no ejecutado"}
+    filas = ["| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |", "|---|---|---|---|---|---|---|"]
+    for f in arq["flujos"]:
+        for t in f.get("stride", []):
+            caso = f"[{t['caso']}](Validacion.md#{t['caso'].lower()})" if t.get("caso") else "—"
+            est = estado[modo[t["caso"]]] if t.get("caso") else "**sin caso (brecha)**"
+            filas.append("| " + " | ".join([f["id"], f"{t['categoria']} · {STRIDE[t['categoria']]}", _celda(t["amenaza"]), _celda(t["mitigacion"]),
+                                           "; ".join(_celda(n) for n in t["parametros"]) or "—", caso, est]) + " |")
+    return "\n".join(filas)
+
+
 def vistas_arquitectura(datos):
     """Markdown con una sección por vista (título, frase que dice qué leer y diagrama) y la leyenda."""
     out = []
@@ -355,6 +387,11 @@ def main(raiz, solo_comprobar):
             if "<!-- atlas:interfaces -->" in texto:
                 texto = _reemplazar(texto, tabla_flujos(datos), "<!-- atlas:interfaces -->",
                                     "<!-- /atlas:interfaces -->", "interfaces")
+            if (carpeta / "parametros.json").exists() and (carpeta / "casos.json").exists() and "<!-- atlas:stride -->" in texto:
+                params = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
+                casos = json.loads((carpeta / "casos.json").read_text(encoding="utf8"))
+                validar_referencias(datos, params, casos)
+                texto = _reemplazar(texto, tabla_stride(datos, casos), "<!-- atlas:stride -->", "<!-- /atlas:stride -->", "stride")
         if (carpeta / "parametros.json").exists():
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",

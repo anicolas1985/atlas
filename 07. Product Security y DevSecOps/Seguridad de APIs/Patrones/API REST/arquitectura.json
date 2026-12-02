@@ -88,7 +88,19 @@
       "campos": "client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier",
       "clasificacion": "🔒 code_verifier confidencial, temporal",
       "validacion": "AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state.",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Interceptar o redirigir el código de autorización hacia un destino del atacante",
+          "mitigacion": "PKCE S256 y redirect URI exacta",
+          "parametros": [
+            "Método PKCE",
+            "Redirect URI"
+          ],
+          "caso": null
+        }
+      ]
     },
     {
       "id": "F02",
@@ -100,7 +112,19 @@
       "campos": "access_token, token_type, expires_in",
       "clasificacion": "🔒 token confidencial",
       "validacion": "El AS emite; el cliente protege el token y verifica la respuesta.",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Robo del access token en tránsito o en el cliente",
+          "mitigacion": "TLS verificado y vigencia corta del token",
+          "parametros": [
+            "TLS preferido y verificación de pares",
+            "Vigencia del access token"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -112,7 +136,26 @@
       "campos": "Authorization: Bearer, resource_id, X-Request-ID si se permite",
       "clasificacion": "🔒 token confidencial",
       "validacion": "El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable.",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Saturación volumétrica o ráfagas de un solo sujeto",
+          "mitigacion": "WAF opcional y cuota por sujeto",
+          "parametros": [
+            "Cuota por sujeto",
+            "Timeout de solicitud"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Método o ruta no previstos que llegan al backend",
+          "mitigacion": "Solo rutas del catálogo; el resto da 404",
+          "parametros": [],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -124,7 +167,20 @@
       "campos": "Los mismos campos que F03, reenviados",
       "clasificacion": "🔒 token confidencial",
       "validacion": "El Gateway valida token, ruta, cuota y límites.",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Token falsificado, vencido o emitido para otra API",
+          "mitigacion": "Algoritmos permitidos, iss y aud verificados, tolerancia de reloj acotada",
+          "parametros": [
+            "Algoritmos permitidos",
+            "Emisor y audiencia",
+            "Tolerancia de reloj"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -137,7 +193,19 @@
       "campos": "kid, kty, alg y claves públicas",
       "clasificacion": "✅ integridad crítica",
       "validacion": "URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Clave pública falsa (jku arbitrario o kid desconocido)",
+          "mitigacion": "JWKS preconfigurado; rechazar claves no verificables",
+          "parametros": [
+            "Clave JWKS desconocida",
+            "Caché del JWKS"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -149,7 +217,18 @@
       "campos": "Token o contexto de identidad íntegro y verificable, request_id, resource_id",
       "clasificacion": "🔒 identidad confidencial",
       "validacion": "El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente.",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Llamada directa al backend que evita Gateway, token y cuota",
+          "mitigacion": "Backend no alcanzable desde internet; canal autenticado",
+          "parametros": [
+            "Acceso directo desde internet"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -161,7 +240,28 @@
       "campos": "subject, tenant, action, resource_id, atributos del recurso",
       "clasificacion": "interno",
       "validacion": "El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Decisión permisiva cuando el PDP falla",
+          "mitigacion": "Denegar por defecto",
+          "parametros": [
+            "Decisión por defecto"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Acceso a un objeto de otro tenant (BOLA)",
+          "mitigacion": "Autorización por objeto con tenant de la identidad verificada",
+          "parametros": [
+            "Autorización por objeto",
+            "Origen del tenant"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F08",
@@ -173,7 +273,20 @@
       "campos": "tenant_id y resource_id, siempre parametrizados",
       "clasificacion": "interno",
       "validacion": "La base limita el rol; filtro por tenant y objeto.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Inyección o filtro de tenant omitido en la consulta",
+          "mitigacion": "Consultas parametrizadas, filtro por tenant y rol de solo lectura",
+          "parametros": [
+            "Consultas parametrizadas",
+            "Filtro por tenant",
+            "Rol de la base"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F09",
@@ -185,7 +298,18 @@
       "campos": "id y name (datos sintéticos)",
       "clasificacion": "dato de negocio mínimo",
       "validacion": "El Backend aplica la allowlist de respuesta.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Exceso de datos o atributos internos en la respuesta",
+          "mitigacion": "Allowlist de campos de respuesta",
+          "parametros": [
+            "Respuesta permitida"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F10",
@@ -198,7 +322,19 @@
       "campos": "timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta",
       "clasificacion": "evento sin secretos",
       "validacion": "Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones sin rastro o fuga de secretos hacia el SIEM",
+          "mitigacion": "Eventos sin token ni payload y cobertura vigilada",
+          "parametros": [
+            "Datos excluidos de la telemetría",
+            "Retención de eventos"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F10",
@@ -211,7 +347,19 @@
       "campos": "Los mismos campos, emitidos por el Backend",
       "clasificacion": "evento sin secretos",
       "validacion": "Igual que el evento del Gateway.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones de objeto sin rastro",
+          "mitigacion": "Evento del backend con la decisión, sin payload",
+          "parametros": [
+            "Datos excluidos de la telemetría",
+            "Retención de eventos"
+          ],
+          "caso": "V07"
+        }
+      ]
     }
   ],
   "vistas": [

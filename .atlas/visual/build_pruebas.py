@@ -31,7 +31,7 @@ def _celda(t):
 def tabla_casos(datos):
     filas = ["| ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |", "|---|---|---|---|---|"]
     for c in datos["casos"]:
-        filas.append("| " + " | ".join([c["id"], _celda(c["preparacion"]), _celda(c["criterio"]),
+        filas.append("| " + " | ".join([f'<a id="{c["id"].lower()}"></a>{c["id"]}', _celda(c["preparacion"]), _celda(c["criterio"]),
                                         _celda(c["evidencia"]), MODO[c["modo"]]]) + " |")
     return "\n".join(filas)
 

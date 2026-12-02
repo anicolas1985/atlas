@@ -12,6 +12,9 @@ gateway:
   allowed_algorithms: [RS256]
   jwks_uri: https://id.example.invalid/.well-known/jwks.json
   jwks_unknown_key: reject_if_not_verifiable
+  jwks_cache_ttl_seconds: 300
+  max_request_header_bytes: 8192
+  cors_allowed_origins: []
   clock_skew_seconds: 30
   rate_limit_per_subject_per_minute: 60
   request_timeout_ms: 2000
@@ -32,3 +35,4 @@ transport:
 telemetry:
   fields: [timestamp, request_id, route, status, decision, reason_code, policy_version]
   exclude: [authorization_header, access_token, code_verifier, raw_payload]
+  retention_days: 90

@@ -146,5 +146,29 @@ class PruebasArquitectura(unittest.TestCase):
         self.assertIn("_Zonas:", v)
 
 
+class PruebasStride(unittest.TestCase):
+    ARQ = {"flujos": [{"id": "F01", "stride": [
+        {"categoria": "S", "amenaza": "falsificar", "mitigacion": "firmar", "parametros": ["Alg"], "caso": "V02"},
+        {"categoria": "I", "amenaza": "filtrar", "mitigacion": "cifrar", "parametros": [], "caso": None}]}]}
+    PARAMS = {"parametros": [{"nombre": "Alg"}]}
+    CASOS = {"casos": [{"id": "V02", "modo": "automatizado"}]}
+
+    def test_tabla_enlaza_casos_y_marca_brechas(self):
+        t = b.tabla_stride(self.ARQ, self.CASOS)
+        self.assertIn("[V02](Validacion.md#v02)", t)
+        self.assertIn("escrito, no ejecutado", t)
+        self.assertIn("**sin caso (brecha)**", t)
+        self.assertIn("S · Suplantación", t)
+
+    def test_referencias_rotas_fallan_con_la_lista(self):
+        b.validar_referencias(self.ARQ, self.PARAMS, self.CASOS)  # válido: no falla
+        mal = {"flujos": [{"id": "F09", "stride": [{"categoria": "T", "amenaza": "x", "mitigacion": "y",
+                                                  "parametros": ["Inexistente"], "caso": "V99"}]}]}
+        with self.assertRaises(ValueError) as e:
+            b.validar_referencias(mal, self.PARAMS, self.CASOS)
+        self.assertIn("Inexistente", str(e.exception))
+        self.assertIn("V99", str(e.exception))
+
+
 if __name__ == "__main__":
     unittest.main()

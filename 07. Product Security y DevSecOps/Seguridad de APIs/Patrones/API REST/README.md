@@ -4,6 +4,25 @@
 
 > Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
 
+## Ficha del patrón
+
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.3 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | API REST de lectura de recursos por tenant, con OAuth 2.0 (authorization code + PKCE) y JWT |
+| Fuera de alcance | Servicio a servicio, GraphQL, gRPC, webhooks, refresh tokens y flujos de negocio sensibles (ver «Riesgo residual y límites») |
+
+## Aplicabilidad
+
+**Úsalo cuando:** la API la consumen clientes interactivos con un token de acceso JWT emitido por un Authorization Server, y hay más de un tenant cuyos datos no deben mezclarse.
+
+**No lo uses (o adáptalo) cuando:** el consumidor es otro servicio sin usuario (requiere otro flujo OAuth), la API es GraphQL o gRPC, o la API es interna sin identidad de usuario. El WAF es opcional: se justifica por el riesgo de exposición de cada API, no por defecto.
+
 ## El recorrido de una petición
 
 <!-- atlas:diagrama -->
@@ -62,15 +81,15 @@ flowchart LR
  click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
  click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
  click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#detalle-de-interfaces-y-datos" "Abrir en el repositorio" _blank
- click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click c3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
- click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click c5_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v08" "Abrir en el repositorio" _blank
+ click c3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v09" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v10" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c5_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v07" "Abrir en el repositorio" _blank
 ```
 
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
@@ -102,12 +121,12 @@ flowchart LR
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
  classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
  classDef sep fill:none,stroke:none,color:none
- click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click g1_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
- click g1_6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md" "Abrir en el repositorio" _blank
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v07" "Abrir en el repositorio" _blank
  click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
@@ -128,17 +147,17 @@ flowchart LR
 | 1 · Cliente obtiene el token | Authorization code con PKCE | [config.yaml](config.yaml) |
 |  | Redirect URI exacta | [config.yaml](config.yaml) |
 | 2 · Borde filtra el tráfico | WAF y protección volumétrica | [README.md#detalle-de-interfaces-y-datos](README.md#detalle-de-interfaces-y-datos) |
-| 3 · Gateway valida el token | Firma, emisor, audiencia y algoritmo | [Validacion.md](Validacion.md) |
-|  | JWKS preconfigurado | [config.yaml](config.yaml) |
-|  | Cuota por sujeto | [Validacion.md](Validacion.md) |
-| 4 · Backend autoriza el objeto | Autorización por objeto y tenant | [Validacion.md](Validacion.md) |
-|  | Denegar por defecto | [config.yaml](config.yaml) |
-|  | Backend no alcanzable desde internet | [Validacion.md](Validacion.md) |
-| 5 · Datos y evidencia | Consulta parametrizada por tenant | [config.yaml](config.yaml) |
-|  | Respuesta limitada a id y name | [Validacion.md](Validacion.md) |
-|  | Evento sin token ni payload | [Validacion.md](Validacion.md) |
+| 3 · Gateway valida el token | Firma, emisor, audiencia y algoritmo | [Validacion.md#v02](Validacion.md#v02) |
+|  | JWKS preconfigurado | [Validacion.md#v08](Validacion.md#v08) |
+|  | Cuota por sujeto | [Validacion.md#v05](Validacion.md#v05) |
+| 4 · Backend autoriza el objeto | Autorización por objeto y tenant | [Validacion.md#v03](Validacion.md#v03) |
+|  | Denegar por defecto | [Validacion.md#v09](Validacion.md#v09) |
+|  | Backend no alcanzable desde internet | [Validacion.md#v10](Validacion.md#v10) |
+| 5 · Datos y evidencia | Consulta parametrizada por tenant | [Validacion.md#v03](Validacion.md#v03) |
+|  | Respuesta limitada a id y name | [Validacion.md#v04](Validacion.md#v04) |
+|  | Evento sin token ni payload | [Validacion.md#v07](Validacion.md#v07) |
 
-**Amenazas cubiertas (OWASP API Security 2023):** [Acceso a objetos ajenos (BOLA)](Validacion.md) · [Autenticación rota](Validacion.md) · [Propiedades de objeto no autorizadas](Validacion.md) · [Consumo de recursos sin límite](Validacion.md) · [Inventario de APIs](Validacion.md) · [Pérdida de telemetría](Validacion.md)
+**Amenazas cubiertas (OWASP API Security 2023):** [Acceso a objetos ajenos (BOLA)](Validacion.md#v03) · [Autenticación rota](Validacion.md#v02) · [Propiedades de objeto no autorizadas](Validacion.md#v04) · [Consumo de recursos sin límite](Validacion.md#v05) · [Inventario de APIs](Validacion.md#v06) · [Pérdida de telemetría](Validacion.md#v07)
 
 **Fundamentos:** [RFC 9700 · OAuth](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · JWT](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · token ligado a certificado](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos)
 
@@ -305,6 +324,28 @@ sequenceDiagram
  B->>L: F10 decisión de objeto si procesada
 ```
 
+## Modelo de amenazas y trazabilidad
+
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar (un parámetro o caso inexistente rompe la generación).
+
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | S · Suplantación | Interceptar o redirigir el código de autorización hacia un destino del atacante | PKCE S256 y redirect URI exacta | Método PKCE; Redirect URI | — | **sin caso (brecha)** |
+| F02 | I · Divulgación de información | Robo del access token en tránsito o en el cliente | TLS verificado y vigencia corta del token | TLS preferido y verificación de pares; Vigencia del access token | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F03 | D · Denegación de servicio | Saturación volumétrica o ráfagas de un solo sujeto | WAF opcional y cuota por sujeto | Cuota por sujeto; Timeout de solicitud | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F03 | T · Manipulación | Método o ruta no previstos que llegan al backend | Solo rutas del catálogo; el resto da 404 | — | [V06](Validacion.md#v06) | escrito, no ejecutado |
+| F04 | S · Suplantación | Token falsificado, vencido o emitido para otra API | Algoritmos permitidos, iss y aud verificados, tolerancia de reloj acotada | Algoritmos permitidos; Emisor y audiencia; Tolerancia de reloj | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F05 | S · Suplantación | Clave pública falsa (jku arbitrario o kid desconocido) | JWKS preconfigurado; rechazar claves no verificables | Clave JWKS desconocida; Caché del JWKS | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F06 | S · Suplantación | Llamada directa al backend que evita Gateway, token y cuota | Backend no alcanzable desde internet; canal autenticado | Acceso directo desde internet | [V10](Validacion.md#v10) | guía manual, no ejecutado |
+| F07 | E · Elevación de privilegios | Decisión permisiva cuando el PDP falla | Denegar por defecto | Decisión por defecto | [V09](Validacion.md#v09) | guía manual, no ejecutado |
+| F07 | E · Elevación de privilegios | Acceso a un objeto de otro tenant (BOLA) | Autorización por objeto con tenant de la identidad verificada | Autorización por objeto; Origen del tenant | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F08 | T · Manipulación | Inyección o filtro de tenant omitido en la consulta | Consultas parametrizadas, filtro por tenant y rol de solo lectura | Consultas parametrizadas; Filtro por tenant; Rol de la base | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F09 | I · Divulgación de información | Exceso de datos o atributos internos en la respuesta | Allowlist de campos de respuesta | Respuesta permitida | [V04](Validacion.md#v04) | escrito, no ejecutado |
+| F10 | R · Repudio | Decisiones sin rastro o fuga de secretos hacia el SIEM | Eventos sin token ni payload y cobertura vigilada | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F10 | R · Repudio | Decisiones de objeto sin rastro | Evento del backend con la decisión, sin payload | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
+
 ## Detalle de interfaces y datos
 
 Tabla completa de flujos (generada desde `arquitectura.json`; los campos de telemetría coinciden con `config.yaml`):
@@ -380,19 +421,23 @@ Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u oblig
 | Algoritmos permitidos | `RS256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
 | Emisor y audiencia | `iss y aud verificados` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
 | Clave JWKS desconocida | `rechazar si no es verificable` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V08 |
+| Caché del JWKS | `300 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
 | Cuota por sujeto | `60 por minuto` | Gateway | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API4:2023 (la existencia de cuota; el valor es hipótesis) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Timeout de solicitud | `2000 ms` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| Autorización por objeto | `obligatoria` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3, AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Tamaño máximo de encabezados | `8192 bytes` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 (límites de tamaño de entrada; el valor es hipótesis) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Orígenes CORS permitidos | `lista vacía` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) · API8:2023 (configuración incorrecta de seguridad) | sugerido | identificada, sin contrastar con la cláusula | — |
+| Autorización por objeto | `requerida por el patrón` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3, AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Origen del tenant | `contexto de identidad verificado` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Decisión por defecto | `denegar` | Backend | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | V09 |
 | Respuesta permitida | `solo id y name` | Backend | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API3:2023 | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Acceso directo desde internet | `denegado` | Backend | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
 | Consultas parametrizadas | `sí` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Filtro por tenant | `obligatorio` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Filtro por tenant | `requerido por el patrón` | Base de datos | [OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/) · API1:2023 | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Rol de la base | `solo lectura del recurso` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado en este README) | sugerido | identificada, sin contrastar con la cláusula | — |
 | TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 (citado en este README); [NIST SP 800-52 Rev.2](https://csrc.nist.gov/pubs/sp/800/52/r2/final) · soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto) | sugerido | identificada, sin contrastar con la cláusula | — |
 | Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+| Retención de eventos | `90 días` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
@@ -409,19 +454,23 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Algoritmos permitidos | `RS256` | lista explícita de algoritmos asimétricos; nunca `none` ni HS* con clave pública (RFC 8725 3.1). RS256 es elección de este patrón, no mandato del RFC | Aceptar `none` o confundir algoritmos permite falsificar tokens. | Cambiar de algoritmo exige coordinar el Authorization Server y el Gateway. | V02 |
 | Emisor y audiencia | `iss y aud verificados` | verificar siempre iss y aud contra valores fijos (RFC 8725 3.8 y 3.9) | Aceptar tokens emitidos para otro servicio (confused deputy). | Un error de configuración del aud rechaza todo el tráfico legítimo. | V02 |
 | Clave JWKS desconocida | `rechazar si no es verificable` | rechazar si la clave no se puede verificar; refresco acotado, sin bucles | Refrescar sin límite o confiar en claves de origen arbitrario permite DoS o aceptar claves hostiles. | Una rotación mal coordinada genera 401 masivos hasta que la caché se actualice. | V08 |
+| Caché del JWKS | `300 s` | acotada: lo bastante corta para que una rotación o revocación de claves se propague, y con refresco limitado para no depender del JWKS en cada petición (criterio de ingeniería) | Una clave comprometida o rotada sigue aceptándose hasta que expire la caché. | Más consultas al JWKS: carga y dependencia de su disponibilidad. | V08 |
 | Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a clientes legítimos. | — |
 | Cuota por sujeto | `60 por minuto` | definir por capacidad y costo de negocio; la existencia de cuota es el requisito (API4:2023), el valor es de cada API | Abuso, scraping y costo descontrolado. | Bloquea lotes y picos legítimos con 429. | V05 |
 | Timeout de solicitud | `2000 ms` | acotado según el percentil alto de la operación legítima (criterio de ingeniería) | Conexiones lentas agotan recursos del Gateway. | Corta operaciones legítimas lentas. | — |
-| Autorización por objeto | `obligatoria` | obligatoria en cada acceso a un objeto (API1:2023) | BOLA: un usuario lee objetos de otros. | Consultar el PDP por objeto agrega latencia y dependencia. | V03 |
+| Tamaño máximo de encabezados | `8192 bytes` | límite explícito y bajo para encabezados y cuerpo, ajustado al uso real (criterio de ingeniería) | Entradas enormes agotan memoria o CPU del Gateway. | Rechaza tokens grandes o cookies legítimas (error 431/400). | — |
+| Orígenes CORS permitidos | `lista vacía` | sin CORS para clientes que no son navegador; si hay una aplicación web, lista explícita de orígenes, nunca `*` con credenciales | Cualquier sitio puede invocar la API desde el navegador de la víctima. | Una aplicación web legítima queda bloqueada hasta registrar su origen. | — |
+| Autorización por objeto | `requerida por el patrón` | obligatoria en cada acceso a un objeto (API1:2023) | BOLA: un usuario lee objetos de otros. | Consultar el PDP por objeto agrega latencia y dependencia. | V03 |
 | Origen del tenant | `contexto de identidad verificado` | derivado solo de la identidad verificada, nunca de un parámetro del cliente | El cliente elige su tenant y accede a datos ajenos. | Sin costo relevante. | V03 |
 | Decisión por defecto | `denegar` | denegar ante ausencia de regla o falla del PDP (AC-3) | Un fallo del PDP concede acceso por defecto. | Si el PDP cae, el servicio queda no disponible salvo un modo de degradación autorizado. | V09 |
 | Respuesta permitida | `solo id y name` | allowlist explícita de campos (API3:2023) | Se exponen atributos internos. | Todo campo nuevo requiere cambiar el contrato. | V04 |
 | Acceso directo desde internet | `denegado` | denegado; el backend solo es alcanzable desde el Gateway | Se evita el Gateway y con él token, cuota y esquema. | Diagnosticar desde fuera exige un canal de operación aparte. | V10 |
 | Consultas parametrizadas | `sí` | siempre; sin concatenar entrada del cliente | Inyección de consultas. | Sin costo relevante. | V03 |
-| Filtro por tenant | `obligatorio` | obligatorio en toda consulta, idealmente reforzado en la base | Fuga entre tenants si un desarrollador olvida el filtro. | Las consultas administrativas necesitan otro canal con control propio. | V03 |
+| Filtro por tenant | `requerido por el patrón` | obligatorio en toda consulta, idealmente reforzado en la base | Fuga entre tenants si un desarrollador olvida el filtro. | Las consultas administrativas necesitan otro canal con control propio. | V03 |
 | Rol de la base | `solo lectura del recurso` | mínimo privilegio: solo lectura del recurso (AC-6) | Si el backend se compromete, se puede escribir o borrar. | Las operaciones de escritura necesitan otro rol y otra revisión. | — |
 | TLS preferido y verificación de pares | `1.3 con verify_peer activo` | TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión | Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar. | Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada. | — |
 | Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | nunca registrar token, code_verifier, payload ni header Authorization | Quien lea el SIEM obtiene credenciales utilizables. | Menos contexto forense: se compensa con request_id y hashes. | V07 |
+| Retención de eventos | `90 días` | definida por el requisito aplicable; por ejemplo, PCI DSS 4.0.1 (req. 10.5.1) pide 12 meses con 3 inmediatos solo para entidades en su alcance (dato verificado solo por resúmenes de búsqueda) | Retención corta: no se puede investigar un incidente tardío ni cumplir un requisito formal. | Retención larga: más costo y más datos personales conservados sin necesidad. | — |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -482,6 +531,24 @@ flowchart LR
 - PDP no disponible: denegar operación protegida salvo modo de degradación específicamente autorizado y evaluado.
 - BD indisponible: respuesta 503 sin detalles internos. No reintentar operaciones no idempotentes sin protección.
 - Cuota: 429, Retry-After cuando proceda; dimensionar por capacidad y costo de negocio.
+
+## Riesgo residual y límites
+
+- **Revocación:** un JWT autocontenido no se puede revocar antes de que venza; la mitigación es la vigencia corta, con el costo de más renovaciones.
+- **Cobertura de OWASP API Security 2023:** este patrón cubre API1, API2, API3, API4 y API9, más la pérdida de telemetría y parte de API8 (CORS y límites). **No cubre** API5 (autorización a nivel de función), API6 (flujos de negocio sensibles), API7 (SSRF) ni API10 (consumo inseguro de APIs); son patrones hermanos de la capacidad.
+- **Dependencias:** si el PDP o el JWKS fallan, el patrón deniega o rechaza; la disponibilidad del servicio depende de ellos.
+- **Supuestos:** el Authorization Server es confiable, la red del backend está cerrada y los relojes están sincronizados.
+- **404 uniforme:** evita revelar la existencia de objetos, pero dificulta el diagnóstico de soporte.
+- **Valores:** los números son hipótesis de laboratorio; las cláusulas están sin contrastar con su texto; ninguna prueba se ejecutó contra un entorno real.
+
+## Adopción
+
+1. Inventariar la API, sus datos y sus consumidores; asignar dueño.
+2. Elegir el Authorization Server y registrar los clientes (redirect URI exacta, PKCE S256).
+3. Convertir la parametría del laboratorio en política propia: cada valor lo aprueba un responsable competente, con su fundamento contrastado.
+4. Implementar Gateway, backend, base y telemetría según las vistas de arquitectura.
+5. Ejecutar los casos de `Validacion.md` en un laboratorio autorizado y guardar la evidencia (versión, fecha, ejecutor, artefactos sin secretos).
+6. Revisar con seguridad de la información y promover por el control de cambios de ATLAS.
 
 ## Estándares y fundamentos técnicos
 
