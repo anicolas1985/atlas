@@ -1,24 +1,19 @@
 # Validación — Responsabilidad compartida en almacenamiento
 
-[Patrón](README.md) · [Baseline](Baseline.md)
+[Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados.
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
-| Caso | Estímulo | Criterio observable |
-|---|---|---|
-| V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica resource_id, public_access, config_version, audit_ref y F04 queda correlacionado. |
-| V02 | Configuración pública por error en ambiente controlado | Bloquear o detectar según control configurado y verificar remediación |
-| V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. |
+<!-- atlas:casos -->
+| ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
+|---|---|---|---|---|
+| <a id="v01"></a>V01 | Intentar leer un objeto sin identidad y crear una política pública | Lectura rechazada; la política pública se bloquea | Respuesta y registro de acceso | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Con una identidad de solo lectura, intentar escribir y listar otros contenedores | Denegado | Registro de acceso | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Intentar acceder sin cifrado | Rechazado | Registro de acceso | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Comprobar que los objetos están cifrados y que la clave rota | Cifrado activo; rotación dentro del plazo | Configuración del servicio y de la clave | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Borrar un objeto de laboratorio y recuperarlo | Se recupera la versión anterior | Historial de versiones | Manual (guía en la colección y aquí) |
+| <a id="v06"></a>V06 | Intentar purgar versiones sin aprobación | Se rechaza o queda pendiente | Registro de aprobaciones | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Revisar el registro de acceso a datos tras V01 a V06 | Eventos con principal y operación, sin contenido ni claves | Muestra de eventos | Manual (guía en la colección y aquí) |
+<!-- /atlas:casos -->
 
-```mermaid
-flowchart LR
- T["V01 / V02 / V03"] --> P["Control de configuración del cliente"]
- P --> D["Resultado en Servicio gestionado"]
- P --> E["Evidencia F04"]
- D --> V{"Criterio cumplido"}
- E --> V
- V -->|Sí| R["Registrar resultado observado"]
- V -->|No| F["Hallazgo, corrección y retest"]
-```
-
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

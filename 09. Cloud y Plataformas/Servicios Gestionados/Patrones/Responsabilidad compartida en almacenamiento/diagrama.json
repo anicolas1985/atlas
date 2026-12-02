@@ -1,0 +1,107 @@
+{
+  "historia": {
+    "problema": "Un equipo crea un bucket de almacenamiento para reportes. Por comodidad queda con acceso público «temporal» que nadie retira. El proveedor garantiza que el servicio está bien operado, pero la configuración era del equipo: un buscador indexa los reportes y aparecen datos de clientes en Internet.",
+    "idea": "El proveedor protege la infraestructura; el cliente responde de la configuración y del acceso. El patrón convierte esa frontera en una lista: qué se bloquea por defecto, quién accede con qué mínimo, cómo se cifra, cómo se recupera y qué se registra, y cada punto tiene una prueba."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Cerrar lo público",
+      "pregunta": "¿Puede alguien sin identidad leer este almacenamiento?",
+      "si_falla": "los datos aparecen en Internet.",
+      "controles": [
+        {
+          "nombre": "Bloqueo de acceso público",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Permisos mínimos",
+      "pregunta": "¿Cada identidad tiene solo lo que necesita?",
+      "si_falla": "una identidad comprometida lee todo.",
+      "controles": [
+        {
+          "nombre": "Permisos mínimos",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Proteger el dato",
+      "pregunta": "¿Está cifrado en tránsito y en reposo?",
+      "si_falla": "se lee el dato en la red o en el medio.",
+      "controles": [
+        {
+          "nombre": "TLS obligatorio",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Cifrado en reposo",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Poder recuperar",
+      "pregunta": "¿Se puede volver atrás tras un borrado?",
+      "si_falla": "una pérdida es definitiva.",
+      "controles": [
+        {
+          "nombre": "Versionado y retención",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Purga con aprobación",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Cada acceso a datos deja rastro sin el contenido?",
+      "si_falla": "no se puede investigar un incidente.",
+      "controles": [
+        {
+          "nombre": "Registro de acceso a datos",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas",
+      "items": [
+        {
+          "nombre": "Exposición pública",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Permisos excesivos",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Lectura en tránsito o en reposo",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Borrado sin recuperación",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "Responsabilidad compartida (CSA y proveedor)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

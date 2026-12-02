@@ -1,0 +1,122 @@
+{
+  "nombre": "Responsabilidad compartida en almacenamiento",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Acceso público",
+      "preparacion": "Intentar leer un objeto sin identidad y crear una política pública",
+      "criterio": "Lectura rechazada; la política pública se bloquea",
+      "evidencia": "Respuesta y registro de acceso",
+      "modo": "manual",
+      "parametros": [
+        "Bloqueo de acceso público"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer un objeto de laboratorio sin credenciales.",
+        "Intentar aplicar una política que haga público el contenedor.",
+        "Esperado: ambos se rechazan por el bloqueo a nivel de cuenta."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Permisos excesivos",
+      "preparacion": "Con una identidad de solo lectura, intentar escribir y listar otros contenedores",
+      "criterio": "Denegado",
+      "evidencia": "Registro de acceso",
+      "modo": "manual",
+      "parametros": [
+        "Permisos mínimos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una identidad de laboratorio con permiso de lectura de un solo contenedor, intentar escribir y listar otros.",
+        "Esperado: ambas operaciones se deniegan."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Conexión sin TLS",
+      "preparacion": "Intentar acceder sin cifrado",
+      "criterio": "Rechazado",
+      "evidencia": "Registro de acceso",
+      "modo": "manual",
+      "parametros": [
+        "TLS obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una operación por una conexión sin TLS.",
+        "Esperado: el servicio la rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Cifrado y rotación",
+      "preparacion": "Comprobar que los objetos están cifrados y que la clave rota",
+      "criterio": "Cifrado activo; rotación dentro del plazo",
+      "evidencia": "Configuración del servicio y de la clave",
+      "modo": "manual",
+      "parametros": [
+        "Cifrado en reposo",
+        "Rotación de la clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la configuración de cifrado del contenedor y de la clave.",
+        "Esperado: el cifrado está activo y la fecha de rotación está dentro del plazo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Borrado y recuperación",
+      "preparacion": "Borrar un objeto de laboratorio y recuperarlo",
+      "criterio": "Se recupera la versión anterior",
+      "evidencia": "Historial de versiones",
+      "modo": "manual",
+      "parametros": [
+        "Versionado y retención"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Borrar un objeto de laboratorio.",
+        "Recuperar la versión anterior.",
+        "Esperado: la versión se recupera dentro de la retención."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Purga con aprobación",
+      "preparacion": "Intentar purgar versiones sin aprobación",
+      "criterio": "Se rechaza o queda pendiente",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "manual",
+      "parametros": [
+        "Purga con aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar purgar versiones sin la aprobación definida.",
+        "Esperado: la purga se rechaza o queda pendiente de aprobación."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Registro sin contenido",
+      "preparacion": "Revisar el registro de acceso a datos tras V01 a V06",
+      "criterio": "Eventos con principal y operación, sin contenido ni claves",
+      "evidencia": "Muestra de eventos",
+      "modo": "manual",
+      "parametros": [
+        "Registro de acceso a datos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar contenido de objetos y claves de acceso en los eventos.",
+        "Esperado: ninguno aparece; sí aparecen principal, operación y referencia del objeto."
+      ]
+    }
+  ]
+}

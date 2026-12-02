@@ -1,0 +1,196 @@
+{
+  "zonas": [
+    {
+      "id": "PRN",
+      "nombre": "Principales",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "👤 Usuario o servicio",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "CLI",
+      "nombre": "Responsabilidad del cliente",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "IAM",
+          "nombre": "🔑 Control de acceso<br/>permisos y bloqueo público"
+        },
+        {
+          "id": "K",
+          "nombre": "🗝️ Gestión de claves",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "PRV",
+      "nombre": "Servicio del proveedor",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "S",
+          "nombre": "🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Registro de acceso",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "P",
+      "a": "IAM",
+      "etiqueta": "solicitud de lectura o escritura",
+      "vista": "acceso",
+      "interfaz": "HTTPS · API del almacenamiento",
+      "campos": "principal, operación, objeto",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Permisos mínimos por identidad; sin principales con comodín; sin acceso público.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Exposición pública del contenido por una configuración permisiva",
+          "mitigacion": "Bloqueo de acceso público a nivel de cuenta",
+          "parametros": [
+            "Bloqueo de acceso público"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Identidades con permisos de sobra o principales con comodín",
+          "mitigacion": "Permisos mínimos y sin comodines",
+          "parametros": [
+            "Permisos mínimos"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "IAM",
+      "a": "S",
+      "etiqueta": "operación sobre el objeto",
+      "vista": "acceso",
+      "interfaz": "HTTPS · TLS obligatorio",
+      "campos": "objeto, operación, metadatos",
+      "clasificacion": "🔒 dato del cliente",
+      "validacion": "Solo conexiones cifradas; el dato viaja protegido.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Lectura del tráfico en tránsito",
+          "mitigacion": "TLS obligatorio",
+          "parametros": [
+            "TLS obligatorio"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "S",
+      "a": "K",
+      "etiqueta": "cifrado y descifrado",
+      "vista": "proteccion",
+      "interfaz": "Llamada a la gestión de claves",
+      "campos": "referencia de clave, solicitud de cifrado",
+      "clasificacion": "🔒 clave",
+      "validacion": "La clave no sale de la gestión de claves; el acceso a la clave se audita.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Datos legibles si se accede al medio físico o a una copia",
+          "mitigacion": "Cifrado en reposo con clave gestionada y rotación",
+          "parametros": [
+            "Cifrado en reposo",
+            "Rotación de la clave"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "S",
+      "a": "L",
+      "etiqueta": "evento de acceso a datos",
+      "vista": "proteccion",
+      "interfaz": "Canal de auditoría autorizado",
+      "campos": "timestamp (UTC), request_id, principal, operación, referencia del objeto, decisión",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca el contenido del objeto ni claves de acceso; verificar cobertura.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Accesos a datos sin rastro",
+          "mitigacion": "Registro de eventos de datos activado",
+          "parametros": [
+            "Registro de acceso a datos"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "IAM",
+      "a": "S",
+      "etiqueta": "borrado y versiones",
+      "vista": "proteccion",
+      "interfaz": "HTTPS · TLS obligatorio",
+      "campos": "operación de borrado, versión del objeto",
+      "clasificacion": "🔒 dato del cliente",
+      "validacion": "El versionado y la aprobación de purga permiten recuperar.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Borrado o sobrescritura accidental o maliciosa",
+          "mitigacion": "Versionado, retención y aprobación para purgar",
+          "parametros": [
+            "Versionado y retención",
+            "Purga con aprobación"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "acceso",
+      "titulo": "1. Quién accede y cómo",
+      "texto": "La solicitud pasa primero por el control de acceso del cliente (F01), que bloquea el acceso público y aplica permisos mínimos. Solo entonces llega al almacenamiento, por TLS (F02)."
+    },
+    {
+      "id": "proteccion",
+      "titulo": "2. Cómo se protege y se vigila",
+      "texto": "El almacenamiento cifra con una clave gestionada (F03) y registra cada acceso a datos (F04)."
+    }
+  ]
+}

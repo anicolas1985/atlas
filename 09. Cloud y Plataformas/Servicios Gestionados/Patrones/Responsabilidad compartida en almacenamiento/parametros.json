@@ -1,0 +1,199 @@
+{
+  "componentes": [
+    {
+      "nombre": "Control de acceso del cliente",
+      "artefactos": [
+        {
+          "nombre": "Bloqueo público y permisos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso público",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Permisos excesivos",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Conexión sin TLS",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Almacenamiento y claves",
+      "artefactos": [
+        {
+          "nombre": "Cifrado, versionado y retención",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cifrado y rotación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Borrado y recuperación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Purga con aprobación",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de acceso",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro sin contenido",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Bloqueo de acceso público",
+      "valor": "activo a nivel de cuenta",
+      "componente": "Control de acceso del cliente",
+      "fundamento": [
+        {
+          "marco": "Cloud Security Alliance",
+          "clausula": "responsabilidad del cliente sobre la configuración (versión sin contrastar)",
+          "enlace": "https://cloudsecurityalliance.org/research/guidance"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "bloquear el acceso público a nivel de cuenta; las excepciones, por aprobación y con caducidad",
+      "riesgo_laxo": "Datos expuestos en Internet por una configuración local.",
+      "riesgo_estricto": "Casos legítimos de publicación necesitan un camino de excepción."
+    },
+    {
+      "nombre": "Permisos mínimos",
+      "valor": "por identidad, sin comodines",
+      "componente": "Control de acceso del cliente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "permisos por identidad y por operación; sin principales con «*»",
+      "riesgo_laxo": "Una identidad comprometida accede a todo.",
+      "riesgo_estricto": "Más políticas que mantener."
+    },
+    {
+      "nombre": "TLS obligatorio",
+      "valor": "requerido",
+      "componente": "Control de acceso del cliente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "rechazar las conexiones sin TLS; la versión mínima la fija la política de la organización",
+      "riesgo_laxo": "El tráfico se lee o altera en la red.",
+      "riesgo_estricto": "Clientes antiguos dejan de conectar."
+    },
+    {
+      "nombre": "Cifrado en reposo",
+      "valor": "activo",
+      "componente": "Almacenamiento y claves",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "cifrar en reposo con una clave gestionada; quién controla la clave lo decide el riesgo",
+      "riesgo_laxo": "Los datos son legibles desde una copia o el medio.",
+      "riesgo_estricto": "Dependencia de la gestión de claves."
+    },
+    {
+      "nombre": "Rotación de la clave",
+      "valor": "365 días",
+      "componente": "Almacenamiento y claves",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "rotación periódica; el plazo es criterio de ingeniería (hipótesis)",
+      "riesgo_laxo": "Una clave comprometida sirve durante años.",
+      "riesgo_estricto": "Rotar con frecuencia aumenta la carga operativa."
+    },
+    {
+      "nombre": "Versionado y retención",
+      "valor": "90 días",
+      "componente": "Almacenamiento y claves",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "versionado activo y retención definida; el plazo lo fija el requisito aplicable (criterio a resolver)",
+      "riesgo_laxo": "Un borrado o sobrescritura no se puede recuperar.",
+      "riesgo_estricto": "Retener de más aumenta el costo y la exposición de datos."
+    },
+    {
+      "nombre": "Purga con aprobación",
+      "valor": "requerida",
+      "componente": "Almacenamiento y claves",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "purgar versiones o desactivar el versionado exige aprobación",
+      "riesgo_laxo": "Una cuenta comprometida destruye los datos y las copias.",
+      "riesgo_estricto": "Demora operativa en limpiezas legítimas."
+    },
+    {
+      "nombre": "Registro de acceso a datos",
+      "valor": "activo",
+      "componente": "Registro de acceso",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "registrar lecturas y escrituras de objetos con el principal y la operación",
+      "riesgo_laxo": "No se puede investigar quién accedió.",
+      "riesgo_estricto": "Volumen y costo del registro."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "contenido y claves de acceso",
+      "componente": "Registro de acceso",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "nunca registrar el contenido del objeto ni claves de acceso",
+      "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con la referencia del objeto."
+    }
+  ]
+}
