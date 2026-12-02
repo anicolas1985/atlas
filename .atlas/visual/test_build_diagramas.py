@@ -105,5 +105,32 @@ class PruebasParametria(unittest.TestCase):
         self.assertNotIn("viejo", nuevo)
 
 
+ARQ = {
+    "zonas": [{"id": "A", "nombre": "Zona A", "tipo": "borde", "nodos": [{"id": "X", "nombre": "X"}, {"id": "Y", "nombre": "Y", "forma": "datos"}]},
+              {"id": "B", "nombre": "Zona B", "tipo": "aplicacion", "nodos": [{"id": "Z", "nombre": "Z"}]}],
+    "flujos": [{"id": "F01", "de": "X", "a": "Z", "etiqueta": "pide", "vista": "uno"},
+               {"id": "F02", "de": "Y", "a": "Z", "etiqueta": "avisa", "vista": "dos", "tipo": "telemetria"}],
+    "vistas": [{"id": "uno", "titulo": "Uno", "texto": "t1"}, {"id": "dos", "titulo": "Dos", "texto": "t2"}],
+}
+
+
+class PruebasArquitectura(unittest.TestCase):
+    def test_cada_vista_solo_trae_sus_flujos_y_nodos(self):
+        uno = b.construir_arquitectura(ARQ, "uno")
+        self.assertIn('X -->|"F01 · pide"| Z', uno)
+        self.assertNotIn("F02", uno)
+        self.assertNotIn("Y[", uno)  # nodo que no participa en la vista
+        self.assertIn("linkStyle 0", uno)  # el índice se recalcula por vista
+        dos = b.construir_arquitectura(ARQ, "dos")
+        self.assertIn('Y -.->|"F02 · avisa"| Z', dos)
+        self.assertIn("[(", dos)  # forma de datos
+
+    def test_vistas_markdown_incluye_titulos_y_leyenda(self):
+        v = b.vistas_arquitectura(ARQ)
+        self.assertEqual(v.count("```mermaid"), 2)
+        self.assertIn("**Uno**", v)
+        self.assertIn("_Zonas:", v)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -31,3 +31,9 @@ Reglas de maquetación que descubrimos con Mermaid (dagre):
 - Los controles de una columna se apilan con enlaces invisibles `~~~`; un nodo separador invisible deja aire bajo el título.
 - No se dibuja flecha de retorno del ciclo de mejora: rompe el orden de lectura (la etapa 5 pasaba a la izquierda). Se dice en la leyenda.
 - Los `click` pueden estar bloqueados según el visor (reportes de la comunidad de GitHub, sin confirmar por GitHub): por eso existe la tabla con enlaces relativos.
+
+## Arquitectura en vistas (`arquitectura.json`)
+
+Un diagrama con todos los flujos (11 flechas rotuladas, zonas cruzadas) es bonito pero difícil de entender. El generador produce **una vista por idea** a partir de `arquitectura.json`: cada flujo declara su `vista` y cada vista dibuja solo esos flujos y los nodos que tocan. Las vistas de API REST son: el camino de la petición, la identidad y la telemetría. Cada una lleva una frase que dice qué leer.
+
+Convenciones: zonas de confianza con color (rojo no confiable, naranja borde, azul identidad, verde aplicación, gris observabilidad), forma por tipo de componente (actor, datos, decisión, documento), trazo continuo para la petición, punteado azul para identidad y punteado naranja para telemetría. Marcadores: `<!-- atlas:arquitectura -->`.

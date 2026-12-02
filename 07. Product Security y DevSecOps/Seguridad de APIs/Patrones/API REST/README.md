@@ -147,40 +147,100 @@ flowchart LR
 
 ## Arquitectura
 
-El mismo recorrido, visto por zonas de confianza. Los códigos F01–F10 son los flujos que detalla la sección «Detalle de interfaces y datos».
+El mismo recorrido, visto por zonas de confianza.
+
+<!-- atlas:arquitectura -->
+**1. El camino de la petición**
+
+Cómo viaja `GET /v1/resources/r-123` desde el cliente hasta el dato y vuelve: cada salto es una capa que puede rechazarla.
 
 ```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph EXT["Zona no confiable"]
- C["Cliente"]
+ subgraph EXT["Zona no confiable<br/>&nbsp;"]
+  C(["👤 Cliente"])
  end
- subgraph IAM["Identidad"]
- AS["Authorization Server"]
- J["JWKS"]
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  W["🛡️ WAF<br/>protección volumétrica"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
  end
- subgraph EDGE["Borde"]
- W["WAF / protección volumétrica"]
- G["Gateway: token, cuota y esquema"]
+ subgraph APP["Zona de aplicación<br/>&nbsp;"]
+  B["⚙️ Backend<br/>autorización por objeto"]
+  P{{"⚖️ Política de acceso"}}
+  DB[("🗄️ Datos por tenant")]
  end
- subgraph APP["Zona de aplicación"]
- B["Backend: autorización de objeto"]
- P["Política de acceso"]
- DB[("Datos por tenant")]
- end
- subgraph OPS["Observabilidad segregada"]
- L["Colector y SIEM"]
- end
- C -->|"F01 OAuth PKCE"| AS
- AS -->|"F02 access token"| C
- C -->|"F03 HTTPS GET + Bearer"| W
- W -->|"F04 TLS"| G
- G -->|"F05 HTTPS JWKS"| J
- G -->|"F06 TLS autenticado"| B
- B -->|"F07 sujeto, acción, objeto"| P
- B -->|"F08 consulta parametrizada"| DB
- G -->|"F10 evento sin token"| L
- B -->|"F10 decisión sin payload"| L
+ C -->|"F03 · GET + Bearer"| W
+ W -->|"F04 · TLS"| G
+ G -->|"F06 · TLS autenticado"| B
+ B -->|"F07 · ¿permitido?"| P
+ B -->|"F08 · consulta parametrizada"| DB
+ DB -->|"F09 · id y name"| B
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px
+ linkStyle 0 stroke:#003459,stroke-width:1.6px
+ linkStyle 1 stroke:#003459,stroke-width:1.6px
+ linkStyle 2 stroke:#003459,stroke-width:1.6px
+ linkStyle 3 stroke:#003459,stroke-width:1.6px
+ linkStyle 4 stroke:#003459,stroke-width:1.6px
+ linkStyle 5 stroke:#003459,stroke-width:1.6px
 ```
+
+**2. Cómo se obtiene y se comprueba la identidad**
+
+El cliente consigue su token en el Authorization Server (F01–F02). El Gateway no le pregunta al servidor en cada petición: valida la firma con las claves públicas del JWKS (F05).
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph EXT["Zona no confiable<br/>&nbsp;"]
+  C(["👤 Cliente"])
+ end
+ subgraph IAM["Identidad<br/>&nbsp;"]
+  AS["🔑 Authorization Server"]
+  J[/"📜 JWKS<br/>claves públicas"/]
+ end
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
+ end
+ C -->|"F01 · login OAuth + PKCE"| AS
+ AS -->|"F02 · access token"| C
+ G -.->|"F05 · claves públicas"| J
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
+ linkStyle 0 stroke:#003459,stroke-width:1.6px
+ linkStyle 1 stroke:#003459,stroke-width:1.6px
+ linkStyle 2 stroke:#007EA7,stroke-width:1.6px
+```
+
+**3. Qué queda registrado**
+
+Gateway y Backend envían un evento por cada decisión, sin token ni datos de negocio (F10), a una zona de observabilidad separada.
+
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
+ end
+ subgraph APP["Zona de aplicación<br/>&nbsp;"]
+  B["⚙️ Backend<br/>autorización por objeto"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Colector y SIEM")]
+ end
+ G -.->|"F10 · evento sin token"| L
+ B -.->|"F10 · decisión sin payload"| L
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px
+ linkStyle 0 stroke:#f59e0b,stroke-width:1.6px
+ linkStyle 1 stroke:#f59e0b,stroke-width:1.6px
+```
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
 
 El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
 

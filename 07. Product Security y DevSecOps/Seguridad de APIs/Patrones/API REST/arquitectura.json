@@ -1,0 +1,179 @@
+{
+  "zonas": [
+    {
+      "id": "EXT",
+      "nombre": "Zona no confiable",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "👤 Cliente",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "IAM",
+      "nombre": "Identidad",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AS",
+          "nombre": "🔑 Authorization Server"
+        },
+        {
+          "id": "J",
+          "nombre": "📜 JWKS<br/>claves públicas",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "EDGE",
+      "nombre": "Borde",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "W",
+          "nombre": "🛡️ WAF<br/>protección volumétrica"
+        },
+        {
+          "id": "G",
+          "nombre": "🚪 Gateway<br/>token · cuota · esquema"
+        }
+      ]
+    },
+    {
+      "id": "APP",
+      "nombre": "Zona de aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "⚙️ Backend<br/>autorización por objeto"
+        },
+        {
+          "id": "P",
+          "nombre": "⚖️ Política de acceso",
+          "forma": "decision"
+        },
+        {
+          "id": "DB",
+          "nombre": "🗄️ Datos por tenant",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Colector y SIEM",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "C",
+      "a": "AS",
+      "etiqueta": "login OAuth + PKCE",
+      "vista": "identidad"
+    },
+    {
+      "id": "F02",
+      "de": "AS",
+      "a": "C",
+      "etiqueta": "access token",
+      "vista": "identidad"
+    },
+    {
+      "id": "F03",
+      "de": "C",
+      "a": "W",
+      "etiqueta": "GET + Bearer",
+      "vista": "peticion"
+    },
+    {
+      "id": "F04",
+      "de": "W",
+      "a": "G",
+      "etiqueta": "TLS",
+      "vista": "peticion"
+    },
+    {
+      "id": "F05",
+      "de": "G",
+      "a": "J",
+      "etiqueta": "claves públicas",
+      "tipo": "identidad",
+      "vista": "identidad"
+    },
+    {
+      "id": "F06",
+      "de": "G",
+      "a": "B",
+      "etiqueta": "TLS autenticado",
+      "vista": "peticion"
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "P",
+      "etiqueta": "¿permitido?",
+      "vista": "peticion"
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "DB",
+      "etiqueta": "consulta parametrizada",
+      "vista": "peticion"
+    },
+    {
+      "id": "F09",
+      "de": "DB",
+      "a": "B",
+      "etiqueta": "id y name",
+      "vista": "peticion"
+    },
+    {
+      "id": "F10",
+      "de": "G",
+      "a": "L",
+      "etiqueta": "evento sin token",
+      "tipo": "telemetria",
+      "vista": "telemetria"
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión sin payload",
+      "tipo": "telemetria",
+      "vista": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "peticion",
+      "titulo": "1. El camino de la petición",
+      "texto": "Cómo viaja `GET /v1/resources/r-123` desde el cliente hasta el dato y vuelve: cada salto es una capa que puede rechazarla."
+    },
+    {
+      "id": "identidad",
+      "titulo": "2. Cómo se obtiene y se comprueba la identidad",
+      "texto": "El cliente consigue su token en el Authorization Server (F01–F02). El Gateway no le pregunta al servidor en cada petición: valida la firma con las claves públicas del JWKS (F05)."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "3. Qué queda registrado",
+      "texto": "Gateway y Backend envían un evento por cada decisión, sin token ni datos de negocio (F10), a una zona de observabilidad separada."
+    }
+  ]
+}

@@ -183,6 +183,69 @@ def paso_a_paso(datos):
     return "\n".join(out) if any(e.get("pregunta") for e in datos["etapas"]) else ""
 
 
+ZONAS = {  # tipo de zona -> (relleno, borde, leyenda)
+    "no_confiable": ("#fdecec", "#dc2626", "🟥 Zona no confiable"),
+    "borde": ("#fff4e5", "#f59e0b", "🟧 Borde"),
+    "identidad": ("#e0f2fe", "#007EA7", "🟦 Identidad"),
+    "aplicacion": ("#ecfdf5", "#22c55e", "🟩 Aplicación"),
+    "observabilidad": ("#f1f5f9", "#64748b", "⬜ Observabilidad"),
+}
+FORMAS = {"": '["{}"]', "actor": '(["{}"])', "datos": '[("{}")]', "decision": '{{{{"{}"}}}}', "doc": '[/"{}"/]'}
+TRAZOS = {  # tipo de flujo -> (estilo de línea Mermaid, color, leyenda)
+    "": ("-->", "#003459", "flujo de la petición"),
+    "identidad": ("-.->", "#007EA7", "consulta de identidad"),
+    "telemetria": ("-.->", "#f59e0b", "telemetría"),
+}
+
+
+def construir_arquitectura(datos, vista=None):
+    """Diagrama de arquitectura de UNA vista: solo los flujos de esa vista y los nodos que tocan.
+
+    Un diagrama con todos los flujos es ilegible; cada vista cuenta una sola idea.
+    """
+    flujos = [(i, f) for i, f in enumerate(datos["flujos"]) if vista is None or f.get("vista") == vista]
+    usados = {f["de"] for _, f in flujos} | {f["a"] for _, f in flujos}
+    lineas = [INIT, "flowchart LR"]
+    zonas = []
+    for z in datos["zonas"]:
+        nodos = [n for n in z["nodos"] if n["id"] in usados]
+        if not nodos:
+            continue
+        zonas.append(z)
+        lineas.append(f' subgraph {z["id"]}["{_etiqueta(z["nombre"])}<br/>&nbsp;"]')  # línea vacía: aire bajo el título
+        for n in nodos:
+            forma = FORMAS[n.get("forma", "")].format(n["nombre"].replace('"', "'"))
+            lineas.append(f'  {n["id"]}{forma}')
+        lineas.append(" end")
+    estilos = []
+    for k, (_, f) in enumerate(flujos):
+        linea, color, _ = TRAZOS[f.get("tipo", "")]
+        lineas.append(f' {f["de"]} {linea}|"{f["id"]} · {_etiqueta(f["etiqueta"])}"| {f["a"]}')
+        estilos.append(f" linkStyle {k} stroke:{color},stroke-width:1.6px")
+    for z in zonas:
+        relleno, borde, _ = ZONAS[z["tipo"]]
+        lineas.append(f" style {z['id']} fill:{relleno},stroke:{borde},stroke-width:1.5px")
+    lineas.extend(estilos)
+    return "\n".join(lineas)
+
+
+def vistas_arquitectura(datos):
+    """Markdown con una sección por vista (título, frase que dice qué leer y diagrama) y la leyenda."""
+    out = []
+    for v in datos.get("vistas", [{"id": None, "titulo": "", "texto": ""}]):
+        cab = f"**{v['titulo']}**\n\n{v['texto']}\n\n" if v["titulo"] else ""
+        out.append(f"{cab}```mermaid\n{construir_arquitectura(datos, v['id'])}\n```")
+    out.append(leyenda_arquitectura(datos))
+    return "\n\n".join(out)
+
+
+def leyenda_arquitectura(datos):
+    zonas = " · ".join(ZONAS[t][2] for t in dict.fromkeys(z["tipo"] for z in datos["zonas"]))
+    trazos = " · ".join(("línea continua" if t == "" else "línea punteada azul" if t == "identidad" else "línea punteada naranja")
+                        + f" = {TRAZOS[t][2]}" for t in dict.fromkeys(f.get("tipo", "") for f in datos["flujos"]))
+    return f"_Zonas: {zonas}. Flechas: {trazos}. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._"
+
+
 def construir_vista(datos, carpeta=""):
     """Contenido del bloque `atlas:diagrama`: relato, diagrama, grupos, paso a paso y enlaces."""
     leyenda = ("_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia"
@@ -258,7 +321,7 @@ def tabla_ingenieria(datos):
 
 
 def _carpetas(raiz):
-    return sorted({a.parent for n in ("diagrama.json", "parametros.json") for a in raiz.rglob(n)})
+    return sorted({a.parent for n in ("diagrama.json", "parametros.json", "arquitectura.json") for a in raiz.rglob(n)})
 
 
 def main(raiz, solo_comprobar):
@@ -270,6 +333,10 @@ def main(raiz, solo_comprobar):
         if (carpeta / "diagrama.json").exists():
             datos = json.loads((carpeta / "diagrama.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, construir_vista(datos, rel), INICIO, FIN, "diagrama")
+        if (carpeta / "arquitectura.json").exists():
+            datos = json.loads((carpeta / "arquitectura.json").read_text(encoding="utf8"))
+            texto = _reemplazar(texto, vistas_arquitectura(datos),
+                                "<!-- atlas:arquitectura -->", "<!-- /atlas:arquitectura -->", "arquitectura")
         if (carpeta / "parametros.json").exists():
             datos = json.loads((carpeta / "parametros.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, tabla_parametros(datos), "<!-- atlas:parametros -->",
