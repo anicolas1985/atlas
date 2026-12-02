@@ -1,0 +1,469 @@
+{
+  "info": {
+    "name": "API REST · casos V01–V10",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV05 · Cuota por sujeto (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa entre ellas.\n  2. Esperado: al menos una respuesta 429; en la última iteración la colección verifica que se vio un 429.\n  3. Revisar en el SIEM el conteo por sujeto.\nV07 · Pérdida de telemetría (Manual (guía en la colección y aquí)):\n  1. Interrumpir la fuente F10 (Gateway o Backend) en el laboratorio.\n  2. Medir el tiempo hasta la alerta de pérdida de cobertura en el SIEM y compararlo con el objetivo definido.\n  3. Restablecer la fuente y registrar la evidencia.\nV08 · Clave JWKS desconocida (Manual (guía en la colección y aquí)):\n  1. Cortar el acceso del Gateway al JWKS en el laboratorio.\n  2. Presentar un token con un kid que no esté en la caché.\n  3. Esperado: rechazo; el Gateway no acepta claves de origen arbitrario ni refresca sin límite.\nV09 · PDP no disponible (Manual (guía en la colección y aquí)):\n  1. Dejar no disponible el PDP en el laboratorio.\n  2. Pedir un objeto propio con un token válido.\n  3. Esperado: no se concede acceso protegido salvo un modo de degradación autorizado y evaluado.\nV10 · Acceso directo al backend (Manual (guía en la colección y aquí)):\n  1. Desde una red externa del laboratorio, intentar conectar al backend sin pasar por el Gateway.\n  2. Esperado: no alcanzable (sin respuesta o rechazo de red).\n  3. Guardar la evidencia de conectividad autorizada."
+  },
+  "item": [
+    {
+      "name": "V01 · Objeto propio",
+      "item": [
+        {
+          "name": "V01 · Objeto propio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V01 · Objeto propio: responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"V01: el cuerpo trae exactamente id, name\", function () { pm.expect(Object.keys(pm.response.json()).sort()).to.eql([\"id\", \"name\"]); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V02 · Token inválido",
+      "item": [
+        {
+          "name": "V02 · Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Sin token: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V02 · Token vencido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Token vencido: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_expirado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V02 · Audiencia distinta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Audiencia distinta: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_aud_incorrecta}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V02 · Algoritmo no permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Algoritmo no permitido: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_alg_no_permitido}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V02 · Firma inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Firma inválida: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_firma_invalida}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V03 · Objeto de otro tenant",
+      "item": [
+        {
+          "name": "V03 · Objeto del tenant B",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Objeto del tenant B: responde 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"V03: el cuerpo no revela datos\", function () { pm.expect(pm.response.json()).to.not.have.any.keys(\"id\", \"name\"); });",
+                  "pm.collectionVariables.set(\"v03_cuerpo\", pm.response.text());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_b}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_b}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V03 · Objeto inexistente (debe ser idéntico)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Objeto inexistente (debe ser idéntico): responde 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"V03: 404 uniforme, idéntico al de un objeto inexistente\", function () { pm.expect(pm.response.text()).to.eql(pm.collectionVariables.get(\"v03_cuerpo\")); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/r-no-existe-000",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "r-no-existe-000"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V04 · Sin atributos internos",
+      "item": [
+        {
+          "name": "V04 · Solo campos permitidos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V04 · Solo campos permitidos: responde 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"V04: no aparecen atributos internos\", function () { Object.keys(pm.response.json()).forEach(function (x) { pm.expect([\"id\", \"name\"]).to.include(x); }); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V05 · Cuota por sujeto",
+      "item": [
+        {
+          "name": "V05 · Ráfaga (ejecutar con Runner: iteraciones = cuota + 10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V05: responde 200 o 429\", function () { pm.expect([200, 429]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 429) { pm.collectionVariables.set(\"v05_429\", \"1\"); }",
+                  "if (pm.info.iterationCount > 1 && pm.info.iteration === pm.info.iterationCount - 1) { pm.test(\"V05: se vio al menos un 429\", function () { pm.expect(pm.collectionVariables.get(\"v05_429\")).to.eql(\"1\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/resources/{{recurso_a}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "resources",
+                "{{recurso_a}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V06 · Ruta no publicada",
+      "item": [
+        {
+          "name": "V06 · Ruta fuera del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V06 · Ruta fuera del catálogo: responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_a}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/ruta-no-publicada",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "ruta-no-publicada"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "v03_cuerpo",
+      "value": ""
+    },
+    {
+      "key": "v05_429",
+      "value": ""
+    }
+  ]
+}

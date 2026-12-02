@@ -16,7 +16,8 @@ import yaml
 RAIZ = Path(__file__).resolve().parent.parent
 CFG = yaml.safe_load((RAIZ / "config.yaml").read_text(encoding="utf8"))
 PARAMS = json.loads((RAIZ / "parametros.json").read_text(encoding="utf8"))["parametros"]
-VALIDACION = (RAIZ / "Validacion.md").read_text(encoding="utf8")
+CASOS = json.loads((RAIZ / "casos.json").read_text(encoding="utf8"))["casos"]
+IDS_CASOS = {c["id"] for c in CASOS}
 
 ASIMETRICOS = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "ES384", "ES512", "EdDSA"}
 PROHIBIDOS_EN_TELEMETRIA = {"authorization_header", "access_token", "code_verifier", "raw_payload"}
@@ -85,8 +86,14 @@ def test_telemetria_excluye_secretos_y_no_los_registra():
 
 
 @pytest.mark.parametrize("p", [p for p in PARAMS if re.fullmatch(r"V\d+", p.get("prueba", ""))], ids=lambda p: p["nombre"])
-def test_cada_parametro_apunta_a_un_caso_que_existe_en_validacion(p):
-    assert re.search(rf"\|\s*{p['prueba']}\s*\|", VALIDACION), f"{p['prueba']} no está en Validacion.md"
+def test_cada_parametro_apunta_a_un_caso_que_existe(p):
+    assert p["prueba"] in IDS_CASOS, f"{p['prueba']} no está en casos.json"
+
+
+def test_cada_caso_automatizable_tiene_su_prueba_pytest_de_laboratorio():
+    lab = (RAIZ / "pruebas" / "lab" / "test_v01_v10.py").read_text(encoding="utf8").lower()
+    faltan = [c["id"] for c in CASOS if c["modo"] != "manual" and f"test_{c['id'].lower()}_" not in lab]
+    assert not faltan, f"sin prueba pytest: {faltan}"
 
 
 def test_todo_parametro_tiene_riesgo_en_ambos_sentidos():

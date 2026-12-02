@@ -445,6 +445,10 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | [`pruebas/test_politica_config.py`](pruebas/test_politica_config.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro y que cada parámetro tenga rango, riesgos y un caso que exista en `Validacion.md`. No necesita infraestructura. | Ejecutado: 25 verificaciones pasan; 1 brecha conocida marcada (parámetros sin caso de prueba). Se comprobó que falla si se relaja PKCE, algoritmos o `verify_peer`. |
 | [`pruebas/lab/test_v01_v10.py`](pruebas/lab/test_v01_v10.py) | Casos V01–V06 contra un endpoint de laboratorio autorizado, configurado por variables de entorno. V07–V10 quedan como guía manual. | Escrito, **no ejecutado** contra ningún entorno. |
 
+| [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman para V01–V06 (V07–V10 van como guía en su descripción) y un entorno de ejemplo con las variables **vacías**. Se genera desde [`casos.json`](casos.json), la misma fuente de la tabla de `Validacion.md`: no editar a mano. | Se comprobó con `newman` contra un servidor **simulado**: pasan 15 aserciones con un servidor conforme y se detectan 4 fallos con uno defectuoso. **No ejecutada contra ningún entorno real.** |
+
+Postman: importar la colección y el entorno, completar las variables solo en una copia local (`*.local.postman_environment.json` está excluido de Git) y no guardar tokens reales en el repositorio. Para V05, ejecutar con el Runner con iteraciones = cuota + 10. Desde la línea de comandos: `newman run coleccion.postman_collection.json -e <entorno local>`.
+
 ```bash
 python3 -m pytest pruebas/test_politica_config.py -v   # offline
 LAB_BASE_URL=... python3 -m pytest pruebas/lab -v       # solo laboratorio autorizado

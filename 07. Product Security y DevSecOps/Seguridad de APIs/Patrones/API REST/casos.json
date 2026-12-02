@@ -1,0 +1,246 @@
+{
+  "variables": {
+    "base_url": "URL del laboratorio autorizado",
+    "recurso_a": "id de un objeto del tenant A",
+    "recurso_b": "id de un objeto del tenant B",
+    "limite_cuota": "cuota por minuto configurada (60 en config.yaml)",
+    "token_a": "token válido del usuario del tenant A",
+    "token_expirado": "token vencido",
+    "token_aud_incorrecta": "token con audiencia distinta",
+    "token_alg_no_permitido": "token firmado con un algoritmo no permitido",
+    "token_firma_invalida": "token con la firma alterada"
+  },
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Objeto propio",
+      "preparacion": "Usuario A con scope y objeto del tenant A",
+      "criterio": "200, solo id y name",
+      "evidencia": "Respuesta y eventos F10",
+      "modo": "automatizado",
+      "parametros": [],
+      "peticiones": [
+        {
+          "nombre": "Objeto propio",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_a",
+          "estado": 200,
+          "claves_exactas": [
+            "id",
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Token inválido",
+      "preparacion": "Token vencido, audiencia distinta, algoritmo no permitido o firma inválida",
+      "criterio": "401, sin consulta a backend",
+      "evidencia": "Evento de gateway y ausencia de operación",
+      "modo": "automatizado",
+      "parametros": [
+        "Vigencia del access token",
+        "Algoritmos permitidos",
+        "Emisor y audiencia"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Sin token",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": null,
+          "estado": 401
+        },
+        {
+          "nombre": "Token vencido",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_expirado",
+          "estado": 401
+        },
+        {
+          "nombre": "Audiencia distinta",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_aud_incorrecta",
+          "estado": 401
+        },
+        {
+          "nombre": "Algoritmo no permitido",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_alg_no_permitido",
+          "estado": 401
+        },
+        {
+          "nombre": "Firma inválida",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_firma_invalida",
+          "estado": 401
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Objeto de otro tenant",
+      "preparacion": "Token válido tenant A solicita objeto del tenant B",
+      "criterio": "404 uniforme sin datos",
+      "evidencia": "Evento backend, respuesta y verificación de consulta",
+      "modo": "automatizado",
+      "parametros": [
+        "Autorización por objeto",
+        "Origen del tenant",
+        "Filtro por tenant"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Objeto del tenant B",
+          "ruta": "/v1/resources/{{recurso_b}}",
+          "token": "token_a",
+          "estado": 404,
+          "sin_claves": [
+            "id",
+            "name"
+          ],
+          "guardar_cuerpo": "v03_cuerpo"
+        },
+        {
+          "nombre": "Objeto inexistente (debe ser idéntico)",
+          "ruta": "/v1/resources/r-no-existe-000",
+          "token": "token_a",
+          "estado": 404,
+          "igual_a": "v03_cuerpo"
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Sin atributos internos",
+      "preparacion": "Objeto con atributos internos adicionales",
+      "criterio": "No aparecen en JSON",
+      "evidencia": "Validación de esquema OpenAPI",
+      "modo": "automatizado",
+      "parametros": [
+        "Respuesta permitida"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Solo campos permitidos",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_a",
+          "estado": 200,
+          "claves_permitidas": [
+            "id",
+            "name"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Cuota por sujeto",
+      "preparacion": "Superar cuota configurada de laboratorio",
+      "criterio": "429 y límite efectivo por sujeto",
+      "evidencia": "Conteo y eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Cuota por sujeto"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Ráfaga (ejecutar con Runner: iteraciones = cuota + 10)",
+          "ruta": "/v1/resources/{{recurso_a}}",
+          "token": "token_a",
+          "rafaga": true
+        }
+      ],
+      "pasos_manuales": [
+        "En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa entre ellas.",
+        "Esperado: al menos una respuesta 429; en la última iteración la colección verifica que se vio un 429.",
+        "Revisar en el SIEM el conteo por sujeto."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Ruta no publicada",
+      "preparacion": "Ruta no publicada",
+      "criterio": "404 y no acceso a backend",
+      "evidencia": "Catálogo y evidencia de routing",
+      "modo": "automatizado",
+      "parametros": [],
+      "peticiones": [
+        {
+          "nombre": "Ruta fuera del catálogo",
+          "ruta": "/v1/ruta-no-publicada",
+          "token": "token_a",
+          "estado": 404
+        }
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Pérdida de telemetría",
+      "preparacion": "Interrumpir fuente F10 en laboratorio",
+      "criterio": "Alerta de pérdida de cobertura dentro del objetivo definido",
+      "evidencia": "Registro SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos de la telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Interrumpir la fuente F10 (Gateway o Backend) en el laboratorio.",
+        "Medir el tiempo hasta la alerta de pérdida de cobertura en el SIEM y compararlo con el objetivo definido.",
+        "Restablecer la fuente y registrar la evidencia."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Clave JWKS desconocida",
+      "preparacion": "kid desconocido con JWKS indisponible",
+      "criterio": "Rechazo sin aceptar clave de origen arbitrario",
+      "evidencia": "Evento de gateway",
+      "modo": "manual",
+      "parametros": [
+        "Clave JWKS desconocida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cortar el acceso del Gateway al JWKS en el laboratorio.",
+        "Presentar un token con un kid que no esté en la caché.",
+        "Esperado: rechazo; el Gateway no acepta claves de origen arbitrario ni refresca sin límite."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "PDP no disponible",
+      "preparacion": "PDP indisponible",
+      "criterio": "No se concede acceso protegido",
+      "evidencia": "Respuesta y evento",
+      "modo": "manual",
+      "parametros": [
+        "Decisión por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar no disponible el PDP en el laboratorio.",
+        "Pedir un objeto propio con un token válido.",
+        "Esperado: no se concede acceso protegido salvo un modo de degradación autorizado y evaluado."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Acceso directo al backend",
+      "preparacion": "Intento de acceso directo al backend desde red externa de laboratorio",
+      "criterio": "No alcanzable",
+      "evidencia": "Prueba de conectividad autorizada",
+      "modo": "manual",
+      "parametros": [
+        "Acceso directo desde internet"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde una red externa del laboratorio, intentar conectar al backend sin pasar por el Gateway.",
+        "Esperado: no alcanzable (sin respuesta o rechazo de red).",
+        "Guardar la evidencia de conectividad autorizada."
+      ]
+    }
+  ]
+}
