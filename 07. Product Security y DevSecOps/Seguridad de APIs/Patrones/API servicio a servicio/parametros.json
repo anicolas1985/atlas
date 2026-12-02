@@ -1,0 +1,287 @@
+{
+  "componentes": [
+    {
+      "nombre": "Servicio cliente",
+      "artefactos": [
+        {
+          "nombre": "Configuración de la credencial",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Credencial fuera del almacén",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Rotación y revocación",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "Authorization Server",
+      "artefactos": [
+        {
+          "nombre": "Configuración del flujo y de los clientes",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autenticación débil o cliente no registrado",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Gateway",
+      "artefactos": [
+        {
+          "nombre": "Configuración del gateway",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Token inválido",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Token sin ligadura al certificado",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Cuota por cliente",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio recurso",
+      "artefactos": [
+        {
+          "nombre": "Autorización por scope y audiencia",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Scope insuficiente",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Servicio autorizado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Telemetría y SIEM",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones de eventos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Telemetría sin secretos",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Flujo OAuth del servicio",
+      "valor": "client_credentials",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 6749",
+          "clausula": "sección 4.4",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6749.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "—",
+      "recomendado": "client_credentials solo para servicios sin usuario; nunca para clientes que actúan por un usuario",
+      "riesgo_laxo": "Usar este flujo con un usuario ignora su identidad y su consentimiento.",
+      "riesgo_estricto": "Los servicios que actúan por un usuario necesitan otro flujo (token exchange), fuera de este patrón."
+    },
+    {
+      "nombre": "Autenticación del cliente",
+      "valor": "private_key_jwt",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8705",
+          "clausula": "autenticación de cliente con mTLS (sin contrastar la sección)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8705.html"
+        },
+        {
+          "marco": "OpenID Connect Core 1.0",
+          "clausula": "sección 9, autenticación del cliente (sin contrastar)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V05",
+      "recomendado": "autenticación fuerte: private_key_jwt o mTLS; evitar el secreto compartido (client_secret_basic o client_secret_post)",
+      "riesgo_laxo": "Un secreto compartido filtrado equivale a la identidad del servicio.",
+      "riesgo_estricto": "Hay que gestionar claves o certificados por servicio."
+    },
+    {
+      "nombre": "Almacenamiento de la credencial",
+      "valor": "almacén de secretos",
+      "componente": "Servicio cliente",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "almacén de secretos con acceso por la identidad de la carga; nunca en repositorio, imagen ni variable de entorno en claro",
+      "riesgo_laxo": "La credencial en un repositorio o imagen la ve cualquiera con acceso a ellos.",
+      "riesgo_estricto": "Más dependencia del almacén: si cae, el servicio no obtiene su credencial (usar caché acotada)."
+    },
+    {
+      "nombre": "Rotación de la credencial",
+      "valor": "90 días",
+      "componente": "Servicio cliente",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "periódica y automática; el período lo fija el riesgo y el requisito aplicable (criterio de ingeniería)",
+      "riesgo_laxo": "Una credencial filtrada sigue válida durante mucho tiempo.",
+      "riesgo_estricto": "La rotación frecuente y manual causa caídas; exige automatización."
+    },
+    {
+      "nombre": "Scopes por cliente",
+      "valor": "lista explícita por client_id",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 (citado en este patrón)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "mínimo privilegio: solo los scopes que el servicio necesita, en una lista del AS",
+      "riesgo_laxo": "Un servicio comprometido accede a todo lo que permite un scope amplio.",
+      "riesgo_estricto": "Cada cambio de funcionalidad exige actualizar el registro de scopes."
+    },
+    {
+      "nombre": "Vigencia del access token",
+      "valor": "300 s",
+      "componente": "Authorization Server",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "corta, del orden de minutos; no hay un valor normativo único",
+      "riesgo_laxo": "Un token robado sirve durante más tiempo.",
+      "riesgo_estricto": "Más solicitudes al AS y más dependencia de su disponibilidad."
+    },
+    {
+      "nombre": "Audiencia del token",
+      "valor": "una por recurso",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "mejores prácticas de OAuth (sin contrastar la sección)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "audiencia específica de cada recurso, verificada en cada llamada",
+      "riesgo_laxo": "Un token sirve en servicios para los que no se emitió (confused deputy).",
+      "riesgo_estricto": "Más emisiones de token si el servicio llama a muchos recursos."
+    },
+    {
+      "nombre": "Ligadura del token al certificado",
+      "valor": "mTLS (cnf)",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8705",
+          "clausula": "tokens de acceso ligados a certificado (sin contrastar la sección)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8705.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "tokens ligados al certificado del cliente cuando hay mTLS; alternativa: DPoP (RFC 9449)",
+      "riesgo_laxo": "Un token robado se usa desde cualquier lugar.",
+      "riesgo_estricto": "Requiere una PKI de servicios y rotación de certificados."
+    },
+    {
+      "nombre": "Algoritmos permitidos",
+      "valor": "ES256",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "sección 3.1",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "lista explícita de algoritmos asimétricos; nunca none ni HS* con clave pública",
+      "riesgo_laxo": "Aceptar none o confundir algoritmos permite falsificar tokens.",
+      "riesgo_estricto": "Cambiar de algoritmo exige coordinar el AS y el Gateway."
+    },
+    {
+      "nombre": "Cuota por cliente",
+      "valor": "600 por minuto",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 (la existencia de cuota; el valor es hipótesis)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V06",
+      "recomendado": "por client_id, según la capacidad del recurso y la criticidad; la existencia de cuota es el requisito (API4:2023), el valor es de cada API",
+      "riesgo_laxo": "Un servicio con errores o comprometido agota al recurso.",
+      "riesgo_estricto": "Bloquea ráfagas legítimas de procesos batch."
+    },
+    {
+      "nombre": "Tolerancia de reloj",
+      "valor": "30 s",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería)",
+      "riesgo_laxo": "Abre una ventana en la que se acepta un token ya vencido.",
+      "riesgo_estricto": "Desfases de reloj producen 401 intermitentes a servicios legítimos."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "token, assertion y clave privada",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "nunca registrar token, client_assertion ni clave privada",
+      "riesgo_laxo": "Quien lea el SIEM obtiene credenciales utilizables.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y client_id."
+    }
+  ]
+}

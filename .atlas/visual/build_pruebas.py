@@ -19,6 +19,7 @@ import re
 import sys
 from pathlib import Path
 
+PLANTILLAS = Path(__file__).resolve().parent / "plantillas"
 ESQUEMA = "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
 MODO = {"automatizado": "Automatizado (Postman y pytest)", "parcial": "Parcial (requiere Runner o SIEM)",
         "manual": "Manual (guía en la colección y aquí)"}
@@ -63,13 +64,18 @@ def _tests(c, p):
 
 def _item(c, p):
     header = [{"key": "Accept", "value": "application/json"}]
+    header += [{"key": k, "value": v} for k, v in p.get("cabeceras", {}).items()]
     if p.get("token"):
         header.append({"key": "Authorization", "value": "Bearer {{" + p["token"] + "}}"})
     partes = [x for x in p["ruta"].split("/") if x]
+    req = {"method": p.get("metodo", "GET"), "header": header,
+           "url": {"raw": "{{base_url}}" + p["ruta"], "host": ["{{base_url}}"], "path": partes}}
+    if p.get("cuerpo") is not None:
+        req["header"].append({"key": "Content-Type", "value": "application/json"})
+        req["body"] = {"mode": "raw", "raw": json.dumps(p["cuerpo"], ensure_ascii=False)}
     return {"name": f'{c["id"]} · {p["nombre"]}',
             "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": _tests(c, p)}}],
-            "request": {"method": "GET", "header": header,
-                        "url": {"raw": "{{base_url}}" + p["ruta"], "host": ["{{base_url}}"], "path": partes}}}
+            "request": req}
 
 
 def coleccion(datos, nombre):
@@ -98,14 +104,19 @@ def _json(o):
 
 def salidas(carpeta):
     datos = json.loads((carpeta / "casos.json").read_text(encoding="utf8"))
-    nombre = "API REST · casos V01–V10"
+    nombre = datos.get("nombre", "API REST") + " · casos de prueba"
     val = (carpeta / "Validacion.md").read_text(encoding="utf8")
     inicio, fin = "<!-- atlas:casos -->", "<!-- /atlas:casos -->"
     patron = re.compile(re.escape(inicio) + r".*?" + re.escape(fin), re.S)
     if not patron.search(val):
         raise ValueError("Validacion.md no tiene los marcadores atlas:casos")
     pm = carpeta / "pruebas" / "postman"
-    return {carpeta / "Validacion.md": patron.sub(lambda _: f"{inicio}\n{tabla_casos(datos)}\n{fin}", val, count=1),
+    extra = {}
+    if datos.get("lab_generico"):
+        extra[carpeta / "pruebas" / "lab" / "test_casos.py"] = (PLANTILLAS / "plantilla_lab.py").read_text(encoding="utf8")
+    if (carpeta / "politica.json").exists():
+        extra[carpeta / "pruebas" / "test_politica.py"] = (PLANTILLAS / "plantilla_politica.py").read_text(encoding="utf8")
+    return {**extra, carpeta / "Validacion.md": patron.sub(lambda _: f"{inicio}\n{tabla_casos(datos)}\n{fin}", val, count=1),
             pm / "coleccion.postman_collection.json": _json(coleccion(datos, nombre)),
             pm / "entorno.ejemplo.postman_environment.json": _json(entorno(datos, nombre))}
 

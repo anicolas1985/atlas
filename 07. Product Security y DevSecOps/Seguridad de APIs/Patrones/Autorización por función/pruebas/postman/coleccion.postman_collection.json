@@ -1,0 +1,332 @@
+{
+  "info": {
+    "name": "Autorización por función · casos de prueba",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV06 · Aprobación dual (Manual (guía en la colección y aquí)):\n  1. Con el administrador A, solicitar una operación crítica.\n  2. Con el mismo administrador A, intentar aprobarla.\n  3. Esperado: se rechaza; solo otra persona puede aprobar.\nV07 · Límite del flujo sensible (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman, fijar iteraciones = límite diario + 3.\n  2. Esperado: al menos un 429 al superar el límite.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos el token y el cuerpo de las peticiones.\n  2. Esperado: ninguno aparece; sí aparecen request_id, sujeto y decisión."
+  },
+  "item": [
+    {
+      "name": "V01 · Denegación por defecto",
+      "item": [
+        {
+          "name": "V01 · Usuario común en ruta administrativa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V01 · Usuario común en ruta administrativa: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/usuarios/{{usuario}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V02 · Rol tomado del cuerpo",
+      "item": [
+        {
+          "name": "V02 · Rol en el cuerpo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Rol en el cuerpo: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/usuarios/{{usuario}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"role\\\":\\\"admin\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V03 · Ruta no catalogada",
+      "item": [
+        {
+          "name": "V03 · Ruta fuera del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Ruta fuera del catálogo: responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/{{ruta_no_catalogada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "{{ruta_no_catalogada}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V04 · Método no permitido",
+      "item": [
+        {
+          "name": "V04 · Método no catalogado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V04 · Método no catalogado: responde 405\", function () { pm.response.to.have.status(405); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/catalogo/items",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "catalogo",
+                "items"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V05 · Autenticación reciente",
+      "item": [
+        {
+          "name": "V05 · Admin con autenticación antigua",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V05 · Admin con autenticación antigua: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin_antiguo}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/usuarios/{{usuario}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V07 · Límite del flujo sensible",
+      "item": [
+        {
+          "name": "V07 · Ráfaga (Runner: iteraciones = límite + 3)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V05: responde 200 o 429\", function () { pm.expect([200, 429]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 429) { pm.collectionVariables.set(\"v05_429\", \"1\"); }",
+                  "if (pm.info.iterationCount > 1 && pm.info.iteration === pm.info.iterationCount - 1) { pm.test(\"V05: se vio al menos un 429\", function () { pm.expect(pm.collectionVariables.get(\"v05_429\")).to.eql(\"1\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/cupones/canje",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "cupones",
+                "canje"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V08 · Operación permitida",
+      "item": [
+        {
+          "name": "V08 · Administrador autorizado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V08 · Administrador autorizado: responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/usuarios/{{usuario}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "v03_cuerpo",
+      "value": ""
+    },
+    {
+      "key": "v05_429",
+      "value": ""
+    }
+  ]
+}

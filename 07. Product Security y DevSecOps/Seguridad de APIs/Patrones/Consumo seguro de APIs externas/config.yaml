@@ -1,0 +1,39 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+outbound:
+  allowed_schemes:
+  - https
+  allowed_hosts:
+  - api.partner.example.invalid
+  blocked_ranges:
+  - 10.0.0.0/8
+  - 172.16.0.0/12
+  - 192.168.0.0/16
+  - 127.0.0.0/8
+  - 169.254.0.0/16
+  pin_resolved_ip: true
+  follow_redirects: false
+  timeout_ms: 3000
+  max_response_bytes: 1048576
+  egress_via_proxy: true
+response:
+  validate_schema: true
+  reject_unknown_fields: true
+credentials:
+  storage: secret_manager
+  rotation_days: 90
+telemetry:
+  fields:
+  - timestamp
+  - request_id
+  - destination_host
+  - status
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - authorization_header
+  - access_token
+  - response_body

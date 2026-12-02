@@ -1,0 +1,310 @@
+{
+  "info": {
+    "name": "API servicio a servicio · casos de prueba",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV04 · Token sin ligadura al certificado (Manual (guía en la colección y aquí)):\n  1. Obtener un token con el certificado A.\n  2. Llamar al Gateway presentando el certificado B (o sin certificado) y ese token.\n  3. Esperado: 401; el Gateway compara la ligadura del token con el certificado de la conexión.\nV05 · Autenticación débil o cliente no registrado (Manual (guía en la colección y aquí)):\n  1. Pedir un token usando client_secret_basic, o con un client_assertion alterado, o con un client_id no registrado.\n  2. Esperado: el Authorization Server rechaza la solicitud.\nV06 · Cuota por cliente (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa.\n  2. Esperado: al menos un 429; la última iteración lo verifica.\nV07 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos del Gateway y del recurso el token, la assertion y la clave privada.\n  2. Esperado: ninguno aparece; sí aparecen request_id, client_id y decisión.\nV08 · Credencial fuera del almacén (Manual (guía en la colección y aquí)):\n  1. Ejecutar un escáner de secretos sobre el repositorio, la imagen y la configuración del servicio cliente.\n  2. Esperado: no hay clave privada ni secreto en claro.\nV09 · Rotación y revocación (Manual (guía en la colección y aquí)):\n  1. Rotar la credencial del cliente y comprobar que la anterior ya no obtiene token.\n  2. Revocar el cliente en el AS y medir cuánto tarda en fallar (como máximo, la vigencia del token)."
+  },
+  "item": [
+    {
+      "name": "V01 · Servicio autorizado",
+      "item": [
+        {
+          "name": "V01 · Servicio con scope correcto",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V01 · Servicio con scope correcto: responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_servicio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V02 · Scope insuficiente",
+      "item": [
+        {
+          "name": "V02 · Token sin el scope",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Token sin el scope: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_sin_scope}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V03 · Token inválido",
+      "item": [
+        {
+          "name": "V03 · Sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Sin token: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V03 · Token vencido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Token vencido: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_expirado}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V03 · Audiencia distinta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Audiencia distinta: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_aud_incorrecta}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V03 · Firma inválida",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Firma inválida: responde 401\", function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_firma_invalida}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V06 · Cuota por cliente",
+      "item": [
+        {
+          "name": "V06 · Ráfaga (Runner: iteraciones = cuota + 10)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V05: responde 200 o 429\", function () { pm.expect([200, 429]).to.include(pm.response.code); });",
+                  "if (pm.response.code === 429) { pm.collectionVariables.set(\"v05_429\", \"1\"); }",
+                  "if (pm.info.iterationCount > 1 && pm.info.iteration === pm.info.iterationCount - 1) { pm.test(\"V05: se vio al menos un 429\", function () { pm.expect(pm.collectionVariables.get(\"v05_429\")).to.eql(\"1\"); }); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_servicio}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/inventario/items/{{recurso}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "inventario",
+                "items",
+                "{{recurso}}"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "v03_cuerpo",
+      "value": ""
+    },
+    {
+      "key": "v05_429",
+      "value": ""
+    }
+  ]
+}

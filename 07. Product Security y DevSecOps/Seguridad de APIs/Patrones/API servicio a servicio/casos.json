@@ -1,0 +1,195 @@
+{
+  "nombre": "API servicio a servicio",
+  "lab_generico": true,
+  "variables": {
+    "base_url": "URL del laboratorio autorizado",
+    "recurso": "id de un recurso del inventario",
+    "limite_cuota": "cuota por minuto del laboratorio (600 en config.yaml)",
+    "token_servicio": "token válido del servicio cliente",
+    "token_sin_scope": "token válido sin el scope requerido",
+    "token_expirado": "token vencido",
+    "token_aud_incorrecta": "token con audiencia distinta",
+    "token_firma_invalida": "token con la firma alterada"
+  },
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Servicio autorizado",
+      "preparacion": "Servicio cliente con token y scope correctos",
+      "criterio": "200",
+      "evidencia": "Respuesta y evento F07",
+      "modo": "automatizado",
+      "parametros": [],
+      "peticiones": [
+        {
+          "nombre": "Servicio con scope correcto",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_servicio",
+          "estado": 200
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Scope insuficiente",
+      "preparacion": "Token válido sin el scope requerido",
+      "criterio": "403, sin datos",
+      "evidencia": "Evento del recurso",
+      "modo": "automatizado",
+      "parametros": [
+        "Scopes por cliente"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Token sin el scope",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_sin_scope",
+          "estado": 403
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Token inválido",
+      "preparacion": "Sin token, vencido, audiencia distinta o firma inválida",
+      "criterio": "401, sin consulta al recurso",
+      "evidencia": "Evento del Gateway",
+      "modo": "automatizado",
+      "parametros": [
+        "Vigencia del access token",
+        "Audiencia del token",
+        "Algoritmos permitidos"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Sin token",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": null,
+          "estado": 401
+        },
+        {
+          "nombre": "Token vencido",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_expirado",
+          "estado": 401
+        },
+        {
+          "nombre": "Audiencia distinta",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_aud_incorrecta",
+          "estado": 401
+        },
+        {
+          "nombre": "Firma inválida",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_firma_invalida",
+          "estado": 401
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Token sin ligadura al certificado",
+      "preparacion": "Presentar un token válido con otro certificado o sin certificado",
+      "criterio": "401",
+      "evidencia": "Evento del Gateway",
+      "modo": "manual",
+      "parametros": [
+        "Ligadura del token al certificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Obtener un token con el certificado A.",
+        "Llamar al Gateway presentando el certificado B (o sin certificado) y ese token.",
+        "Esperado: 401; el Gateway compara la ligadura del token con el certificado de la conexión."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Autenticación débil o cliente no registrado",
+      "preparacion": "Pedir token con secreto compartido o con una assertion inválida",
+      "criterio": "El AS rechaza (401)",
+      "evidencia": "Registro del Authorization Server",
+      "modo": "manual",
+      "parametros": [
+        "Autenticación del cliente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un token usando client_secret_basic, o con un client_assertion alterado, o con un client_id no registrado.",
+        "Esperado: el Authorization Server rechaza la solicitud."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Cuota por cliente",
+      "preparacion": "Superar la cuota por client_id en el laboratorio",
+      "criterio": "429",
+      "evidencia": "Conteo y eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Cuota por cliente"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Ráfaga (Runner: iteraciones = cuota + 10)",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_servicio",
+          "rafaga": true
+        }
+      ],
+      "pasos_manuales": [
+        "En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa.",
+        "Esperado: al menos un 429; la última iteración lo verifica."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Telemetría sin secretos",
+      "preparacion": "Revisar los eventos generados por V01 a V06",
+      "criterio": "Sin token, assertion ni clave privada",
+      "evidencia": "Muestra de eventos del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos de la telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar en los eventos del Gateway y del recurso el token, la assertion y la clave privada.",
+        "Esperado: ninguno aparece; sí aparecen request_id, client_id y decisión."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Credencial fuera del almacén",
+      "preparacion": "Escanear repositorio, imagen y variables del servicio cliente",
+      "criterio": "Sin credenciales en claro",
+      "evidencia": "Informe del escáner de secretos",
+      "modo": "manual",
+      "parametros": [
+        "Almacenamiento de la credencial"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar un escáner de secretos sobre el repositorio, la imagen y la configuración del servicio cliente.",
+        "Esperado: no hay clave privada ni secreto en claro."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Rotación y revocación",
+      "preparacion": "Rotar la credencial y revocar un cliente",
+      "criterio": "La credencial vieja deja de servir y el cliente revocado falla tras el vencimiento del token",
+      "evidencia": "Registro del AS y del almacén",
+      "modo": "manual",
+      "parametros": [
+        "Rotación de la credencial"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Rotar la credencial del cliente y comprobar que la anterior ya no obtiene token.",
+        "Revocar el cliente en el AS y medir cuánto tarda en fallar (como máximo, la vigencia del token)."
+      ]
+    }
+  ]
+}

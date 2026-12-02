@@ -1,0 +1,115 @@
+{
+  "historia": {
+    "problema": "Un usuario común descubre que `DELETE /v1/admin/usuarios/42` responde 200: la ruta existe, el token es válido y nadie verificó que su rol permita administrar. En otro caso, un script llama miles de veces al flujo de canje de cupones. Autenticar no es autorizar, y una operación legítima usada sin freno también es un incidente.",
+    "idea": "La decisión se toma en el servidor, ruta por ruta y método por método, con denegación por defecto y roles tomados del contexto verificado, nunca del cuerpo de la petición. Las operaciones críticas exigen autenticación reciente y aprobación adicional, y los flujos sensibles tienen un límite de negocio."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Catálogo de rutas",
+      "pregunta": "¿Esta ruta y este método existen y están permitidos en el catálogo?",
+      "si_falla": "responde 404 o 405 y no llega a la aplicación.",
+      "controles": [
+        {
+          "nombre": "Catálogo explícito",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Método permitido",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Rutas administrativas aparte",
+      "pregunta": "¿Las rutas de administración están separadas de las públicas?",
+      "si_falla": "una ruta administrativa expuesta es un acceso de máximo privilegio.",
+      "controles": [
+        {
+          "nombre": "Prefijo o gateway propio",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Decisión de autorización",
+      "pregunta": "¿El rol verificado puede hacer esta operación?",
+      "si_falla": "responde 403 y registra la decisión.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Roles del contexto verificado",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Operación sensible",
+      "pregunta": "¿La operación es crítica y exige algo más?",
+      "si_falla": "responde 401 para reautenticar o queda pendiente de aprobación.",
+      "controles": [
+        {
+          "nombre": "Autenticación reciente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aprobación dual",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Flujo de negocio y registro",
+      "pregunta": "¿El uso es el esperable y queda registrado?",
+      "si_falla": "responde 429 y registra el motivo.",
+      "controles": [
+        {
+          "nombre": "Límite del flujo sensible",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Evento sin secretos",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas (OWASP API Security 2023)",
+      "items": [
+        {
+          "nombre": "Autorización por función rota (API5)",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Flujos de negocio sensibles (API6)",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Pérdida de trazabilidad",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos",
+      "items": [
+        {
+          "nombre": "OWASP API Security 2023",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 9470 · step-up",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · AC-3, AC-5, AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

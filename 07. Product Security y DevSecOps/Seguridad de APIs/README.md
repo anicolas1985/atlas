@@ -9,9 +9,40 @@
 ## Propósito y riesgo
 Reducir el riesgo de abuso de identidad, objetos y recursos. Aplicar cuando el proceso o recurso esté dentro del alcance de esta capacidad. Dimensionar controles por impacto, exposición, datos y dependencias; no asumir adopción universal.
 
+## La historia en una página
+
+Una API es la puerta por la que otros sistemas y personas piden cosas a tu organización. Casi todos los incidentes tienen la misma forma: la puerta abre cuando no debía (autenticación o autorización rotas), deja pasar demasiado (consumo sin límite, flujos abusados) o el servidor sale a lugares que no debía (SSRF y terceros). Esta capacidad cuenta ese recorrido con cuatro patrones, cada uno con arquitectura en vistas, amenazas STRIDE por flujo, parametría con riesgos en ambos sentidos y casos de prueba ejecutables en laboratorio.
+
+| Patrón | Pregunta que responde | Cubre (OWASP API 2023) |
+|---|---|---|
+| [API REST con OAuth y JWT](Patrones/API%20REST/README.md) | ¿Quién llama y con qué derecho sobre qué objeto? | API1, API2, API3; parcial API4, API8, API9 |
+| [API servicio a servicio](Patrones/API%20servicio%20a%20servicio/README.md) | ¿Cómo se identifica un servicio sin usuario y con qué alcance? | API2; parcial API4, API8 |
+| [Autorización por función](Patrones/Autorizaci%C3%B3n%20por%20funci%C3%B3n/README.md) | ¿Esta función y este flujo de negocio están permitidos para este rol? | API5, API6 |
+| [Consumo seguro de APIs externas](Patrones/Consumo%20seguro%20de%20APIs%20externas/README.md) | ¿A dónde sale el servidor y qué acepta de vuelta? | API7, API10 |
+
+## Cobertura frente a OWASP API Security Top 10 (2023)
+
+| Riesgo | Estado | Dónde |
+|---|---|---|
+| API1 · Autorización a nivel de objeto | Cubierto a nivel de patrón | [API REST](Patrones/API%20REST/README.md); prueba en [Security Testing](../Security%20Testing/README.md) |
+| API2 · Autenticación rota | Cubierto | API REST y servicio a servicio |
+| API3 · Autorización a nivel de propiedad | Cubierto a nivel de patrón | API REST |
+| API4 · Consumo de recursos sin límite | Parcial | Cuotas en los tres patrones de petición; falta tamaño de carga y costo por operación |
+| API5 · Autorización por función | Cubierto a nivel de patrón | Autorización por función |
+| API6 · Flujos de negocio sensibles | Cubierto a nivel de patrón | Autorización por función (límite por flujo) |
+| API7 · SSRF | Cubierto a nivel de patrón | Consumo seguro de APIs externas |
+| API8 · Configuración insegura | Parcial | Parametría de cada patrón; falta endurecimiento de plataforma |
+| API9 · Gestión inadecuada del inventario | Parcial | Catálogo de rutas; falta inventario continuo y retiro de versiones |
+| API10 · Consumo inseguro de APIs | Cubierto a nivel de patrón | Consumo seguro de APIs externas |
+
+«Cubierto a nivel de patrón» significa que existe diseño, parametría y casos de prueba escritos; **ninguna prueba se ha ejecutado contra un entorno real** y las cláusulas citadas están identificadas, no contrastadas con su texto fuente.
+
+## Siguiente en la hoja de ruta
+Inventario continuo de APIs y retiro de versiones (API9), tamaño de carga y costo por operación (API4), GraphQL y gRPC como variantes de superficie, y webhooks entrantes.
+
 ## Arquitectura e ingeniería detallada
 
-[Flujos, datos, configuración y validación](Ingenier%C3%ADa.md) · [Patrón REST con OAuth y JWT](Patrones/API%20REST/README.md) · [OpenAPI de referencia](Patrones/API%20REST/openapi.yaml)
+[Flujos, datos, configuración y validación](Ingenier%C3%ADa.md) · [OpenAPI de referencia](Patrones/API%20REST/openapi.yaml) · [Estándar de diagramas y páginas](../../.atlas/visual/Estandar-de-diagramas.md)
 
 ## Arquitectura funcional
 

@@ -1,0 +1,43 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+authorization_server:
+  grant_type: client_credentials
+  client_authentication: private_key_jwt
+  allowed_client_auth_methods:
+  - private_key_jwt
+  - tls_client_auth
+  access_token_ttl_seconds: 300
+  token_binding: mtls_certificate_bound
+  scopes_per_client: explicit_allowlist
+gateway:
+  issuer: https://id.example.invalid
+  audience: inventario-api
+  allowed_algorithms:
+  - ES256
+  mtls_required: true
+  clock_skew_seconds: 30
+  rate_limit_per_client_per_minute: 600
+  jwks_cache_ttl_seconds: 300
+resource_service:
+  authorize_by: scope_and_audience
+  default_decision: deny
+client:
+  credential_storage: secret_manager
+  credential_rotation_days: 90
+telemetry:
+  fields:
+  - timestamp
+  - request_id
+  - client_id
+  - route
+  - status
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - authorization_header
+  - access_token
+  - client_assertion
+  - private_key

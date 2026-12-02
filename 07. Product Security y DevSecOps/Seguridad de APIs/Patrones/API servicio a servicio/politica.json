@@ -1,0 +1,136 @@
+{
+  "reglas": [
+    {
+      "descripcion": "El flujo es client_credentials",
+      "ruta": "authorization_server.grant_type",
+      "operador": "eq",
+      "valor": "client_credentials",
+      "fuente": "RFC 6749 4.4"
+    },
+    {
+      "descripcion": "Autenticación de cliente fuerte",
+      "ruta": "authorization_server.client_authentication",
+      "operador": "en",
+      "valor": [
+        "private_key_jwt",
+        "tls_client_auth"
+      ],
+      "fuente": "RFC 8705; OIDC Core 9"
+    },
+    {
+      "descripcion": "No se permite secreto compartido",
+      "ruta": "authorization_server.allowed_client_auth_methods",
+      "operador": "subconjunto",
+      "valor": [
+        "private_key_jwt",
+        "tls_client_auth"
+      ],
+      "fuente": "criterio de ingeniería"
+    },
+    {
+      "descripcion": "Token de vida corta",
+      "ruta": "authorization_server.access_token_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        900
+      ]
+    },
+    {
+      "descripcion": "Token ligado al certificado",
+      "ruta": "authorization_server.token_binding",
+      "operador": "eq",
+      "valor": "mtls_certificate_bound",
+      "fuente": "RFC 8705"
+    },
+    {
+      "descripcion": "Scopes por cliente en lista explícita",
+      "ruta": "authorization_server.scopes_per_client",
+      "operador": "eq",
+      "valor": "explicit_allowlist",
+      "fuente": "NIST AC-6"
+    },
+    {
+      "descripcion": "Solo algoritmos asimétricos",
+      "ruta": "gateway.allowed_algorithms",
+      "operador": "subconjunto",
+      "valor": [
+        "RS256",
+        "PS256",
+        "ES256",
+        "ES384",
+        "EdDSA"
+      ],
+      "fuente": "RFC 8725 3.1"
+    },
+    {
+      "descripcion": "mTLS exigido en el Gateway",
+      "ruta": "gateway.mtls_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Tolerancia de reloj acotada",
+      "ruta": "gateway.clock_skew_seconds",
+      "operador": "entre",
+      "valor": [
+        0,
+        60
+      ]
+    },
+    {
+      "descripcion": "Cuota por cliente definida",
+      "ruta": "gateway.rate_limit_per_client_per_minute",
+      "operador": "ge",
+      "valor": 1,
+      "fuente": "OWASP API4:2023"
+    },
+    {
+      "descripcion": "Caché del JWKS acotada",
+      "ruta": "gateway.jwks_cache_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        3600
+      ]
+    },
+    {
+      "descripcion": "El recurso deniega por defecto",
+      "ruta": "resource_service.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "NIST AC-3"
+    },
+    {
+      "descripcion": "La credencial vive en un almacén de secretos",
+      "ruta": "client.credential_storage",
+      "operador": "eq",
+      "valor": "secret_manager"
+    },
+    {
+      "descripcion": "Rotación de la credencial definida",
+      "ruta": "client.credential_rotation_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
+    },
+    {
+      "descripcion": "La telemetría excluye secretos",
+      "ruta": "telemetry.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "authorization_header",
+        "access_token",
+        "client_assertion",
+        "private_key"
+      ]
+    },
+    {
+      "descripcion": "La telemetría no registra el token",
+      "ruta": "telemetry.fields",
+      "operador": "no_contiene",
+      "valor": "access_token"
+    }
+  ]
+}

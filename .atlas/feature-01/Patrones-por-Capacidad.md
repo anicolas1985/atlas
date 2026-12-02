@@ -2,7 +2,7 @@
 
 [Inicio](../../README.md) · [Engineering Hub](Engineering-Hub.md) · [Fuentes](Fuentes.md)
 
-Una referencia de escenario por cada capacidad (90), no un catálogo exhaustivo de todos los escenarios posibles. Se conservan Dynamic Secrets y API REST. Los restantes 88 patrones contienen arquitectura, secuencia, flujos, datos sintéticos, puntos de validación, baseline semántico y casos no ejecutados. No son configuraciones productivas ni requisitos corporativos.
+Al menos una referencia de escenario por cada capacidad (90; Seguridad de APIs tiene cuatro), no un catálogo exhaustivo de todos los escenarios posibles. Se conservan Dynamic Secrets y API REST. Los restantes 88 patrones contienen arquitectura, secuencia, flujos, datos sintéticos, puntos de validación, baseline semántico y casos no ejecutados. No son configuraciones productivas ni requisitos corporativos.
 
 ## 01. Gobierno y Riesgo
 
@@ -65,7 +65,7 @@ Una referencia de escenario por cada capacidad (90), no un catálogo exhaustivo 
 - **Secure by Design** · [Revisión de nuevo flujo de datos sensibles](../../07.%20Product%20Security%20y%20DevSecOps/Secure%20by%20Design/Patrones/Revisi%C3%B3n%20de%20nuevo%20flujo%20de%20datos%20sensibles/README.md)
 - **Security Gates** · [Evaluación de política con excepciones acotadas](../../07.%20Product%20Security%20y%20DevSecOps/Security%20Gates/Patrones/Evaluaci%C3%B3n%20de%20pol%C3%ADtica%20con%20excepciones%20acotadas/README.md)
 - **Security Testing** · [Prueba reproducible de autorización de objeto](../../07.%20Product%20Security%20y%20DevSecOps/Security%20Testing/Patrones/Prueba%20reproducible%20de%20autorizaci%C3%B3n%20de%20objeto/README.md)
-- **Seguridad de APIs** · [API REST](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md)
+- **Seguridad de APIs** · [API REST](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md) · [API servicio a servicio](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md) · [Autorización por función](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/Autorizaci%C3%B3n%20por%20funci%C3%B3n/README.md) · [Consumo seguro de APIs externas](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/Consumo%20seguro%20de%20APIs%20externas/README.md)
 - **Seguridad de Aplicaciones** · [Validación en servidor y consultas parametrizadas](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/README.md)
 - **Seguridad de Artefactos** · [Firma y verificación por digest](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Artefactos/Patrones/Firma%20y%20verificaci%C3%B3n%20por%20digest/README.md)
 - **Seguridad de Pipelines** · [Runner aislado e identidad efímera de despliegue](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Pipelines/Patrones/Runner%20aislado%20e%20identidad%20ef%C3%ADmera%20de%20despliegue/README.md)

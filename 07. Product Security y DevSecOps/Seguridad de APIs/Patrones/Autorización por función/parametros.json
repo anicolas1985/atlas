@@ -1,0 +1,241 @@
+{
+  "componentes": [
+    {
+      "nombre": "Gateway",
+      "artefactos": [
+        {
+          "nombre": "Catálogo de rutas y límites",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Ruta no catalogada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Método no permitido",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Límite del flujo sensible",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio de autorización",
+      "artefactos": [
+        {
+          "nombre": "Política de roles y permisos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Rol tomado del cuerpo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Autenticación reciente",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobación dual",
+      "artefactos": [
+        {
+          "nombre": "Parámetros de aprobación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Solicitante no aprueba",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Identidad solo desde el Gateway",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Operación permitida",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Telemetría y SIEM",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Telemetría sin secretos",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Catálogo de rutas",
+      "valor": "lista explícita",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API5:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "solo las rutas y métodos catalogados; lo no catalogado se rechaza (404 o 405)",
+      "riesgo_laxo": "Rutas olvidadas o de depuración quedan expuestas.",
+      "riesgo_estricto": "Una ruta nueva sin catalogar falla hasta registrarse."
+    },
+    {
+      "nombre": "Rutas administrativas separadas",
+      "valor": "prefijo /v1/admin en gateway propio",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5 y AC-6 (citados sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "las funciones administrativas no comparten superficie con las públicas",
+      "riesgo_laxo": "Una regla mal escrita expone administración a todos.",
+      "riesgo_estricto": "Más infraestructura y despliegues que mantener."
+    },
+    {
+      "nombre": "Decisión por defecto",
+      "valor": "deny",
+      "componente": "Servicio de autorización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "denegar cuando no hay regla explícita",
+      "riesgo_laxo": "Una ruta sin regla queda abierta.",
+      "riesgo_estricto": "Funcionalidad nueva falla hasta definirla."
+    },
+    {
+      "nombre": "Origen de los roles",
+      "valor": "claims verificados del token",
+      "componente": "Servicio de autorización",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "los roles salen del contexto verificado; nunca del cuerpo ni de cabeceras del cliente",
+      "riesgo_laxo": "El usuario se asigna el rol que quiera.",
+      "riesgo_estricto": "Los cambios de rol llegan al renovar el token."
+    },
+    {
+      "nombre": "Caché de decisiones",
+      "valor": "60 s",
+      "componente": "Servicio de autorización",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "—",
+      "recomendado": "corta; el valor equilibra latencia y rapidez de revocación (criterio de ingeniería)",
+      "riesgo_laxo": "Un permiso retirado sigue vigente durante la caché.",
+      "riesgo_estricto": "Más consultas al servicio de autorización."
+    },
+    {
+      "nombre": "Antigüedad de la autenticación",
+      "valor": "300 s",
+      "componente": "Servicio de autorización",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9470",
+          "clausula": "step-up, claims acr y max_age (sin contrastar)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9470.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V05",
+      "recomendado": "para operaciones críticas, autenticación reciente; el valor lo fija el riesgo (criterio de ingeniería)",
+      "riesgo_laxo": "Una sesión robada ejecuta operaciones críticas.",
+      "riesgo_estricto": "Pide autenticarse con más frecuencia y molesta al usuario."
+    },
+    {
+      "nombre": "Aprobación dual",
+      "valor": "activa",
+      "componente": "Aprobación dual",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5 separación de funciones (citado sin revisión)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V06",
+      "recomendado": "las operaciones críticas requieren que otra persona apruebe; quien solicita no aprueba",
+      "riesgo_laxo": "Un solo actor comprometido ejecuta una operación crítica.",
+      "riesgo_estricto": "Demora operativa si no hay aprobadores disponibles."
+    },
+    {
+      "nombre": "Límite del flujo sensible",
+      "valor": "5 por usuario y día",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API6:2023 (el valor es hipótesis)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V07",
+      "recomendado": "límite por flujo según el negocio; la existencia del límite es el requisito (API6:2023), el valor es de cada flujo",
+      "riesgo_laxo": "Abuso automatizado de canjes, compras o registros.",
+      "riesgo_estricto": "Bloquea a usuarios legítimos intensivos."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "token, cuerpo y cabecera de autorización",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "nunca registrar token ni cuerpo de la petición",
+      "riesgo_laxo": "El SIEM guarda datos personales y credenciales.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y decisión."
+    }
+  ]
+}

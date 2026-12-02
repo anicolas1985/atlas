@@ -1,0 +1,253 @@
+{
+  "zonas": [
+    {
+      "id": "USR",
+      "nombre": "Usuarios",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "U",
+          "nombre": "👤 Usuario o cliente",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "EDGE",
+      "nombre": "Borde",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "G",
+          "nombre": "🚪 Gateway<br/>catálogo de rutas y límites"
+        }
+      ]
+    },
+    {
+      "id": "IAM",
+      "nombre": "Autorización",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "⚖️ Servicio de autorización<br/>roles y permisos"
+        },
+        {
+          "id": "AP",
+          "nombre": "✅ Aprobación dual",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "APP",
+      "nombre": "Zona de aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "⚙️ Servicio de aplicación"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Colector y SIEM",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "U",
+      "a": "G",
+      "etiqueta": "petición con token",
+      "vista": "peticion",
+      "interfaz": "HTTPS · REST",
+      "campos": "método, ruta, token, cuerpo",
+      "clasificacion": "🔒 token confidencial",
+      "validacion": "El Gateway verifica la ruta en el catálogo y rechaza métodos no catalogados.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso a rutas administrativas olvidadas o no documentadas",
+          "mitigacion": "Catálogo explícito de rutas y métodos y separación del prefijo administrativo",
+          "parametros": [
+            "Catálogo de rutas",
+            "Rutas administrativas separadas"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Uso de un método no previsto (DELETE en una ruta de lectura)",
+          "mitigacion": "Rechazar métodos no catalogados con 405",
+          "parametros": [
+            "Catálogo de rutas"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "G",
+      "a": "P",
+      "etiqueta": "consulta de decisión",
+      "vista": "peticion",
+      "interfaz": "Llamada autenticada interna",
+      "campos": "sujeto, roles verificados, ruta, método, contexto",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Los roles salen del token verificado; si no hay decisión, se deniega.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El usuario se asigna un rol en el cuerpo de la petición",
+          "mitigacion": "Roles solo del contexto verificado, nunca del cuerpo",
+          "parametros": [
+            "Origen de los roles"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Sin regla definida, la ruta queda abierta",
+          "mitigacion": "Denegación por defecto",
+          "parametros": [
+            "Decisión por defecto"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "G",
+      "a": "A",
+      "etiqueta": "petición con contexto verificado",
+      "vista": "peticion",
+      "interfaz": "HTTPS autenticado interno",
+      "campos": "sujeto, rol, request_id y cuerpo validado",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El servicio no confía en cabeceras de identidad enviadas por el cliente.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Cabecera de identidad inyectada por el cliente",
+          "mitigacion": "Identidad solo desde el Gateway, cabeceras externas descartadas",
+          "parametros": [
+            "Origen de los roles"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "G",
+      "a": "L",
+      "etiqueta": "evento sin payload",
+      "vista": "telemetria",
+      "interfaz": "Canal de telemetría autenticado",
+      "campos": "timestamp (UTC), request_id, sujeto, ruta, método, estado, decisión, reason_code, policy_version",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca token ni cuerpo; verificar cobertura e integridad.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones sin atribución",
+          "mitigacion": "Evento con sujeto y motivo en cada decisión",
+          "parametros": [
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V09"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "P",
+      "a": "AP",
+      "etiqueta": "operación sensible",
+      "vista": "sensible",
+      "interfaz": "Flujo de aprobación interno",
+      "campos": "operación, solicitante, antigüedad de la autenticación, aprobador",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Autenticación reciente y aprobación de otra persona antes de ejecutar.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Sesión robada ejecuta una operación crítica",
+          "mitigacion": "Autenticación reciente (step-up) y aprobación dual",
+          "parametros": [
+            "Antigüedad de la autenticación",
+            "Aprobación dual"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un solo actor aprueba y ejecuta",
+          "mitigacion": "Separación de funciones: quien solicita no aprueba",
+          "parametros": [
+            "Aprobación dual"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "G",
+      "a": "G",
+      "etiqueta": "límite de negocio",
+      "vista": "peticion",
+      "interfaz": "Contador interno por usuario",
+      "campos": "contador diario por flujo sensible",
+      "clasificacion": "✅ integridad",
+      "validacion": "Contar por usuario y flujo y bloquear al superar el límite.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Abuso automatizado de un flujo de negocio legítimo",
+          "mitigacion": "Límite diario por usuario y flujo sensible",
+          "parametros": [
+            "Límite del flujo sensible"
+          ],
+          "caso": "V07"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "peticion",
+      "titulo": "1. Una petición y su decisión",
+      "texto": "El Gateway comprueba que la ruta y el método están en el catálogo (F01) y consulta la decisión (F02). Solo si se permite llega al servicio con contexto verificado (F03)."
+    },
+    {
+      "id": "sensible",
+      "titulo": "2. Operaciones sensibles",
+      "texto": "Las operaciones críticas exigen autenticación reciente y una segunda aprobación antes de ejecutarse (F05)."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "3. Qué queda registrado",
+      "texto": "Cada decisión, permitida o denegada, deja un evento con sujeto y motivo, sin token ni cuerpo (F04)."
+    }
+  ]
+}

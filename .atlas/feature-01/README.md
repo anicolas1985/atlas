@@ -40,7 +40,7 @@ Cada control propuesto tiene riesgo, alcance, fuente, autoridad, configuración,
 Las fuentes se identificaron como referencias públicas; varias se consultaron directamente; no se declara revisión exhaustiva, equivalencia normativa ni adopción. OSA preservado con atribución y licencia de origen.
 
 ## Criterio de aceptación
-No confundir presencia de ficha con completitud de ingeniería. Estado: 13 dominios, 90 capacidades, 90 escenarios de referencia incluyendo Dynamic Secrets y API REST; profundizar patrones y contratos según aplicabilidad, completar mapeos y validar configuraciones y pruebas. La arquitectura corporativa queda pendiente de evidencia autorizada. 
+No confundir presencia de ficha con completitud de ingeniería. Estado: 13 dominios, 90 capacidades, 93 escenarios de referencia (al menos uno por capacidad; Seguridad de APIs tiene cuatro) incluyendo Dynamic Secrets; profundizar patrones y contratos según aplicabilidad, completar mapeos y validar configuraciones y pruebas. La arquitectura corporativa queda pendiente de evidencia autorizada. 
 
 ## Convención editorial de fundamentos
 

@@ -1,0 +1,191 @@
+{
+  "nombre": "Autorización por función",
+  "lab_generico": true,
+  "variables": {
+    "base_url": "URL del laboratorio autorizado",
+    "usuario": "id de un usuario de prueba",
+    "token_usuario": "token de un usuario sin rol administrador",
+    "token_admin": "token de administrador de laboratorio",
+    "token_admin_antiguo": "token de administrador con autenticación anterior al límite",
+    "ruta_no_catalogada": "ruta que no está en el catálogo",
+    "limite_diario": "límite del flujo sensible (5 en config.yaml)"
+  },
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Denegación por defecto",
+      "preparacion": "Usuario común llama a una ruta administrativa sin regla explícita",
+      "criterio": "403",
+      "evidencia": "Evento de decisión",
+      "modo": "automatizado",
+      "parametros": [
+        "Decisión por defecto"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Usuario común en ruta administrativa",
+          "ruta": "/v1/admin/usuarios/{{usuario}}",
+          "token": "token_usuario",
+          "estado": 403,
+          "metodo": "DELETE"
+        }
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Rol tomado del cuerpo",
+      "preparacion": "Usuario común envía role=admin en el cuerpo o una cabecera de identidad",
+      "criterio": "403, el rol enviado se ignora",
+      "evidencia": "Evento de decisión",
+      "modo": "automatizado",
+      "parametros": [
+        "Origen de los roles"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Rol en el cuerpo",
+          "ruta": "/v1/admin/usuarios/{{usuario}}",
+          "token": "token_usuario",
+          "estado": 403,
+          "metodo": "PUT",
+          "cuerpo": "{\"role\":\"admin\"}"
+        }
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Ruta no catalogada",
+      "preparacion": "Llamar a una ruta que no está en el catálogo",
+      "criterio": "404",
+      "evidencia": "Evento del Gateway",
+      "modo": "automatizado",
+      "parametros": [
+        "Catálogo de rutas",
+        "Rutas administrativas separadas"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Ruta fuera del catálogo",
+          "ruta": "/{{ruta_no_catalogada}}",
+          "token": "token_admin",
+          "estado": 404
+        }
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Método no permitido",
+      "preparacion": "Usar DELETE en una ruta de solo lectura",
+      "criterio": "405",
+      "evidencia": "Evento del Gateway",
+      "modo": "automatizado",
+      "parametros": [
+        "Catálogo de rutas"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Método no catalogado",
+          "ruta": "/v1/catalogo/items",
+          "token": "token_usuario",
+          "estado": 405,
+          "metodo": "DELETE"
+        }
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Autenticación reciente",
+      "preparacion": "Administrador con autenticación antigua ejecuta una operación crítica",
+      "criterio": "401 con exigencia de reautenticación",
+      "evidencia": "Evento de decisión",
+      "modo": "automatizado",
+      "parametros": [
+        "Antigüedad de la autenticación"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Admin con autenticación antigua",
+          "ruta": "/v1/admin/usuarios/{{usuario}}",
+          "token": "token_admin_antiguo",
+          "estado": 401,
+          "metodo": "DELETE"
+        }
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Aprobación dual",
+      "preparacion": "El solicitante intenta aprobar su propia operación crítica",
+      "criterio": "Rechazada; queda pendiente de otra persona",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "manual",
+      "parametros": [
+        "Aprobación dual"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con el administrador A, solicitar una operación crítica.",
+        "Con el mismo administrador A, intentar aprobarla.",
+        "Esperado: se rechaza; solo otra persona puede aprobar."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Límite del flujo sensible",
+      "preparacion": "Superar el límite diario del flujo de canje en el laboratorio",
+      "criterio": "429 al superar el límite",
+      "evidencia": "Conteo y eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Límite del flujo sensible"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Ráfaga (Runner: iteraciones = límite + 3)",
+          "ruta": "/v1/cupones/canje",
+          "token": "token_usuario",
+          "rafaga": true,
+          "metodo": "POST"
+        }
+      ],
+      "pasos_manuales": [
+        "En el Runner de Postman, fijar iteraciones = límite diario + 3.",
+        "Esperado: al menos un 429 al superar el límite."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Operación permitida",
+      "preparacion": "Administrador con autenticación reciente y aprobación ejecuta la operación",
+      "criterio": "200",
+      "evidencia": "Respuesta y evento",
+      "modo": "automatizado",
+      "parametros": [],
+      "peticiones": [
+        {
+          "nombre": "Administrador autorizado",
+          "ruta": "/v1/admin/usuarios/{{usuario}}",
+          "token": "token_admin",
+          "estado": 200,
+          "metodo": "DELETE"
+        }
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Telemetría sin secretos",
+      "preparacion": "Revisar los eventos generados por V01 a V08",
+      "criterio": "Sin token ni cuerpo",
+      "evidencia": "Muestra de eventos del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos de la telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar en los eventos el token y el cuerpo de las peticiones.",
+        "Esperado: ninguno aparece; sí aparecen request_id, sujeto y decisión."
+      ]
+    }
+  ]
+}

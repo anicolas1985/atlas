@@ -1,0 +1,265 @@
+{
+  "zonas": [
+    {
+      "id": "USR",
+      "nombre": "Usuarios",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "U",
+          "nombre": "👤 Usuario<br/>indica el destino",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "APP",
+      "nombre": "Zona de aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "⚙️ Servicio de aplicación"
+        },
+        {
+          "id": "V",
+          "nombre": "🧭 Validador de destinos<br/>esquema, host, IP",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "EGR",
+      "nombre": "Salida controlada",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "🚧 Proxy de salida<br/>bloquea rangos privados"
+        }
+      ]
+    },
+    {
+      "id": "SEC",
+      "nombre": "Gestión de secretos",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "SM",
+          "nombre": "🗝️ Almacén de secretos",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "EXT",
+      "nombre": "Terceros",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "T",
+          "nombre": "🌐 API externa"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Colector y SIEM",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "U",
+      "a": "A",
+      "etiqueta": "URL de destino",
+      "vista": "salida",
+      "interfaz": "HTTPS · REST",
+      "campos": "url indicada por el usuario",
+      "clasificacion": "🔒 dato no confiable",
+      "validacion": "Tratar la URL como entrada hostil; nunca llamarla sin validar.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "URL manipulada hacia un destino interno",
+          "mitigacion": "Validar la URL antes de usarla",
+          "parametros": [
+            "Esquemas permitidos"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "A",
+      "a": "V",
+      "etiqueta": "validar destino",
+      "vista": "salida",
+      "interfaz": "Llamada interna",
+      "campos": "url, host, direcciones resueltas",
+      "clasificacion": "✅ integridad crítica",
+      "validacion": "Esquema permitido, host en lista y dirección fuera de rangos privados; fijar la IP.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "SSRF hacia metadatos de la nube o la red interna",
+          "mitigacion": "Lista de hosts y bloqueo de rangos privados",
+          "parametros": [
+            "Hosts permitidos",
+            "Rangos bloqueados"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "DNS rebinding entre la validación y el uso",
+          "mitigacion": "Fijar la IP resuelta",
+          "parametros": [
+            "IP fijada"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "A",
+      "a": "E",
+      "etiqueta": "petición saliente",
+      "vista": "respuesta",
+      "interfaz": "HTTPS hacia la IP fijada",
+      "campos": "método, ruta, cabeceras, IP fijada",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda salida pasa por el proxy; no hay otra ruta a Internet.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Salida directa que evita el proxy",
+          "mitigacion": "Salida solo vía proxy de salida",
+          "parametros": [
+            "Salida por proxy"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "E",
+      "a": "T",
+      "etiqueta": "petición con credencial",
+      "vista": "respuesta",
+      "interfaz": "HTTPS · API del tercero",
+      "campos": "petición y credencial del tercero",
+      "clasificacion": "🔒 credencial del tercero",
+      "validacion": "Credencial desde el almacén de secretos; sin redirecciones.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Credencial del tercero en el código o la telemetría",
+          "mitigacion": "Almacén de secretos y exclusión en telemetría",
+          "parametros": [
+            "Almacenamiento de credenciales"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Redirección hacia un destino interno",
+          "mitigacion": "No seguir redirecciones",
+          "parametros": [
+            "Redirecciones"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "T",
+      "a": "A",
+      "etiqueta": "respuesta del tercero",
+      "vista": "respuesta",
+      "interfaz": "HTTPS · JSON",
+      "campos": "respuesta del tercero",
+      "clasificacion": "🔒 dato no confiable",
+      "validacion": "Acotar tiempo y tamaño y validar contra el esquema esperado.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Respuesta enorme o lenta que agota recursos",
+          "mitigacion": "Timeout y tamaño máximo",
+          "parametros": [
+            "Timeout de salida",
+            "Tamaño máximo de respuesta"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Datos manipulados aceptados sin validar",
+          "mitigacion": "Validar contra el esquema esperado",
+          "parametros": [
+            "Validación de la respuesta"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "evento sin payload",
+      "vista": "telemetria",
+      "interfaz": "Canal de telemetría autenticado",
+      "campos": "timestamp (UTC), request_id, host de destino, estado, decisión, reason_code, policy_version",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca credenciales ni cuerpo de la respuesta; verificar cobertura.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Salidas sin atribución",
+          "mitigacion": "Evento con destino y decisión en cada salida",
+          "parametros": [
+            "Datos excluidos de la telemetría"
+          ],
+          "caso": "V09"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "salida",
+      "titulo": "1. Antes de salir: validar el destino",
+      "texto": "El usuario indica un destino (F01). El validador comprueba esquema, host y dirección resuelta y fija la IP (F02) antes de que el servidor salga."
+    },
+    {
+      "id": "respuesta",
+      "titulo": "2. Al volver: acotar y validar la respuesta",
+      "texto": "La petición sale por el proxy con la credencial del almacén (F03, F04). La respuesta vuelve acotada en tamaño y tiempo (F05) y se valida contra el esquema esperado."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "3. Qué queda registrado",
+      "texto": "Cada salida deja un evento con destino y decisión, sin credenciales ni cuerpo (F06)."
+    }
+  ]
+}
