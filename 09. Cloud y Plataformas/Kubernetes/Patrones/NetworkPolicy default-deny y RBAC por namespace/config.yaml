@@ -1,0 +1,32 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+network:
+  cni_enforces_networkpolicy: true
+  default_deny_ingress: true
+  default_deny_egress: true
+  allow_dns_egress: true
+  allow_rules: explicit_named
+  cross_namespace_default: deny
+rbac:
+  scope: namespace
+  wildcard_verbs: false
+  wildcard_resources: false
+  cluster_admin_for_workloads: false
+  default_service_account_automount: false
+  bindings_review_days: 90
+audit:
+  api_audit_enabled: true
+  fields:
+  - timestamp
+  - request_id
+  - user
+  - namespace
+  - verb
+  - resource
+  - decision
+  - reason_code
+  exclude:
+  - secret_values
+  - token

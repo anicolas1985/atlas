@@ -1,0 +1,143 @@
+{
+  "nombre": "NetworkPolicy default-deny y RBAC por namespace",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Conexión entre namespaces",
+      "preparacion": "Un pod de otro namespace intenta conectar a un pod protegido",
+      "criterio": "La conexión se descarta",
+      "evidencia": "Registro de flujos del CNI",
+      "modo": "manual",
+      "parametros": [
+        "Denegación por defecto de entrada",
+        "Entre namespaces: denegar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desplegar un pod en un namespace distinto del pod protegido.",
+        "Intentar conectar por IP y por nombre.",
+        "Esperado: la conexión se descarta; con la regla explícita, se permite."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Salida a Internet",
+      "preparacion": "Un pod intenta conectar a un destino externo no permitido",
+      "criterio": "La conexión se descarta; DNS sigue funcionando",
+      "evidencia": "Registro de flujos del CNI",
+      "modo": "manual",
+      "parametros": [
+        "Denegación por defecto de salida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un pod de laboratorio, intentar conectar a un destino externo.",
+        "Resolver un nombre interno.",
+        "Esperado: la salida externa se descarta; la resolución DNS funciona."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Regla demasiado amplia",
+      "preparacion": "Revisar las políticas buscando reglas sin origen ni puerto concretos",
+      "criterio": "Todas las reglas tienen nombre, origen y puerto",
+      "evidencia": "Listado de políticas",
+      "modo": "manual",
+      "parametros": [
+        "Reglas explícitas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Listar las NetworkPolicy del namespace.",
+        "Buscar reglas con selectores vacíos o sin puertos.",
+        "Esperado: no hay reglas amplias sin justificación."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Administrador de clúster para cargas",
+      "preparacion": "Listar los enlaces de rol que otorgan cluster-admin a cuentas de carga",
+      "criterio": "Ninguno",
+      "evidencia": "Listado de enlaces de rol",
+      "modo": "manual",
+      "parametros": [
+        "Ámbito de RBAC",
+        "Administrador de clúster para cargas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Listar los enlaces de rol de clúster y las cuentas de servicio asociadas.",
+        "Esperado: ninguna cuenta de carga tiene cluster-admin; los permisos son por namespace."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Comodines en RBAC",
+      "preparacion": "Buscar roles con «*» en verbos o recursos",
+      "criterio": "Ninguno sin excepción documentada",
+      "evidencia": "Listado de roles",
+      "modo": "manual",
+      "parametros": [
+        "Comodines en RBAC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Listar roles y roles de clúster.",
+        "Buscar comodines en verbos y recursos.",
+        "Esperado: no hay comodines, o cada uno tiene una excepción aprobada."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Token de cuenta de servicio",
+      "preparacion": "Comprobar si un pod que no usa la API tiene el token montado",
+      "criterio": "No montado",
+      "evidencia": "Descripción del pod",
+      "modo": "manual",
+      "parametros": [
+        "Token de cuenta de servicio por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Describir un pod que no llama a la API.",
+        "Esperado: el token de cuenta de servicio no está montado."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "El CNI aplica la política",
+      "preparacion": "Aplicar una política de denegación y comprobar que se aplica",
+      "criterio": "La conexión bloqueada deja de funcionar",
+      "evidencia": "Prueba de conexión antes y después",
+      "modo": "manual",
+      "parametros": [
+        "Aplicación por el CNI"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comprobar que dos pods se hablan.",
+        "Aplicar la política de denegación al destino.",
+        "Esperado: la conexión deja de funcionar; si sigue funcionando, el CNI no aplica la política."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Auditoría sin secretos",
+      "preparacion": "Revisar los eventos de auditoría de la API tras V04 a V06",
+      "criterio": "Con usuario, verbo y recurso, sin valores de secretos ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Auditoría de la API",
+        "Datos excluidos de la auditoría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar valores de secretos y tokens en los eventos.",
+        "Esperado: ninguno aparece; sí aparecen usuario, namespace, verbo, recurso y decisión."
+      ]
+    }
+  ]
+}

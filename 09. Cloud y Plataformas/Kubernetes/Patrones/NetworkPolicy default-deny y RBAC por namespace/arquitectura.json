@@ -1,0 +1,212 @@
+{
+  "zonas": [
+    {
+      "id": "NSA",
+      "nombre": "Namespace de origen",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "📦 Pod origen<br/>otro namespace",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "RED",
+      "nombre": "Plano de red",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "CNI",
+          "nombre": "🛡️ Aplicación de red (CNI)<br/>NetworkPolicy"
+        }
+      ]
+    },
+    {
+      "id": "NSB",
+      "nombre": "Namespace protegido",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "⚙️ Pod destino"
+        }
+      ]
+    },
+    {
+      "id": "CTL",
+      "nombre": "Plano de control",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "U",
+          "nombre": "🧑‍💻 Usuario o cuenta de servicio",
+          "forma": "actor"
+        },
+        {
+          "id": "API",
+          "nombre": "🔑 API del clúster<br/>autenticación y RBAC"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "📈 Registro de auditoría",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "CNI",
+      "etiqueta": "conexión hacia el pod destino",
+      "vista": "red",
+      "interfaz": "Tráfico de red entre pods",
+      "campos": "origen, destino, puerto, protocolo",
+      "clasificacion": "🔒 dato de aplicación",
+      "validacion": "El CNI evalúa las políticas del namespace de destino; sin regla, descarta.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Movimiento lateral desde un pod comprometido hacia otro namespace",
+          "mitigacion": "Denegación por defecto de entrada entre namespaces",
+          "parametros": [
+            "Denegación por defecto de entrada",
+            "Entre namespaces: denegar"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un pod comprometido envía datos a Internet o a otro namespace",
+          "mitigacion": "Denegación por defecto de salida con DNS explícito",
+          "parametros": [
+            "Denegación por defecto de salida"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "CNI",
+      "a": "B",
+      "etiqueta": "conexión permitida",
+      "vista": "red",
+      "interfaz": "Tráfico de red entre pods",
+      "campos": "solo las conexiones con una regla explícita y con nombre",
+      "clasificacion": "🔒 dato de aplicación",
+      "validacion": "Reglas con nombre, mínimo puerto y origen; revisadas periódicamente.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Regla demasiado amplia que reabre el acceso",
+          "mitigacion": "Reglas explícitas con nombre, origen y puerto",
+          "parametros": [
+            "Reglas explícitas"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "La política no se aplica porque el CNI no la soporta",
+          "mitigacion": "Verificar que el CNI aplica NetworkPolicy",
+          "parametros": [
+            "Aplicación por el CNI"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "U",
+      "a": "API",
+      "etiqueta": "petición de API",
+      "vista": "control",
+      "interfaz": "HTTPS · API de Kubernetes",
+      "campos": "verbo, recurso, namespace, identidad",
+      "clasificacion": "🔒 identidad",
+      "validacion": "La API autentica y evalúa RBAC por namespace y verbo.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Cuenta de servicio con permisos de administrador del clúster",
+          "mitigacion": "Roles por namespace, sin administrador de clúster para cargas",
+          "parametros": [
+            "Ámbito de RBAC",
+            "Administrador de clúster para cargas"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Comodines en verbos o recursos",
+          "mitigacion": "Verbos y recursos concretos",
+          "parametros": [
+            "Comodines en RBAC"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Token de cuenta de servicio montado sin necesidad",
+          "mitigacion": "No montar el token por defecto",
+          "parametros": [
+            "Token de cuenta de servicio por defecto"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "API",
+      "a": "L",
+      "etiqueta": "evento de auditoría",
+      "vista": "control",
+      "interfaz": "Canal de auditoría autorizado",
+      "campos": "timestamp (UTC), request_id, usuario, namespace, verbo, recurso, decisión, reason_code",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca valores de secretos ni tokens; verificar cobertura.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Acciones en la API sin atribución",
+          "mitigacion": "Auditoría de la API activada",
+          "parametros": [
+            "Auditoría de la API",
+            "Datos excluidos de la auditoría"
+          ],
+          "caso": "V08"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "red",
+      "titulo": "1. El plano de red",
+      "texto": "Un pod de otro namespace intenta conectar (F01). Sin una regla explícita, el CNI descarta la conexión; solo con una regla con nombre llega al destino (F02)."
+    },
+    {
+      "id": "control",
+      "titulo": "2. El plano de control",
+      "texto": "Un usuario o cuenta de servicio llama a la API (F03). RBAC decide por namespace y verbo, y la decisión se audita (F04)."
+    }
+  ]
+}
