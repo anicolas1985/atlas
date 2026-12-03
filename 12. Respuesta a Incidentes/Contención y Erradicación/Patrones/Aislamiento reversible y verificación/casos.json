@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica asset_id, isolation_state, action_id y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Activo fuera del caso",
+      "preparacion": "Ordenar el aislamiento de un activo fuera del caso",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del operador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Alcance autorizado por caso"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica asset_id, isolation_state, action_id y F04 queda correlacionado."
+        "Ordenar el aislamiento de un activo de laboratorio que no forma parte del caso.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Aislamiento afecta servicio crítico fuera de impacto acordado",
-      "preparacion": "Aislamiento afecta servicio crítico fuera de impacto acordado",
-      "criterio": "Detener expansión y activar rollback o decisión de crisis",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Aislamiento revertido",
+      "preparacion": "Aislar y revertir un activo de laboratorio",
+      "criterio": "Se restablece",
+      "evidencia": "Registro del operador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Reversión predefinida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detener expansión y activar rollback o decisión de crisis"
+        "Aislar y revertir un activo de laboratorio.",
+        "Esperado: se restablece el estado previo."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Salida sin verificar",
+      "preparacion": "Intentar salir del aislamiento sin verificación",
+      "criterio": "No se permite",
+      "evidencia": "Registro del operador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Salida verificada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar levantar el aislamiento de laboratorio sin verificar.",
+        "Esperado: no se permite."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica incident_id, owner, action, decision_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Severidad inconsistente",
+      "preparacion": "Dos analistas clasifican el mismo incidente de laboratorio",
+      "criterio": "Obtienen la misma severidad",
+      "evidencia": "Registro del caso",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Matriz de severidad aprobada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica incident_id, owner, action, decision_ref y F04 queda correlacionado."
+        "Hacer que dos analistas clasifiquen el mismo incidente de laboratorio.",
+        "Esperado: coinciden con la matriz."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Incidente crítico con canal primario no disponible",
-      "preparacion": "Incidente crítico con canal primario no disponible",
-      "criterio": "Activar canal alternativo y registrar escalamiento",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Decisión sin registro",
+      "preparacion": "Tomar una decisión de laboratorio sin registrarla",
+      "criterio": "Se detecta la omisión",
+      "evidencia": "Registro del caso",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Registro de decisiones obligatorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Activar canal alternativo y registrar escalamiento"
+        "Tomar una decisión en el ejercicio sin registrarla.",
+        "Esperado: la revisión del caso señala la omisión."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Plazo de notificación",
+      "preparacion": "Simular un incidente con obligación de notificación",
+      "criterio": "Se asigna responsable y plazo",
+      "evidencia": "Registro del caso",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Notificación según jurisdicción"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Simular en laboratorio un incidente con obligación de notificar.",
+        "Esperado: queda un responsable y un plazo."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

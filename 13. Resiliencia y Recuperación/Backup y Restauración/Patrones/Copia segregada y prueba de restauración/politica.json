@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "retention mantiene el valor propuesto",
-      "ruta": "parametros.retention",
+      "descripcion": "Retención aprobada",
+      "ruta": "backup.retention",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-9"
     },
     {
-      "descripcion": "immutability mantiene el valor propuesto",
-      "ruta": "parametros.immutability",
+      "descripcion": "Inmutabilidad según el contexto",
+      "ruta": "backup.immutability",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-9(8)"
     },
     {
-      "descripcion": "restore_test mantiene el valor propuesto",
-      "ruta": "parametros.restore_test",
+      "descripcion": "Prueba de restauración obligatoria",
+      "ruta": "backup.restore_test",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-9(1)"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

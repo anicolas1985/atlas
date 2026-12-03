@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un ataque de cifrado destruye la base de datos de producción y también las copias, porque estaban en el mismo almacenamiento con las mismas credenciales de administración. Al fin se encuentra una copia fuera, pero al restaurar descubre que está corrupta: nadie había probado jamás restaurar.",
+    "idea": "El gestor de copias aislado recibe los datos por un canal autenticado, verifica integridad y retención, y se administra con credenciales separadas de producción. Periódicamente se restaura a un entorno aislado y no solo se verifica el checksum: se prueba el funcionamiento de la aplicación."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Segregar",
+      "pregunta": "¿Quién administra las copias?",
+      "si_falla": "copias comprometidas con producción.",
+      "controles": [
+        {
+          "nombre": "Inmutabilidad según el contexto",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Retener",
+      "pregunta": "¿Cuánto tiempo?",
+      "si_falla": "sin punto al cual volver.",
+      "controles": [
+        {
+          "nombre": "Retención aprobada",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Probar",
+      "pregunta": "¿Se restaura de verdad?",
+      "si_falla": "copias inservibles.",
+      "controles": [
+        {
+          "nombre": "Prueba de restauración obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se probó?",
+      "si_falla": "sin evidencia.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Las copias se cifran o borran junto con producción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La copia se altera",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La copia no se puede restaurar cuando se necesita",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El checksum es correcto pero la aplicación no funciona",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(8)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

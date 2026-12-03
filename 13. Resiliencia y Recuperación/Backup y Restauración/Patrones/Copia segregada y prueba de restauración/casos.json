@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica backup_id, restore_ref, checksum_verified, functional_test y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Copia fuera de retención",
+      "preparacion": "Consultar una copia fuera de la retención",
+      "criterio": "Se elimina según la política",
+      "evidencia": "Registro del gestor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Retención aprobada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica backup_id, restore_ref, checksum_verified, functional_test y F04 queda correlacionado."
+        "Revisar copias de laboratorio fuera de su retención.",
+        "Esperado: se eliminan según la política."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Copia de prueba falla validación de integridad",
-      "preparacion": "Copia de prueba falla validación de integridad",
-      "criterio": "No declarar recuperable; usar versión alternativa y escalar",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Borrado de copia",
+      "preparacion": "Intentar borrar una copia inmutable de laboratorio",
+      "criterio": "Se impide",
+      "evidencia": "Registro del gestor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Inmutabilidad según el contexto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No declarar recuperable; usar versión alternativa y escalar"
+        "Intentar borrar una copia inmutable de laboratorio.",
+        "Esperado: se impide."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Copia que no restaura",
+      "preparacion": "Restaurar una copia de laboratorio corrupta",
+      "criterio": "La prueba falla y se alerta",
+      "evidencia": "Registro de la restauración",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Prueba de restauración obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Restaurar una copia de laboratorio corrupta.",
+        "Esperado: la prueba falla y alerta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

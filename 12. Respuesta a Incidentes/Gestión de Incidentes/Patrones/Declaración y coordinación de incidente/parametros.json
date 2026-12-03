@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Coordinador de incidentes",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Matriz de severidad aprobada",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Incidente crítico con canal primario no…",
+          "nombre": "Registro de decisiones obligatorio",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,115 @@
       "nombre": "Equipos técnicos y gobierno",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Incidente crítico con canal primario no…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Notificación según jurisdicción",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "severity_matrix",
-      "valor": "approved",
+      "nombre": "Matriz de severidad aprobada",
+      "valor": "aprobada",
       "componente": "Coordinador de incidentes",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: Incident Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la severidad se asigna con una matriz aprobada de impacto y alcance",
+      "riesgo_laxo": "Cada persona clasifica a su manera.",
+      "riesgo_estricto": "Una matriz muy compleja se ignora."
     },
     {
-      "nombre": "decision_log",
-      "valor": "required",
+      "nombre": "Registro de decisiones obligatorio",
+      "valor": "requerido",
       "componente": "Coordinador de incidentes",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-5: Incident Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: Content of Audit Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada decisión se registra con quién, cuándo y por qué",
+      "riesgo_laxo": "Nadie sabe qué se decidió ni quién autorizó.",
+      "riesgo_estricto": "Registrar durante la crisis resta tiempo; se asigna un escriba."
     },
     {
-      "nombre": "notification",
-      "valor": "jurisdiction-specific",
-      "componente": "Coordinador de incidentes",
-      "fundamento": [],
+      "nombre": "Notificación según jurisdicción",
+      "valor": "por jurisdicción",
+      "componente": "Equipos técnicos y gobierno",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: Incident Reporting",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "las notificaciones externas siguen los plazos y destinatarios de cada jurisdicción",
+      "riesgo_laxo": "Notificaciones tardías o ausentes.",
+      "riesgo_estricto": "Notificar de más genera costos y alarma innecesaria."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

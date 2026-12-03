@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica copy_ref, source_ref, hash_verified, tool_version y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Escritura sobre el original",
+      "preparacion": "Intentar escribir sobre la imagen original de laboratorio",
+      "criterio": "Se impide",
+      "evidencia": "Registro del custodio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Original en solo lectura"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica copy_ref, source_ref, hash_verified, tool_version y F04 queda correlacionado."
+        "Intentar modificar la imagen original de laboratorio.",
+        "Esperado: se impide."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Hash de copia difiere del manifiesto",
-      "preparacion": "Hash de copia difiere del manifiesto",
-      "criterio": "No afirmar integridad; preservar y documentar discrepancia",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Hash distinto",
+      "preparacion": "Modificar un byte de la copia de laboratorio",
+      "criterio": "La verificación falla",
+      "evidencia": "Registro del custodio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Verificación de hash"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No afirmar integridad; preservar y documentar discrepancia"
+        "Modificar un byte de la copia de trabajo de laboratorio.",
+        "Esperado: el hash difiere y no se analiza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Salida de red",
+      "preparacion": "Intentar una conexión externa desde el entorno forense",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro de red",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Análisis en entorno aislado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar una conexión externa desde el entorno forense de laboratorio.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

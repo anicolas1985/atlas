@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "scope mantiene el valor propuesto",
-      "ruta": "parametros.scope",
+      "descripcion": "Alcance autorizado por caso",
+      "ruta": "containment.scope",
       "operador": "eq",
       "valor": "case-authorized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "rollback mantiene el valor propuesto",
-      "ruta": "parametros.rollback",
+      "descripcion": "Reversión predefinida",
+      "ruta": "containment.rollback",
       "operador": "eq",
       "valor": "predefined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "exit mantiene el valor propuesto",
-      "ruta": "parametros.exit",
+      "descripcion": "Salida verificada",
+      "ruta": "containment.exit",
       "operador": "eq",
       "valor": "verified",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

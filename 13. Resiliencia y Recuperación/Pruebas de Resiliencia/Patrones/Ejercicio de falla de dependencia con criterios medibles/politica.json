@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "test_scope mantiene el valor propuesto",
-      "ruta": "parametros.test_scope",
+      "descripcion": "Alcance de prueba autorizado",
+      "ruta": "resilience.test_scope",
       "operador": "eq",
       "valor": "authorized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-4"
     },
     {
-      "descripcion": "stop mantiene el valor propuesto",
-      "ruta": "parametros.stop",
+      "descripcion": "Condición de parada obligatoria",
+      "ruta": "resilience.stop",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-4"
     },
     {
-      "descripcion": "retest mantiene el valor propuesto",
-      "ruta": "parametros.retest",
+      "descripcion": "Retest tras la corrección",
+      "ruta": "resilience.retest",
       "operador": "eq",
       "valor": "required-after-remediation",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

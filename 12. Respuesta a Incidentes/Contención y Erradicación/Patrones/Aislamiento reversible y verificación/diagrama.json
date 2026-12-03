@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un equipo aísla de la red el servidor de bases de datos de producción creyendo que es el origen del incidente. El servicio de facturación cae. Como el aislamiento cortó también el canal de gestión, nadie puede revertirlo sin ir al centro de datos.",
+    "idea": "El coordinador autoriza una acción por caso y con alcance definido. El operador verifica la identidad del activo, el impacto y la autorización; ejecuta el aislamiento preservando el canal de gestión y con una reversión predefinida. Después se verifica que la propagación cesó antes de pasar a erradicar."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Autorizar",
+      "pregunta": "¿Qué activo y por qué?",
+      "si_falla": "aislar lo que no corresponde.",
+      "controles": [
+        {
+          "nombre": "Alcance autorizado por caso",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Poder volver",
+      "pregunta": "¿Hay reversión?",
+      "si_falla": "interrupciones irreversibles.",
+      "controles": [
+        {
+          "nombre": "Reversión predefinida",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Comprobar",
+      "pregunta": "¿Cesó la propagación?",
+      "si_falla": "declarar éxito sin verificar.",
+      "controles": [
+        {
+          "nombre": "Salida verificada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién hizo qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se aísla un activo fuera del alcance autorizado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se interrumpe un servicio crítico sin acuerdo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El aislamiento corta la gestión y no se puede revertir",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se declara contenido sin comprobarlo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

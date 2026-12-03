@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "original mantiene el valor propuesto",
-      "ruta": "parametros.original",
+      "descripcion": "Original en solo lectura",
+      "ruta": "forensics.original",
       "operador": "eq",
       "valor": "read-only",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-9"
     },
     {
-      "descripcion": "analysis mantiene el valor propuesto",
-      "ruta": "parametros.analysis",
-      "operador": "eq",
-      "valor": "isolated",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
-    },
-    {
-      "descripcion": "hash mantiene el valor propuesto",
-      "ruta": "parametros.hash",
+      "descripcion": "Verificación de hash",
+      "ruta": "forensics.hash",
       "operador": "eq",
       "valor": "SHA-256-example",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Análisis en entorno aislado",
+      "ruta": "forensics.analysis",
+      "operador": "eq",
+      "valor": "isolated",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

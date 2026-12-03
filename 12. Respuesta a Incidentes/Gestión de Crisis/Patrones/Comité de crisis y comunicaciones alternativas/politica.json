@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "activation mantiene el valor propuesto",
-      "ruta": "parametros.activation",
+      "descripcion": "Activación por criterios aprobados",
+      "ruta": "crisis.activation",
       "operador": "eq",
       "valor": "approved-criteria",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-8"
     },
     {
-      "descripcion": "alternate_channel mantiene el valor propuesto",
-      "ruta": "parametros.alternate_channel",
+      "descripcion": "Canal alternativo obligatorio",
+      "ruta": "crisis.alternate_channel",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CP-2"
     },
     {
-      "descripcion": "external_message mantiene el valor propuesto",
-      "ruta": "parametros.external_message",
+      "descripcion": "Mensaje externo autorizado",
+      "ruta": "crisis.external_message",
       "operador": "eq",
       "valor": "authorized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

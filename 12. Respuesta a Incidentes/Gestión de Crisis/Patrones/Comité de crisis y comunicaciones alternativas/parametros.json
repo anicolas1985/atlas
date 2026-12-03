@@ -1,80 +1,126 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Comité de crisis",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Activación por criterios aprobados",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Falla el canal corporativo primario en…",
+          "nombre": "Canal alternativo obligatorio",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Mensaje externo autorizado",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Partes interesadas autorizadas",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Falla el canal corporativo primario en…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "activation",
-      "valor": "approved-criteria",
+      "nombre": "Activación por criterios aprobados",
+      "valor": "aprobados",
       "componente": "Comité de crisis",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-8: Incident Response Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el comité se activa con criterios definidos (impacto, alcance, duración)",
+      "riesgo_laxo": "Crisis sin respuesta coordinada, o comités activados sin necesidad.",
+      "riesgo_estricto": "Criterios muy bajos activan el comité de forma excesiva."
     },
     {
-      "nombre": "alternate_channel",
-      "valor": "required",
+      "nombre": "Canal alternativo obligatorio",
+      "valor": "requerido",
       "componente": "Comité de crisis",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: Contingency Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-8: Telecommunications Services",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "existe un canal alternativo fuera del habitual, probado y conocido por el comité",
+      "riesgo_laxo": "La coordinación depende del sistema que falló.",
+      "riesgo_estricto": "Mantener un canal paralelo cuesta y requiere ensayo."
     },
     {
-      "nombre": "external_message",
-      "valor": "authorized",
+      "nombre": "Mensaje externo autorizado",
+      "valor": "autorizado",
       "componente": "Comité de crisis",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: Incident Reporting",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "todo mensaje externo lo autoriza la función responsable y se registra la versión",
+      "riesgo_laxo": "Mensajes contradictorios o no validados.",
+      "riesgo_estricto": "La autorización demora comunicaciones urgentes; se prepararán plantillas."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

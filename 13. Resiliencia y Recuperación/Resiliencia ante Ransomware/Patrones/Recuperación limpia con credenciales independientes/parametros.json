@@ -1,25 +1,20 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Administrador de recuperación aislada",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Identidad de recuperación independiente",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Credenciales de producción comprometida…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Restauración verificada",
           "enlace": "Validacion.md#v03"
         }
       ]
@@ -28,53 +23,120 @@
       "nombre": "Servicio restaurado",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Credenciales de producción comprometida…",
+          "nombre": "Red aislada hasta aprobar",
           "enlace": "Validacion.md#v02"
-        },
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "recovery_identity",
-      "valor": "independent",
+      "nombre": "Identidad de recuperación independiente",
+      "valor": "independiente",
       "componente": "Administrador de recuperación aislada",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9: System Backup",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: Authenticator Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "las cuentas que recuperan no comparten dominio ni credenciales con producción",
+      "riesgo_laxo": "El atacante conserva el control durante la recuperación.",
+      "riesgo_estricto": "Mantener un dominio paralelo cuesta y requiere ensayo."
     },
     {
-      "nombre": "network",
-      "valor": "isolated-until-approved",
-      "componente": "Administrador de recuperación aislada",
-      "fundamento": [],
+      "nombre": "Red aislada hasta aprobar",
+      "valor": "aislada",
+      "componente": "Servicio restaurado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el servicio restaurado permanece aislado hasta que pasa pruebas funcionales y de seguridad",
+      "riesgo_laxo": "Se reconecta un sistema aún comprometido.",
+      "riesgo_estricto": "El aislamiento retrasa el regreso del servicio."
     },
     {
-      "nombre": "restore",
-      "valor": "verified",
+      "nombre": "Restauración verificada",
+      "valor": "verificada",
       "componente": "Administrador de recuperación aislada",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: System Recovery and Reconstitution",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "antes de reconectar, la copia y el sistema restaurado se analizan en busca de señales de compromiso",
+      "riesgo_laxo": "Se restaura el mismo código malicioso.",
+      "riesgo_estricto": "El análisis retrasa la recuperación; se hace en paralelo cuando es posible."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

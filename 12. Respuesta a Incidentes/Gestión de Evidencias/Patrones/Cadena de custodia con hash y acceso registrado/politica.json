@@ -1,25 +1,45 @@
 {
   "reglas": [
     {
-      "descripcion": "access mantiene el valor propuesto",
-      "ruta": "parametros.access",
+      "descripcion": "Acceso por caso",
+      "ruta": "evidence.access",
       "operador": "eq",
       "valor": "case-scoped",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-3"
     },
     {
-      "descripcion": "retention mantiene el valor propuesto",
-      "ruta": "parametros.retention",
+      "descripcion": "Hash obligatorio",
+      "ruta": "evidence.hash_required",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Original inmutable",
+      "ruta": "evidence.immutable",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
+    },
+    {
+      "descripcion": "Retención legal y por caso",
+      "ruta": "evidence.retention",
       "operador": "eq",
       "valor": "legal-and-case",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-11"
     },
     {
-      "descripcion": "legal_hold mantiene el valor propuesto",
-      "ruta": "parametros.legal_hold",
-      "operador": "eq",
-      "valor": "honor",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

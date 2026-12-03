@@ -1,34 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Recolector",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Recolector autorizado"
+          "id": "A",
+          "nombre": "👤 Recolector autorizado<br/>origen de la evidencia"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DEC",
+      "nombre": "Repositorio",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Repositorio de evidencia<br/>hash, caso, clasificación"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Custodio y revisor",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Custodio y revisor<br/>reciben con verificación",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Repositorio de evidencia",
-          "forma": "datos"
-        },
-        {
-          "id": "N3",
-          "nombre": "Custodio y revisor",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -37,66 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Carga autenticada con manifiesto",
-      "vista": "telemetria",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "carga de evidencia",
+      "vista": "principal",
       "interfaz": "Carga autenticada con manifiesto",
       "campos": "evidence_id, case_id, sha256, origin, collected_at",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Repositorio valida hash, identidad, caso, clasificación y metadatos",
-      "confidencial": false,
-      "tipo": "telemetria"
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El repositorio valida hash, identidad, caso, clasificación y metadatos.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se carga una evidencia sin hash o con un hash erróneo",
+          "mitigacion": "Hash obligatorio en el manifiesto",
+          "parametros": [
+            "Hash obligatorio"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Acceso a evidencia de otro caso",
+          "mitigacion": "Acceso por caso",
+          "parametros": [
+            "Acceso por caso"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Transferencia controlada y registro",
-      "vista": "telemetria",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "transferencia controlada",
+      "vista": "principal",
       "interfaz": "Transferencia controlada y registro",
       "campos": "evidence_id, from_role, to_role, transfer_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Receptor verifica hash, permiso y registro; original inmutable según política",
-      "confidencial": false,
-      "tipo": "telemetria"
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El receptor verifica hash, permiso y registro; el original queda inmutable según la política.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una modificación posterior no se detecta",
+          "mitigacion": "Original inmutable y verificación del hash",
+          "parametros": [
+            "Original inmutable"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La evidencia se destruye en contra de un bloqueo legal",
+          "mitigacion": "Respetar bloqueos legales",
+          "parametros": [
+            "Retención legal y por caso"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El recolector carga (F01) y el repositorio transfiere con registro (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

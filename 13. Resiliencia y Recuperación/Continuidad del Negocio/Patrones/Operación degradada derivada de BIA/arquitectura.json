@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Dueño de proceso",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Dueño de proceso"
+          "id": "A",
+          "nombre": "👤 Dueño de proceso<br/>conoce el impacto"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Coordinador",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Coordinador de continuidad"
-        },
-        {
-          "id": "N3",
-          "nombre": "Equipo de operación"
+          "id": "B",
+          "nombre": "🛡️ Coordinador de continuidad<br/>tolerancia, dependencia, procedimiento"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Equipo",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Equipo de operación<br/>opera en modo degradado",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "BIA y declaración de interrupción",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "declaración de interrupción",
       "vista": "principal",
-      "interfaz": "BIA y declaración de interrupción",
+      "interfaz": "Análisis de impacto y declaración",
       "campos": "process_id, dependency, impact, outage_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Coordinador verifica tolerancia, dependencia y procedimiento alternativo autorizado",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Se desconoce cuánto tolera el proceso",
+          "mitigacion": "Objetivos aprobados por BIA",
+          "parametros": [
+            "Objetivos aprobados por el análisis de impacto"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una dependencia crítica no está identificada",
+          "mitigacion": "Dependencias en el análisis",
+          "parametros": [
+            "Objetivos aprobados por el análisis de impacto"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Activación de modo degradado",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "activación del modo degradado",
       "vista": "principal",
-      "interfaz": "Activación de modo degradado",
+      "interfaz": "Activación del modo degradado",
       "campos": "process_id, plan_ref, mode, start_at",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Equipo valida operación mínima y límites; registra tiempo e impacto",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El procedimiento alternativo nunca se ensayó y no funciona",
+          "mitigacion": "Procedimiento alternativo ejercitado",
+          "parametros": [
+            "Procedimiento alternativo ejercitado"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede conciliar lo hecho en modo degradado",
+          "mitigacion": "Registro de tiempo, impacto y transacciones",
+          "parametros": [
+            "Registro del modo degradado"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El dueño declara la interrupción (F01) y el equipo opera en modo degradado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

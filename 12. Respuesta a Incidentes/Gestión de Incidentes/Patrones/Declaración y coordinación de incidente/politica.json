@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "severity_matrix mantiene el valor propuesto",
-      "ruta": "parametros.severity_matrix",
+      "descripcion": "Matriz de severidad aprobada",
+      "ruta": "incident.severity_matrix",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "decision_log mantiene el valor propuesto",
-      "ruta": "parametros.decision_log",
+      "descripcion": "Registro de decisiones obligatorio",
+      "ruta": "incident.decision_log",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-5"
     },
     {
-      "descripcion": "notification mantiene el valor propuesto",
-      "ruta": "parametros.notification",
+      "descripcion": "Notificación según jurisdicción",
+      "ruta": "incident.notification",
       "operador": "eq",
       "valor": "jurisdiction-specific",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }
