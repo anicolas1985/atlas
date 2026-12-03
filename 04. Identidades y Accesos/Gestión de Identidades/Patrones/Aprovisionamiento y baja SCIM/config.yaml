@@ -1,8 +1,30 @@
 status: illustrative_not_deployed
 authority: advisory
 environment: synthetic_lab
-# Refleja el valor propuesto en contrato.json; no es política corporativa.
-parametros:
-  idempotency: event-id
-  reconciliation: required
-  session_revocation: separate
+# Todos los valores son hipótesis de laboratorio, no política corporativa.
+provisioning:
+  idempotency_key: event_id
+  order_by: effective_at
+  authenticate_source: true
+deprovisioning:
+  confirmation_required: true
+  revoke_sessions: true
+  retry_max: 5
+  alert_on_failure: true
+reconciliation:
+  required: true
+  interval_hours: 24
+audit:
+  fields:
+  - timestamp
+  - correlation_id
+  - subject_ref
+  - decision
+  - reason_code
+  - policy_version
+  - event_id
+  - person_ref
+  exclude:
+  - credentials
+  - tokens
+  - session_contents

@@ -1,0 +1,84 @@
+{
+  "historia": {
+    "problema": "Una persona de soporte recibe el rol de administrador de base de datos «por una hora» para corregir un problema. La concesión vence en el sistema de acceso, pero la sesión que abrió sigue activa y el rol sigue asignado en la base. Tres semanas después, esa sesión olvidada o ese rol aún asignado permite acceder a datos que ya no le correspondían.",
+    "idea": "La concesión nace con un vencimiento y un motivo. Al vencer (o al terminar la tarea), el motor retira el rol en el sistema de destino, confirma que el retiro ocurrió y cierra las sesiones activas. Hasta tener esa confirmación, la concesión no se da por revocada."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Pedir con motivo",
+      "pregunta": "¿Hay tarea, aprobación y duración justificada?",
+      "si_falla": "concesiones sin responsable ni límite.",
+      "controles": [
+        {
+          "nombre": "Aprobación y tarea obligatorias",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Duración máxima de la concesión",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Conceder con vencimiento",
+      "pregunta": "¿La concesión nace con fecha de fin?",
+      "si_falla": "permisos que se vuelven permanentes.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Revocar de verdad",
+      "pregunta": "¿El rol se retiró y las sesiones se cerraron?",
+      "si_falla": "accesos huérfanos tras el vencimiento.",
+      "controles": [
+        {
+          "nombre": "Confirmación de revocación y cierre de sesión",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Dejar evidencia",
+      "pregunta": "¿Se puede demostrar quién tuvo qué y cuándo?",
+      "si_falla": "no hay trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Permisos que no vencen",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Sesión que sobrevive al rol",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Concesión sin aprobación",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · AC-2(2), AC-6, AC-12, AC-3, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

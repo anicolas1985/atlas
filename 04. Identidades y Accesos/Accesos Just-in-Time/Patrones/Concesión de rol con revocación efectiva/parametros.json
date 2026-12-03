@@ -1,26 +1,25 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Motor JIT",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Duración, aprobación y política por defecto",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Duración máxima de la concesión",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Vence la concesión mientras existe sesi…",
+          "nombre": "Aprobación y tarea obligatorias",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
@@ -28,53 +27,123 @@
       "nombre": "Sistema de destino",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Retiro de rol y sesiones",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Vence la concesión mientras existe sesi…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Confirmación de revocación y cierre de sesión",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "lab_max_duration_seconds",
-      "valor": "900",
+      "nombre": "Duración máxima de la concesión",
+      "valor": "900 s (15 min)",
       "componente": "Motor JIT",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2(2): gestión automática de cuentas temporales y de emergencia",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "duración máxima corta, justificada por la tarea; renovable solo con nueva aprobación",
+      "riesgo_laxo": "Permisos que viven horas o días y se convierten en permanentes de hecho.",
+      "riesgo_estricto": "Tareas largas se interrumpen y se pide la renovación una y otra vez, lo que empuja a pedir más tiempo del necesario."
     },
     {
-      "nombre": "default",
+      "nombre": "Aprobación y tarea obligatorias",
+      "valor": "requeridas",
+      "componente": "Motor JIT",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: privilegio mínimo",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "toda concesión lleva tarea asociada y aprobación acorde a su riesgo; sin ellas, se rechaza",
+      "riesgo_laxo": "Concesiones sin motivo ni responsable.",
+      "riesgo_estricto": "Aprobaciones lentas retrasan incidentes; se compensa con una vía de emergencia auditada."
+    },
+    {
+      "nombre": "Confirmación de revocación y cierre de sesión",
+      "valor": "requerida",
+      "componente": "Sistema de destino",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminación de sesión",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el motor no da por revocada una concesión hasta que el destino confirma el retiro del rol y las sesiones abiertas se cerraron",
+      "riesgo_laxo": "Rol o sesión huérfanos que sobreviven al vencimiento.",
+      "riesgo_estricto": "Cerrar sesiones de golpe puede cortar trabajo en curso; se avisa antes del vencimiento."
+    },
+    {
+      "nombre": "Denegación por defecto",
       "valor": "deny",
       "componente": "Motor JIT",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: cumplimiento de acceso",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "ante duda, falla o dependencia caída, no se concede",
+      "riesgo_laxo": "Una caída del motor deja pasar solicitudes.",
+      "riesgo_estricto": "Más rechazos legítimos en una caída; se mitiga con una vía de emergencia auditada."
     },
     {
-      "nombre": "revocation_confirmation",
-      "valor": "required",
-      "componente": "Motor JIT",
-      "fundamento": [],
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

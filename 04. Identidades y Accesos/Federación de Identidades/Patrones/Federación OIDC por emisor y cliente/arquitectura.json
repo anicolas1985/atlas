@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Navegador del usuario",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Usuario en cliente OIDC"
+          "id": "A",
+          "nombre": "👤 Usuario en cliente OIDC<br/>la respuesta no es confiable"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Validación federada",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Relying Party"
-        },
-        {
-          "id": "N3",
-          "nombre": "Sesión local"
+          "id": "B",
+          "nombre": "🛡️ Relying Party<br/>emisor, cliente, token"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Sesión local<br/>sesión del servidor",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS authorization code con PKCE",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "código de autorización con PKCE",
       "vista": "principal",
-      "interfaz": "HTTPS authorization code con PKCE",
+      "interfaz": "HTTPS, flujo de código con PKCE",
       "campos": "code, state, nonce, code_verifier",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "RP verifica state, intercambia código, valida firma, iss, aud, exp y nonce del ID token",
-      "confidencial": false
+      "clasificacion": "🔒 interno; el código es de un solo uso",
+      "validacion": "La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un emisor controlado por el atacante emite un token válido",
+          "mitigacion": "Lista explícita de emisores permitidos",
+          "parametros": [
+            "Lista explícita de emisores"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Redirección a una dirección manipulada para robar el código",
+          "mitigacion": "Coincidencia exacta de la dirección de retorno",
+          "parametros": [
+            "Dirección de retorno exacta"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Código interceptado y canjeado por un tercero",
+          "mitigacion": "PKCE con S256",
+          "parametros": [
+            "PKCE con S256"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Sesión local server-side",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "sesión local vinculada",
       "vista": "principal",
-      "interfaz": "Sesión local server-side",
+      "interfaz": "Sesión del lado del servidor",
       "campos": "subject, issuer, session_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Aplicación vincula cuenta mediante issuer y sub; no usa email mutable como identidad única",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial (sesión)",
+      "validacion": "La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Toma de cuenta por coincidencia de correo entre emisores",
+          "mitigacion": "Vincular por emisor y sujeto, no por correo",
+          "parametros": [
+            "Vínculo por emisor y sujeto"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar con qué emisor y sujeto se abrió cada sesión",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El usuario regresa del emisor con un código (F01); la aplicación valida y abre la sesión local (F02) y responde (F03)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

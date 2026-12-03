@@ -1,8 +1,29 @@
 status: illustrative_not_deployed
 authority: advisory
 environment: synthetic_lab
-# Refleja el valor propuesto en contrato.json; no es política corporativa.
-parametros:
+# Todos los valores son hipótesis de laboratorio, no política corporativa.
+authorization:
   default: deny
-  tenant_source: verified
-  cache_invalidation: on-revocation
+  per_object_check: true
+  tenant_source: verified-context
+  tenant_from_request_allowed: false
+repository:
+  tenant_filter_required: true
+  app_role_can_bypass_filter: false
+cache:
+  invalidate_on_revocation: true
+  max_ttl_seconds: 60
+audit:
+  fields:
+  - timestamp
+  - correlation_id
+  - subject_ref
+  - decision
+  - reason_code
+  - policy_version
+  - tenant
+  - object_id
+  exclude:
+  - credentials
+  - tokens
+  - session_contents

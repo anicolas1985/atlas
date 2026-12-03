@@ -1,26 +1,25 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Orquestador IAM",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Eventos, confirmación y reconciliación",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Idempotencia por identificador de evento",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Destino responde 500 a la baja",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Confirmación de la baja",
+          "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Reconciliación obligatoria",
+          "enlace": "Validacion.md#v02"
         }
       ]
     },
@@ -28,53 +27,123 @@
       "nombre": "Aplicación SCIM",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Cuenta y sesiones",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Destino responde 500 a la baja",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Revocación de sesiones separada",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "idempotency",
-      "valor": "event-id",
+      "nombre": "Idempotencia por identificador de evento",
+      "valor": "obligatoria",
       "componente": "Orquestador IAM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: gestión de cuentas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada evento tiene un identificador único; un duplicado no tiene efecto y un evento anterior al último aplicado no lo revierte",
+      "riesgo_laxo": "Un reenvío reactiva cuentas dadas de baja.",
+      "riesgo_estricto": "Guardar el historial de eventos exige almacenamiento y retención."
     },
     {
-      "nombre": "reconciliation",
-      "valor": "required",
+      "nombre": "Reconciliación obligatoria",
+      "valor": "periódica",
       "componente": "Orquestador IAM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2(3): deshabilitar cuentas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "comparar periódicamente las cuentas de cada aplicación con la fuente autoritativa y tratar las diferencias",
+      "riesgo_laxo": "Cuentas huérfanas que sobreviven a una baja fallida.",
+      "riesgo_estricto": "Reconciliaciones muy frecuentes cargan las aplicaciones; la frecuencia se ajusta por riesgo."
     },
     {
-      "nombre": "session_revocation",
-      "valor": "separate",
-      "componente": "Orquestador IAM",
-      "fundamento": [],
+      "nombre": "Revocación de sesiones separada",
+      "valor": "explícita",
+      "componente": "Aplicación SCIM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminación de sesión",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la baja incluye la revocación de sesiones y tokens como paso explícito y verificado",
+      "riesgo_laxo": "Una cuenta deshabilitada conserva sesiones válidas.",
+      "riesgo_estricto": "Cerrar sesiones de golpe puede perder trabajo; se avisa cuando es posible."
+    },
+    {
+      "nombre": "Confirmación de la baja",
+      "valor": "requerida del destino",
+      "componente": "Orquestador IAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: gestión de cuentas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "la baja se da por completa solo con confirmación de la aplicación; si responde con error, se reintenta y se alerta",
+      "riesgo_laxo": "Se declara baja una cuenta que sigue activa.",
+      "riesgo_estricto": "Aplicaciones lentas retrasan el cierre del proceso; se reintenta sin bloquear a las demás."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

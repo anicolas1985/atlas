@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Una persona deja la empresa un viernes. RR. HH. la da de baja en el sistema de personal, pero la baja en la aplicación de facturación depende de un correo que nadie lee. Tres meses después, esa cuenta sigue activa y alguien la usa desde fuera de la organización.",
+    "idea": "La fuente autoritativa de personas emite un evento con identificador único. El orquestador lo verifica, evita procesarlo dos veces y lo propaga por SCIM a cada aplicación. La baja se considera completa solo cuando la aplicación confirma y las sesiones se revocaron; una reconciliación periódica detecta cuentas que no deberían existir."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Evento confiable",
+      "pregunta": "¿El evento viene de la fuente y no se repite?",
+      "si_falla": "bajas falsas o reactivaciones.",
+      "controles": [
+        {
+          "nombre": "Idempotencia por identificador de evento",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Propagar",
+      "pregunta": "¿Cada aplicación aplicó el cambio?",
+      "si_falla": "cuentas sin dar de baja.",
+      "controles": [
+        {
+          "nombre": "Confirmación de la baja",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Cerrar sesiones",
+      "pregunta": "¿Las sesiones se revocaron?",
+      "si_falla": "acceso residual.",
+      "controles": [
+        {
+          "nombre": "Revocación de sesiones separada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Reconciliar y registrar",
+      "pregunta": "¿Hay cuentas que no deberían existir?",
+      "si_falla": "cuentas huérfanas.",
+      "controles": [
+        {
+          "nombre": "Reconciliación obligatoria",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Cuenta de ex empleado activa",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Reactivación por evento repetido",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Sesión que sobrevive a la baja",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Cuentas huérfanas",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · AC-2, AC-2(3), AC-12, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -5,44 +5,83 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica op, path, value, externalId y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Evento duplicado",
+      "preparacion": "Enviar dos veces el mismo evento de baja",
+      "criterio": "El segundo no tiene efecto",
+      "evidencia": "Registro del orquestador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Idempotencia por identificador de evento"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica op, path, value, externalId y F04 queda correlacionado."
+        "Enviar dos veces un evento de baja de laboratorio.",
+        "Esperado: el segundo se ignora y queda registrado."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Destino responde 500 a la baja",
-      "preparacion": "Destino responde 500 a la baja",
-      "criterio": "Reintentar de forma controlada, escalar y verificar cierre; no marcar baja completa",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cuenta huérfana",
+      "preparacion": "Crear en laboratorio una cuenta sin persona activa",
+      "criterio": "La reconciliación la detecta",
+      "evidencia": "Registro de la reconciliación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Reconciliación obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Reintentar de forma controlada, escalar y verificar cierre; no marcar baja completa"
+        "Crear una cuenta de laboratorio sin persona activa en la fuente.",
+        "Ejecutar la reconciliación.",
+        "Esperado: la cuenta se detecta y se trata."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Sesión tras la baja",
+      "preparacion": "Mantener una sesión abierta y dar de baja a la persona",
+      "criterio": "La sesión se cierra",
+      "evidencia": "Registro de la aplicación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Revocación de sesiones separada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Abrir una sesión de laboratorio y dar de baja a la persona.",
+        "Esperado: la sesión deja de ser válida."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Aplicación con error",
+      "preparacion": "Simular un error 500 en la baja",
+      "criterio": "No se da por completada; se reintenta y alerta",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Confirmación de la baja"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular un error 500 de la aplicación de laboratorio ante la baja.",
+        "Esperado: la baja queda pendiente, se reintenta y se genera una alerta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

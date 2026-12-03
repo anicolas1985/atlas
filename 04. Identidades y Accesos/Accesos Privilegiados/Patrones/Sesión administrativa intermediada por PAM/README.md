@@ -1,48 +1,161 @@
 # Sesión administrativa intermediada por PAM
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Un administrador no recibe la credencial: la sesión pasa por un intermediario que verifica, presta el acceso y registra. No prescribe un producto de gestión de accesos privilegiados.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-04-SESION-ADMINISTRATIVA-INTERMEDIADA-POR-PAM` (capacidad `CAP-04-ACCESOS-PRIVILEGIADOS`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Solicitud, aprobación, préstamo de acceso, sesión intermediada, registro y acceso de emergencia |
+| Fuera de alcance | Concesión temporal de roles (otro patrón) y gestión del ciclo de vida de identidades |
 
 ## Aplicabilidad
 
-Escenario de accesos privilegiados que involucra **Administrador autenticado**, **Broker PAM** y **Sistema administrado**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** los administradores usan cuentas privilegiadas compartidas o con credenciales conocidas, y no hay forma de saber quién hizo qué en un servidor.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** los sistemas administrados no admiten intermediación, o el riesgo no justifica el costo y la fricción; documentar las mitigaciones equivalentes.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una sesión administrativa
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Cinco administradores conocen la contraseña de la cuenta «root» de un servidor. Un cambio de configuración deja caído un servicio crítico y nadie puede decir quién lo hizo: todos entraron con la misma cuenta. Además, una de esas personas cambió de área hace seis meses y la contraseña nunca se rotó.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** El administrador se autentica con un factor fuerte ante un intermediario, que verifica la aprobación y la ventana, abre la sesión en su nombre sin entregar la credencial y registra la actividad. El acceso directo al sistema queda bloqueado; solo existe una vía de emergencia, auditada.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Administrador autenticado"]
+ subgraph S1["1 · Verificar a la persona"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Autenticación fuerte previa"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Broker PAM"]
-  N3["Sistema administrado"]
+ subgraph S2["2 · Aprobar y acotar"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Aprobación y ventana"]:::ctl
+  sp2 ~~~ c2_1
  end
- N1 -->|"F01 · HTTPS solicitud y autenticación fue…"| N2
- N2 -->|"F02 · SSH/RDP intermediado según platafor…"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Prestar, no entregar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Acceso directo denegado"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Registro de la sesión"]:::ctl
+  c4_2["Acceso de emergencia auditado"]:::ctl
+  c4_3["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2 ~~~ c4_3
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v06" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Credencial compartida"]:::amen
+  g1_2["Suplantación de administrador"]:::amen
+  g1_3["Sesión sin atribución"]:::amen
+  g1_4["Puerta trasera de emergencia"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 · IA-2(1), AC-6, AC-6(9), AC-17, AU-3"]:::fund
+  gsp2 ~~~ g2_1
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Verificar a la persona** — _¿Se autenticó con un factor fuerte?_<br>Si falla: identidad suplantada.
+- **2 · Aprobar y acotar** — _¿Hay aprobación y ventana?_<br>Si falla: sesiones sin límite.
+- **3 · Prestar, no entregar** — _¿Solo se entra por el broker?_<br>Si falla: acceso directo sin registro.
+- **4 · Registrar** — _¿Queda atribuida y registrada?_<br>Si falla: no se puede investigar.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Verificar a la persona | Autenticación fuerte previa | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Aprobar y acotar | Aprobación y ventana | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Prestar, no entregar | Acceso directo denegado | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Registrar | Registro de la sesión | [Validacion.md#v04](Validacion.md#v04) |
+|  | Acceso de emergencia auditado | [Validacion.md#v05](Validacion.md#v05) |
+|  | Datos excluidos del registro | [Validacion.md#v06](Validacion.md#v06) |
+
+**Riesgos cubiertos:** [Credencial compartida](Validacion.md#v03) · [Suplantación de administrador](Validacion.md#v01) · [Sesión sin atribución](Validacion.md#v04) · [Puerta trasera de emergencia](Validacion.md#v05)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 · IA-2(1), AC-6, AC-6(9), AC-17, AU-3](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. El sistema administrado solo acepta conexiones del intermediario; la credencial nunca llega al administrador.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+El administrador pide la sesión (F01); el broker la valida y la abre sin entregar la credencial (F02) y responde sin detalles internos (F03).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Administrador<br/>&nbsp;"]
+  A["👤 Administrador autenticado<br/>identidad con factor fuerte"]
+ end
+ subgraph DEC["Intermediación<br/>&nbsp;"]
+  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
+ end
+ subgraph DST["Sistema administrado<br/>&nbsp;"]
+  C[("⚙️ Sistema administrado<br/>solo acepta al broker")]
+ end
+ A -->|"F01 · solicitud de sesión"| B
+ B -->|"F02 · sesión intermediada 🔒"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +165,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Administrador autenticado → Broker PAM | HTTPS solicitud y autenticación fuerte | request_id, subject, target, role, reason | pendiente: la clasifica el dueño del dato | PAM verifica identidad, aprobación, ventana y recurso; credencial no se entrega al usuario si broker lo permite |
-| F02 | Broker PAM → Sistema administrado | SSH/RDP intermediado según plataforma | session_ref, target, privilege, lease_ref | pendiente: la clasifica el dueño del dato | Destino restringe acceso directo y cuenta; PAM registra sesión según política de privacidad |
-| F03 | Broker PAM → Administrador autenticado | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Administrador autenticado → Broker PAM | Solicitud con autenticación fuerte | request_id, subject, target, role, reason, ventana | 🔒 interno | El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona. |
+| F02 | Broker PAM → Sistema administrado | SSH o RDP a través del broker | session_ref, target, privilege, lease_ref | 🔒 confidencial (sesión administrativa) | El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad. |
+| F03 | Broker PAM → Administrador autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Broker PAM"]
+ subgraph DEC["Intermediación<br/>&nbsp;"]
+  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +192,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Broker PAM → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Broker PAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,143 +204,134 @@ sequenceDiagram
  participant A as Administrador autenticado
  participant B as Broker PAM
  participant C as Sistema administrado
- participant E as Registro protegido
- A->>B: F01 request_id, subject, target, role, reason
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 session_ref, target, privilege, lease_ref
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 solicitud con motivo y factor fuerte
+ B->>B: Verificar identidad, aprobación, ventana y recurso
+ alt Autorizado
+ B->>C: F02 sesión intermediada con credencial prestada
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Acceso administrativo fuera del broker | Bloquear salvo emergencia autorizada y registrada |
-| Datos o contexto alterados | PAM verifica identidad, aprobación, ventana y recurso; credencial no se entrega al usuario si broker lo permite |
-| Ejecución fuera de permiso | Destino restringe acceso directo y cuenta; PAM registra sesión según política de privacidad |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | S · Suplantación | Alguien usa la identidad de otro administrador | Factor fuerte previo a la sesión | Autenticación fuerte previa | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F01 | E · Elevación de privilegios | Sesión con más privilegio del necesario o sin aprobación | Aprobación, ventana y rol mínimo | Aprobación y ventana | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | E · Elevación de privilegios | Acceso directo al sistema que se salta al broker | Bloquear el acceso directo y las cuentas locales compartidas | Acceso directo denegado | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F02 | R · Repudio | Acción administrativa sin atribución a una persona | Credencial prestada y sesión registrada por persona | Registro de la sesión | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F02 | I · Divulgación de información | El registro de la sesión expone secretos tecleados | Registro con política de privacidad y acceso restringido | Registro de la sesión | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar quién hizo qué en un sistema privilegiado | Evento correlacionado por decisión | Datos excluidos del registro | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V06](Validacion.md#v06) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Administrador autenticado → Broker PAM | HTTPS solicitud y autenticación fuerte | request_id, subject, target, role, reason | pendiente: la clasifica el dueño del dato | PAM verifica identidad, aprobación, ventana y recurso; credencial no se entrega al usuario si broker lo permite |
-| F02 | Broker PAM → Sistema administrado | SSH/RDP intermediado según plataforma | session_ref, target, privilege, lease_ref | pendiente: la clasifica el dueño del dato | Destino restringe acceso directo y cuenta; PAM registra sesión según política de privacidad |
-| F03 | Broker PAM → Administrador autenticado | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Broker PAM → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Administrador autenticado → Broker PAM | Solicitud con autenticación fuerte | request_id, subject, target, role, reason, ventana | 🔒 interno | El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona. |
+| F02 | Broker PAM → Sistema administrado | SSH o RDP a través del broker | session_ref, target, privilege, lease_ref | 🔒 confidencial (sesión administrativa) | El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad. |
+| F03 | Broker PAM → Administrador autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Broker PAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "request_id": "PAM-01",
-  "subject": "admin-01",
-  "target": "server-a",
-  "role": "maintenance",
-  "reason": "CHG-01"
-}
-```
+Ejemplo sintético de una solicitud de sesión (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "session_ref": "S-01",
-  "target": "server-a",
-  "privilege": "maintenance",
-  "lease_ref": "L-01"
-}
+{"request_id": "R-01", "subject": "<rol-redacted>", "target": "srv-lab-01", "role": "sysadmin", "reason": "INC-0001", "window": "2030-01-01T00:00Z/PT1H"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| direct_access | `deny` | Broker PAM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| session_recording | `policy-defined` | Broker PAM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| break_glass | `audited` | Broker PAM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Autenticación fuerte previa | `factor fuerte obligatorio` | Broker PAM | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-2(1): autenticación multifactor para cuentas privilegiadas | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Aprobación y ventana | `requeridas` | Broker PAM | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: privilegio mínimo | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Acceso directo denegado | `deny` | Sistema administrado | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-17: acceso remoto | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Registro de la sesión | `según política de privacidad` | Broker PAM | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6(9): registro del uso de funciones privilegiadas | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Acceso de emergencia auditado | `permitido con alerta` | Broker PAM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Autenticación fuerte previa | `factor fuerte obligatorio` | exigir autenticación multifactor para toda sesión privilegiada | Una contraseña robada abre acceso administrativo. | Fricción en emergencias; se compensa con una vía de emergencia explícita. | V01 |
+| Aprobación y ventana | `requeridas` | aprobación acorde al riesgo y ventana horaria acotada | Sesiones sin responsable ni límite. | Aprobaciones lentas empujan a saltarse el broker. | V02 |
+| Acceso directo denegado | `deny` | el sistema administrado solo acepta conexiones del broker; sin cuentas locales compartidas | Se puede entrar sin pasar por el broker y sin registro. | Si el broker cae, nadie administra; se cubre con acceso de emergencia. | V03 |
+| Registro de la sesión | `según política de privacidad` | registrar la actividad de la sesión con retención y acceso definidos; recorte de datos sensibles | Sin registro no hay atribución ni investigación. | Registrar todo captura secretos y datos personales; se acota por política. | V04 |
+| Acceso de emergencia auditado | `permitido con alerta` | una vía de emergencia solo con alerta inmediata y revisión posterior | Una puerta trasera sin control se vuelve la vía habitual. | Sin vía de emergencia, una caída del broker paraliza la operación. | V05 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V06 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Broker PAM | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Acceso administrativo fuera del broker](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Sistema administrado | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Acceso administrativo fuera del broker](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Broker PAM | [Autenticación, aprobación y registro](config.yaml) | [Autenticación fuerte previa](Validacion.md#v01)<br>[Aprobación y ventana](Validacion.md#v02)<br>[Registro de la sesión](Validacion.md#v04)<br>[Acceso de emergencia auditado](Validacion.md#v05) |
+| Sistema administrado | [Acceso solo desde el broker](config.yaml) | [Acceso directo denegado](Validacion.md#v03) |
+| Registro protegido | [Campos y exclusiones](config.yaml) | [Datos excluidos del registro](Validacion.md#v06) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** PAM verifica identidad, aprobación, ventana y recurso; credencial no se entrega al usuario si broker lo permite
-- **Destino:** Destino restringe acceso directo y cuenta; PAM registra sesión según política de privacidad
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Bloquear salvo emergencia autorizada y registrada
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Bloquear salvo emergencia autorizada y registrada"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de request_id, subject, target, role, reason y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de session_ref, target, privilege, lease_ref?
-- ¿Qué valor y qué autoridad justifican direct_access, session_recording, break_glass?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Broker caído: acceso de emergencia con alerta y revisión posterior; no se restauran cuentas compartidas.
+- Registro de sesión no disponible: no se abre una sesión privilegiada sin registro.
+- Aprobador no disponible: delegado definido; sin delegado, no hay sesión.
+- Rotación: las credenciales prestadas se rotan después de cada uso.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Cuentas locales ocultas:** si quedan cuentas con acceso directo, el intermediario se esquiva.
+- **Privacidad:** grabar sesiones captura datos sensibles; la política debe acotarlo.
+- **Marcos:** NIST SP 800-53 contrastado con OSCAL 5.2.0. OWASP no aplica: el patrón no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Inventariar cuentas privilegiadas y sistemas administrados.
+2. Bloquear el acceso directo y las cuentas compartidas.
+3. Integrar el broker con el factor fuerte y la aprobación.
+4. Definir el acceso de emergencia y su revisión.
+5. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en catálogo NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IA-2(1), AC-6, AC-6(9), AC-17 y AU-3. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

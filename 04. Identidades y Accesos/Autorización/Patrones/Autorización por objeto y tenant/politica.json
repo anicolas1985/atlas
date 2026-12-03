@@ -1,25 +1,70 @@
 {
   "reglas": [
     {
-      "descripcion": "default mantiene el valor propuesto",
-      "ruta": "parametros.default",
+      "descripcion": "Denegación por defecto",
+      "ruta": "authorization.default",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "OWASP API1"
     },
     {
-      "descripcion": "tenant_source mantiene el valor propuesto",
-      "ruta": "parametros.tenant_source",
-      "operador": "eq",
-      "valor": "verified",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Decisión por objeto",
+      "ruta": "authorization.per_object_check",
+      "operador": "es_verdadero",
+      "fuente": "OWASP API1"
     },
     {
-      "descripcion": "cache_invalidation mantiene el valor propuesto",
-      "ruta": "parametros.cache_invalidation",
+      "descripcion": "El tenant sale de contexto verificado",
+      "ruta": "authorization.tenant_source",
       "operador": "eq",
-      "valor": "on-revocation",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "verified-context"
+    },
+    {
+      "descripcion": "El tenant no se toma de la petición",
+      "ruta": "authorization.tenant_from_request_allowed",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Filtro por tenant obligatorio",
+      "ruta": "repository.tenant_filter_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-3"
+    },
+    {
+      "descripcion": "El rol de la aplicación no omite el filtro",
+      "ruta": "repository.app_role_can_bypass_filter",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Invalidación al revocar",
+      "ruta": "cache.invalidate_on_revocation",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vencimiento de caché acotado",
+      "ruta": "cache.max_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        0,
+        300
+      ]
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

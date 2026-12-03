@@ -1,25 +1,24 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Relying Party",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Desafío, origen y verificación",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Desafío de un solo uso",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Assertion de otro origin o challenge re…",
+          "nombre": "Verificación de origen y rpId",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Verificación de usuario",
           "enlace": "Validacion.md#v03"
         }
       ]
@@ -28,53 +27,123 @@
       "nombre": "Sesión de aplicación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Cookie de sesión",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
+          "nombre": "Cookie de sesión segura",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
         {
-          "nombre": "V02 · Assertion de otro origin o challenge re…",
-          "enlace": "Validacion.md#v02"
-        },
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "challenge",
-      "valor": "unique-one-time",
+      "nombre": "Desafío de un solo uso",
+      "valor": "único, aleatorio y con vencimiento corto",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(8): acceso a cuentas resistente a repetición",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "desafío aleatorio de al menos 16 bytes, de un solo uso y con vencimiento de minutos",
+      "riesgo_laxo": "Una aserción capturada se puede reproducir.",
+      "riesgo_estricto": "Vencimientos muy cortos fallan con usuarios lentos o con mala conexión."
     },
     {
-      "nombre": "user_verification",
-      "valor": "required-if-policy",
+      "nombre": "Verificación de origen y rpId",
+      "valor": "estricta",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API2:2023 Broken Authentication",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "aceptar solo el origen y el rpId esperados, sin comodines",
+      "riesgo_laxo": "Un dominio parecido o un subdominio no esperado obtiene una sesión válida.",
+      "riesgo_estricto": "Un origen demasiado estricto rompe aplicaciones con varios dominios legítimos; se declaran explícitamente."
     },
     {
-      "nombre": "cookie",
-      "valor": "Secure-HttpOnly-SameSite",
+      "nombre": "Verificación de usuario",
+      "valor": "requerida según política",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificación y autenticación",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "exigir verificación de usuario (biometría o PIN local) para acciones de riesgo; presencia mínima para las demás",
+      "riesgo_laxo": "Quien tenga el dispositivo desbloqueado accede.",
+      "riesgo_estricto": "Pedirla siempre degrada la experiencia y empuja al usuario a alternativas más débiles."
+    },
+    {
+      "nombre": "Cookie de sesión segura",
+      "valor": "Secure, HttpOnly y SameSite; sesión nueva",
+      "componente": "Sesión de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: autenticidad de la sesión",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "cookie con Secure, HttpOnly y SameSite, y un identificador de sesión nuevo tras autenticar",
+      "riesgo_laxo": "Una cookie robada o fijada da acceso completo.",
+      "riesgo_estricto": "SameSite estricto rompe flujos entre sitios legítimos; se evalúa por caso."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

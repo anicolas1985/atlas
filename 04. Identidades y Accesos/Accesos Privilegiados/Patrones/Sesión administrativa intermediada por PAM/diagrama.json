@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Cinco administradores conocen la contraseña de la cuenta «root» de un servidor. Un cambio de configuración deja caído un servicio crítico y nadie puede decir quién lo hizo: todos entraron con la misma cuenta. Además, una de esas personas cambió de área hace seis meses y la contraseña nunca se rotó.",
+    "idea": "El administrador se autentica con un factor fuerte ante un intermediario, que verifica la aprobación y la ventana, abre la sesión en su nombre sin entregar la credencial y registra la actividad. El acceso directo al sistema queda bloqueado; solo existe una vía de emergencia, auditada."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar a la persona",
+      "pregunta": "¿Se autenticó con un factor fuerte?",
+      "si_falla": "identidad suplantada.",
+      "controles": [
+        {
+          "nombre": "Autenticación fuerte previa",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Aprobar y acotar",
+      "pregunta": "¿Hay aprobación y ventana?",
+      "si_falla": "sesiones sin límite.",
+      "controles": [
+        {
+          "nombre": "Aprobación y ventana",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Prestar, no entregar",
+      "pregunta": "¿Solo se entra por el broker?",
+      "si_falla": "acceso directo sin registro.",
+      "controles": [
+        {
+          "nombre": "Acceso directo denegado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Queda atribuida y registrada?",
+      "si_falla": "no se puede investigar.",
+      "controles": [
+        {
+          "nombre": "Registro de la sesión",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Acceso de emergencia auditado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Credencial compartida",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Suplantación de administrador",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Sesión sin atribución",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Puerta trasera de emergencia",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · IA-2(1), AC-6, AC-6(9), AC-17, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

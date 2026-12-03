@@ -1,25 +1,91 @@
 {
   "reglas": [
     {
-      "descripcion": "issuer_allowlist mantiene el valor propuesto",
-      "ruta": "parametros.issuer_allowlist",
-      "operador": "eq",
-      "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "La lista de emisores no está vacía",
+      "ruta": "oidc.issuer_allowlist",
+      "operador": "no_vacio"
     },
     {
-      "descripcion": "redirect_match mantiene el valor propuesto",
-      "ruta": "parametros.redirect_match",
+      "descripcion": "Sin emisor comodín",
+      "ruta": "oidc.wildcard_issuer_allowed",
       "operador": "eq",
-      "valor": "exact",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": false
     },
     {
-      "descripcion": "pkce mantiene el valor propuesto",
-      "ruta": "parametros.pkce",
+      "descripcion": "Dirección de retorno exacta",
+      "ruta": "oidc.redirect_match",
+      "operador": "eq",
+      "valor": "exact"
+    },
+    {
+      "descripcion": "PKCE con S256",
+      "ruta": "oidc.pkce",
       "operador": "eq",
       "valor": "S256",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "NIST IA-13"
+    },
+    {
+      "descripcion": "Se exige state",
+      "ruta": "oidc.require_state",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se exige nonce",
+      "ruta": "oidc.require_nonce",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se validan todos los campos del token",
+      "ruta": "oidc.validate",
+      "operador": "contiene_todos",
+      "valor": [
+        "signature",
+        "iss",
+        "aud",
+        "exp",
+        "nonce"
+      ],
+      "fuente": "NIST IA-8"
+    },
+    {
+      "descripcion": "Tolerancia de reloj acotada",
+      "ruta": "oidc.clock_skew_seconds",
+      "operador": "entre",
+      "valor": [
+        0,
+        120
+      ]
+    },
+    {
+      "descripcion": "Vínculo por emisor y sujeto",
+      "ruta": "account_link.key",
+      "operador": "eq",
+      "valor": [
+        "issuer",
+        "sub"
+      ],
+      "fuente": "NIST IA-4"
+    },
+    {
+      "descripcion": "El correo no es identidad",
+      "ruta": "account_link.email_as_identity",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

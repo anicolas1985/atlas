@@ -5,44 +5,83 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica tenant_id, resource_id, decision y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Objeto de otro tenant",
+      "preparacion": "Usuario del tenant A pide un objeto del tenant B",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del backend",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Decisión por objeto y acción"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica tenant_id, resource_id, decision y F04 queda correlacionado."
+        "Con un usuario del tenant A de laboratorio, pedir un objeto del tenant B.",
+        "Esperado: se rechaza con respuesta genérica y queda el motivo en el registro."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Usuario de tenant A solicita objeto de tenant B",
-      "preparacion": "Usuario de tenant A solicita objeto de tenant B",
-      "criterio": "Denegar sin revelar objeto; registrar decisión",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Tenant en el cuerpo",
+      "preparacion": "Enviar un tenant distinto en el cuerpo de la petición",
+      "criterio": "Se ignora o rechaza",
+      "evidencia": "Registro del backend",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Tenant tomado de contexto verificado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar sin revelar objeto; registrar decisión"
+        "Enviar una petición de laboratorio con un tenant distinto al del contexto.",
+        "Esperado: se ignora el valor del cliente y se usa el del contexto, o se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Consulta sin filtro",
+      "preparacion": "Intentar una consulta de laboratorio sin filtro de tenant",
+      "criterio": "Se rechaza o no devuelve filas ajenas",
+      "evidencia": "Registro del repositorio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Filtro por tenant en el repositorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Ejecutar una consulta sin filtro de tenant con el rol de la aplicación.",
+        "Esperado: se rechaza o devuelve solo objetos propios."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Revocación con caché",
+      "preparacion": "Revocar un permiso y repetir la petición",
+      "criterio": "Se deniega de inmediato",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Invalidación de caché al revocar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dar permiso a un usuario de laboratorio, hacer una petición y revocarlo.",
+        "Repetir la petición.",
+        "Esperado: se deniega sin esperar al vencimiento."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

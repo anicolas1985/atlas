@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Solicitud",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Solicitante"
+          "id": "A",
+          "nombre": "👤 Solicitante<br/>no confiable hasta validar"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Decisión y concesión",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Motor JIT"
-        },
-        {
-          "id": "N3",
-          "nombre": "Sistema de destino"
+          "id": "B",
+          "nombre": "🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Recurso protegido",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Sistema de destino<br/>rol y sesiones",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS solicitud autenticada",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "solicitud de rol",
       "vista": "principal",
-      "interfaz": "HTTPS solicitud autenticada",
-      "campos": "request_id, subject, role, resource, duration_seconds",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Motor verifica tarea, rol, aprobación, límite temporal y conflicto de permisos",
-      "confidencial": false
+      "interfaz": "Solicitud autenticada",
+      "campos": "request_id, subject, role, resource, duration_seconds, task_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El motor verifica la tarea, el rol pedido, la aprobación, el límite de duración y los conflictos de permisos.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Pedir un rol mayor al necesario o por más tiempo",
+          "mitigacion": "Rol mínimo y duración máxima validados contra la tarea",
+          "parametros": [
+            "Duración máxima de la concesión"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Solicitud a nombre de otra persona",
+          "mitigacion": "Sujeto tomado de la autenticación, no del cuerpo",
+          "parametros": [
+            "Aprobación y tarea obligatorias"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "API de administración autenticada",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "concesión con vencimiento",
       "vista": "principal",
       "interfaz": "API de administración autenticada",
       "campos": "grant_id, subject, role, expires_at",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Destino confirma creación y retiro; verificar sesiones activas por separado",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El destino confirma la creación y el retiro; las sesiones activas se verifican por separado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El rol sigue asignado o la sesión sigue abierta tras el vencimiento",
+          "mitigacion": "Revocar el rol, cerrar sesiones y confirmar con el destino",
+          "parametros": [
+            "Confirmación de revocación y cierre de sesión"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El retiro falla y nadie se entera",
+          "mitigacion": "Reintento acotado y alerta; no se da por revocada sin confirmación",
+          "parametros": [
+            "Confirmación de revocación y cierre de sesión"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y concesión",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién tuvo qué acceso y cuándo",
+          "mitigacion": "Evento por concesión, vencimiento y revocación",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda tokens o credenciales",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El solicitante pide el rol (F01); el motor valida y concede con vencimiento (F02) y responde sin detalles internos (F03)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

@@ -1,26 +1,29 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Relying Party",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Emisores, retorno, PKCE y validación",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Lista explícita de emisores",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · ID token firmado por emisor no configur…",
+          "nombre": "Dirección de retorno exacta",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "PKCE con S256",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Validación del token de identidad",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
@@ -28,53 +31,141 @@
       "nombre": "Sesión local",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Vínculo de cuenta",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
+          "nombre": "Vínculo por emisor y sujeto",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
         {
-          "nombre": "V02 · ID token firmado por emisor no configur…",
-          "enlace": "Validacion.md#v02"
-        },
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v06"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "issuer_allowlist",
-      "valor": "explicit",
+      "nombre": "Lista explícita de emisores",
+      "valor": "solo emisores aprobados",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API2:2023 Broken Authentication",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "aceptar tokens únicamente de emisores de una lista explícita y administrada",
+      "riesgo_laxo": "Cualquier emisor puede fabricar identidades que la aplicación acepta.",
+      "riesgo_estricto": "Una lista rígida retrasa incorporar socios; se resuelve con un proceso de alta, no con comodines."
     },
     {
-      "nombre": "redirect_match",
-      "valor": "exact",
+      "nombre": "Dirección de retorno exacta",
+      "valor": "coincidencia exacta",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API2:2023 Broken Authentication",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "comparar la dirección de retorno carácter por carácter con las registradas, sin comodines",
+      "riesgo_laxo": "Una dirección manipulada entrega el código a un atacante.",
+      "riesgo_estricto": "La coincidencia exacta obliga a registrar cada dirección, lo que añade trabajo al desplegar."
     },
     {
-      "nombre": "pkce",
-      "valor": "S256",
+      "nombre": "PKCE con S256",
+      "valor": "obligatorio",
       "componente": "Relying Party",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-13: proveedores de identidad y servidores de autorización",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "exigir PKCE con S256 en el flujo de código",
+      "riesgo_laxo": "Un código interceptado se canjea por otra persona.",
+      "riesgo_estricto": "Clientes antiguos sin PKCE dejan de funcionar; se migran o se aíslan."
+    },
+    {
+      "nombre": "Validación del token de identidad",
+      "valor": "firma, emisor, audiencia, expiración y nonce",
+      "componente": "Relying Party",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-8: identificación y autenticación (usuarios no organizacionales)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "validar todos los campos antes de aceptar; nonce ligado a la sesión que inició el flujo",
+      "riesgo_laxo": "Un token ajeno, vencido o reutilizado se acepta.",
+      "riesgo_estricto": "Tolerancias de reloj muy estrechas rechazan tokens válidos; se acotan en segundos."
+    },
+    {
+      "nombre": "Vínculo por emisor y sujeto",
+      "valor": "par emisor y sujeto",
+      "componente": "Sesión local",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-4: gestión de identificadores",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "vincular la cuenta por la pareja emisor y sujeto; el correo es un atributo, no una identidad",
+      "riesgo_laxo": "Toma de cuenta por correo coincidente entre emisores.",
+      "riesgo_estricto": "Cambios legítimos de emisor requieren un proceso de migración explícito."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

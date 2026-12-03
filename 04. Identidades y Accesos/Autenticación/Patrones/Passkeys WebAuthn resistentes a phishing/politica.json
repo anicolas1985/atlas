@@ -1,25 +1,85 @@
 {
   "reglas": [
     {
-      "descripcion": "challenge mantiene el valor propuesto",
-      "ruta": "parametros.challenge",
-      "operador": "eq",
-      "valor": "unique-one-time",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Desafío de al menos 16 bytes",
+      "ruta": "webauthn.challenge_bytes_min",
+      "operador": "ge",
+      "valor": 16
     },
     {
-      "descripcion": "user_verification mantiene el valor propuesto",
-      "ruta": "parametros.user_verification",
-      "operador": "eq",
-      "valor": "required-if-policy",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Desafío de un solo uso",
+      "ruta": "webauthn.challenge_single_use",
+      "operador": "es_verdadero",
+      "fuente": "NIST IA-2(8)"
     },
     {
-      "descripcion": "cookie mantiene el valor propuesto",
-      "ruta": "parametros.cookie",
+      "descripcion": "Vencimiento del desafío acotado",
+      "ruta": "webauthn.challenge_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        30,
+        600
+      ]
+    },
+    {
+      "descripcion": "Orígenes explícitos",
+      "ruta": "webauthn.allowed_origins_explicit",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Sin origen comodín",
+      "ruta": "webauthn.wildcard_origin_allowed",
       "operador": "eq",
-      "valor": "Secure-HttpOnly-SameSite",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": false
+    },
+    {
+      "descripcion": "Verificación de usuario según política",
+      "ruta": "webauthn.user_verification",
+      "operador": "en",
+      "valor": [
+        "required",
+        "required-if-policy"
+      ]
+    },
+    {
+      "descripcion": "Cookie Secure",
+      "ruta": "session.cookie_secure",
+      "operador": "es_verdadero",
+      "fuente": "NIST SC-23"
+    },
+    {
+      "descripcion": "Cookie HttpOnly",
+      "ruta": "session.cookie_httponly",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Cookie SameSite",
+      "ruta": "session.cookie_samesite",
+      "operador": "en",
+      "valor": [
+        "Lax",
+        "Strict"
+      ]
+    },
+    {
+      "descripcion": "Sesión nueva al autenticar",
+      "ruta": "session.rotate_on_auth",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

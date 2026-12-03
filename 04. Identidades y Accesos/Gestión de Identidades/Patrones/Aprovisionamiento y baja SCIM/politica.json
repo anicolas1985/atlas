@@ -1,25 +1,78 @@
 {
   "reglas": [
     {
-      "descripcion": "idempotency mantiene el valor propuesto",
-      "ruta": "parametros.idempotency",
+      "descripcion": "Idempotencia por identificador de evento",
+      "ruta": "provisioning.idempotency_key",
       "operador": "eq",
-      "valor": "event-id",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "event_id",
+      "fuente": "NIST AC-2"
     },
     {
-      "descripcion": "reconciliation mantiene el valor propuesto",
-      "ruta": "parametros.reconciliation",
+      "descripcion": "Orden por fecha efectiva",
+      "ruta": "provisioning.order_by",
       "operador": "eq",
-      "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "effective_at"
     },
     {
-      "descripcion": "session_revocation mantiene el valor propuesto",
-      "ruta": "parametros.session_revocation",
-      "operador": "eq",
-      "valor": "separate",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Se autentica la fuente",
+      "ruta": "provisioning.authenticate_source",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Confirmación de la baja",
+      "ruta": "deprovisioning.confirmation_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-2"
+    },
+    {
+      "descripcion": "Se revocan sesiones",
+      "ruta": "deprovisioning.revoke_sessions",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-12"
+    },
+    {
+      "descripcion": "Reintentos acotados",
+      "ruta": "deprovisioning.retry_max",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Alerta ante fallo",
+      "ruta": "deprovisioning.alert_on_failure",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Reconciliación obligatoria",
+      "ruta": "reconciliation.required",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-2(3)"
+    },
+    {
+      "descripcion": "Reconciliación al menos semanal",
+      "ruta": "reconciliation.interval_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        168
+      ]
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

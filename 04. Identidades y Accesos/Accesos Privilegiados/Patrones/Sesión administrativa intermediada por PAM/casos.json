@@ -5,44 +5,98 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica session_ref, target, privilege, lease_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Sesión sin factor fuerte",
+      "preparacion": "Intentar abrir una sesión sin segundo factor",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del broker",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Autenticación fuerte previa"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica session_ref, target, privilege, lease_ref y F04 queda correlacionado."
+        "Solicitar una sesión de laboratorio solo con usuario y contraseña.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Acceso administrativo fuera del broker",
-      "preparacion": "Acceso administrativo fuera del broker",
-      "criterio": "Bloquear salvo emergencia autorizada y registrada",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Sesión fuera de ventana",
+      "preparacion": "Pedir una sesión sin aprobación o fuera de ventana",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del broker",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aprobación y ventana"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Bloquear salvo emergencia autorizada y registrada"
+        "Pedir una sesión de laboratorio sin aprobación y otra fuera de la ventana.",
+        "Esperado: ambas se rechazan."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acceso fuera del broker",
+      "preparacion": "Intentar conectar directo al sistema de laboratorio",
+      "criterio": "La conexión se rechaza",
+      "evidencia": "Registro del sistema y de red",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Acceso directo denegado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar una conexión administrativa directa al sistema de laboratorio.",
+        "Esperado: se rechaza; solo el broker conecta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Sesión registrada",
+      "preparacion": "Ejecutar comandos en una sesión de laboratorio",
+      "criterio": "La sesión queda registrada y atribuida",
+      "evidencia": "Registro de la sesión",
+      "modo": "manual",
+      "parametros": [
+        "Registro de la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar dos comandos inocuos en una sesión de laboratorio.",
+        "Esperado: la sesión se registra y se atribuye a la persona."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Uso de emergencia",
+      "preparacion": "Usar la vía de emergencia en laboratorio",
+      "criterio": "Se concede, alerta y queda para revisión",
+      "evidencia": "Alerta y registro",
+      "modo": "manual",
+      "parametros": [
+        "Acceso de emergencia auditado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Activar el acceso de emergencia en el laboratorio.",
+        "Esperado: se concede, se genera una alerta y queda pendiente de revisión."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

@@ -1,25 +1,56 @@
 {
   "reglas": [
     {
-      "descripcion": "lab_max_duration_seconds mantiene el valor propuesto",
-      "ruta": "parametros.lab_max_duration_seconds",
-      "operador": "eq",
-      "valor": "900",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Duración máxima acotada",
+      "ruta": "jit.max_duration_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        3600
+      ],
+      "fuente": "NIST AC-2(2)"
     },
     {
-      "descripcion": "default mantiene el valor propuesto",
-      "ruta": "parametros.default",
-      "operador": "eq",
-      "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Aprobación obligatoria",
+      "ruta": "jit.approval_required",
+      "operador": "es_verdadero"
     },
     {
-      "descripcion": "revocation_confirmation mantiene el valor propuesto",
-      "ruta": "parametros.revocation_confirmation",
+      "descripcion": "Tarea obligatoria",
+      "ruta": "jit.task_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "jit.default",
       "operador": "eq",
-      "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Se exige confirmación de revocación",
+      "ruta": "revocation.confirmation_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se cierran las sesiones activas",
+      "ruta": "revocation.close_active_sessions",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }
