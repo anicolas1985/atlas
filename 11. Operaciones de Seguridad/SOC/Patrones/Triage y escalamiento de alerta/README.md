@@ -289,7 +289,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Enriquecimiento previo al triage | `obligatorio` | Cola de triage | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
 | Plazos por prioridad | `P1 15 min, P2 60 min, P3 8 h, P4 24 h` | Cola de triage | [NIST SP 800-61 Rev.3](https://csrc.nist.gov/pubs/sp/800/61/r3/final) · priorización y plazos (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Escalamiento automático | `al vencer el plazo` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
-| Responsable nombrado y guardia | `requerido` | Escalamiento | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V05 |
+| Responsable nombrado y guardia | `requerido` | Escalamiento | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4 Incident Handling (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
 | Motivo de cierre obligatorio | `requerido` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
 | Notificación a la dirección en P1 | `activa` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Datos excluidos del registro | `credenciales y carga completa` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
@@ -361,6 +361,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 ## Estándares y fundamentos técnicos
 
 - [NIST SP 800-61 Rev.3](https://csrc.nist.gov/pubs/sp/800/61/r3/final): respuesta a incidentes (detección, análisis y priorización). Correspondencia temática, sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IR-4, IR-5 y SI-4. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IR-4, IR-5 y SI-4. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

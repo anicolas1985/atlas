@@ -331,15 +331,15 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Esquemas permitidos | `https` | Validador de destinos | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) · API7:2023 (sin contrastar la cláusula) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Esquemas permitidos | `https` | Validador de destinos | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/) · API7:2023 Server Side Request Forgery; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
 | Hosts permitidos | `lista explícita` | Validador de destinos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
 | Rangos bloqueados | `privados, loopback y metadatos` | Validador de destinos | [IETF RFC 1918](https://www.rfc-editor.org/rfc/rfc1918.html) · rangos de direcciones privadas (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | IP fijada | `activa` | Validador de destinos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Redirecciones | `no se siguen` | Proxy de salida | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
-| Salida por proxy | `obligatoria` | Proxy de salida | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-7 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V10 |
+| Salida por proxy | `obligatoria` | Proxy de salida | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V10 |
 | Timeout de salida | `3000 ms` | Servicio de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
 | Tamaño máximo de respuesta | `1 MiB` | Servicio de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Validación de la respuesta | `esquema estricto` | Servicio de aplicación | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/) · API10:2023 (sin contrastar la cláusula) | sugerido | identificada, sin contrastar con la cláusula | V07 |
+| Validación de la respuesta | `esquema estricto` | Servicio de aplicación | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/) · API10:2023 Unsafe Consumption of APIs; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
 | Almacenamiento de credenciales | `almacén de secretos` | Almacén de secretos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Datos excluidos de la telemetría | `credenciales y cuerpo de respuesta` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
 <!-- /atlas:parametros -->
@@ -402,7 +402,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **Lista de hosts:** si incluye un dominio que el atacante controla (subdominio abandonado, redirección abierta), la defensa se debilita; mantenerla y revisarla.
 - **Límite de la validación de destino:** una buena lista no protege si el servidor puede salir a cualquier lugar; la red debe restringir la salida también.
 - **Supuestos:** el proxy de salida es el único camino a Internet y los rangos privados están bien enumerados.
-- **Valores:** hipótesis de laboratorio; cláusulas sin contrastar; ninguna prueba se ejecutó contra un entorno real.
+- **Valores:** hipótesis de laboratorio; cláusulas de OWASP API y NIST SP 800-53 contrastadas, las demás referencias sin contrastar; ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
@@ -419,6 +419,6 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - OWASP Server-Side Request Forgery Prevention Cheat Sheet. Cláusula identificada, sin contrastar.
 - [IETF RFC 1918](https://www.rfc-editor.org/rfc/rfc1918.html): rangos de direcciones privadas. Sin contrastar la cláusula.
 - [IETF RFC 3986](https://www.rfc-editor.org/rfc/rfc3986.html): sintaxis de URI. Sin contrastar la cláusula.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SC-7 (protección de límites), SI-10 (validación de entradas). Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SC-7 (protección de límites), SI-10 (validación de entradas). Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

@@ -309,7 +309,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Sin credenciales estáticas | `evitar` | Emisor de identidad | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Sin credenciales estáticas | `evitar` | Emisor de identidad | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5 Authenticator Management (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
 | Dominio de confianza | `explícito` | Emisor de identidad | [SPIFFE · conceptos](https://spiffe.io/docs/latest/spiffe-about/overview/) · trust domain (versión sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Atestación obligatoria | `activa` | Agente local | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
 | Permisos del socket del agente | `0660, solo el grupo del workload` | Agente local | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
@@ -389,6 +389,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 
 - [SPIFFE · conceptos](https://spiffe.io/docs/latest/spiffe-about/overview/): identidad de workload, SVID, Workload API. Especificaciones a contrastar con su versión vigente.
 - [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final): arquitectura Zero Trust; identidad de workload como parte de la decisión de acceso. Correspondencia temática, sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IA-5 (gestión de autenticadores), SC-12 y SC-17. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IA-5 (gestión de autenticadores), SC-12 y SC-17. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

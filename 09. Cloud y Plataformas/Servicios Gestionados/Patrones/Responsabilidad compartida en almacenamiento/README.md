@@ -284,9 +284,9 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
 | Bloqueo de acceso público | `activo a nivel de cuenta` | Control de acceso del cliente | [Cloud Security Alliance](https://cloudsecurityalliance.org/research/guidance) · responsabilidad del cliente sobre la configuración (versión sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V01 |
-| Permisos mínimos | `por identidad, sin comodines` | Control de acceso del cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V02 |
-| TLS obligatorio | `requerido` | Control de acceso del cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Cifrado en reposo | `activo` | Almacenamiento y claves | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-28 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V04 |
+| Permisos mínimos | `por identidad, sin comodines` | Control de acceso del cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| TLS obligatorio | `requerido` | Control de acceso del cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 Transmission Confidentiality and Integrity (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Cifrado en reposo | `activo` | Almacenamiento y claves | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-28 Protection of Information at Rest (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 | Rotación de la clave | `365 días` | Almacenamiento y claves | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Versionado y retención | `90 días` | Almacenamiento y claves | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Purga con aprobación | `requerida` | Almacenamiento y claves | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
@@ -362,6 +362,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 
 - [Cloud Security Alliance · guía de seguridad](https://cloudsecurityalliance.org/research/guidance): modelo de responsabilidad compartida. Versión sin contrastar.
 - Modelo de responsabilidad compartida del proveedor elegido: es la fuente de la frontera real. Hay que contrastar el servicio concreto.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, SC-8, SC-13, SC-28 y AU-2. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, SC-8, SC-13, SC-28 y AU-2. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

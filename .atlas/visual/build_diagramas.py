@@ -322,7 +322,7 @@ def _reemplazar(readme, contenido, inicio, fin, nombre):
 
 
 CARACTER = {"advisory": "sugerido", "descriptive": "descriptivo", "formally_binding": "obligatorio por instrumento formal"}
-REVISION = {"identificada": "identificada, sin contrastar con la cláusula", "revisada": "revisada contra la cláusula",
+REVISION = {"identificada": "identificada, sin contrastar con la cláusula", "revisada": "cláusula contrastada con la fuente (el valor sigue siendo criterio)",
             "hipotesis": "hipótesis de laboratorio, sin fundamento normativo"}
 
 

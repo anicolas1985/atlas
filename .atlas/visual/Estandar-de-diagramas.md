@@ -62,7 +62,7 @@ Un patrón puede omitir secciones solo si lo declara y explica en la ficha. Las 
 ## 5. Parametría y marcos de referencia
 
 - Cada parámetro tiene: valor del laboratorio, **regla o rango recomendado**, fundamento (marco y cláusula), carácter (`advisory`, `descriptive`, `formally_binding`), revisión (`identificada`, `revisada`, `hipotesis`) y caso de prueba.
-- `revisada` exige edición y cláusula contrastadas con el texto fuente. Mientras no, el valor es "identificada, sin contrastar".
+- `revisada` exige edición y cláusula contrastadas con el texto fuente: que la cláusula exista, tenga ese título y trate el tema. No dice que el valor numérico salga de ella; el valor sigue siendo criterio o hipótesis. Mientras no, el parámetro es "identificada, sin contrastar". Contrastadas hasta ahora (2026-12-03): OWASP API Security 2023 contra su texto fuente en GitHub, y NIST SP 800-53 Rev.5 contra el catálogo OSCAL 5.2.0 de NIST.
 - **Distinguir la fuerza de la fuente:** una cláusula con MUST en un RFC o un requisito legal no es lo mismo que una recomendación; la columna Carácter lo dice. Solo un instrumento formal aplicable vuelve obligatorio un valor.
 - Sin fundamento: "criterio a resolver" o "hipótesis de laboratorio"; nunca se presenta como norma.
 - Riesgos en ambos sentidos: toda fila de parametría dice qué se abre si queda laxo y qué se rompe si queda estricto. Es razonamiento de ingeniería, no cita normativa.

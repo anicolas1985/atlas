@@ -288,7 +288,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
 | Decisión por solicitud | `activa` | Punto de decisión | [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final) · decisión por solicitud (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V02 |
-| Decisión por defecto | `deny` | Punto de decisión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V01 |
+| Decisión por defecto | `deny` | Punto de decisión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
 | Dispositivo gestionado para recursos sensibles | `requerido` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
 | Señal ausente: denegar | `denegar` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Modo de fallo en recursos sensibles | `cerrado` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
@@ -365,6 +365,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 ## Estándares y fundamentos técnicos
 
 - [NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final): arquitectura Zero Trust (puntos de decisión y de aplicación, decisión por solicitud). Correspondencia temática, sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-2 y AC-17. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-2 y AC-17. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

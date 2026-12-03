@@ -362,12 +362,12 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Autenticación del cliente | `private_key_jwt` | Authorization Server | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · autenticación de cliente con mTLS (sin contrastar la sección); OpenID Connect Core 1.0 · sección 9, autenticación del cliente (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V05 |
 | Almacenamiento de la credencial | `almacén de secretos` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Rotación de la credencial | `90 días` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
-| Scopes por cliente | `lista explícita por client_id` | Authorization Server | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado en este patrón) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Scopes por cliente | `lista explícita por client_id` | Authorization Server | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
 | Vigencia del access token | `300 s` | Authorization Server | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
 | Audiencia del token | `una por recurso` | Gateway | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · mejores prácticas de OAuth (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Ligadura del token al certificado | `mTLS (cnf)` | Gateway | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · tokens de acceso ligados a certificado (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Algoritmos permitidos | `ES256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · sección 3.1 | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Cuota por cliente | `600 por minuto` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 (la existencia de cuota; el valor es hipótesis) | sugerido | identificada, sin contrastar con la cláusula | V06 |
+| Cuota por cliente | `600 por minuto` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
 | Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
 | Datos excluidos de la telemetría | `token, assertion y clave privada` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
@@ -431,7 +431,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **Cobertura de OWASP API Security 2023:** cubre API2 (autenticación) y parte de API4 y API8 para servicios. No cubre autorización por función (API5), flujos de negocio (API6), SSRF (API7) ni consumo de terceros (API10); son patrones hermanos.
 - **Dependencia de PKI y de un almacén de secretos:** si fallan, el servicio no se autentica. La disponibilidad queda ligada a ellos.
 - **Supuestos:** el Authorization Server es confiable, los relojes están sincronizados y los servicios corren con identidad de carga propia.
-- **Valores:** los números son hipótesis de laboratorio; las cláusulas están sin contrastar con su texto; ninguna prueba se ejecutó contra un entorno real.
+- **Valores:** los números son hipótesis de laboratorio; las cláusulas de OWASP API y NIST SP 800-53 están contrastadas con su fuente y las demás referencias no; ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
@@ -449,6 +449,6 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): mejores prácticas de seguridad de OAuth 2.0. Sin contrastar la cláusula.
 - OpenID Connect Core 1.0, sección 9: autenticación del cliente (`private_key_jwt`). Sin contrastar la cláusula.
 - [OWASP API Security 2023, API2](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) y [API8](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/).
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6 (mínimo privilegio), IA-5 (gestión de autenticadores), SC-8. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6 (mínimo privilegio), IA-5 (gestión de autenticadores), SC-8. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

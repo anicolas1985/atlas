@@ -298,11 +298,11 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
 | Aplicación por el CNI | `verificada` | Plano de red (CNI) | [Kubernetes · NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/) · requisito de un CNI que la aplique (versión sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V07 |
-| Denegación por defecto de entrada | `activa` | Plano de red (CNI) | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-7 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V01 |
+| Denegación por defecto de entrada | `activa` | Plano de red (CNI) | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
 | Denegación por defecto de salida | `activa, con DNS explícito` | Plano de red (CNI) | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
 | Entre namespaces: denegar | `denegar` | Plano de red (CNI) | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V01 |
 | Reglas explícitas | `con nombre, origen y puerto` | Plano de red (CNI) | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
-| Ámbito de RBAC | `por namespace` | RBAC | [Kubernetes · buenas prácticas de RBAC](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) · mínimo privilegio (versión sin contrastar); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V04 |
+| Ámbito de RBAC | `por namespace` | RBAC | [Kubernetes · buenas prácticas de RBAC](https://kubernetes.io/docs/concepts/security/rbac-good-practices/) · mínimo privilegio (versión sin contrastar); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Administrador de clúster para cargas | `prohibido` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Comodines en RBAC | `prohibidos` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Token de cuenta de servicio por defecto | `no montado` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
@@ -383,6 +383,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - [Kubernetes · NetworkPolicy](https://kubernetes.io/docs/concepts/services-networking/network-policies/): comportamiento y requisitos del CNI. A contrastar con la versión vigente.
 - [Kubernetes · buenas prácticas de RBAC](https://kubernetes.io/docs/concepts/security/rbac-good-practices/): mínimo privilegio, evitar comodines. A contrastar con la versión vigente.
 - CIS Kubernetes Benchmark: controles de RBAC y de red. Número de control sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6 y SC-7. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6 y SC-7. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

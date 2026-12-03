@@ -286,7 +286,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Lista de servidores | `explícita` | Cliente MCP | [Especificación de MCP](https://modelcontextprotocol.io/specification) · seguridad y autorización (versión y cláusula sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Cambio de definición de herramientas | `reaprobación requerida` | Cliente MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
 | Alcance de las herramientas | `solo lectura` | Servidor MCP | [OWASP Top 10 para LLM](https://genai.owasp.org/llm-top-10/) · agencia excesiva (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Alcance del recurso | `carpeta aprobada` | Servidor MCP | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 y SI-10 (citados sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Alcance del recurso | `carpeta aprobada` | Servidor MCP | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement; SI-10 Information Input Validation (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
 | Reenvío del token del cliente | `prohibido` | Servidor MCP | [IETF RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html) · indicadores de recurso (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V05 |
 | Identidad del servidor | `identidad delegada con permiso mínimo` | Servidor MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Contenido como dato no confiable | `marcado y acotado` | Tratamiento del contenido | [OWASP Top 10 para LLM](https://genai.owasp.org/llm-top-10/) · inyección de instrucciones (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V06 |
@@ -369,6 +369,6 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - [Especificación de MCP](https://modelcontextprotocol.io/specification): transporte, autorización y seguridad del protocolo. Versión vigente a contrastar; cláusulas no revisadas.
 - [OWASP Top 10 para aplicaciones con LLM](https://genai.owasp.org/llm-top-10/): inyección de instrucciones y agencia excesiva. Correspondencia temática, sin contrastar.
 - [IETF RFC 8707](https://www.rfc-editor.org/rfc/rfc8707.html): indicadores de recurso en OAuth (audiencia del token). Cláusula identificada, sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, SI-10. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, SI-10. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

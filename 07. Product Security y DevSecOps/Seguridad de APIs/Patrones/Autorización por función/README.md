@@ -325,14 +325,14 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Catálogo de rutas | `lista explícita` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/) · API5:2023 (sin contrastar la cláusula) | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Rutas administrativas separadas | `prefijo /v1/admin en gateway propio` | Gateway | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5 y AC-6 (citados sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Decisión por defecto | `deny` | Servicio de autorización | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V01 |
+| Catálogo de rutas | `lista explícita` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/) · API5:2023 Broken Function Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Rutas administrativas separadas | `prefijo /v1/admin en gateway propio` | Gateway | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5 Separation of Duties; AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Decisión por defecto | `deny` | Servicio de autorización | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
 | Origen de los roles | `claims verificados del token` | Servicio de autorización | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
 | Caché de decisiones | `60 s` | Servicio de autorización | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
 | Antigüedad de la autenticación | `300 s` | Servicio de autorización | [IETF RFC 9470](https://www.rfc-editor.org/rfc/rfc9470.html) · step-up, claims acr y max_age (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V05 |
-| Aprobación dual | `activa` | Aprobación dual | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5 separación de funciones (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V06 |
-| Límite del flujo sensible | `5 por usuario y día` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/) · API6:2023 (el valor es hipótesis) | sugerido | identificada, sin contrastar con la cláusula | V07 |
+| Aprobación dual | `activa` | Aprobación dual | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5 Separation of Duties (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
+| Límite del flujo sensible | `5 por usuario y día` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/) · API6:2023 Unrestricted Access to Sensitive Business Flows; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
 | Datos excluidos de la telemetría | `token, cuerpo y cabecera de autorización` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
 <!-- /atlas:parametros -->
 
@@ -392,7 +392,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **El catálogo debe mantenerse:** una ruta nueva sin catalogar queda denegada, lo que puede romper funcionalidad; el costo es deliberado.
 - **Límites de negocio:** el valor depende de cada flujo; el ejemplo es una hipótesis.
 - **Supuestos:** los roles se asignan en un sistema de identidad confiable y el token no es manipulable.
-- **Valores:** hipótesis de laboratorio; cláusulas sin contrastar; ninguna prueba se ejecutó contra un entorno real.
+- **Valores:** hipótesis de laboratorio; cláusulas de OWASP API y NIST SP 800-53 contrastadas, las demás referencias sin contrastar; ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
@@ -406,7 +406,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 ## Estándares y fundamentos técnicos
 
 - [OWASP API Security 2023, API5](https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/) y [API6](https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/).
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3 (aplicación del acceso), AC-6 (mínimo privilegio), AC-5 (separación de funciones), IA-11 (reautenticación). Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3 (aplicación del acceso), AC-6 (mínimo privilegio), AC-5 (separación de funciones), IA-11 (reautenticación). Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 - [IETF RFC 9470](https://www.rfc-editor.org/rfc/rfc9470.html): step-up de autenticación en OAuth (claims acr y max_age). Cláusula identificada, sin contrastar.
 - [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): mejores prácticas de seguridad de OAuth 2.0. Sin contrastar la cláusula.
 

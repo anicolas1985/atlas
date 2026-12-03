@@ -306,7 +306,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 |---|---|---|---|---|---|---|
 | Autorización escrita | `obligatoria` | Autorización y alcance | [NIST SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final) · planificación y autorización (sección sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V01 |
 | Alcance explícito | `lista de sistemas` | Autorización y alcance | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
-| Autoridad independiente | `requerida` | Autorización y alcance | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CA-8 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Autoridad independiente | `requerida` | Autorización y alcance | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CA-8 Penetration Testing (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
 | Ventana de tiempo | `máximo 14 días` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Acciones prohibidas | `denegación de servicio y exfiltración más allá de la prueba` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Aviso previo a la defensa | `antes del inicio` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
@@ -385,6 +385,6 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 
 - [NIST SP 800-115](https://csrc.nist.gov/pubs/sp/800/115/final): guía técnica de pruebas y evaluación de seguridad (planificación, reglas de actuación, informe). Correspondencia temática, sin contrastar.
 - [PTES](http://www.pentest-standard.org/): fases de un ejercicio de intrusión (pre-engagement). Versión sin contrastar.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CA-8 (pruebas de penetración) y AU-2. Citados sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CA-8 (pruebas de penetración) y AU-2. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

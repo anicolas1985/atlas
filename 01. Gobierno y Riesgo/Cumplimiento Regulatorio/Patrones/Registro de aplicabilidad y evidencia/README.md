@@ -292,7 +292,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Versión de la fuente registrada | `obligatoria` | Registro de requisitos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V01 |
 | Decisión por responsable competente | `obligatoria` | Decisión y justificación | [ISO/IEC 27001](https://www.iso.org/standard/27001) · requisitos legales y contractuales aplicables (cláusula sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V02 |
 | Justificación obligatoria | `también en «no aplica»` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Controles y dueño obligatorios | `al aplicar` | Controles y evidencia | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM y CA (citadas sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Controles y dueño obligatorios | `al aplicar` | Controles y evidencia | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM Program Management; CA Assessment, Authorization, and Monitoring (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
 | Vigencia de la evidencia | `365 días` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Evidencia por referencia | `referencia, no copia` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Revisión periódica | `cada 180 días` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
@@ -365,7 +365,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 ## Estándares y fundamentos técnicos
 
 - [ISO/IEC 27001](https://www.iso.org/standard/27001): identificación de requisitos legales y contractuales aplicables. Cláusula sin contrastar; no se afirma conformidad.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): familias PM y CA (gestión de programa y evaluación). Citadas sin revisión por cláusula.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): familias PM y CA (gestión de programa y evaluación). Familias contrastadas con el catálogo OSCAL de NIST (Rev. 5.2.0).
 - Normativa aplicable de cada jurisdicción: fuente primaria de cada requisito, a contrastar por el responsable competente.
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

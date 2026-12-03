@@ -35,7 +35,7 @@ Una API es la puerta por la que otros sistemas y personas piden cosas a tu organ
 | API9 · Gestión inadecuada del inventario | Cubierto a nivel de patrón | Catálogo de rutas, inventario, especificación publicada y retiro de versiones en API REST; falta descubrimiento continuo automatizado |
 | API10 · Consumo inseguro de APIs | Cubierto a nivel de patrón | Consumo seguro de APIs externas |
 
-«Cubierto a nivel de patrón» significa que existe diseño, parametría y casos de prueba escritos; **ninguna prueba se ha ejecutado contra un entorno real** y las cláusulas citadas están identificadas, no contrastadas con su texto fuente.
+«Cubierto a nivel de patrón» significa que existe diseño, parametría y casos de prueba escritos; **ninguna prueba se ha ejecutado contra un entorno real** y las cláusulas de OWASP API Security 2023 y NIST SP 800-53 Rev.5 están contrastadas con su texto fuente (el valor numérico de cada parámetro sigue siendo criterio); las demás referencias (RFC, OpenID Connect) siguen sin contrastar.
 
 ## Siguiente en la hoja de ruta
 Descubrimiento continuo de APIs (API9) y endurecimiento de plataforma (API8), GraphQL y gRPC como variantes de superficie, y webhooks entrantes.
