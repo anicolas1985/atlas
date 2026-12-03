@@ -1,0 +1,107 @@
+{
+  "zonas": [
+    {
+      "id": "ZBOR",
+      "nombre": "Origen",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "N1",
+          "nombre": "Activo de laboratorio"
+        }
+      ]
+    },
+    {
+      "id": "ZIDE",
+      "nombre": "Validación y decisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "N3",
+          "nombre": "Entorno forense aislado"
+        }
+      ]
+    },
+    {
+      "id": "ZOBS",
+      "nombre": "Evidencia segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "N2",
+          "nombre": "Custodio de evidencia",
+          "forma": "datos"
+        },
+        {
+          "id": "N4",
+          "nombre": "Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "N1",
+      "a": "N2",
+      "etiqueta": "Adquisición autorizada y manifiesto",
+      "vista": "telemetria",
+      "interfaz": "Adquisición autorizada y manifiesto",
+      "campos": "case_id, asset_id, image_ref, sha256, acquired_at",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Custodio verifica autorización, método, hash y cadena de custodia; protege original",
+      "confidencial": false,
+      "tipo": "telemetria"
+    },
+    {
+      "id": "F02",
+      "de": "N2",
+      "a": "N3",
+      "etiqueta": "Copia de trabajo y resultado",
+      "vista": "principal",
+      "interfaz": "Copia de trabajo y resultado",
+      "campos": "copy_ref, source_ref, hash_verified, tool_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Analista verifica copia y registra método; revisor reproduce hallazgo",
+      "confidencial": false
+    },
+    {
+      "id": "F03",
+      "de": "N2",
+      "a": "N1",
+      "etiqueta": "response or workflow status through…",
+      "vista": "principal",
+      "interfaz": "response or workflow status through authenticated channel",
+      "campos": "correlation_id, decision, reason_code",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "confidencial": false
+    },
+    {
+      "id": "F04",
+      "de": "N2",
+      "a": "N4",
+      "etiqueta": "approved audit channel",
+      "vista": "telemetria",
+      "interfaz": "approved audit channel",
+      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "verify identity, integrity, minimization and retention",
+      "confidencial": false,
+      "tipo": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. Los flujos del patrón",
+      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "El evento mínimo que cruza hacia el registro protegido."
+    }
+  ]
+}

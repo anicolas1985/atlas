@@ -1,0 +1,102 @@
+{
+  "zonas": [
+    {
+      "id": "ZBOR",
+      "nombre": "Origen",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "N1",
+          "nombre": "Recolector autorizado"
+        }
+      ]
+    },
+    {
+      "id": "ZOBS",
+      "nombre": "Evidencia segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "N2",
+          "nombre": "Repositorio de evidencia",
+          "forma": "datos"
+        },
+        {
+          "id": "N3",
+          "nombre": "Custodio y revisor",
+          "forma": "datos"
+        },
+        {
+          "id": "N4",
+          "nombre": "Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "N1",
+      "a": "N2",
+      "etiqueta": "Carga autenticada con manifiesto",
+      "vista": "telemetria",
+      "interfaz": "Carga autenticada con manifiesto",
+      "campos": "evidence_id, case_id, sha256, origin, collected_at",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Repositorio valida hash, identidad, caso, clasificación y metadatos",
+      "confidencial": false,
+      "tipo": "telemetria"
+    },
+    {
+      "id": "F02",
+      "de": "N2",
+      "a": "N3",
+      "etiqueta": "Transferencia controlada y registro",
+      "vista": "telemetria",
+      "interfaz": "Transferencia controlada y registro",
+      "campos": "evidence_id, from_role, to_role, transfer_ref",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Receptor verifica hash, permiso y registro; original inmutable según política",
+      "confidencial": false,
+      "tipo": "telemetria"
+    },
+    {
+      "id": "F03",
+      "de": "N2",
+      "a": "N1",
+      "etiqueta": "response or workflow status through…",
+      "vista": "principal",
+      "interfaz": "response or workflow status through authenticated channel",
+      "campos": "correlation_id, decision, reason_code",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "confidencial": false
+    },
+    {
+      "id": "F04",
+      "de": "N2",
+      "a": "N4",
+      "etiqueta": "approved audit channel",
+      "vista": "telemetria",
+      "interfaz": "approved audit channel",
+      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "verify identity, integrity, minimization and retention",
+      "confidencial": false,
+      "tipo": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. Los flujos del patrón",
+      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "El evento mínimo que cruza hacia el registro protegido."
+    }
+  ]
+}

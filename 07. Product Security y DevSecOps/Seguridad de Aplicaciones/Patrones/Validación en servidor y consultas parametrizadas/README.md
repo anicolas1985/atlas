@@ -1,70 +1,90 @@
 # Validación en servidor y consultas parametrizadas
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración y baseline](Baseline.md) · [Validación](Validacion.md) · [Modelo de flujos](contrato.json)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
 
-> Patrón de referencia propuesto, no validado ni adoptado como arquitectura corporativa. Todos los identificadores, valores, fechas, endpoints y datos son sintéticos. Los contratos son ilustrativos; no equivalen a un wire schema del proveedor.
+> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
 
-## Aplicabilidad y decisiones de diseño
+## Ficha del patrón
+
+| Campo | Valor |
+|---|---|
+| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Identificador | `PAT-07-VALIDACION-EN-SERVIDOR-Y-CONSULTAS-PARAMETRIZADAS` (capacidad `CAP-07-SEGURIDAD-DE-APLICACIONES`) |
+| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+
+## Aplicabilidad
 
 Escenario de seguridad de aplicaciones que involucra **Cliente web**, **Backend de aplicación** y **Base de datos**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
 
-## Arquitectura y puntos de validación
+## Arquitectura
+
+Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+
+<!-- atlas:arquitectura -->
+**1. Los flujos del patrón**
+
+Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
 
 ```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph Z1["Zona de origen"]
- A["Cliente web"]
+ subgraph ZBOR["Origen<br/>&nbsp;"]
+  N1["Cliente web"]
  end
- subgraph Z2["Zona de decisión / validación"]
- B["Backend de aplicación"]
- P["Política versionada"]
+ subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
+  N2["Backend de aplicación"]
+  N3["Base de datos"]
  end
- subgraph Z3["Zona de ejecución o consumo"]
- C["Base de datos"]
- end
- subgraph Z4["Evidencia segregada"]
- E[("Registro protegido")]
- end
- A -->|"F01: request_id, resource_id, display_name"| B
- P -->|"Parámetros y autoridad"| B
- B -->|"F02: statement, param_resource_id, tenant_id"| C
- C -->|"Resultado verificable"| B
- B -->|"F03: decisión o error"| A
- B -->|"F04: evento mínimo"| E
+ N1 -->|"F01 · HTTPS JSON"| N2
+ N2 -->|"F02 · Driver SQL con parámetros"| N3
+ N2 -->|"F03 · response or workflow status through…"| N1
+ style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
-Los límites son funcionales; si dos componentes comparten proceso o dominio de confianza, el despliegue debe explicitarlo. No se supone conectividad de red donde existe un procedimiento humano.
+**Qué viaja en estos flujos**
 
-## Flujos y detalles de datos
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente web → Backend de aplicación | HTTPS JSON | request_id, resource_id, display_name | pendiente: la clasifica el dueño del dato | Backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida |
+| F02 | Backend de aplicación → Base de datos | Driver SQL con parámetros | statement, param_resource_id, tenant_id | pendiente: la clasifica el dueño del dato | DB ejecuta sentencia preparada con rol mínimo; no concatena entrada |
+| F03 | Backend de aplicación → Cliente web | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
 
-| Flujo | Origen / destino | Interfaz | Campos | Punto de validación |
-|---|---|---|---|---|
-| F01 | Cliente web → Backend de aplicación | HTTPS JSON | request_id, resource_id, display_name | Backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida |
-| F02 | Backend de aplicación → Base de datos | Driver SQL con parámetros | statement, param_resource_id, tenant_id | DB ejecuta sentencia preparada con rol mínimo; no concatena entrada |
-| F03 | Backend de aplicación → Cliente web | Respuesta o estado del mismo proceso autorizado | correlation_id, decision, reason_code | Origen correlaciona con solicitud; no interpreta error como autorización. |
-| F04 | Backend de aplicación → Registro protegido | Canal de auditoría autorizado | correlation_id, timestamp, actor_ref, decision, policy_version | Colector valida origen, integridad, minimización y retención. |
+**2. Qué queda registrado**
 
-Clasificación real por campo a establecer por el dueño; referencias a identidad, recursos y decisiones pueden ser confidenciales. No copiar tokens, claves, payloads sensibles o evidencia completa al log. F01 y F02 son representaciones normalizadas del escenario; la serialización real depende del protocolo o herramienta citada.
+El evento mínimo que cruza hacia el registro protegido.
 
-### Ejemplo F01
-```json
-{
-  "request_id": "R-01",
-  "resource_id": "r-123",
-  "display_name": "Example"
-}
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
+  N2["Backend de aplicación"]
+ end
+ subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
+  N4[("Registro protegido")]
+ end
+ N2 -.->|"F04 · approved audit channel"| N4
+ style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
-### Ejemplo F02
-```json
-{
-  "statement": "SELECT_BY_ID",
-  "param_resource_id": "r-123",
-  "tenant_id": "t-01"
-}
-```
+**Qué viaja en estos flujos**
 
-## Secuencia de validación
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Backend de aplicación → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+
+_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
 
 ```mermaid
 sequenceDiagram
@@ -85,7 +105,9 @@ sequenceDiagram
  B->>E: F04 decisión y correlación
 ```
 
-## Amenaza y defensa
+## Modelo de amenazas
+
+**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
 
 | Escenario | Control y resultado |
 |---|---|
@@ -94,20 +116,84 @@ sequenceDiagram
 | Ejecución fuera de permiso | DB ejecuta sentencia preparada con rol mínimo; no concatena entrada |
 | Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
 
-## Ingeniería y configuración
+## Detalle de interfaces y datos
 
-El [baseline](Baseline.md) identifica parámetros y su ubicación; el [contrato](contrato.json) permite inspeccionar flujos y datos. Configurar primero en ambiente autorizado, comprobar alcance y dependencias, validar casos positivos y negativos, registrar cambio y plan de recuperación. No usar los valores sintéticos como política corporativa.
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente web → Backend de aplicación | HTTPS JSON | request_id, resource_id, display_name | pendiente: la clasifica el dueño del dato | Backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida |
+| F02 | Backend de aplicación → Base de datos | Driver SQL con parámetros | statement, param_resource_id, tenant_id | pendiente: la clasifica el dueño del dato | DB ejecuta sentencia preparada con rol mínimo; no concatena entrada |
+| F03 | Backend de aplicación → Cliente web | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F04 | Backend de aplicación → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+<!-- /atlas:interfaces -->
 
-```mermaid
-flowchart TD
- I["Entrada de configuración versionada"] --> P["Backend de aplicación"]
- P --> T["Validación previa a promoción"]
- T -->|V01 y V02 correctos| C["Base de datos"]
- T -->|Falla| R["Corregir, no promover"]
- R --> T
+### Ejemplo F01
+```json
+{
+  "request_id": "R-01",
+  "resource_id": "r-123",
+  "display_name": "Example"
+}
 ```
 
-## Operación y fallos
+### Ejemplo F02
+```json
+{
+  "statement": "SELECT_BY_ID",
+  "param_resource_id": "r-123",
+  "tenant_id": "t-01"
+}
+```
+
+## Baseline y configuración
+
+La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+
+### Parametría
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| schema | `allowlist` | Backend de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| query | `parameterized` | Backend de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| response_encoding | `contextual` | Backend de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Backend de aplicación | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Entrada sintética con caracteres especi…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Base de datos | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Entrada sintética con caracteres especi…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+<!-- /atlas:ingenieria -->
+
+### Integración y responsabilidades
+
+- **Origen:** Backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida
+- **Destino:** DB ejecuta sentencia preparada con rol mínimo; no concatena entrada
+- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
+- **Fallo de control:** 400 o tratamiento literal seguro; no altera consulta
+- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
+- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
+
+Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
+
+## Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+
+```bash
+python3 -m pytest pruebas/test_politica.py -v
+```
+
+## Operación y escenarios de fallo
 
 ```mermaid
 flowchart TD
@@ -128,9 +214,11 @@ Fallo de dependencia: declarar estado degradado; no otorgar autorización ni dec
 - ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
 - ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
 
-## Validación y evidencia
+## Riesgo residual y límites
 
-[Casos V01 a V03](Validacion.md). Ningún caso fue ejecutado. Los resultados de referencia son expectativas y no evidencia operativa.
+- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
+- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
+- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
 
 ## Estándares y fundamentos técnicos
 

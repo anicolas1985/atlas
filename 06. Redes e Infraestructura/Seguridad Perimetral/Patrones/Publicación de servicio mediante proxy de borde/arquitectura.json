@@ -1,0 +1,105 @@
+{
+  "zonas": [
+    {
+      "id": "ZBOR",
+      "nombre": "Origen",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "N1",
+          "nombre": "Cliente externo"
+        }
+      ]
+    },
+    {
+      "id": "ZIDE",
+      "nombre": "Validación y decisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "N2",
+          "nombre": "Proxy inverso y firewall"
+        },
+        {
+          "id": "N3",
+          "nombre": "Servicio de aplicación"
+        }
+      ]
+    },
+    {
+      "id": "ZOBS",
+      "nombre": "Evidencia segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "N4",
+          "nombre": "Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "N1",
+      "a": "N2",
+      "etiqueta": "HTTPS público",
+      "vista": "principal",
+      "interfaz": "HTTPS público",
+      "campos": "host, method, path, source_ref",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Borde valida host, ruta, TLS y reglas de exposición; elimina headers de identidad no confiables",
+      "confidencial": false
+    },
+    {
+      "id": "F02",
+      "de": "N2",
+      "a": "N3",
+      "etiqueta": "HTTPS backend restringido",
+      "vista": "principal",
+      "interfaz": "HTTPS backend restringido",
+      "campos": "route, request_id, upstream",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Backend valida identidad del proxy y acceso del usuario si aplica",
+      "confidencial": false
+    },
+    {
+      "id": "F03",
+      "de": "N2",
+      "a": "N1",
+      "etiqueta": "response or workflow status through…",
+      "vista": "principal",
+      "interfaz": "response or workflow status through authenticated channel",
+      "campos": "correlation_id, decision, reason_code",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "confidencial": false
+    },
+    {
+      "id": "F04",
+      "de": "N2",
+      "a": "N4",
+      "etiqueta": "approved audit channel",
+      "vista": "telemetria",
+      "interfaz": "approved audit channel",
+      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "verify identity, integrity, minimization and retention",
+      "confidencial": false,
+      "tipo": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. Los flujos del patrón",
+      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "El evento mínimo que cruza hacia el registro protegido."
+    }
+  ]
+}

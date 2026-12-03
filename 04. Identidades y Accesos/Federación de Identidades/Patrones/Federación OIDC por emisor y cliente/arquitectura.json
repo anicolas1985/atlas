@@ -1,0 +1,105 @@
+{
+  "zonas": [
+    {
+      "id": "ZBOR",
+      "nombre": "Origen",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "N1",
+          "nombre": "Usuario en cliente OIDC"
+        }
+      ]
+    },
+    {
+      "id": "ZIDE",
+      "nombre": "Validación y decisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "N2",
+          "nombre": "Relying Party"
+        },
+        {
+          "id": "N3",
+          "nombre": "Sesión local"
+        }
+      ]
+    },
+    {
+      "id": "ZOBS",
+      "nombre": "Evidencia segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "N4",
+          "nombre": "Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "N1",
+      "a": "N2",
+      "etiqueta": "HTTPS authorization code con PKCE",
+      "vista": "principal",
+      "interfaz": "HTTPS authorization code con PKCE",
+      "campos": "code, state, nonce, code_verifier",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "RP verifica state, intercambia código, valida firma, iss, aud, exp y nonce del ID token",
+      "confidencial": false
+    },
+    {
+      "id": "F02",
+      "de": "N2",
+      "a": "N3",
+      "etiqueta": "Sesión local server-side",
+      "vista": "principal",
+      "interfaz": "Sesión local server-side",
+      "campos": "subject, issuer, session_ref",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Aplicación vincula cuenta mediante issuer y sub; no usa email mutable como identidad única",
+      "confidencial": false
+    },
+    {
+      "id": "F03",
+      "de": "N2",
+      "a": "N1",
+      "etiqueta": "response or workflow status through…",
+      "vista": "principal",
+      "interfaz": "response or workflow status through authenticated channel",
+      "campos": "correlation_id, decision, reason_code",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "confidencial": false
+    },
+    {
+      "id": "F04",
+      "de": "N2",
+      "a": "N4",
+      "etiqueta": "approved audit channel",
+      "vista": "telemetria",
+      "interfaz": "approved audit channel",
+      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "verify identity, integrity, minimization and retention",
+      "confidencial": false,
+      "tipo": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. Los flujos del patrón",
+      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "El evento mínimo que cruza hacia el registro protegido."
+    }
+  ]
+}

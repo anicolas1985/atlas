@@ -94,3 +94,12 @@ Un patrón puede omitir secciones solo si lo declara y explica en la ficha. Las 
 - Si se publica un sitio (Pages o MkDocs) para mejorar navegación y clics.
 - Si las pruebas estáticas pasan a ejecutarse en el CI.
 - Si se emite OSCAL (la especificación lo menciona; no está construido).
+
+## Borrador estructural (estado de los patrones sin análisis experto)
+
+Los patrones que aún no pasaron por análisis experto se convirtieron automáticamente al formato del estándar usando **solo** lo que ya traía su `contrato.json` (flujos, parámetros, casos) y su `README.md`/`Baseline.md`/`Validacion.md`. Se reconocen por `"borrador": true` en `parametros.json` y por el aviso al inicio del README.
+
+- **Derivado:** zonas y flechas (heurística por nombre; revisar), payload por flujo, parámetros con su valor propuesto, casos manuales, regla de política que replica el valor propuesto.
+- **Pendiente de análisis:** relato del problema, modelo STRIDE, valor recomendado, riesgo laxo/estricto, marcos (OWASP, NIST) y caso por parámetro. No se inventa nada de esto.
+- Los tests de rango/riesgo y de caso por parámetro se omiten (`skip`) mientras exista el flag; al completar el análisis se elimina `borrador` y pasan a ser obligatorios.
+- Excepción: `Dynamic Secrets` no tiene contrato completo y queda fuera.

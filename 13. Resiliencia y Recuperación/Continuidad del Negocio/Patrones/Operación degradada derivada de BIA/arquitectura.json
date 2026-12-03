@@ -1,0 +1,105 @@
+{
+  "zonas": [
+    {
+      "id": "ZBOR",
+      "nombre": "Origen",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "N1",
+          "nombre": "Dueño de proceso"
+        }
+      ]
+    },
+    {
+      "id": "ZIDE",
+      "nombre": "Validación y decisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "N2",
+          "nombre": "Coordinador de continuidad"
+        },
+        {
+          "id": "N3",
+          "nombre": "Equipo de operación"
+        }
+      ]
+    },
+    {
+      "id": "ZOBS",
+      "nombre": "Evidencia segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "N4",
+          "nombre": "Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "N1",
+      "a": "N2",
+      "etiqueta": "BIA y declaración de interrupción",
+      "vista": "principal",
+      "interfaz": "BIA y declaración de interrupción",
+      "campos": "process_id, dependency, impact, outage_ref",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Coordinador verifica tolerancia, dependencia y procedimiento alternativo autorizado",
+      "confidencial": false
+    },
+    {
+      "id": "F02",
+      "de": "N2",
+      "a": "N3",
+      "etiqueta": "Activación de modo degradado",
+      "vista": "principal",
+      "interfaz": "Activación de modo degradado",
+      "campos": "process_id, plan_ref, mode, start_at",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "Equipo valida operación mínima y límites; registra tiempo e impacto",
+      "confidencial": false
+    },
+    {
+      "id": "F03",
+      "de": "N2",
+      "a": "N1",
+      "etiqueta": "response or workflow status through…",
+      "vista": "principal",
+      "interfaz": "response or workflow status through authenticated channel",
+      "campos": "correlation_id, decision, reason_code",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "confidencial": false
+    },
+    {
+      "id": "F04",
+      "de": "N2",
+      "a": "N4",
+      "etiqueta": "approved audit channel",
+      "vista": "telemetria",
+      "interfaz": "approved audit channel",
+      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
+      "clasificacion": "pendiente: la clasifica el dueño del dato",
+      "validacion": "verify identity, integrity, minimization and retention",
+      "confidencial": false,
+      "tipo": "telemetria"
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. Los flujos del patrón",
+      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+    },
+    {
+      "id": "telemetria",
+      "titulo": "2. Qué queda registrado",
+      "texto": "El evento mínimo que cruza hacia el registro protegido."
+    }
+  ]
+}
