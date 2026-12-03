@@ -1,25 +1,115 @@
 {
   "reglas": [
     {
-      "descripcion": "dependency_order mantiene el valor propuesto",
-      "ruta": "parametros.dependency_order",
+      "descripcion": "El orden de dependencias es explícito",
+      "ruta": "dependency_order.mode",
       "operador": "eq",
-      "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "explicit"
     },
     {
-      "descripcion": "failback mantiene el valor propuesto",
-      "ruta": "parametros.failback",
-      "operador": "eq",
-      "valor": "controlled",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "El grafo está versionado",
+      "ruta": "dependency_order.graph_versioned",
+      "operador": "es_verdadero"
     },
     {
-      "descripcion": "rto_rpo mantiene el valor propuesto",
-      "ruta": "parametros.rto_rpo",
+      "descripcion": "El grafo no admite ciclos",
+      "ruta": "dependency_order.cycles_allowed",
       "operador": "eq",
-      "valor": "BIA-approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": false
+    },
+    {
+      "descripcion": "Identidad y red se restauran primero",
+      "ruta": "dependency_order.tiers",
+      "operador": "eq",
+      "valor": [
+        "identity",
+        "network",
+        "data",
+        "application"
+      ]
+    },
+    {
+      "descripcion": "Se verifica la integridad antes de restaurar",
+      "ruta": "backup.verify_integrity_before_restore",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-53 CP-9(1)"
+    },
+    {
+      "descripcion": "Si falla, se usa la copia anterior verificada",
+      "ruta": "backup.fallback_to_previous_verified",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El entorno alterno está aislado",
+      "ruta": "environment.isolated",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Sin credenciales de producción en el entorno alterno",
+      "ruta": "environment.production_credentials_allowed",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Recuperado exige verificación de salud",
+      "ruta": "recovered.requires_health_check",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-53 CP-10"
+    },
+    {
+      "descripcion": "Recuperado exige identidad operativa",
+      "ruta": "recovered.requires_identity_dependency_ok",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se miden RTO y RPO",
+      "ruta": "recovered.measure_rto_rpo",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Los objetivos vienen del análisis de impacto",
+      "ruta": "objectives.source",
+      "operador": "eq",
+      "valor": "BIA-approved"
+    },
+    {
+      "descripcion": "El regreso a producción requiere aprobación",
+      "ruta": "failback.approval_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El regreso verifica divergencia de datos",
+      "ruta": "failback.divergence_check",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Al menos un ejercicio completo al año",
+      "ruta": "exercises.full_restore_per_year_min",
+      "operador": "ge",
+      "valor": 1,
+      "fuente": "NIST SP 800-53 CP-4"
+    },
+    {
+      "descripcion": "Al menos un ejercicio parcial por trimestre",
+      "ruta": "exercises.partial_restore_per_quarter_min",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "El registro excluye credenciales y contenido",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "backup_contents",
+        "personal_data_contents"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

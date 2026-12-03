@@ -1,8 +1,45 @@
 status: illustrative_not_deployed
 authority: advisory
 environment: synthetic_lab
-# Refleja el valor propuesto en contrato.json; no es política corporativa.
-parametros:
-  dependency_order: explicit
-  failback: controlled
-  rto_rpo: BIA-approved
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+dependency_order:
+  mode: explicit
+  graph_versioned: true
+  tiers:
+  - identity
+  - network
+  - data
+  - application
+  cycles_allowed: false
+backup:
+  verify_integrity_before_restore: true
+  fallback_to_previous_verified: true
+environment:
+  isolated: true
+  production_credentials_allowed: false
+recovered:
+  requires_health_check: true
+  requires_identity_dependency_ok: true
+  measure_rto_rpo: true
+objectives:
+  source: BIA-approved
+failback:
+  mode: controlled
+  approval_required: true
+  divergence_check: true
+exercises:
+  full_restore_per_year_min: 1
+  partial_restore_per_quarter_min: 1
+audit:
+  fields:
+  - timestamp
+  - service_id
+  - tier
+  - decision
+  - elapsed_minutes
+  - integrity
+  - policy_version
+  exclude:
+  - credentials
+  - backup_contents
+  - personal_data_contents

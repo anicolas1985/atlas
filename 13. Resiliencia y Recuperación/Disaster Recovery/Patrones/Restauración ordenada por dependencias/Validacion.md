@@ -2,14 +2,19 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`: refleja el valor propuesto, no una regla recomendada).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica service_id, restore_ref, data_cutoff, health y F04 queda correlacionado. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Base restaurada pero dependencia de identidad no funciona | No declarar servicio recuperado; corregir dependencia y retest | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Ejercicio de laboratorio: intentar restaurar la aplicación antes que la identidad | El orquestador rechaza el orden y restaura identidad, red, datos y aplicación en secuencia | Registro del orquestador | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Alterar un byte de una copia de laboratorio | La verificación de integridad falla y se usa la copia anterior verificada | Registro del orquestador | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Restaurar la base pero dejar sin funcionar el servicio de identidad | El servicio no se declara recuperado | Resultado de salud y registro | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Intentar desde el entorno alterno usar una credencial o ruta de producción | Se rechaza | Registro de red y de acceso | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Ejercicio completo de laboratorio con cronómetro | Quedan tiempos por capa y el total contra el objetivo | Registro protegido | Manual (guía en la colección y aquí) |
+| <a id="v06"></a>V06 | Revisar los registros de V01 a V05 | Identificadores, decisión y tiempos; sin contenido de copias ni credenciales | Muestra del registro | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Intentar volver a producción sin aprobación ni verificación | Se rechaza; con aprobación y sin divergencia, se permite | Registro del orquestador | Manual (guía en la colección y aquí) |
+| <a id="v08"></a>V08 | Revisar el registro de ejercicios del último año | Hay al menos un ejercicio completo en el año y uno parcial en el trimestre | Registro de ejercicios | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

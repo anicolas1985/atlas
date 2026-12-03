@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "INV",
+      "nombre": "Origen de copias",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Inventario y copias"
+          "id": "I",
+          "nombre": "🗄️ Inventario y copias<br/>verificar antes de confiar",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "ORQ",
+      "nombre": "Control de recuperación",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Orquestador DR"
-        },
-        {
-          "id": "N3",
-          "nombre": "Entorno alternativo"
+          "id": "O",
+          "nombre": "🎛️ Orquestador DR<br/>orden, integridad, salud"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "ALT",
+      "nombre": "Entorno alterno aislado",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "🏗️ Entorno alternativo<br/>identidad, red, datos, aplicación"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,144 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Plan de recuperación versionado",
-      "vista": "principal",
+      "de": "I",
+      "a": "O",
+      "etiqueta": "plan versionado y copias",
+      "vista": "plan",
       "interfaz": "Plan de recuperación versionado",
-      "campos": "service_id, backup_ref, dependency, target_env",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Orquestador verifica identidad, integridad, red, capacidad y secuencia",
-      "confidencial": false
+      "campos": "service_id, backup_ref, huella de integridad, dependencia, target_env",
+      "clasificacion": "🔒 interno; copias según su clasificación",
+      "validacion": "El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Copia alterada o corrupta que se restaura como válida",
+          "mitigacion": "Verificar la integridad de la copia antes de restaurar",
+          "parametros": [
+            "Verificación de copia previa a restaurar"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Plan modificado sin control (orden o destino distintos)",
+          "mitigacion": "Grafo versionado y sin ciclos",
+          "parametros": [
+            "Orden de dependencias"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Operaciones de restauración y healt…",
-      "vista": "principal",
+      "de": "O",
+      "a": "E",
+      "etiqueta": "restaurar capa y verificar salud",
+      "vista": "plan",
       "interfaz": "Operaciones de restauración y healthcheck",
-      "campos": "service_id, restore_ref, data_cutoff, health",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Dueño verifica funcionalidad, integridad y tiempo real; mide RTO/RPO",
-      "confidencial": false
+      "campos": "service_id, tier, restore_ref, data_cutoff",
+      "clasificacion": "🔒 interno",
+      "validacion": "El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El entorno alterno usa credenciales de producción o toca producción",
+          "mitigacion": "Entorno aislado sin credenciales de producción",
+          "parametros": [
+            "Entorno aislado"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Restauración fuera de orden: la aplicación sube sin su identidad",
+          "mitigacion": "Orden explícito por capas",
+          "parametros": [
+            "Orden de dependencias"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
-      "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "de": "E",
+      "a": "O",
+      "etiqueta": "resultado de la capa",
+      "vista": "plan",
+      "interfaz": "Estado de la restauración",
+      "campos": "service_id, tier, health, elapsed_minutes",
+      "clasificacion": "🔒 interno",
+      "validacion": "El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado».",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Declarar recuperado un servicio cuya identidad no funciona",
+          "mitigacion": "Criterio de recuperado exige salud funcional e identidad operativa",
+          "parametros": [
+            "Criterio de servicio recuperado"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El estado filtra datos de la copia",
+          "mitigacion": "Solo estado y tiempos, sin contenido",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "O",
+      "a": "L",
+      "etiqueta": "decisión y tiempos",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "service_id, tier, decisión, tiempo transcurrido, integridad, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar RTO ni RPO por falta de mediciones",
+          "mitigacion": "Tiempos medidos y registrados por capa",
+          "parametros": [
+            "Objetivos RTO y RPO"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda contenido de copias o credenciales",
+          "mitigacion": "Excluir contenidos, credenciales y datos personales",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "id": "plan",
+      "titulo": "1. Del plan a la restauración",
+      "texto": "El orquestador recibe el plan y las copias (F01), restaura capa por capa en el entorno aislado (F02) y recibe el resultado de cada una (F03)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada capa y la decisión final dejan un evento con tiempos medidos (F04), la base para demostrar RTO y RPO."
     }
   ]
 }
