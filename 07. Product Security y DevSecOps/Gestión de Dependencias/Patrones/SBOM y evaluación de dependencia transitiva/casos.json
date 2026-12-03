@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica bom_ref, purl, finding_ref, reachability y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Build sin bloqueo",
+      "preparacion": "Ejecutar el build sin archivo de bloqueo",
+      "criterio": "Falla",
+      "evidencia": "Registro del build",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Archivo de bloqueo obligatorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica bom_ref, purl, finding_ref, reachability y F04 queda correlacionado."
+        "Ejecutar un build de laboratorio sin archivo de bloqueo.",
+        "Esperado: falla."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Dependencia resuelta no aparece en SBOM",
-      "preparacion": "Dependencia resuelta no aparece en SBOM",
-      "criterio": "Marcar inventario incompleto; no declarar cobertura completa",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Fuente no permitida",
+      "preparacion": "Resolver un paquete desde una fuente no permitida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del build",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Fuentes permitidas explícitas"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Marcar inventario incompleto; no declarar cobertura completa"
+        "Configurar un paquete de laboratorio desde una fuente no permitida.",
+        "Esperado: el build lo rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Dependencia ausente",
+      "preparacion": "Comparar el SBOM con lo realmente instalado",
+      "criterio": "Coinciden",
+      "evidencia": "SBOM y lista instalada",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Alcance del inventario"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Comparar el inventario con las dependencias instaladas en laboratorio.",
+        "Esperado: no falta ninguna."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

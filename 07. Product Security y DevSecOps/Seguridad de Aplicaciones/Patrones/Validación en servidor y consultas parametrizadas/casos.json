@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica statement, param_resource_id, tenant_id y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Campo inesperado",
+      "preparacion": "Enviar un campo no definido y uno demasiado largo",
+      "criterio": "Se rechazan",
+      "evidencia": "Registro del backend",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Esquema por lista permitida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica statement, param_resource_id, tenant_id y F04 queda correlacionado."
+        "Enviar un campo no declarado y otro más largo que el máximo.",
+        "Esperado: ambas peticiones se rechazan."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Entrada sintética con caracteres especiales fuera del esquema",
-      "preparacion": "Entrada sintética con caracteres especiales fuera del esquema",
-      "criterio": "400 o tratamiento literal seguro; no altera consulta",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Caracteres especiales",
+      "preparacion": "Enviar `' OR '1'='1` en un campo de búsqueda de laboratorio",
+      "criterio": "Se trata como texto",
+      "evidencia": "Registro de la base",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Consultas parametrizadas"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: 400 o tratamiento literal seguro; no altera consulta"
+        "Enviar un texto de laboratorio con comillas y operadores SQL.",
+        "Esperado: se trata como texto y no cambia la consulta."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Rol de aplicación",
+      "preparacion": "Intentar una operación fuera del rol",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Rol de base de datos mínimo"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Con el rol de la aplicación de laboratorio, intentar leer una tabla no relacionada.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Etiqueta en un campo",
+      "preparacion": "Guardar `<script>` en un nombre y mostrarlo",
+      "criterio": "Se muestra como texto",
+      "evidencia": "Respuesta del backend",
+      "modo": "manual",
+      "parametros": [
+        "Codificación según contexto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Guardar un nombre de laboratorio con una etiqueta de script y verlo en la página.",
+        "Esperado: se muestra como texto, no se ejecuta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

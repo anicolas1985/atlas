@@ -1,25 +1,39 @@
 {
   "reglas": [
     {
-      "descripcion": "builder_allowlist mantiene el valor propuesto",
-      "ruta": "parametros.builder_allowlist",
+      "descripcion": "Lista explícita de constructores",
+      "ruta": "provenance.builder_allowlist",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-10"
     },
     {
-      "descripcion": "provenance_required mantiene el valor propuesto",
-      "ruta": "parametros.provenance_required",
-      "operador": "eq",
-      "valor": "true",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Procedencia obligatoria",
+      "ruta": "provenance.required",
+      "operador": "es_verdadero",
+      "fuente": "SA-10"
     },
     {
-      "descripcion": "digest_match mantiene el valor propuesto",
-      "ruta": "parametros.digest_match",
+      "descripcion": "Coincidencia de digest",
+      "ruta": "provenance.digest_match",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

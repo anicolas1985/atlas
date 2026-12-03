@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Una vulnerabilidad bloqueante recibe una excepción «temporal» para cumplir un lanzamiento. Nadie la vuelve a revisar: dieciocho meses después sigue activa y cubre también versiones nuevas del componente, donde el problema empeoró.",
+    "idea": "El motor de política recibe resultados íntegros, los evalúa con reglas versionadas y decide por digest. Una excepción solo cubre un hallazgo concreto, sobre un artefacto concreto y hasta una fecha; vencida, vuelve a bloquear."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar resultados",
+      "pregunta": "¿Los resultados son íntegros y del digest correcto?",
+      "si_falla": "resultados falsos o ajenos.",
+      "controles": [
+        {
+          "nombre": "Versión de política obligatoria",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Evaluar",
+      "pregunta": "¿Qué falta o incumple?",
+      "si_falla": "ausencias tratadas como éxito.",
+      "controles": [
+        {
+          "nombre": "Resultado requerido ausente",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Excepcionar",
+      "pregunta": "¿La excepción es acotada?",
+      "si_falla": "excepciones permanentes.",
+      "controles": [
+        {
+          "nombre": "Excepciones con alcance y vencimiento",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Se puede reproducir la decisión?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un resultado alterado o de otro build se acepta",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Falta un resultado requerido",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Excepción vencida o de alcance mayor al necesario",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se puede reconstruir por qué se aprobó",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

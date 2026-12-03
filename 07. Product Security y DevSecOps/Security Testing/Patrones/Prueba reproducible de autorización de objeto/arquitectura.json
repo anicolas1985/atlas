@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Ejecutor",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Ejecutor autorizado"
+          "id": "A",
+          "nombre": "👤 Ejecutor autorizado<br/>identidad sintética"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Aplicación",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Aplicación de laboratorio"
+          "id": "B",
+          "nombre": "🛡️ Aplicación de laboratorio<br/>autorización real de objeto"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Resultados",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro de resultados<br/>evidencia versionada",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Registro de resultados",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS solicitud con identidad sinté…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "prueba de acceso a un objeto ajeno",
       "vista": "principal",
-      "interfaz": "HTTPS solicitud con identidad sintética",
+      "interfaz": "Solicitud con identidad sintética",
       "campos": "test_id, subject, resource_id, method",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Aplicación verifica autorización real de objeto; ejecutor compara respuesta esperada",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "La aplicación verifica la autorización real del objeto; el ejecutor compara con la respuesta esperada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La prueba se ejecuta contra producción",
+          "mitigacion": "Prueba solo en laboratorio",
+          "parametros": [
+            "Ambiente solo de laboratorio"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La prueba usa datos reales",
+          "mitigacion": "Datos exclusivamente sintéticos",
+          "parametros": [
+            "Datos sintéticos"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Resultado de prueba versionado",
-      "vista": "telemetria",
-      "interfaz": "Resultado de prueba versionado",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "resultado de la prueba",
+      "vista": "principal",
+      "interfaz": "Resultado versionado",
       "campos": "test_id, expected, actual, build_digest, evidence_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Revisor valida ambiente, datos, versión y ausencia de efecto no autorizado",
+      "clasificacion": "🔒 interno",
+      "validacion": "El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe qué versión se probó",
+          "mitigacion": "Resultado vinculado al digest del build",
+          "parametros": [
+            "Aserción de no acceso entre tenants"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una prueba que pasa por no comprobar nada",
+          "mitigacion": "Aserción explícita de no acceso",
+          "parametros": [
+            "Aserción de no acceso entre tenants"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El ejecutor lanza la prueba (F01) y registra el resultado frente a lo esperado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

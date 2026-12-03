@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Un atacante con acceso de escritura al registro sube una imagen manipulada con la misma etiqueta `app:stable`. El siguiente despliegue la descarga sin ninguna verificación: la etiqueta es solo un nombre, no una garantía.",
+    "idea": "El build firma el artefacto con una identidad autorizada y publica por digest. El registro restringe quién puede escribir y, antes de admitir un despliegue, un verificador comprueba firma y digest contra una lista de firmantes permitidos. Las etiquetas mutables no bastan."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Firmar",
+      "pregunta": "¿Quién firma?",
+      "si_falla": "artefactos sin origen verificable.",
+      "controles": [
+        {
+          "nombre": "Lista explícita de firmantes",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Referir por digest",
+      "pregunta": "¿Se usa un nombre o un contenido?",
+      "si_falla": "sustitución del contenido.",
+      "controles": [
+        {
+          "nombre": "Etiquetas mutables denegadas",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Verificar",
+      "pregunta": "¿Se comprueba al admitir?",
+      "si_falla": "lo no verificado entra.",
+      "controles": [
+        {
+          "nombre": "Verificación en la admisión",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se admitió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un firmante no autorizado publica un artefacto",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Sustitución del contenido tras la firma",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se admite un artefacto sin verificar la firma",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se despliega por etiqueta mutable",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-14",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

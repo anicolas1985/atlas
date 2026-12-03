@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica config_version, FEATURE_FLAG, secret_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Secreto en configuración",
+      "preparacion": "Subir una variable de laboratorio con forma de secreto",
+      "criterio": "El pipeline falla",
+      "evidencia": "Registro del pipeline",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Secretos en configuración denegados"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica config_version, FEATURE_FLAG, secret_ref y F04 queda correlacionado."
+        "Subir una variable sintética con forma de clave al repositorio de configuración de laboratorio.",
+        "Esperado: el pipeline falla y no se fusiona."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Variable sintética marcada como secreto en repositorio de configuraci…",
-      "preparacion": "Variable sintética marcada como secreto en repositorio de configuración",
-      "criterio": "Detener promoción y registrar referencia sin revelar valor",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Variable sin entorno",
+      "preparacion": "Cargar una variable sin ámbito",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del pipeline",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Ámbito de entorno explícito"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detener promoción y registrar referencia sin revelar valor"
+        "Cargar una variable de laboratorio sin entorno declarado.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Valores en el registro",
+      "preparacion": "Arrancar la aplicación con una variable de laboratorio sensible",
+      "criterio": "El valor no aparece en el registro",
+      "evidencia": "Registro de la aplicación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Valores en registros por lista permitida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Arrancar la aplicación de laboratorio con una variable sintética sensible.",
+        "Esperado: el registro nunca contiene el valor."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Secreto por referencia",
+      "preparacion": "Revisar la configuración inyectada",
+      "criterio": "Solo hay referencias",
+      "evidencia": "Configuración inyectada",
+      "modo": "manual",
+      "parametros": [
+        "Recuperación del secreto por canal aparte"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Inspeccionar la configuración inyectada en el entorno de laboratorio.",
+        "Esperado: contiene referencias; los valores se obtienen aparte."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

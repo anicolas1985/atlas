@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "required_checks mantiene el valor propuesto",
-      "ruta": "parametros.required_checks",
-      "operador": "eq",
-      "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
-    },
-    {
-      "descripcion": "promotion_by mantiene el valor propuesto",
-      "ruta": "parametros.promotion_by",
+      "descripcion": "Promoción por digest",
+      "ruta": "promotion.by",
       "operador": "eq",
       "valor": "digest",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-14"
     },
     {
-      "descripcion": "exception_expiry mantiene el valor propuesto",
-      "ruta": "parametros.exception_expiry",
+      "descripcion": "Verificaciones requeridas por contexto",
+      "ruta": "promotion.required_checks",
+      "operador": "eq",
+      "valor": "contextual",
+      "fuente": "SA-11"
+    },
+    {
+      "descripcion": "Vencimiento de excepciones",
+      "ruta": "promotion.exception_expiry",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

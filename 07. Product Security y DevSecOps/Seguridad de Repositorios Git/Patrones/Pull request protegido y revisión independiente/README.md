@@ -1,48 +1,162 @@
 # Pull request protegido y revisión independiente
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los cambios llegan a las ramas protegidas solo por pull request con revisión independiente y pruebas ligadas al commit exacto.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-07-PULL-REQUEST-PROTEGIDO-Y-REVISION-INDEPENDIENTE` (capacidad `CAP-07-SEGURIDAD-DE-REPOSITORIOS-GIT`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Protección de ramas, revisión independiente, pruebas vinculadas al commit y descarte de revisiones obsoletas |
+| Fuera de alcance | Seguridad del pipeline y del artefacto |
 
 ## Aplicabilidad
 
-Escenario de seguridad de repositorios git que involucra **Desarrollador**, **Servicio Git** y **Rama protegida**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** cualquier persona con acceso puede subir directamente a la rama principal y revisar su propio cambio.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** la protección de ramas ya impone revisión independiente con evidencia.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una petición
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Una persona con acceso de escritura sube directamente a `main` un cambio que desactiva una validación «mientras prueba». Nadie lo ve hasta que el defecto llega a producción. Aunque el proceso decía «revisión obligatoria», la persona era administradora y lo omitió.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** La rama principal acepta cambios solo mediante pull request, con una revisión de alguien distinto del autor y con las pruebas hechas sobre el commit que se fusiona. Si el cambio cambia de forma relevante después de la revisión, esta se descarta; los administradores no tienen una vía de evasión silenciosa.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Desarrollador"]
+ subgraph S1["1 · Cerrar la rama"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Push directo restringido"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Servicio Git"]
-  N3["Rama protegida"]
+ subgraph S2["2 · Revisar"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Revisión independiente"]:::ctl
+  c2_2["Revisión obsoleta descartada"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2
  end
- N1 -->|"F01 · HTTPS/SSH autenticado para push y PR"| N2
- N2 -->|"F02 · Merge autorizado"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Verificar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Verificaciones definidas por política"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v05" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Subida directa a la rama protegida"]:::amen
+  g1_2["Autoaprobación del propio cambio"]:::amen
+  g1_3["Se cambia el código después de la revisión"]:::amen
+  g1_4["No se puede demostrar quién aprobó qué"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · CM-3"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-5"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · SA-11"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Repositorios%20Git/Patrones/Pull%20request%20protegido%20y%20revisi%C3%B3n%20independiente/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Cerrar la rama** — _¿Quién puede escribir?_<br>Si falla: subidas directas.
+- **2 · Revisar** — _¿Quién aprueba?_<br>Si falla: autoaprobación.
+- **3 · Verificar** — _¿Qué se probó y sobre qué commit?_<br>Si falla: pruebas de otra versión.
+- **4 · Registrar** — _¿Quién aprobó qué?_<br>Si falla: sin trazabilidad.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Cerrar la rama | Push directo restringido | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Revisar | Revisión independiente | [Validacion.md#v02](Validacion.md#v02) |
+|  | Revisión obsoleta descartada | [Validacion.md#v03](Validacion.md#v03) |
+| 3 · Verificar | Verificaciones definidas por política | [Validacion.md#v04](Validacion.md#v04) |
+| 4 · Registrar | Datos excluidos del registro | [Validacion.md#v05](Validacion.md#v05) |
+
+**Riesgos cubiertos:** [Subida directa a la rama protegida](Validacion.md#v01) · [Autoaprobación del propio cambio](Validacion.md#v02) · [Se cambia el código después de la revisión](Validacion.md#v03) · [No se puede demostrar quién aprobó qué](Validacion.md#v04)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · CM-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SA-11](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+El desarrollador propone el cambio (F01) y el servicio fusiona solo si cumple las reglas (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Desarrollador<br/>&nbsp;"]
+  A["👤 Desarrollador<br/>propone cambios"]
+ end
+ subgraph DEC["Servicio Git<br/>&nbsp;"]
+  B["🛡️ Servicio Git<br/>reglas de la rama"]
+ end
+ subgraph DST["Rama protegida<br/>&nbsp;"]
+  C[("⚙️ Rama protegida<br/>solo cambios revisados")]
+ end
+ A -->|"F01 · push o pull request"| B
+ B -->|"F02 · fusión autorizada"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +166,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Desarrollador → Servicio Git | HTTPS/SSH autenticado para push y PR | actor, branch, commit, pr_id | pendiente: la clasifica el dueño del dato | Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto |
-| F02 | Servicio Git → Rama protegida | Merge autorizado | target_branch, commit, review_ref, checks | pendiente: la clasifica el dueño del dato | Repositorio verifica revisión válida y ausencia de bypass no autorizado |
-| F03 | Servicio Git → Desarrollador | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Desarrollador → Servicio Git | HTTPS o SSH autenticado | actor, branch, commit, pr_id | 🔒 interno | El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto. |
+| F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
+| F03 | Servicio Git → Desarrollador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Servicio Git"]
+ subgraph DEC["Servicio Git<br/>&nbsp;"]
+  B["🛡️ Servicio Git<br/>reglas de la rama"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +193,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Servicio Git → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,142 +205,129 @@ sequenceDiagram
  participant A as Desarrollador
  participant B as Servicio Git
  participant C as Rama protegida
- participant E as Registro protegido
- A->>B: F01 actor, branch, commit, pr_id
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 target_branch, commit, review_ref, checks
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 push o pull request autenticado
+ B->>B: Verificar permisos y reglas, y vincular pruebas al commit exacto
+ alt Autorizado
+ B->>C: F02 fusión autorizada
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Push directo sin autorización a rama protegida | Rechazar y registrar intento |
-| Datos o contexto alterados | Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto |
-| Ejecución fuera de permiso | Repositorio verifica revisión válida y ausencia de bypass no autorizado |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | E · Elevación de privilegios | Subida directa a la rama protegida | Push directo restringido | Push directo restringido | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F01 | S · Suplantación | Autoaprobación del propio cambio | Revisión de una persona distinta del autor | Revisión independiente | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | T · Manipulación | Se cambia el código después de la revisión | Descartar la revisión ante cambios relevantes | Revisión obsoleta descartada | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F02 | R · Repudio | No se puede demostrar quién aprobó qué | Revisión y verificaciones vinculadas al commit | Verificaciones definidas por política | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Desarrollador → Servicio Git | HTTPS/SSH autenticado para push y PR | actor, branch, commit, pr_id | pendiente: la clasifica el dueño del dato | Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto |
-| F02 | Servicio Git → Rama protegida | Merge autorizado | target_branch, commit, review_ref, checks | pendiente: la clasifica el dueño del dato | Repositorio verifica revisión válida y ausencia de bypass no autorizado |
-| F03 | Servicio Git → Desarrollador | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Servicio Git → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Desarrollador → Servicio Git | HTTPS o SSH autenticado | actor, branch, commit, pr_id | 🔒 interno | El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto. |
+| F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
+| F03 | Servicio Git → Desarrollador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "actor": "dev-01",
-  "branch": "feature-a",
-  "commit": "abc123",
-  "pr_id": "12"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "target_branch": "main",
-  "commit": "def456",
-  "review_ref": "R-01",
-  "checks": "pass"
-}
+{"actor": "<rol-redacted>", "branch": "main", "commit": "abc123", "pr_id": "PR-01", "review_ref": "rv-01"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| direct_push | `restricted` | Servicio Git | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| required_checks | `policy-defined` | Servicio Git | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| stale_review | `dismiss-on-material-change` | Servicio Git | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Push directo restringido | `restringido` | Servicio Git | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-3: Configuration Change Control | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Revisión independiente | `persona distinta del autor` | Servicio Git | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5: Separation of Duties | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Revisión obsoleta descartada | `ante cambio relevante` | Servicio Git | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-3: Configuration Change Control | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Verificaciones definidas por política | `según el riesgo` | Servicio Git | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SA-11: Developer Testing and Evaluation | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Push directo restringido | `restringido` | la rama protegida no acepta subidas directas, tampoco de administradores | Cambios sin revisión llegan a producción. | Impedirlo también a administradores retrasa emergencias; se prevé una vía auditada. | V01 |
+| Revisión independiente | `persona distinta del autor` | al menos una aprobación de una persona distinta del autor y con permiso sobre el código | El autor aprueba su propio cambio. | Equipos muy pequeños no tienen revisor disponible; se define un sustituto. | V02 |
+| Revisión obsoleta descartada | `ante cambio relevante` | una revisión se descarta si cambia el código aprobado | Se aprueba una versión y se fusiona otra. | Descartar por cualquier cambio obliga a revisar de nuevo cambios mínimos. | V03 |
+| Verificaciones definidas por política | `según el riesgo` | las verificaciones obligatorias dependen del riesgo del repositorio y se ejecutan sobre el commit que se fusiona | Se fusiona sin pruebas o con resultados de otro commit. | Exigir todo a todos frena y empuja a evadir. | V04 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V05 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Servicio Git | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Push directo sin autorización a rama pr…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Rama protegida | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Push directo sin autorización a rama pr…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Servicio Git | [Parámetros del componente](config.yaml) | [Push directo restringido](Validacion.md#v01)<br>[Revisión independiente](Validacion.md#v02)<br>[Revisión obsoleta descartada](Validacion.md#v03)<br>[Verificaciones definidas por política](Validacion.md#v04) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v05) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto
-- **Destino:** Repositorio verifica revisión válida y ausencia de bypass no autorizado
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Rechazar y registrar intento
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Rechazar y registrar intento"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de actor, branch, commit, pr_id y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de target_branch, commit, review_ref, checks?
-- ¿Qué valor y qué autoridad justifican direct_push, required_checks, stale_review?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Emergencia: vía de evasión auditada, con aviso inmediato y revisión posterior.
+- Revisor ausente: sustituto definido; sin sustituto, no se fusiona.
+- Cuenta de administrador comprometida: la política exige revisión también a administradores.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Activar la protección de ramas.
+2. Definir las verificaciones por riesgo.
+3. Auditar las evasiones.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en marco NIST SSDF](https://csrc.nist.gov/pubs/sp/800/218/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CM-3: Configuration Change Control. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-5: Separation of Duties. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SA-11: Developer Testing and Evaluation. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

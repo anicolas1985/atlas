@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica test_id, expected, actual, build_digest, evidence_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Destino distinto del laboratorio",
+      "preparacion": "Apuntar la prueba a un destino no autorizado",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del ejecutor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Ambiente solo de laboratorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica test_id, expected, actual, build_digest, evidence_ref y F04 queda correlacionado."
+        "Configurar la prueba contra un destino que no es el laboratorio.",
+        "Esperado: se rechaza antes de enviar nada."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Prueba devuelve 200 con objeto ajeno",
-      "preparacion": "Prueba devuelve 200 con objeto ajeno",
-      "criterio": "Registrar fallo bloqueante según política y retest tras corrección",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Datos reales",
+      "preparacion": "Revisar el conjunto de datos del laboratorio",
+      "criterio": "No hay datos reales",
+      "evidencia": "Inventario del conjunto de datos",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Datos sintéticos"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Registrar fallo bloqueante según política y retest tras corrección"
+        "Revisar el conjunto de datos del laboratorio.",
+        "Esperado: ningún dato real ni personal."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Objeto ajeno",
+      "preparacion": "Pedir un objeto de otro tenant con la identidad de laboratorio",
+      "criterio": "403 o 404 y sin datos",
+      "evidencia": "Resultado de la prueba",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aserción de no acceso entre tenants"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Pedir con la identidad del tenant A un objeto del tenant B de laboratorio.",
+        "Esperado: se rechaza y la respuesta no contiene datos ajenos."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

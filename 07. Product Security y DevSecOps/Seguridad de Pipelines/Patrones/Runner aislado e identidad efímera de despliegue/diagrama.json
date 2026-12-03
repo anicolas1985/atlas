@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "Un contribuyente externo abre un pull request que modifica el pipeline para imprimir las variables de entorno. El runner ejecuta el cambio con las credenciales de despliegue guardadas como secretos y el atacante obtiene una clave de producción de larga vida.",
+    "idea": "El código no confiable (por ejemplo de un fork) corre en un runner sin acceso a secretos. El despliegue no usa claves guardadas: el runner obtiene un token de vida corta del proveedor de identidad, y el destino acepta solo ciertos emisor, repositorio y rama, con permisos mínimos."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Aislar",
+      "pregunta": "¿Qué código corre y con qué acceso?",
+      "si_falla": "código no confiable con secretos.",
+      "controles": [
+        {
+          "nombre": "Sin secretos para código no confiable",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Identidad efímera",
+      "pregunta": "¿Cuánto vive la credencial?",
+      "si_falla": "credenciales de larga vida.",
+      "controles": [
+        {
+          "nombre": "Vida del token corta",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Acotar",
+      "pregunta": "¿Qué puede hacer?",
+      "si_falla": "permisos de más.",
+      "controles": [
+        {
+          "nombre": "Permisos mínimos por trabajo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Restricción de claims",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué trabajo obtuvo qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un pull request de un fork obtiene credenciales de producción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un trabajo se hace pasar por otro repositorio o rama",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Una credencial de larga vida se filtra",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El trabajo tiene permisos de más",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-13",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,80 +1,116 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Generador SBOM y SCA",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Archivo de bloqueo obligatorio",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Dependencia resuelta no aparece en SBOM",
+          "nombre": "Fuentes permitidas explícitas",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Alcance del inventario",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Backlog y gate",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Dependencia resuelta no aparece en SBOM",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "lockfile",
-      "valor": "required",
+      "nombre": "Archivo de bloqueo obligatorio",
+      "valor": "requerido",
       "componente": "Generador SBOM y SCA",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-2: Baseline Configuration",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el build falla si falta el archivo de bloqueo con versiones y huellas",
+      "riesgo_laxo": "Las versiones cambian entre builds sin que nadie lo vea.",
+      "riesgo_estricto": "Actualizar versiones exige un proceso explícito (automatizado)."
     },
     {
-      "nombre": "source_allowlist",
-      "valor": "explicit",
+      "nombre": "Fuentes permitidas explícitas",
+      "valor": "explícitas",
       "componente": "Generador SBOM y SCA",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-3: Supply Chain Controls and Processes",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "solo se resuelven paquetes de repositorios permitidos; los nombres internos no se resuelven en repositorios públicos",
+      "riesgo_laxo": "Un paquete malicioso con un nombre interno se instala.",
+      "riesgo_estricto": "Una lista rígida retrasa probar librerías nuevas."
     },
     {
-      "nombre": "sbom_scope",
-      "valor": "declared",
+      "nombre": "Alcance del inventario",
+      "valor": "dependencias declaradas y transitivas",
       "componente": "Generador SBOM y SCA",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: System Component Inventory",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el inventario cubre el árbol completo, con versión resuelta y huella",
+      "riesgo_laxo": "Dependencias indirectas invisibles.",
+      "riesgo_estricto": "Inventarios muy detallados generan ruido; se priorizan por alcanzabilidad."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

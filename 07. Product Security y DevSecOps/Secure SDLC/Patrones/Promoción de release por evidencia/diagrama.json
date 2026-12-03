@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "El pipeline escanea la imagen `app:1.4` y todo pasa. Antes del despliegue alguien reconstruye `app:1.4` con una dependencia nueva; la etiqueta es la misma, el contenido no. Se despliega la imagen sin escanear, con una vulnerabilidad crítica, y el informe dice «aprobado».",
+    "idea": "La promoción se decide por digest, no por etiqueta: el motor de política comprueba que los resultados requeridos corresponden al digest exacto, que las excepciones siguen vigentes y que el desplegador instalará ese mismo digest."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Reunir evidencia",
+      "pregunta": "¿Qué se probó y sobre qué artefacto?",
+      "si_falla": "evidencia sin vínculo al artefacto.",
+      "controles": [
+        {
+          "nombre": "Verificaciones requeridas por contexto",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Vincular",
+      "pregunta": "¿La evidencia es del mismo digest?",
+      "si_falla": "se despliega algo no evaluado.",
+      "controles": [
+        {
+          "nombre": "Promoción por digest",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Excepciones",
+      "pregunta": "¿Siguen vigentes?",
+      "si_falla": "riesgos aceptados para siempre.",
+      "controles": [
+        {
+          "nombre": "Vencimiento de excepciones",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se decidió y por qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se sustituye el artefacto después del escaneo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se promueve con una excepción vencida",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se despliega una etiqueta mutable distinta a la evaluada",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Falta un resultado requerido y se promueve igual",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-14",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

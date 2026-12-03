@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica threat_id, flow_ref, control, test_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Flujo sin análisis",
+      "preparacion": "Añadir un flujo sin método aplicado",
+      "criterio": "La revisión lo detecta",
+      "evidencia": "Registro de la revisión",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Método de análisis"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica threat_id, flow_ref, control, test_ref y F04 queda correlacionado."
+        "Añadir un flujo de laboratorio sin análisis de amenazas.",
+        "Esperado: la revisión lo señala como pendiente."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Se elimina mitigación pero permanece amenaza",
-      "preparacion": "Se elimina mitigación pero permanece amenaza",
-      "criterio": "Marcar riesgo sin tratamiento y actualizar prueba",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Control retirado",
+      "preparacion": "Retirar un control de laboratorio sin actualizar el modelo",
+      "criterio": "Se detecta la amenaza descubierta",
+      "evidencia": "Registro de la revisión",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Revisión ante cambios"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Marcar riesgo sin tratamiento y actualizar prueba"
+        "Retirar un control de laboratorio y mantener su amenaza como cubierta.",
+        "Esperado: la revisión señala la amenaza descubierta."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Amenaza sin prueba",
+      "preparacion": "Registrar una amenaza sin prueba",
+      "criterio": "Aparece como brecha",
+      "evidencia": "Registro de mitigaciones",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cobertura de flujos relevantes"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Registrar en laboratorio una amenaza con control pero sin prueba.",
+        "Esperado: se muestra como brecha visible."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Una persona con acceso de escritura sube directamente a `main` un cambio que desactiva una validación «mientras prueba». Nadie lo ve hasta que el defecto llega a producción. Aunque el proceso decía «revisión obligatoria», la persona era administradora y lo omitió.",
+    "idea": "La rama principal acepta cambios solo mediante pull request, con una revisión de alguien distinto del autor y con las pruebas hechas sobre el commit que se fusiona. Si el cambio cambia de forma relevante después de la revisión, esta se descarta; los administradores no tienen una vía de evasión silenciosa."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Cerrar la rama",
+      "pregunta": "¿Quién puede escribir?",
+      "si_falla": "subidas directas.",
+      "controles": [
+        {
+          "nombre": "Push directo restringido",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Revisar",
+      "pregunta": "¿Quién aprueba?",
+      "si_falla": "autoaprobación.",
+      "controles": [
+        {
+          "nombre": "Revisión independiente",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Revisión obsoleta descartada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Verificar",
+      "pregunta": "¿Qué se probó y sobre qué commit?",
+      "si_falla": "pruebas de otra versión.",
+      "controles": [
+        {
+          "nombre": "Verificaciones definidas por política",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién aprobó qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Subida directa a la rama protegida",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Autoaprobación del propio cambio",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se cambia el código después de la revisión",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se puede demostrar quién aprobó qué",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

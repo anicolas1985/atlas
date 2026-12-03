@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "lockfile mantiene el valor propuesto",
-      "ruta": "parametros.lockfile",
+      "descripcion": "Archivo de bloqueo obligatorio",
+      "ruta": "dependencies.lockfile",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-2"
     },
     {
-      "descripcion": "source_allowlist mantiene el valor propuesto",
-      "ruta": "parametros.source_allowlist",
+      "descripcion": "Fuentes permitidas explícitas",
+      "ruta": "dependencies.source_allowlist",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SR-3"
     },
     {
-      "descripcion": "sbom_scope mantiene el valor propuesto",
-      "ruta": "parametros.sbom_scope",
+      "descripcion": "Alcance del inventario",
+      "ruta": "dependencies.sbom_scope",
       "operador": "eq",
-      "valor": "declared",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "declared-and-transitive",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

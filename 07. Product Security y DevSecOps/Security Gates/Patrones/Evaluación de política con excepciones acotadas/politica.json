@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "policy_version mantiene el valor propuesto",
-      "ruta": "parametros.policy_version",
+      "descripcion": "Versión de política obligatoria",
+      "ruta": "policy.version",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-3"
     },
     {
-      "descripcion": "exceptions mantiene el valor propuesto",
-      "ruta": "parametros.exceptions",
+      "descripcion": "Excepciones con alcance y vencimiento",
+      "ruta": "policy.exceptions",
       "operador": "eq",
       "valor": "scope-and-expiry",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
     },
     {
-      "descripcion": "missing_required_result mantiene el valor propuesto",
-      "ruta": "parametros.missing_required_result",
+      "descripcion": "Resultado requerido ausente",
+      "ruta": "policy.missing_required_result",
       "operador": "eq",
-      "valor": "explicit-deny-in-lab",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "deny",
+      "fuente": "SA-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

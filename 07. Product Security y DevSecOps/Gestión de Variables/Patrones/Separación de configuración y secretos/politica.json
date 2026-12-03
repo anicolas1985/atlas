@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "secrets_in_config mantiene el valor propuesto",
-      "ruta": "parametros.secrets_in_config",
+      "descripcion": "Secretos en configuración denegados",
+      "ruta": "config.secrets_in_config",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-28"
     },
     {
-      "descripcion": "environment_scope mantiene el valor propuesto",
-      "ruta": "parametros.environment_scope",
+      "descripcion": "Ámbito de entorno explícito",
+      "ruta": "config.environment_scope",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-6"
     },
     {
-      "descripcion": "log_values mantiene el valor propuesto",
-      "ruta": "parametros.log_values",
+      "descripcion": "Valores en registros por lista permitida",
+      "ruta": "logging.values",
       "operador": "eq",
       "valor": "allowlist",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Recuperación del secreto por canal aparte",
+      "ruta": "secrets.delivery",
+      "operador": "eq",
+      "valor": "reference",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

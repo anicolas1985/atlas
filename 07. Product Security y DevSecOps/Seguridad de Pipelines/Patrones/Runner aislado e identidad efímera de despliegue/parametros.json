@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Runner y proveedor OIDC",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Sin secretos para código no confiable",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · PR de fork intenta obtener identidad de…",
+          "nombre": "Vida del token corta",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,127 @@
       "nombre": "Servicio de despliegue",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · PR de fork intenta obtener identidad de…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Permisos mínimos por trabajo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Restricción de claims",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "untrusted_pr_secrets",
-      "valor": "none",
+      "nombre": "Sin secretos para código no confiable",
+      "valor": "ninguno",
       "componente": "Runner y proveedor OIDC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: Access Restrictions for Change",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "los trabajos de forks o ramas no confiables corren sin secretos ni identidad de despliegue",
+      "riesgo_laxo": "Un cambio malicioso roba credenciales.",
+      "riesgo_estricto": "Los contribuyentes externos no pueden probar despliegues; se ofrece un entorno aislado sin secretos."
     },
     {
-      "nombre": "token_ttl",
-      "valor": "short",
+      "nombre": "Vida del token corta",
+      "valor": "minutos",
       "componente": "Runner y proveedor OIDC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: Authenticator Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "identidad con vida de minutos, vinculada al trabajo",
+      "riesgo_laxo": "Un token robado sirve durante horas o días.",
+      "riesgo_estricto": "Vidas muy cortas fallan en trabajos largos; se renueva dentro del trabajo."
     },
     {
-      "nombre": "permissions",
-      "valor": "job-minimum",
-      "componente": "Runner y proveedor OIDC",
-      "fundamento": [],
+      "nombre": "Permisos mínimos por trabajo",
+      "valor": "solo lo necesario",
+      "componente": "Servicio de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada trabajo declara solo los permisos que usa; el rol del destino se limita a su servicio",
+      "riesgo_laxo": "Un trabajo comprometido controla todo el entorno.",
+      "riesgo_estricto": "Permisos muy ajustados exigen mantenerlos por trabajo."
+    },
+    {
+      "nombre": "Restricción de claims",
+      "valor": "repositorio, rama y flujo",
+      "componente": "Servicio de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-13: Identity Providers and Authorization Servers",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "la política de confianza fija emisor, audiencia, repositorio, rama y flujo permitidos",
+      "riesgo_laxo": "Cualquier trabajo del proveedor obtiene el rol.",
+      "riesgo_estricto": "Fijar ramas exige actualizar la política al cambiar el flujo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

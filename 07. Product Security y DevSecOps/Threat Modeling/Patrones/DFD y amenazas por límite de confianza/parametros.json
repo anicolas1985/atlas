@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Revisión de amenazas",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Método de análisis",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Se elimina mitigación pero permanece am…",
+          "nombre": "Revisión ante cambios",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,105 @@
       "nombre": "Registro de mitigaciones",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Se elimina mitigación pero permanece am…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Cobertura de flujos relevantes",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "method",
-      "valor": "STRIDE-or-contextual",
+      "nombre": "Método de análisis",
+      "valor": "STRIDE o razonado",
       "componente": "Revisión de amenazas",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "usar un método declarado (por ejemplo STRIDE) o uno razonado y justificado para el contexto",
+      "riesgo_laxo": "Análisis arbitrario que deja huecos.",
+      "riesgo_estricto": "Un método rígido produce listas largas sin priorizar."
     },
     {
-      "nombre": "review_on",
-      "valor": "boundary-change",
+      "nombre": "Revisión ante cambios",
+      "valor": "al cambiar un límite o un control",
       "componente": "Revisión de amenazas",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-4: Impact Analyses",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el modelo se revisa cuando cambia un límite de confianza o se retira un control",
+      "riesgo_laxo": "El modelo dice una cosa y el sistema otra.",
+      "riesgo_estricto": "Revisar cada cambio satura; se limita a lo que altera límites o controles."
     },
     {
-      "nombre": "coverage",
-      "valor": "all-material-flows",
-      "componente": "Revisión de amenazas",
-      "fundamento": [],
+      "nombre": "Cobertura de flujos relevantes",
+      "valor": "todos los materiales",
+      "componente": "Registro de mitigaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: Risk Assessment",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "todo flujo que cruza un límite de confianza o mueve datos sensibles tiene análisis, control y prueba",
+      "riesgo_laxo": "Flujos importantes sin ninguna mitigación.",
+      "riesgo_estricto": "Exigir cobertura total a flujos menores crea ruido."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

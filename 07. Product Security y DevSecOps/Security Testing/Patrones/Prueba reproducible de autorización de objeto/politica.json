@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "target mantiene el valor propuesto",
-      "ruta": "parametros.target",
+      "descripcion": "Ambiente solo de laboratorio",
+      "ruta": "test.target",
       "operador": "eq",
       "valor": "lab-only",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-8"
     },
     {
-      "descripcion": "dataset mantiene el valor propuesto",
-      "ruta": "parametros.dataset",
+      "descripcion": "Datos sintéticos",
+      "ruta": "test.dataset",
       "operador": "eq",
       "valor": "synthetic",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-3"
     },
     {
-      "descripcion": "assertion mantiene el valor propuesto",
-      "ruta": "parametros.assertion",
+      "descripcion": "Aserción de no acceso entre tenants",
+      "ruta": "test.assertion",
       "operador": "eq",
       "valor": "no-cross-tenant-data",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "API1"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

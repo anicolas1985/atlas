@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Pipeline de configuración",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Secretos en configuración denegados",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Variable sintética marcada como secreto…",
+          "nombre": "Ámbito de entorno explícito",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,127 @@
       "nombre": "Workload",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Variable sintética marcada como secreto…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Valores en registros por lista permitida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Recuperación del secreto por canal aparte",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "secrets_in_config",
-      "valor": "deny",
+      "nombre": "Secretos en configuración denegados",
+      "valor": "bloquear",
       "componente": "Pipeline de configuración",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: Protection of Information at Rest",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "detectar patrones de secreto (claves, tokens, contraseñas) y fallar el pipeline; la configuración solo lleva referencias",
+      "riesgo_laxo": "Un secreto llega al repositorio y queda en el historial.",
+      "riesgo_estricto": "Falsos positivos frenan cambios legítimos; se resuelven con una lista de excepciones revisada."
     },
     {
-      "nombre": "environment_scope",
-      "valor": "explicit",
+      "nombre": "Ámbito de entorno explícito",
+      "valor": "por entorno",
       "componente": "Pipeline de configuración",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada variable declara su entorno; no hay valores por defecto compartidos entre entornos",
+      "riesgo_laxo": "Una configuración de producción se aplica en pruebas o al revés.",
+      "riesgo_estricto": "Duplicar valores por entorno añade mantenimiento."
     },
     {
-      "nombre": "log_values",
-      "valor": "allowlist",
-      "componente": "Pipeline de configuración",
-      "fundamento": [],
+      "nombre": "Valores en registros por lista permitida",
+      "valor": "lista permitida",
+      "componente": "Workload",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: Content of Audit Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "registrar solo claves de una lista permitida; nunca valores de variables",
+      "riesgo_laxo": "Los valores de configuración, incluso secretos, quedan en los registros.",
+      "riesgo_estricto": "Menos detalle para diagnosticar; se compensa con la versión de la configuración."
+    },
+    {
+      "nombre": "Recuperación del secreto por canal aparte",
+      "valor": "referencia, no valor",
+      "componente": "Workload",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: Authenticator Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "la configuración lleva solo una referencia y el secreto se obtiene por un canal autenticado independiente",
+      "riesgo_laxo": "El secreto viaja en la misma ruta que la configuración y comparte su exposición.",
+      "riesgo_estricto": "Una dependencia adicional en el arranque; se cubre con reintentos acotados."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

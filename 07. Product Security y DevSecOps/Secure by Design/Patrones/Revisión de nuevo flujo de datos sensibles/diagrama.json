@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un equipo agrega un proveedor externo de análisis para «mejorar la experiencia» y le envía el correo y el documento del cliente. Nadie de seguridad lo revisó: el proveedor no tenía contrato de tratamiento de datos y la transferencia solo se descubrió un año después en una auditoría.",
+    "idea": "Un cambio que cruza un límite de confianza o agrega datos sensibles dispara una revisión. El equipo presenta un diagrama versionado; el arquitecto valida destinatario, propósito, autenticación y minimización, y las decisiones quedan como una decisión de arquitectura con criterios de aceptación que entran al backlog."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Detectar",
+      "pregunta": "¿El cambio cruza un límite o mueve datos sensibles?",
+      "si_falla": "cambios sin revisar.",
+      "controles": [
+        {
+          "nombre": "Disparador de revisión",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Documentar",
+      "pregunta": "¿Hay diagrama y decisión?",
+      "si_falla": "decisiones sin rastro.",
+      "controles": [
+        {
+          "nombre": "Evidencia de diseño",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Excepciones",
+      "pregunta": "¿Quién acepta el riesgo?",
+      "si_falla": "excepciones informales.",
+      "controles": [
+        {
+          "nombre": "Excepciones autorizadas",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Queda trazabilidad?",
+      "si_falla": "no se puede auditar.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Datos sensibles enviados a un tercero sin base",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Cambios aprobados sin dejar rastro de la decisión",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La decisión no se implementa",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Excepción sin autorización que salta la revisión",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

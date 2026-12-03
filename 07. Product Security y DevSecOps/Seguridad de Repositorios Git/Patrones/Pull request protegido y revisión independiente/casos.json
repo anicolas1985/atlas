@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica target_branch, commit, review_ref, checks y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Subida directa",
+      "preparacion": "Intentar subir directo a la rama protegida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio Git",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Push directo restringido"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica target_branch, commit, review_ref, checks y F04 queda correlacionado."
+        "Intentar un push directo de laboratorio a la rama protegida.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Push directo sin autorización a rama protegida",
-      "preparacion": "Push directo sin autorización a rama protegida",
-      "criterio": "Rechazar y registrar intento",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Autoaprobación",
+      "preparacion": "Aprobar el propio pull request",
+      "criterio": "No cuenta",
+      "evidencia": "Registro del servicio Git",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Revisión independiente"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Rechazar y registrar intento"
+        "Abrir un pull request de laboratorio y aprobarlo con la misma cuenta.",
+        "Esperado: la aprobación no cuenta."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cambio tras la aprobación",
+      "preparacion": "Modificar el código tras la aprobación",
+      "criterio": "La aprobación se descarta",
+      "evidencia": "Registro del servicio Git",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Revisión obsoleta descartada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Aprobar un pull request de laboratorio y luego añadir un cambio.",
+        "Esperado: la aprobación se descarta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Verificación faltante",
+      "preparacion": "Fusionar sin una verificación requerida",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del servicio Git",
+      "modo": "manual",
+      "parametros": [
+        "Verificaciones definidas por política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar fusionar un pull request de laboratorio sin una verificación requerida.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

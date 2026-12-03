@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "El equipo hizo un modelo de amenazas hace dos años. Después se quitó una mitigación pero la amenaza correspondiente sigue marcada como «cubierta». En un incidente se descubre que el modelo mentía: nadie lo había revisado desde entonces.",
+    "idea": "El equipo mantiene un diagrama de flujos versionado con los límites de confianza. Cada flujo se analiza con un método (STRIDE u otro razonado), y cada amenaza se vincula a un control y a una prueba. Cuando cambia un límite o se retira un control, el modelo se revisa."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Describir",
+      "pregunta": "¿Qué flujos y límites hay?",
+      "si_falla": "lo no descrito no se analiza.",
+      "controles": [
+        {
+          "nombre": "Método de análisis",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Analizar",
+      "pregunta": "¿Con qué método?",
+      "si_falla": "huecos.",
+      "controles": [
+        {
+          "nombre": "Cobertura de flujos relevantes",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Mantener",
+      "pregunta": "¿Sigue siendo cierto?",
+      "si_falla": "modelo desactualizado.",
+      "controles": [
+        {
+          "nombre": "Revisión ante cambios",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién decidió qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Amenazas no analizadas por falta de método",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "El modelo se desactualiza",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una amenaza marcada como cubierta sin control ni prueba",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se elimina una mitigación pero la amenaza sigue «cubierta»",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

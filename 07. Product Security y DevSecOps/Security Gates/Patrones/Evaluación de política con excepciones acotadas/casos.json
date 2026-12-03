@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica decision_id, result, rule_id, exception_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Decisión sin versión",
+      "preparacion": "Evaluar sin versión de política",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del motor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Versión de política obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica decision_id, result, rule_id, exception_ref y F04 queda correlacionado."
+        "Evaluar un resultado de laboratorio sin versión de política.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Excepción vencida para hallazgo bloqueante",
-      "preparacion": "Excepción vencida para hallazgo bloqueante",
-      "criterio": "Rechazar promoción y registrar motivo",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Excepción vencida",
+      "preparacion": "Aplicar una excepción vencida a un hallazgo bloqueante",
+      "criterio": "El hallazgo bloquea",
+      "evidencia": "Registro del motor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Excepciones con alcance y vencimiento"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Rechazar promoción y registrar motivo"
+        "Usar una excepción de laboratorio ya vencida.",
+        "Esperado: el hallazgo bloquea."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Escáner sin resultado",
+      "preparacion": "Retirar el resultado de una herramienta requerida",
+      "criterio": "El gate deniega",
+      "evidencia": "Registro del motor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Resultado requerido ausente"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Omitir el resultado de una herramienta requerida en laboratorio.",
+        "Esperado: el gate deniega."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

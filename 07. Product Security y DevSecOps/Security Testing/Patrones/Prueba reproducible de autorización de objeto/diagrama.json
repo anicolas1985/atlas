@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "El equipo asegura que cada usuario solo ve sus pedidos. Tras un refactor, una ruta nueva devuelve el pedido de cualquiera con solo cambiar el número. Ninguna prueba lo detecta porque las existentes comprueban que el usuario *sí* ve lo suyo, no que *no* ve lo ajeno.",
+    "idea": "Una prueba autenticada con una identidad sintética de un tenant pide objetos de otro tenant y espera rechazo. Se ejecuta solo en el laboratorio, sobre datos sintéticos, y registra qué versión se probó y qué se obtuvo, de modo que cualquiera pueda repetirla."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Acotar el ambiente",
+      "pregunta": "¿Solo laboratorio?",
+      "si_falla": "pruebas contra producción.",
+      "controles": [
+        {
+          "nombre": "Ambiente solo de laboratorio",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Datos sintéticos",
+      "pregunta": "¿Hay datos reales?",
+      "si_falla": "fuga durante la prueba.",
+      "controles": [
+        {
+          "nombre": "Datos sintéticos",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Aserción real",
+      "pregunta": "¿Qué se afirma?",
+      "si_falla": "pruebas que no prueban nada.",
+      "controles": [
+        {
+          "nombre": "Aserción de no acceso entre tenants",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué versión se probó?",
+      "si_falla": "resultados sin contexto.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "La prueba se ejecuta contra producción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La prueba usa datos reales",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se sabe qué versión se probó",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una prueba que pasa por no comprobar nada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security Top 10 2023 · API1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un desarrollador sube un archivo `.env` con la clave de la base de datos de producción a un repositorio «interno». Meses después el repositorio se clona en un portátil personal y la clave aparece en un volcado público. Nadie sabe desde cuándo estaba expuesta.",
+    "idea": "La configuración no sensible se versiona y valida por esquema. Los secretos nunca se escriben ahí: la configuración solo lleva una referencia y la aplicación recupera el valor por un canal independiente al arrancar. Un chequeo en el pipeline bloquea material que parezca secreto."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Clasificar",
+      "pregunta": "¿La variable es sensible?",
+      "si_falla": "secretos tratados como configuración.",
+      "controles": [
+        {
+          "nombre": "Secretos en configuración denegados",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Acotar",
+      "pregunta": "¿A qué entorno pertenece?",
+      "si_falla": "cruce entre entornos.",
+      "controles": [
+        {
+          "nombre": "Ámbito de entorno explícito",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Inyectar",
+      "pregunta": "¿Cómo llega el secreto?",
+      "si_falla": "secretos junto a la configuración.",
+      "controles": [
+        {
+          "nombre": "Recuperación del secreto por canal aparte",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · No filtrar",
+      "pregunta": "¿Qué queda en los registros?",
+      "si_falla": "valores en los logs.",
+      "controles": [
+        {
+          "nombre": "Valores en registros por lista permitida",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un secreto se escribe en el repositorio de configuración",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una variable de un entorno llega a otro",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Los valores se escriben en los registros de la aplicación",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

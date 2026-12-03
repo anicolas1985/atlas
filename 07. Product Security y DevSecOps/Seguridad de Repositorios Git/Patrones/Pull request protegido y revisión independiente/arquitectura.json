@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Desarrollador",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Desarrollador"
+          "id": "A",
+          "nombre": "👤 Desarrollador<br/>propone cambios"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Servicio Git",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Servicio Git"
-        },
-        {
-          "id": "N3",
-          "nombre": "Rama protegida"
+          "id": "B",
+          "nombre": "🛡️ Servicio Git<br/>reglas de la rama"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Rama protegida",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Rama protegida<br/>solo cambios revisados",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS/SSH autenticado para push y PR",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "push o pull request",
       "vista": "principal",
-      "interfaz": "HTTPS/SSH autenticado para push y PR",
+      "interfaz": "HTTPS o SSH autenticado",
       "campos": "actor, branch, commit, pr_id",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Servicio Git verifica permiso y reglas; checks se vinculan al commit exacto",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Subida directa a la rama protegida",
+          "mitigacion": "Push directo restringido",
+          "parametros": [
+            "Push directo restringido"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Autoaprobación del propio cambio",
+          "mitigacion": "Revisión de una persona distinta del autor",
+          "parametros": [
+            "Revisión independiente"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Merge autorizado",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "fusión autorizada",
       "vista": "principal",
-      "interfaz": "Merge autorizado",
+      "interfaz": "Fusión autorizada",
       "campos": "target_branch, commit, review_ref, checks",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Repositorio verifica revisión válida y ausencia de bypass no autorizado",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El repositorio verifica una revisión válida y que no haya evasión no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se cambia el código después de la revisión",
+          "mitigacion": "Descartar la revisión ante cambios relevantes",
+          "parametros": [
+            "Revisión obsoleta descartada"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién aprobó qué",
+          "mitigacion": "Revisión y verificaciones vinculadas al commit",
+          "parametros": [
+            "Verificaciones definidas por política"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El desarrollador propone el cambio (F01) y el servicio fusiona solo si cumple las reglas (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

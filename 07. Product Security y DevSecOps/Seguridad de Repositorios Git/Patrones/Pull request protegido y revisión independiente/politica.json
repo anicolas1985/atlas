@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "direct_push mantiene el valor propuesto",
-      "ruta": "parametros.direct_push",
+      "descripcion": "Push directo restringido",
+      "ruta": "repo.direct_push",
       "operador": "eq",
       "valor": "restricted",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-3"
     },
     {
-      "descripcion": "required_checks mantiene el valor propuesto",
-      "ruta": "parametros.required_checks",
+      "descripcion": "Revisión independiente",
+      "ruta": "repo.independent_review",
       "operador": "eq",
-      "valor": "policy-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "required",
+      "fuente": "AC-5"
     },
     {
-      "descripcion": "stale_review mantiene el valor propuesto",
-      "ruta": "parametros.stale_review",
+      "descripcion": "Revisión obsoleta descartada",
+      "ruta": "repo.stale_review",
       "operador": "eq",
       "valor": "dismiss-on-material-change",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Verificaciones definidas por política",
+      "ruta": "repo.required_checks",
+      "operador": "eq",
+      "valor": "policy-defined",
+      "fuente": "SA-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica adr_id, control_ref, test_ref, owner y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cambio sin revisar",
+      "preparacion": "Introducir un destinatario externo en un cambio de laboratorio",
+      "criterio": "Se dispara la revisión",
+      "evidencia": "Registro de cambios",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Disparador de revisión"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica adr_id, control_ref, test_ref, owner y F04 queda correlacionado."
+        "Proponer un cambio de laboratorio que agrega un tercero.",
+        "Esperado: se dispara la revisión y no avanza sin decisión."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Cambio agrega tercero sin propósito o clasificación",
-      "preparacion": "Cambio agrega tercero sin propósito o clasificación",
-      "criterio": "No declarar diseño revisado; completar evaluación",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Revisión sin evidencia",
+      "preparacion": "Cerrar una revisión sin diagrama ni decisión",
+      "criterio": "No se acepta",
+      "evidencia": "Registro de revisión",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Evidencia de diseño"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No declarar diseño revisado; completar evaluación"
+        "Intentar cerrar una revisión de laboratorio sin diagrama ni decisión.",
+        "Esperado: no se acepta."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Excepción sin autorizar",
+      "preparacion": "Saltar la revisión sin autorización",
+      "criterio": "No se admite",
+      "evidencia": "Registro de revisión",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Excepciones autorizadas"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar omitir la revisión en laboratorio sin autorización.",
+        "Esperado: no se admite."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

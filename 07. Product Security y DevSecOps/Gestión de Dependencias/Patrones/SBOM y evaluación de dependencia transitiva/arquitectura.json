@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Repositorio",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Repositorio y lockfile"
+          "id": "A",
+          "nombre": "👤 Repositorio y lockfile<br/>declara dependencias"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Generación y análisis",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Generador SBOM y SCA"
-        },
-        {
-          "id": "N3",
-          "nombre": "Backlog y gate"
+          "id": "B",
+          "nombre": "🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Gate",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog y gate<br/>decisión contextual",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Manifiesto/lockfile de build",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "manifiesto y archivo de bloqueo",
       "vista": "principal",
-      "interfaz": "Manifiesto/lockfile de build",
+      "interfaz": "Manifiesto y archivo de bloqueo del build",
       "campos": "component, dependency_scope, lock_digest",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Generador relaciona versión resuelta y árbol transitivo; SCA correlaciona advisory y contexto",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El generador relaciona la versión resuelta con el árbol transitivo; el análisis correlaciona avisos y contexto.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una versión distinta a la revisada se instala en el build",
+          "mitigacion": "Archivo de bloqueo obligatorio",
+          "parametros": [
+            "Archivo de bloqueo obligatorio"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un paquete de una fuente no permitida (confusión de dependencias)",
+          "mitigacion": "Fuentes permitidas explícitas",
+          "parametros": [
+            "Fuentes permitidas explícitas"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "CycloneDX JSON y hallazgo",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "SBOM y hallazgos",
       "vista": "principal",
-      "interfaz": "CycloneDX JSON y hallazgo",
+      "interfaz": "SBOM CycloneDX y hallazgo",
       "campos": "bom_ref, purl, finding_ref, reachability",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Gate evalúa política contextual y excepción; desconocido no equivale a no explotable",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El gate evalúa política contextual y excepción; «desconocido» no equivale a «no explotable».",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una dependencia resuelta no aparece en el inventario",
+          "mitigacion": "Inventario del árbol completo",
+          "parametros": [
+            "Alcance del inventario"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un hallazgo sin contexto se descarta",
+          "mitigacion": "Decidir con alcanzabilidad; desconocido se trata con cautela",
+          "parametros": [
+            "Alcance del inventario"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El repositorio entrega manifiesto y bloqueo (F01) y el análisis genera el inventario y los hallazgos para el gate (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }
