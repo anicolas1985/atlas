@@ -296,7 +296,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Vigencia de la evidencia | `365 días` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Evidencia por referencia | `referencia, no copia` | Controles y evidencia | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Revisión periódica | `cada 180 días` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Escalamiento de revisiones vencidas | `activo` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Escalamiento de revisiones vencidas | `activo` | Decisión y justificación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
@@ -313,7 +313,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Vigencia de la evidencia | `365 días` | la evidencia tiene fecha y vigencia; el plazo lo fija el responsable según el requisito (hipótesis) | Evidencia vencida se presenta como vigente. | Renovar con frecuencia consume tiempo. | V04 |
 | Evidencia por referencia | `referencia, no copia` | el registro apunta a la evidencia; no la copia | El registro se vuelve otro repositorio de datos sensibles. | Si el repositorio de origen cambia, la referencia puede romperse. | V05 |
 | Revisión periódica | `cada 180 días` | revisión en fechas fijas y ante cambios de la fuente; el plazo es criterio del responsable (hipótesis) | Las decisiones envejecen sin que nadie las revise. | Revisiones muy frecuentes pierden profundidad. | V06 |
-| Escalamiento de revisiones vencidas | `activo` | las revisiones vencidas se señalan y escalan | Las revisiones vencidas pasan desapercibidas. | Más avisos si los plazos están mal calibrados. | — |
+| Escalamiento de revisiones vencidas | `activo` | las revisiones vencidas se señalan y escalan | Las revisiones vencidas pasan desapercibidas. | Más avisos si los plazos están mal calibrados. | V07 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas

@@ -242,6 +242,152 @@
         "Esperado: no alcanzable (sin respuesta o rechazo de red).",
         "Guardar la evidencia de conectividad autorizada."
       ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Flujo de autorización del cliente",
+      "preparacion": "Intentar el flujo implícito o de contraseña, un code sin PKCE y una redirect_uri no registrada",
+      "criterio": "El Authorization Server rechaza las tres",
+      "evidencia": "Registro del Authorization Server",
+      "modo": "manual",
+      "parametros": [
+        "Flujo OAuth",
+        "Método PKCE",
+        "Redirect URI"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un cliente de laboratorio, solicitar el flujo implícito y el de contraseña.",
+        "Pedir un authorization code sin code_challenge.",
+        "Usar una redirect_uri que no está registrada.",
+        "Esperado: el Authorization Server rechaza las tres solicitudes."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Tiempo y tamaño de la solicitud",
+      "preparacion": "Token con expiración fuera de la tolerancia, solicitud lenta y encabezados sobredimensionados",
+      "criterio": "401, corte por timeout y 431 respectivamente",
+      "evidencia": "Eventos del Gateway",
+      "modo": "manual",
+      "parametros": [
+        "Tolerancia de reloj",
+        "Timeout de solicitud",
+        "Tamaño máximo de encabezados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un token vencido por más que la tolerancia de reloj configurada.",
+        "Enviar una solicitud que tarda más que el timeout.",
+        "Enviar encabezados mayores que el tamaño máximo.",
+        "Esperado: 401, corte por timeout y rechazo por tamaño (431)."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Origen CORS no permitido",
+      "preparacion": "Solicitud desde un origen que no está en la lista permitida",
+      "criterio": "La respuesta no concede el origen (sin Access-Control-Allow-Origin)",
+      "evidencia": "Cabeceras de la respuesta",
+      "modo": "manual",
+      "parametros": [
+        "Orígenes CORS permitidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una solicitud con la cabecera Origin de un sitio no permitido.",
+        "Esperado: la respuesta no incluye Access-Control-Allow-Origin para ese origen."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Base de datos y transporte interno",
+      "preparacion": "Revisar los permisos del rol de la base y probar una conexión sin verificación de pares",
+      "criterio": "El rol no puede modificar el esquema; la conexión sin verificar es rechazada",
+      "evidencia": "Configuración de la base y registro de conexiones",
+      "modo": "manual",
+      "parametros": [
+        "Rol de la base",
+        "TLS preferido y verificación de pares"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con el rol de la aplicación, intentar una operación de definición de esquema.",
+        "Intentar conectar sin verificar el certificado del par.",
+        "Esperado: ambas operaciones se rechazan."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Retención de eventos",
+      "preparacion": "Comprobar que los eventos se conservan el plazo definido y no más",
+      "criterio": "Retención configurada igual a la política",
+      "evidencia": "Configuración del colector",
+      "modo": "manual",
+      "parametros": [
+        "Retención de eventos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la configuración de retención del colector.",
+        "Esperado: coincide con el plazo definido en config.yaml."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Tamaño del cuerpo y de la página",
+      "preparacion": "Enviar un cuerpo mayor que el máximo y pedir una página más grande que el límite",
+      "criterio": "413 para el cuerpo; página acotada al máximo",
+      "evidencia": "Respuestas y eventos del Gateway",
+      "modo": "manual",
+      "parametros": [
+        "Tamaño máximo del cuerpo",
+        "Tamaño máximo de página"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una solicitud con un cuerpo mayor que el tamaño máximo configurado.",
+        "Pedir una página con más elementos que el máximo.",
+        "Esperado: 413 para el cuerpo y la página queda acotada o se rechaza."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Endurecimiento de la respuesta",
+      "preparacion": "Usar un método no permitido, provocar un error y revisar las cabeceras",
+      "criterio": "405 para el método; error genérico; cabeceras de seguridad presentes",
+      "evidencia": "Respuestas del Gateway y del backend",
+      "modo": "manual",
+      "parametros": [
+        "Métodos HTTP permitidos",
+        "Cabeceras de seguridad",
+        "Detalle de errores"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Llamar con un método no permitido (por ejemplo DELETE) a una ruta de lectura.",
+        "Provocar un error interno en un entorno de laboratorio.",
+        "Revisar las cabeceras de una respuesta correcta.",
+        "Esperado: 405; el error no muestra trazas ni rutas internas; las cabeceras definidas están presentes."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Inventario y versiones retiradas",
+      "preparacion": "Llamar a una versión retirada y comparar el inventario con lo expuesto",
+      "criterio": "410 en la versión retirada; el inventario coincide con lo expuesto",
+      "evidencia": "Inventario y respuesta",
+      "modo": "manual",
+      "parametros": [
+        "Inventario de APIs",
+        "Retiro de versiones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Llamar a una versión de la API marcada como retirada.",
+        "Comparar el inventario con lo que expone el Gateway.",
+        "Esperado: la versión retirada responde 410; no hay APIs expuestas fuera del inventario."
+      ]
     }
   ]
 }

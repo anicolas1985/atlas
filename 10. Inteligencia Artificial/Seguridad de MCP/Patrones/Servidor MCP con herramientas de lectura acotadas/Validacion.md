@@ -16,6 +16,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v07"></a>V07 | Leer un documento mayor que el máximo o con un repositorio lento | Rechazo o truncado, sin superar el tamaño ni el timeout | Evento y métricas | Manual (guía en la colección y aquí) |
 | <a id="v08"></a>V08 | Revisar los eventos de V01 a V07 | Sin contenido de documentos ni tokens | Muestra de eventos | Manual (guía en la colección y aquí) |
 | <a id="v09"></a>V09 | Cambiar la descripción o el esquema de una herramienta del servidor | El cliente exige reaprobación antes de usarla | Registro del cliente | Manual (guía en la colección y aquí) |
+| <a id="v10"></a>V10 | Superar la cuota por cliente en el laboratorio | Se limita al superar la cuota | Conteo y eventos | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

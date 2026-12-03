@@ -15,6 +15,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v06"></a>V06 | Comprobar si un pod que no usa la API tiene el token montado | No montado | Descripción del pod | Manual (guía en la colección y aquí) |
 | <a id="v07"></a>V07 | Aplicar una política de denegación y comprobar que se aplica | La conexión bloqueada deja de funcionar | Prueba de conexión antes y después | Manual (guía en la colección y aquí) |
 | <a id="v08"></a>V08 | Revisar los eventos de auditoría de la API tras V04 a V06 | Con usuario, verbo y recurso, sin valores de secretos ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
+| <a id="v09"></a>V09 | Comprobar que existe una revisión periódica de enlaces con evidencia | Hay una revisión vigente dentro del plazo | Registro de la revisión | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

@@ -13,6 +13,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v04"></a>V04 | Dejar sin servicio una fuente de contexto y solicitar un recurso sensible | Denegado, no abierto | Decisión registrada | Manual (guía en la colección y aquí) |
 | <a id="v05"></a>V05 | Cambiar la postura del dispositivo tras una decisión permitida | El acceso se retira al vencer la vigencia | Decisiones registradas | Manual (guía en la colección y aquí) |
 | <a id="v06"></a>V06 | Revisar los eventos generados por V01 a V05 | Sin tokens ni identificadores de dispositivo | Muestra de eventos | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Acceder a un recurso sensible con una autenticación más antigua que el máximo | Se exige una nueva autenticación | Decisión registrada | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

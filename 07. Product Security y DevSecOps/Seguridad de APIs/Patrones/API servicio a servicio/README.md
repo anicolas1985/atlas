@@ -358,7 +358,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Flujo OAuth del servicio | `client_credentials` | Authorization Server | [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · sección 4.4 | sugerido | identificada, sin contrastar con la cláusula | — |
+| Flujo OAuth del servicio | `client_credentials` | Authorization Server | [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · sección 4.4 | sugerido | identificada, sin contrastar con la cláusula | V10 |
 | Autenticación del cliente | `private_key_jwt` | Authorization Server | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · autenticación de cliente con mTLS (sin contrastar la sección); OpenID Connect Core 1.0 · sección 9, autenticación del cliente (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V05 |
 | Almacenamiento de la credencial | `almacén de secretos` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Rotación de la credencial | `90 días` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
@@ -368,7 +368,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Ligadura del token al certificado | `mTLS (cnf)` | Gateway | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · tokens de acceso ligados a certificado (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V04 |
 | Algoritmos permitidos | `ES256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · sección 3.1 | sugerido | identificada, sin contrastar con la cláusula | V03 |
 | Cuota por cliente | `600 por minuto` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 (la existencia de cuota; el valor es hipótesis) | sugerido | identificada, sin contrastar con la cláusula | V06 |
-| Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
 | Datos excluidos de la telemetría | `token, assertion y clave privada` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
 
@@ -379,7 +379,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 <!-- atlas:riesgos -->
 | Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
 |---|---|---|---|---|---|
-| Flujo OAuth del servicio | `client_credentials` | client_credentials solo para servicios sin usuario; nunca para clientes que actúan por un usuario | Usar este flujo con un usuario ignora su identidad y su consentimiento. | Los servicios que actúan por un usuario necesitan otro flujo (token exchange), fuera de este patrón. | — |
+| Flujo OAuth del servicio | `client_credentials` | client_credentials solo para servicios sin usuario; nunca para clientes que actúan por un usuario | Usar este flujo con un usuario ignora su identidad y su consentimiento. | Los servicios que actúan por un usuario necesitan otro flujo (token exchange), fuera de este patrón. | V10 |
 | Autenticación del cliente | `private_key_jwt` | autenticación fuerte: private_key_jwt o mTLS; evitar el secreto compartido (client_secret_basic o client_secret_post) | Un secreto compartido filtrado equivale a la identidad del servicio. | Hay que gestionar claves o certificados por servicio. | V05 |
 | Almacenamiento de la credencial | `almacén de secretos` | almacén de secretos con acceso por la identidad de la carga; nunca en repositorio, imagen ni variable de entorno en claro | La credencial en un repositorio o imagen la ve cualquiera con acceso a ellos. | Más dependencia del almacén: si cae, el servicio no obtiene su credencial (usar caché acotada). | V08 |
 | Rotación de la credencial | `90 días` | periódica y automática; el período lo fija el riesgo y el requisito aplicable (criterio de ingeniería) | Una credencial filtrada sigue válida durante mucho tiempo. | La rotación frecuente y manual causa caídas; exige automatización. | V09 |
@@ -389,7 +389,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Ligadura del token al certificado | `mTLS (cnf)` | tokens ligados al certificado del cliente cuando hay mTLS; alternativa: DPoP (RFC 9449) | Un token robado se usa desde cualquier lugar. | Requiere una PKI de servicios y rotación de certificados. | V04 |
 | Algoritmos permitidos | `ES256` | lista explícita de algoritmos asimétricos; nunca none ni HS* con clave pública | Aceptar none o confundir algoritmos permite falsificar tokens. | Cambiar de algoritmo exige coordinar el AS y el Gateway. | V03 |
 | Cuota por cliente | `600 por minuto` | por client_id, según la capacidad del recurso y la criticidad; la existencia de cuota es el requisito (API4:2023), el valor es de cada API | Un servicio con errores o comprometido agota al recurso. | Bloquea ráfagas legítimas de procesos batch. | V06 |
-| Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a servicios legítimos. | — |
+| Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a servicios legítimos. | V10 |
 | Datos excluidos de la telemetría | `token, assertion y clave privada` | nunca registrar token, client_assertion ni clave privada | Quien lea el SIEM obtiene credenciales utilizables. | Menos contexto forense: se compensa con request_id y client_id. | V07 |
 <!-- /atlas:riesgos -->
 

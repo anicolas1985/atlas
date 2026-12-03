@@ -17,6 +17,14 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v08"></a>V08 | kid desconocido con JWKS indisponible | Rechazo sin aceptar clave de origen arbitrario | Evento de gateway | Manual (guía en la colección y aquí) |
 | <a id="v09"></a>V09 | PDP indisponible | No se concede acceso protegido | Respuesta y evento | Manual (guía en la colección y aquí) |
 | <a id="v10"></a>V10 | Intento de acceso directo al backend desde red externa de laboratorio | No alcanzable | Prueba de conectividad autorizada | Manual (guía en la colección y aquí) |
+| <a id="v11"></a>V11 | Intentar el flujo implícito o de contraseña, un code sin PKCE y una redirect_uri no registrada | El Authorization Server rechaza las tres | Registro del Authorization Server | Manual (guía en la colección y aquí) |
+| <a id="v12"></a>V12 | Token con expiración fuera de la tolerancia, solicitud lenta y encabezados sobredimensionados | 401, corte por timeout y 431 respectivamente | Eventos del Gateway | Manual (guía en la colección y aquí) |
+| <a id="v13"></a>V13 | Solicitud desde un origen que no está en la lista permitida | La respuesta no concede el origen (sin Access-Control-Allow-Origin) | Cabeceras de la respuesta | Manual (guía en la colección y aquí) |
+| <a id="v14"></a>V14 | Revisar los permisos del rol de la base y probar una conexión sin verificación de pares | El rol no puede modificar el esquema; la conexión sin verificar es rechazada | Configuración de la base y registro de conexiones | Manual (guía en la colección y aquí) |
+| <a id="v15"></a>V15 | Comprobar que los eventos se conservan el plazo definido y no más | Retención configurada igual a la política | Configuración del colector | Manual (guía en la colección y aquí) |
+| <a id="v16"></a>V16 | Enviar un cuerpo mayor que el máximo y pedir una página más grande que el límite | 413 para el cuerpo; página acotada al máximo | Respuestas y eventos del Gateway | Manual (guía en la colección y aquí) |
+| <a id="v17"></a>V17 | Usar un método no permitido, provocar un error y revisar las cabeceras | 405 para el método; error genérico; cabeceras de seguridad presentes | Respuestas del Gateway y del backend | Manual (guía en la colección y aquí) |
+| <a id="v18"></a>V18 | Llamar a una versión retirada y comparar el inventario con lo expuesto | 410 en la versión retirada; el inventario coincide con lo expuesto | Inventario y respuesta | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 ```mermaid

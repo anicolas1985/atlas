@@ -18,6 +18,10 @@ gateway:
   clock_skew_seconds: 30
   rate_limit_per_subject_per_minute: 60
   request_timeout_ms: 2000
+  max_request_body_bytes: 1048576
+  max_page_size: 100
+  allowed_methods: [GET]
+  security_headers: [Strict-Transport-Security, X-Content-Type-Options, Cache-Control]
   # All numeric values are lab hypotheses, not corporate policy.
 backend:
   object_authorization: required
@@ -25,6 +29,7 @@ backend:
   default_decision: deny
   direct_access_from_internet: denied
   response_allowlist: [id, name]
+  error_detail: generic
 database:
   parameterized_queries: true
   role: read_only_resource
@@ -36,3 +41,8 @@ telemetry:
   fields: [timestamp, request_id, route, status, decision, reason_code, policy_version]
   exclude: [authorization_header, access_token, code_verifier, raw_payload]
   retention_days: 90
+governance:
+  api_inventory_required: true
+  spec_published: true
+  retired_version_status: 410
+  deprecation_review_days: 90

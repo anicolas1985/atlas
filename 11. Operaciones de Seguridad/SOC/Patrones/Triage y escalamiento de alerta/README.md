@@ -291,7 +291,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Escalamiento automático | `al vencer el plazo` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Responsable nombrado y guardia | `requerido` | Escalamiento | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4 (citado sin revisión) | sugerido | identificada, sin contrastar con la cláusula | V05 |
 | Motivo de cierre obligatorio | `requerido` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Notificación a la dirección en P1 | `activa` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Notificación a la dirección en P1 | `activa` | Escalamiento | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Datos excluidos del registro | `credenciales y carga completa` | Registro de casos | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
 
@@ -308,7 +308,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Escalamiento automático | `al vencer el plazo` | escalar de forma automática a la siguiente persona al vencer el plazo | Un plazo vencido pasa desapercibido. | Escalamientos excesivos si los plazos están mal calibrados. | V04 |
 | Responsable nombrado y guardia | `requerido` | cada escalamiento nombra a una persona y existe una guardia efectiva fuera de horario | Nadie actúa fuera de horario. | Costo de la guardia y fatiga del equipo. | V05 |
 | Motivo de cierre obligatorio | `requerido` | todo cierre, incluido el falso positivo, lleva su motivo y retroalimenta a detección | El ruido de la detección nunca mejora. | Fricción al cerrar rápido; compensar con motivos predefinidos. | V06 |
-| Notificación a la dirección en P1 | `activa` | los P1 se comunican a la dirección con el canal acordado | La dirección se entera tarde de un incidente grave. | Demasiados avisos desgastan el canal. | — |
+| Notificación a la dirección en P1 | `activa` | los P1 se comunican a la dirección con el canal acordado | La dirección se entera tarde de un incidente grave. | Demasiados avisos desgastan el canal. | V08 |
 | Datos excluidos del registro | `credenciales y carga completa` | referenciar la evidencia, no copiarla; nunca credenciales ni datos personales completos | El registro se vuelve otra copia de datos sensibles. | Menos detalle en el caso: se compensa con referencias a la evidencia. | V07 |
 <!-- /atlas:riesgos -->
 

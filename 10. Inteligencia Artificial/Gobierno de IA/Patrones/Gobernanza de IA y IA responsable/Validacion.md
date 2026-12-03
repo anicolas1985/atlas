@@ -15,6 +15,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v06"></a>V06 | Simular deriva sobre el umbral en un sistema piloto | Alerta a revisión humana | Métricas y alerta | Manual (guía en la colección y aquí) |
 | <a id="v07"></a>V07 | Revisar el registro de auditoría de los casos anteriores | Referencias a la evidencia, sin datos personales ni de entrenamiento | Muestra del registro | Manual (guía en la colección y aquí) |
 | <a id="v08"></a>V08 | Una persona suspende la decisión automatizada de un sistema de alto impacto | La decisión se detiene y queda registrada | Registro de la suspensión | Manual (guía en la colección y aquí) |
+| <a id="v09"></a>V09 | Comprobar la retención del registro de auditoría | Retención igual a la política | Configuración del registro | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

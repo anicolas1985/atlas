@@ -16,6 +16,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v07"></a>V07 | Superar el límite diario del flujo de canje en el laboratorio | 429 al superar el límite | Conteo y eventos | Parcial (requiere Runner o SIEM) |
 | <a id="v08"></a>V08 | Administrador con autenticación reciente y aprobación ejecuta la operación | 200 | Respuesta y evento | Automatizado (Postman y pytest) |
 | <a id="v09"></a>V09 | Revisar los eventos generados por V01 a V08 | Sin token ni cuerpo | Muestra de eventos del SIEM | Manual (guía en la colección y aquí) |
+| <a id="v10"></a>V10 | Retirar un permiso y comprobar que se aplica tras la vigencia de la caché | La operación se deniega al vencer la caché | Eventos de decisión | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

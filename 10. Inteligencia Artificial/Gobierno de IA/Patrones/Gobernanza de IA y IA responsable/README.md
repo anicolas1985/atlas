@@ -315,7 +315,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Umbral de deriva | `PSI 0,2` | Monitoreo y supervisión | [NIST AI RMF 1.0](https://www.nist.gov/itl/ai-risk-management-framework) · función Measure (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V06 |
 | Supervisión humana | `capacidad de suspender` | Monitoreo y supervisión | [Reglamento (UE) 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj) · supervisión humana (artículo sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V08 |
 | Datos excluidos del registro de auditoría | `contenido de entrenamiento y datos personales` | Registro de auditoría | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
-| Retención del registro | `365 días` | Registro de auditoría | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Retención del registro | `365 días` | Registro de auditoría | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
@@ -334,7 +334,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Umbral de deriva | `PSI 0,2` | umbral definido por el dueño según el sistema; 0,2 es una heurística habitual de industria, no un requisito normativo (hipótesis) | La degradación se detecta tarde. | Un umbral muy bajo genera alertas constantes y se ignora. | V06 |
 | Supervisión humana | `capacidad de suspender` | en decisiones de alto impacto, una persona puede intervenir y suspender | Nadie detiene una decisión automatizada dañina. | Intervención humana en cada caso elimina el beneficio de automatizar. | V08 |
 | Datos excluidos del registro de auditoría | `contenido de entrenamiento y datos personales` | el registro guarda referencias a la evidencia, no los datos | El registro se vuelve otra copia de datos sensibles. | Menos detalle forense: se compensa con referencias a la evidencia. | V07 |
-| Retención del registro | `365 días` | según requisitos aplicables y riesgo (criterio a resolver por el responsable) | Se pierde la evidencia antes de una auditoría. | Retener de más amplía la exposición de datos. | — |
+| Retención del registro | `365 días` | según requisitos aplicables y riesgo (criterio a resolver por el responsable) | Se pierde la evidencia antes de una auditoría. | Retener de más amplía la exposición de datos. | V09 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas

@@ -104,7 +104,7 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—",
+      "prueba": "V11",
       "recomendado": "authorization_code con PKCE; sin implicit ni password",
       "riesgo_laxo": "Permitir implicit o password expone tokens en el navegador o credenciales al cliente.",
       "riesgo_estricto": "Los clientes máquina a máquina necesitan otro flujo (client_credentials): se define aparte, no se fuerza este."
@@ -122,7 +122,7 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—",
+      "prueba": "V11",
       "recomendado": "S256; nunca plain ni ausente",
       "riesgo_laxo": "Aceptar `plain` o no exigir PKCE permite usar un código de autorización interceptado.",
       "riesgo_estricto": "Clientes antiguos sin S256 dejan de funcionar hasta actualizarse."
@@ -140,7 +140,7 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—",
+      "prueba": "V11",
       "recomendado": "coincidencia exacta, sin comodines ni prefijos",
       "riesgo_laxo": "Comodines o prefijos permiten redirigir el código a un destino del atacante.",
       "riesgo_estricto": "Cada entorno o puerto debe registrarse: más fricción operativa."
@@ -230,7 +230,7 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "—",
+      "prueba": "V12",
       "recomendado": "pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería)",
       "riesgo_laxo": "Abre una ventana en la que se acepta un token ya vencido.",
       "riesgo_estricto": "Desfases de reloj producen 401 intermitentes a clientes legítimos."
@@ -243,7 +243,7 @@
         {
           "marco": "OWASP API Security 2023",
           "clausula": "API4:2023 (la existencia de cuota; el valor es hipótesis)",
-          "enlace": "https://api-security.owasp.org/editions/2023/en/0x11-t10/"
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
         }
       ],
       "caracter": "advisory",
@@ -260,7 +260,7 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "—",
+      "prueba": "V12",
       "recomendado": "acotado según el percentil alto de la operación legítima (criterio de ingeniería)",
       "riesgo_laxo": "Conexiones lentas agotan recursos del Gateway.",
       "riesgo_estricto": "Corta operaciones legítimas lentas."
@@ -278,7 +278,7 @@
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
         }
       ],
-      "prueba": "—",
+      "prueba": "V12",
       "recomendado": "límite explícito y bajo para encabezados y cuerpo, ajustado al uso real (criterio de ingeniería)",
       "riesgo_laxo": "Entradas enormes agotan memoria o CPU del Gateway.",
       "riesgo_estricto": "Rechaza tokens grandes o cookies legítimas (error 431/400)."
@@ -296,7 +296,7 @@
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
         }
       ],
-      "prueba": "—",
+      "prueba": "V13",
       "recomendado": "sin CORS para clientes que no son navegador; si hay una aplicación web, lista explícita de orígenes, nunca `*` con credenciales",
       "riesgo_laxo": "Cualquier sitio puede invocar la API desde el navegador de la víctima.",
       "riesgo_estricto": "Una aplicación web legítima queda bloqueada hasta registrar su origen."
@@ -439,7 +439,7 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—",
+      "prueba": "V14",
       "recomendado": "mínimo privilegio: solo lectura del recurso (AC-6)",
       "riesgo_laxo": "Si el backend se compromete, se puede escribir o borrar.",
       "riesgo_estricto": "Las operaciones de escritura necesitan otro rol y otra revisión."
@@ -462,7 +462,7 @@
       ],
       "caracter": "advisory",
       "revision": "identificada",
-      "prueba": "—",
+      "prueba": "V14",
       "recomendado": "TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión",
       "riesgo_laxo": "Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar.",
       "riesgo_estricto": "Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada."
@@ -486,10 +486,136 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
-      "prueba": "—",
+      "prueba": "V15",
       "recomendado": "definida por el requisito aplicable; por ejemplo, PCI DSS 4.0.1 (req. 10.5.1) pide 12 meses con 3 inmediatos solo para entidades en su alcance (dato verificado solo por resúmenes de búsqueda)",
       "riesgo_laxo": "Retención corta: no se puede investigar un incidente tardío ni cumplir un requisito formal.",
       "riesgo_estricto": "Retención larga: más costo y más datos personales conservados sin necesidad."
+    },
+    {
+      "nombre": "Tamaño máximo del cuerpo",
+      "valor": "1 MiB",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 (la existencia del límite; el valor es hipótesis)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "límite acorde con el contenido esperado de cada operación; la existencia del límite es el requisito",
+      "riesgo_laxo": "Cuerpos enormes agotan memoria y ancho de banda.",
+      "riesgo_estricto": "Rechaza cargas legítimas grandes con 413."
+    },
+    {
+      "nombre": "Tamaño máximo de página",
+      "valor": "100 elementos",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 (el valor es hipótesis)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "límite de elementos por respuesta y de costo por operación definido por la capacidad del backend",
+      "riesgo_laxo": "Una consulta pide miles de registros y degrada el servicio.",
+      "riesgo_estricto": "Obliga a paginar más veces a clientes legítimos."
+    },
+    {
+      "nombre": "Métodos HTTP permitidos",
+      "valor": "solo GET",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "solo los métodos que cada ruta necesita; el resto responde 405",
+      "riesgo_laxo": "Métodos innecesarios abren superficie (por ejemplo TRACE u OPTIONS no previstos).",
+      "riesgo_estricto": "Una integración que use otro método falla hasta catalogarlo."
+    },
+    {
+      "nombre": "Cabeceras de seguridad",
+      "valor": "HSTS, nosniff y Cache-Control",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "cabeceras de seguridad definidas por la organización en toda respuesta",
+      "riesgo_laxo": "Respuestas sin protecciones del navegador ni control de caché de datos sensibles.",
+      "riesgo_estricto": "Algunas cabeceras restrictivas rompen clientes antiguos."
+    },
+    {
+      "nombre": "Detalle de errores",
+      "valor": "genérico",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "los errores no revelan rutas internas, trazas ni versiones; el detalle va al registro",
+      "riesgo_laxo": "Los mensajes de error orientan a un atacante sobre la implementación.",
+      "riesgo_estricto": "Menos información al cliente para depurar: se compensa con el request_id."
+    },
+    {
+      "nombre": "Inventario de APIs",
+      "valor": "obligatorio y publicado",
+      "componente": "Gobierno de la API",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API9:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "inventario de APIs, versiones y entornos, con la especificación publicada y actualizada",
+      "riesgo_laxo": "APIs olvidadas o de pruebas siguen expuestas sin dueño.",
+      "riesgo_estricto": "Mantener el inventario exige disciplina y una fuente confiable."
+    },
+    {
+      "nombre": "Retiro de versiones",
+      "valor": "410 al retirarlas",
+      "componente": "Gobierno de la API",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API9:2023 (sin contrastar la cláusula)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "las versiones retiradas dejan de responder (410) tras un plazo avisado; revisión periódica de las obsoletas",
+      "riesgo_laxo": "Versiones antiguas con vulnerabilidades conocidas siguen operativas.",
+      "riesgo_estricto": "Un retiro apresurado rompe a los clientes que no migraron."
     }
   ]
 }

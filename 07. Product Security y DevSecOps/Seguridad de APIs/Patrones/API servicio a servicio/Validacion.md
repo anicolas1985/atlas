@@ -16,6 +16,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v07"></a>V07 | Revisar los eventos generados por V01 a V06 | Sin token, assertion ni clave privada | Muestra de eventos del SIEM | Manual (guía en la colección y aquí) |
 | <a id="v08"></a>V08 | Escanear repositorio, imagen y variables del servicio cliente | Sin credenciales en claro | Informe del escáner de secretos | Manual (guía en la colección y aquí) |
 | <a id="v09"></a>V09 | Rotar la credencial y revocar un cliente | La credencial vieja deja de servir y el cliente revocado falla tras el vencimiento del token | Registro del AS y del almacén | Manual (guía en la colección y aquí) |
+| <a id="v10"></a>V10 | Pedir un token con otro flujo y presentar un token vencido fuera de la tolerancia | El AS rechaza el flujo; el Gateway rechaza el token vencido | Registro del AS y del Gateway | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

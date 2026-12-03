@@ -306,7 +306,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Administrador de clúster para cargas | `prohibido` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Comodines en RBAC | `prohibidos` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
 | Token de cuenta de servicio por defecto | `no montado` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Revisión de enlaces de rol | `cada 90 días` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Revisión de enlaces de rol | `cada 90 días` | RBAC | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
 | Auditoría de la API | `activada` | Auditoría de la API | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Datos excluidos de la auditoría | `valores de secretos y tokens` | Auditoría de la API | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 <!-- /atlas:parametros -->
@@ -327,7 +327,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Administrador de clúster para cargas | `prohibido` | ninguna carga de trabajo usa cluster-admin | Un pod comprometido controla el clúster. | Algunos operadores legítimos necesitan permisos amplios; documentarlos como excepción. | V04 |
 | Comodines en RBAC | `prohibidos` | verbos y recursos concretos; sin «*» | Se otorgan permisos futuros no previstos. | Mantener listas explícitas exige revisar al agregar recursos. | V05 |
 | Token de cuenta de servicio por defecto | `no montado` | no montar el token en pods que no llaman a la API | Un pod comprometido usa el token para llamar a la API. | Hay que activar el montaje a propósito donde se necesite. | V06 |
-| Revisión de enlaces de rol | `cada 90 días` | revisión periódica; el período es criterio de ingeniería (hipótesis) | Los permisos se acumulan sin que nadie los revise. | Revisiones muy frecuentes se vuelven rutina sin análisis. | — |
+| Revisión de enlaces de rol | `cada 90 días` | revisión periódica; el período es criterio de ingeniería (hipótesis) | Los permisos se acumulan sin que nadie los revise. | Revisiones muy frecuentes se vuelven rutina sin análisis. | V09 |
 | Auditoría de la API | `activada` | registrar las acciones con usuario, namespace, verbo y recurso | No se puede reconstruir quién hizo qué. | Volumen de registros y costo de almacenamiento. | V08 |
 | Datos excluidos de la auditoría | `valores de secretos y tokens` | nunca registrar valores de secretos ni tokens | El registro expone secretos del clúster. | Menos detalle forense: se compensa con usuario, verbo y recurso. | V08 |
 <!-- /atlas:riesgos -->

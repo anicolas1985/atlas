@@ -57,6 +57,22 @@ def test_cuota_y_timeout_definidos():  # API4:2023 exige que exista cuota; el va
     assert 0 < g["request_timeout_ms"] <= 10000  # criterio de ingeniería
 
 
+def test_limites_de_cuerpo_y_pagina_y_metodos_y_errores():  # API4:2023 y API8:2023 (criterio de ingeniería en los valores)
+    g = CFG["gateway"]
+    assert 0 < g["max_request_body_bytes"] <= 10485760
+    assert 0 < g["max_page_size"] <= 1000
+    assert set(g["allowed_methods"]) <= {"GET", "POST", "PUT", "PATCH", "DELETE"} and "TRACE" not in g["allowed_methods"]
+    assert {"Strict-Transport-Security", "X-Content-Type-Options"} <= set(g["security_headers"])
+    assert CFG["backend"]["error_detail"] == "generic"
+
+
+def test_gobierno_de_la_api_inventario_y_retiro():  # API9:2023
+    v = CFG["governance"]
+    assert v["api_inventory_required"] is True and v["spec_published"] is True
+    assert v["retired_version_status"] == 410
+    assert 1 <= v["deprecation_review_days"] <= 365
+
+
 def test_jwks_con_cache_acotada_y_limite_de_encabezados():  # criterio de ingeniería
     g = CFG["gateway"]
     assert 0 < g["jwks_cache_ttl_seconds"] <= 3600
@@ -130,7 +146,6 @@ def test_el_modelo_de_amenazas_solo_cita_parametros_y_casos_que_existen():
             assert s["caso"] is None or s["caso"] in IDS_CASOS, f"{f['id']}: caso inexistente"
 
 
-@pytest.mark.xfail(strict=False, reason="brecha conocida: parámetros sin caso de prueba en Validacion.md")
 def test_todo_parametro_tiene_caso_de_prueba():
     sin = [p["nombre"] for p in PARAMS if not re.fullmatch(r"V\d+", p.get("prueba", ""))]
     assert not sin, f"sin caso de prueba: {sin}"

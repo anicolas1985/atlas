@@ -312,7 +312,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Aviso previo a la defensa | `antes del inicio` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Parada de emergencia | `habilitada` | Reglas y comunicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Evidencia protegida | `cifrada y con acceso restringido` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
-| Retención de la evidencia | `180 días` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Retención de la evidencia | `180 días` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 | Limpieza verificada | `obligatoria` | Evidencia y cierre | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 <!-- /atlas:parametros -->
 
@@ -331,7 +331,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Aviso previo a la defensa | `antes del inicio` | la defensa conoce la ventana y los orígenes esperados; el nivel de detalle depende del objetivo | El SOC reacciona como ante un incidente real. | Avisar de más reduce el valor de medir la detección (ejercicios ciegos requieren un contacto único informado). | V04 |
 | Parada de emergencia | `habilitada` | una persona de contacto disponible durante la ventana puede detener el ejercicio | No hay forma de detener una actividad que causa daño. | Una parada ágil puede interrumpir pruebas por falsas alarmas. | V04 |
 | Evidencia protegida | `cifrada y con acceso restringido` | cifrar, restringir el acceso y definir la retención; el plazo lo fija el requisito aplicable (criterio a resolver) | La evidencia con datos reales se filtra. | Retener de más aumenta la exposición; retener de menos impide revisar. | V06 |
-| Retención de la evidencia | `180 días` | plazo definido por el responsable según el requisito aplicable (hipótesis) | Se pierde la evidencia antes de la revisión. | Mayor exposición de datos sensibles. | — |
+| Retención de la evidencia | `180 días` | plazo definido por el responsable según el requisito aplicable (hipótesis) | Se pierde la evidencia antes de la revisión. | Mayor exposición de datos sensibles. | V08 |
 | Limpieza verificada | `obligatoria` | cuentas de prueba, herramientas y datos copiados se retiran y se verifica | Quedan accesos y datos del ejercicio abiertos. | Costo de verificar al cierre. | V07 |
 <!-- /atlas:riesgos -->
 

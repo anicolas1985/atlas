@@ -190,6 +190,24 @@
         "Rotar la credencial del cliente y comprobar que la anterior ya no obtiene token.",
         "Revocar el cliente en el AS y medir cuánto tarda en fallar (como máximo, la vigencia del token)."
       ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Flujo y reloj del servicio",
+      "preparacion": "Pedir un token con otro flujo y presentar un token vencido fuera de la tolerancia",
+      "criterio": "El AS rechaza el flujo; el Gateway rechaza el token vencido",
+      "evidencia": "Registro del AS y del Gateway",
+      "modo": "manual",
+      "parametros": [
+        "Flujo OAuth del servicio",
+        "Tolerancia de reloj"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un token con un flujo distinto de client_credentials para un cliente de servicio.",
+        "Presentar un token vencido por más que la tolerancia de reloj.",
+        "Esperado: el AS rechaza el flujo y el Gateway responde 401."
+      ]
     }
   ]
 }

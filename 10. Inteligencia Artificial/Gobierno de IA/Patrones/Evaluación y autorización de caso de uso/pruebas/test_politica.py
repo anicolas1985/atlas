@@ -70,7 +70,6 @@ def test_el_modelo_de_amenazas_solo_cita_parametros_y_casos_que_existen():
             assert s["caso"] is None or s["caso"] in CASOS, f"{f['id']}: caso inexistente"
 
 
-@pytest.mark.xfail(strict=False, reason="brecha conocida: parámetros sin caso de prueba")
 def test_todo_parametro_tiene_caso_de_prueba():
     sin = [p["nombre"] for p in PARAMS if not p.get("prueba") or p["prueba"] == "—"]
     assert not sin, f"sin caso de prueba: {sin}"

@@ -292,7 +292,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Contenido como dato no confiable | `marcado y acotado` | Tratamiento del contenido | [OWASP Top 10 para LLM](https://genai.owasp.org/llm-top-10/) · inyección de instrucciones (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V06 |
 | Tamaño máximo de respuesta | `256 KiB` | Servidor MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 | Timeout de la solicitud | `5000 ms` | Servidor MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
-| Cuota por cliente | `60 por minuto` | Servidor MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Cuota por cliente | `60 por minuto` | Servidor MCP | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
 | Datos excluidos de la telemetría | `contenido y tokens` | Telemetría y registro | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
 <!-- /atlas:parametros -->
 
@@ -312,7 +312,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Contenido como dato no confiable | `marcado y acotado` | marcar el contenido como dato y no como instrucción; no reduce a cero la inyección, por eso solo lectura | El contenido de un documento manipula al modelo. | Marcar puede reducir la utilidad de algunos documentos. | V06 |
 | Tamaño máximo de respuesta | `256 KiB` | acotado según el contexto del modelo y el recurso (criterio de ingeniería) | Una respuesta enorme agota el contexto o la memoria. | Un límite bajo corta documentos legítimos. | V07 |
 | Timeout de la solicitud | `5000 ms` | corto; acorde con el repositorio (criterio de ingeniería) | Un repositorio lento retiene conexiones. | Un timeout muy corto falla con documentos grandes. | V07 |
-| Cuota por cliente | `60 por minuto` | por cliente según la capacidad del repositorio (hipótesis) | Un cliente manipulado vacía el repositorio. | Bloquea consultas legítimas en ráfaga. | — |
+| Cuota por cliente | `60 por minuto` | por cliente según la capacidad del repositorio (hipótesis) | Un cliente manipulado vacía el repositorio. | Bloquea consultas legítimas en ráfaga. | V10 |
 | Datos excluidos de la telemetría | `contenido y tokens` | nunca registrar el contenido del documento ni tokens | El registro se vuelve otra copia de datos sensibles. | Menos contexto forense: se compensa con referencias al recurso. | V08 |
 <!-- /atlas:riesgos -->
 

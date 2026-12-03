@@ -294,7 +294,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Modo de fallo en recursos sensibles | `cerrado` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V04 |
 | Acceso directo al recurso | `prohibido` | Punto de aplicación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
 | Vigencia de la decisión | `300 s` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V05 |
-| Antigüedad máxima de la autenticación | `900 s` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Antigüedad máxima de la autenticación | `900 s` | Punto de decisión | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 | Datos excluidos del registro | `tokens y serie del dispositivo` | Registro de decisiones | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V06 |
 <!-- /atlas:parametros -->
 
@@ -312,7 +312,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Modo de fallo en recursos sensibles | `cerrado` | si el punto de decisión falla, los recursos sensibles se cierran (criterio a resolver por recurso) | Una caída del punto de decisión abre recursos sensibles. | Una caída del punto de decisión detiene la operación. | V04 |
 | Acceso directo al recurso | `prohibido` | el recurso solo acepta tráfico del punto de aplicación | Se evita el control y se llega directo. | Más infraestructura para mantener. | V03 |
 | Vigencia de la decisión | `300 s` | corta; el valor equilibra carga y rapidez de reacción (hipótesis) | Un cambio de riesgo no se refleja durante la vigencia. | Más consultas al punto de decisión. | V05 |
-| Antigüedad máxima de la autenticación | `900 s` | para recursos sensibles, autenticación reciente; el valor lo fija el riesgo (hipótesis) | Una sesión antigua robada accede a recursos sensibles. | Pide autenticarse con más frecuencia. | — |
+| Antigüedad máxima de la autenticación | `900 s` | para recursos sensibles, autenticación reciente; el valor lo fija el riesgo (hipótesis) | Una sesión antigua robada accede a recursos sensibles. | Pide autenticarse con más frecuencia. | V07 |
 | Datos excluidos del registro | `tokens y serie del dispositivo` | nunca registrar tokens ni identificadores de dispositivo en claro | El registro expone credenciales o identifica dispositivos. | Menos contexto forense: se compensa con el sujeto y el motivo. | V06 |
 <!-- /atlas:riesgos -->
 

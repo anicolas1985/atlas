@@ -13,6 +13,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v04"></a>V04 | Presentar evidencia con fecha fuera de la vigencia | La entrada pasa a «sin evidencia vigente» | Registro de requisitos | Manual (guía en la colección y aquí) |
 | <a id="v05"></a>V05 | Adjuntar una copia de evidencia con datos sensibles al registro | Se rechaza; solo se acepta la referencia | Registro de requisitos | Manual (guía en la colección y aquí) |
 | <a id="v06"></a>V06 | Registrar un «no aplica» sin justificación ni fecha de revisión, y dejar vencer una revisión | Se rechaza; la revisión vencida se señala | Registro de decisiones | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Dejar vencer una revisión de laboratorio | Se señala y escala | Registro de escalamientos | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

@@ -89,7 +89,7 @@ Un patrón puede omitir secciones solo si lo declara y explica en la ficha. Las 
 
 ## 8. Decisiones abiertas
 
-- Marcos obligatorios en la organización (definen las columnas de fundamento).
+- **Decidido:** los marcos obligatorios son OWASP y NIST. Las demás referencias (RFC, ISO, EU AI Act, CIS, SPIFFE) se mantienen como apoyo "por tema", sin cláusula contrastada, y no definen columnas obligatorias.
 - Contrastar las cláusulas con el texto fuente (hoy son "identificadas").
 - Si se publica un sitio (Pages o MkDocs) para mejorar navegación y clics.
 - Si las pruebas estáticas pasan a ejecutarse en el CI.

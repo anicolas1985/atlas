@@ -15,8 +15,8 @@ Una API es la puerta por la que otros sistemas y personas piden cosas a tu organ
 
 | Patrón | Pregunta que responde | Cubre (OWASP API 2023) |
 |---|---|---|
-| [API REST con OAuth y JWT](Patrones/API%20REST/README.md) | ¿Quién llama y con qué derecho sobre qué objeto? | API1, API2, API3; parcial API4, API8, API9 |
-| [API servicio a servicio](Patrones/API%20servicio%20a%20servicio/README.md) | ¿Cómo se identifica un servicio sin usuario y con qué alcance? | API2; parcial API4, API8 |
+| [API REST con OAuth y JWT](Patrones/API%20REST/README.md) | ¿Quién llama y con qué derecho sobre qué objeto? | API1, API2, API3, API4, API9; parcial API8 |
+| [API servicio a servicio](Patrones/API%20servicio%20a%20servicio/README.md) | ¿Cómo se identifica un servicio sin usuario y con qué alcance? | API2; refuerza API4 y API8 en servicios |
 | [Autorización por función](Patrones/Autorizaci%C3%B3n%20por%20funci%C3%B3n/README.md) | ¿Esta función y este flujo de negocio están permitidos para este rol? | API5, API6 |
 | [Consumo seguro de APIs externas](Patrones/Consumo%20seguro%20de%20APIs%20externas/README.md) | ¿A dónde sale el servidor y qué acepta de vuelta? | API7, API10 |
 
@@ -27,18 +27,18 @@ Una API es la puerta por la que otros sistemas y personas piden cosas a tu organ
 | API1 · Autorización a nivel de objeto | Cubierto a nivel de patrón | [API REST](Patrones/API%20REST/README.md); prueba en [Security Testing](../Security%20Testing/README.md) |
 | API2 · Autenticación rota | Cubierto | API REST y servicio a servicio |
 | API3 · Autorización a nivel de propiedad | Cubierto a nivel de patrón | API REST |
-| API4 · Consumo de recursos sin límite | Parcial | Cuotas en los tres patrones de petición; falta tamaño de carga y costo por operación |
+| API4 · Consumo de recursos sin límite | Cubierto a nivel de patrón | Cuota, timeout, tamaño de cuerpo y de página en API REST; cuotas en los demás patrones |
 | API5 · Autorización por función | Cubierto a nivel de patrón | Autorización por función |
 | API6 · Flujos de negocio sensibles | Cubierto a nivel de patrón | Autorización por función (límite por flujo) |
 | API7 · SSRF | Cubierto a nivel de patrón | Consumo seguro de APIs externas |
-| API8 · Configuración insegura | Parcial | Parametría de cada patrón; falta endurecimiento de plataforma |
-| API9 · Gestión inadecuada del inventario | Parcial | Catálogo de rutas; falta inventario continuo y retiro de versiones |
+| API8 · Configuración insegura | Parcial | Métodos, cabeceras, errores y CORS en API REST; falta endurecimiento de plataforma y de infraestructura |
+| API9 · Gestión inadecuada del inventario | Cubierto a nivel de patrón | Catálogo de rutas, inventario, especificación publicada y retiro de versiones en API REST; falta descubrimiento continuo automatizado |
 | API10 · Consumo inseguro de APIs | Cubierto a nivel de patrón | Consumo seguro de APIs externas |
 
 «Cubierto a nivel de patrón» significa que existe diseño, parametría y casos de prueba escritos; **ninguna prueba se ha ejecutado contra un entorno real** y las cláusulas citadas están identificadas, no contrastadas con su texto fuente.
 
 ## Siguiente en la hoja de ruta
-Inventario continuo de APIs y retiro de versiones (API9), tamaño de carga y costo por operación (API4), GraphQL y gRPC como variantes de superficie, y webhooks entrantes.
+Descubrimiento continuo de APIs (API9) y endurecimiento de plataforma (API8), GraphQL y gRPC como variantes de superficie, y webhooks entrantes.
 
 ## Arquitectura e ingeniería detallada
 
