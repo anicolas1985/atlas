@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Publicación de servicio mediante proxy de borde",
+  "capability": "Seguridad Perimetral",
+  "source": {
+    "url": "https://www.cisecurity.org/controls/v8-1",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente externo",
+      "to": "Proxy inverso y firewall",
+      "interface": "HTTPS público",
+      "example": {
+        "host": "api.example.invalid",
+        "method": "GET",
+        "path": "/health",
+        "source_ref": "external"
+      },
+      "validate_at": "Proxy inverso y firewall",
+      "validation": "Borde valida host, ruta, TLS y reglas de exposición; elimina headers de identidad no confiables"
+    },
+    {
+      "id": "F02",
+      "from": "Proxy inverso y firewall",
+      "to": "Servicio de aplicación",
+      "interface": "HTTPS backend restringido",
+      "example": {
+        "route": "health",
+        "request_id": "R-01",
+        "upstream": "app-a"
+      },
+      "validate_at": "Servicio de aplicación",
+      "validation": "Backend valida identidad del proxy y acceso del usuario si aplica"
+    },
+    {
+      "id": "F03",
+      "from": "Proxy inverso y firewall",
+      "to": "Cliente externo",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Proxy inverso y firewall",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Proxy inverso y firewall",
+    "parameters": {
+      "public_ports": "443",
+      "backend_inbound": "proxy-only",
+      "admin_network": "separate"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Cliente externo intenta acceso directo a IP de backend",
+      "expected": "No alcanzable; registrar exposición si prueba falla",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

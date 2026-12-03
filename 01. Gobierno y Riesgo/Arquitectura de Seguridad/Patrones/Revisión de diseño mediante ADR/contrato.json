@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Revisión de diseño mediante ADR",
+  "capability": "Arquitectura de Seguridad",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Equipo de arquitectura",
+      "to": "Revisión de seguridad",
+      "interface": "Pull request de documentos Markdown y DFD",
+      "example": {
+        "system_id": "svc-a",
+        "diagram_ref": "dfd-v1",
+        "boundary": "external-api",
+        "alternative": "mtls"
+      },
+      "validate_at": "Revisión de seguridad",
+      "validation": "Revisor verifica límites, datos, dependencias, controles y alternativas"
+    },
+    {
+      "id": "F02",
+      "from": "Revisión de seguridad",
+      "to": "Registro ADR",
+      "interface": "Merge de ADR versionado",
+      "example": {
+        "adr_id": "ADR-001",
+        "status": "proposed",
+        "decision": "review",
+        "residual_risk": "R-001"
+      },
+      "validate_at": "Registro ADR",
+      "validation": "Repositorio exige aprobación por rol; preservar decisiones supersedidas"
+    },
+    {
+      "id": "F03",
+      "from": "Revisión de seguridad",
+      "to": "Equipo de arquitectura",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Revisión de seguridad",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Revisión de seguridad",
+    "parameters": {
+      "adr_state": "proposed-approved-superseded",
+      "review_trigger": "trust-boundary-change",
+      "approval": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Se agrega flujo externo sin revisión",
+      "expected": "No declarar diseño aprobado; exigir actualización del DFD",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

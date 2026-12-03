@@ -1,0 +1,109 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Autorización escrita obligatoria",
+      "ruta": "authorization.written_authorization_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST SP 800-115"
+    },
+    {
+      "descripcion": "Alcance listado explícitamente",
+      "ruta": "authorization.scope_listed_explicitly",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Lo no listado queda fuera",
+      "ruta": "authorization.out_of_scope_default",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Autoridad independiente del equipo",
+      "ruta": "authorization.authorizer_independent_from_team",
+      "operador": "es_verdadero",
+      "fuente": "NIST CA-8"
+    },
+    {
+      "descripcion": "Ventana definida",
+      "ruta": "rules.time_window_defined",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Ventana máxima acotada",
+      "ruta": "rules.max_window_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Acciones prohibidas definidas",
+      "ruta": "rules.prohibited_actions",
+      "operador": "contiene_todos",
+      "valor": [
+        "denial_of_service"
+      ]
+    },
+    {
+      "descripcion": "Contacto de parada disponible",
+      "ruta": "rules.stop_contact_available",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Parada de emergencia habilitada",
+      "ruta": "rules.emergency_stop_enabled",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La defensa se avisa antes de empezar",
+      "ruta": "communication.defense_notified_before_start",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Hallazgos críticos se notifican con rapidez",
+      "ruta": "communication.critical_finding_notification_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        48
+      ]
+    },
+    {
+      "descripcion": "Evidencia cifrada",
+      "ruta": "evidence.stored_encrypted",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Acceso a la evidencia restringido",
+      "ruta": "evidence.access_restricted",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Retención de la evidencia definida",
+      "ruta": "evidence.retention_days",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "Limpieza verificada",
+      "ruta": "evidence.cleanup_verified",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y datos personales",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "personal_data_contents"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

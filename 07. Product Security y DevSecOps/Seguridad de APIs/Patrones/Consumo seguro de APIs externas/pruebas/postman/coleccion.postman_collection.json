@@ -1,0 +1,364 @@
+{
+  "info": {
+    "name": "Consumo seguro de APIs externas · casos de prueba",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV05 · DNS rebinding (Manual (guía en la colección y aquí)):\n  1. Configurar un dominio de laboratorio que resuelva a una IP pública y, tras el primer uso, a una interna.\n  2. Importar desde ese dominio.\n  3. Esperado: la petición sale solo a la IP validada; si cambia, se rechaza.\nV08 · Credencial fuera del almacén (Manual (guía en la colección y aquí)):\n  1. Ejecutar un escáner de secretos sobre el repositorio, la imagen y la configuración.\n  2. Esperado: no hay credenciales del tercero en claro.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos credenciales y cuerpos de respuesta.\n  2. Esperado: ninguno aparece; sí aparecen request_id, host de destino y decisión.\nV10 · Salida directa (Manual (guía en la colección y aquí)):\n  1. Desde el contenedor del servicio, intentar conectar directamente a un host externo sin proxy.\n  2. Esperado: la red bloquea la conexión."
+  },
+  "item": [
+    {
+      "name": "V01 · Destino permitido",
+      "item": [
+        {
+          "name": "V01 · Destino permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V01 · Destino permitido: responde 200\", function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_permitida}}\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V02 · Esquema no permitido",
+      "item": [
+        {
+          "name": "V02 · Esquema file",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Esquema file: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"file:///etc/passwd\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V03 · Metadatos y rangos privados",
+      "item": [
+        {
+          "name": "V03 · IP de metadatos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · IP de metadatos: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_metadatos}}\\\"}\""
+            }
+          }
+        },
+        {
+          "name": "V03 · Servicio interno",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Servicio interno: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_interna}}\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V04 · Redirección hacia destino interno",
+      "item": [
+        {
+          "name": "V04 · Redirección",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V04 · Redirección: responde 502\", function () { pm.response.to.have.status(502); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_redireccion}}\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V06 · Respuesta excesiva o lenta",
+      "item": [
+        {
+          "name": "V06 · Respuesta grande",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V06 · Respuesta grande: responde 502\", function () { pm.response.to.have.status(502); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_respuesta_grande}}\\\"}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V07 · Respuesta inválida",
+      "item": [
+        {
+          "name": "V07 · Respuesta fuera del esquema",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V07 · Respuesta fuera del esquema: responde 502\", function () { pm.response.to.have.status(502); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_respuesta_invalida}}\\\"}\""
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "v03_cuerpo",
+      "value": ""
+    },
+    {
+      "key": "v05_429",
+      "value": ""
+    }
+  ]
+}

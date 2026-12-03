@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Una persona de la empresa A consulta `/facturas/1042` y recibe su factura. Cambia el número a `/facturas/1043`: es de la empresa B y la API se la muestra, porque solo verificó que había una sesión válida. Repite con mil números y descarga las facturas de otros clientes.",
+    "idea": "El tenant sale del contexto autenticado y verificado, nunca del cuerpo de la petición. Antes de tocar un objeto, el backend consulta la pertenencia real del usuario y evalúa la acción; el repositorio además filtra por tenant, de modo que un olvido en una capa no abre todo. Si un permiso se revoca, la caché se invalida."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Tenant confiable",
+      "pregunta": "¿De dónde sale el tenant?",
+      "si_falla": "el cliente elige su tenant.",
+      "controles": [
+        {
+          "nombre": "Tenant tomado de contexto verificado",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Decidir por objeto",
+      "pregunta": "¿Este usuario puede hacer esto sobre este objeto?",
+      "si_falla": "BOLA.",
+      "controles": [
+        {
+          "nombre": "Decisión por objeto y acción",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Filtrar en datos",
+      "pregunta": "¿El repositorio también limita?",
+      "si_falla": "un olvido lo expone todo.",
+      "controles": [
+        {
+          "nombre": "Filtro por tenant en el repositorio",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Revocar y registrar",
+      "pregunta": "¿Los cambios surten efecto y quedan registrados?",
+      "si_falla": "permisos revocados que siguen vigentes.",
+      "controles": [
+        {
+          "nombre": "Invalidación de caché al revocar",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Acceso a objetos de otro tenant (BOLA)",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Tenant elegido por el cliente",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Caché con permisos revocados",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "OWASP API1:2023 Broken Object Level Authorization",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · AC-3, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

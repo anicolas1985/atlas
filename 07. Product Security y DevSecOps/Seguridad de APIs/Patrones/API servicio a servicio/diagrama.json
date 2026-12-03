@@ -1,0 +1,131 @@
+{
+  "historia": {
+    "problema": "El servicio de facturación llama al servicio de inventario. No hay un usuario que se autentique: la identidad es la del propio servicio. Si su credencial se filtra, un atacante opera como ese servicio, con todos sus permisos, sin segundo factor y sin que nadie lo note. Las fallas típicas son la credencial olvidada en un repositorio, un token robado y reutilizado desde otro lugar, y permisos mucho mayores que los necesarios.",
+    "idea": "Tres decisiones lo contienen. La credencial vive en un almacén de secretos y rota; el token está atado al certificado del servicio y dura minutos; y cada servicio tiene solo los scopes que necesita, que verifica el recurso y no solo el emisor."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Credencial protegida",
+      "pregunta": "¿Dónde vive la credencial del servicio y quién puede leerla?",
+      "si_falla": "la credencial filtrada permite operar como el servicio sin segundo factor.",
+      "controles": [
+        {
+          "nombre": "Credencial en almacén de secretos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Rotación periódica",
+          "enlace": "config.yaml"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · El cliente se autentica",
+      "pregunta": "¿Cómo demuestra el servicio quién es ante el emisor?",
+      "si_falla": "cualquiera con un secreto compartido filtrado se hace pasar por el servicio.",
+      "controles": [
+        {
+          "nombre": "Autenticación fuerte (clave privada o mTLS)",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Scopes mínimos por cliente",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Token acotado",
+      "pregunta": "¿El token sirve solo para quien lo pidió, para este recurso y por poco tiempo?",
+      "si_falla": "un token robado sirve desde otro lugar, para otros recursos o por mucho tiempo.",
+      "controles": [
+        {
+          "nombre": "Vigencia corta",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Audiencia por recurso",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Ligado al certificado",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · El Gateway valida",
+      "pregunta": "¿La llamada trae un token válido y el certificado asociado?",
+      "si_falla": "responde 401 y no consulta al recurso.",
+      "controles": [
+        {
+          "nombre": "mTLS, firma y algoritmo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Cuota por cliente",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · El recurso autoriza y registra",
+      "pregunta": "¿Este servicio puede hacer esta operación y queda registrado?",
+      "si_falla": "responde 403 y registra la decisión.",
+      "controles": [
+        {
+          "nombre": "Autorización por scope",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Evento con client_id, sin secretos",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas (OWASP API Security 2023)",
+      "items": [
+        {
+          "nombre": "Autenticación rota (API2)",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Configuración insegura (API8)",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Consumo de recursos sin límite (API4)",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Pérdida de trazabilidad",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos",
+      "items": [
+        {
+          "nombre": "RFC 6749 · OAuth 2.0",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 8705 · mTLS y tokens ligados",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 9700 · seguridad de OAuth",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security 2023",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

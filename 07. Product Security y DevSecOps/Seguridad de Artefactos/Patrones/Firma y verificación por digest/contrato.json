@@ -1,0 +1,93 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Firma y verificación por digest",
+  "capability": "Seguridad de Artefactos",
+  "source": {
+    "url": "https://slsa.dev/spec/v1.2/",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Build autorizado",
+      "to": "Registro y verificador de firma",
+      "interface": "Push OCI autenticado con firma",
+      "example": {
+        "image": "example.invalid/app",
+        "digest": "sha256:example",
+        "signer": "builder-a"
+      },
+      "validate_at": "Registro y verificador de firma",
+      "validation": "Registro restringe push; verificador valida firma y digest contra identidad permitida"
+    },
+    {
+      "id": "F02",
+      "from": "Registro y verificador de firma",
+      "to": "Admisión de despliegue",
+      "interface": "Solicitud de despliegue por digest",
+      "example": {
+        "image_ref": "example.invalid/app@sha256:example",
+        "signature_ref": "S-01"
+      },
+      "validate_at": "Admisión de despliegue",
+      "validation": "Admisión verifica digest y política de firma antes de admitir"
+    },
+    {
+      "id": "F03",
+      "from": "Registro y verificador de firma",
+      "to": "Build autorizado",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Registro y verificador de firma",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Registro y verificador de firma",
+    "parameters": {
+      "mutable_tag_only": "deny",
+      "signer_allowlist": "explicit",
+      "verification": "at-admission"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Imagen con firma de identidad no autorizada",
+      "expected": "Rechazar despliegue",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

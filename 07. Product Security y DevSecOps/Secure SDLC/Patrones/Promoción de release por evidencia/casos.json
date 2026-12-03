@@ -1,0 +1,71 @@
+{
+  "nombre": "Promoción de release por evidencia",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Etiqueta mutable",
+      "preparacion": "Intentar desplegar por etiqueta",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del desplegador",
+      "modo": "manual",
+      "parametros": [
+        "Promoción por digest"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar un despliegue de laboratorio por etiqueta.",
+        "Esperado: se rechaza; solo se admite digest."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Resultado ausente",
+      "preparacion": "Promover sin uno de los resultados requeridos",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Verificaciones requeridas por contexto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Retirar un resultado requerido de la evidencia de laboratorio.",
+        "Esperado: la promoción se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Excepción vencida",
+      "preparacion": "Usar una excepción vencida",
+      "criterio": "No aplica",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Vencimiento de excepciones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar una excepción de laboratorio con fecha vencida.",
+        "Esperado: no aplica y el resultado bloquea."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

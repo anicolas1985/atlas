@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Runner aislado e identidad efímera de despliegue",
+  "capability": "Seguridad de Pipelines",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Pull request o commit confiable",
+      "to": "Runner y proveedor OIDC",
+      "interface": "Evento Git autenticado y job token",
+      "example": {
+        "repo": "example/repo",
+        "ref": "refs/heads/main",
+        "workflow": "deploy",
+        "run_id": "R-01"
+      },
+      "validate_at": "Runner y proveedor OIDC",
+      "validation": "Runner separa PR no confiable; emisor y receptor restringen claims de repo, ref y audiencia"
+    },
+    {
+      "id": "F02",
+      "from": "Runner y proveedor OIDC",
+      "to": "Servicio de despliegue",
+      "interface": "Intercambio de identidad y API de despliegue",
+      "example": {
+        "sub": "repo:example/repo:ref:refs/heads/main",
+        "aud": "deploy-service",
+        "artifact_digest": "sha256:example"
+      },
+      "validate_at": "Servicio de despliegue",
+      "validation": "Destino verifica emisor, audiencia, expiración y trust policy; concede rol acotado"
+    },
+    {
+      "id": "F03",
+      "from": "Runner y proveedor OIDC",
+      "to": "Pull request o commit confiable",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Runner y proveedor OIDC",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Runner y proveedor OIDC",
+    "parameters": {
+      "untrusted_pr_secrets": "none",
+      "token_ttl": "short",
+      "permissions": "job-minimum"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "PR de fork intenta obtener identidad de producción",
+      "expected": "No emitir rol de producción ni exponer secreto",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

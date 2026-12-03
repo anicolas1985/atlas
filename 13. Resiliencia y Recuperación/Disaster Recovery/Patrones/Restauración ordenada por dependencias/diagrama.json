@@ -1,0 +1,107 @@
+{
+  "historia": {
+    "problema": "Se pierde el centro de datos principal. El equipo restaura primero la base de datos porque es lo más urgente. La base queda «sana», pero la aplicación no arranca: el servicio de identidad todavía no existe en el sitio alterno y nadie puede iniciar sesión. Se declara el servicio recuperado a las dos horas; los usuarios siguen sin acceso seis horas más. El objetivo de recuperación se incumplió sin que ningún indicador lo mostrara.",
+    "idea": "El plan de recuperación declara un grafo de dependencias versionado. El orquestador restaura por capas (identidad y red primero, datos después, aplicación al final), verifica cada copia antes de usarla y restaura en un entorno aislado. «Recuperado» significa que el servicio completo pasó su verificación funcional, medida contra el RTO y el RPO aprobados; el regreso a producción es una decisión controlada, no automática."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Declarar el orden",
+      "pregunta": "¿Qué depende de qué, y en qué orden se restaura?",
+      "si_falla": "se restaura en el orden equivocado.",
+      "controles": [
+        {
+          "nombre": "Orden de dependencias",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar la copia",
+      "pregunta": "¿La copia es íntegra y es la esperada?",
+      "si_falla": "se restaura un dato corrupto o alterado.",
+      "controles": [
+        {
+          "nombre": "Verificación de copia previa a restaurar",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Restaurar aislado",
+      "pregunta": "¿El entorno alterno está separado de producción?",
+      "si_falla": "la restauración contamina producción.",
+      "controles": [
+        {
+          "nombre": "Entorno aislado",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Declarar recuperado",
+      "pregunta": "¿El servicio funciona de punta a punta, identidad incluida?",
+      "si_falla": "se declara éxito sin servicio real.",
+      "controles": [
+        {
+          "nombre": "Criterio de servicio recuperado",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Objetivos RTO y RPO",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar y volver",
+      "pregunta": "¿Hay evidencia y el regreso es controlado?",
+      "si_falla": "no se puede demostrar ni revertir.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Regreso a producción controlado",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Restaurar en orden equivocado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Copia corrupta o alterada",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Éxito declarado sin identidad",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Contaminar producción",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (contrastados con el catálogo OSCAL 5.2.0)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · CP-2 prioridades de restauración",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · CP-10 recuperación a un estado conocido",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

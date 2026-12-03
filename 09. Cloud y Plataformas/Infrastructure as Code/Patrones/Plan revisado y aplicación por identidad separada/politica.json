@@ -1,0 +1,47 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Estado cifrado y bloqueado",
+      "ruta": "iac.state_backend",
+      "operador": "eq",
+      "valor": "encrypted-and-locked",
+      "fuente": "SC-28"
+    },
+    {
+      "descripcion": "Aplicación del mismo plan",
+      "ruta": "iac.plan_apply_digest",
+      "operador": "eq",
+      "valor": "match",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Identidad de aplicación restringida",
+      "ruta": "iac.apply_identity",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Plan con política de exposición",
+      "ruta": "iac.policy_gate",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

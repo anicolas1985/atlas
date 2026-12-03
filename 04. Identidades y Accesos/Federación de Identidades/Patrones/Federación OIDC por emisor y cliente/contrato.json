@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Federación OIDC por emisor y cliente",
+  "capability": "Federación de Identidades",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/63/C/4/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Usuario en cliente OIDC",
+      "to": "Relying Party",
+      "interface": "HTTPS authorization code con PKCE",
+      "example": {
+        "code": "opaque-example",
+        "state": "random-example",
+        "nonce": "random-example",
+        "code_verifier": "redacted"
+      },
+      "validate_at": "Relying Party",
+      "validation": "RP verifica state, intercambia código, valida firma, iss, aud, exp y nonce del ID token"
+    },
+    {
+      "id": "F02",
+      "from": "Relying Party",
+      "to": "Sesión local",
+      "interface": "Sesión local server-side",
+      "example": {
+        "subject": "pairwise-01",
+        "issuer": "https://id.example.invalid",
+        "session_ref": "S-01"
+      },
+      "validate_at": "Sesión local",
+      "validation": "Aplicación vincula cuenta mediante issuer y sub; no usa email mutable como identidad única"
+    },
+    {
+      "id": "F03",
+      "from": "Relying Party",
+      "to": "Usuario en cliente OIDC",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Relying Party",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Relying Party",
+    "parameters": {
+      "issuer_allowlist": "explicit",
+      "redirect_match": "exact",
+      "pkce": "S256"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "ID token firmado por emisor no configurado",
+      "expected": "Rechazar inicio de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

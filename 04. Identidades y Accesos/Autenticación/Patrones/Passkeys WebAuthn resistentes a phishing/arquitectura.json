@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Dispositivo del usuario",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Navegador y autenticador<br/>no confiable"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Validación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Relying Party<br/>desafío, origen, firma"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Sesión de aplicación<br/>sesión autenticada",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "aserción WebAuthn",
+      "vista": "principal",
+      "interfaz": "HTTPS, aserción WebAuthn",
+      "campos": "credentialId, clientDataJSON, authenticatorData, signature",
+      "clasificacion": "🔒 interno; la clave privada nunca viaja",
+      "validacion": "El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Sitio falso que retransmite el inicio de sesión",
+          "mitigacion": "Origen y rpId verificados por el servidor",
+          "parametros": [
+            "Verificación de origen y rpId"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Reutilización de una aserción capturada",
+          "mitigacion": "Desafío único, caducable y de un solo uso",
+          "parametros": [
+            "Desafío de un solo uso"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "sesión autenticada",
+      "vista": "principal",
+      "interfaz": "Cookie de sesión segura",
+      "campos": "session_id, auth_method, assurance",
+      "clasificacion": "🔒 confidencial (sesión)",
+      "validacion": "La aplicación verifica la sesión y la autorización; nunca recibe la clave privada.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Robo o fijación de la cookie de sesión",
+          "mitigacion": "Cookie Secure, HttpOnly y SameSite; sesión nueva tras autenticar",
+          "parametros": [
+            "Cookie de sesión segura"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Sesión sin verificación de usuario cuando la política la exige",
+          "mitigacion": "Exigir verificación de usuario según el riesgo",
+          "parametros": [
+            "Verificación de usuario"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar cómo se autenticó cada sesión",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El navegador envía la aserción (F01); el servidor valida y abre la sesión (F02) y responde sin detalles (F03)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

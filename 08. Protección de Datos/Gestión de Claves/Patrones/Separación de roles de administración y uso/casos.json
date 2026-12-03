@@ -1,0 +1,71 @@
+{
+  "nombre": "Separación de roles de administración y uso",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Administrador sin descifrado",
+      "preparacion": "Intentar descifrar con un rol de administrador de claves",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "manual",
+      "parametros": [
+        "Administración separada del uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un administrador de claves de laboratorio sin permiso de descifrado, intentar descifrar.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Clave ajena",
+      "preparacion": "Usar una clave no asignada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "manual",
+      "parametros": [
+        "Uso con mínimo privilegio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir con una identidad de laboratorio una clave que no tiene asignada.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Clave vencida",
+      "preparacion": "Usar una clave pasado su plazo de rotación",
+      "criterio": "Se alerta",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "manual",
+      "parametros": [
+        "Rotación según tipo de clave y riesgo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar pasar el plazo de rotación de una clave de laboratorio.",
+        "Esperado: se alerta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

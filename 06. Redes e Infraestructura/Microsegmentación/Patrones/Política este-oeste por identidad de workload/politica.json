@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "segmentation.default",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Política por identidad",
+      "ruta": "segmentation.allow",
+      "operador": "eq",
+      "valor": "frontend-to-backend-8443",
+      "fuente": "SC-7(5)"
+    },
+    {
+      "descripcion": "Despliegue de observar a imponer",
+      "ruta": "segmentation.rollout",
+      "operador": "eq",
+      "valor": "observe-then-enforce",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

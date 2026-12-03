@@ -1,0 +1,119 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Nivel de riesgo obligatorio",
+      "ruta": "intake.risk_tier_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Evaluación de impacto obligatoria",
+      "ruta": "intake.impact_assessment_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Dueño obligatorio",
+      "ruta": "intake.owner_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Procedencia de datos documentada",
+      "ruta": "data.provenance_documented",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Base de uso de datos registrada",
+      "ruta": "data.consent_basis_recorded",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Datos personales minimizados en entrenamiento",
+      "ruta": "data.pii_minimized_in_training",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Pruebas de sesgo previas al despliegue",
+      "ruta": "validation.bias_testing_before_deploy",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Frecuencia de pruebas de sesgo acotada",
+      "ruta": "validation.bias_testing_interval_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
+    },
+    {
+      "descripcion": "Pruebas de robustez previas al despliegue",
+      "ruta": "validation.robustness_testing_before_deploy",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Puerta de aprobación obligatoria",
+      "ruta": "approval.gate_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Doble aprobación en riesgo alto",
+      "ruta": "approval.dual_approval_for_high_risk",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Aprobación registrada",
+      "ruta": "approval.approval_recorded",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Monitoreo de deriva continuo",
+      "ruta": "monitoring.drift_monitoring",
+      "operador": "eq",
+      "valor": "continuous"
+    },
+    {
+      "descripcion": "Umbral de deriva definido",
+      "ruta": "monitoring.drift_threshold_psi",
+      "operador": "entre",
+      "valor": [
+        0.01,
+        1.0
+      ]
+    },
+    {
+      "descripcion": "La alerta llega a una persona",
+      "ruta": "monitoring.alert_to_human_review",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Supervisión humana en alto impacto",
+      "ruta": "oversight.human_override_high_impact",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se puede suspender la decisión automatizada",
+      "ruta": "oversight.can_suspend_automated_decision",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Retención del registro definida",
+      "ruta": "audit.log_retention_days",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "El registro excluye datos sensibles",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "training_data_contents",
+        "personal_data"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda datos personales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "personal_data"
+    }
+  ]
+}

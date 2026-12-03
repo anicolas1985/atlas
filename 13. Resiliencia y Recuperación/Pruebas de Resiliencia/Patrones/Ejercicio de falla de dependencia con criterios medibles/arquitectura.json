@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Coordinador",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Coordinador de ejercicio<br/>define el ejercicio"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Entorno y observador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Entorno autorizado y observador<br/>alcance, parada, medición"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Backlog",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog de mejoras<br/>mejoras y retest",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "plan de ejercicio",
+      "vista": "principal",
+      "interfaz": "Plan de prueba y autorización",
+      "campos": "exercise_id, scenario, target, objective_ref, stop_condition",
+      "clasificacion": "🔒 interno",
+      "validacion": "El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El ejercicio afecta a sistemas fuera del alcance",
+          "mitigacion": "Alcance autorizado",
+          "parametros": [
+            "Alcance de prueba autorizado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El ejercicio excede el impacto aceptado",
+          "mitigacion": "Condición de parada",
+          "parametros": [
+            "Condición de parada obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "resultado medido",
+      "vista": "principal",
+      "interfaz": "Resultado medido",
+      "campos": "exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status",
+      "clasificacion": "🔒 interno",
+      "validacion": "El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un resultado sin medición real",
+          "mitigacion": "Medición por observador",
+          "parametros": [
+            "Alcance de prueba autorizado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Las correcciones no se verifican",
+          "mitigacion": "Repetir tras corregir",
+          "parametros": [
+            "Retest tras la corrección"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El coordinador lanza el ejercicio (F01) y el resultado medido genera mejoras (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

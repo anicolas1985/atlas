@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Desafío de control del identificador",
+      "ruta": "acme.challenge",
+      "operador": "eq",
+      "valor": "dns-01",
+      "fuente": "SC-17"
+    },
+    {
+      "descripcion": "Renovación anticipada",
+      "ruta": "acme.renew_before",
+      "operador": "eq",
+      "valor": "validity-and-risk-based",
+      "fuente": "SC-17"
+    },
+    {
+      "descripcion": "Clave privada local protegida",
+      "ruta": "acme.private_key",
+      "operador": "eq",
+      "valor": "local-protected",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

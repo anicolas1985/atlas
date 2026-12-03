@@ -1,0 +1,257 @@
+{
+  "componentes": [
+    {
+      "nombre": "Validador de destinos",
+      "artefactos": [
+        {
+          "nombre": "Esquemas, hosts y rangos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Esquema no permitido",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Metadatos y rangos privados",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "DNS rebinding",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Proxy de salida",
+      "artefactos": [
+        {
+          "nombre": "Salida solo vía proxy",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Salida directa",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Redirecciones",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Timeout, tamaño y esquema de respuesta",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Destino permitido",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Respuesta excesiva",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Respuesta inválida",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Almacén de secretos",
+      "artefactos": [
+        {
+          "nombre": "Credenciales de terceros",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Credencial fuera del almacén",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Telemetría y SIEM",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Telemetría sin secretos",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Esquemas permitidos",
+      "valor": "https",
+      "componente": "Validador de destinos",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API7:2023 Server Side Request Forgery; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "solo https; rechazar file, gopher, ftp y similares",
+      "riesgo_laxo": "Esquemas no web leen archivos locales o hablan con servicios internos.",
+      "riesgo_estricto": "Un tercero que solo ofrece http no se puede usar."
+    },
+    {
+      "nombre": "Hosts permitidos",
+      "valor": "lista explícita",
+      "componente": "Validador de destinos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "lista de hosts con dueño y revisión; preferible a una lista de bloqueo",
+      "riesgo_laxo": "Una lista amplia o un dominio controlado por el atacante reabre el SSRF.",
+      "riesgo_estricto": "Cada tercero nuevo requiere una revisión."
+    },
+    {
+      "nombre": "Rangos bloqueados",
+      "valor": "privados, loopback y metadatos",
+      "componente": "Validador de destinos",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 1918",
+          "clausula": "rangos de direcciones privadas (sin contrastar la sección)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc1918.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "bloquear los rangos privados, loopback y 169.254.0.0/16 (metadatos de la nube)",
+      "riesgo_laxo": "Se alcanzan servicios internos y credenciales de la nube.",
+      "riesgo_estricto": "Un servicio interno legítimo requiere una excepción explícita."
+    },
+    {
+      "nombre": "IP fijada",
+      "valor": "activa",
+      "componente": "Validador de destinos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "usar la IP validada para la petición, no volver a resolver",
+      "riesgo_laxo": "DNS rebinding cambia el destino entre la validación y el uso.",
+      "riesgo_estricto": "Interfiere con CDN y destinos con muchas IP; se comprueba por petición."
+    },
+    {
+      "nombre": "Redirecciones",
+      "valor": "no se siguen",
+      "componente": "Proxy de salida",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "no seguir redirecciones, o revalidar cada destino",
+      "riesgo_laxo": "Una redirección lleva a un destino interno ya validado como externo.",
+      "riesgo_estricto": "Rompe integraciones que dependen de redirecciones."
+    },
+    {
+      "nombre": "Salida por proxy",
+      "valor": "obligatoria",
+      "componente": "Proxy de salida",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "toda salida pasa por un proxy; la red no permite salida directa",
+      "riesgo_laxo": "Una petición evita los controles y llega a cualquier destino.",
+      "riesgo_estricto": "El proxy es un punto único que hay que dimensionar."
+    },
+    {
+      "nombre": "Timeout de salida",
+      "valor": "3000 ms",
+      "componente": "Servicio de aplicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "corto; fijado por el tiempo esperado del tercero (criterio de ingeniería)",
+      "riesgo_laxo": "Un tercero lento retiene conexiones y agota la capacidad.",
+      "riesgo_estricto": "Un timeout muy corto corta respuestas legítimas."
+    },
+    {
+      "nombre": "Tamaño máximo de respuesta",
+      "valor": "1 MiB",
+      "componente": "Servicio de aplicación",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "límite acorde con el tamaño esperado (criterio de ingeniería)",
+      "riesgo_laxo": "Una respuesta enorme agota memoria o disco.",
+      "riesgo_estricto": "Un límite bajo rechaza respuestas legítimas grandes."
+    },
+    {
+      "nombre": "Validación de la respuesta",
+      "valor": "esquema estricto",
+      "componente": "Servicio de aplicación",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API10:2023 Unsafe Consumption of APIs; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "validar contra el esquema esperado y rechazar campos desconocidos",
+      "riesgo_laxo": "Datos manipulados del tercero llegan a la lógica y a la base.",
+      "riesgo_estricto": "Un cambio del tercero rompe la integración hasta actualizar el esquema."
+    },
+    {
+      "nombre": "Almacenamiento de credenciales",
+      "valor": "almacén de secretos",
+      "componente": "Almacén de secretos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "credenciales de terceros en un almacén, con rotación; nunca en el código",
+      "riesgo_laxo": "Una credencial filtrada permite operar contra el tercero.",
+      "riesgo_estricto": "Dependencia del almacén para cada salida."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "credenciales y cuerpo de respuesta",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "nunca registrar credenciales ni el cuerpo de la respuesta del tercero",
+      "riesgo_laxo": "El SIEM guarda credenciales y datos del tercero.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y destino."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un webhook se reenvía por una falla de red y la automatización aísla dos veces el mismo equipo; la segunda orden revierte el estado. En otro caso, una alerta falsa bloquea la cuenta de la directora general porque no hubo aprobación según su impacto.",
+    "idea": "El orquestador verifica el activo, las precondiciones, la aprobación según impacto, los duplicados y el alcance antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo): repetirla no tiene efecto. Tras ejecutar, confirma el estado en la herramienta y prevé reversión."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar",
+      "pregunta": "¿Se cumplen las precondiciones?",
+      "si_falla": "acciones por alertas falsas.",
+      "controles": [
+        {
+          "nombre": "Aprobación según impacto",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · No repetir",
+      "pregunta": "¿Ya se ejecutó?",
+      "si_falla": "acciones duplicadas.",
+      "controles": [
+        {
+          "nombre": "Idempotencia por caso, acción y activo",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Esperar con límite",
+      "pregunta": "¿Qué si no responde?",
+      "si_falla": "reintentos sin fin.",
+      "controles": [
+        {
+          "nombre": "Tiempo de espera según contexto",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién ejecutó qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un webhook repetido ejecuta la acción dos veces",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una acción de alto impacto sin aprobación",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La acción se queda sin respuesta y se reintenta sin control",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se sabe qué acción se ejecutó y por quién",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

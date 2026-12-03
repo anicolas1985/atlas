@@ -1,0 +1,87 @@
+{
+  "nombre": "Pull request protegido y revisión independiente",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Subida directa",
+      "preparacion": "Intentar subir directo a la rama protegida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio Git",
+      "modo": "manual",
+      "parametros": [
+        "Push directo restringido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar un push directo de laboratorio a la rama protegida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Autoaprobación",
+      "preparacion": "Aprobar el propio pull request",
+      "criterio": "No cuenta",
+      "evidencia": "Registro del servicio Git",
+      "modo": "manual",
+      "parametros": [
+        "Revisión independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir un pull request de laboratorio y aprobarlo con la misma cuenta.",
+        "Esperado: la aprobación no cuenta."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Cambio tras la aprobación",
+      "preparacion": "Modificar el código tras la aprobación",
+      "criterio": "La aprobación se descarta",
+      "evidencia": "Registro del servicio Git",
+      "modo": "manual",
+      "parametros": [
+        "Revisión obsoleta descartada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un pull request de laboratorio y luego añadir un cambio.",
+        "Esperado: la aprobación se descarta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Verificación faltante",
+      "preparacion": "Fusionar sin una verificación requerida",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del servicio Git",
+      "modo": "manual",
+      "parametros": [
+        "Verificaciones definidas por política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar fusionar un pull request de laboratorio sin una verificación requerida.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

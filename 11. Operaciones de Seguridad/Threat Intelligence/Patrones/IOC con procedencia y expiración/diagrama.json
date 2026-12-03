@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Una lista pública incluye una dirección que pertenecía a un atacante hace dos años; hoy es de un servicio legítimo que usa toda la empresa. La herramienta defensiva la bloquea automáticamente sin vigencia ni origen, y se cae un servicio crítico.",
+    "idea": "La curación comprueba el origen, la vigencia, el contexto y la licencia de redistribución de cada indicador. Los indicadores llevan fecha de validez y confianza; los vencidos o sin origen se excluyen. El bloqueo automático depende de una política aparte: confianza no es certeza."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar el origen",
+      "pregunta": "¿De dónde viene?",
+      "si_falla": "datos de origen dudoso.",
+      "controles": [
+        {
+          "nombre": "Procedencia de la fuente obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Vigencia",
+      "pregunta": "¿Sigue vigente?",
+      "si_falla": "bloqueos con datos viejos.",
+      "controles": [
+        {
+          "nombre": "Indicadores vencidos excluidos",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Decidir el uso",
+      "pregunta": "¿Se bloquea solo?",
+      "si_falla": "bloqueos por baja confianza.",
+      "controles": [
+        {
+          "nombre": "Bloqueo automático con política separada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se distribuyó?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Indicadores sin origen verificable",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un indicador vencido bloquea tráfico legítimo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Bloqueo automático por indicador de baja confianza",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se sabe de dónde vino el indicador",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Lista explícita de constructores",
+      "ruta": "provenance.builder_allowlist",
+      "operador": "eq",
+      "valor": "explicit",
+      "fuente": "SA-10"
+    },
+    {
+      "descripcion": "Procedencia obligatoria",
+      "ruta": "provenance.required",
+      "operador": "es_verdadero",
+      "fuente": "SA-10"
+    },
+    {
+      "descripcion": "Coincidencia de digest",
+      "ruta": "provenance.digest_match",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

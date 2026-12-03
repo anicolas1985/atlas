@@ -1,0 +1,31 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+decision:
+  per_request: true
+  default_decision: deny
+  decision_ttl_seconds: 300
+  fail_mode_sensitive: closed
+  missing_signal: deny
+context:
+  require_managed_device_for_sensitive: true
+  max_auth_age_seconds: 900
+  block_on_high_risk: true
+resource:
+  sensitivity_assigned: true
+  direct_access_bypassing_pep: false
+audit:
+  fields:
+  - timestamp
+  - request_id
+  - subject
+  - resource
+  - action
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - access_token
+  - authorization_header
+  - device_serial

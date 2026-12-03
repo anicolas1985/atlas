@@ -1,0 +1,103 @@
+{
+  "nombre": "Federación OIDC por emisor y cliente",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Emisor no configurado",
+      "preparacion": "Presentar un token firmado por un emisor fuera de la lista",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Lista explícita de emisores"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar un token de laboratorio firmado por un emisor no configurado.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Dirección de retorno distinta",
+      "preparacion": "Usar una dirección de retorno no registrada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del emisor y de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Dirección de retorno exacta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar el flujo con una dirección de retorno no registrada.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Código sin verificador",
+      "preparacion": "Canjear un código sin el verificador PKCE correcto",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del emisor",
+      "modo": "manual",
+      "parametros": [
+        "PKCE con S256"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar el flujo y canjear el código con un verificador incorrecto.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Token vencido o de otra audiencia",
+      "preparacion": "Presentar un token vencido y otro de audiencia distinta",
+      "criterio": "Ambos se rechazan",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Validación del token de identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un token de laboratorio vencido y otro con audiencia distinta.",
+        "Esperado: ambos se rechazan."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Mismo correo en otro emisor",
+      "preparacion": "Presentar un token con el mismo correo pero de otro emisor permitido",
+      "criterio": "No se vincula a la cuenta existente",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Vínculo por emisor y sujeto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear en laboratorio dos emisores permitidos con el mismo correo.",
+        "Esperado: cada pareja emisor y sujeto es una cuenta distinta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

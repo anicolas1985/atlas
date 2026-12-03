@@ -1,0 +1,88 @@
+{
+  "nombre": "Aprovisionamiento y baja SCIM",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Evento duplicado",
+      "preparacion": "Enviar dos veces el mismo evento de baja",
+      "criterio": "El segundo no tiene efecto",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Idempotencia por identificador de evento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar dos veces un evento de baja de laboratorio.",
+        "Esperado: el segundo se ignora y queda registrado."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Cuenta huérfana",
+      "preparacion": "Crear en laboratorio una cuenta sin persona activa",
+      "criterio": "La reconciliación la detecta",
+      "evidencia": "Registro de la reconciliación",
+      "modo": "manual",
+      "parametros": [
+        "Reconciliación obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear una cuenta de laboratorio sin persona activa en la fuente.",
+        "Ejecutar la reconciliación.",
+        "Esperado: la cuenta se detecta y se trata."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Sesión tras la baja",
+      "preparacion": "Mantener una sesión abierta y dar de baja a la persona",
+      "criterio": "La sesión se cierra",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Revocación de sesiones separada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir una sesión de laboratorio y dar de baja a la persona.",
+        "Esperado: la sesión deja de ser válida."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Aplicación con error",
+      "preparacion": "Simular un error 500 en la baja",
+      "criterio": "No se da por completada; se reintenta y alerta",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Confirmación de la baja"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular un error 500 de la aplicación de laboratorio ante la baja.",
+        "Esperado: la baja queda pendiente, se reintenta y se genera una alerta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

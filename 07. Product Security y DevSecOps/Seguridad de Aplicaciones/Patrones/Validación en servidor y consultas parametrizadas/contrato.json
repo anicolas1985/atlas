@@ -1,0 +1,94 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Validación en servidor y consultas parametrizadas",
+  "capability": "Seguridad de Aplicaciones",
+  "source": {
+    "url": "https://owasp.org/projects/ASVS",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente web",
+      "to": "Backend de aplicación",
+      "interface": "HTTPS JSON",
+      "example": {
+        "request_id": "R-01",
+        "resource_id": "r-123",
+        "display_name": "Example"
+      },
+      "validate_at": "Backend de aplicación",
+      "validation": "Backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida"
+    },
+    {
+      "id": "F02",
+      "from": "Backend de aplicación",
+      "to": "Base de datos",
+      "interface": "Driver SQL con parámetros",
+      "example": {
+        "statement": "SELECT_BY_ID",
+        "param_resource_id": "r-123",
+        "tenant_id": "t-01"
+      },
+      "validate_at": "Base de datos",
+      "validation": "DB ejecuta sentencia preparada con rol mínimo; no concatena entrada"
+    },
+    {
+      "id": "F03",
+      "from": "Backend de aplicación",
+      "to": "Cliente web",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Backend de aplicación",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Backend de aplicación",
+    "parameters": {
+      "schema": "allowlist",
+      "query": "parameterized",
+      "response_encoding": "contextual"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Entrada sintética con caracteres especiales fuera del esquema",
+      "expected": "400 o tratamiento literal seguro; no altera consulta",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

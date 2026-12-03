@@ -1,0 +1,87 @@
+{
+  "nombre": "Función por evento con permisos acotados",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Evento duplicado",
+      "preparacion": "Enviar dos veces el mismo evento",
+      "criterio": "El segundo no repite el efecto",
+      "evidencia": "Registro de la función",
+      "modo": "manual",
+      "parametros": [
+        "Idempotencia por identificador de evento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar dos veces el mismo evento de laboratorio.",
+        "Esperado: el segundo no repite el efecto."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Ráfaga de eventos",
+      "preparacion": "Enviar más eventos que la concurrencia máxima",
+      "criterio": "Se limitan o se encolan",
+      "evidencia": "Registro de la plataforma",
+      "modo": "manual",
+      "parametros": [
+        "Límites de tiempo y concurrencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una ráfaga de eventos de laboratorio por encima de la concurrencia máxima.",
+        "Esperado: se limita o se encola."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Recurso ajeno",
+      "preparacion": "Intentar con la función un recurso no asignado",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Rol mínimo de la función"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la identidad de la función de laboratorio, acceder a un recurso no asignado.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Origen no permitido",
+      "preparacion": "Publicar un evento desde un origen no permitido",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del disparador",
+      "modo": "manual",
+      "parametros": [
+        "Origen del evento verificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar un evento de laboratorio desde un origen no permitido.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

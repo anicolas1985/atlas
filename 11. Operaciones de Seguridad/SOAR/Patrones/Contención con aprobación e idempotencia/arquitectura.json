@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Alerta",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Alerta confirmada<br/>origen de la acción"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Orquestador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "EDR",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Consola EDR<br/>aplica y confirma",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "caso y acción solicitada",
+      "vista": "principal",
+      "interfaz": "Webhook autenticado del caso",
+      "campos": "case_id, asset_id, action, approval_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un webhook repetido ejecuta la acción dos veces",
+          "mitigacion": "Clave de idempotencia por caso, acción y activo",
+          "parametros": [
+            "Idempotencia por caso, acción y activo"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una acción de alto impacto sin aprobación",
+          "mitigacion": "Aprobación según el impacto",
+          "parametros": [
+            "Aprobación según impacto"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "acción en el EDR",
+      "vista": "principal",
+      "interfaz": "API autenticada del EDR",
+      "campos": "action_id, device_id, action",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La acción se queda sin respuesta y se reintenta sin control",
+          "mitigacion": "Tiempo de espera y reintentos acotados",
+          "parametros": [
+            "Tiempo de espera según contexto"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe qué acción se ejecutó y por quién",
+          "mitigacion": "Registro de acción, aprobación y resultado",
+          "parametros": [
+            "Idempotencia por caso, acción y activo"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "La alerta llega al orquestador (F01) y este ejecuta la acción en el EDR (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

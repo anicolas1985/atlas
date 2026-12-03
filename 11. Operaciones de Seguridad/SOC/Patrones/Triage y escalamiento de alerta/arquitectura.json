@@ -1,0 +1,223 @@
+{
+  "zonas": [
+    {
+      "id": "DET",
+      "nombre": "Detección",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🚨 Fuente de detección<br/>las alertas son datos no confiables",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "TRI",
+      "nombre": "Triage",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "T",
+          "nombre": "📥 Cola de triage<br/>prioridad y plazo"
+        },
+        {
+          "id": "E",
+          "nombre": "🔎 Enriquecimiento<br/>activo y usuario",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "ANA",
+      "nombre": "Análisis y escalamiento",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "🧑‍💻 Analista",
+          "forma": "actor"
+        },
+        {
+          "id": "X",
+          "nombre": "📟 Escalamiento y guardia"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro de casos",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "D",
+      "a": "T",
+      "etiqueta": "alerta",
+      "vista": "clasificacion",
+      "interfaz": "Canal de ingestión",
+      "campos": "alert_id, regla, activo, usuario, momento",
+      "clasificacion": "🔒 dato no confiable",
+      "validacion": "Toda alerta entra a la cola; no hay alertas sin dueño.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Alertas perdidas o sin dueño",
+          "mitigacion": "Toda alerta entra a la cola con dueño",
+          "parametros": [
+            "Alerta sin dueño no permitida"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "T",
+      "a": "E",
+      "etiqueta": "contexto del activo y del usuario",
+      "vista": "clasificacion",
+      "interfaz": "Consultas internas",
+      "campos": "criticidad del activo, rol del usuario, historial reciente",
+      "clasificacion": "🔒 interno",
+      "validacion": "El contexto decide la prioridad; si falta, se marca y no se descarta.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Prioridad baja por falta de contexto",
+          "mitigacion": "Enriquecimiento previo a la prioridad; falta de contexto se marca",
+          "parametros": [
+            "Enriquecimiento previo al triage"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "T",
+      "a": "A",
+      "etiqueta": "alerta enriquecida con prioridad y plazo",
+      "vista": "clasificacion",
+      "interfaz": "Cola de trabajo",
+      "campos": "alerta, contexto, prioridad, plazo, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "La prioridad sale de impacto y confianza; el plazo, de la prioridad.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una alerta crítica espera detrás de otras de baja prioridad",
+          "mitigacion": "Prioridad por impacto y confianza con plazo por nivel",
+          "parametros": [
+            "Plazos por prioridad"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "A",
+      "a": "X",
+      "etiqueta": "escalamiento con evidencia",
+      "vista": "decision",
+      "interfaz": "Canal de escalamiento",
+      "campos": "alerta, evidencia mínima, motivo del escalamiento",
+      "clasificacion": "🔒 interno",
+      "validacion": "El escalamiento nombra a una persona; no basta un canal general.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El plazo vence y nadie escala",
+          "mitigacion": "Escalamiento automático al vencer el plazo",
+          "parametros": [
+            "Escalamiento automático"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Escalamiento sin persona responsable",
+          "mitigacion": "Responsable nombrado y guardia",
+          "parametros": [
+            "Responsable nombrado y guardia"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "X",
+      "a": "L",
+      "etiqueta": "decisión y responsable",
+      "vista": "decision",
+      "interfaz": "Registro de casos",
+      "campos": "decisión, responsable, hora, evidencia referenciada",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda decisión queda registrada con su responsable.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones sin registro",
+          "mitigacion": "Registro de la decisión con responsable",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "A",
+      "a": "L",
+      "etiqueta": "cierre con motivo",
+      "vista": "decision",
+      "interfaz": "Registro de casos",
+      "campos": "alert_id, decisión, motivo, retroalimentación a detección",
+      "clasificacion": "🔒 interno",
+      "validacion": "El falso positivo también se cierra con motivo para mejorar la detección.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Cierres sin motivo que impiden mejorar la detección",
+          "mitigacion": "Motivo obligatorio y retroalimentación",
+          "parametros": [
+            "Motivo de cierre obligatorio"
+          ],
+          "caso": "V06"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "clasificacion",
+      "titulo": "1. De la alerta a la prioridad",
+      "texto": "La alerta entra a la cola (F01), se enriquece con contexto del activo y del usuario (F02) y llega al analista con prioridad y plazo (F03)."
+    },
+    {
+      "id": "decision",
+      "titulo": "2. Decidir y escalar",
+      "texto": "El analista cierra con un motivo (F06) o escala con evidencia (F04). El escalamiento deja una decisión con responsable (F05)."
+    }
+  ]
+}

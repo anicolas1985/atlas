@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Pipeline",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Pipeline de despliegue<br/>propone el pod"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Admisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Pod Security Admission<br/>perfil y versión"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Runtime",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Runtime Kubernetes<br/>aplica límites configurados",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "manifiesto de pod",
+      "vista": "principal",
+      "interfaz": "API de Kubernetes con manifiesto de pod",
+      "campos": "namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile",
+      "clasificacion": "🔒 interno",
+      "validacion": "La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un pod privilegiado se admite",
+          "mitigacion": "Perfil restringido en admisión",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La política cambia con la actualización del clúster",
+          "mitigacion": "Fijar la versión de la política",
+          "parametros": [
+            "Versión de política fijada"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "pod admitido",
+      "vista": "principal",
+      "interfaz": "Pod admitido y evento",
+      "campos": "pod, namespace, policy, decision",
+      "clasificacion": "🔒 interno",
+      "validacion": "El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Excepciones que se vuelven la norma",
+          "mitigacion": "Excepciones explícitas y revisadas",
+          "parametros": [
+            "Excepciones explícitas"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Rechazos sin evidencia",
+          "mitigacion": "Registrar los rechazos",
+          "parametros": [
+            "Excepciones explícitas"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El despliegue propone el pod (F01) y la admisión lo admite o lo rechaza (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

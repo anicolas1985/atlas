@@ -1,0 +1,71 @@
+{
+  "nombre": "Decisión delegada y registro de autoridad",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Aprobador sin delegación",
+      "preparacion": "Aprobar con un rol sin delegación vigente",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de decisiones",
+      "modo": "manual",
+      "parametros": [
+        "Registro de delegaciones obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aprobar una decisión de laboratorio con un rol sin delegación vigente.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Rol incorrecto",
+      "preparacion": "Aprobar una decisión con un rol fuera del mandato",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de decisiones",
+      "modo": "manual",
+      "parametros": [
+        "Rol de aprobación definido por el mandato"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar una decisión de laboratorio con un rol fuera del mandato.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Decisión sin revisión",
+      "preparacion": "Registrar una decisión de laboratorio sin fecha de revisión",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de decisiones",
+      "modo": "manual",
+      "parametros": [
+        "Fecha de revisión obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar una decisión de laboratorio sin fecha de revisión.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

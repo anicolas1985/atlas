@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "Dos proveedores críticos parecían independientes. Cuando una nube de la que ambos dependían falló, los dos cayeron a la vez y la alternativa prevista nunca se había probado: el mapa no incluía a los subencargados.",
+    "idea": "El inventario contractual se importa a un motor que verifica identificadores, relaciones y propietario, sin asumir independencia. El grafo de dependencias muestra qué servicios se ven afectados y si hay alternativa con evidencia; el dueño confirma cada dependencia y la recuperabilidad."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Inventariar",
+      "pregunta": "¿Qué servicios y proveedores?",
+      "si_falla": "mapa incompleto.",
+      "controles": [
+        {
+          "nombre": "Profundidad incluyendo subencargados",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Relacionar",
+      "pregunta": "¿De quién depende?",
+      "si_falla": "independencia asumida.",
+      "controles": [
+        {
+          "nombre": "Profundidad incluyendo subencargados",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Detectar concentración",
+      "pregunta": "¿Quién cae junto?",
+      "si_falla": "fallas en cascada.",
+      "controles": [
+        {
+          "nombre": "Revisión ante cambios",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Comprobar alternativas",
+      "pregunta": "¿Funcionan?",
+      "si_falla": "alternativas ilusorias.",
+      "controles": [
+        {
+          "nombre": "Evidencia de alternativa exigida",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se asume independencia entre proveedores",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Faltan los subencargados del mapa",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Dos proveedores dependen de la misma plataforma",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La alternativa nunca se probó",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SR-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SR-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SR-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-30",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+{
+  "componentes": [
+    {
+      "nombre": "Curación CTI",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Indicadores vencidos excluidos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Procedencia de la fuente obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "SIEM o herramienta defensiva",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Bloqueo automático con política separada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Indicadores vencidos excluidos",
+      "valor": "excluir",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: Risk Assessment",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-5: Security Alerts, Advisories, and Directives",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "un indicador vencido no se distribuye a las herramientas defensivas",
+      "riesgo_laxo": "Bloqueos basados en datos obsoletos.",
+      "riesgo_estricto": "Vigencias demasiado cortas pierden amenazas persistentes."
+    },
+    {
+      "nombre": "Bloqueo automático con política separada",
+      "valor": "política propia",
+      "componente": "SIEM o herramienta defensiva",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el bloqueo automático depende de una política aparte según confianza y contexto",
+      "riesgo_laxo": "Un indicador dudoso bloquea servicios legítimos.",
+      "riesgo_estricto": "Sin bloqueo automático, la respuesta es más lenta."
+    },
+    {
+      "nombre": "Procedencia de la fuente obligatoria",
+      "valor": "requerida",
+      "componente": "Curación CTI",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-5: Security Alerts, Advisories, and Directives",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada indicador conserva su fuente, fecha y condiciones de uso",
+      "riesgo_laxo": "Indicadores de origen desconocido o con licencia restrictiva.",
+      "riesgo_estricto": "Descartar fuentes sin procedencia reduce volumen."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

@@ -1,0 +1,104 @@
+{
+  "historia": {
+    "problema": "Tras un ataque de cifrado, el equipo restaura desde la copia usando las mismas cuentas de administración de producción. El atacante, que aún las controlaba, vuelve a cifrar todo en cuanto se reconecta la red. Se pierden dos días más.",
+    "idea": "El equipo de crisis recupera en un entorno aislado y limpio, con identidades administrativas independientes de producción. Verifica la integridad de la copia y la ausencia de señales de compromiso; el servicio restaurado solo se reconecta tras pruebas funcionales y de seguridad aprobadas por el dueño, y se monitorea la reaparición."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Separar la identidad",
+      "pregunta": "¿Con qué cuentas?",
+      "si_falla": "el atacante conserva el control.",
+      "controles": [
+        {
+          "nombre": "Identidad de recuperación independiente",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar",
+      "pregunta": "¿La copia está limpia?",
+      "si_falla": "restaurar el mismo daño.",
+      "controles": [
+        {
+          "nombre": "Restauración verificada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Aislar",
+      "pregunta": "¿Cuándo se reconecta?",
+      "si_falla": "reinfección.",
+      "controles": [
+        {
+          "nombre": "Red aislada hasta aprobar",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se aprobó?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "El atacante vuelve con las credenciales de producción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se restaura una copia ya comprometida",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se reconecta antes de verificar",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El ataque reaparece tras reconectar",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

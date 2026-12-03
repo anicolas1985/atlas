@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Un empleado recibe un correo que imita el portal de la empresa. Escribe su contraseña y el código de su aplicación en el sitio falso, que los reenvía al portal real en tiempo real. El atacante entra con una sesión válida y el segundo factor, aunque «fuerte», no sirvió de nada.",
+    "idea": "El navegador firma un desafío único con una clave privada que nunca sale del autenticador y que está ligada al dominio legítimo. Un sitio falso, con otro dominio, no puede obtener esa firma. El servidor valida desafío, origen y firma antes de abrir una sesión con cookie segura."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Desafío",
+      "pregunta": "¿El desafío es único y vence?",
+      "si_falla": "repetición de aserciones.",
+      "controles": [
+        {
+          "nombre": "Desafío de un solo uso",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Validar origen",
+      "pregunta": "¿La firma corresponde al sitio legítimo?",
+      "si_falla": "phishing con retransmisión.",
+      "controles": [
+        {
+          "nombre": "Verificación de origen y rpId",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Verificación de usuario",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Sesión segura",
+      "pregunta": "¿La sesión se protege?",
+      "si_falla": "robo o fijación de la sesión.",
+      "controles": [
+        {
+          "nombre": "Cookie de sesión segura",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Queda evidencia sin secretos?",
+      "si_falla": "no se puede investigar.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Phishing con retransmisión",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Repetición de aserción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Robo de sesión",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · IA-2, IA-2(8), SC-23, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API2:2023 Broken Authentication",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

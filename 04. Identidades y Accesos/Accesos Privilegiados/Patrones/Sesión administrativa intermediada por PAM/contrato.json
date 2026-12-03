@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Sesión administrativa intermediada por PAM",
+  "capability": "Accesos Privilegiados",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Administrador autenticado",
+      "to": "Broker PAM",
+      "interface": "HTTPS solicitud y autenticación fuerte",
+      "example": {
+        "request_id": "PAM-01",
+        "subject": "admin-01",
+        "target": "server-a",
+        "role": "maintenance",
+        "reason": "CHG-01"
+      },
+      "validate_at": "Broker PAM",
+      "validation": "PAM verifica identidad, aprobación, ventana y recurso; credencial no se entrega al usuario si broker lo permite"
+    },
+    {
+      "id": "F02",
+      "from": "Broker PAM",
+      "to": "Sistema administrado",
+      "interface": "SSH/RDP intermediado según plataforma",
+      "example": {
+        "session_ref": "S-01",
+        "target": "server-a",
+        "privilege": "maintenance",
+        "lease_ref": "L-01"
+      },
+      "validate_at": "Sistema administrado",
+      "validation": "Destino restringe acceso directo y cuenta; PAM registra sesión según política de privacidad"
+    },
+    {
+      "id": "F03",
+      "from": "Broker PAM",
+      "to": "Administrador autenticado",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Broker PAM",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Broker PAM",
+    "parameters": {
+      "direct_access": "deny",
+      "session_recording": "policy-defined",
+      "break_glass": "audited"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Acceso administrativo fuera del broker",
+      "expected": "Bloquear salvo emergencia autorizada y registrada",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Objetivos aprobados por el análisis de impacto",
+      "ruta": "continuity.rto",
+      "operador": "eq",
+      "valor": "approved-by-BIA",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "Procedimiento alternativo ejercitado",
+      "ruta": "continuity.fallback",
+      "operador": "eq",
+      "valor": "exercised",
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "Registro del modo degradado",
+      "ruta": "continuity.log",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-2"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

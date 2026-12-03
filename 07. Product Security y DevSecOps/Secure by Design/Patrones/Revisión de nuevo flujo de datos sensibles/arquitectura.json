@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Propuesta",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Product owner<br/>cambio aún no revisado"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Revisión",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Backlog",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog y decisión<br/>criterios de aceptación",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "propuesta de cambio con diagrama",
+      "vista": "principal",
+      "interfaz": "Diagrama de flujo y propuesta versionados",
+      "campos": "change_id, asset, boundary, classification",
+      "clasificacion": "🔒 interno",
+      "validacion": "El arquitecto valida destinatario, propósito, flujo, autenticación y minimización antes de aprobar.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Datos sensibles enviados a un tercero sin base",
+          "mitigacion": "Revisión obligatoria ante un límite nuevo",
+          "parametros": [
+            "Disparador de revisión"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Cambios aprobados sin dejar rastro de la decisión",
+          "mitigacion": "Decisión y diagrama versionados",
+          "parametros": [
+            "Evidencia de diseño"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión y criterios",
+      "vista": "principal",
+      "interfaz": "Decisión de arquitectura y criterios de aceptación",
+      "campos": "adr_id, control_ref, test_ref, owner",
+      "clasificacion": "🔒 interno",
+      "validacion": "El dueño comprueba que los criterios entran al backlog con pruebas asociadas.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "La decisión no se implementa",
+          "mitigacion": "Criterios con responsable y prueba",
+          "parametros": [
+            "Evidencia de diseño"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Excepción sin autorización que salta la revisión",
+          "mitigacion": "Excepciones autorizadas y registradas",
+          "parametros": [
+            "Excepciones autorizadas"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El equipo presenta el cambio (F01); el arquitecto decide y deja los criterios en el backlog (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

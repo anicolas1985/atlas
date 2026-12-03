@@ -1,0 +1,48 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+authorization_server:
+  flow: authorization_code
+  pkce_method: S256
+  redirect_uri_match: exact
+  access_token_ttl_seconds: 300
+gateway:
+  issuer: https://id.example.invalid
+  audience: resource-api
+  allowed_algorithms: [RS256]
+  jwks_uri: https://id.example.invalid/.well-known/jwks.json
+  jwks_unknown_key: reject_if_not_verifiable
+  jwks_cache_ttl_seconds: 300
+  max_request_header_bytes: 8192
+  cors_allowed_origins: []
+  clock_skew_seconds: 30
+  rate_limit_per_subject_per_minute: 60
+  request_timeout_ms: 2000
+  max_request_body_bytes: 1048576
+  max_page_size: 100
+  allowed_methods: [GET]
+  security_headers: [Strict-Transport-Security, X-Content-Type-Options, Cache-Control]
+  # All numeric values are lab hypotheses, not corporate policy.
+backend:
+  object_authorization: required
+  tenant_source: verified_identity_context
+  default_decision: deny
+  direct_access_from_internet: denied
+  response_allowlist: [id, name]
+  error_detail: generic
+database:
+  parameterized_queries: true
+  role: read_only_resource
+  tenant_filter: required
+transport:
+  preferred_tls: "1.3"
+  verify_peer: true
+telemetry:
+  fields: [timestamp, request_id, route, status, decision, reason_code, policy_version]
+  exclude: [authorization_header, access_token, code_verifier, raw_payload]
+  retention_days: 90
+governance:
+  api_inventory_required: true
+  spec_published: true
+  retired_version_status: 410
+  deprecation_review_days: 90

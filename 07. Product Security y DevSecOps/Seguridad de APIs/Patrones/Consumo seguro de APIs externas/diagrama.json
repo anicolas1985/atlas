@@ -1,0 +1,119 @@
+{
+  "historia": {
+    "problema": "Una API permite «importar desde una URL». Un atacante entrega `http://169.254.169.254/latest/meta-data/` y el servidor, desde dentro de la red, devuelve las credenciales de la nube. O bien un tercero comprometido responde con datos manipulados que la API acepta sin validar. El servidor se convierte en un intermediario con acceso a lo que el atacante no alcanza.",
+    "idea": "El destino se valida antes de salir: esquema, host en lista permitida y dirección resuelta fuera de rangos privados, fijada para evitar cambios de DNS. La respuesta se acota en tiempo, tamaño y forma, y las credenciales del tercero viven en un almacén de secretos."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Esquema y host",
+      "pregunta": "¿El destino usa un esquema y un host permitidos?",
+      "si_falla": "responde 400 y no sale ninguna petición.",
+      "controles": [
+        {
+          "nombre": "Solo https",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Host en lista permitida",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Dirección segura",
+      "pregunta": "¿La dirección resuelta es pública y queda fijada?",
+      "si_falla": "responde 400; cambios de DNS no la alteran.",
+      "controles": [
+        {
+          "nombre": "Rangos privados bloqueados",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "IP fijada",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Salida controlada",
+      "pregunta": "¿La petición sale por el proxy, sin redirecciones y con credencial del almacén?",
+      "si_falla": "la salida falla cerrada.",
+      "controles": [
+        {
+          "nombre": "Salida por proxy",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Sin redirecciones",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Credencial en almacén",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Respuesta acotada",
+      "pregunta": "¿La respuesta llega a tiempo, con tamaño y forma esperados?",
+      "si_falla": "responde 502 y no se procesa.",
+      "controles": [
+        {
+          "nombre": "Timeout y tamaño máximo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Esquema esperado",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registro",
+      "pregunta": "¿La salida queda registrada sin secretos?",
+      "si_falla": "se pierde trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Evento sin secretos",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas (OWASP API Security 2023)",
+      "items": [
+        {
+          "nombre": "SSRF (API7)",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Consumo inseguro de APIs (API10)",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Pérdida de trazabilidad",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos",
+      "items": [
+        {
+          "nombre": "OWASP API Security 2023",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 1918 · rangos privados",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · SC-7, SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

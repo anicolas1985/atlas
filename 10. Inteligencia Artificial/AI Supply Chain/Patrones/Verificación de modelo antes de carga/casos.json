@@ -1,0 +1,71 @@
+{
+  "nombre": "Verificación de modelo antes de carga",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Digest distinto",
+      "preparacion": "Descargar un artefacto de laboratorio con otro digest",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Orígenes permitidos explícitos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Descargar un artefacto de laboratorio cuyo digest no coincide con el aprobado.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Formato inseguro",
+      "preparacion": "Presentar un artefacto de laboratorio en un formato con ejecución al cargar",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Deserialización insegura denegada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un artefacto de laboratorio en un formato inseguro.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Salida de red",
+      "preparacion": "Intentar una conexión externa desde el entorno del modelo",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro de red",
+      "modo": "manual",
+      "parametros": [
+        "Red restringida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una conexión externa desde el entorno de laboratorio del modelo.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

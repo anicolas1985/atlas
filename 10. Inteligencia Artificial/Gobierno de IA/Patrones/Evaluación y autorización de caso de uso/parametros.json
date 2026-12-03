@@ -1,0 +1,205 @@
+{
+  "componentes": [
+    {
+      "nombre": "Registro de casos de uso",
+      "artefactos": [
+        {
+          "nombre": "Declaración y clasificación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Declaración obligatoria",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Datos por clase",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Usos prohibidos",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Autorización",
+      "artefactos": [
+        {
+          "nombre": "Condiciones y caducidad",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autoridad competente",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Caducidad",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Detección y registro",
+      "artefactos": [
+        {
+          "nombre": "Monitoreo y campos del registro",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Uso no declarado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Registro sin contenido",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Declaración obligatoria",
+      "valor": "con dueño y campos mínimos",
+      "componente": "Registro de casos de uso",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0",
+          "clausula": "función Govern (correspondencia temática, sin contrastar)",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V01",
+      "recomendado": "todo uso de IA con datos de la organización se declara con dueño, tarea, herramienta y clases de datos",
+      "riesgo_laxo": "Usos de IA que nadie conoce.",
+      "riesgo_estricto": "Fricción para pruebas pequeñas; un camino ligero para casos de bajo riesgo."
+    },
+    {
+      "nombre": "Puerta por clase de datos",
+      "valor": "según nivel de riesgo",
+      "componente": "Registro de casos de uso",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "qué clases de datos permite cada nivel de riesgo; las clases las define la organización",
+      "riesgo_laxo": "Datos confidenciales o personales llegan a un proveedor sin condiciones.",
+      "riesgo_estricto": "Una puerta muy cerrada empuja a usos no declarados."
+    },
+    {
+      "nombre": "Usos prohibidos bloqueados",
+      "valor": "lista definida",
+      "componente": "Registro de casos de uso",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2024/1689",
+          "clausula": "prácticas prohibidas (artículo sin contrastar; la aplicabilidad depende del caso)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "los usos prohibidos por la organización o por la normativa aplicable no se autorizan; la lista la fija el responsable competente",
+      "riesgo_laxo": "Un uso prohibido se tramita como ordinario.",
+      "riesgo_estricto": "Una lista demasiado amplia bloquea usos legítimos."
+    },
+    {
+      "nombre": "Revisión del proveedor",
+      "valor": "obligatoria",
+      "componente": "Registro de casos de uso",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "revisar qué hace el proveedor con los datos y exigir que no los use para entrenar sin acuerdo",
+      "riesgo_laxo": "Los datos de la empresa entrenan modelos ajenos.",
+      "riesgo_estricto": "Limita las herramientas disponibles."
+    },
+    {
+      "nombre": "Autoridad competente",
+      "valor": "requerida",
+      "componente": "Autorización",
+      "fundamento": [
+        {
+          "marco": "ISO/IEC 42001:2023",
+          "clausula": "roles y autoridad (cláusula sin contrastar)",
+          "enlace": "https://www.iso.org/standard/81230.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "decide un responsable competente; el patrón registra la decisión y no sustituye la asesoría jurídica",
+      "riesgo_laxo": "Autorizaciones informales sin responsable.",
+      "riesgo_estricto": "Cuello de botella si hay un solo aprobador."
+    },
+    {
+      "nombre": "Caducidad de la autorización",
+      "valor": "365 días",
+      "componente": "Autorización",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "toda autorización caduca y se renueva con revisión; el plazo es criterio del responsable (hipótesis)",
+      "riesgo_laxo": "Autorizaciones que nadie revisa.",
+      "riesgo_estricto": "Renovaciones frecuentes consumen tiempo."
+    },
+    {
+      "nombre": "Reevaluación ante cambios",
+      "valor": "activa",
+      "componente": "Autorización",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "un cambio de proveedor, de datos o de tarea dispara una nueva evaluación",
+      "riesgo_laxo": "El uso real se aleja de lo autorizado.",
+      "riesgo_estricto": "Más evaluaciones; se necesita criterio para cambios menores."
+    },
+    {
+      "nombre": "Monitoreo de uso no declarado",
+      "valor": "activo",
+      "componente": "Detección y registro",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "detectar el uso de herramientas no aprobadas por los canales disponibles, respetando la privacidad y sin leer contenidos",
+      "riesgo_laxo": "Uso de IA que escapa a toda revisión.",
+      "riesgo_estricto": "Vigilancia excesiva afecta a la privacidad y a la confianza."
+    },
+    {
+      "nombre": "Plazo de regularización",
+      "valor": "30 días",
+      "componente": "Detección y registro",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "un uso no declarado se regulariza, restringe o prohíbe en un plazo (hipótesis)",
+      "riesgo_laxo": "Los usos no declarados se mantienen indefinidamente.",
+      "riesgo_estricto": "Plazos muy cortos empujan a esconder el uso."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "contenido de prompts y datos personales",
+      "componente": "Detección y registro",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el registro guarda decisiones, no contenidos de usuarios ni datos personales",
+      "riesgo_laxo": "El registro se vuelve otra fuga de datos.",
+      "riesgo_estricto": "Menos contexto: se compensa con referencias al caso."
+    }
+  ]
+}

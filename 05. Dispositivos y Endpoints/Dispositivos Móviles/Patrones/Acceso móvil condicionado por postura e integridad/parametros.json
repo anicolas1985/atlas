@@ -1,0 +1,159 @@
+{
+  "componentes": [
+    {
+      "nombre": "MDM y servicio de postura",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Versión mínima del sistema operativo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Política ante root o jailbreak",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Backend de negocio",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Antigüedad de la señal",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Autorización por objeto",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Versión mínima del sistema operativo",
+      "valor": "con soporte, por riesgo",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: Flaw Remediation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "exigir versiones con soporte; el nivel exacto depende de la sensibilidad del dato",
+      "riesgo_laxo": "Dispositivos con vulnerabilidades conocidas acceden a datos.",
+      "riesgo_estricto": "Exigir la última versión deja sin acceso a usuarios legítimos."
+    },
+    {
+      "nombre": "Política ante root o jailbreak",
+      "valor": "definida",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: Least Functionality",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "un dispositivo con root o jailbreak no accede a datos sensibles; la política indica qué hacer con el resto",
+      "riesgo_laxo": "Un dispositivo comprometido lee datos.",
+      "riesgo_estricto": "Detectar root falla en ambos sentidos; se combina con atestación."
+    },
+    {
+      "nombre": "Antigüedad de la señal",
+      "valor": "según contexto",
+      "componente": "Backend de negocio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la postura tiene una vigencia máxima según la sensibilidad; vencida, equivale a desconocida",
+      "riesgo_laxo": "Se decide con una postura vieja.",
+      "riesgo_estricto": "Vigencias cortas obligan a reportes frecuentes y gastan batería."
+    },
+    {
+      "nombre": "Autorización por objeto",
+      "valor": "siempre",
+      "componente": "Backend de negocio",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "aun con buena postura, el backend autoriza cada objeto",
+      "riesgo_laxo": "La postura buena se toma como permiso.",
+      "riesgo_estricto": "Reglas por objeto añaden desarrollo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "nombre": "Revisión de nuevo flujo de datos sensibles",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Cambio sin revisar",
+      "preparacion": "Introducir un destinatario externo en un cambio de laboratorio",
+      "criterio": "Se dispara la revisión",
+      "evidencia": "Registro de cambios",
+      "modo": "manual",
+      "parametros": [
+        "Disparador de revisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer un cambio de laboratorio que agrega un tercero.",
+        "Esperado: se dispara la revisión y no avanza sin decisión."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Revisión sin evidencia",
+      "preparacion": "Cerrar una revisión sin diagrama ni decisión",
+      "criterio": "No se acepta",
+      "evidencia": "Registro de revisión",
+      "modo": "manual",
+      "parametros": [
+        "Evidencia de diseño"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cerrar una revisión de laboratorio sin diagrama ni decisión.",
+        "Esperado: no se acepta."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Excepción sin autorizar",
+      "preparacion": "Saltar la revisión sin autorización",
+      "criterio": "No se admite",
+      "evidencia": "Registro de revisión",
+      "modo": "manual",
+      "parametros": [
+        "Excepciones autorizadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar omitir la revisión en laboratorio sin autorización.",
+        "Esperado: no se admite."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Sin secretos para código no confiable",
+      "ruta": "pipeline.untrusted_pr_secrets",
+      "operador": "eq",
+      "valor": "none",
+      "fuente": "CM-5"
+    },
+    {
+      "descripcion": "Vida del token corta",
+      "ruta": "pipeline.token_ttl_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ],
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Permisos mínimos por trabajo",
+      "ruta": "pipeline.permissions",
+      "operador": "eq",
+      "valor": "job-minimum",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Restricción de claims",
+      "ruta": "pipeline.claims",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "IA-13"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

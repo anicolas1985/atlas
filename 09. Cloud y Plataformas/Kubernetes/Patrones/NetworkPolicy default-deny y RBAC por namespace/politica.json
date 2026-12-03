@@ -1,0 +1,98 @@
+{
+  "reglas": [
+    {
+      "descripcion": "El CNI aplica NetworkPolicy",
+      "ruta": "network.cni_enforces_networkpolicy",
+      "operador": "es_verdadero",
+      "fuente": "Kubernetes NetworkPolicy"
+    },
+    {
+      "descripcion": "Denegación de entrada por defecto",
+      "ruta": "network.default_deny_ingress",
+      "operador": "es_verdadero",
+      "fuente": "NIST SC-7"
+    },
+    {
+      "descripcion": "Denegación de salida por defecto",
+      "ruta": "network.default_deny_egress",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "DNS permitido de forma explícita",
+      "ruta": "network.allow_dns_egress",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Reglas explícitas con nombre",
+      "ruta": "network.allow_rules",
+      "operador": "eq",
+      "valor": "explicit_named"
+    },
+    {
+      "descripcion": "Entre namespaces se deniega",
+      "ruta": "network.cross_namespace_default",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "RBAC por namespace",
+      "ruta": "rbac.scope",
+      "operador": "eq",
+      "valor": "namespace",
+      "fuente": "NIST AC-6"
+    },
+    {
+      "descripcion": "Sin comodines en verbos",
+      "ruta": "rbac.wildcard_verbs",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Sin comodines en recursos",
+      "ruta": "rbac.wildcard_resources",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Sin cluster-admin para cargas",
+      "ruta": "rbac.cluster_admin_for_workloads",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Sin token por defecto",
+      "ruta": "rbac.default_service_account_automount",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Revisión de enlaces definida",
+      "ruta": "rbac.bindings_review_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
+    },
+    {
+      "descripcion": "Auditoría de la API activada",
+      "ruta": "audit.api_audit_enabled",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La auditoría excluye secretos y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "secret_values",
+        "token"
+      ]
+    },
+    {
+      "descripcion": "La auditoría no registra secretos",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "secret_values"
+    }
+  ]
+}

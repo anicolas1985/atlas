@@ -1,0 +1,42 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Puertos públicos mínimos",
+      "ruta": "perimeter.public_ports",
+      "operador": "eq",
+      "valor": [
+        443
+      ],
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Backend accesible solo desde el proxy",
+      "ruta": "perimeter.backend_inbound",
+      "operador": "eq",
+      "valor": "proxy-only",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Red de administración separada",
+      "ruta": "perimeter.admin_network",
+      "operador": "eq",
+      "valor": "separate",
+      "fuente": "AC-17"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

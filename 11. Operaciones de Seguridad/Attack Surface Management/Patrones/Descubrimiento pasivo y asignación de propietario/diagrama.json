@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un equipo despliega un portal de pruebas en la nube con un dominio propio y lo olvida. Meses después aparece en una lista pública con una versión vulnerable. Nadie sabía que existía, y cuando se encuentra, nadie sabe a quién pertenece.",
+    "idea": "El correlador reúne datos de fuentes pasivas autorizadas (registros de DNS, certificados) y propone activos expuestos. Un analista verifica que el activo es de la organización y está en el alcance; solo entonces se asigna a un dueño, que confirma y remedia por el proceso autorizado. No se hacen pruebas activas sobre terceros."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Descubrir sin tocar",
+      "pregunta": "¿Con qué fuentes?",
+      "si_falla": "pruebas sobre terceros.",
+      "controles": [
+        {
+          "nombre": "Pruebas activas con autorización explícita",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar",
+      "pregunta": "¿Es nuestro?",
+      "si_falla": "actuar sobre activos ajenos.",
+      "controles": [
+        {
+          "nombre": "Verificación de propiedad obligatoria",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Acotar",
+      "pregunta": "¿Está en el alcance?",
+      "si_falla": "actividad fuera del alcance.",
+      "controles": [
+        {
+          "nombre": "Alcance aprobado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién es el dueño?",
+      "si_falla": "activos sin responsable.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se actúa sobre un dominio que no pertenece a la organización",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Un escaneo activo sin autorización",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Activos expuestos sin dueño",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se sabe quién respondió",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

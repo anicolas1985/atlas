@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Salud del sensor monitoreada",
+      "ruta": "edr.sensor_health",
+      "operador": "eq",
+      "valor": "monitored",
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Aprobación según impacto",
+      "ruta": "edr.isolation_approval",
+      "operador": "eq",
+      "valor": "required-by-impact",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Canal de gestión preservado",
+      "ruta": "edr.management_channel",
+      "operador": "eq",
+      "valor": "preserved",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Declaración obligatoria",
+      "ruta": "intake.declaration_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Campos mínimos de la solicitud",
+      "ruta": "intake.required_fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "task",
+        "tool",
+        "data_classes",
+        "personal_data",
+        "owner"
+      ]
+    },
+    {
+      "descripcion": "Dueño obligatorio",
+      "ruta": "intake.owner_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Niveles de riesgo definidos",
+      "ruta": "classification.risk_tiers",
+      "operador": "no_vacio"
+    },
+    {
+      "descripcion": "Puerta por clase de datos",
+      "ruta": "classification.data_classes_gate",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Usos prohibidos bloqueados",
+      "ruta": "classification.prohibited_uses_blocked",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Decide una autoridad competente",
+      "ruta": "authorization.decided_by_competent_authority",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Condiciones registradas",
+      "ruta": "authorization.conditions_recorded",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Caducidad acotada",
+      "ruta": "authorization.expiry_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Reevaluación ante cambios",
+      "ruta": "authorization.reevaluate_on_change",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "authorization.default_decision",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Revisión del proveedor",
+      "ruta": "third_party.provider_review_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Sin entrenamiento con datos de la empresa",
+      "ruta": "third_party.no_training_on_company_data_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Monitoreo de uso no declarado",
+      "ruta": "detection.undeclared_use_monitoring",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Plazo de regularización acotado",
+      "ruta": "detection.regularize_within_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ]
+    },
+    {
+      "descripcion": "El registro excluye contenidos y credenciales",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "prompt_contents",
+        "personal_data_contents",
+        "credentials"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda prompts",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "prompt_contents"
+    }
+  ]
+}

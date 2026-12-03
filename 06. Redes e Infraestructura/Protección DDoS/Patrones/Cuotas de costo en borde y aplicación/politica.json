@@ -1,0 +1,46 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Cuota por minuto",
+      "ruta": "ddos.lab_quota_per_minute",
+      "operador": "entre",
+      "valor": [
+        1,
+        1000
+      ],
+      "fuente": "API4"
+    },
+    {
+      "descripcion": "Tiempo de reintento",
+      "ruta": "ddos.lab_retry_after_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        3600
+      ],
+      "fuente": "API4"
+    },
+    {
+      "descripcion": "Umbral por prueba de capacidad",
+      "ruta": "ddos.threshold",
+      "operador": "eq",
+      "valor": "capacity-tested",
+      "fuente": "SC-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

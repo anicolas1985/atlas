@@ -1,0 +1,149 @@
+{
+  "componentes": [
+    {
+      "nombre": "Backend de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Esquema por lista permitida",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Consultas parametrizadas",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Codificación según contexto",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Base de datos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Rol de base de datos mínimo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Esquema por lista permitida",
+      "valor": "lista permitida",
+      "componente": "Backend de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "aceptar solo campos, tipos, longitudes y formatos esperados; rechazar lo demás",
+      "riesgo_laxo": "Entradas inesperadas llegan a la lógica y a la base.",
+      "riesgo_estricto": "Esquemas muy estrictos rechazan datos legítimos poco comunes; se revisan con los equipos."
+    },
+    {
+      "nombre": "Consultas parametrizadas",
+      "valor": "siempre",
+      "componente": "Backend de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "toda consulta usa parámetros; nada se concatena",
+      "riesgo_laxo": "Una inyección permite leer o alterar datos.",
+      "riesgo_estricto": "Consultas dinámicas complejas (ordenamiento, columnas) requieren listas permitidas."
+    },
+    {
+      "nombre": "Rol de base de datos mínimo",
+      "valor": "solo lo necesario",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la aplicación usa un rol sin permisos de administración ni acceso a otras tablas",
+      "riesgo_laxo": "Una inyección con un rol amplio compromete toda la base.",
+      "riesgo_estricto": "Roles muy estrechos obligan a mantener permisos por funcionalidad."
+    },
+    {
+      "nombre": "Codificación según contexto",
+      "valor": "contextual",
+      "componente": "Backend de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "codificar la salida según donde se inserta (HTML, atributo, JavaScript, URL)",
+      "riesgo_laxo": "Datos del usuario se ejecutan como código en el navegador de otros.",
+      "riesgo_estricto": "Doble codificación rompe la visualización; se codifica una vez, en el punto de salida."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

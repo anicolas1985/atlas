@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Firewall entre zona de aplicación y datos",
+  "capability": "Segmentación",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Aplicación origen",
+      "to": "Firewall de zona",
+      "interface": "TCP sobre red controlada",
+      "example": {
+        "src_zone": "app",
+        "dst_zone": "data",
+        "dst_port": "5432",
+        "protocol": "tcp",
+        "flow_ref": "F-01"
+      },
+      "validate_at": "Firewall de zona",
+      "validation": "Firewall evalúa regla explícita por origen, destino, dirección y vigencia"
+    },
+    {
+      "id": "F02",
+      "from": "Firewall de zona",
+      "to": "Base de datos",
+      "interface": "TCP permitido y TLS de aplicación",
+      "example": {
+        "src": "app-subnet",
+        "dst": "db-endpoint",
+        "port": "5432",
+        "decision": "allow"
+      },
+      "validate_at": "Base de datos",
+      "validation": "DB autentica cliente y limita rol; permitir red no concede acceso a datos"
+    },
+    {
+      "id": "F03",
+      "from": "Firewall de zona",
+      "to": "Aplicación origen",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Firewall de zona",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Firewall de zona",
+    "parameters": {
+      "default_action": "deny",
+      "allow": "app-to-db-5432",
+      "log": "denies-and-contextual-allows"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Equipo de usuario intenta conectar al puerto de base",
+      "expected": "Denegar y registrar flujo",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

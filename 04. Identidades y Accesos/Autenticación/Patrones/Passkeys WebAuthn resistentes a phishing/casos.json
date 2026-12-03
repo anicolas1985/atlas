@@ -1,0 +1,87 @@
+{
+  "nombre": "Passkeys WebAuthn resistentes a phishing",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Aserción reutilizada",
+      "preparacion": "Reenviar una aserción ya usada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Desafío de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Capturar una aserción de laboratorio y reenviarla.",
+        "Esperado: se rechaza por desafío ya usado o vencido."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Origen distinto",
+      "preparacion": "Presentar una aserción generada para otro origen",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de origen y rpId"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una aserción en laboratorio para un origen distinto y presentarla.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Sin verificación de usuario",
+      "preparacion": "Presentar una aserción sin verificación de usuario ante una acción que la exige",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de usuario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar una aserción de laboratorio sin verificación de usuario en un recurso que la exige.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Atributos de la cookie",
+      "preparacion": "Inspeccionar la cookie tras iniciar sesión",
+      "criterio": "Lleva Secure, HttpOnly y SameSite, e identificador nuevo",
+      "evidencia": "Respuesta del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Cookie de sesión segura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar sesión en laboratorio e inspeccionar la cookie.",
+        "Esperado: atributos presentes e identificador distinto al previo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

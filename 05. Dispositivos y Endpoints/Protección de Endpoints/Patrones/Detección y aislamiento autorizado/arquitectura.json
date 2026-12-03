@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Endpoint",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Agente EDR<br/>emite telemetría"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Consola y SOC",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Consola y SOC<br/>salud del sensor, aprobación"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Endpoint",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Endpoint administrado<br/>aislamiento con canal de gestión",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "telemetría del agente",
+      "vista": "principal",
+      "interfaz": "Canal autenticado de telemetría",
+      "campos": "device_id, event_id, event_type, process_hash",
+      "clasificacion": "🔒 interno",
+      "validacion": "La consola verifica identidad, frescura y salud del sensor; el SOC confirma el alcance.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El sensor deja de reportar y nadie lo nota",
+          "mitigacion": "Monitorear la salud del sensor",
+          "parametros": [
+            "Salud del sensor monitoreada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Telemetría falsa de un agente suplantado",
+          "mitigacion": "Canal autenticado",
+          "parametros": [
+            "Salud del sensor monitoreada"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "acción de aislamiento",
+      "vista": "principal",
+      "interfaz": "API de acción de la consola",
+      "campos": "device_id, action, case_id, approval_ref",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El agente aplica el aislamiento permitido y confirma el canal de gestión; el SOC verifica el alcance.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se aísla un equipo crítico sin aprobación",
+          "mitigacion": "Aprobación según el impacto",
+          "parametros": [
+            "Aprobación según impacto"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El aislamiento corta el canal de gestión",
+          "mitigacion": "Preservar el canal de gestión",
+          "parametros": [
+            "Canal de gestión preservado"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El agente reporta (F01) y la consola ordena el aislamiento aprobado (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

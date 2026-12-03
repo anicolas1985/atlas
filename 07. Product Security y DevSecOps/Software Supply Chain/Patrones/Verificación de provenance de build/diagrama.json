@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Un desarrollador construye en su portátil una imagen con una corrección urgente y la sube al registro con el nombre de producción. Funciona, pero incluye una dependencia sin revisar y nadie puede reconstruir de dónde salió.",
+    "idea": "El constructor aislado genera una declaración firmada de procedencia con el digest, el código fuente y su identidad. Un verificador la valida contra una lista de constructores permitidos y comprueba que el digest coincide con el artefacto; el desplegador usa ese digest, no una etiqueta."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Construir con identidad",
+      "pregunta": "¿Quién construye?",
+      "si_falla": "artefactos de origen desconocido.",
+      "controles": [
+        {
+          "nombre": "Lista explícita de constructores",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Declarar",
+      "pregunta": "¿Hay procedencia?",
+      "si_falla": "sin origen.",
+      "controles": [
+        {
+          "nombre": "Procedencia obligatoria",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Comparar",
+      "pregunta": "¿La declaración es de este artefacto?",
+      "si_falla": "declaración reutilizada.",
+      "controles": [
+        {
+          "nombre": "Coincidencia de digest",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se promovió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un constructor no autorizado produce el artefacto",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La declaración pertenece a otro artefacto",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se promueve un artefacto sin declaración",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se puede reconstruir el origen",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

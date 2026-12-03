@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Envelope encryption con clave administrada",
+  "capability": "Cifrado",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Aplicación",
+      "to": "KMS y biblioteca AEAD",
+      "interface": "API criptográfica autenticada",
+      "example": {
+        "key_ref": "k-01",
+        "context": "dataset-a",
+        "plaintext_ref": "synthetic-only",
+        "operation": "generate-data-key"
+      },
+      "validate_at": "KMS y biblioteca AEAD",
+      "validation": "KMS valida identidad y propósito; aplicación usa nonce único y AAD coherente"
+    },
+    {
+      "id": "F02",
+      "from": "KMS y biblioteca AEAD",
+      "to": "Almacenamiento",
+      "interface": "Objeto cifrado",
+      "example": {
+        "ciphertext": "base64-example",
+        "encrypted_dek": "base64-example",
+        "nonce": "unique-example",
+        "aad_ref": "dataset-a",
+        "key_ref": "k-01"
+      },
+      "validate_at": "Almacenamiento",
+      "validation": "Consumidor verifica autenticidad AEAD antes de usar plaintext; no persiste DEK en claro"
+    },
+    {
+      "id": "F03",
+      "from": "KMS y biblioteca AEAD",
+      "to": "Aplicación",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "KMS y biblioteca AEAD",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "KMS y biblioteca AEAD",
+    "parameters": {
+      "algorithm": "AES-GCM-example",
+      "nonce": "unique-per-key",
+      "key_material_logging": "deny"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Alterar ciphertext o AAD en copia sintética",
+      "expected": "Descifrado falla autenticación; no devolver plaintext",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

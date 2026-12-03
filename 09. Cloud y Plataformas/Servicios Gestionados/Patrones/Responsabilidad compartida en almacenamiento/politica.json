@@ -1,0 +1,84 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Acceso público bloqueado",
+      "ruta": "access.public_access",
+      "operador": "eq",
+      "valor": "blocked"
+    },
+    {
+      "descripcion": "Bloqueo público a nivel de cuenta",
+      "ruta": "access.block_public_at_account_level",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Mínimo privilegio",
+      "ruta": "access.least_privilege",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-6"
+    },
+    {
+      "descripcion": "Sin principales con comodín",
+      "ruta": "access.wildcard_principals",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "TLS obligatorio",
+      "ruta": "access.require_tls",
+      "operador": "es_verdadero",
+      "fuente": "NIST SC-8"
+    },
+    {
+      "descripcion": "Cifrado en reposo",
+      "ruta": "encryption.at_rest",
+      "operador": "es_verdadero",
+      "fuente": "NIST SC-28"
+    },
+    {
+      "descripcion": "Rotación de clave definida",
+      "ruta": "encryption.key_rotation_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Versionado activo",
+      "ruta": "durability.versioning",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Retención definida",
+      "ruta": "durability.retention_days",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "Purga con aprobación",
+      "ruta": "durability.purge_requires_approval",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Registro de eventos de datos",
+      "ruta": "audit.log_data_events",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro excluye contenido y claves",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "object_contents",
+        "access_key"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda contenido",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "object_contents"
+    }
+  ]
+}

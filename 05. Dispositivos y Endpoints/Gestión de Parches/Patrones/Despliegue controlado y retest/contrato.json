@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Despliegue controlado y retest",
+  "capability": "Gestión de Parches",
+  "source": {
+    "url": "https://www.cisecurity.org/controls/v8-1",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Inventario y boletines",
+      "to": "Orquestador de parcheo",
+      "interface": "Registro de actualización firmado por proveedor",
+      "example": {
+        "asset_id": "h-01",
+        "package": "example",
+        "installed_version": "1.0",
+        "target_version": "1.1",
+        "change_id": "CHG-01"
+      },
+      "validate_at": "Orquestador de parcheo",
+      "validation": "Orquestador verifica origen, aplicabilidad, dependencia y autorización"
+    },
+    {
+      "id": "F02",
+      "from": "Orquestador de parcheo",
+      "to": "Grupo de hosts",
+      "interface": "Gestión de paquetes y verificación",
+      "example": {
+        "asset_id": "h-01",
+        "observed_version": "1.1",
+        "healthcheck": "pass",
+        "reboot_required": "false"
+      },
+      "validate_at": "Grupo de hosts",
+      "validation": "Validador confirma versión efectiva y salud; no cerrar solo por envío de tarea"
+    },
+    {
+      "id": "F03",
+      "from": "Orquestador de parcheo",
+      "to": "Inventario y boletines",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Orquestador de parcheo",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Orquestador de parcheo",
+    "parameters": {
+      "deployment_ring": "test-first",
+      "rollback": "defined",
+      "sla": "risk-based"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Parche rompe healthcheck en grupo de prueba",
+      "expected": "Detener expansión, rollback autorizado y retest",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

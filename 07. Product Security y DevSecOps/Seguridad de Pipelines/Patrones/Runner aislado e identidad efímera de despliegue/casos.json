@@ -1,0 +1,87 @@
+{
+  "nombre": "Runner aislado e identidad efímera de despliegue",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Pull request de fork",
+      "preparacion": "Ejecutar el pipeline desde un fork de laboratorio",
+      "criterio": "No recibe secretos ni identidad",
+      "evidencia": "Registro del runner",
+      "modo": "manual",
+      "parametros": [
+        "Sin secretos para código no confiable"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir un pull request de laboratorio desde un fork que intenta leer una variable secreta.",
+        "Esperado: no está disponible."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Token vencido",
+      "preparacion": "Usar el token tras su vencimiento",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Vida del token corta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Esperar a que venza el token de laboratorio y reutilizarlo.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Permisos de más",
+      "preparacion": "Pedir una acción fuera de lo declarado",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Permisos mínimos por trabajo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desde un trabajo de laboratorio una acción no declarada en sus permisos.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Rama distinta",
+      "preparacion": "Pedir el rol desde una rama no permitida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Restricción de claims"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Solicitar el rol de laboratorio desde una rama no permitida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

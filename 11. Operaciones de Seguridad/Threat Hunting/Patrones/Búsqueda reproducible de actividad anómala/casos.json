@@ -1,0 +1,71 @@
+{
+  "nombre": "Búsqueda reproducible de actividad anómala",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Escritura desde la búsqueda",
+      "preparacion": "Intentar modificar un dato desde la consulta",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Consultas de solo lectura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar con la cuenta de búsqueda de laboratorio modificar un dato.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Dataset no autorizado",
+      "preparacion": "Consultar un dataset fuera del alcance",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Alcance de datos autorizado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar un dataset de laboratorio fuera del alcance de la búsqueda.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Fuente eliminada",
+      "preparacion": "Retirar una fuente requerida del ejercicio",
+      "criterio": "El resultado es no concluyente",
+      "evidencia": "Registro de hallazgos",
+      "modo": "manual",
+      "parametros": [
+        "Fuentes faltantes: no concluyente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Quitar una fuente requerida del ejercicio de laboratorio.",
+        "Esperado: el resultado se marca como no concluyente."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

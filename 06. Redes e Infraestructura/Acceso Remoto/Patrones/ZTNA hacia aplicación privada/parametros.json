@@ -1,0 +1,154 @@
+{
+  "componentes": [
+    {
+      "nombre": "Broker de acceso",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aplicaciones explícitas por persona",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Reevaluación de la sesión",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Acceso administrativo separado",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Aplicación privada",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso por aplicación, no por red",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Aplicaciones explícitas por persona",
+      "valor": "lista asignada",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17: Remote Access",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada persona solo tiene las aplicaciones que le fueron asignadas; el resto no se ofrece",
+      "riesgo_laxo": "Se abre acceso a aplicaciones no necesarias.",
+      "riesgo_estricto": "Asignaciones muy finas generan trabajo y solicitudes frecuentes."
+    },
+    {
+      "nombre": "Reevaluación de la sesión",
+      "valor": "según riesgo",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: Session Termination",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "se reevalúa postura e identidad durante la sesión cuando cambia el riesgo o tras un tiempo máximo",
+      "riesgo_laxo": "Una sesión abierta sigue válida aunque el dispositivo se comprometa.",
+      "riesgo_estricto": "Reevaluar de forma constante molesta al usuario; se basa en riesgo."
+    },
+    {
+      "nombre": "Acceso por aplicación, no por red",
+      "valor": "túnel por aplicación",
+      "componente": "Aplicación privada",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el túnel solo conecta con la aplicación autorizada, sin direccionamiento a la red interna",
+      "riesgo_laxo": "Un dispositivo comprometido explora la red.",
+      "riesgo_estricto": "Aplicaciones que necesitan descubrimiento de red requieren un diseño especial."
+    },
+    {
+      "nombre": "Acceso administrativo separado",
+      "valor": "separado",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el acceso administrativo usa otro camino con controles reforzados",
+      "riesgo_laxo": "Un usuario común llega a funciones administrativas.",
+      "riesgo_estricto": "Mantener dos caminos añade operación."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un certificado de un servicio crítico caduca un sábado porque la renovación dependía de una persona. El servicio cae. En otro caso, alguien obtiene un certificado para un dominio que no controla porque la emisión no verificaba el desafío.",
+    "idea": "El cliente ACME crea una orden y demuestra control del identificador (por ejemplo, por DNS). La CA emite según su política y el cliente guarda la clave privada solo localmente. La renovación se dispara antes del vencimiento y según el riesgo, y el endpoint comprueba que clave y certificado correspondan."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Demostrar control",
+      "pregunta": "¿Quién controla el dominio?",
+      "si_falla": "emisión a impostores.",
+      "controles": [
+        {
+          "nombre": "Desafío de control del identificador",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Proteger la clave",
+      "pregunta": "¿Dónde vive?",
+      "si_falla": "suplantación.",
+      "controles": [
+        {
+          "nombre": "Clave privada local protegida",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Renovar",
+      "pregunta": "¿Antes de caducar?",
+      "si_falla": "caídas por vencimiento.",
+      "controles": [
+        {
+          "nombre": "Renovación anticipada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se emitió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se emite un certificado a quien no controla el dominio",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La clave privada se copia o se envía a otros",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El certificado caduca sin renovarse",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se instala un certificado que no corresponde a la clave",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-13",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Productor",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Productor de eventos<br/>emite eventos"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Función",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Disparador y función<br/>origen, esquema, idempotencia"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Destino",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Servicio de destino<br/>autoriza el rol de la función",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evento",
+      "vista": "principal",
+      "interfaz": "Evento JSON por un bus autenticado",
+      "campos": "event_id, source, type, resource_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "El disparador comprueba el origen; la función valida esquema, duplicados y permiso de la operación.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Eventos de un origen no autorizado",
+          "mitigacion": "Validar el origen del evento",
+          "parametros": [
+            "Idempotencia por identificador de evento"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Eventos duplicados que repiten una operación",
+          "mitigacion": "Idempotencia por identificador",
+          "parametros": [
+            "Idempotencia por identificador de evento"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "llamada al destino",
+      "vista": "principal",
+      "interfaz": "API autenticada con la identidad de la función",
+      "campos": "event_id, resource_id, action",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El destino autoriza el rol de la función solo para el recurso permitido y registra el resultado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La función con permisos amplios accede a todo",
+          "mitigacion": "Rol mínimo por función",
+          "parametros": [
+            "Rol mínimo de la función"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una ráfaga agota los recursos o genera costos",
+          "mitigacion": "Tiempo y concurrencia limitados",
+          "parametros": [
+            "Límites de tiempo y concurrencia"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El productor emite el evento (F01) y la función actúa sobre el destino con permisos mínimos (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

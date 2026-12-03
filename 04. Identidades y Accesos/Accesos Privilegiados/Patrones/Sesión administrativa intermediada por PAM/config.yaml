@@ -1,0 +1,32 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores son hipótesis de laboratorio, no política corporativa.
+pam:
+  strong_authentication_required: true
+  approval_required: true
+  max_window_minutes: 60
+  credential_delivered_to_user: false
+target:
+  direct_access: deny
+  shared_local_accounts: false
+recording:
+  enabled: true
+  retention_policy: policy-defined
+  mask_secrets: true
+break_glass:
+  enabled: true
+  alert_immediately: true
+  post_review_required: true
+audit:
+  fields:
+  - timestamp
+  - correlation_id
+  - subject_ref
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - credentials
+  - tokens
+  - session_contents

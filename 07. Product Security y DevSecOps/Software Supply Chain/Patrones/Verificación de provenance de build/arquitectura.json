@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Constructor",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Constructor aislado<br/>produce la declaración"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Verificador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Despliegue",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Control de despliegue<br/>solo digest comprobado",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "declaración de procedencia",
+      "vista": "principal",
+      "interfaz": "Declaración firmada y digest",
+      "campos": "subject_digest, builder_id, source_commit, build_type",
+      "clasificacion": "🔒 interno",
+      "validacion": "El verificador comprueba firma, identidad del constructor, sujeto y procedencia esperada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un constructor no autorizado produce el artefacto",
+          "mitigacion": "Lista explícita de constructores",
+          "parametros": [
+            "Lista explícita de constructores"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La declaración pertenece a otro artefacto",
+          "mitigacion": "Coincidencia del digest",
+          "parametros": [
+            "Coincidencia de digest"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión de promoción",
+      "vista": "principal",
+      "interfaz": "Decisión de promoción por digest",
+      "campos": "artifact_digest, provenance_ref, decision",
+      "clasificacion": "🔒 interno",
+      "validacion": "El desplegador solo usa un digest comprobado y no confía en etiquetas mutables.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se promueve un artefacto sin declaración",
+          "mitigacion": "Procedencia obligatoria",
+          "parametros": [
+            "Procedencia obligatoria"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede reconstruir el origen",
+          "mitigacion": "Declaración conservada con la decisión",
+          "parametros": [
+            "Procedencia obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El constructor entrega la declaración (F01) y el verificador decide la promoción por digest (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

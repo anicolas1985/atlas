@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Equipo",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Equipo de plataforma<br/>define límites"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Organización",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Cuenta de workload",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Cuenta de workload<br/>sujeta al límite",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "política y asignación",
+      "vista": "principal",
+      "interfaz": "API cloud autenticada",
+      "campos": "account_ref, action, region, principal",
+      "clasificacion": "🔒 interno",
+      "validacion": "La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un permiso individual excede lo que la organización permite",
+          "mitigacion": "Política máxima en la organización",
+          "parametros": [
+            "Alcance de la política en las cuentas miembro"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una denegación demasiado amplia bloquea operaciones legítimas",
+          "mitigacion": "Denegaciones explícitas contextuales",
+          "parametros": [
+            "Denegaciones explícitas contextuales"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "acción y evento de auditoría",
+      "vista": "principal",
+      "interfaz": "API cloud y evento de auditoría",
+      "campos": "action, decision, policy_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El servicio de auditoría registra el evento; la plataforma verifica que el rechazo ocurra de verdad.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La política no se aplica a la cuenta de administración",
+          "mitigacion": "Documentar la cuenta de administración como no cubierta",
+          "parametros": [
+            "Cuenta de administración no cubierta"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se verifica que la política realmente deniegue",
+          "mitigacion": "Prueba de rechazo real",
+          "parametros": [
+            "Alcance de la política en las cuentas miembro"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "La plataforma define el límite (F01) y una acción de la cuenta se permite o se deniega (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

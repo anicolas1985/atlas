@@ -1,0 +1,89 @@
+{
+  "nombre": "Concesión de rol con revocación efectiva",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Concesión que vence",
+      "preparacion": "Pedir un rol con 15 minutos de duración",
+      "criterio": "Pasado el tiempo, el rol deja de existir",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Duración máxima de la concesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Solicitar un rol de laboratorio con duración de 15 minutos.",
+        "Esperar el vencimiento.",
+        "Esperado: el rol deja de estar asignado y queda el evento de revocación."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Concesión sin aprobación",
+      "preparacion": "Pedir un rol sin tarea ni aprobación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Aprobación y tarea obligatorias"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Solicitar un rol de laboratorio sin tarea asociada.",
+        "Esperado: se rechaza con un motivo genérico al solicitante y detalle en el registro."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Sesión activa al vencer",
+      "preparacion": "Dejar una sesión abierta hasta el vencimiento",
+      "criterio": "La sesión se cierra y el rol se retira",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Confirmación de revocación y cierre de sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir una sesión con el rol concedido en laboratorio y esperar el vencimiento.",
+        "Esperado: la sesión se cierra, el rol desaparece y el motor registra la confirmación."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Falla del motor",
+      "preparacion": "Simular que la aprobación no está disponible",
+      "criterio": "No se concede",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Denegación por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular que el servicio de aprobación no responde.",
+        "Solicitar un rol.",
+        "Esperado: se rechaza y queda el motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

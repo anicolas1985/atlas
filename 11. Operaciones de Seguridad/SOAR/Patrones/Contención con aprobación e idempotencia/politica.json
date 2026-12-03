@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Idempotencia por caso, acción y activo",
+      "ruta": "soar.idempotency_key",
+      "operador": "eq",
+      "valor": "case-action-asset",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Aprobación según impacto",
+      "ruta": "soar.impact_approval",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Tiempo de espera según contexto",
+      "ruta": "soar.timeout",
+      "operador": "eq",
+      "valor": "contextual",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

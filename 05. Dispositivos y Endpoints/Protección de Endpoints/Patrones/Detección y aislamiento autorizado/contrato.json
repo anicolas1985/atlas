@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Detección y aislamiento autorizado",
+  "capability": "Protección de Endpoints",
+  "source": {
+    "url": "https://www.cisecurity.org/controls/v8-1",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Agente EDR",
+      "to": "Consola y SOC",
+      "interface": "Canal autenticado de telemetría",
+      "example": {
+        "device_id": "e-01",
+        "event_id": "ev-01",
+        "event_type": "benign-test",
+        "process_hash": "sha256:example"
+      },
+      "validate_at": "Consola y SOC",
+      "validation": "Consola verifica identidad, frescura y salud del sensor; SOC confirma alcance"
+    },
+    {
+      "id": "F02",
+      "from": "Consola y SOC",
+      "to": "Endpoint administrado",
+      "interface": "API de acción de consola",
+      "example": {
+        "device_id": "e-01",
+        "action": "isolate",
+        "case_id": "I-01",
+        "approval_ref": "A-01"
+      },
+      "validate_at": "Endpoint administrado",
+      "validation": "Agente aplica aislamiento permitido y confirma canal de gestión; SOC verifica alcance"
+    },
+    {
+      "id": "F03",
+      "from": "Consola y SOC",
+      "to": "Agente EDR",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Consola y SOC",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Consola y SOC",
+    "parameters": {
+      "sensor_health": "monitored",
+      "isolation_approval": "required-by-impact",
+      "management_channel": "preserved"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Sensor deja de reportar",
+      "expected": "Generar incidente de cobertura, no asumir endpoint sano",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

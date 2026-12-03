@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Herramientas",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Herramientas de seguridad<br/>resultados a verificar"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Política",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Motor de políticas<br/>reglas versionadas y excepciones"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Promoción",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Control de promoción<br/>decisión por digest",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "hallazgos y resultados",
+      "vista": "principal",
+      "interfaz": "JSON de hallazgos y resultados",
+      "campos": "finding_id, severity, exploitable, artifact_digest, test_status",
+      "clasificacion": "🔒 interno",
+      "validacion": "El motor valida la integridad del resultado, la política, el riesgo y la excepción por digest.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un resultado alterado o de otro build se acepta",
+          "mitigacion": "Vincular resultados al digest",
+          "parametros": [
+            "Versión de política obligatoria"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Falta un resultado requerido",
+          "mitigacion": "Un resultado requerido ausente bloquea",
+          "parametros": [
+            "Resultado requerido ausente"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión versionada",
+      "vista": "principal",
+      "interfaz": "Decisión versionada",
+      "campos": "decision_id, result, rule_id, exception_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El desplegador comprueba la decisión para el digest exacto y no acepta resultados de otro build.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Excepción vencida o de alcance mayor al necesario",
+          "mitigacion": "Excepción por hallazgo, artefacto y fecha",
+          "parametros": [
+            "Excepciones con alcance y vencimiento"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede reconstruir por qué se aprobó",
+          "mitigacion": "Decisión con regla y versión de política",
+          "parametros": [
+            "Versión de política obligatoria"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "Los resultados llegan al motor (F01) y la decisión va al control de promoción (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

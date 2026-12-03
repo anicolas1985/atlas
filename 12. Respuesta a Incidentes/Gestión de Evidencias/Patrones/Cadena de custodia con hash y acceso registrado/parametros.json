@@ -1,0 +1,153 @@
+{
+  "componentes": [
+    {
+      "nombre": "Repositorio de evidencia",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso por caso",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Hash obligatorio",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Original inmutable",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Retención legal y por caso",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Acceso por caso",
+      "valor": "por caso",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: Protection of Audit Information",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el acceso se otorga por caso y rol, con registro de cada lectura",
+      "riesgo_laxo": "Cualquiera con acceso al repositorio lee todo.",
+      "riesgo_estricto": "Un acceso estrecho retrasa equipos que colaboran."
+    },
+    {
+      "nombre": "Hash obligatorio",
+      "valor": "SHA-256 (ejemplo)",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: Non-repudiation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "toda evidencia lleva su hash desde la carga y se verifica en cada transferencia",
+      "riesgo_laxo": "No se puede probar que no cambió.",
+      "riesgo_estricto": "Hashes de archivos muy grandes consumen tiempo."
+    },
+    {
+      "nombre": "Original inmutable",
+      "valor": "inmutable",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: Protection of Audit Information",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el original no se puede modificar ni eliminar durante su retención",
+      "riesgo_laxo": "Se altera la evidencia.",
+      "riesgo_estricto": "Inmutabilidad dificulta correcciones de metadatos; se manejan con versiones."
+    },
+    {
+      "nombre": "Retención legal y por caso",
+      "valor": "según el caso y la ley",
+      "componente": "Repositorio de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: Audit Record Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "la retención sigue el caso y los bloqueos legales; no se elimina nada bajo bloqueo",
+      "riesgo_laxo": "Se destruye evidencia exigida o se conserva sin límite.",
+      "riesgo_estricto": "Retener de más aumenta riesgo y costo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

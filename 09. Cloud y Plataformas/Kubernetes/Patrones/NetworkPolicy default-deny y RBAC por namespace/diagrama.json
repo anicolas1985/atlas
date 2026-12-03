@@ -1,0 +1,119 @@
+{
+  "historia": {
+    "problema": "En un clúster compartido, un pod del equipo de marketing es comprometido. Por defecto, todos los pods se hablan entre sí: el atacante llega a la base de datos de pagos. Además, la cuenta de servicio con la que corría tenía permisos de administrador del clúster, y desde ahí lee los secretos de todos los namespaces.",
+    "idea": "Cada namespace parte de «nada habla con nada» y se abren solo las conexiones necesarias, con nombre. Los permisos de API se dan por namespace y por verbo concreto, sin comodines ni administrador de clúster para cargas de trabajo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Partir de «nada habla con nada»",
+      "pregunta": "¿Qué pasa si un pod nuevo intenta conectar a otro?",
+      "si_falla": "un pod comprometido llega a todo.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto de entrada",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Denegación por defecto de salida",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Abrir solo lo necesario",
+      "pregunta": "¿Cada conexión permitida tiene una regla con nombre?",
+      "si_falla": "las reglas amplias reabren el acceso.",
+      "controles": [
+        {
+          "nombre": "Reglas explícitas",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aplicación por el CNI",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Permisos de API por namespace",
+      "pregunta": "¿Qué puede hacer esta identidad y dónde?",
+      "si_falla": "una cuenta con permisos de clúster lee todos los secretos.",
+      "controles": [
+        {
+          "nombre": "Ámbito de RBAC por namespace",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Sin administrador de clúster para cargas",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Sin comodines ni tokens innecesarios",
+      "pregunta": "¿Los verbos son concretos y los tokens solo existen si hacen falta?",
+      "si_falla": "permisos y tokens de sobra.",
+      "controles": [
+        {
+          "nombre": "Sin comodines",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Sin token por defecto",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Auditar la API",
+      "pregunta": "¿Quedan registradas las acciones sin secretos?",
+      "si_falla": "no se puede reconstruir qué pasó.",
+      "controles": [
+        {
+          "nombre": "Auditoría de la API sin secretos",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas",
+      "items": [
+        {
+          "nombre": "Movimiento lateral entre pods",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Exfiltración desde un pod",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Permisos excesivos de API",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Token de cuenta de servicio expuesto",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "Kubernetes · NetworkPolicy",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Kubernetes · buenas prácticas de RBAC",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "CIS Kubernetes Benchmark",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

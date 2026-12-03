@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un servidor web comprometido explora la red interna y descubre una base de datos que acepta conexiones de cualquier servidor de la misma red. En pocos minutos descarga datos que el servidor web jamás necesitó leer.",
+    "idea": "Cada carga de trabajo tiene una identidad confiable; la política permite solo la comunicación necesaria (por ejemplo, frontend a backend en un puerto) y deniega el resto. Se despliega primero en modo observar para ver qué se rompería y luego se impone."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Identificar",
+      "pregunta": "¿Quién es cada carga?",
+      "si_falla": "identidades falsas.",
+      "controles": [
+        {
+          "nombre": "Política por identidad",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Denegar",
+      "pregunta": "¿Qué no está permitido?",
+      "si_falla": "movimiento lateral.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Desplegar",
+      "pregunta": "¿Cómo se impone?",
+      "si_falla": "caídas por política brusca.",
+      "controles": [
+        {
+          "nombre": "Despliegue de observar a imponer",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se permitió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Una carga se hace pasar por otra cambiando una etiqueta",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Movimiento lateral hacia sistemas no relacionados",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Imponer la política de golpe rompe servicios",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Permitir red no concede acceso a datos pero se asume que sí",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

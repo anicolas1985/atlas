@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un servidor crítico deja de enviar registros por un cambio de configuración. Durante un mes, el SIEM no muestra eventos de ese servidor y nadie lo interpreta como un problema: no hay alertas porque no hay datos. Cuando ocurre un incidente, no hay registros.",
+    "idea": "El colector autentica el origen, valida el esquema y el reloj y conserva la referencia al registro original. El SIEM comprueba la cobertura, la latencia y los duplicados, y genera una alerta cuando una fuente esperada no reporta dentro de su intervalo; los campos con credenciales se excluyen."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Autenticar",
+      "pregunta": "¿Quién envía?",
+      "si_falla": "eventos falsos.",
+      "controles": [
+        {
+          "nombre": "Campos con credenciales excluidos",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Vigilar la fuente",
+      "pregunta": "¿Sigue reportando?",
+      "si_falla": "puntos ciegos.",
+      "controles": [
+        {
+          "nombre": "Verificación de latido de fuente",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Conservar",
+      "pregunta": "¿Se puede reconstruir?",
+      "si_falla": "sin evidencia.",
+      "controles": [
+        {
+          "nombre": "Retención del registro original aprobada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se recibió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un origen falso inyecta eventos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Credenciales en los campos del evento",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una fuente deja de reportar sin que se note",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se descarta el evento original y no se puede reconstruir",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

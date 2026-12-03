@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "Una aplicación cifra registros con una clave que guarda en el mismo repositorio. Quien accede al repositorio lee todo. Además reutiliza el valor de inicialización: en un modo como GCM, repetirlo con la misma clave permite recuperar claves y falsificar datos.",
+    "idea": "Cada objeto se cifra con una clave de datos propia y esa clave se guarda cifrada con una clave administrada en un servicio de claves, que valida identidad y propósito. Se usa cifrado autenticado con un nonce único y datos asociados coherentes; antes de usar un dato, se verifica su autenticidad."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Elegir bien",
+      "pregunta": "¿Cifrado autenticado?",
+      "si_falla": "cifrado sin integridad.",
+      "controles": [
+        {
+          "nombre": "Algoritmo autenticado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Parámetros seguros",
+      "pregunta": "¿Nonce único?",
+      "si_falla": "compromiso de clave.",
+      "controles": [
+        {
+          "nombre": "Nonce único por clave",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Claves",
+      "pregunta": "¿Quién puede usarlas y para qué?",
+      "si_falla": "uso indebido.",
+      "controles": [
+        {
+          "nombre": "Clave administrada por propósito",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · No filtrar",
+      "pregunta": "¿Qué queda en registros?",
+      "si_falla": "material expuesto.",
+      "controles": [
+        {
+          "nombre": "Material de claves fuera de los registros",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Una aplicación usa una clave para otro propósito",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Reutilizar un nonce con la misma clave",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Alteración del dato cifrado o de sus datos asociados",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Claves o datos en claro en los registros",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-13",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

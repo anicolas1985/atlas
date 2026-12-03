@@ -1,0 +1,132 @@
+{
+  "componentes": [
+    {
+      "nombre": "Motor SIEM",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Verificación de latido de fuente",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Colector y normalizador",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Retención del registro original aprobada",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Campos con credenciales excluidos",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Verificación de latido de fuente",
+      "valor": "según el contexto",
+      "componente": "Motor SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-5: Response to Audit Logging Process Failures",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: Audit Record Generation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada fuente tiene un intervalo esperado y se alerta si no reporta",
+      "riesgo_laxo": "Una fuente caída pasa por normalidad.",
+      "riesgo_estricto": "Intervalos muy cortos alertan por fallos transitorios."
+    },
+    {
+      "nombre": "Retención del registro original aprobada",
+      "valor": "aprobada",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: Audit Record Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el registro original se conserva el tiempo aprobado para investigar y para evidencia",
+      "riesgo_laxo": "No se puede reconstruir un incidente.",
+      "riesgo_estricto": "Retener mucho genera costo y riesgo de privacidad."
+    },
+    {
+      "nombre": "Campos con credenciales excluidos",
+      "valor": "excluidos",
+      "componente": "Colector y normalizador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: Content of Audit Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "los campos con contraseñas, tokens o claves se excluyen o se enmascaran en la ingesta",
+      "riesgo_laxo": "El SIEM se convierte en un almacén de credenciales.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

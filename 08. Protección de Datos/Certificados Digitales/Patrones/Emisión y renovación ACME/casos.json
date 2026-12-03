@@ -1,0 +1,71 @@
+{
+  "nombre": "Emisión y renovación ACME",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Desafío fallido",
+      "preparacion": "Pedir un certificado sin cumplir el desafío",
+      "criterio": "La CA lo rechaza",
+      "evidencia": "Registro de la CA",
+      "modo": "manual",
+      "parametros": [
+        "Desafío de control del identificador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un certificado de laboratorio sin completar el desafío.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Falla de renovación",
+      "preparacion": "Simular una renovación fallida",
+      "criterio": "Se alerta antes del vencimiento",
+      "evidencia": "Registro del cliente",
+      "modo": "manual",
+      "parametros": [
+        "Renovación anticipada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular un fallo de renovación en laboratorio.",
+        "Esperado: se alerta con margen antes del vencimiento."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Clave fuera del endpoint",
+      "preparacion": "Buscar la clave privada fuera del endpoint",
+      "criterio": "No existe",
+      "evidencia": "Inspección del entorno",
+      "modo": "manual",
+      "parametros": [
+        "Clave privada local protegida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar copias de la clave privada de laboratorio fuera del endpoint.",
+        "Esperado: no existen."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

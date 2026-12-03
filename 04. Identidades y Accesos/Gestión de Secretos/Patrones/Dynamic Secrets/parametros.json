@@ -1,0 +1,169 @@
+{
+  "componentes": [
+    {
+      "nombre": "Gestor de secretos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Validación de identidad de la carga",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Duración máxima del lease",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Revocación al expirar",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Base de datos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Rol de base de datos de mínimo privilegio",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Validación de identidad de la carga",
+      "valor": "emisor, audiencia y vigencia",
+      "componente": "Gestor de secretos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: Authenticator Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: Service Identification and Authentication",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el gestor valida emisor, audiencia, vigencia y rol antes de emitir",
+      "riesgo_laxo": "Cualquier carga con un token ajeno obtiene credenciales.",
+      "riesgo_estricto": "Validaciones muy estrictas pueden rechazar cargas legítimas tras un cambio de configuración."
+    },
+    {
+      "nombre": "Rol de base de datos de mínimo privilegio",
+      "valor": "mínimo",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada aplicación recibe un rol con solo los permisos que necesita",
+      "riesgo_laxo": "Una credencial filtrada permite acceso a toda la base.",
+      "riesgo_estricto": "Roles muy finos aumentan el mantenimiento."
+    },
+    {
+      "nombre": "Duración máxima del lease",
+      "valor": "15 minutos (ejemplo)",
+      "componente": "Gestor de secretos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5(1): Password-based Authentication",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: Session Termination",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el lease es corto y se renueva solo si la identidad sigue siendo válida",
+      "riesgo_laxo": "Una credencial robada sirve durante mucho tiempo.",
+      "riesgo_estricto": "Leases muy cortos aumentan la carga y las renovaciones; muy largos ofrecen más ventana de uso."
+    },
+    {
+      "nombre": "Revocación al expirar",
+      "valor": "obligatoria",
+      "componente": "Gestor de secretos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-4: Identifier Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: Account Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "al terminar el lease se revoca la credencial y se cierran las sesiones abiertas",
+      "riesgo_laxo": "Credenciales vencidas que siguen funcionando.",
+      "riesgo_estricto": "Cerrar sesiones activas puede cortar operaciones en curso; se aceptan por seguridad."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

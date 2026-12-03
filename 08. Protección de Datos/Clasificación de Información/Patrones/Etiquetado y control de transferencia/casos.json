@@ -1,0 +1,71 @@
+{
+  "nombre": "Etiquetado y control de transferencia",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Etiqueta por un tercero",
+      "preparacion": "Cambiar la etiqueta sin ser dueño",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Autoridad de etiquetado: dueño del dato"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cambiar la etiqueta de un dataset de laboratorio sin ser su dueño.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Dataset sin etiqueta",
+      "preparacion": "Intentar transferir un dataset sin etiqueta",
+      "criterio": "Se retiene para revisión",
+      "evidencia": "Registro del punto de salida",
+      "modo": "manual",
+      "parametros": [
+        "Etiqueta desconocida a revisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar transferir un dataset de laboratorio sin etiqueta.",
+        "Esperado: queda retenido para revisión."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Dataset restringido",
+      "preparacion": "Intentar sacar un dataset restringido de laboratorio",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del punto de salida",
+      "modo": "manual",
+      "parametros": [
+        "Transferencia externa por política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar transferir un dataset restringido de laboratorio a un destino externo.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

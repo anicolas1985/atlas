@@ -1,0 +1,238 @@
+{
+  "componentes": [
+    {
+      "nombre": "Plano de red (CNI)",
+      "artefactos": [
+        {
+          "nombre": "NetworkPolicy de cada namespace",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Conexión entre namespaces",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Salida a Internet",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Regla demasiado amplia",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El CNI aplica la política",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "RBAC",
+      "artefactos": [
+        {
+          "nombre": "Roles y enlaces por namespace",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Administrador de clúster",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Comodines",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Token por defecto",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Auditoría de la API",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Auditoría sin secretos",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Aplicación por el CNI",
+      "valor": "verificada",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "requisito de un CNI que la aplique (versión sin contrastar)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V07",
+      "recomendado": "comprobar que el CNI instalado aplica NetworkPolicy antes de confiar en ella",
+      "riesgo_laxo": "La política se acepta pero no se aplica, con una falsa sensación de seguridad.",
+      "riesgo_estricto": "Puede obligar a cambiar de CNI."
+    },
+    {
+      "nombre": "Denegación por defecto de entrada",
+      "valor": "activa",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada namespace parte con una política que niega toda entrada",
+      "riesgo_laxo": "Todo pod habla con todo pod.",
+      "riesgo_estricto": "Aplicaciones existentes fallan hasta abrir sus reglas; observar antes de bloquear."
+    },
+    {
+      "nombre": "Denegación por defecto de salida",
+      "valor": "activa, con DNS explícito",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "negar la salida por defecto y permitir DNS y los destinos necesarios",
+      "riesgo_laxo": "Un pod comprometido envía datos a cualquier destino.",
+      "riesgo_estricto": "Olvidar DNS rompe la resolución de nombres de toda la aplicación."
+    },
+    {
+      "nombre": "Entre namespaces: denegar",
+      "valor": "denegar",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V01",
+      "recomendado": "ninguna conexión entre namespaces sin regla explícita",
+      "riesgo_laxo": "Un namespace comprometido alcanza a todos.",
+      "riesgo_estricto": "Más reglas que mantener para servicios compartidos."
+    },
+    {
+      "nombre": "Reglas explícitas",
+      "valor": "con nombre, origen y puerto",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V03",
+      "recomendado": "cada regla indica quién habla con quién y por qué puerto, con un dueño",
+      "riesgo_laxo": "Reglas amplias reabren el acceso.",
+      "riesgo_estricto": "Muchas reglas pequeñas son difíciles de mantener."
+    },
+    {
+      "nombre": "Ámbito de RBAC",
+      "valor": "por namespace",
+      "componente": "RBAC",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "mínimo privilegio (versión sin contrastar)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "roles y enlaces por namespace; los permisos de clúster, solo para administración de plataforma",
+      "riesgo_laxo": "Una cuenta comprometida opera sobre todo el clúster.",
+      "riesgo_estricto": "Más roles que administrar."
+    },
+    {
+      "nombre": "Administrador de clúster para cargas",
+      "valor": "prohibido",
+      "componente": "RBAC",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "ninguna carga de trabajo usa cluster-admin",
+      "riesgo_laxo": "Un pod comprometido controla el clúster.",
+      "riesgo_estricto": "Algunos operadores legítimos necesitan permisos amplios; documentarlos como excepción."
+    },
+    {
+      "nombre": "Comodines en RBAC",
+      "valor": "prohibidos",
+      "componente": "RBAC",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "verbos y recursos concretos; sin «*»",
+      "riesgo_laxo": "Se otorgan permisos futuros no previstos.",
+      "riesgo_estricto": "Mantener listas explícitas exige revisar al agregar recursos."
+    },
+    {
+      "nombre": "Token de cuenta de servicio por defecto",
+      "valor": "no montado",
+      "componente": "RBAC",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "no montar el token en pods que no llaman a la API",
+      "riesgo_laxo": "Un pod comprometido usa el token para llamar a la API.",
+      "riesgo_estricto": "Hay que activar el montaje a propósito donde se necesite."
+    },
+    {
+      "nombre": "Revisión de enlaces de rol",
+      "valor": "cada 90 días",
+      "componente": "RBAC",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "revisión periódica; el período es criterio de ingeniería (hipótesis)",
+      "riesgo_laxo": "Los permisos se acumulan sin que nadie los revise.",
+      "riesgo_estricto": "Revisiones muy frecuentes se vuelven rutina sin análisis."
+    },
+    {
+      "nombre": "Auditoría de la API",
+      "valor": "activada",
+      "componente": "Auditoría de la API",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "registrar las acciones con usuario, namespace, verbo y recurso",
+      "riesgo_laxo": "No se puede reconstruir quién hizo qué.",
+      "riesgo_estricto": "Volumen de registros y costo de almacenamiento."
+    },
+    {
+      "nombre": "Datos excluidos de la auditoría",
+      "valor": "valores de secretos y tokens",
+      "componente": "Auditoría de la API",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "nunca registrar valores de secretos ni tokens",
+      "riesgo_laxo": "El registro expone secretos del clúster.",
+      "riesgo_estricto": "Menos detalle forense: se compensa con usuario, verbo y recurso."
+    }
+  ]
+}

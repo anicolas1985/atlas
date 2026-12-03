@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Alcance de prueba autorizado",
+      "ruta": "resilience.test_scope",
+      "operador": "eq",
+      "valor": "authorized",
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "Condición de parada obligatoria",
+      "ruta": "resilience.stop",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "Retest tras la corrección",
+      "ruta": "resilience.retest",
+      "operador": "eq",
+      "valor": "required-after-remediation",
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

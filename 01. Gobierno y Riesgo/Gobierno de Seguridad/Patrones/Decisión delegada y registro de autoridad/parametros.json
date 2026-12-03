@@ -1,0 +1,142 @@
+{
+  "componentes": [
+    {
+      "nombre": "Comité con mandato",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro de delegaciones obligatorio",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Rol de aprobación definido por el mandato",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de decisiones",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Fecha de revisión obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Registro de delegaciones obligatorio",
+      "valor": "requerido",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-2: Information Security Program Leadership Role",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-1: Information Security Program Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "existe un registro vigente de quién puede decidir qué y hasta cuándo",
+      "riesgo_laxo": "Delegaciones que nadie puede comprobar.",
+      "riesgo_estricto": "Mantener el registro cuesta trabajo continuo."
+    },
+    {
+      "nombre": "Rol de aprobación definido por el mandato",
+      "valor": "definido por mandato",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-2: Information Security Program Leadership Role",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-3: Information Security and Privacy Resources",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el rol que aprueba cada tipo de decisión surge del mandato, no de la costumbre",
+      "riesgo_laxo": "Se aprueba con roles no autorizados.",
+      "riesgo_estricto": "Un mandato muy rígido bloquea decisiones urgentes."
+    },
+    {
+      "nombre": "Fecha de revisión obligatoria",
+      "valor": "obligatoria",
+      "componente": "Registro de decisiones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-1: Information Security Program Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: Control Assessments",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "toda decisión tiene una fecha de revisión",
+      "riesgo_laxo": "Decisiones que nunca se reconsideran.",
+      "riesgo_estricto": "Revisar con demasiada frecuencia genera carga sin valor."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

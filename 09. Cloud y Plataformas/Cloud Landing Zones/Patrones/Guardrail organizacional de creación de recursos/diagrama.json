@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un equipo crea un recurso de almacenamiento público en una región no autorizada. Nada lo impedía: el rol del equipo tenía permiso de crear almacenamiento y no existía ningún límite superior. El hallazgo llegó semanas después, en una revisión.",
+    "idea": "Una política a nivel de organización fija el máximo de lo que cualquier cuenta miembro puede hacer (por ejemplo, regiones permitidas y servicios prohibidos). El permiso individual sigue siendo necesario, pero no basta: si la política deniega, la acción falla. La plataforma verifica que el rechazo ocurra de verdad."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Fijar el límite",
+      "pregunta": "¿Qué se puede hacer como máximo?",
+      "si_falla": "cuentas sin techo.",
+      "controles": [
+        {
+          "nombre": "Alcance de la política en las cuentas miembro",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Denegar con contexto",
+      "pregunta": "¿Qué se prohíbe?",
+      "si_falla": "límites amplios o ausentes.",
+      "controles": [
+        {
+          "nombre": "Denegaciones explícitas contextuales",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Reconocer lo no cubierto",
+      "pregunta": "¿Qué queda fuera?",
+      "si_falla": "falsa sensación de cobertura.",
+      "controles": [
+        {
+          "nombre": "Cuenta de administración no cubierta",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se denegó?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un permiso individual excede lo que la organización permite",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una denegación demasiado amplia bloquea operaciones legítimas",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La política no se aplica a la cuenta de administración",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se verifica que la política realmente deniegue",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

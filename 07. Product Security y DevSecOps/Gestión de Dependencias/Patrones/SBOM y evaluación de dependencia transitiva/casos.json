@@ -1,0 +1,71 @@
+{
+  "nombre": "SBOM y evaluación de dependencia transitiva",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Build sin bloqueo",
+      "preparacion": "Ejecutar el build sin archivo de bloqueo",
+      "criterio": "Falla",
+      "evidencia": "Registro del build",
+      "modo": "manual",
+      "parametros": [
+        "Archivo de bloqueo obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar un build de laboratorio sin archivo de bloqueo.",
+        "Esperado: falla."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Fuente no permitida",
+      "preparacion": "Resolver un paquete desde una fuente no permitida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del build",
+      "modo": "manual",
+      "parametros": [
+        "Fuentes permitidas explícitas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Configurar un paquete de laboratorio desde una fuente no permitida.",
+        "Esperado: el build lo rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Dependencia ausente",
+      "preparacion": "Comparar el SBOM con lo realmente instalado",
+      "criterio": "Coinciden",
+      "evidencia": "SBOM y lista instalada",
+      "modo": "manual",
+      "parametros": [
+        "Alcance del inventario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar el inventario con las dependencias instaladas en laboratorio.",
+        "Esperado: no falta ninguna."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

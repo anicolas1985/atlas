@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Ambiente solo de laboratorio",
+      "ruta": "test.target",
+      "operador": "eq",
+      "valor": "lab-only",
+      "fuente": "CA-8"
+    },
+    {
+      "descripcion": "Datos sintéticos",
+      "ruta": "test.dataset",
+      "operador": "eq",
+      "valor": "synthetic",
+      "fuente": "SA-3"
+    },
+    {
+      "descripcion": "Aserción de no acceso entre tenants",
+      "ruta": "test.assertion",
+      "operador": "eq",
+      "valor": "no-cross-tenant-data",
+      "fuente": "API1"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

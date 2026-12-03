@@ -1,0 +1,108 @@
+{
+  "historia": {
+    "problema": "Después de un incidente, la evidencia queda en una carpeta compartida que muchas personas pueden editar. Meses más tarde, alguien modificó un archivo y nadie sabe quién ni cuándo; el hash original no se había registrado. La evidencia ya no se puede usar.",
+    "idea": "El recolector carga cada evidencia con un manifiesto (hash, origen, caso, clasificación). El repositorio verifica los datos y limita el acceso al caso. Cada transferencia entre roles se registra y el receptor verifica el hash; el original queda inmutable y respeta los bloqueos legales."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Cargar con hash",
+      "pregunta": "¿Qué es y de dónde viene?",
+      "si_falla": "evidencia sin respaldo.",
+      "controles": [
+        {
+          "nombre": "Hash obligatorio",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Limitar el acceso",
+      "pregunta": "¿Quién la ve?",
+      "si_falla": "acceso amplio.",
+      "controles": [
+        {
+          "nombre": "Acceso por caso",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Proteger el original",
+      "pregunta": "¿Puede cambiar?",
+      "si_falla": "alteración.",
+      "controles": [
+        {
+          "nombre": "Original inmutable",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Retener",
+      "pregunta": "¿Hasta cuándo?",
+      "si_falla": "destrucción o acumulación.",
+      "controles": [
+        {
+          "nombre": "Retención legal y por caso",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se carga una evidencia sin hash o con un hash erróneo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Acceso a evidencia de otro caso",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una modificación posterior no se detecta",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La evidencia se destruye en contra de un bloqueo legal",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

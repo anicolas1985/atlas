@@ -1,0 +1,71 @@
+{
+  "nombre": "Cobertura de telemetría con denominador verificable",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Corte distinto",
+      "preparacion": "Mezclar datos de dos cortes de laboratorio",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del agregador",
+      "modo": "manual",
+      "parametros": [
+        "Ventana de medición aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar datos de laboratorio con fechas de corte distintas.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Heartbeat vencido",
+      "preparacion": "Dejar vencer el heartbeat de un activo de laboratorio",
+      "criterio": "Se marca como obsoleto",
+      "evidencia": "Registro del agregador",
+      "modo": "manual",
+      "parametros": [
+        "Umbral de obsolescencia contextual"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar que un activo de laboratorio supere el umbral sin reportar.",
+        "Esperado: se marca como obsoleto."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Activo duplicado",
+      "preparacion": "Cargar dos registros del mismo activo de laboratorio",
+      "criterio": "Se cuenta una vez",
+      "evidencia": "Registro del agregador",
+      "modo": "manual",
+      "parametros": [
+        "Deduplicación por identificador de activo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar dos registros del mismo activo de laboratorio.",
+        "Esperado: se cuenta una sola vez."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

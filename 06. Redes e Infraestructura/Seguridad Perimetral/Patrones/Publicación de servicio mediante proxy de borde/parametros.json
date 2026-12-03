@@ -1,0 +1,132 @@
+{
+  "componentes": [
+    {
+      "nombre": "Proxy inverso y firewall",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Puertos públicos mínimos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Red de administración separada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Servicio de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Backend accesible solo desde el proxy",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Puertos públicos mínimos",
+      "valor": "443",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: Least Functionality",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "solo se expone el puerto de HTTPS; todo lo demás está cerrado",
+      "riesgo_laxo": "Servicios innecesarios expuestos.",
+      "riesgo_estricto": "Servicios con otros puertos requieren un diseño aparte."
+    },
+    {
+      "nombre": "Backend accesible solo desde el proxy",
+      "valor": "solo proxy",
+      "componente": "Servicio de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el backend solo acepta conexiones del proxy",
+      "riesgo_laxo": "Se llega al backend saltándose el borde.",
+      "riesgo_estricto": "Si el proxy cae, no hay otra vía de acceso; se prevé redundancia."
+    },
+    {
+      "nombre": "Red de administración separada",
+      "valor": "separada",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17: Remote Access",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la administración usa otra red y credenciales, nunca el camino público",
+      "riesgo_laxo": "La consola administrativa queda expuesta.",
+      "riesgo_estricto": "Dos redes aumentan la operación."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

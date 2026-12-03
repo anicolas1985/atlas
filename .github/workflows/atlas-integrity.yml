@@ -1,0 +1,65 @@
+name: ATLAS F02 - Integrity
+on:
+  push:
+    branches:
+      - SAE-En-Construccion
+    paths:
+      - '**/*.md'
+      - '**/*.json'
+      - '**/*.yaml'
+      - '.atlas/feature-02/**'
+      - '.github/workflows/atlas-integrity.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Clone exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh repo clone "$GITHUB_REPOSITORY" . -- --no-checkout
+          git checkout --detach "$GITHUB_SHA"
+      - name: Run maintenance unit tests
+        run: |
+          python3 .atlas/feature-02/test_maintain.py
+          python3 .atlas/feature-02/test_f02.py
+      - name: Audit and derive F01 knowledge
+        run: |
+          python3 .atlas/feature-02/f02.py audit
+          python3 .atlas/feature-02/f02.py refresh --apply
+      - name: Package derived knowledge for authorized repository readers
+        run: |
+          mkdir -p dist/f02-reports
+          cp .atlas/feature-02/derived/graph.json .atlas/feature-02/derived/coverage.json .atlas/feature-02/derived/Dashboard.md .atlas/feature-02/derived/source-index.json dist/f02-reports/
+          cp Explorar/Por-ID.md dist/f02-reports/
+      - name: Upload review reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
+        with:
+          name: ATLAS-F02-reports
+          path: dist/f02-reports/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Build HTML review export
+        run: |
+          python3 -m venv /tmp/atlas-export-env
+          /tmp/atlas-export-env/bin/pip install --disable-pip-version-check markdown-it-py==3.0.0
+          /tmp/atlas-export-env/bin/python .atlas/feature-02/export_html.py --draft-review --output dist/atlas-ci-export
+          python3 .atlas/feature-02/check_export.py dist/atlas-ci-export > dist/f02-export-audit.json
+          cat dist/f02-export-audit.json
+      - name: Upload HTML review export
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
+        with:
+          name: ATLAS-HTML-review
+          path: |
+            dist/atlas-ci-export/ATLAS-paginas.zip
+            dist/atlas-ci-export/ATLAS.html
+            dist/f02-export-audit.json
+          retention-days: 7
+          if-no-files-found: error
+      - name: Inspect public source revisions
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 .atlas/feature-02/f02.py plan

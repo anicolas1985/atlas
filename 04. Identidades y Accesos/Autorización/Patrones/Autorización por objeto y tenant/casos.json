@@ -1,0 +1,88 @@
+{
+  "nombre": "Autorización por objeto y tenant",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Objeto de otro tenant",
+      "preparacion": "Usuario del tenant A pide un objeto del tenant B",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Decisión por objeto y acción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un usuario del tenant A de laboratorio, pedir un objeto del tenant B.",
+        "Esperado: se rechaza con respuesta genérica y queda el motivo en el registro."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Tenant en el cuerpo",
+      "preparacion": "Enviar un tenant distinto en el cuerpo de la petición",
+      "criterio": "Se ignora o rechaza",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Tenant tomado de contexto verificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una petición de laboratorio con un tenant distinto al del contexto.",
+        "Esperado: se ignora el valor del cliente y se usa el del contexto, o se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Consulta sin filtro",
+      "preparacion": "Intentar una consulta de laboratorio sin filtro de tenant",
+      "criterio": "Se rechaza o no devuelve filas ajenas",
+      "evidencia": "Registro del repositorio",
+      "modo": "manual",
+      "parametros": [
+        "Filtro por tenant en el repositorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar una consulta sin filtro de tenant con el rol de la aplicación.",
+        "Esperado: se rechaza o devuelve solo objetos propios."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Revocación con caché",
+      "preparacion": "Revocar un permiso y repetir la petición",
+      "criterio": "Se deniega de inmediato",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Invalidación de caché al revocar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dar permiso a un usuario de laboratorio, hacer una petición y revocarlo.",
+        "Repetir la petición.",
+        "Esperado: se deniega sin esperar al vencimiento."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

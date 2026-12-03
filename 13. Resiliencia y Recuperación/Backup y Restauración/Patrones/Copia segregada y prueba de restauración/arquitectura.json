@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Servicio de datos",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Servicio de datos<br/>origen de la copia"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Gestor aislado",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Gestor de backup aislado<br/>integridad, retención, administración separada"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Entorno de restauración",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Entorno de restauración<br/>prueba funcional",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "copia de datos",
+      "vista": "principal",
+      "interfaz": "Canal autenticado de copia",
+      "campos": "dataset_id, backup_id, cutoff, checksum_ref",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Las copias se cifran o borran junto con producción",
+          "mitigacion": "Copia segregada con administración separada",
+          "parametros": [
+            "Retención aprobada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La copia se altera",
+          "mitigacion": "Inmutabilidad según el contexto",
+          "parametros": [
+            "Inmutabilidad según el contexto"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "restauración de prueba",
+      "vista": "principal",
+      "interfaz": "Restauración autorizada a un entorno aislado",
+      "campos": "backup_id, restore_ref, checksum_verified, functional_test",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El operador comprueba la consistencia de la aplicación, no solo el checksum.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La copia no se puede restaurar cuando se necesita",
+          "mitigacion": "Prueba de restauración periódica",
+          "parametros": [
+            "Prueba de restauración obligatoria"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El checksum es correcto pero la aplicación no funciona",
+          "mitigacion": "Prueba funcional, no solo de integridad",
+          "parametros": [
+            "Prueba de restauración obligatoria"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El servicio envía la copia (F01) y se restaura de prueba en un entorno aislado (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

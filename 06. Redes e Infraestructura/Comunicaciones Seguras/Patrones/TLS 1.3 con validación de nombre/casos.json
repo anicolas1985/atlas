@@ -1,0 +1,71 @@
+{
+  "nombre": "TLS 1.3 con validación de nombre",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Versión antigua",
+      "preparacion": "Intentar conectar con TLS 1.1",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Versión preferida TLS 1.3"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una conexión de laboratorio con una versión antigua.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Certificado de otro nombre",
+      "preparacion": "Presentar un certificado de otro nombre o vencido",
+      "criterio": "La conexión falla",
+      "evidencia": "Registro del cliente",
+      "modo": "manual",
+      "parametros": [
+        "Verificación del par obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un certificado de laboratorio con otro nombre y otro vencido.",
+        "Esperado: ambas conexiones fallan."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Excepción vencida",
+      "preparacion": "Usar una versión antigua con la excepción vencida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servidor",
+      "modo": "manual",
+      "parametros": [
+        "Excepciones heredadas explícitas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar una excepción de laboratorio ya vencida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

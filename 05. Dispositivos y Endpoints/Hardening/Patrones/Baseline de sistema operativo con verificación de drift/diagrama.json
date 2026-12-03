@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un administrador habilita el acceso directo de root por SSH «un momento» para resolver un incidente y lo olvida. Meses después, un atacante prueba contraseñas contra esa cuenta: el archivo de configuración fuente decía «no», pero la configuración efectiva del servicio no.",
+    "idea": "Una línea base versionada se aplica desde un repositorio por un gestor de configuración que comprueba compatibilidad, autorización y excepciones, y prepara la reversión. El verificador consulta la configuración efectiva del servicio, no solo el archivo fuente, y detecta cuando algo se desvía."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Definir la línea base",
+      "pregunta": "¿Qué debe cumplirse?",
+      "si_falla": "configuración inconsistente.",
+      "controles": [
+        {
+          "nombre": "Acceso directo de root denegado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Aplicar",
+      "pregunta": "¿Se puede deshacer?",
+      "si_falla": "endurecimientos que rompen.",
+      "controles": [
+        {
+          "nombre": "Reversión obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Verificar",
+      "pregunta": "¿Qué dice la configuración efectiva?",
+      "si_falla": "desviaciones invisibles.",
+      "controles": [
+        {
+          "nombre": "Verificación de la configuración efectiva",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué desvío hubo?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Una línea base alterada se aplica",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una excepción permanente debilita el host",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se reintroduce el acceso directo de root",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una configuración endurecida bloquea el acceso legítimo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Promoción de release por evidencia",
+  "capability": "Secure SDLC",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/218/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Repositorio de código",
+      "to": "Pipeline y motor de política",
+      "interface": "Evento Git y artefactos de prueba",
+      "example": {
+        "commit": "abc123",
+        "build_id": "B-01",
+        "test_ref": "T-01",
+        "artifact_digest": "sha256:example"
+      },
+      "validate_at": "Pipeline y motor de política",
+      "validation": "Pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes"
+    },
+    {
+      "id": "F02",
+      "from": "Pipeline y motor de política",
+      "to": "Entorno de despliegue",
+      "interface": "API de despliegue por digest",
+      "example": {
+        "release_id": "REL-01",
+        "digest": "sha256:example",
+        "decision": "allow",
+        "policy_version": "p1"
+      },
+      "validate_at": "Entorno de despliegue",
+      "validation": "Deployer verifica que digest promovido coincide con evaluado"
+    },
+    {
+      "id": "F03",
+      "from": "Pipeline y motor de política",
+      "to": "Repositorio de código",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Pipeline y motor de política",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Pipeline y motor de política",
+    "parameters": {
+      "required_checks": "contextual",
+      "promotion_by": "digest",
+      "exception_expiry": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Se sustituye artefacto después del escaneo",
+      "expected": "No promover; mismatch de digest",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

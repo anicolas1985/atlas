@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Escáner",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Escáner e inventario<br/>datos de hallazgos"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Motor de riesgo",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Backlog",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog de remediación<br/>dueño, plazo y retest",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "hallazgos del escáner",
+      "vista": "principal",
+      "interfaz": "Exportación autenticada de hallazgos",
+      "campos": "asset_id, cve, exposure, exploit_status, criticality",
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Los críticos esperan detrás de los demás",
+          "mitigacion": "Priorizar por exposición y explotación",
+          "parametros": [
+            "Plazos por riesgo"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un falso positivo o una coincidencia errónea de versión",
+          "mitigacion": "Verificar versión y controles",
+          "parametros": [
+            "Plazos por riesgo"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "ticket y retest",
+      "vista": "principal",
+      "interfaz": "Ticket y retest",
+      "campos": "finding_id, priority, owner, retest_status",
+      "clasificacion": "🔒 interno",
+      "validacion": "El dueño corrige y el verificador confirma la versión y la exposición.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un hallazgo se cierra sin comprobar",
+          "mitigacion": "Cierre solo tras retest",
+          "parametros": [
+            "Cierre solo con retest"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción permanente deja la vulnerabilidad abierta",
+          "mitigacion": "Excepción con dueño y vencimiento",
+          "parametros": [
+            "Excepciones autorizadas con vencimiento"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El escáner entrega hallazgos (F01) y el motor genera tickets y verifica el cierre (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

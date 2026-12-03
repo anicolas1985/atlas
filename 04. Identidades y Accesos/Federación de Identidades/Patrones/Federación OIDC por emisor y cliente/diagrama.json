@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Una aplicación acepta tokens de «cualquier proveedor OIDC conocido». Un atacante monta su propio emisor, crea una cuenta con el correo de la víctima y obtiene un token firmado y válido. La aplicación vincula las cuentas por correo y le abre la sesión de la víctima.",
+    "idea": "La aplicación acepta solo emisores de una lista explícita y exige el flujo de código con PKCE, estado y nonce. Valida firma, emisor, audiencia y expiración del token, y vincula la cuenta por la pareja emisor y sujeto, nunca por un correo mutable. La sesión es local y del lado del servidor."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Aceptar solo emisores conocidos",
+      "pregunta": "¿El emisor está en la lista?",
+      "si_falla": "emisores falsos.",
+      "controles": [
+        {
+          "nombre": "Lista explícita de emisores",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Proteger el código",
+      "pregunta": "¿El código solo lo canjea quien lo pidió?",
+      "si_falla": "código robado.",
+      "controles": [
+        {
+          "nombre": "Dirección de retorno exacta",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "PKCE con S256",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Validar el token",
+      "pregunta": "¿Firma, emisor, audiencia, vigencia y nonce?",
+      "si_falla": "tokens ajenos o repetidos.",
+      "controles": [
+        {
+          "nombre": "Validación del token de identidad",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Vincular y registrar",
+      "pregunta": "¿La cuenta se vincula por emisor y sujeto?",
+      "si_falla": "toma de cuenta.",
+      "controles": [
+        {
+          "nombre": "Vínculo por emisor y sujeto",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Emisor falso",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Código interceptado",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Token ajeno o vencido",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Toma de cuenta por correo",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 · IA-13, IA-8, IA-4, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API2:2023 Broken Authentication",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

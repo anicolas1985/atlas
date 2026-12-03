@@ -1,0 +1,87 @@
+{
+  "nombre": "Envelope encryption con clave administrada",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Dato alterado",
+      "preparacion": "Modificar un byte del dato cifrado de laboratorio",
+      "criterio": "El descifrado falla",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Algoritmo autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar el cifrado o sus datos asociados en una copia de laboratorio.",
+        "Esperado: la autenticación falla y no se usa el dato."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Nonce repetido",
+      "preparacion": "Cifrar dos datos con el mismo nonce y clave",
+      "criterio": "La biblioteca lo impide o lo detecta",
+      "evidencia": "Registro de la biblioteca",
+      "modo": "manual",
+      "parametros": [
+        "Nonce único por clave"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cifrar dos datos de laboratorio con el mismo nonce y clave.",
+        "Esperado: se impide o se detecta."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Propósito distinto",
+      "preparacion": "Usar una clave para otro propósito",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio de claves",
+      "modo": "manual",
+      "parametros": [
+        "Clave administrada por propósito"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir con una identidad de laboratorio una clave de otro propósito.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Búsqueda en registros",
+      "preparacion": "Buscar claves y datos en claro en los registros de laboratorio",
+      "criterio": "No aparecen",
+      "evidencia": "Registros de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Material de claves fuera de los registros"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar material de claves en los registros de laboratorio.",
+        "Esperado: no aparece."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

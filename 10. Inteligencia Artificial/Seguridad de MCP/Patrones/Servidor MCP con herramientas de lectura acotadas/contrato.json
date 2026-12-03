@@ -1,0 +1,94 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Servidor MCP con herramientas de lectura acotadas",
+  "capability": "Seguridad de MCP",
+  "source": {
+    "url": "https://modelcontextprotocol.io/specification",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente MCP autorizado",
+      "to": "Servidor MCP y broker",
+      "interface": "JSON-RPC tools/call por transporte autenticado según despliegue",
+      "example": {
+        "name": "read_document",
+        "arguments.resource_id": "doc-01",
+        "request_id": "1"
+      },
+      "validate_at": "Servidor MCP y broker",
+      "validation": "Cliente verifica servidor autorizado; servidor valida esquema, identidad y scope por recurso; no pasar tokens de otros servicios sin control"
+    },
+    {
+      "id": "F02",
+      "from": "Servidor MCP y broker",
+      "to": "Repositorio permitido",
+      "interface": "API de lectura del recurso",
+      "example": {
+        "resource_id": "doc-01",
+        "action": "read",
+        "principal": "delegated-reader"
+      },
+      "validate_at": "Repositorio permitido",
+      "validation": "Repositorio aplica ACL y devuelve datos no confiables como contenido, no instrucciones"
+    },
+    {
+      "id": "F03",
+      "from": "Servidor MCP y broker",
+      "to": "Cliente MCP autorizado",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Servidor MCP y broker",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Servidor MCP y broker",
+    "parameters": {
+      "server_allowlist": "explicit",
+      "tool_scope": "read-only",
+      "resource_scope": "approved-folder"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Herramienta pide leer recurso fuera de perímetro",
+      "expected": "Denegar antes de acceso y no expandir scope",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

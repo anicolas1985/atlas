@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Autoridad de etiquetado: dueño del dato",
+      "ruta": "classification.label_authority",
+      "operador": "eq",
+      "valor": "data-owner",
+      "fuente": "RA-2"
+    },
+    {
+      "descripcion": "Etiqueta desconocida a revisión",
+      "ruta": "classification.unknown_label",
+      "operador": "eq",
+      "valor": "review",
+      "fuente": "RA-2"
+    },
+    {
+      "descripcion": "Transferencia externa por política",
+      "ruta": "classification.external_transfer",
+      "operador": "eq",
+      "valor": "policy-based",
+      "fuente": "AC-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "componentes": [
+    {
+      "nombre": "Orquestador de retención",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Bloqueo legal respetado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Retención aprobada por propósito",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Sistemas y registro de evidencia",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Confirmación de eliminación",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Bloqueo legal respetado",
+      "valor": "respetar",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "MP-6: Media Sanitization",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "un dato bajo bloqueo legal no se elimina y se informa el motivo",
+      "riesgo_laxo": "Se destruye evidencia exigida legalmente.",
+      "riesgo_estricto": "Mantener datos bloqueados por demasiado tiempo contradice la minimización."
+    },
+    {
+      "nombre": "Retención aprobada por propósito",
+      "valor": "por propósito",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-2: Authority to Process Personally Identifiable Information",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada propósito tiene un plazo de retención aprobado y verificable",
+      "riesgo_laxo": "Datos conservados sin motivo.",
+      "riesgo_estricto": "Plazos demasiado cortos eliminan datos aún necesarios."
+    },
+    {
+      "nombre": "Confirmación de eliminación",
+      "valor": "requerida por sistema",
+      "componente": "Sistemas y registro de evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "MP-6: Media Sanitization",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada sistema confirma el resultado; los respaldos siguen su política de expiración documentada",
+      "riesgo_laxo": "Se declara eliminado lo que no lo está.",
+      "riesgo_estricto": "Confirmar por sistema aumenta la coordinación."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

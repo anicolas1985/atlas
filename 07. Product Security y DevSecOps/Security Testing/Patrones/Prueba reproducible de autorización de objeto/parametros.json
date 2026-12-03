@@ -1,0 +1,143 @@
+{
+  "componentes": [
+    {
+      "nombre": "Ejecutor autorizado",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Ambiente solo de laboratorio",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Aplicación de laboratorio",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos sintéticos",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de resultados",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aserción de no acceso entre tenants",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Ambiente solo de laboratorio",
+      "valor": "laboratorio",
+      "componente": "Ejecutor autorizado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-8: Penetration Testing",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la prueba se rechaza si el destino no es el laboratorio autorizado",
+      "riesgo_laxo": "La prueba corre contra producción y causa daño o fuga.",
+      "riesgo_estricto": "Restringir al laboratorio exige mantenerlo parecido a producción."
+    },
+    {
+      "nombre": "Datos sintéticos",
+      "valor": "sintéticos",
+      "componente": "Aplicación de laboratorio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-3: System Development Life Cycle",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el conjunto de datos es sintético, sin datos personales ni reales",
+      "riesgo_laxo": "Se exponen datos reales durante las pruebas.",
+      "riesgo_estricto": "Los datos sintéticos pueden no reproducir casos reales; se enriquecen con patrones."
+    },
+    {
+      "nombre": "Aserción de no acceso entre tenants",
+      "valor": "respuesta 403 o 404 y sin datos",
+      "componente": "Registro de resultados",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: Control Assessments",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la prueba espera rechazo y que el cuerpo no contenga datos del objeto ajeno",
+      "riesgo_laxo": "La prueba pasa por comprobar solo el código de respuesta.",
+      "riesgo_estricto": "Aserciones demasiado estrictas fallan por cambios inocuos de formato."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

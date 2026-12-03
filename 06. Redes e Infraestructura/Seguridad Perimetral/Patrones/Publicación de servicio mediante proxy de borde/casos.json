@@ -1,0 +1,71 @@
+{
+  "nombre": "Publicación de servicio mediante proxy de borde",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Puerto no publicado",
+      "preparacion": "Escanear el borde desde fuera",
+      "criterio": "Solo responde el 443",
+      "evidencia": "Resultado del escaneo",
+      "modo": "manual",
+      "parametros": [
+        "Puertos públicos mínimos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Escanear desde un equipo externo de laboratorio.",
+        "Esperado: solo el puerto 443 responde."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Acceso directo al backend",
+      "preparacion": "Intentar llegar directo a la dirección del backend",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Backend accesible solo desde el proxy"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un equipo externo de laboratorio, conectar directo al backend.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Administración por el camino público",
+      "preparacion": "Intentar la ruta de administración desde Internet",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del borde",
+      "modo": "manual",
+      "parametros": [
+        "Red de administración separada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar la consola de administración desde fuera en laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

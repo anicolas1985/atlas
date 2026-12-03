@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Archivo de bloqueo obligatorio",
+      "ruta": "dependencies.lockfile",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-2"
+    },
+    {
+      "descripcion": "Fuentes permitidas explícitas",
+      "ruta": "dependencies.source_allowlist",
+      "operador": "eq",
+      "valor": "explicit",
+      "fuente": "SR-3"
+    },
+    {
+      "descripcion": "Alcance del inventario",
+      "ruta": "dependencies.sbom_scope",
+      "operador": "eq",
+      "valor": "declared-and-transitive",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

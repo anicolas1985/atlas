@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Canal de notificación contractual",
+      "ruta": "vendorincident.notification_channel",
+      "operador": "eq",
+      "valor": "contractual",
+      "fuente": "SR-8"
+    },
+    {
+      "descripcion": "Clave de deduplicación",
+      "ruta": "vendorincident.dedup_key",
+      "operador": "eq",
+      "valor": "event_id",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Contacto alternativo obligatorio",
+      "ruta": "vendorincident.fallback_contact",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IR-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

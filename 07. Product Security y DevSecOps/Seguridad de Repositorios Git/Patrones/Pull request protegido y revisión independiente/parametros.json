@@ -1,0 +1,138 @@
+{
+  "componentes": [
+    {
+      "nombre": "Servicio Git",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Push directo restringido",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Revisión independiente",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Revisión obsoleta descartada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Verificaciones definidas por política",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Push directo restringido",
+      "valor": "restringido",
+      "componente": "Servicio Git",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la rama protegida no acepta subidas directas, tampoco de administradores",
+      "riesgo_laxo": "Cambios sin revisión llegan a producción.",
+      "riesgo_estricto": "Impedirlo también a administradores retrasa emergencias; se prevé una vía auditada."
+    },
+    {
+      "nombre": "Revisión independiente",
+      "valor": "persona distinta del autor",
+      "componente": "Servicio Git",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: Separation of Duties",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "al menos una aprobación de una persona distinta del autor y con permiso sobre el código",
+      "riesgo_laxo": "El autor aprueba su propio cambio.",
+      "riesgo_estricto": "Equipos muy pequeños no tienen revisor disponible; se define un sustituto."
+    },
+    {
+      "nombre": "Revisión obsoleta descartada",
+      "valor": "ante cambio relevante",
+      "componente": "Servicio Git",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "una revisión se descarta si cambia el código aprobado",
+      "riesgo_laxo": "Se aprueba una versión y se fusiona otra.",
+      "riesgo_estricto": "Descartar por cualquier cambio obliga a revisar de nuevo cambios mínimos."
+    },
+    {
+      "nombre": "Verificaciones definidas por política",
+      "valor": "según el riesgo",
+      "componente": "Servicio Git",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: Developer Testing and Evaluation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "las verificaciones obligatorias dependen del riesgo del repositorio y se ejecutan sobre el commit que se fusiona",
+      "riesgo_laxo": "Se fusiona sin pruebas o con resultados de otro commit.",
+      "riesgo_estricto": "Exigir todo a todos frena y empuja a evadir."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

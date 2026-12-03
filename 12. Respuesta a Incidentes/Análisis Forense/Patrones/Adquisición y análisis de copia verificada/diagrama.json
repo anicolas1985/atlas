@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un analista inicia el análisis directamente sobre el disco original del servidor afectado. Los accesos que realiza alteran las marcas de tiempo y ejecuta una herramienta que escribe en el disco. Después no puede demostrar que el contenido original no cambió: la evidencia pierde su valor.",
+    "idea": "El custodio verifica la autorización y el método, adquiere una imagen con su hash y protege el original en solo lectura. El análisis se hace sobre una copia de trabajo en un entorno aislado; antes de empezar se verifica que el hash coincida con el manifiesto, y se registran método y herramientas para que otra persona pueda reproducir el hallazgo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Autorizar y adquirir",
+      "pregunta": "¿Con qué método?",
+      "si_falla": "adquisiciones sin respaldo.",
+      "controles": [
+        {
+          "nombre": "Verificación de hash",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Proteger el original",
+      "pregunta": "¿Se puede alterar?",
+      "si_falla": "evidencia sin valor.",
+      "controles": [
+        {
+          "nombre": "Original en solo lectura",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Analizar aislado",
+      "pregunta": "¿Dónde se analiza?",
+      "si_falla": "contaminación.",
+      "controles": [
+        {
+          "nombre": "Análisis en entorno aislado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Se puede reproducir?",
+      "si_falla": "hallazgos sin respaldo.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "El original se altera durante la adquisición",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "No se puede demostrar quién adquirió qué",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La copia de trabajo difiere de la adquirida",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El análisis filtra datos o toca la red",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

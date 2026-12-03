@@ -1,0 +1,87 @@
+{
+  "nombre": "Separación de configuración y secretos",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Secreto en configuración",
+      "preparacion": "Subir una variable de laboratorio con forma de secreto",
+      "criterio": "El pipeline falla",
+      "evidencia": "Registro del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Secretos en configuración denegados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Subir una variable sintética con forma de clave al repositorio de configuración de laboratorio.",
+        "Esperado: el pipeline falla y no se fusiona."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Variable sin entorno",
+      "preparacion": "Cargar una variable sin ámbito",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Ámbito de entorno explícito"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar una variable de laboratorio sin entorno declarado.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Valores en el registro",
+      "preparacion": "Arrancar la aplicación con una variable de laboratorio sensible",
+      "criterio": "El valor no aparece en el registro",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Valores en registros por lista permitida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Arrancar la aplicación de laboratorio con una variable sintética sensible.",
+        "Esperado: el registro nunca contiene el valor."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Secreto por referencia",
+      "preparacion": "Revisar la configuración inyectada",
+      "criterio": "Solo hay referencias",
+      "evidencia": "Configuración inyectada",
+      "modo": "manual",
+      "parametros": [
+        "Recuperación del secreto por canal aparte"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Inspeccionar la configuración inyectada en el entorno de laboratorio.",
+        "Esperado: contiene referencias; los valores se obtienen aparte."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Perfil restringido obligatorio",
+      "ruta": "containers.enforce",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Versión de política fijada",
+      "ruta": "containers.version",
+      "operador": "eq",
+      "valor": "pin-to-supported-minor",
+      "fuente": "CM-2"
+    },
+    {
+      "descripcion": "Excepciones explícitas",
+      "ruta": "containers.exceptions",
+      "operador": "eq",
+      "valor": "explicit",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

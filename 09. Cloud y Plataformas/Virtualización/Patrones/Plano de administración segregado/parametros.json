@@ -1,0 +1,164 @@
+{
+  "componentes": [
+    {
+      "nombre": "Consola y firewall de gestión",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Red de gestión separada",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Permisos mínimos por rol",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Doble aprobación en cambios sensibles",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Hipervisor y VM",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Gestión directa desde invitados denegada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Red de gestión separada",
+      "valor": "separada",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17: Remote Access",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la gestión usa una red propia, accesible solo desde estaciones autorizadas",
+      "riesgo_laxo": "La consola queda al alcance de equipos comprometidos.",
+      "riesgo_estricto": "Una red separada requiere puestos y rutas específicos."
+    },
+    {
+      "nombre": "Permisos mínimos por rol",
+      "valor": "mínimo privilegio",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: Account Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada administrador tiene solo los permisos de su función",
+      "riesgo_laxo": "Una cuenta comprometida controla todo.",
+      "riesgo_estricto": "Demasiados roles complican la operación."
+    },
+    {
+      "nombre": "Gestión directa desde invitados denegada",
+      "valor": "denegar",
+      "componente": "Hipervisor y VM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-39: Process Isolation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "las máquinas invitadas no tienen ruta ni credenciales hacia el plano de gestión",
+      "riesgo_laxo": "Un invitado comprometido toma el hipervisor.",
+      "riesgo_estricto": "Algunas integraciones de herramientas del invitado necesitan canales acotados."
+    },
+    {
+      "nombre": "Doble aprobación en cambios sensibles",
+      "valor": "requerida",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: Separation of Duties",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "operaciones destructivas o de configuración global exigen una segunda aprobación",
+      "riesgo_laxo": "Un cambio erróneo o malicioso de una persona afecta a todo.",
+      "riesgo_estricto": "Retrasa cambios urgentes; se prevé una vía auditada."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

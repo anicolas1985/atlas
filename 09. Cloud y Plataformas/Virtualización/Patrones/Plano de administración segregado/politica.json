@@ -1,0 +1,46 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Red de gestión separada",
+      "ruta": "virtualization.management_network",
+      "operador": "eq",
+      "valor": "separate",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Permisos mínimos por rol",
+      "ruta": "virtualization.rbac",
+      "operador": "eq",
+      "valor": "least-privilege",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Gestión directa desde invitados denegada",
+      "ruta": "virtualization.direct_guest_management",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Doble aprobación en cambios sensibles",
+      "ruta": "virtualization.dual_approval",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

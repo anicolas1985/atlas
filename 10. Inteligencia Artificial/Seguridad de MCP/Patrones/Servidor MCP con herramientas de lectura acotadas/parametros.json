@@ -1,0 +1,248 @@
+{
+  "componentes": [
+    {
+      "nombre": "Cliente MCP",
+      "artefactos": [
+        {
+          "nombre": "Lista de servidores y reaprobación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Servidor no listado",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Cambio de herramienta",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "Servidor MCP",
+      "artefactos": [
+        {
+          "nombre": "Alcance, validación y límites",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Lectura válida",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Recorrido de rutas",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Herramienta no expuesta",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Reenvío de token",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Respuesta excesiva",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Tratamiento del contenido",
+      "artefactos": [
+        {
+          "nombre": "Marcado como dato",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Instrucción dentro de un documento",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Telemetría y registro",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro sin contenido",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Lista de servidores",
+      "valor": "explícita",
+      "componente": "Cliente MCP",
+      "fundamento": [
+        {
+          "marco": "Especificación de MCP",
+          "clausula": "seguridad y autorización (versión y cláusula sin contrastar)",
+          "enlace": "https://modelcontextprotocol.io/specification"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V04",
+      "recomendado": "el cliente solo se conecta a servidores de una lista gobernada con dueño",
+      "riesgo_laxo": "Se conecta a servidores no revisados o falsos.",
+      "riesgo_estricto": "Cada servidor nuevo exige una revisión."
+    },
+    {
+      "nombre": "Cambio de definición de herramientas",
+      "valor": "reaprobación requerida",
+      "componente": "Cliente MCP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un cambio en la descripción o el esquema de una herramienta exige reaprobar antes de usarla",
+      "riesgo_laxo": "Una herramienta aprobada cambia de comportamiento sin que nadie lo note.",
+      "riesgo_estricto": "Fricción en cada actualización del servidor."
+    },
+    {
+      "nombre": "Alcance de las herramientas",
+      "valor": "solo lectura",
+      "componente": "Servidor MCP",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM",
+          "clausula": "agencia excesiva (sin contrastar)",
+          "enlace": "https://genai.owasp.org/llm-top-10/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V03",
+      "recomendado": "solo herramientas de lectura en este patrón; las que escriben o ejecutan requieren otro patrón",
+      "riesgo_laxo": "Una herramienta de escritura amplía mucho el daño de una manipulación del modelo.",
+      "riesgo_estricto": "Casos de uso que necesitan escribir quedan fuera."
+    },
+    {
+      "nombre": "Alcance del recurso",
+      "valor": "carpeta aprobada",
+      "componente": "Servidor MCP",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 Access Enforcement; SI-10 Information Input Validation (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "validar cada resource_id contra la carpeta aprobada y rechazar recorridos de ruta",
+      "riesgo_laxo": "El servidor lee fuera del perímetro.",
+      "riesgo_estricto": "Mover documentos obliga a actualizar el perímetro."
+    },
+    {
+      "nombre": "Reenvío del token del cliente",
+      "valor": "prohibido",
+      "componente": "Servidor MCP",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8707",
+          "clausula": "indicadores de recurso (sin contrastar la sección)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8707.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V05",
+      "recomendado": "el servidor no reenvía el token del cliente; usa su identidad y exige tokens emitidos para él (audiencia)",
+      "riesgo_laxo": "El repositorio acepta un token que no era para el servidor (confused deputy).",
+      "riesgo_estricto": "Hay que gestionar la identidad del servidor."
+    },
+    {
+      "nombre": "Identidad del servidor",
+      "valor": "identidad delegada con permiso mínimo",
+      "componente": "Servidor MCP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "identidad propia con acceso solo a la carpeta aprobada",
+      "riesgo_laxo": "Una identidad amplia expone todo si el servidor se compromete.",
+      "riesgo_estricto": "Más identidades que administrar."
+    },
+    {
+      "nombre": "Contenido como dato no confiable",
+      "valor": "marcado y acotado",
+      "componente": "Tratamiento del contenido",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM",
+          "clausula": "inyección de instrucciones (sin contrastar)",
+          "enlace": "https://genai.owasp.org/llm-top-10/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V06",
+      "recomendado": "marcar el contenido como dato y no como instrucción; no reduce a cero la inyección, por eso solo lectura",
+      "riesgo_laxo": "El contenido de un documento manipula al modelo.",
+      "riesgo_estricto": "Marcar puede reducir la utilidad de algunos documentos."
+    },
+    {
+      "nombre": "Tamaño máximo de respuesta",
+      "valor": "256 KiB",
+      "componente": "Servidor MCP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "acotado según el contexto del modelo y el recurso (criterio de ingeniería)",
+      "riesgo_laxo": "Una respuesta enorme agota el contexto o la memoria.",
+      "riesgo_estricto": "Un límite bajo corta documentos legítimos."
+    },
+    {
+      "nombre": "Timeout de la solicitud",
+      "valor": "5000 ms",
+      "componente": "Servidor MCP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "corto; acorde con el repositorio (criterio de ingeniería)",
+      "riesgo_laxo": "Un repositorio lento retiene conexiones.",
+      "riesgo_estricto": "Un timeout muy corto falla con documentos grandes."
+    },
+    {
+      "nombre": "Cuota por cliente",
+      "valor": "60 por minuto",
+      "componente": "Servidor MCP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "por cliente según la capacidad del repositorio (hipótesis)",
+      "riesgo_laxo": "Un cliente manipulado vacía el repositorio.",
+      "riesgo_estricto": "Bloquea consultas legítimas en ráfaga."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "contenido y tokens",
+      "componente": "Telemetría y registro",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "nunca registrar el contenido del documento ni tokens",
+      "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con referencias al recurso."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "nombre": "Baseline de sistema operativo con verificación de drift",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Root directo",
+      "preparacion": "Habilitar el acceso directo de root en un host de laboratorio",
+      "criterio": "Se detecta la desviación",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Acceso directo de root denegado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Habilitar el acceso directo de root en un host de laboratorio.",
+        "Esperado: el verificador detecta el desvío."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Archivo correcto, servicio distinto",
+      "preparacion": "Cambiar la opción solo en tiempo de ejecución",
+      "criterio": "Se detecta",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de la configuración efectiva"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar la opción solo en memoria en el host de laboratorio.",
+        "Esperado: se detecta porque la configuración efectiva difiere."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Cambio que bloquea",
+      "preparacion": "Aplicar una opción que bloquea el acceso",
+      "criterio": "Se revierte",
+      "evidencia": "Registro del gestor",
+      "modo": "manual",
+      "parametros": [
+        "Reversión obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar en laboratorio una opción que bloquea el acceso y revertir.",
+        "Esperado: el acceso legítimo se recupera."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Cliente ACME",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Cliente ACME<br/>pide certificados"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "CA",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ CA<br/>verifica control e identificador"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Endpoint",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Endpoint TLS<br/>instala y valida la cadena",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "orden, desafío y solicitud",
+      "vista": "principal",
+      "interfaz": "HTTPS ACME con orden y desafío",
+      "campos": "identifier, order_ref, csr, challenge",
+      "clasificacion": "🔒 interno",
+      "validacion": "La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Se emite un certificado a quien no controla el dominio",
+          "mitigacion": "Desafío que demuestra control",
+          "parametros": [
+            "Desafío de control del identificador"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La clave privada se copia o se envía a otros",
+          "mitigacion": "Clave privada protegida localmente",
+          "parametros": [
+            "Clave privada local protegida"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "certificado emitido",
+      "vista": "principal",
+      "interfaz": "Descarga y despliegue del certificado",
+      "campos": "cert_ref, san, not_after, chain",
+      "clasificacion": "🔒 interno",
+      "validacion": "El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El certificado caduca sin renovarse",
+          "mitigacion": "Renovación anticipada según riesgo",
+          "parametros": [
+            "Renovación anticipada"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se instala un certificado que no corresponde a la clave",
+          "mitigacion": "Comprobar correspondencia antes de desplegar",
+          "parametros": [
+            "Clave privada local protegida"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El cliente pide la emisión (F01) y el endpoint instala el certificado (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

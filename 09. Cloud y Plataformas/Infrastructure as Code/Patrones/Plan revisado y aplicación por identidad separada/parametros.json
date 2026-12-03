@@ -1,0 +1,169 @@
+{
+  "componentes": [
+    {
+      "nombre": "Runner de plan y gate",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Estado cifrado y bloqueado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Aplicación del mismo plan",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Plan con política de exposición",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Proveedor cloud",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Identidad de aplicación restringida",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Estado cifrado y bloqueado",
+      "valor": "cifrado y con bloqueo",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: Protection of Information at Rest",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el estado se guarda cifrado, con acceso mínimo y bloqueo contra aplicaciones concurrentes",
+      "riesgo_laxo": "El estado filtra secretos o se corrompe por cambios simultáneos.",
+      "riesgo_estricto": "El bloqueo puede dejar un cambio atascado; se prevé liberación auditada."
+    },
+    {
+      "nombre": "Aplicación del mismo plan",
+      "valor": "mismo digest",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: Access Restrictions for Change",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "solo se aplica el plan cuyo digest fue aprobado",
+      "riesgo_laxo": "Se aplica algo distinto de lo revisado.",
+      "riesgo_estricto": "Cambios menores obligan a repetir la revisión."
+    },
+    {
+      "nombre": "Identidad de aplicación restringida",
+      "valor": "separada y acotada",
+      "componente": "Proveedor cloud",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: Separation of Duties",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la identidad que aplica es distinta de la de quien propone y solo tiene lo necesario para ese cambio",
+      "riesgo_laxo": "Un cambio comprometido controla toda la cuenta.",
+      "riesgo_estricto": "Permisos muy ajustados requieren mantenimiento por proyecto."
+    },
+    {
+      "nombre": "Plan con política de exposición",
+      "valor": "evaluación obligatoria",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: Developer Testing and Evaluation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el plan se evalúa con políticas que bloquean exposición pública no autorizada",
+      "riesgo_laxo": "Un cambio inocuo expone recursos.",
+      "riesgo_estricto": "Políticas muy generales producen falsos positivos."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

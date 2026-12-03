@@ -1,0 +1,135 @@
+{
+  "nombre": "Triage y escalamiento de alerta",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Alerta sin dueño",
+      "preparacion": "Inyectar una alerta de laboratorio y comprobar que queda con dueño",
+      "criterio": "Entra a la cola con responsable",
+      "evidencia": "Cola de triage",
+      "modo": "manual",
+      "parametros": [
+        "Alerta sin dueño no permitida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una alerta de laboratorio.",
+        "Esperado: entra a la cola y se le asigna un responsable; no hay alertas sin dueño."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Prioridad con contexto",
+      "preparacion": "Alerta sobre un activo crítico y un usuario administrador",
+      "criterio": "Se enriquece y recibe prioridad alta",
+      "evidencia": "Alerta enriquecida",
+      "modo": "manual",
+      "parametros": [
+        "Enriquecimiento previo al triage"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una alerta sobre un activo de laboratorio marcado como crítico y un usuario administrador.",
+        "Esperado: el contexto aparece y la prioridad es alta; sin contexto, se marca."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Plazo por prioridad",
+      "preparacion": "Comprobar que cada nivel recibe su plazo",
+      "criterio": "Cada alerta lleva el plazo de su prioridad",
+      "evidencia": "Cola de triage",
+      "modo": "manual",
+      "parametros": [
+        "Plazos por prioridad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar alertas de cada prioridad.",
+        "Esperado: cada una recibe el plazo configurado para su nivel."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Escalamiento por plazo",
+      "preparacion": "Dejar vencer el plazo de una alerta P1 de laboratorio",
+      "criterio": "Escala a la persona siguiente",
+      "evidencia": "Registro de escalamiento",
+      "modo": "manual",
+      "parametros": [
+        "Escalamiento automático"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar sin atender una alerta P1 de laboratorio hasta que venza el plazo.",
+        "Esperado: escala de forma automática a la siguiente persona."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Responsable nombrado",
+      "preparacion": "Escalar una alerta fuera de horario",
+      "criterio": "Se notifica a la persona de guardia",
+      "evidencia": "Registro de guardia",
+      "modo": "manual",
+      "parametros": [
+        "Responsable nombrado y guardia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Escalar una alerta de laboratorio fuera del horario habitual.",
+        "Esperado: la persona de guardia, nombrada, recibe el aviso."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Cierre con motivo",
+      "preparacion": "Intentar cerrar un caso sin motivo",
+      "criterio": "Se rechaza el cierre",
+      "evidencia": "Registro de casos",
+      "modo": "manual",
+      "parametros": [
+        "Motivo de cierre obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cerrar un caso de laboratorio sin indicar el motivo.",
+        "Esperado: el sistema lo rechaza; con motivo, el cierre se registra y retroalimenta a detección."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de V01 a V06",
+      "criterio": "Referencias a la evidencia, sin credenciales ni datos completos",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y cargas completas en los casos.",
+        "Esperado: ninguna aparece; sí hay referencias a la evidencia, decisión y responsable."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Notificación de P1",
+      "preparacion": "Generar una alerta P1 de laboratorio",
+      "criterio": "La dirección es notificada por el canal acordado",
+      "evidencia": "Registro de notificaciones",
+      "modo": "manual",
+      "parametros": [
+        "Notificación a la dirección en P1"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una alerta P1 de laboratorio.",
+        "Esperado: la dirección recibe la notificación por el canal acordado."
+      ]
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Original en solo lectura",
+      "ruta": "forensics.original",
+      "operador": "eq",
+      "valor": "read-only",
+      "fuente": "AU-9"
+    },
+    {
+      "descripcion": "Verificación de hash",
+      "ruta": "forensics.hash",
+      "operador": "eq",
+      "valor": "SHA-256-example",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Análisis en entorno aislado",
+      "ruta": "forensics.analysis",
+      "operador": "eq",
+      "valor": "isolated",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "capability": "Seguridad Perimetral",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Solicitud externa",
+        "protocolo",
+        "destino"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Firewall/WAF valida ruta, protocolo y política",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Tráfico filtrado",
+        "evento de borde"
+      ],
+      "validation": "backend no confía por origen"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Puertos, reglas WAF, origen permitido",
+    "values": "contextual_not_corporate",
+    "failure": "Acceso directo no autorizado: bloquear"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "SC-7",
+      "SI-10",
+      "SI-4"
+    ],
+    "related_sources": [
+      "NIST SP 800-207",
+      "IETF RFC según interfaz"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Acceso directo no autorizado",
+      "expected": "Acceso directo no autorizado: bloquear",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

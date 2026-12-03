@@ -1,0 +1,154 @@
+{
+  "componentes": [
+    {
+      "nombre": "Broker y gestión de app",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Alcance solo de la aplicación",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Recolección de datos personales mínima",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Borrado selectivo de datos laborales",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Aplicación corporativa",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Restricción de exportación",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Alcance solo de la aplicación",
+      "valor": "solo la aplicación",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-19: Access Control for Mobile Devices",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-20: Use of External Systems",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la empresa administra la aplicación y sus datos, no el dispositivo completo",
+      "riesgo_laxo": "Se pide control total del dispositivo y las personas lo rechazan o lo evaden.",
+      "riesgo_estricto": "Un alcance muy acotado limita lo que se puede exigir de postura."
+    },
+    {
+      "nombre": "Recolección de datos personales mínima",
+      "valor": "mínima",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-2: Authority to Process Personally Identifiable Information",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "recolectar solo lo necesario para evaluar la postura, sin contenidos ni ubicación personal",
+      "riesgo_laxo": "Se invade la privacidad y se pierde confianza.",
+      "riesgo_estricto": "Recolectar poco limita señales de riesgo."
+    },
+    {
+      "nombre": "Borrado selectivo de datos laborales",
+      "valor": "solo datos administrados",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "MP-6: Media Sanitization",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "al revocar el acceso se borran los datos laborales y no los personales",
+      "riesgo_laxo": "Datos laborales quedan en dispositivos de ex empleados.",
+      "riesgo_estricto": "Un borrado total destruye datos personales y genera conflictos."
+    },
+    {
+      "nombre": "Restricción de exportación",
+      "valor": "según clasificación",
+      "componente": "Aplicación corporativa",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: Information Flow Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "la exportación y copia se limitan según la clasificación del dato",
+      "riesgo_laxo": "Los datos salen a nubes y aplicaciones personales.",
+      "riesgo_estricto": "Restringir de más impide el trabajo y empuja a canales no administrados."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

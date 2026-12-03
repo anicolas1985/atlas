@@ -1,0 +1,143 @@
+{
+  "componentes": [
+    {
+      "nombre": "Resolver recursivo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Resolvers autorizados",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Validación DNSSEC",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Respuesta inválida como error",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Registro de consultas",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Resolvers autorizados",
+      "valor": "lista explícita",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-20: Secure Name/Address Resolution Service (Authoritative Source)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-21: Secure Name/Address Resolution Service (Recursive or Caching Resolver)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "los clientes consultan solo resolvers de una lista; el firewall bloquea el DNS hacia el resto",
+      "riesgo_laxo": "Se evaden los controles y la visibilidad.",
+      "riesgo_estricto": "Casos legítimos de resolver externo (servicios cloud) requieren excepción."
+    },
+    {
+      "nombre": "Validación DNSSEC",
+      "valor": "habilitada",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-20: Secure Name/Address Resolution Service (Authoritative Source)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "validar la cadena DNSSEC de las zonas firmadas",
+      "riesgo_laxo": "Respuestas manipuladas se aceptan.",
+      "riesgo_estricto": "Zonas mal firmadas del exterior fallan; se vigila y se informa."
+    },
+    {
+      "nombre": "Respuesta inválida como error",
+      "valor": "SERVFAIL",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-21: Secure Name/Address Resolution Service (Recursive or Caching Resolver)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "una respuesta inválida se devuelve como error, no se entrega al cliente",
+      "riesgo_laxo": "El cliente recibe una respuesta manipulada.",
+      "riesgo_estricto": "Un fallo de firma legítimo causa indisponibilidad; se coordina con el dueño de la zona."
+    },
+    {
+      "nombre": "Registro de consultas",
+      "valor": "retención definida",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: Audit Record Generation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "registrar las consultas con retención y acceso acotados, para detectar anomalías",
+      "riesgo_laxo": "Exfiltración y comunicación de malware pasan inadvertidas.",
+      "riesgo_estricto": "El registro de consultas es un dato personal sensible; se limita el acceso."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

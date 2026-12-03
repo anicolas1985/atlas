@@ -1,0 +1,101 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Catálogo explícito de rutas",
+      "ruta": "gateway.route_catalog",
+      "operador": "eq",
+      "valor": "explicit_allowlist",
+      "fuente": "OWASP API5:2023"
+    },
+    {
+      "descripcion": "Ruta desconocida responde 404",
+      "ruta": "gateway.unknown_route_status",
+      "operador": "eq",
+      "valor": 404
+    },
+    {
+      "descripcion": "Método desconocido responde 405",
+      "ruta": "gateway.unknown_method_status",
+      "operador": "eq",
+      "valor": 405
+    },
+    {
+      "descripcion": "Administración separada",
+      "ruta": "gateway.admin_separate_gateway",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5, AC-6"
+    },
+    {
+      "descripcion": "Denegación por defecto",
+      "ruta": "authorization.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "NIST AC-3"
+    },
+    {
+      "descripcion": "Roles del contexto verificado",
+      "ruta": "authorization.roles_source",
+      "operador": "eq",
+      "valor": "verified_token_claims"
+    },
+    {
+      "descripcion": "No se acepta rol del cuerpo",
+      "ruta": "authorization.accept_role_from_request_body",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Caché de decisiones acotada",
+      "ruta": "authorization.decision_cache_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        0,
+        300
+      ]
+    },
+    {
+      "descripcion": "Autenticación reciente para operaciones sensibles",
+      "ruta": "sensitive_operations.max_auth_age_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        900
+      ],
+      "fuente": "RFC 9470"
+    },
+    {
+      "descripcion": "Aprobación dual exigida",
+      "ruta": "sensitive_operations.require_dual_approval",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5"
+    },
+    {
+      "descripcion": "Límite de flujo sensible definido",
+      "ruta": "business_flows.rate_limit_per_user_per_day",
+      "operador": "ge",
+      "valor": 1,
+      "fuente": "OWASP API6:2023"
+    },
+    {
+      "descripcion": "Se bloquea al superar el límite",
+      "ruta": "business_flows.block_on_exceed",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La telemetría excluye secretos y cuerpo",
+      "ruta": "telemetry.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "authorization_header",
+        "access_token",
+        "request_body"
+      ]
+    },
+    {
+      "descripcion": "La telemetría no registra el cuerpo",
+      "ruta": "telemetry.fields",
+      "operador": "no_contiene",
+      "valor": "request_body"
+    }
+  ]
+}

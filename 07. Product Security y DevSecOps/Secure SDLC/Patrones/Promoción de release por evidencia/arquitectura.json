@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Código y build",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Repositorio de código<br/>evidencia aún no verificada"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Política",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Despliegue",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Entorno de despliegue<br/>solo el digest decidido",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evidencia de build y pruebas",
+      "vista": "principal",
+      "interfaz": "Evento Git y artefactos de prueba",
+      "campos": "commit, build_id, test_ref, artifact_digest",
+      "clasificacion": "🔒 interno",
+      "validacion": "El pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se sustituye el artefacto después del escaneo",
+          "mitigacion": "Vincular la evidencia al digest",
+          "parametros": [
+            "Promoción por digest"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se promueve con una excepción vencida",
+          "mitigacion": "Excepciones con vencimiento obligatorio",
+          "parametros": [
+            "Vencimiento de excepciones"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "despliegue por digest",
+      "vista": "principal",
+      "interfaz": "API de despliegue por digest",
+      "campos": "release_id, digest, decision, policy_version",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El desplegador verifica que el digest promovido coincide con el evaluado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se despliega una etiqueta mutable distinta a la evaluada",
+          "mitigacion": "Desplegar solo por digest",
+          "parametros": [
+            "Promoción por digest"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Falta un resultado requerido y se promueve igual",
+          "mitigacion": "Un resultado ausente equivale a rechazo",
+          "parametros": [
+            "Verificaciones requeridas por contexto"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El pipeline reúne la evidencia del build (F01) y decide la promoción (F02) por el digest exacto."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "componentes": [
+    {
+      "nombre": "Arquitecto de seguridad",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Disparador de revisión",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Evidencia de diseño",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Excepciones autorizadas",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Disparador de revisión",
+      "valor": "nuevo límite de confianza o dato sensible",
+      "componente": "Arquitecto de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la revisión se dispara por cada nuevo límite de confianza, destinatario externo o clase de dato sensible",
+      "riesgo_laxo": "Cambios riesgosos que nadie revisa.",
+      "riesgo_estricto": "Revisar todo cambio satura al equipo de arquitectura y retrasa las entregas."
+    },
+    {
+      "nombre": "Evidencia de diseño",
+      "valor": "diagrama y decisión versionados",
+      "componente": "Arquitecto de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-17: Developer Security and Privacy Architecture and Design",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada revisión deja un diagrama de flujo y una decisión de arquitectura versionados",
+      "riesgo_laxo": "Las decisiones solo viven en la memoria de las personas.",
+      "riesgo_estricto": "Documentar demasiado enlentece; se limita a lo necesario para decidir y auditar."
+    },
+    {
+      "nombre": "Excepciones autorizadas",
+      "valor": "con responsable y vencimiento",
+      "componente": "Arquitecto de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: Plan of Action and Milestones",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "toda excepción la autoriza quien acepta el riesgo, con motivo y fecha límite",
+      "riesgo_laxo": "Excepciones informales y permanentes.",
+      "riesgo_estricto": "Exigir autorización formal retrasa cambios urgentes; se prevé una vía rápida con revisión posterior."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

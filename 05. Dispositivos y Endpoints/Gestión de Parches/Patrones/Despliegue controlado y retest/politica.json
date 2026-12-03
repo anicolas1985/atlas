@@ -1,0 +1,46 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Despliegue por anillos",
+      "ruta": "patching.deployment_ring",
+      "operador": "eq",
+      "valor": "test-first",
+      "fuente": "SI-2"
+    },
+    {
+      "descripcion": "Reversión definida",
+      "ruta": "patching.rollback",
+      "operador": "eq",
+      "valor": "defined",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Plazo según riesgo",
+      "ruta": "patching.sla",
+      "operador": "eq",
+      "valor": "risk-based",
+      "fuente": "SI-2"
+    },
+    {
+      "descripcion": "Verificación de la versión efectiva",
+      "ruta": "patching.verify_effective_version",
+      "operador": "es_verdadero",
+      "fuente": "SI-2"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

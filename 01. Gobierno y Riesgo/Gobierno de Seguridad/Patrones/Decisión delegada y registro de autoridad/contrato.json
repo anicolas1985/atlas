@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Decisión delegada y registro de autoridad",
+  "capability": "Gobierno de Seguridad",
+  "source": {
+    "url": "https://www.nist.gov/cyberframework",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Secretaría de gobierno",
+      "to": "Comité con mandato",
+      "interface": "Expediente y flujo de aprobación",
+      "example": {
+        "decision_id": "D-001",
+        "scope": "api",
+        "authority_ref": "MAND-01",
+        "risk_ref": "R-07"
+      },
+      "validate_at": "Comité con mandato",
+      "validation": "Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos"
+    },
+    {
+      "id": "F02",
+      "from": "Comité con mandato",
+      "to": "Registro de decisiones",
+      "interface": "Acta versionada con control de acceso",
+      "example": {
+        "decision_id": "D-001",
+        "status": "approved",
+        "owner": "role-security",
+        "review_date": "2030-06-01"
+      },
+      "validate_at": "Registro de decisiones",
+      "validation": "Custodio comprueba aprobadores autorizados y preserva versión"
+    },
+    {
+      "id": "F03",
+      "from": "Comité con mandato",
+      "to": "Secretaría de gobierno",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Comité con mandato",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Comité con mandato",
+    "parameters": {
+      "delegation_registry": "required",
+      "approval_role": "mandate-defined",
+      "review_date": "required"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Aprobador sin mandato vigente",
+      "expected": "Dejar decisión pendiente y escalar; no registrar aprobación",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

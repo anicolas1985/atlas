@@ -1,0 +1,621 @@
+{
+  "componentes": [
+    {
+      "nombre": "Authorization Server",
+      "artefactos": [
+        {
+          "nombre": "Configuración del flujo OAuth",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": []
+    },
+    {
+      "nombre": "Gateway",
+      "artefactos": [
+        {
+          "nombre": "Configuración del gateway",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Contrato OpenAPI",
+          "enlace": "openapi.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Token inválido o algoritmo no permitido",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Cuota excedida",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Clave desconocida con JWKS caído",
+          "enlace": "Validacion.md"
+        }
+      ]
+    },
+    {
+      "nombre": "Backend",
+      "artefactos": [
+        {
+          "nombre": "Configuración del backend",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Contrato OpenAPI",
+          "enlace": "openapi.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Objeto de otro tenant",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Servicio de políticas no disponible",
+          "enlace": "Validacion.md"
+        },
+        {
+          "nombre": "Acceso directo desde internet",
+          "enlace": "Validacion.md"
+        }
+      ]
+    },
+    {
+      "nombre": "Base de datos",
+      "artefactos": [
+        {
+          "nombre": "Configuración de la base",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": []
+    },
+    {
+      "nombre": "Telemetría y SIEM",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones de eventos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Pérdida de telemetría",
+          "enlace": "Validacion.md"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Flujo OAuth",
+      "valor": "authorization_code",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "secciones 2 y 4 (citadas en este README)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V11",
+      "recomendado": "authorization_code con PKCE; sin implicit ni password",
+      "riesgo_laxo": "Permitir implicit o password expone tokens en el navegador o credenciales al cliente.",
+      "riesgo_estricto": "Los clientes máquina a máquina necesitan otro flujo (client_credentials): se define aparte, no se fuerza este."
+    },
+    {
+      "nombre": "Método PKCE",
+      "valor": "S256",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "secciones 2 y 4 (citadas en este README)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V11",
+      "recomendado": "S256; nunca plain ni ausente",
+      "riesgo_laxo": "Aceptar `plain` o no exigir PKCE permite usar un código de autorización interceptado.",
+      "riesgo_estricto": "Clientes antiguos sin S256 dejan de funcionar hasta actualizarse."
+    },
+    {
+      "nombre": "Redirect URI",
+      "valor": "coincidencia exacta",
+      "componente": "Authorization Server",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "secciones 2 y 4 (citadas en este README)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V11",
+      "recomendado": "coincidencia exacta, sin comodines ni prefijos",
+      "riesgo_laxo": "Comodines o prefijos permiten redirigir el código a un destino del atacante.",
+      "riesgo_estricto": "Cada entorno o puerto debe registrarse: más fricción operativa."
+    },
+    {
+      "nombre": "Vigencia del access token",
+      "valor": "300 s",
+      "componente": "Authorization Server",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V02",
+      "recomendado": "corta, del orden de minutos; el valor sale de la capacidad de revocar y de la carga (no hay valor normativo único)",
+      "riesgo_laxo": "Un token robado sirve durante más tiempo.",
+      "riesgo_estricto": "Más renovaciones: más carga y latencia en el Authorization Server, y mayor impacto si este cae."
+    },
+    {
+      "nombre": "Algoritmos permitidos",
+      "valor": "RS256",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "lista explícita de algoritmos asimétricos; nunca `none` ni HS* con clave pública (RFC 8725 3.1). RS256 es elección de este patrón, no mandato del RFC",
+      "riesgo_laxo": "Aceptar `none` o confundir algoritmos permite falsificar tokens.",
+      "riesgo_estricto": "Cambiar de algoritmo exige coordinar el Authorization Server y el Gateway."
+    },
+    {
+      "nombre": "Emisor y audiencia",
+      "valor": "iss y aud verificados",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V02",
+      "recomendado": "verificar siempre iss y aud contra valores fijos (RFC 8725 3.8 y 3.9)",
+      "riesgo_laxo": "Aceptar tokens emitidos para otro servicio (confused deputy).",
+      "riesgo_estricto": "Un error de configuración del aud rechaza todo el tráfico legítimo."
+    },
+    {
+      "nombre": "Clave JWKS desconocida",
+      "valor": "rechazar si no es verificable",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V08",
+      "recomendado": "rechazar si la clave no se puede verificar; refresco acotado, sin bucles",
+      "riesgo_laxo": "Refrescar sin límite o confiar en claves de origen arbitrario permite DoS o aceptar claves hostiles.",
+      "riesgo_estricto": "Una rotación mal coordinada genera 401 masivos hasta que la caché se actualice."
+    },
+    {
+      "nombre": "Caché del JWKS",
+      "valor": "300 s",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "acotada: lo bastante corta para que una rotación o revocación de claves se propague, y con refresco limitado para no depender del JWKS en cada petición (criterio de ingeniería)",
+      "riesgo_laxo": "Una clave comprometida o rotada sigue aceptándose hasta que expire la caché.",
+      "riesgo_estricto": "Más consultas al JWKS: carga y dependencia de su disponibilidad."
+    },
+    {
+      "nombre": "Tolerancia de reloj",
+      "valor": "30 s",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería)",
+      "riesgo_laxo": "Abre una ventana en la que se acepta un token ya vencido.",
+      "riesgo_estricto": "Desfases de reloj producen 401 intermitentes a clientes legítimos."
+    },
+    {
+      "nombre": "Cuota por sujeto",
+      "valor": "60 por minuto",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "definir por capacidad y costo de negocio; la existencia de cuota es el requisito (API4:2023), el valor es de cada API",
+      "riesgo_laxo": "Abuso, scraping y costo descontrolado.",
+      "riesgo_estricto": "Bloquea lotes y picos legítimos con 429."
+    },
+    {
+      "nombre": "Timeout de solicitud",
+      "valor": "2000 ms",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "acotado según el percentil alto de la operación legítima (criterio de ingeniería)",
+      "riesgo_laxo": "Conexiones lentas agotan recursos del Gateway.",
+      "riesgo_estricto": "Corta operaciones legítimas lentas."
+    },
+    {
+      "nombre": "Tamaño máximo de encabezados",
+      "valor": "8192 bytes",
+      "componente": "Gateway",
+      "revision": "revisada",
+      "caracter": "advisory",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "prueba": "V12",
+      "recomendado": "límite explícito y bajo para encabezados y cuerpo, ajustado al uso real (criterio de ingeniería)",
+      "riesgo_laxo": "Entradas enormes agotan memoria o CPU del Gateway.",
+      "riesgo_estricto": "Rechaza tokens grandes o cookies legítimas (error 431/400)."
+    },
+    {
+      "nombre": "Orígenes CORS permitidos",
+      "valor": "lista vacía",
+      "componente": "Gateway",
+      "revision": "revisada",
+      "caracter": "advisory",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "prueba": "V13",
+      "recomendado": "sin CORS para clientes que no son navegador; si hay una aplicación web, lista explícita de orígenes, nunca `*` con credenciales",
+      "riesgo_laxo": "Cualquier sitio puede invocar la API desde el navegador de la víctima.",
+      "riesgo_estricto": "Una aplicación web legítima queda bloqueada hasta registrar su origen."
+    },
+    {
+      "nombre": "Autorización por objeto",
+      "valor": "requerida por el patrón",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 Access Enforcement; AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "obligatoria en cada acceso a un objeto (API1:2023)",
+      "riesgo_laxo": "BOLA: un usuario lee objetos de otros.",
+      "riesgo_estricto": "Consultar el PDP por objeto agrega latencia y dependencia."
+    },
+    {
+      "nombre": "Origen del tenant",
+      "valor": "contexto de identidad verificado",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "derivado solo de la identidad verificada, nunca de un parámetro del cliente",
+      "riesgo_laxo": "El cliente elige su tenant y accede a datos ajenos.",
+      "riesgo_estricto": "Sin costo relevante."
+    },
+    {
+      "nombre": "Decisión por defecto",
+      "valor": "denegar",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "denegar ante ausencia de regla o falla del PDP (AC-3)",
+      "riesgo_laxo": "Un fallo del PDP concede acceso por defecto.",
+      "riesgo_estricto": "Si el PDP cae, el servicio queda no disponible salvo un modo de degradación autorizado."
+    },
+    {
+      "nombre": "Respuesta permitida",
+      "valor": "solo id y name",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API3:2023 Broken Object Property Level Authorization; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "allowlist explícita de campos (API3:2023)",
+      "riesgo_laxo": "Se exponen atributos internos.",
+      "riesgo_estricto": "Todo campo nuevo requiere cambiar el contrato."
+    },
+    {
+      "nombre": "Acceso directo desde internet",
+      "valor": "denegado",
+      "componente": "Backend",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "denegado; el backend solo es alcanzable desde el Gateway",
+      "riesgo_laxo": "Se evita el Gateway y con él token, cuota y esquema.",
+      "riesgo_estricto": "Diagnosticar desde fuera exige un canal de operación aparte."
+    },
+    {
+      "nombre": "Consultas parametrizadas",
+      "valor": "sí",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "siempre; sin concatenar entrada del cliente",
+      "riesgo_laxo": "Inyección de consultas.",
+      "riesgo_estricto": "Sin costo relevante."
+    },
+    {
+      "nombre": "Filtro por tenant",
+      "valor": "requerido por el patrón",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "obligatorio en toda consulta, idealmente reforzado en la base",
+      "riesgo_laxo": "Fuga entre tenants si un desarrollador olvida el filtro.",
+      "riesgo_estricto": "Las consultas administrativas necesitan otro canal con control propio."
+    },
+    {
+      "nombre": "Rol de la base",
+      "valor": "solo lectura del recurso",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "mínimo privilegio: solo lectura del recurso (AC-6)",
+      "riesgo_laxo": "Si el backend se compromete, se puede escribir o borrar.",
+      "riesgo_estricto": "Las operaciones de escritura necesitan otro rol y otra revisión."
+    },
+    {
+      "nombre": "TLS preferido y verificación de pares",
+      "valor": "1.3 con verify_peer activo",
+      "componente": "Transporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8 Transmission Confidentiality and Integrity (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "identificada",
+      "prueba": "V14",
+      "recomendado": "TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión",
+      "riesgo_laxo": "Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar.",
+      "riesgo_estricto": "Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada."
+    },
+    {
+      "nombre": "Datos excluidos de la telemetría",
+      "valor": "token, code_verifier, payload y header Authorization",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "nunca registrar token, code_verifier, payload ni header Authorization",
+      "riesgo_laxo": "Quien lea el SIEM obtiene credenciales utilizables.",
+      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y hashes."
+    },
+    {
+      "nombre": "Retención de eventos",
+      "valor": "90 días",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "definida por el requisito aplicable; por ejemplo, PCI DSS 4.0.1 (req. 10.5.1) pide 12 meses con 3 inmediatos solo para entidades en su alcance (dato verificado solo por resúmenes de búsqueda)",
+      "riesgo_laxo": "Retención corta: no se puede investigar un incidente tardío ni cumplir un requisito formal.",
+      "riesgo_estricto": "Retención larga: más costo y más datos personales conservados sin necesidad."
+    },
+    {
+      "nombre": "Tamaño máximo del cuerpo",
+      "valor": "1 MiB",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "límite acorde con el contenido esperado de cada operación; la existencia del límite es el requisito",
+      "riesgo_laxo": "Cuerpos enormes agotan memoria y ancho de banda.",
+      "riesgo_estricto": "Rechaza cargas legítimas grandes con 413."
+    },
+    {
+      "nombre": "Tamaño máximo de página",
+      "valor": "100 elementos",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "límite de elementos por respuesta y de costo por operación definido por la capacidad del backend",
+      "riesgo_laxo": "Una consulta pide miles de registros y degrada el servicio.",
+      "riesgo_estricto": "Obliga a paginar más veces a clientes legítimos."
+    },
+    {
+      "nombre": "Métodos HTTP permitidos",
+      "valor": "solo GET",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "solo los métodos que cada ruta necesita; el resto responde 405",
+      "riesgo_laxo": "Métodos innecesarios abren superficie (por ejemplo TRACE u OPTIONS no previstos).",
+      "riesgo_estricto": "Una integración que use otro método falla hasta catalogarlo."
+    },
+    {
+      "nombre": "Cabeceras de seguridad",
+      "valor": "HSTS, nosniff y Cache-Control",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "cabeceras de seguridad definidas por la organización en toda respuesta",
+      "riesgo_laxo": "Respuestas sin protecciones del navegador ni control de caché de datos sensibles.",
+      "riesgo_estricto": "Algunas cabeceras restrictivas rompen clientes antiguos."
+    },
+    {
+      "nombre": "Detalle de errores",
+      "valor": "genérico",
+      "componente": "Backend",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "los errores no revelan rutas internas, trazas ni versiones; el detalle va al registro",
+      "riesgo_laxo": "Los mensajes de error orientan a un atacante sobre la implementación.",
+      "riesgo_estricto": "Menos información al cliente para depurar: se compensa con el request_id."
+    },
+    {
+      "nombre": "Inventario de APIs",
+      "valor": "obligatorio y publicado",
+      "componente": "Gobierno de la API",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API9:2023 Improper Inventory Management; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V18",
+      "recomendado": "inventario de APIs, versiones y entornos, con la especificación publicada y actualizada",
+      "riesgo_laxo": "APIs olvidadas o de pruebas siguen expuestas sin dueño.",
+      "riesgo_estricto": "Mantener el inventario exige disciplina y una fuente confiable."
+    },
+    {
+      "nombre": "Retiro de versiones",
+      "valor": "410 al retirarlas",
+      "componente": "Gobierno de la API",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API9:2023 Improper Inventory Management; contrastada con el texto fuente de OWASP",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V18",
+      "recomendado": "las versiones retiradas dejan de responder (410) tras un plazo avisado; revisión periódica de las obsoletas",
+      "riesgo_laxo": "Versiones antiguas con vulnerabilidades conocidas siguen operativas.",
+      "riesgo_estricto": "Un retiro apresurado rompe a los clientes que no migraron."
+    }
+  ]
+}

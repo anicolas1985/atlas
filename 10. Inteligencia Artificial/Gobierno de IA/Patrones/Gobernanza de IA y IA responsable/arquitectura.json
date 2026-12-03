@@ -1,0 +1,244 @@
+{
+  "zonas": [
+    {
+      "id": "NEG",
+      "nombre": "Negocio",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "D",
+          "nombre": "🧑‍💼 Dueño del caso de uso",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "GOB",
+      "nombre": "Gobierno",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "⚖️ Evaluación de riesgo"
+        },
+        {
+          "id": "G",
+          "nombre": "✅ Puerta de aprobación",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "DEV",
+      "nombre": "Datos y desarrollo",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "T",
+          "nombre": "🧪 Equipo de datos y desarrollo"
+        }
+      ]
+    },
+    {
+      "id": "PRO",
+      "nombre": "Producción",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "🤖 Sistema de IA en producción"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Monitoreo y supervisión",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "M",
+          "nombre": "📈 Monitoreo de deriva y equidad",
+          "forma": "datos"
+        },
+        {
+          "id": "H",
+          "nombre": "🧑‍⚖️ Revisión humana",
+          "forma": "actor"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "D",
+      "a": "R",
+      "etiqueta": "solicitud con caso de uso",
+      "vista": "aprobacion",
+      "interfaz": "Registro de caso de uso",
+      "campos": "system_id, use_case, datos previstos, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin dueño, caso de uso y datos identificados, no se evalúa.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Sistemas de IA en uso sin dueño ni registro",
+          "mitigacion": "Registro obligatorio con dueño",
+          "parametros": [
+            "Registro obligatorio"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "R",
+      "a": "T",
+      "etiqueta": "requisitos según el nivel",
+      "vista": "aprobacion",
+      "interfaz": "Expediente de requisitos",
+      "campos": "risk_tier, evaluación de impacto, pruebas exigidas",
+      "clasificacion": "🔒 interno",
+      "validacion": "El nivel de riesgo se asigna antes de desarrollar y decide la evidencia exigida.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se despliega sin clasificar el riesgo",
+          "mitigacion": "Nivel de riesgo asignado antes del despliegue",
+          "parametros": [
+            "Nivel de riesgo y evaluación de impacto"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "T",
+      "a": "G",
+      "etiqueta": "expediente de evidencia",
+      "vista": "aprobacion",
+      "interfaz": "Expediente de aprobación",
+      "campos": "procedencia de datos, consentimiento, pruebas de sesgo y robustez",
+      "clasificacion": "🔒 interno",
+      "validacion": "Evidencia completa y verificable; no se aprueba con promesas.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Expediente alterado o incompleto",
+          "mitigacion": "Evidencia versionada y verificada por la puerta",
+          "parametros": [
+            "Procedencia de los datos",
+            "Pruebas de sesgo"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Datos de entrenamiento o personales copiados al expediente",
+          "mitigacion": "El expediente referencia la evidencia, no la copia",
+          "parametros": [
+            "Datos excluidos del registro de auditoría"
+          ],
+          "caso": "V07"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "G",
+      "a": "P",
+      "etiqueta": "autorización de despliegue",
+      "vista": "aprobacion",
+      "interfaz": "Aprobación registrada",
+      "campos": "system_id, decisión, aprobador (rol), evidencia, versión",
+      "clasificacion": "✅ integridad crítica",
+      "validacion": "Solo se despliega con aprobación registrada; riesgo alto exige doble aprobación.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Despliegue sin pasar por la puerta",
+          "mitigacion": "Puerta obligatoria y registrada",
+          "parametros": [
+            "Puerta de aprobación"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Aprobación sin responsable identificable",
+          "mitigacion": "Aprobador y evidencia en el registro",
+          "parametros": [
+            "Doble aprobación en riesgo alto"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "P",
+      "a": "M",
+      "etiqueta": "métricas de deriva y equidad",
+      "vista": "operacion",
+      "interfaz": "Métricas y eventos de modelo",
+      "campos": "system_id, drift_score, fairness_metric",
+      "clasificacion": "🔒 interno",
+      "validacion": "Medición continua con umbral definido por el dueño.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Deriva que degrada exactitud y equidad sin ser detectada",
+          "mitigacion": "Monitoreo continuo con umbral",
+          "parametros": [
+            "Umbral de deriva"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "M",
+      "a": "H",
+      "etiqueta": "alerta de revisión",
+      "vista": "operacion",
+      "interfaz": "Alerta a persona responsable",
+      "campos": "system_id, métrica, umbral superado",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una persona recibe la alerta y puede suspender la decisión automatizada.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Nadie puede detener una decisión automatizada dañina",
+          "mitigacion": "Supervisión humana con capacidad de suspender",
+          "parametros": [
+            "Supervisión humana"
+          ],
+          "caso": "V08"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "aprobacion",
+      "titulo": "1. De la idea a la aprobación",
+      "texto": "El dueño registra el caso de uso (F01); se asigna un nivel de riesgo y se fijan los requisitos (F02); el equipo reúne el expediente (F03) y la puerta decide y registra (F04)."
+    },
+    {
+      "id": "operacion",
+      "titulo": "2. Después del despliegue",
+      "texto": "En producción, el monitoreo mide deriva y equidad (F05) y alerta a una persona que puede suspender la decisión (F06)."
+    }
+  ]
+}

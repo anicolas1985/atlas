@@ -1,0 +1,41 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+triage:
+  priority_levels:
+  - P1
+  - P2
+  - P3
+  - P4
+  classify_by:
+  - impact
+  - confidence
+  enrich_before_triage: true
+  unassigned_alert_allowed: false
+sla:
+  p1_minutes: 15
+  p2_minutes: 60
+  p3_minutes: 480
+  p4_minutes: 1440
+  auto_escalate_on_breach: true
+escalation:
+  oncall_required: true
+  named_owner_required: true
+  p1_notify_management: true
+closure:
+  reason_required: true
+  false_positive_feedback_to_detection: true
+audit:
+  fields:
+  - timestamp
+  - alert_id
+  - priority
+  - analyst_role
+  - decision
+  - reason_code
+  - sla_met
+  exclude:
+  - credentials
+  - full_payload
+  - personal_data_contents

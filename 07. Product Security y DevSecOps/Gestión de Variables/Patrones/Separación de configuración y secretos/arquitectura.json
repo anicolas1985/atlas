@@ -1,0 +1,175 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Repositorio",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Validación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Workload<br/>recupera el secreto aparte",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "variable de configuración",
+      "vista": "principal",
+      "interfaz": "YAML versionado y validación de esquema",
+      "campos": "environment, key, value, classification",
+      "clasificacion": "🔒 interno",
+      "validacion": "El pipeline verifica clasificación, esquema y ámbito, y bloquea material que parezca secreto.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un secreto se escribe en el repositorio de configuración",
+          "mitigacion": "Bloquear material secreto antes del merge",
+          "parametros": [
+            "Secretos en configuración denegados"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una variable de un entorno llega a otro",
+          "mitigacion": "Ámbito de entorno explícito",
+          "parametros": [
+            "Ámbito de entorno explícito"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "inyección en tiempo de ejecución",
+      "vista": "principal",
+      "interfaz": "Configuración de runtime",
+      "campos": "config_version, FEATURE_FLAG, secret_ref",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La aplicación valida tipo y presencia y recupera el secreto por un canal independiente.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Los valores se escriben en los registros de la aplicación",
+          "mitigacion": "Registrar solo claves permitidas",
+          "parametros": [
+            "Valores en registros por lista permitida"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "La variable pasa por el pipeline (F01); el pipeline la inyecta con la referencia del secreto (F02) y la aplicación recupera el valor aparte."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

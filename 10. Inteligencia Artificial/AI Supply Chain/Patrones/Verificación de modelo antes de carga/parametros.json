@@ -1,0 +1,137 @@
+{
+  "componentes": [
+    {
+      "nombre": "Verificador y sandbox",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Orígenes permitidos explícitos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Deserialización insegura denegada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Runtime de inferencia",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Red restringida",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Orígenes permitidos explícitos",
+      "valor": "lista explícita",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-3: Supply Chain Controls and Processes",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "descargar solo de orígenes de una lista aprobada, con digest registrado",
+      "riesgo_laxo": "Un modelo suplantado o manipulado se acepta.",
+      "riesgo_estricto": "Una lista rígida retrasa probar modelos nuevos."
+    },
+    {
+      "nombre": "Deserialización insegura denegada",
+      "valor": "denegar",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: Least Functionality",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "rechazar formatos que ejecutan código al cargar; preferir formatos solo de datos",
+      "riesgo_laxo": "Cargar el modelo ejecuta código del atacante.",
+      "riesgo_estricto": "Algunos modelos solo existen en formatos inseguros; se convierten en un entorno aislado."
+    },
+    {
+      "nombre": "Red restringida",
+      "valor": "sin salida externa",
+      "componente": "Runtime de inferencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "evaluar y ejecutar el modelo sin acceso de red hacia el exterior, salvo lo estrictamente necesario",
+      "riesgo_laxo": "Un modelo con puerta trasera exfiltra los datos.",
+      "riesgo_estricto": "Un modelo que necesita recursos externos requiere una excepción acotada."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

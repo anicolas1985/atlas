@@ -1,0 +1,82 @@
+{
+  "capability": "Gestión de Claves",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Identidad",
+        "key ID",
+        "propósito",
+        "operación"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "KMS/HSM valida rol, propósito y estado de clave",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Resultado criptográfico",
+        "evento sin material"
+      ],
+      "validation": "El destino verifica alcance y resultado según política aplicable"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Rotación, backup, revocación, separación de funciones",
+    "values": "contextual_not_corporate",
+    "failure": "Clave deshabilitada o rol incorrecto: denegar"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "SC-12",
+      "SC-13",
+      "AC-6"
+    ],
+    "related_sources": [
+      "NIST CSF 2.0",
+      "CIS Controls 8.1"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Clave deshabilitada o rol incorrecto",
+      "expected": "Clave deshabilitada o rol incorrecto: denegar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

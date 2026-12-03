@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Simulación autorizada y reporte seguro",
+  "capability": "Concientización",
+  "source": {
+    "url": "https://www.cisecurity.org/controls/v8-1",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Plataforma de formación",
+      "to": "Canal de reporte",
+      "interface": "Correo de ejercicio y reporte interno",
+      "example": {
+        "exercise_id": "X-001",
+        "recipient_ref": "p-001",
+        "template_id": "t-01",
+        "event": "reported"
+      },
+      "validate_at": "Canal de reporte",
+      "validation": "Plataforma valida destinatarios autorizados y no pide contraseñas; canal etiqueta ejercicio"
+    },
+    {
+      "id": "F02",
+      "from": "Canal de reporte",
+      "to": "Gestor de aprendizaje",
+      "interface": "Registro agregado de aprendizaje",
+      "example": {
+        "exercise_id": "X-001",
+        "reported": "true",
+        "elapsed_seconds": "120",
+        "cohort": "team-a"
+      },
+      "validate_at": "Gestor de aprendizaje",
+      "validation": "Analista separa identidades de agregados y restringe acceso"
+    },
+    {
+      "id": "F03",
+      "from": "Canal de reporte",
+      "to": "Plataforma de formación",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Canal de reporte",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Canal de reporte",
+    "parameters": {
+      "scope": "approved-cohort",
+      "credential_collection": "disabled",
+      "retention": "purpose-defined"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Persona reporta mensaje simulado",
+      "expected": "Confirmar recepción y medir reporte sin capturar credenciales",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

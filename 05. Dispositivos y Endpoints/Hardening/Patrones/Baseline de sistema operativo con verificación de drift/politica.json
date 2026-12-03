@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Acceso directo de root denegado",
+      "ruta": "hardening.ssh_root_login",
+      "operador": "eq",
+      "valor": "no",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Verificación de la configuración efectiva",
+      "ruta": "hardening.validation",
+      "operador": "eq",
+      "valor": "sshd-effective-config",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Reversión obligatoria",
+      "ruta": "hardening.rollback",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

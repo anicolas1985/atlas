@@ -1,0 +1,165 @@
+{
+  "componentes": [
+    {
+      "nombre": "Broker PAM",
+      "artefactos": [
+        {
+          "nombre": "Autenticación, aprobación y registro",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autenticación fuerte previa",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Aprobación y ventana",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Registro de la sesión",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Acceso de emergencia auditado",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Sistema administrado",
+      "artefactos": [
+        {
+          "nombre": "Acceso solo desde el broker",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso directo denegado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Autenticación fuerte previa",
+      "valor": "factor fuerte obligatorio",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(1): autenticación multifactor para cuentas privilegiadas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "exigir autenticación multifactor para toda sesión privilegiada",
+      "riesgo_laxo": "Una contraseña robada abre acceso administrativo.",
+      "riesgo_estricto": "Fricción en emergencias; se compensa con una vía de emergencia explícita."
+    },
+    {
+      "nombre": "Aprobación y ventana",
+      "valor": "requeridas",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: privilegio mínimo",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "aprobación acorde al riesgo y ventana horaria acotada",
+      "riesgo_laxo": "Sesiones sin responsable ni límite.",
+      "riesgo_estricto": "Aprobaciones lentas empujan a saltarse el broker."
+    },
+    {
+      "nombre": "Acceso directo denegado",
+      "valor": "deny",
+      "componente": "Sistema administrado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17: acceso remoto",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el sistema administrado solo acepta conexiones del broker; sin cuentas locales compartidas",
+      "riesgo_laxo": "Se puede entrar sin pasar por el broker y sin registro.",
+      "riesgo_estricto": "Si el broker cae, nadie administra; se cubre con acceso de emergencia."
+    },
+    {
+      "nombre": "Registro de la sesión",
+      "valor": "según política de privacidad",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(9): registro del uso de funciones privilegiadas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "registrar la actividad de la sesión con retención y acceso definidos; recorte de datos sensibles",
+      "riesgo_laxo": "Sin registro no hay atribución ni investigación.",
+      "riesgo_estricto": "Registrar todo captura secretos y datos personales; se acota por política."
+    },
+    {
+      "nombre": "Acceso de emergencia auditado",
+      "valor": "permitido con alerta",
+      "componente": "Broker PAM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "una vía de emergencia solo con alerta inmediata y revisión posterior",
+      "riesgo_laxo": "Una puerta trasera sin control se vuelve la vía habitual.",
+      "riesgo_estricto": "Sin vía de emergencia, una caída del broker paraliza la operación."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

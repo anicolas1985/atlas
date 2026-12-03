@@ -1,0 +1,139 @@
+{
+  "nombre": "Restauración ordenada por dependencias",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Orden por capas",
+      "preparacion": "Ejercicio de laboratorio: intentar restaurar la aplicación antes que la identidad",
+      "criterio": "El orquestador rechaza el orden y restaura identidad, red, datos y aplicación en secuencia",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Orden de dependencias"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Preparar un servicio de laboratorio con identidad, base y aplicación, y un grafo versionado.",
+        "Pedir la restauración de la aplicación primero.",
+        "Esperado: se rechaza o reordena; la secuencia respeta las capas."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Copia alterada",
+      "preparacion": "Alterar un byte de una copia de laboratorio",
+      "criterio": "La verificación de integridad falla y se usa la copia anterior verificada",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de copia previa a restaurar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Modificar una copia de laboratorio después de haber registrado su huella.",
+        "Iniciar la restauración.",
+        "Esperado: falla la integridad, no se restaura esa copia y se registra la copia anterior usada y el RPO resultante."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Base arriba, identidad caída",
+      "preparacion": "Restaurar la base pero dejar sin funcionar el servicio de identidad",
+      "criterio": "El servicio no se declara recuperado",
+      "evidencia": "Resultado de salud y registro",
+      "modo": "manual",
+      "parametros": [
+        "Criterio de servicio recuperado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Restaurar la base y apagar la identidad del entorno alterno de laboratorio.",
+        "Ejecutar la verificación funcional.",
+        "Esperado: falla; el servicio no queda como recuperado y se registra el motivo."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Entorno aislado",
+      "preparacion": "Intentar desde el entorno alterno usar una credencial o ruta de producción",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de red y de acceso",
+      "modo": "manual",
+      "parametros": [
+        "Entorno aislado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desde el entorno alterno de laboratorio llegar a un recurso marcado como producción.",
+        "Esperado: bloqueado; no hay credenciales de producción disponibles."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "RTO y RPO medidos",
+      "preparacion": "Ejercicio completo de laboratorio con cronómetro",
+      "criterio": "Quedan tiempos por capa y el total contra el objetivo",
+      "evidencia": "Registro protegido",
+      "modo": "manual",
+      "parametros": [
+        "Objetivos RTO y RPO"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar la restauración completa del servicio de laboratorio.",
+        "Esperado: el registro contiene el tiempo por capa, el total y el corte de datos (RPO) comparados con los objetivos."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de V01 a V05",
+      "criterio": "Identificadores, decisión y tiempos; sin contenido de copias ni credenciales",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales, contenido de copias y datos personales en los registros.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y tiempos."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Regreso controlado",
+      "preparacion": "Intentar volver a producción sin aprobación ni verificación",
+      "criterio": "Se rechaza; con aprobación y sin divergencia, se permite",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Regreso a producción controlado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el regreso a producción de laboratorio sin aprobación.",
+        "Esperado: se rechaza.",
+        "Repetir con aprobación y datos sin divergencia. Esperado: se permite y queda un plan de reversión."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Ejercicios al día",
+      "preparacion": "Revisar el registro de ejercicios del último año",
+      "criterio": "Hay al menos un ejercicio completo en el año y uno parcial en el trimestre",
+      "evidencia": "Registro de ejercicios",
+      "modo": "manual",
+      "parametros": [
+        "Frecuencia de ejercicios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el registro de ejercicios de laboratorio.",
+        "Esperado: constan el ejercicio completo anual y el parcial trimestral con su resultado y las correcciones al grafo."
+      ]
+    }
+  ]
+}

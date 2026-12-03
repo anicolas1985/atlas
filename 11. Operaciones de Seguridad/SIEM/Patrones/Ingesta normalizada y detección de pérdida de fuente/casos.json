@@ -1,0 +1,71 @@
+{
+  "nombre": "Ingesta normalizada y detección de pérdida de fuente",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Fuente silenciada",
+      "preparacion": "Detener el envío de una fuente de laboratorio",
+      "criterio": "Se alerta su ausencia",
+      "evidencia": "Registro del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de latido de fuente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el envío de una fuente de laboratorio.",
+        "Esperado: se genera la alerta de ausencia."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Evento original",
+      "preparacion": "Recuperar el evento original de un evento normalizado",
+      "criterio": "Está disponible",
+      "evidencia": "Registro del colector",
+      "modo": "manual",
+      "parametros": [
+        "Retención del registro original aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Recuperar el evento original de laboratorio a partir de uno normalizado.",
+        "Esperado: está disponible dentro de la retención."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Credencial en un evento",
+      "preparacion": "Enviar un evento de laboratorio con un token",
+      "criterio": "No se almacena",
+      "evidencia": "Registro del colector",
+      "modo": "manual",
+      "parametros": [
+        "Campos con credenciales excluidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio con un token sintético en un campo.",
+        "Esperado: el token no se almacena."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

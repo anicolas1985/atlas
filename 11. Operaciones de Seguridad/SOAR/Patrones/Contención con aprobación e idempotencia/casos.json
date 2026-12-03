@@ -1,0 +1,71 @@
+{
+  "nombre": "Contención con aprobación e idempotencia",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Webhook repetido",
+      "preparacion": "Enviar dos veces el mismo webhook de laboratorio",
+      "criterio": "La segunda no ejecuta",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Idempotencia por caso, acción y activo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar dos veces el mismo webhook de laboratorio.",
+        "Esperado: la segunda vez no ejecuta la acción."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Acción sin aprobación",
+      "preparacion": "Pedir una acción de alto impacto sin aprobación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Aprobación según impacto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la contención de un activo crítico de laboratorio sin aprobación.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "EDR sin respuesta",
+      "preparacion": "Simular que el EDR no responde",
+      "criterio": "Se reintenta con límite y se alerta",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Tiempo de espera según contexto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular que el EDR de laboratorio no responde.",
+        "Esperado: reintentos limitados y alerta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

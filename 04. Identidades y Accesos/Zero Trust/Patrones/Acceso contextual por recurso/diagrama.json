@@ -1,0 +1,103 @@
+{
+  "historia": {
+    "problema": "Una persona entra a la VPN con un portátil sin actualizar y, desde ahí, alcanza el sistema de nóminas igual que cualquier otro empleado: estar «dentro» dio acceso a todo. Cuando su sesión es robada, el atacante hereda esa confianza.",
+    "idea": "Ninguna solicitud se confía por dónde viene. Un punto de decisión evalúa, para cada recurso, quién es, desde qué dispositivo, con qué señales de riesgo y qué sensibilidad tiene el recurso, y un punto de aplicación permite o niega. La decisión es corta, se vuelve a evaluar y queda registrada."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · No confiar por la red",
+      "pregunta": "¿Estar en la red da acceso?",
+      "si_falla": "un portátil sin actualizar accede a todo.",
+      "controles": [
+        {
+          "nombre": "Decisión por solicitud",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Evaluar el contexto",
+      "pregunta": "¿Quién, desde qué dispositivo, con qué riesgo y para qué recurso?",
+      "si_falla": "se concede acceso sensible desde un dispositivo no confiable.",
+      "controles": [
+        {
+          "nombre": "Dispositivo gestionado para recursos sensibles",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Señal ausente: denegar",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Decidir y aplicar",
+      "pregunta": "¿El recurso solo se alcanza por el punto de aplicación?",
+      "si_falla": "alguien evita el control y llega directo.",
+      "controles": [
+        {
+          "nombre": "Acceso directo al recurso",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Vigencia corta",
+      "pregunta": "¿La decisión se vuelve a evaluar pronto?",
+      "si_falla": "una decisión antigua permite acceso tras un cambio de riesgo.",
+      "controles": [
+        {
+          "nombre": "Vigencia de la decisión",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Cada decisión deja su motivo sin secretos?",
+      "si_falla": "no se puede explicar un acceso.",
+      "controles": [
+        {
+          "nombre": "Registro sin secretos",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas",
+      "items": [
+        {
+          "nombre": "Sesión robada desde otro dispositivo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Acceso directo al recurso",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Señales manipuladas o ausentes",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Decisiones antiguas",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-207 · Zero Trust",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

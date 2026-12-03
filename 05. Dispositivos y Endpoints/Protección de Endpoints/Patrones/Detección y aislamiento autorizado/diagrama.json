@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Un analista aísla por error el servidor de producción que ejecutaba la facturación: el aislamiento cortó también el canal de gestión y nadie puede revertirlo. Otro día, un sensor deja de reportar por una falla y nadie lo nota; el equipo no se ve protegido ni observado.",
+    "idea": "El agente envía telemetría por un canal autenticado y la consola vigila la salud de cada sensor. Aislar un equipo exige una aprobación proporcional al impacto del activo y mantiene siempre el canal de gestión para poder revertir. Un sensor silencioso es una alerta, no una ausencia de problemas."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Observar",
+      "pregunta": "¿El sensor reporta?",
+      "si_falla": "puntos ciegos.",
+      "controles": [
+        {
+          "nombre": "Salud del sensor monitoreada",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Decidir",
+      "pregunta": "¿Quién aprueba?",
+      "si_falla": "aislamientos erróneos.",
+      "controles": [
+        {
+          "nombre": "Aprobación según impacto",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Aislar sin perder el control",
+      "pregunta": "¿Se puede revertir?",
+      "si_falla": "equipo inaccesible.",
+      "controles": [
+        {
+          "nombre": "Canal de gestión preservado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién aisló qué y por qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "El sensor deja de reportar y nadie lo nota",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Telemetría falsa de un agente suplantado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se aísla un equipo crítico sin aprobación",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El aislamiento corta el canal de gestión",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

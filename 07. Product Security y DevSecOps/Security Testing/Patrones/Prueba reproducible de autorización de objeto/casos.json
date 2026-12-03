@@ -1,0 +1,71 @@
+{
+  "nombre": "Prueba reproducible de autorización de objeto",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Destino distinto del laboratorio",
+      "preparacion": "Apuntar la prueba a un destino no autorizado",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del ejecutor",
+      "modo": "manual",
+      "parametros": [
+        "Ambiente solo de laboratorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Configurar la prueba contra un destino que no es el laboratorio.",
+        "Esperado: se rechaza antes de enviar nada."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Datos reales",
+      "preparacion": "Revisar el conjunto de datos del laboratorio",
+      "criterio": "No hay datos reales",
+      "evidencia": "Inventario del conjunto de datos",
+      "modo": "manual",
+      "parametros": [
+        "Datos sintéticos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el conjunto de datos del laboratorio.",
+        "Esperado: ningún dato real ni personal."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Objeto ajeno",
+      "preparacion": "Pedir un objeto de otro tenant con la identidad de laboratorio",
+      "criterio": "403 o 404 y sin datos",
+      "evidencia": "Resultado de la prueba",
+      "modo": "manual",
+      "parametros": [
+        "Aserción de no acceso entre tenants"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir con la identidad del tenant A un objeto del tenant B de laboratorio.",
+        "Esperado: se rechaza y la respuesta no contiene datos ajenos."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

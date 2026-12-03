@@ -1,0 +1,71 @@
+{
+  "nombre": "Detección de fallos repetidos con contexto",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Cinco fallos",
+      "preparacion": "Generar 5 fallos sintéticos en 5 minutos",
+      "criterio": "La regla dispara",
+      "evidencia": "Registro del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Umbral y ventana desde línea base"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar 5 fallos de autenticación sintéticos en 5 minutos.",
+        "Esperado: la regla dispara."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Cuatro fallos",
+      "preparacion": "Generar 4 fallos sintéticos",
+      "criterio": "La regla no dispara",
+      "evidencia": "Registro del SIEM",
+      "modo": "manual",
+      "parametros": [
+        "Pruebas positivas y negativas obligatorias"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar 4 fallos de autenticación sintéticos en 5 minutos.",
+        "Esperado: la regla no dispara."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Cambio de regla",
+      "preparacion": "Modificar la regla de laboratorio",
+      "criterio": "Queda una nueva versión",
+      "evidencia": "Registro de cambios",
+      "modo": "manual",
+      "parametros": [
+        "Regla versionada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar el umbral de la regla de laboratorio.",
+        "Esperado: nueva versión con motivo."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

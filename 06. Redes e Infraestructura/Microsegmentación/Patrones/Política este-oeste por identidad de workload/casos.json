@@ -1,0 +1,71 @@
+{
+  "nombre": "Política este-oeste por identidad de workload",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Carga sin permiso",
+      "preparacion": "Una carga de laboratorio sin permiso intenta la misma conexión",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de enforcement",
+      "modo": "manual",
+      "parametros": [
+        "Denegación por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar la conexión desde una carga de laboratorio sin identidad permitida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Etiqueta falsa",
+      "preparacion": "Cambiar la etiqueta de una carga de laboratorio",
+      "criterio": "No obtiene el permiso",
+      "evidencia": "Registro de enforcement",
+      "modo": "manual",
+      "parametros": [
+        "Política por identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar la etiqueta de una carga de laboratorio para imitar al frontend.",
+        "Esperado: la política no cambia."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Flujo legítimo no declarado",
+      "preparacion": "Observar un flujo legítimo que la política no contempla",
+      "criterio": "Aparece antes de imponer",
+      "evidencia": "Telemetría de observación",
+      "modo": "manual",
+      "parametros": [
+        "Despliegue de observar a imponer"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar en modo observar un flujo de laboratorio no declarado.",
+        "Esperado: se informa como bloqueo potencial."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

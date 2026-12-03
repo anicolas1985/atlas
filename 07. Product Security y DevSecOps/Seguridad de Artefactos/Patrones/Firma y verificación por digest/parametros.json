@@ -1,0 +1,127 @@
+{
+  "componentes": [
+    {
+      "nombre": "Admisión de despliegue",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Etiquetas mutables denegadas",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Verificación en la admisión",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro y verificador de firma",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Lista explícita de firmantes",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Etiquetas mutables denegadas",
+      "valor": "denegar",
+      "componente": "Admisión de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14: Signed Components",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "solo se admite referencia por digest; las etiquetas se rechazan",
+      "riesgo_laxo": "Se despliega algo distinto de lo firmado.",
+      "riesgo_estricto": "Los digests son poco legibles; se mitiga con metadatos."
+    },
+    {
+      "nombre": "Lista explícita de firmantes",
+      "valor": "explícita",
+      "componente": "Registro y verificador de firma",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "solo se aceptan firmas de identidades de una lista administrada",
+      "riesgo_laxo": "Cualquier firma válida se acepta.",
+      "riesgo_estricto": "Una lista rígida retrasa incorporar equipos nuevos."
+    },
+    {
+      "nombre": "Verificación en la admisión",
+      "valor": "obligatoria",
+      "componente": "Admisión de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada despliegue verifica firma y digest en el momento de admitir",
+      "riesgo_laxo": "Un artefacto no verificado llega a producción.",
+      "riesgo_estricto": "Verificar añade latencia y una dependencia; se cachea con vencimiento corto."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

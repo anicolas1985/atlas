@@ -1,0 +1,87 @@
+{
+  "nombre": "Plano de administración segregado",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Acceso desde red general",
+      "preparacion": "Intentar la consola desde la red general",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del firewall",
+      "modo": "manual",
+      "parametros": [
+        "Red de gestión separada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar la consola de laboratorio desde la red general.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Operación fuera del rol",
+      "preparacion": "Intentar con un rol limitado una operación no asignada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la consola",
+      "modo": "manual",
+      "parametros": [
+        "Permisos mínimos por rol"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un rol de laboratorio limitado, intentar eliminar una máquina virtual.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Invitado hacia la gestión",
+      "preparacion": "Intentar desde una VM de laboratorio la conexión al plano de gestión",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del hipervisor",
+      "modo": "manual",
+      "parametros": [
+        "Gestión directa desde invitados denegada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde una VM de laboratorio, conectar con el plano de gestión.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Cambio sin segunda aprobación",
+      "preparacion": "Intentar un cambio sensible sin segunda aprobación",
+      "criterio": "No se ejecuta",
+      "evidencia": "Registro de la consola",
+      "modo": "manual",
+      "parametros": [
+        "Doble aprobación en cambios sensibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar un cambio global de laboratorio sin segunda aprobación.",
+        "Esperado: no se ejecuta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

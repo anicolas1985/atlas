@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Agente",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Agente de logs<br/>envía eventos"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Colector",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Colector y normalizador<br/>origen, esquema, reloj"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "SIEM",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Motor SIEM<br/>cobertura y latencia",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evento enviado",
+      "vista": "principal",
+      "interfaz": "Syslog TLS o HTTPS según la fuente",
+      "campos": "event_id, source_id, event_time, action, src_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un origen falso inyecta eventos",
+          "mitigacion": "Autenticar la fuente",
+          "parametros": [
+            "Verificación de latido de fuente"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Credenciales en los campos del evento",
+          "mitigacion": "Excluir campos con credenciales",
+          "parametros": [
+            "Campos con credenciales excluidos"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "evento normalizado",
+      "vista": "principal",
+      "interfaz": "Evento normalizado",
+      "campos": "event_id, event_type, ingest_time, source_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Una fuente deja de reportar sin que se note",
+          "mitigacion": "Latido por fuente y alerta por ausencia",
+          "parametros": [
+            "Verificación de latido de fuente"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Se descarta el evento original y no se puede reconstruir",
+          "mitigacion": "Retención del registro original aprobada",
+          "parametros": [
+            "Retención del registro original aprobada"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El agente envía eventos (F01) y el SIEM los recibe y vigila la cobertura (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

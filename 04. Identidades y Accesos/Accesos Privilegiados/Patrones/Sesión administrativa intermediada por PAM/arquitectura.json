@@ -1,0 +1,193 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Administrador",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Administrador autenticado<br/>identidad con factor fuerte"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Intermediación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Broker PAM<br/>aprobación, ventana, registro"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Sistema administrado",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Sistema administrado<br/>solo acepta al broker",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "solicitud de sesión",
+      "vista": "principal",
+      "interfaz": "Solicitud con autenticación fuerte",
+      "campos": "request_id, subject, target, role, reason, ventana",
+      "clasificacion": "🔒 interno",
+      "validacion": "El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien usa la identidad de otro administrador",
+          "mitigacion": "Factor fuerte previo a la sesión",
+          "parametros": [
+            "Autenticación fuerte previa"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Sesión con más privilegio del necesario o sin aprobación",
+          "mitigacion": "Aprobación, ventana y rol mínimo",
+          "parametros": [
+            "Aprobación y ventana"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "sesión intermediada",
+      "vista": "principal",
+      "interfaz": "SSH o RDP a través del broker",
+      "campos": "session_ref, target, privilege, lease_ref",
+      "clasificacion": "🔒 confidencial (sesión administrativa)",
+      "validacion": "El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso directo al sistema que se salta al broker",
+          "mitigacion": "Bloquear el acceso directo y las cuentas locales compartidas",
+          "parametros": [
+            "Acceso directo denegado"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Acción administrativa sin atribución a una persona",
+          "mitigacion": "Credencial prestada y sesión registrada por persona",
+          "parametros": [
+            "Registro de la sesión"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro de la sesión expone secretos tecleados",
+          "mitigacion": "Registro con política de privacidad y acceso restringido",
+          "parametros": [
+            "Registro de la sesión"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién hizo qué en un sistema privilegiado",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El administrador pide la sesión (F01); el broker la valida y la abre sin entregar la credencial (F02) y responde sin detalles internos (F03)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

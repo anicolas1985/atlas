@@ -1,0 +1,224 @@
+{
+  "zonas": [
+    {
+      "id": "FNT",
+      "nombre": "Fuentes",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "F",
+          "nombre": "📜 Normas y contratos<br/>fuentes externas",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "R",
+          "nombre": "🗂️ Registro de requisitos"
+        },
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro de decisiones",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "RSP",
+      "nombre": "Responsabilidad",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚖️ Responsable competente",
+          "forma": "decision"
+        },
+        {
+          "id": "K",
+          "nombre": "🧑‍🔧 Controles y dueños"
+        }
+      ]
+    },
+    {
+      "id": "EVI",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "E",
+          "nombre": "📎 Evidencia referenciada",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "F",
+      "a": "R",
+      "etiqueta": "nuevo requisito o cambio",
+      "vista": "decision",
+      "interfaz": "Alta en el registro",
+      "campos": "fuente, versión de la norma, texto del requisito",
+      "clasificacion": "🔒 interno",
+      "validacion": "Cada requisito entra con la versión de su fuente.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se trabaja con una versión desactualizada de la norma",
+          "mitigacion": "Registrar la versión de la fuente y revisar ante cambios",
+          "parametros": [
+            "Versión de la fuente registrada"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "R",
+      "a": "C",
+      "etiqueta": "solicitar decisión",
+      "vista": "decision",
+      "interfaz": "Solicitud de decisión",
+      "campos": "requisito, alcance propuesto, contexto del negocio",
+      "clasificacion": "🔒 interno",
+      "validacion": "La decisión la toma un responsable competente, no un sistema.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones de aplicabilidad sin responsable identificable",
+          "mitigacion": "Decisión firmada por un responsable competente",
+          "parametros": [
+            "Decisión por responsable competente"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "C",
+      "a": "K",
+      "etiqueta": "asignar controles y dueños",
+      "vista": "sosten",
+      "interfaz": "Asignación formal",
+      "campos": "requisito, controles, dueño, plazo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un requisito que aplica tiene controles y dueño.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un requisito que aplica queda sin controles ni dueño",
+          "mitigacion": "Asignación obligatoria al aplicar",
+          "parametros": [
+            "Controles y dueño obligatorios"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "K",
+      "a": "E",
+      "etiqueta": "reunir evidencia con fecha y dueño",
+      "vista": "sosten",
+      "interfaz": "Carga de evidencia",
+      "campos": "referencia a la evidencia, fecha, dueño, vigencia",
+      "clasificacion": "🔒 evidencia sensible",
+      "validacion": "Se referencia la evidencia; no se copia al registro.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Evidencia vencida o sin fecha presentada como vigente",
+          "mitigacion": "Evidencia fechada con vigencia",
+          "parametros": [
+            "Vigencia de la evidencia"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Copias de evidencia con datos sensibles en el registro",
+          "mitigacion": "Referencia en lugar de copia",
+          "parametros": [
+            "Evidencia por referencia"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F05",
+      "de": "E",
+      "a": "L",
+      "etiqueta": "referencia de evidencia",
+      "vista": "sosten",
+      "interfaz": "Registro de decisiones",
+      "campos": "requirement_id, evidence_ref, fecha, dueño",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro apunta a la evidencia, con fecha y dueño.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Decisiones sin evidencia trazable",
+          "mitigacion": "Referencia obligatoria en cada entrada que aplica",
+          "parametros": [
+            "Evidencia por referencia"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F06",
+      "de": "C",
+      "a": "L",
+      "etiqueta": "decisión con justificación",
+      "vista": "decision",
+      "interfaz": "Registro de decisiones",
+      "campos": "decisión, justificación, alcance, fecha de revisión, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "Incluso «no aplica» lleva justificación y fecha de revisión.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un «no aplica» sin justificación que nadie puede defender",
+          "mitigacion": "Justificación y fecha de revisión obligatorias",
+          "parametros": [
+            "Justificación obligatoria",
+            "Revisión periódica"
+          ],
+          "caso": "V06"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "decision",
+      "titulo": "1. De la norma a la decisión",
+      "texto": "Un requisito nuevo o modificado entra al registro (F01). Un responsable competente decide la aplicabilidad (F02) y deja la decisión con su justificación (F06)."
+    },
+    {
+      "id": "sosten",
+      "titulo": "2. Qué sostiene la decisión",
+      "texto": "Si aplica, se asignan controles y dueños (F03), se reúne la evidencia con fecha (F04) y se referencia en el registro (F05)."
+    }
+  ]
+}

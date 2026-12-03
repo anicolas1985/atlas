@@ -1,0 +1,47 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Permisos de recuperación obligatorios",
+      "ruta": "rag.retrieval_acl",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Delimitación de instrucciones y datos",
+      "ruta": "rag.separation",
+      "operador": "eq",
+      "valor": "delimited",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Esquema de salida por lista permitida",
+      "ruta": "rag.output_schema",
+      "operador": "eq",
+      "valor": "allowlist",
+      "fuente": "SI-15"
+    },
+    {
+      "descripcion": "Sin acceso a herramientas en el ejemplo",
+      "ruta": "rag.tool_access",
+      "operador": "eq",
+      "valor": "none-in-example",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

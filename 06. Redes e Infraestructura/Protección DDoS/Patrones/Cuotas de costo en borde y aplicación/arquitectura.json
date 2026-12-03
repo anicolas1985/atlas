@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Internet",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Cliente externo<br/>tráfico no confiable"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Borde y gateway",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Servicio de mitigación y gateway<br/>cuotas por sujeto y ruta"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Aplicación crítica<br/>límites de costo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "solicitudes y contadores",
+      "vista": "principal",
+      "interfaz": "HTTPS y contadores de tráfico",
+      "campos": "route, subject, request_count, estimated_cost",
+      "clasificacion": "🔒 interno",
+      "validacion": "El borde evalúa el volumen; el gateway aplica cuota por sujeto y ruta; la aplicación limita costo por solicitud.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un sujeto agota la capacidad con tráfico autorizado",
+          "mitigacion": "Cuota por sujeto y ruta",
+          "parametros": [
+            "Cuota por minuto"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una ruta cara se usa sin límite",
+          "mitigacion": "Costo estimado por solicitud acotado",
+          "parametros": [
+            "Umbral por prueba de capacidad"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "admisión o rechazo",
+      "vista": "principal",
+      "interfaz": "HTTPS con admisión o rechazo",
+      "campos": "request_id, decision, status, retry_after",
+      "clasificacion": "🔒 interno",
+      "validacion": "La aplicación no ejecuta lo rechazado y monitorea el cumplimiento de sus objetivos de servicio.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Los reintentos agravan la saturación",
+          "mitigacion": "Informar el tiempo de reintento",
+          "parametros": [
+            "Tiempo de reintento"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe quién generó el abuso",
+          "mitigacion": "Registro por sujeto y ruta",
+          "parametros": [
+            "Cuota por minuto"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El cliente envía solicitudes (F01); el gateway admite o rechaza (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

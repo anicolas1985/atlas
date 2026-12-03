@@ -1,0 +1,38 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+authorization:
+  written_authorization_required: true
+  scope_listed_explicitly: true
+  out_of_scope_default: deny
+  authorizer_independent_from_team: true
+rules:
+  time_window_defined: true
+  max_window_days: 14
+  prohibited_actions:
+  - denial_of_service
+  - social_engineering_without_approval
+  - data_exfiltration_beyond_proof
+  stop_contact_available: true
+  emergency_stop_enabled: true
+communication:
+  defense_notified_before_start: true
+  critical_finding_notification_hours: 4
+evidence:
+  stored_encrypted: true
+  retention_days: 180
+  access_restricted: true
+  cleanup_verified: true
+audit:
+  fields:
+  - timestamp
+  - exercise_id
+  - actor_role
+  - action_class
+  - target_ref
+  - in_scope
+  - decision
+  exclude:
+  - credentials
+  - personal_data_contents

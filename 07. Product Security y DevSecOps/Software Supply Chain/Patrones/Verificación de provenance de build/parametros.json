@@ -1,0 +1,127 @@
+{
+  "componentes": [
+    {
+      "nombre": "Registro y verificador de provenance",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Lista explícita de constructores",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Coincidencia de digest",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Control de despliegue",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Procedencia obligatoria",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Lista explícita de constructores",
+      "valor": "explícita",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-10: Developer Configuration Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "solo constructores de una lista administrada, en entornos aislados",
+      "riesgo_laxo": "Cualquier máquina puede producir artefactos aceptados.",
+      "riesgo_estricto": "Una lista rígida retrasa incorporar nuevos constructores."
+    },
+    {
+      "nombre": "Procedencia obligatoria",
+      "valor": "requerida",
+      "componente": "Control de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-10: Developer Configuration Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "no se despliega un artefacto sin una declaración de procedencia verificada",
+      "riesgo_laxo": "Se despliegan artefactos de origen desconocido.",
+      "riesgo_estricto": "Exigirla a todo software heredado puede ser inviable; se declara una excepción con vencimiento."
+    },
+    {
+      "nombre": "Coincidencia de digest",
+      "valor": "requerida",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "el sujeto de la declaración debe coincidir exactamente con el digest del artefacto",
+      "riesgo_laxo": "Una declaración legítima se reutiliza para otro artefacto.",
+      "riesgo_estricto": "Ninguno relevante; solo exige guardar el digest."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

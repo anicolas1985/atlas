@@ -1,0 +1,83 @@
+{
+  "capability": "Gestión de Crisis",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Impacto",
+        "escenario",
+        "responsables",
+        "decisiones"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Comité valida autoridad y mensaje",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Activación",
+        "comunicaciones",
+        "registro"
+      ],
+      "validation": "canales verifican destinatario"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Criterios de activación, suplencias, canales alternos",
+    "values": "contextual_not_corporate",
+    "failure": "Canal primario caído: usar alternativo autorizado"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "IR-8",
+      "CP-2",
+      "IR-6"
+    ],
+    "related_sources": [
+      "NIST SP 800-61r3",
+      "NIST CSF 2.0"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Canal primario caído",
+      "expected": "Canal primario caído: usar alternativo autorizado",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

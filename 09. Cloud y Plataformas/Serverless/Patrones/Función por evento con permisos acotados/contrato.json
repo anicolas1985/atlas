@@ -1,0 +1,95 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Función por evento con permisos acotados",
+  "capability": "Serverless",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Productor de eventos",
+      "to": "Trigger y función",
+      "interface": "Evento JSON por bus autenticado",
+      "example": {
+        "event_id": "E-01",
+        "source": "app-a",
+        "type": "resource.created",
+        "resource_id": "r-01"
+      },
+      "validate_at": "Trigger y función",
+      "validation": "Trigger comprueba origen; función valida esquema, deduplicación y permiso de operación"
+    },
+    {
+      "id": "F02",
+      "from": "Trigger y función",
+      "to": "Servicio de destino",
+      "interface": "API autenticada con identidad de función",
+      "example": {
+        "event_id": "E-01",
+        "resource_id": "r-01",
+        "action": "read-metadata"
+      },
+      "validate_at": "Servicio de destino",
+      "validation": "Destino autoriza rol de función solo para recurso permitido; registrar resultado"
+    },
+    {
+      "id": "F03",
+      "from": "Trigger y función",
+      "to": "Productor de eventos",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Trigger y función",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Trigger y función",
+    "parameters": {
+      "lab_timeout_seconds": "5",
+      "lab_max_concurrency": "10",
+      "idempotency": "event-id"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Evento duplicado o de fuente no autorizada",
+      "expected": "No repetir efecto no idempotente ni procesar origen inválido",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

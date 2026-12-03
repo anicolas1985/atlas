@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Solicitante y proveedor",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Solicitante y proveedor<br/>aportan evidencia"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Evaluador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Decisión",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Decisión de contratación<br/>condiciones antes de adjudicar",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evidencia del proveedor",
+      "vista": "principal",
+      "interfaz": "Cuestionario y evidencias con acceso restringido",
+      "campos": "vendor_id, service_id, data_class, subprocessor_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El evaluador verifica alcance, vigencia, independencia de la evidencia y responsabilidad compartida.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia es antigua o no independiente",
+          "mitigacion": "Vigencia de la evidencia contextual",
+          "parametros": [
+            "Vigencia de la evidencia"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Se evalúa a todos con la misma profundidad",
+          "mitigacion": "Clasificación por criticidad",
+          "parametros": [
+            "Nivel por criticidad"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "condiciones y adjudicación",
+      "vista": "principal",
+      "interfaz": "Informe de condiciones",
+      "campos": "vendor_id, risk_id, condition, status",
+      "clasificacion": "🔒 interno",
+      "validacion": "Compras verifica las condiciones antes de adjudicar.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se adjudica sin cumplir las condiciones",
+          "mitigacion": "Condiciones verificadas antes de adjudicar",
+          "parametros": [
+            "Aprobación delegada"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No hay evidencia de recuperación del servicio crítico",
+          "mitigacion": "Evidencia de recuperación exigida",
+          "parametros": [
+            "Vigencia de la evidencia"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El proveedor aporta evidencia (F01) y el evaluador emite condiciones (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

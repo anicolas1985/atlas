@@ -1,0 +1,79 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Autenticación fuerte obligatoria",
+      "ruta": "pam.strong_authentication_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST IA-2(1)"
+    },
+    {
+      "descripcion": "Aprobación obligatoria",
+      "ruta": "pam.approval_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Ventana acotada",
+      "ruta": "pam.max_window_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        480
+      ]
+    },
+    {
+      "descripcion": "La credencial no se entrega a la persona",
+      "ruta": "pam.credential_delivered_to_user",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Acceso directo denegado",
+      "ruta": "target.direct_access",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "NIST AC-17"
+    },
+    {
+      "descripcion": "Sin cuentas locales compartidas",
+      "ruta": "target.shared_local_accounts",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "La sesión se registra",
+      "ruta": "recording.enabled",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-6(9)"
+    },
+    {
+      "descripcion": "Se enmascaran secretos",
+      "ruta": "recording.mask_secrets",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Emergencia con alerta inmediata",
+      "ruta": "break_glass.alert_immediately",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Emergencia con revisión posterior",
+      "ruta": "break_glass.post_review_required",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

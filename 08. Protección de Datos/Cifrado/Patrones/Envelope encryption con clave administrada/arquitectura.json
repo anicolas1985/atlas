@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Aplicación",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Aplicación<br/>maneja datos en claro"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "KMS y biblioteca",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Almacenamiento",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Almacenamiento<br/>guarda solo cifrado",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "operación criptográfica",
+      "vista": "principal",
+      "interfaz": "API criptográfica autenticada",
+      "campos": "key_ref, context, plaintext_ref, operation",
+      "clasificacion": "🔒 interno",
+      "validacion": "El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una aplicación usa una clave para otro propósito",
+          "mitigacion": "Política de la clave por propósito",
+          "parametros": [
+            "Clave administrada por propósito"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Reutilizar un nonce con la misma clave",
+          "mitigacion": "Nonce único por clave",
+          "parametros": [
+            "Nonce único por clave"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "objeto cifrado",
+      "vista": "principal",
+      "interfaz": "Objeto cifrado",
+      "campos": "ciphertext, encrypted_dek, nonce, aad_ref, key_ref",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Alteración del dato cifrado o de sus datos asociados",
+          "mitigacion": "Cifrado autenticado verificado antes de usar",
+          "parametros": [
+            "Algoritmo autenticado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Claves o datos en claro en los registros",
+          "mitigacion": "No registrar material de claves",
+          "parametros": [
+            "Material de claves fuera de los registros"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "La aplicación pide cifrar (F01) y el objeto cifrado se almacena (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

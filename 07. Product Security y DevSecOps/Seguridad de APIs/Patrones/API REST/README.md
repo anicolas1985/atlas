@@ -1,0 +1,579 @@
+# API REST protegida con OAuth 2.0 y JWT
+
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Contrato OpenAPI](openapi.yaml) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
+
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
+
+## Ficha del patrón
+
+| Campo | Valor |
+|---|---|
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
+| Autoridad | `advisory` (no vinculante) |
+| Versión | 0.3 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Dueño técnico | Por asignar |
+| Revisores | Pendientes |
+| Alcance | API REST de lectura de recursos por tenant, con OAuth 2.0 (authorization code + PKCE) y JWT |
+| Fuera de alcance | Servicio a servicio, GraphQL, gRPC, webhooks, refresh tokens y flujos de negocio sensibles (ver «Riesgo residual y límites») |
+
+## Aplicabilidad
+
+**Úsalo cuando:** la API la consumen clientes interactivos con un token de acceso JWT emitido por un Authorization Server, y hay más de un tenant cuyos datos no deben mezclarse.
+
+**No lo uses (o adáptalo) cuando:** el consumidor es otro servicio sin usuario (requiere otro flujo OAuth), la API es GraphQL o gRPC, o la API es interna sin identidad de usuario. El WAF es opcional: se justifica por el riesgo de exposición de cada API, no por defecto.
+
+## El recorrido de una petición
+
+<!-- atlas:diagrama -->
+**El problema.** Un cliente pide `GET /v1/resources/r-123`. Para responder sin riesgo hay que resolver, en orden, cuatro preguntas: quién es, si su credencial vale, si puede ver *ese* objeto de *ese* tenant y si queda rastro de lo que pasó. Cuando una falla aparecen las amenazas de OWASP API Security 2023 que cubre este patrón: acceso a objetos ajenos, autenticación rota, exceso de datos, consumo sin límite, rutas olvidadas y pérdida de telemetría.
+
+**La idea.** Ninguna capa decide sola. El WAF filtra tráfico pero no conoce permisos; el Gateway valida el token pero no sabe de quién es cada objeto; solo el backend puede decidirlo. Por eso el recorrido tiene cinco etapas y cada una responde una pregunta distinta.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph S1["1 · Cliente obtiene el token"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Authorization code con PKCE"]:::ctl
+  c1_2["Redirect URI exacta"]:::ctl
+  sp1 ~~~ c1_1 ~~~ c1_2
+ end
+ subgraph S2["2 · Borde filtra el tráfico"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["WAF y protección volumétrica"]:::ctl
+  sp2 ~~~ c2_1
+ end
+ subgraph S3["3 · Gateway valida el token"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Firma, emisor, audiencia y algoritmo"]:::ctl
+  c3_2["JWKS preconfigurado"]:::ctl
+  c3_3["Cuota por sujeto"]:::ctl
+  sp3 ~~~ c3_1 ~~~ c3_2 ~~~ c3_3
+ end
+ subgraph S4["4 · Backend autoriza el objeto"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Autorización por objeto y tenant"]:::ctl
+  c4_2["Denegar por defecto"]:::ctl
+  c4_3["Backend no alcanzable desde internet"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2 ~~~ c4_3
+ end
+ subgraph S5["5 · Datos y evidencia"]
+  direction TB
+  sp5[" "]:::sep
+  c5_1["Consulta parametrizada por tenant"]:::ctl
+  c5_2["Respuesta limitada a id y name"]:::ctl
+  c5_3["Evento sin token ni payload"]:::ctl
+  sp5 ~~~ c5_1 ~~~ c5_2 ~~~ c5_3
+ end
+ S1 --> S2 --> S3 --> S4 --> S5
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/config.yaml" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#detalle-de-interfaces-y-datos" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v08" "Abrir en el repositorio" _blank
+ click c3_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v09" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v10" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c5_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v07" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Amenazas cubiertas (OWASP API Security 2023)"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Acceso a objetos ajenos (BOLA)"]:::amen
+  g1_2["Autenticación rota"]:::amen
+  g1_3["Propiedades de objeto no autorizadas"]:::amen
+  g1_4["Consumo de recursos sin límite"]:::amen
+  g1_5["Inventario de APIs"]:::amen
+  g1_6["Pérdida de telemetría"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6
+ end
+ subgraph G2["Fundamentos"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["RFC 9700 · OAuth"]:::fund
+  g2_2["RFC 8725 · JWT"]:::fund
+  g2_3["RFC 8705 · token ligado a certificado"]:::fund
+  g2_4["OWASP API Security 2023"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20REST/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Cliente obtiene el token** — _¿Cómo obtiene el cliente una credencial difícil de interceptar o reutilizar?_<br>Si falla: un código o token robado podría usarse desde otro cliente (RFC 9700 describe este riesgo).
+- **2 · Borde filtra el tráfico** — _¿Es tráfico legítimo y soportable?_<br>Si falla: el volumen o el tráfico malicioso llega hasta la identidad y el backend. El WAF es opcional en este patrón: depende del riesgo de la API.
+- **3 · Gateway valida el token** — _¿El token es auténtico, vigente y emitido para esta API?_<br>Si falla: responde 401 y no consulta al backend (caso V02).
+- **4 · Backend autoriza el objeto** — _¿Este usuario puede ver este objeto de este tenant?_<br>Si falla: responde 404 uniforme sin datos (caso V03).
+- **5 · Datos y evidencia** — _¿Se devuelve solo lo necesario y queda evidencia sin filtrar secretos?_<br>Si falla: hay sobreexposición de campos o falta cobertura de telemetría (casos V04 y V07).
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Cliente obtiene el token | Authorization code con PKCE | [config.yaml](config.yaml) |
+|  | Redirect URI exacta | [config.yaml](config.yaml) |
+| 2 · Borde filtra el tráfico | WAF y protección volumétrica | [README.md#detalle-de-interfaces-y-datos](README.md#detalle-de-interfaces-y-datos) |
+| 3 · Gateway valida el token | Firma, emisor, audiencia y algoritmo | [Validacion.md#v02](Validacion.md#v02) |
+|  | JWKS preconfigurado | [Validacion.md#v08](Validacion.md#v08) |
+|  | Cuota por sujeto | [Validacion.md#v05](Validacion.md#v05) |
+| 4 · Backend autoriza el objeto | Autorización por objeto y tenant | [Validacion.md#v03](Validacion.md#v03) |
+|  | Denegar por defecto | [Validacion.md#v09](Validacion.md#v09) |
+|  | Backend no alcanzable desde internet | [Validacion.md#v10](Validacion.md#v10) |
+| 5 · Datos y evidencia | Consulta parametrizada por tenant | [Validacion.md#v03](Validacion.md#v03) |
+|  | Respuesta limitada a id y name | [Validacion.md#v04](Validacion.md#v04) |
+|  | Evento sin token ni payload | [Validacion.md#v07](Validacion.md#v07) |
+
+**Amenazas cubiertas (OWASP API Security 2023):** [Acceso a objetos ajenos (BOLA)](Validacion.md#v03) · [Autenticación rota](Validacion.md#v02) · [Propiedades de objeto no autorizadas](Validacion.md#v04) · [Consumo de recursos sin límite](Validacion.md#v05) · [Inventario de APIs](Validacion.md#v06) · [Pérdida de telemetría](Validacion.md#v07)
+
+**Fundamentos:** [RFC 9700 · OAuth](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · JWT](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · token ligado a certificado](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido, visto por zonas de confianza.
+
+<!-- atlas:arquitectura -->
+**1. El camino de la petición**
+
+Cómo viaja `GET /v1/resources/r-123` desde el cliente hasta el dato y vuelve: cada salto es una capa que puede rechazarla.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph EXT["Zona no confiable<br/>&nbsp;"]
+  C(["👤 Cliente"])
+ end
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  W["🛡️ WAF<br/>protección volumétrica"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
+ end
+ subgraph APP["Zona de aplicación<br/>&nbsp;"]
+  B["⚙️ Backend<br/>autorización por objeto"]
+  P{{"⚖️ Política de acceso"}}
+  DB[("🗄️ Datos por tenant")]
+ end
+ C -->|"F03 · GET + Bearer 🔒"| W
+ W -->|"F04 · TLS 🔒"| G
+ G -->|"F06 · TLS autenticado 🔒"| B
+ B -->|"F07 · ¿permitido?"| P
+ B -->|"F08 · consulta parametrizada"| DB
+ DB -->|"F09 · id y name"| B
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 5 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Cliente → WAF | HTTPS · GET | Authorization: Bearer, resource_id, X-Request-ID si se permite | 🔒 token confidencial | El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable. |
+| F04 | WAF → Gateway | TLS entre WAF y Gateway | Los mismos campos que F03, reenviados | 🔒 token confidencial | El Gateway valida token, ruta, cuota y límites. |
+| F06 | Gateway → Backend | HTTPS autenticado entre servicios | Token o contexto de identidad íntegro y verificable, request_id, resource_id | 🔒 identidad confidencial | El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente. |
+| F07 | Backend → Política de acceso | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos del recurso | interno | El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo. |
+| F08 | Backend → Datos por tenant | Driver de base de datos por canal cifrado | tenant_id y resource_id, siempre parametrizados | interno | La base limita el rol; filtro por tenant y objeto. |
+| F09 | Datos por tenant → Backend | Driver de base de datos por canal cifrado | id y name (datos sintéticos) | dato de negocio mínimo | El Backend aplica la allowlist de respuesta. |
+
+**2. Cómo se obtiene y se comprueba la identidad**
+
+El cliente consigue su token en el Authorization Server (F01–F02). El Gateway no le pregunta al servidor en cada petición: valida la firma con las claves públicas del JWKS (F05).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph EXT["Zona no confiable<br/>&nbsp;"]
+  C(["👤 Cliente"])
+ end
+ subgraph IAM["Identidad<br/>&nbsp;"]
+  AS["🔑 Authorization Server"]
+  J[/"📜 JWKS<br/>claves públicas"/]
+ end
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
+ end
+ C -->|"F01 · login OAuth + PKCE 🔒"| AS
+ AS -->|"F02 · access token 🔒"| C
+ G -.->|"F05 · claves públicas"| J
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente → Authorization Server | HTTPS · OAuth 2.0 authorization code + PKCE S256 (cliente interactivo) | client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier | 🔒 code_verifier confidencial, temporal | AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state. |
+| F02 | Authorization Server → Cliente | HTTPS · JSON | access_token, token_type, expires_in | 🔒 token confidencial | El AS emite; el cliente protege el token y verifica la respuesta. |
+| F05 | Gateway → JWKS | HTTPS · GET del JWKS | kid, kty, alg y claves públicas | ✅ integridad crítica | URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo. |
+
+**3. Qué queda registrado**
+
+Gateway y Backend envían un evento por cada decisión, sin token ni datos de negocio (F10), a una zona de observabilidad separada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph EDGE["Borde<br/>&nbsp;"]
+  G["🚪 Gateway<br/>token · cuota · esquema"]
+ end
+ subgraph APP["Zona de aplicación<br/>&nbsp;"]
+  B["⚙️ Backend<br/>autorización por objeto"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Colector y SIEM")]
+ end
+ G -.->|"F10 · evento sin token"| L
+ B -.->|"F10 · decisión sin payload"| L
+ style EDGE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F10 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta | evento sin secretos | Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad. |
+| F10 | Backend → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el Backend | evento sin secretos | Igual que el evento del Gateway. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+El Gateway no sustituye la autorización del backend. La red impide acceso directo al backend; la identidad del Gateway tampoco sustituye la identidad del usuario. El WAF no conoce por sí solo el permiso sobre un objeto.
+
+## Secuencia de extremo a extremo
+
+```mermaid
+sequenceDiagram
+ participant C as Cliente
+ participant AS as Authorization Server
+ participant G as Gateway
+ participant J as JWKS
+ participant B as Backend
+ participant DB as Datos
+ participant L as SIEM
+ C->>AS: F01 authorization code + PKCE
+ AS-->>C: F02 access_token
+ C->>G: F03 GET /v1/resources/r-123 + Bearer
+ G->>J: F05 JWKS si cache requiere actualización
+ J-->>G: Claves públicas
+ G->>G: Validar firma, issuer, aud, exp, scope, cuota
+ alt Token inválido
+ G-->>C: 401
+ else Token válido
+ G->>B: F06 solicitud por canal autenticado
+ B->>B: F07 validar identidad, acción, tenant y objeto
+ alt Objeto no autorizado
+ B-->>G: 404 según política uniforme
+ else Permiso confirmado
+ B->>DB: F08 SELECT parametrizado por tenant y resource_id
+ DB-->>B: F09 datos mínimos
+ B-->>G: 200 Resource
+ end
+ G-->>C: Respuesta filtrada
+ end
+ G->>L: F10 request_id, decisión, status
+ B->>L: F10 decisión de objeto si procesada
+```
+
+## Modelo de amenazas y trazabilidad
+
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar (un parámetro o caso inexistente rompe la generación).
+
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | S · Suplantación | Interceptar o redirigir el código de autorización hacia un destino del atacante | PKCE S256 y redirect URI exacta | Método PKCE; Redirect URI | — | **sin caso (brecha)** |
+| F02 | I · Divulgación de información | Robo del access token en tránsito o en el cliente | TLS verificado y vigencia corta del token | TLS preferido y verificación de pares; Vigencia del access token | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F03 | D · Denegación de servicio | Saturación volumétrica o ráfagas de un solo sujeto | WAF opcional y cuota por sujeto | Cuota por sujeto; Timeout de solicitud | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
+| F03 | T · Manipulación | Método o ruta no previstos que llegan al backend | Solo rutas del catálogo; el resto da 404 | — | [V06](Validacion.md#v06) | escrito, no ejecutado |
+| F03 | D · Denegación de servicio | Cuerpos o páginas enormes que agotan el servicio | Límite de tamaño de cuerpo y de página | Tamaño máximo del cuerpo; Tamaño máximo de página | [V16](Validacion.md#v16) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | Mensajes de error o cabeceras que revelan la implementación | Errores genéricos, métodos limitados y cabeceras de seguridad | Métodos HTTP permitidos; Cabeceras de seguridad; Detalle de errores | [V17](Validacion.md#v17) | guía manual, no ejecutado |
+| F03 | E · Elevación de privilegios | APIs o versiones olvidadas siguen expuestas | Inventario de APIs y retiro de versiones | Inventario de APIs; Retiro de versiones | [V18](Validacion.md#v18) | guía manual, no ejecutado |
+| F04 | S · Suplantación | Token falsificado, vencido o emitido para otra API | Algoritmos permitidos, iss y aud verificados, tolerancia de reloj acotada | Algoritmos permitidos; Emisor y audiencia; Tolerancia de reloj | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F05 | S · Suplantación | Clave pública falsa (jku arbitrario o kid desconocido) | JWKS preconfigurado; rechazar claves no verificables | Clave JWKS desconocida; Caché del JWKS | [V08](Validacion.md#v08) | guía manual, no ejecutado |
+| F06 | S · Suplantación | Llamada directa al backend que evita Gateway, token y cuota | Backend no alcanzable desde internet; canal autenticado | Acceso directo desde internet | [V10](Validacion.md#v10) | guía manual, no ejecutado |
+| F07 | E · Elevación de privilegios | Decisión permisiva cuando el PDP falla | Denegar por defecto | Decisión por defecto | [V09](Validacion.md#v09) | guía manual, no ejecutado |
+| F07 | E · Elevación de privilegios | Acceso a un objeto de otro tenant (BOLA) | Autorización por objeto con tenant de la identidad verificada | Autorización por objeto; Origen del tenant | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F08 | T · Manipulación | Inyección o filtro de tenant omitido en la consulta | Consultas parametrizadas, filtro por tenant y rol de solo lectura | Consultas parametrizadas; Filtro por tenant; Rol de la base | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F09 | I · Divulgación de información | Exceso de datos o atributos internos en la respuesta | Allowlist de campos de respuesta | Respuesta permitida | [V04](Validacion.md#v04) | escrito, no ejecutado |
+| F10 | R · Repudio | Decisiones sin rastro o fuga de secretos hacia el SIEM | Eventos sin token ni payload y cobertura vigilada | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+| F10 | R · Repudio | Decisiones de objeto sin rastro | Evento del backend con la decisión, sin payload | Datos excluidos de la telemetría; Retención de eventos | [V07](Validacion.md#v07) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
+
+## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`; los campos de telemetría coinciden con `config.yaml`):
+
+<!-- atlas:interfaces -->
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente → Authorization Server | HTTPS · OAuth 2.0 authorization code + PKCE S256 (cliente interactivo) | client_id, redirect_uri, code_challenge, state. En el token endpoint: code_verifier | 🔒 code_verifier confidencial, temporal | AS: redirect URI exacta, código y verifier, cliente según su tipo. El cliente valida state. |
+| F02 | Authorization Server → Cliente | HTTPS · JSON | access_token, token_type, expires_in | 🔒 token confidencial | El AS emite; el cliente protege el token y verifica la respuesta. |
+| F03 | Cliente → WAF | HTTPS · GET | Authorization: Bearer, resource_id, X-Request-ID si se permite | 🔒 token confidencial | El borde valida el protocolo. El Gateway valida token, ruta, cuota y límites, y genera el identificador confiable. |
+| F04 | WAF → Gateway | TLS entre WAF y Gateway | Los mismos campos que F03, reenviados | 🔒 token confidencial | El Gateway valida token, ruta, cuota y límites. |
+| F05 | Gateway → JWKS | HTTPS · GET del JWKS | kid, kty, alg y claves públicas | ✅ integridad crítica | URL del JWKS preconfigurada; no aceptar jku arbitrario; verificar tipo y algoritmo. |
+| F06 | Gateway → Backend | HTTPS autenticado entre servicios | Token o contexto de identidad íntegro y verificable, request_id, resource_id | 🔒 identidad confidencial | El Backend verifica la identidad del intermediario y la autenticidad del contexto; no confía en headers del cliente. |
+| F07 | Backend → Política de acceso | Evaluación local o PDP autenticado | subject, tenant, action, resource_id, atributos del recurso | interno | El Backend o el PDP deciden; denegar por defecto; nunca tomar el tenant del cliente sin comprobarlo. |
+| F08 | Backend → Datos por tenant | Driver de base de datos por canal cifrado | tenant_id y resource_id, siempre parametrizados | interno | La base limita el rol; filtro por tenant y objeto. |
+| F09 | Datos por tenant → Backend | Driver de base de datos por canal cifrado | id y name (datos sintéticos) | dato de negocio mínimo | El Backend aplica la allowlist de respuesta. |
+| F10 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, route, status, decision, reason_code, policy_version; sujeto pseudonimizado si hace falta | evento sin secretos | Nunca token, code_verifier, datos de negocio ni headers crudos. Verificar cobertura e integridad. |
+| F10 | Backend → Colector y SIEM | Canal de telemetría autenticado | Los mismos campos, emitidos por el Backend | evento sin secretos | Igual que el evento del Gateway. |
+<!-- /atlas:interfaces -->
+
+Ejemplo sintético de solicitud:
+
+```http
+GET /v1/resources/r-123 HTTP/1.1
+Host: api.example.invalid
+Authorization: Bearer <access-token-redacted>
+Accept: application/json
+```
+
+Claims ilustrativos, no token firmado:
+
+```json
+{"iss":"https://id.example.invalid","aud":"resource-api","sub":"user-42","tenant_id":"tenant-a","scope":"resources:read","exp":1893456300,"iat":1893456000}
+```
+
+El claim tenant_id es propio de este escenario, debe provenir de emisor confiable y corresponder al modelo de autorización. No usar un ID token como access token.
+
+Respuesta:
+
+```json
+{"id":"r-123","name":"Recurso de ejemplo"}
+```
+
+## Baseline y configuración
+
+[Parámetros ilustrativos](config.yaml). Valores de TTL, cuota y timeout son hipótesis de laboratorio, no recomendaciones universales. RFC 9700 guía OAuth, RFC 8725 guía validación JWT, RFC 8705 es opción para token ligado al certificado; la política de objeto corresponde a OWASP API1:2023 y NIST AC-3/AC-6. TLS 1.3 preferido según compatibilidad; no desactivar verificación de certificados.
+
+```mermaid
+flowchart TD
+ P["Configuración versionada"] --> A["AS: clientes, redirect, PKCE"]
+ P --> G["Gateway: issuer, aud, algoritmo, cuota"]
+ P --> B["Backend: tenant, objeto, acción"]
+ P --> D["BD: rol y filtro"]
+ P --> L["SIEM: minimización"]
+ A --> T["Pruebas de integración"]
+ G --> T
+ B --> T
+ D --> T
+ L --> T
+```
+
+### Parametría fundamentada según marcos
+
+Cada parámetro indica su fundamento. *Carácter*: sugerido, descriptivo u obligatorio por instrumento formal citado. *Revisión*: "identificada" significa que la fuente está citada pero no se contrastó con la cláusula. Un mapeo entre marcos no implica equivalencia. Los valores sin fundamento son hipótesis de laboratorio o criterios a resolver.
+
+<!-- atlas:parametros -->
+| Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
+|---|---|---|---|---|---|---|
+| Flujo OAuth | `authorization_code` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | V11 |
+| Método PKCE | `S256` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | V11 |
+| Redirect URI | `coincidencia exacta` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · secciones 2 y 4 (citadas en este README) | sugerido | identificada, sin contrastar con la cláusula | V11 |
+| Vigencia del access token | `300 s` | Authorization Server | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V02 |
+| Algoritmos permitidos | `RS256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Emisor y audiencia | `iss y aud verificados` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V02 |
+| Clave JWKS desconocida | `rechazar si no es verificable` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · secciones 3.1, 3.8, 3.9, 3.11 y 3.12 (citadas en este README; correspondencia por parámetro pendiente) | sugerido | identificada, sin contrastar con la cláusula | V08 |
+| Caché del JWKS | `300 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
+| Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V12 |
+| Cuota por sujeto | `60 por minuto` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
+| Timeout de solicitud | `2000 ms` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V12 |
+| Tamaño máximo de encabezados | `8192 bytes` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V12 |
+| Orígenes CORS permitidos | `lista vacía` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) · API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V13 |
+| Autorización por objeto | `requerida por el patrón` | Backend | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement; AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Origen del tenant | `contexto de identidad verificado` | Backend | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Decisión por defecto | `denegar` | Backend | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V09 |
+| Respuesta permitida | `solo id y name` | Backend | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/) · API3:2023 Broken Object Property Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Acceso directo desde internet | `denegado` | Backend | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
+| Consultas parametrizadas | `sí` | Base de datos | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Filtro por tenant | `requerido por el patrón` | Base de datos | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Rol de la base | `solo lectura del recurso` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V14 |
+| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 Transmission Confidentiality and Integrity (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-52 Rev.2](https://csrc.nist.gov/pubs/sp/800/52/r2/final) · soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto) | sugerido | identificada, sin contrastar con la cláusula | V14 |
+| Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+| Retención de eventos | `90 días` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V15 |
+| Tamaño máximo del cuerpo | `1 MiB` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V16 |
+| Tamaño máximo de página | `100 elementos` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V16 |
+| Métodos HTTP permitidos | `solo GET` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) · API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V17 |
+| Cabeceras de seguridad | `HSTS, nosniff y Cache-Control` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) · API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V17 |
+| Detalle de errores | `genérico` | Backend | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/) · API8:2023 Security Misconfiguration; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V17 |
+| Inventario de APIs | `obligatorio y publicado` | Gobierno de la API | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/) · API9:2023 Improper Inventory Management; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V18 |
+| Retiro de versiones | `410 al retirarlas` | Gobierno de la API | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/) · API9:2023 Improper Inventory Management; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V18 |
+<!-- /atlas:parametros -->
+
+### Riesgos asociados a la parametría
+
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Flujo OAuth | `authorization_code` | authorization_code con PKCE; sin implicit ni password | Permitir implicit o password expone tokens en el navegador o credenciales al cliente. | Los clientes máquina a máquina necesitan otro flujo (client_credentials): se define aparte, no se fuerza este. | V11 |
+| Método PKCE | `S256` | S256; nunca plain ni ausente | Aceptar `plain` o no exigir PKCE permite usar un código de autorización interceptado. | Clientes antiguos sin S256 dejan de funcionar hasta actualizarse. | V11 |
+| Redirect URI | `coincidencia exacta` | coincidencia exacta, sin comodines ni prefijos | Comodines o prefijos permiten redirigir el código a un destino del atacante. | Cada entorno o puerto debe registrarse: más fricción operativa. | V11 |
+| Vigencia del access token | `300 s` | corta, del orden de minutos; el valor sale de la capacidad de revocar y de la carga (no hay valor normativo único) | Un token robado sirve durante más tiempo. | Más renovaciones: más carga y latencia en el Authorization Server, y mayor impacto si este cae. | V02 |
+| Algoritmos permitidos | `RS256` | lista explícita de algoritmos asimétricos; nunca `none` ni HS* con clave pública (RFC 8725 3.1). RS256 es elección de este patrón, no mandato del RFC | Aceptar `none` o confundir algoritmos permite falsificar tokens. | Cambiar de algoritmo exige coordinar el Authorization Server y el Gateway. | V02 |
+| Emisor y audiencia | `iss y aud verificados` | verificar siempre iss y aud contra valores fijos (RFC 8725 3.8 y 3.9) | Aceptar tokens emitidos para otro servicio (confused deputy). | Un error de configuración del aud rechaza todo el tráfico legítimo. | V02 |
+| Clave JWKS desconocida | `rechazar si no es verificable` | rechazar si la clave no se puede verificar; refresco acotado, sin bucles | Refrescar sin límite o confiar en claves de origen arbitrario permite DoS o aceptar claves hostiles. | Una rotación mal coordinada genera 401 masivos hasta que la caché se actualice. | V08 |
+| Caché del JWKS | `300 s` | acotada: lo bastante corta para que una rotación o revocación de claves se propague, y con refresco limitado para no depender del JWKS en cada petición (criterio de ingeniería) | Una clave comprometida o rotada sigue aceptándose hasta que expire la caché. | Más consultas al JWKS: carga y dependencia de su disponibilidad. | V08 |
+| Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a clientes legítimos. | V12 |
+| Cuota por sujeto | `60 por minuto` | definir por capacidad y costo de negocio; la existencia de cuota es el requisito (API4:2023), el valor es de cada API | Abuso, scraping y costo descontrolado. | Bloquea lotes y picos legítimos con 429. | V05 |
+| Timeout de solicitud | `2000 ms` | acotado según el percentil alto de la operación legítima (criterio de ingeniería) | Conexiones lentas agotan recursos del Gateway. | Corta operaciones legítimas lentas. | V12 |
+| Tamaño máximo de encabezados | `8192 bytes` | límite explícito y bajo para encabezados y cuerpo, ajustado al uso real (criterio de ingeniería) | Entradas enormes agotan memoria o CPU del Gateway. | Rechaza tokens grandes o cookies legítimas (error 431/400). | V12 |
+| Orígenes CORS permitidos | `lista vacía` | sin CORS para clientes que no son navegador; si hay una aplicación web, lista explícita de orígenes, nunca `*` con credenciales | Cualquier sitio puede invocar la API desde el navegador de la víctima. | Una aplicación web legítima queda bloqueada hasta registrar su origen. | V13 |
+| Autorización por objeto | `requerida por el patrón` | obligatoria en cada acceso a un objeto (API1:2023) | BOLA: un usuario lee objetos de otros. | Consultar el PDP por objeto agrega latencia y dependencia. | V03 |
+| Origen del tenant | `contexto de identidad verificado` | derivado solo de la identidad verificada, nunca de un parámetro del cliente | El cliente elige su tenant y accede a datos ajenos. | Sin costo relevante. | V03 |
+| Decisión por defecto | `denegar` | denegar ante ausencia de regla o falla del PDP (AC-3) | Un fallo del PDP concede acceso por defecto. | Si el PDP cae, el servicio queda no disponible salvo un modo de degradación autorizado. | V09 |
+| Respuesta permitida | `solo id y name` | allowlist explícita de campos (API3:2023) | Se exponen atributos internos. | Todo campo nuevo requiere cambiar el contrato. | V04 |
+| Acceso directo desde internet | `denegado` | denegado; el backend solo es alcanzable desde el Gateway | Se evita el Gateway y con él token, cuota y esquema. | Diagnosticar desde fuera exige un canal de operación aparte. | V10 |
+| Consultas parametrizadas | `sí` | siempre; sin concatenar entrada del cliente | Inyección de consultas. | Sin costo relevante. | V03 |
+| Filtro por tenant | `requerido por el patrón` | obligatorio en toda consulta, idealmente reforzado en la base | Fuga entre tenants si un desarrollador olvida el filtro. | Las consultas administrativas necesitan otro canal con control propio. | V03 |
+| Rol de la base | `solo lectura del recurso` | mínimo privilegio: solo lectura del recurso (AC-6) | Si el backend se compromete, se puede escribir o borrar. | Las operaciones de escritura necesitan otro rol y otra revisión. | V14 |
+| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | TLS 1.3 preferido y verificación de certificado activa; SC-8 pide proteger la transmisión pero no fija la versión | Aceptar TLS antiguo o desactivar verify_peer permite interceptar o suplantar. | Clientes que no soportan TLS 1.3 quedan fuera o requieren excepción documentada. | V14 |
+| Datos excluidos de la telemetría | `token, code_verifier, payload y header Authorization` | nunca registrar token, code_verifier, payload ni header Authorization | Quien lea el SIEM obtiene credenciales utilizables. | Menos contexto forense: se compensa con request_id y hashes. | V07 |
+| Retención de eventos | `90 días` | definida por el requisito aplicable; por ejemplo, PCI DSS 4.0.1 (req. 10.5.1) pide 12 meses con 3 inmediatos solo para entidades en su alcance (dato verificado solo por resúmenes de búsqueda) | Retención corta: no se puede investigar un incidente tardío ni cumplir un requisito formal. | Retención larga: más costo y más datos personales conservados sin necesidad. | V15 |
+| Tamaño máximo del cuerpo | `1 MiB` | límite acorde con el contenido esperado de cada operación; la existencia del límite es el requisito | Cuerpos enormes agotan memoria y ancho de banda. | Rechaza cargas legítimas grandes con 413. | V16 |
+| Tamaño máximo de página | `100 elementos` | límite de elementos por respuesta y de costo por operación definido por la capacidad del backend | Una consulta pide miles de registros y degrada el servicio. | Obliga a paginar más veces a clientes legítimos. | V16 |
+| Métodos HTTP permitidos | `solo GET` | solo los métodos que cada ruta necesita; el resto responde 405 | Métodos innecesarios abren superficie (por ejemplo TRACE u OPTIONS no previstos). | Una integración que use otro método falla hasta catalogarlo. | V17 |
+| Cabeceras de seguridad | `HSTS, nosniff y Cache-Control` | cabeceras de seguridad definidas por la organización en toda respuesta | Respuestas sin protecciones del navegador ni control de caché de datos sensibles. | Algunas cabeceras restrictivas rompen clientes antiguos. | V17 |
+| Detalle de errores | `genérico` | los errores no revelan rutas internas, trazas ni versiones; el detalle va al registro | Los mensajes de error orientan a un atacante sobre la implementación. | Menos información al cliente para depurar: se compensa con el request_id. | V17 |
+| Inventario de APIs | `obligatorio y publicado` | inventario de APIs, versiones y entornos, con la especificación publicada y actualizada | APIs olvidadas o de pruebas siguen expuestas sin dueño. | Mantener el inventario exige disciplina y una fuente confiable. | V18 |
+| Retiro de versiones | `410 al retirarlas` | las versiones retiradas dejan de responder (410) tras un plazo avisado; revisión periódica de las obsoletas | Versiones antiguas con vulnerabilidades conocidas siguen operativas. | Un retiro apresurado rompe a los clientes que no migraron. | V18 |
+<!-- /atlas:riesgos -->
+
+### Ingeniería: componentes, artefactos y pruebas
+
+<!-- atlas:ingenieria -->
+| Componente | Artefactos de ingeniería | Se verifica con |
+|---|---|---|
+| Authorization Server | [Configuración del flujo OAuth](config.yaml) | — |
+| Gateway | [Configuración del gateway](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Token inválido o algoritmo no permitido](Validacion.md)<br>[Cuota excedida](Validacion.md)<br>[Clave desconocida con JWKS caído](Validacion.md) |
+| Backend | [Configuración del backend](config.yaml)<br>[Contrato OpenAPI](openapi.yaml) | [Objeto de otro tenant](Validacion.md)<br>[Servicio de políticas no disponible](Validacion.md)<br>[Acceso directo desde internet](Validacion.md) |
+| Base de datos | [Configuración de la base](config.yaml) | — |
+| Telemetría y SIEM | [Campos y exclusiones de eventos](config.yaml) | [Pérdida de telemetría](Validacion.md) |
+<!-- /atlas:ingenieria -->
+
+## Amenazas y validación
+
+### Scripts de pruebas
+
+| Script | Qué hace | Estado |
+|---|---|---|
+| [`pruebas/test_politica_config.py`](pruebas/test_politica_config.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro y que cada parámetro tenga rango, riesgos y un caso que exista en `Validacion.md`. No necesita infraestructura. | Ejecutado: 25 verificaciones pasan; 1 brecha conocida marcada (parámetros sin caso de prueba). Se comprobó que falla si se relaja PKCE, algoritmos o `verify_peer`. |
+| [`pruebas/lab/test_v01_v10.py`](pruebas/lab/test_v01_v10.py) | Casos V01–V06 contra un endpoint de laboratorio autorizado, configurado por variables de entorno. V07–V10 quedan como guía manual. | Escrito, **no ejecutado** contra ningún entorno. |
+
+| [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman para V01–V06 (V07–V10 van como guía en su descripción) y un entorno de ejemplo con las variables **vacías**. Se genera desde [`casos.json`](casos.json), la misma fuente de la tabla de `Validacion.md`: no editar a mano. | Se comprobó con `newman` contra un servidor **simulado**: pasan 15 aserciones con un servidor conforme y se detectan 4 fallos con uno defectuoso. **No ejecutada contra ningún entorno real.** |
+
+Postman: importar la colección y el entorno, completar las variables solo en una copia local (`*.local.postman_environment.json` está excluido de Git) y no guardar tokens reales en el repositorio. Para V05, ejecutar con el Runner con iteraciones = cuota + 10. Desde la línea de comandos: `newman run coleccion.postman_collection.json -e <entorno local>`.
+
+```bash
+python3 -m pytest pruebas/test_politica_config.py -v   # offline
+LAB_BASE_URL=... python3 -m pytest pruebas/lab -v       # solo laboratorio autorizado
+```
+
+
+| Amenaza | Mitigación | Prueba |
+|---|---|---|
+| BOLA (API1:2023) | Backend verifica objeto y tenant; consulta acotada | V03 |
+| Broken authentication (API2:2023) | Validación JWT y flujo OAuth | V02 |
+| Broken object property authorization (API3:2023) | Allowlist de respuesta | V04 |
+| Unrestricted resource consumption (API4:2023) | Cuotas y límites de procesamiento | V05 |
+| API inventory management (API9:2023) | Catálogo y versionado de rutas | V06 |
+| Pérdida de telemetría | Correlación y detección de interrupciones | V07 |
+
+[Casos detallados](Validacion.md). No probado.
+
+## Operación y escenarios de fallo
+
+```mermaid
+flowchart LR
+ E["Evento de Gateway / Backend"] --> S["Correlación SIEM"]
+ S --> R{"Rechazos o anomalía de cobertura"}
+ R -->|Normal| M["Métricas y tendencia"]
+ R -->|Anomalía| T["Triage SOC"]
+ T --> A["Acción autorizada y retest"]
+ A --> M
+```
+
+- JWKS: usar solo claves previamente confiables dentro de política de cache; kid desconocido sin actualización verificable no autoriza acceso. Evitar refresh ilimitado.
+- PDP no disponible: denegar operación protegida salvo modo de degradación específicamente autorizado y evaluado.
+- BD indisponible: respuesta 503 sin detalles internos. No reintentar operaciones no idempotentes sin protección.
+- Cuota: 429, Retry-After cuando proceda; dimensionar por capacidad y costo de negocio.
+
+## Riesgo residual y límites
+
+- **Revocación:** un JWT autocontenido no se puede revocar antes de que venza; la mitigación es la vigencia corta, con el costo de más renovaciones.
+- **Cobertura de OWASP API Security 2023:** este patrón cubre API1, API2, API3, API4 y API9, más la pérdida de telemetría y parte de API8 (CORS, métodos, cabeceras y errores; falta endurecimiento de plataforma). **No cubre** API5 (autorización a nivel de función), API6 (flujos de negocio sensibles), API7 (SSRF) ni API10 (consumo inseguro de APIs); son patrones hermanos de la capacidad.
+- **Dependencias:** si el PDP o el JWKS fallan, el patrón deniega o rechaza; la disponibilidad del servicio depende de ellos.
+- **Supuestos:** el Authorization Server es confiable, la red del backend está cerrada y los relojes están sincronizados.
+- **404 uniforme:** evita revelar la existencia de objetos, pero dificulta el diagnóstico de soporte.
+- **Valores:** los números son hipótesis de laboratorio; las cláusulas de OWASP API y NIST SP 800-53 están contrastadas con su fuente y las demás referencias no; ninguna prueba se ejecutó contra un entorno real.
+
+## Adopción
+
+1. Inventariar la API, sus datos y sus consumidores; asignar dueño.
+2. Elegir el Authorization Server y registrar los clientes (redirect URI exacta, PKCE S256).
+3. Convertir la parametría del laboratorio en política propia: cada valor lo aprueba un responsable competente, con su fundamento contrastado.
+4. Implementar Gateway, backend, base y telemetría según las vistas de arquitectura.
+5. Ejecutar los casos de `Validacion.md` en un laboratorio autorizado y guardar la evidencia (versión, fecha, ejecutor, artefactos sin secretos).
+6. Revisar con seguridad de la información y promover por el control de cambios de ATLAS.
+
+## Estándares y fundamentos técnicos
+
+- [Basado en especificación IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html), secciones 2 y 4.
+- [Basado en especificación IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html), secciones 3.1, 3.8, 3.9, 3.11 y 3.12.
+- [Basado en especificación IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html), token ligado a certificado como opción.
+- [Basado en OWASP API Security 2023](https://api-security.owasp.org/editions/2023/en/0x11-t10/).
+- [OSA API Security](../../../../osa/patterns/sp-030.md), control AC-03, AC-06, SI-10, SC-08 y amenazas de referencia.
+- [Basado en catálogo NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
+
+Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.

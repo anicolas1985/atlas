@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Restringido hacia el exterior denegado",
+      "ruta": "dlp.restricted_external",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Excepciones autorizadas por el dueño",
+      "ruta": "dlp.exceptions",
+      "operador": "eq",
+      "valor": "owner-authorized",
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Retención mínima del contenido",
+      "ruta": "dlp.content_retention",
+      "operador": "eq",
+      "valor": "minimized",
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

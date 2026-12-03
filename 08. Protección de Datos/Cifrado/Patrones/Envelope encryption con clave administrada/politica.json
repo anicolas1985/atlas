@@ -1,0 +1,47 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Algoritmo autenticado",
+      "ruta": "encryption.algorithm",
+      "operador": "eq",
+      "valor": "AES-GCM-example",
+      "fuente": "SC-13"
+    },
+    {
+      "descripcion": "Nonce único por clave",
+      "ruta": "encryption.nonce",
+      "operador": "eq",
+      "valor": "unique-per-key",
+      "fuente": "SC-13"
+    },
+    {
+      "descripcion": "Clave administrada por propósito",
+      "ruta": "encryption.key_scope",
+      "operador": "eq",
+      "valor": "per-purpose",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Material de claves fuera de los registros",
+      "ruta": "encryption.key_material_logging",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

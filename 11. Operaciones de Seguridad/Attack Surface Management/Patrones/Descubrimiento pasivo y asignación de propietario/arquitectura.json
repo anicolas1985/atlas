@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Fuentes pasivas",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Inventario DNS y certificados<br/>datos externos"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Correlador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Correlador de exposición<br/>propiedad y alcance"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Dueño",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Dueño de activo<br/>confirma y remedia",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "observaciones de fuentes pasivas",
+      "vista": "principal",
+      "interfaz": "Fuentes pasivas autorizadas",
+      "campos": "hostname, cert_ref, asset_ref, observed_at",
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se actúa sobre un dominio que no pertenece a la organización",
+          "mitigacion": "Verificar propiedad antes de actuar",
+          "parametros": [
+            "Verificación de propiedad obligatoria"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un escaneo activo sin autorización",
+          "mitigacion": "Pruebas activas solo con autorización explícita",
+          "parametros": [
+            "Pruebas activas con autorización explícita"
+          ],
+          "caso": "V01"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "hallazgo de activo",
+      "vista": "principal",
+      "interfaz": "Hallazgo de activo",
+      "campos": "exposure_id, hostname, owner_status, verification",
+      "clasificacion": "🔒 interno",
+      "validacion": "El dueño confirma el activo y la remediación por un proceso autorizado.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Activos expuestos sin dueño",
+          "mitigacion": "Asignar propietario a cada activo",
+          "parametros": [
+            "Alcance aprobado"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe quién respondió",
+          "mitigacion": "Registro de propiedad y decisión",
+          "parametros": [
+            "Verificación de propiedad obligatoria"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "Las fuentes pasivas alimentan el correlador (F01) y el hallazgo llega al dueño (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

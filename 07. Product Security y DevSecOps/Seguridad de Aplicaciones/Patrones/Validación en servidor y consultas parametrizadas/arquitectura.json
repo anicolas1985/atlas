@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Cliente",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Cliente web<br/>no confiable"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Backend",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Backend de aplicación<br/>esquema, autorización, codificación"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Datos",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Base de datos<br/>sentencia preparada y rol mínimo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "petición con datos del usuario",
+      "vista": "principal",
+      "interfaz": "HTTPS con JSON",
+      "campos": "request_id, resource_id, display_name",
+      "clasificacion": "🔒 interno",
+      "validacion": "El backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Entrada con caracteres especiales que altera la consulta o la página",
+          "mitigacion": "Validación por lista permitida y salida codificada",
+          "parametros": [
+            "Esquema por lista permitida"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Respuesta que interpreta datos como código",
+          "mitigacion": "Codificación según el contexto de salida",
+          "parametros": [
+            "Codificación según contexto"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "consulta a la base de datos",
+      "vista": "principal",
+      "interfaz": "Controlador SQL con parámetros",
+      "campos": "statement, param_resource_id, tenant_id",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La base ejecuta una sentencia preparada con rol mínimo; no concatena entrada.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Inyección SQL por concatenación",
+          "mitigacion": "Consultas parametrizadas",
+          "parametros": [
+            "Consultas parametrizadas"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Rol de aplicación con más permisos de los necesarios",
+          "mitigacion": "Rol de base de datos mínimo",
+          "parametros": [
+            "Rol de base de datos mínimo"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El cliente envía datos (F01); el backend valida y consulta con parámetros (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

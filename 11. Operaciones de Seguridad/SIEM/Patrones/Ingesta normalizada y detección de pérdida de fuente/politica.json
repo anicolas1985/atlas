@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Verificación de latido de fuente",
+      "ruta": "siem.source_heartbeat",
+      "operador": "eq",
+      "valor": "contextual",
+      "fuente": "AU-5"
+    },
+    {
+      "descripcion": "Retención del registro original aprobada",
+      "ruta": "siem.raw_retention",
+      "operador": "eq",
+      "valor": "approved",
+      "fuente": "AU-11"
+    },
+    {
+      "descripcion": "Campos con credenciales excluidos",
+      "ruta": "siem.token_fields",
+      "operador": "eq",
+      "valor": "excluded",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

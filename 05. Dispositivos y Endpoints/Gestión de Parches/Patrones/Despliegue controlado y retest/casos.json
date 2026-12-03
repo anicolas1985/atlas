@@ -1,0 +1,87 @@
+{
+  "nombre": "Despliegue controlado y retest",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Parche que rompe",
+      "preparacion": "Aplicar un parche defectuoso en el anillo de prueba",
+      "criterio": "No avanza",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Despliegue por anillos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar un parche de laboratorio que rompe el chequeo de salud en el anillo de prueba.",
+        "Esperado: no avanza a los demás anillos."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Reversión",
+      "preparacion": "Revertir un parche en laboratorio",
+      "criterio": "El sistema vuelve a su estado previo",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Reversión definida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar y luego revertir un parche de laboratorio.",
+        "Esperado: el sistema vuelve al estado previo y la salud pasa."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Parche vencido",
+      "preparacion": "Dejar vencer el plazo de un parche crítico de laboratorio",
+      "criterio": "Se escala",
+      "evidencia": "Registro del orquestador",
+      "modo": "manual",
+      "parametros": [
+        "Plazo según riesgo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar vencer el plazo de un parche crítico en laboratorio.",
+        "Esperado: se genera una escalación."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Instalación fallida",
+      "preparacion": "Simular una instalación que no se completa",
+      "criterio": "No se cierra",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de la versión efectiva"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular que un host de laboratorio no completa la instalación.",
+        "Esperado: no se cierra la tarea."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

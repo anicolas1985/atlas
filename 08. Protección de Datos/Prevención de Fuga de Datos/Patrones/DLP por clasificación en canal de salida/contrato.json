@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "DLP por clasificación en canal de salida",
+  "capability": "Prevención de Fuga de Datos",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Usuario o proceso",
+      "to": "Punto de control DLP",
+      "interface": "HTTPS carga de archivo autorizada de laboratorio",
+      "example": {
+        "object_ref": "doc-01",
+        "label": "restricted",
+        "destination": "external-example",
+        "actor": "u-01"
+      },
+      "validate_at": "Punto de control DLP",
+      "validation": "DLP comprueba etiqueta, destino, regla y excepción; inspección mínima según propósito"
+    },
+    {
+      "id": "F02",
+      "from": "Punto de control DLP",
+      "to": "Destino externo",
+      "interface": "Decisión de transferencia",
+      "example": {
+        "event_id": "E-01",
+        "decision": "deny",
+        "rule_ref": "DLP-01",
+        "object_hash": "sha256:example"
+      },
+      "validate_at": "Destino externo",
+      "validation": "Canal aplica bloqueo y genera evidencia sin contenido completo"
+    },
+    {
+      "id": "F03",
+      "from": "Punto de control DLP",
+      "to": "Usuario o proceso",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Punto de control DLP",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Punto de control DLP",
+    "parameters": {
+      "restricted_external": "deny-in-lab",
+      "exceptions": "owner-authorized",
+      "content_retention": "minimized"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Archivo sintético restringido se envía a destino prohibido",
+      "expected": "Impedir transferencia y registrar evento sin datos sensibles",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "nombre": "Dataset versionado con control de integridad",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Lector no autorizado",
+      "preparacion": "Leer un dataset de laboratorio sin estar en la lista",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Lista de control de acceso obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer un dataset de laboratorio con una identidad que no está en su lista.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Dataset alterado",
+      "preparacion": "Alterar un dataset de laboratorio después de aprobarlo",
+      "criterio": "La verificación de integridad falla",
+      "evidencia": "Registro del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Versión fijada del dataset"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar un dato del dataset de laboratorio tras la aprobación y lanzar el entrenamiento.",
+        "Esperado: falla la verificación y no entrena."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Dataset vencido",
+      "preparacion": "Revisar datasets de laboratorio con propósito cumplido",
+      "criterio": "Se programa su retiro",
+      "evidencia": "Registro del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Retención definida por propósito"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar datasets de laboratorio con propósito cumplido.",
+        "Esperado: se programa su retiro."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

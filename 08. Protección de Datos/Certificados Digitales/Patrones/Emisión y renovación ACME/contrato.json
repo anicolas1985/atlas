@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Emisión y renovación ACME",
+  "capability": "Certificados Digitales",
+  "source": {
+    "url": "https://www.rfc-editor.org/rfc/rfc8555.html",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Cliente ACME",
+      "to": "CA",
+      "interface": "HTTPS ACME con orden y challenge",
+      "example": {
+        "identifier": "svc.example.invalid",
+        "order_ref": "O-01",
+        "csr": "base64-example",
+        "challenge": "dns-01"
+      },
+      "validate_at": "CA",
+      "validation": "CA verifica control de identificador y política de emisión; cliente protege clave privada"
+    },
+    {
+      "id": "F02",
+      "from": "CA",
+      "to": "Endpoint TLS",
+      "interface": "Descarga de certificado y despliegue",
+      "example": {
+        "cert_ref": "C-01",
+        "san": "svc.example.invalid",
+        "not_after": "2030-03-01T00:00:00Z",
+        "chain": "public-example"
+      },
+      "validate_at": "Endpoint TLS",
+      "validation": "Endpoint comprueba correspondencia clave/certificado; cliente TLS valida cadena y nombre"
+    },
+    {
+      "id": "F03",
+      "from": "CA",
+      "to": "Cliente ACME",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "CA",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "CA",
+    "parameters": {
+      "challenge": "dns-01-example",
+      "renew_before": "validity-and-risk-based",
+      "private_key": "local-protected"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "CSR o challenge no demuestra control del identificador",
+      "expected": "No emitir certificado",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

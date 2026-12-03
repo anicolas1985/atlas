@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Coordinador",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Coordinador de incidente<br/>informa la situación"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Comité",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Comité de crisis<br/>activación, roles, mensaje validado"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Partes interesadas",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Partes interesadas autorizadas<br/>reciben mensajes autorizados",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "informe de situación",
+      "vista": "principal",
+      "interfaz": "Informe de situación controlado",
+      "campos": "crisis_id, incident_ref, impact, decision_needed",
+      "clasificacion": "🔒 interno",
+      "validacion": "El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El comité se activa sin criterio o sin autoridad",
+          "mitigacion": "Criterios de activación aprobados",
+          "parametros": [
+            "Activación por criterios aprobados"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La falla del canal primario paraliza la coordinación",
+          "mitigacion": "Canal alternativo",
+          "parametros": [
+            "Canal alternativo obligatorio"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "comunicaciones y decisiones",
+      "vista": "principal",
+      "interfaz": "Comunicaciones y decisiones",
+      "campos": "crisis_id, decision, message_ref, recipient_group",
+      "clasificacion": "🔒 interno",
+      "validacion": "El canal confirma destinatarios y recepción; se registra la versión del mensaje.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un mensaje externo revela información no validada",
+          "mitigacion": "Mensajes autorizados antes de salir",
+          "parametros": [
+            "Mensaje externo autorizado"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe quién autorizó un mensaje",
+          "mitigacion": "Registro de la versión y de la autorización",
+          "parametros": [
+            "Mensaje externo autorizado"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El coordinador informa (F01) y el comité comunica y decide (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "historia": {
+    "problema": "Un servidor web comprometido, ubicado en una máquina virtual, puede alcanzar la consola de administración porque está en la misma red. Con una credencial débil, el atacante toma el hipervisor y todas las máquinas del clúster.",
+    "idea": "La administración usa una red de gestión separada, protegida por un firewall de zona. La consola autentica y evalúa permisos por rol; los cambios sensibles exigen una segunda aprobación. Las máquinas invitadas no tienen ruta al plano de gestión, y el hipervisor registra cada acción."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Separar la red",
+      "pregunta": "¿Desde dónde se administra?",
+      "si_falla": "consola expuesta.",
+      "controles": [
+        {
+          "nombre": "Red de gestión separada",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Limitar al administrador",
+      "pregunta": "¿Qué puede hacer?",
+      "si_falla": "poder excesivo.",
+      "controles": [
+        {
+          "nombre": "Permisos mínimos por rol",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Aislar los invitados",
+      "pregunta": "¿Pueden llegar a la gestión?",
+      "si_falla": "escape a la gestión.",
+      "controles": [
+        {
+          "nombre": "Gestión directa desde invitados denegada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Revisar lo sensible",
+      "pregunta": "¿Lo aprobó otra persona?",
+      "si_falla": "cambios unilaterales.",
+      "controles": [
+        {
+          "nombre": "Doble aprobación en cambios sensibles",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Acceso a la consola desde una red general o desde una VM",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un administrador con permisos de más",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una VM invitada llega al plano de gestión",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se sabe quién hizo un cambio sensible",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-39",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

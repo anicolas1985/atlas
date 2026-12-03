@@ -1,0 +1,115 @@
+{
+  "historia": {
+    "problema": "Un servicio de pagos llama al de inventario con una clave API que vive en una variable de entorno desde hace dos años. Nadie sabe quién más la tiene; rotarla rompería diez servicios, así que no se rota. Quien la obtenga se hace pasar por el servicio de pagos sin que nada lo distinga.",
+    "idea": "El workload no guarda ningún secreto: un agente local comprueba qué es (atestación) y le entrega un certificado de vida corta con un nombre verificable. Los servicios se hablan por mTLS y autorizan por ese nombre, y la rotación es continua y automática."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · El workload no guarda secretos",
+      "pregunta": "¿Qué credencial estática tiene el workload?",
+      "si_falla": "una clave filtrada permite hacerse pasar por el servicio.",
+      "controles": [
+        {
+          "nombre": "Sin credenciales estáticas",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Atestación",
+      "pregunta": "¿Quién verifica qué es este workload antes de darle identidad?",
+      "si_falla": "otro proceso obtiene una identidad que no le corresponde.",
+      "controles": [
+        {
+          "nombre": "Atestación obligatoria",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Permisos del socket",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Identidad de vida corta",
+      "pregunta": "¿La identidad vence pronto y se renueva sola?",
+      "si_falla": "una identidad robada sirve durante mucho tiempo.",
+      "controles": [
+        {
+          "nombre": "Vigencia corta del SVID",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Rotación continua",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · mTLS y autorización por identidad",
+      "pregunta": "¿El receptor verifica la identidad y decide qué puede hacer?",
+      "si_falla": "una identidad válida llama a lo que no debía, o una de otro dominio entra.",
+      "controles": [
+        {
+          "nombre": "Dominio de confianza",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Autorización por identidad",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Queda registrado",
+      "pregunta": "¿Emisión, rotación y decisiones dejan rastro sin claves?",
+      "si_falla": "no se puede atribuir ni investigar.",
+      "controles": [
+        {
+          "nombre": "Evento sin material criptográfico",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Amenazas cubiertas",
+      "items": [
+        {
+          "nombre": "Suplantación de servicio",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Credencial estática filtrada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Identidad de otro dominio",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Identidad vencida",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "SPIFFE · SVID",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-207 · Zero Trust",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

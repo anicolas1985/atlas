@@ -1,0 +1,47 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Resolvers autorizados",
+      "ruta": "dns.resolver_allowlist",
+      "operador": "eq",
+      "valor": "explicit",
+      "fuente": "SC-20"
+    },
+    {
+      "descripcion": "Validación DNSSEC",
+      "ruta": "dns.dnssec_validation",
+      "operador": "eq",
+      "valor": "enabled",
+      "fuente": "SC-20"
+    },
+    {
+      "descripcion": "Respuesta inválida como error",
+      "ruta": "dns.bogus",
+      "operador": "eq",
+      "valor": "SERVFAIL",
+      "fuente": "SC-21"
+    },
+    {
+      "descripcion": "Registro de consultas",
+      "ruta": "dns.query_log",
+      "operador": "eq",
+      "valor": "enabled",
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

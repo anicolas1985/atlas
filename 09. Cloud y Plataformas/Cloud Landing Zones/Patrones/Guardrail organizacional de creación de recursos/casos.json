@@ -1,0 +1,71 @@
+{
+  "nombre": "Guardrail organizacional de creación de recursos",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Acción denegada",
+      "preparacion": "Intentar en una cuenta de laboratorio una acción que la política deniega",
+      "criterio": "Falla aunque IAM la permita",
+      "evidencia": "Registro de auditoría",
+      "modo": "manual",
+      "parametros": [
+        "Alcance de la política en las cuentas miembro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un rol que permite la acción, intentarla en la cuenta de laboratorio denegada por la política.",
+        "Esperado: falla."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Región prohibida",
+      "preparacion": "Crear un recurso en una región prohibida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de auditoría",
+      "modo": "manual",
+      "parametros": [
+        "Denegaciones explícitas contextuales"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar crear un recurso de laboratorio en una región prohibida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Cuenta de administración",
+      "preparacion": "Revisar el uso de la cuenta de administración",
+      "criterio": "Uso mínimo y protegido",
+      "evidencia": "Registro de acceso",
+      "modo": "manual",
+      "parametros": [
+        "Cuenta de administración no cubierta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los usos de la cuenta de administración de laboratorio.",
+        "Esperado: uso mínimo y con controles propios."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

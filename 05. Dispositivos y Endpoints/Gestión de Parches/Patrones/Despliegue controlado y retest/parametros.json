@@ -1,0 +1,154 @@
+{
+  "componentes": [
+    {
+      "nombre": "Orquestador de parcheo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Despliegue por anillos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Reversión definida",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Plazo según riesgo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Grupo de hosts",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Verificación de la versión efectiva",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Despliegue por anillos",
+      "valor": "prueba primero",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: Flaw Remediation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "desplegar primero a un grupo de prueba y luego por oleadas, con criterios para avanzar",
+      "riesgo_laxo": "Un parche defectuoso afecta a todo a la vez.",
+      "riesgo_estricto": "Los anillos alargan el plazo de los parches críticos; se acortan según riesgo."
+    },
+    {
+      "nombre": "Reversión definida",
+      "valor": "definida",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada cambio tiene un plan de reversión probado",
+      "riesgo_laxo": "Un parche malo no se puede deshacer rápido.",
+      "riesgo_estricto": "Mantener reversión añade trabajo y almacenamiento."
+    },
+    {
+      "nombre": "Plazo según riesgo",
+      "valor": "por severidad",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: Flaw Remediation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "plazos de aplicación según la severidad y la exposición; críticos y expuestos, más cortos",
+      "riesgo_laxo": "Vulnerabilidades críticas permanecen abiertas.",
+      "riesgo_estricto": "Plazos agresivos sin capacidad se incumplen y se ignoran."
+    },
+    {
+      "nombre": "Verificación de la versión efectiva",
+      "valor": "obligatoria",
+      "componente": "Grupo de hosts",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: Flaw Remediation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el cierre exige comprobar la versión instalada y la salud, no solo el envío",
+      "riesgo_laxo": "Se declara aplicado un parche inexistente.",
+      "riesgo_estricto": "Verificar requiere acceso y agentes en los hosts."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

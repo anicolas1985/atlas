@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Una persona solicita eliminar sus datos. El área responde que «se eliminó», pero los datos siguen en tres sistemas y en los respaldos, y uno de los registros estaba bajo un bloqueo legal que debía respetarse. Nadie puede demostrar qué se borró y qué no.",
+    "idea": "Una solicitud autorizada pasa por un orquestador que verifica identidad cuando aplica, la base legal, la retención y los bloqueos legales. Genera tareas por repositorio; cada sistema confirma alcance y resultado, y los respaldos siguen su política de expiración documentada. Lo que está bajo bloqueo no se elimina, y se explica por qué."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Autorizar",
+      "pregunta": "¿Quién pide y con qué base?",
+      "si_falla": "solicitudes falsas.",
+      "controles": [
+        {
+          "nombre": "Retención aprobada por propósito",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Proteger",
+      "pregunta": "¿Hay bloqueos?",
+      "si_falla": "destruir lo exigido.",
+      "controles": [
+        {
+          "nombre": "Bloqueo legal respetado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Ejecutar y confirmar",
+      "pregunta": "¿Cada sistema borró?",
+      "si_falla": "eliminación declarada, no real.",
+      "controles": [
+        {
+          "nombre": "Confirmación de eliminación",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se eliminó?",
+      "si_falla": "sin evidencia.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Se elimina un dato bajo bloqueo legal",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Solicitud de eliminación de otra persona",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se declara eliminado lo que sigue en un sistema",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Los datos persisten más allá del propósito",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · MP-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

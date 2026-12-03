@@ -1,0 +1,43 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Umbral y ventana desde línea base",
+      "ruta": "detection.lab_threshold",
+      "operador": "entre",
+      "valor": [
+        2,
+        50
+      ],
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Pruebas positivas y negativas obligatorias",
+      "ruta": "detection.tests",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Regla versionada",
+      "ruta": "detection.versioning",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

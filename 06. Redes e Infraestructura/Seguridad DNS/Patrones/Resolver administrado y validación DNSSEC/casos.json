@@ -1,0 +1,87 @@
+{
+  "nombre": "Resolver administrado y validación DNSSEC",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Resolver externo",
+      "preparacion": "Intentar consultar un resolver externo desde un cliente de laboratorio",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del firewall",
+      "modo": "manual",
+      "parametros": [
+        "Resolvers autorizados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un cliente de laboratorio, consultar un resolver no autorizado.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Firma inválida",
+      "preparacion": "Consultar una zona de laboratorio con firma inválida",
+      "criterio": "No se acepta",
+      "evidencia": "Registro del resolver",
+      "modo": "manual",
+      "parametros": [
+        "Validación DNSSEC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar una zona firmada de forma inválida en laboratorio.",
+        "Esperado: la validación falla."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Respuesta bogus",
+      "preparacion": "Provocar una respuesta inválida",
+      "criterio": "El cliente recibe SERVFAIL",
+      "evidencia": "Respuesta del resolver",
+      "modo": "manual",
+      "parametros": [
+        "Respuesta inválida como error"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una respuesta inválida desde la zona de laboratorio.",
+        "Esperado: el cliente recibe SERVFAIL."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Consulta anómala",
+      "preparacion": "Generar consultas con nombres largos y codificados",
+      "criterio": "Se detecta",
+      "evidencia": "Registro del resolver",
+      "modo": "manual",
+      "parametros": [
+        "Registro de consultas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar consultas de laboratorio con nombres anómalos.",
+        "Esperado: se registran y generan alerta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

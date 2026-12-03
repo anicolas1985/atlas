@@ -1,0 +1,148 @@
+{
+  "componentes": [
+    {
+      "nombre": "Backend con PDP",
+      "artefactos": [
+        {
+          "nombre": "Decisión, tenant y caché",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Decisión por objeto y acción",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Tenant tomado de contexto verificado",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Invalidación de caché al revocar",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Repositorio de objetos",
+      "artefactos": [
+        {
+          "nombre": "Filtro por tenant y rol",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Filtro por tenant en el repositorio",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Decisión por objeto y acción",
+      "valor": "denegar por defecto",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: cumplimiento de acceso",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "evaluar cada acceso por objeto y acción con la pertenencia real; denegar si no hay regla que permita",
+      "riesgo_laxo": "Un acceso sin decisión por objeto permite leer los de otros (BOLA).",
+      "riesgo_estricto": "Evaluar por objeto agrega latencia y reglas por mantener; se compensa con caché invalidable."
+    },
+    {
+      "nombre": "Tenant tomado de contexto verificado",
+      "valor": "contexto autenticado",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API1:2023 Broken Object Level Authorization",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el tenant sale del token o la sesión verificada, nunca del cuerpo, la ruta o un encabezado que controla el cliente",
+      "riesgo_laxo": "El cliente elige su tenant y lee cualquiera.",
+      "riesgo_estricto": "Contextos multi-tenant legítimos (administradores) requieren un mecanismo explícito y auditado."
+    },
+    {
+      "nombre": "Filtro por tenant en el repositorio",
+      "valor": "obligatorio",
+      "componente": "Repositorio de objetos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: cumplimiento de acceso",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "toda consulta lleva el filtro por tenant; el rol de base de datos no puede leer sin él",
+      "riesgo_laxo": "Un olvido en una sola consulta expone todo.",
+      "riesgo_estricto": "Ralentiza la administración y los informes transversales; se acotan con un rol aparte."
+    },
+    {
+      "nombre": "Invalidación de caché al revocar",
+      "valor": "inmediata o con vencimiento corto",
+      "componente": "Backend con PDP",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "al revocar un permiso se invalida la caché de decisiones; el vencimiento máximo está acotado",
+      "riesgo_laxo": "Un permiso revocado sigue funcionando.",
+      "riesgo_estricto": "Invalidar con demasiada frecuencia sube la carga sobre el motor de decisiones."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

@@ -1,0 +1,96 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Escalamiento de hallazgo de producto",
+  "capability": "Security Champions",
+  "source": {
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Champion de célula",
+      "to": "SAE y dueño de riesgo",
+      "interface": "Ticket autenticado",
+      "example": {
+        "finding_id": "F-001",
+        "product_id": "P-01",
+        "change_ref": "PR-12",
+        "risk": "broken-authorization"
+      },
+      "validate_at": "SAE y dueño de riesgo",
+      "validation": "Champion valida evidencia y alcance; SAE define tratamiento sin delegar aceptación al champion"
+    },
+    {
+      "id": "F02",
+      "from": "SAE y dueño de riesgo",
+      "to": "Backlog de producto",
+      "interface": "Ticket de mitigación y decisión",
+      "example": {
+        "finding_id": "F-001",
+        "owner": "product-role",
+        "action": "add-object-check",
+        "decision_ref": "ADR-01"
+      },
+      "validate_at": "Backlog de producto",
+      "validation": "Backlog exige responsable y criterio de cierre"
+    },
+    {
+      "id": "F03",
+      "from": "SAE y dueño de riesgo",
+      "to": "Champion de célula",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "SAE y dueño de riesgo",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "SAE y dueño de riesgo",
+    "parameters": {
+      "escalation_route": "SAE",
+      "acceptance": "delegated-authority",
+      "closure": "retest"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Champion intenta cerrar riesgo sin autoridad",
+      "expected": "Mantener abierto y escalar decisión",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

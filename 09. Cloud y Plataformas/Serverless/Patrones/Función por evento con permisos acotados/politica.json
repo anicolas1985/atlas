@@ -1,0 +1,50 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Idempotencia por identificador de evento",
+      "ruta": "serverless.idempotency",
+      "operador": "eq",
+      "valor": "event-id",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Límites de tiempo y concurrencia",
+      "ruta": "serverless.lab_max_concurrency",
+      "operador": "entre",
+      "valor": [
+        1,
+        1000
+      ],
+      "fuente": "API4"
+    },
+    {
+      "descripcion": "Rol mínimo de la función",
+      "ruta": "serverless.role",
+      "operador": "eq",
+      "valor": "least-privilege",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Origen del evento verificado",
+      "ruta": "serverless.event_source",
+      "operador": "eq",
+      "valor": "allowlist",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

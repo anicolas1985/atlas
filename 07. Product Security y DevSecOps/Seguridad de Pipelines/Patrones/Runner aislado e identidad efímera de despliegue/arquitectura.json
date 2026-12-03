@@ -1,0 +1,184 @@
+{
+  "zonas": [
+    {
+      "id": "ORI",
+      "nombre": "Código",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "A",
+          "nombre": "👤 Pull request o commit confiable<br/>puede no ser confiable"
+        }
+      ]
+    },
+    {
+      "id": "DEC",
+      "nombre": "Runner e identidad",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Despliegue",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Servicio de despliegue<br/>rol mínimo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
+          "forma": "datos"
+        }
+      ]
+    }
+  ],
+  "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evento Git y token del trabajo",
+      "vista": "principal",
+      "interfaz": "Evento Git autenticado",
+      "campos": "repo, ref, workflow, run_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "El runner separa los pull requests no confiables; el emisor y el receptor restringen los claims de repositorio, rama y flujo.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un pull request de un fork obtiene credenciales de producción",
+          "mitigacion": "Sin secretos para código no confiable",
+          "parametros": [
+            "Sin secretos para código no confiable"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un trabajo se hace pasar por otro repositorio o rama",
+          "mitigacion": "Restringir claims de repositorio y rama",
+          "parametros": [
+            "Restricción de claims"
+          ],
+          "caso": "V04"
+        }
+      ]
+    },
+    {
+      "id": "F02",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "intercambio de identidad y despliegue",
+      "vista": "principal",
+      "interfaz": "Intercambio de identidad federada",
+      "campos": "sub, aud, artifact_digest",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Una credencial de larga vida se filtra",
+          "mitigacion": "Token de vida corta",
+          "parametros": [
+            "Vida del token corta"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El trabajo tiene permisos de más",
+          "mitigacion": "Permisos mínimos por trabajo",
+          "parametros": [
+            "Permisos mínimos por trabajo"
+          ],
+          "caso": "V03"
+        }
+      ]
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    },
+    {
+      "id": "F04",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
+      "confidencial": false,
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
+    }
+  ],
+  "vistas": [
+    {
+      "id": "principal",
+      "titulo": "1. El recorrido",
+      "texto": "El evento llega al runner (F01) y el runner obtiene una identidad efímera para desplegar (F02)."
+    },
+    {
+      "id": "evidencia",
+      "titulo": "2. Qué queda registrado",
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+    }
+  ]
+}

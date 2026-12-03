@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un empleado sube un archivo con datos de clientes a un servicio de almacenamiento personal. El control revisa solo el nombre del archivo y no la etiqueta, y lo permite. Cuando se bloquea un envío, el sistema guarda el archivo completo para «investigar» y crea otra copia de datos sensibles.",
+    "idea": "El punto de control comprueba la etiqueta del dato, el destino, la regla y las excepciones. Los restringidos hacia destinos externos se bloquean salvo excepción autorizada por el dueño. La evidencia guarda una huella y la decisión, no el contenido completo, para no crear otra fuga."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Identificar",
+      "pregunta": "¿Qué etiqueta y qué destino?",
+      "si_falla": "decidir a ciegas.",
+      "controles": [
+        {
+          "nombre": "Restringido hacia el exterior denegado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Decidir",
+      "pregunta": "¿Hay excepción válida?",
+      "si_falla": "excepciones informales.",
+      "controles": [
+        {
+          "nombre": "Excepciones autorizadas por el dueño",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Evidenciar",
+      "pregunta": "¿Qué se guarda?",
+      "si_falla": "evidencia que filtra.",
+      "controles": [
+        {
+          "nombre": "Retención mínima del contenido",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién y cuándo?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un dato restringido sale a un destino externo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Excepciones sin autorización",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La evidencia guarda el contenido sensible",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se puede explicar un bloqueo",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

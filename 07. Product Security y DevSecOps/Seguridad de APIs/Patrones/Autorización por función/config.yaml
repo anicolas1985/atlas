@@ -1,0 +1,37 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+gateway:
+  route_catalog: explicit_allowlist
+  unknown_route_status: 404
+  unknown_method_status: 405
+  admin_path_prefix: /v1/admin
+  admin_separate_gateway: true
+authorization:
+  default_decision: deny
+  roles_source: verified_token_claims
+  accept_role_from_request_body: false
+  decision_cache_ttl_seconds: 60
+sensitive_operations:
+  max_auth_age_seconds: 300
+  require_dual_approval: true
+  approval_timeout_minutes: 60
+business_flows:
+  rate_limit_per_user_per_day: 5
+  block_on_exceed: true
+telemetry:
+  fields:
+  - timestamp
+  - request_id
+  - subject
+  - route
+  - method
+  - status
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - authorization_header
+  - access_token
+  - request_body

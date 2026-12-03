@@ -1,0 +1,71 @@
+{
+  "nombre": "Intervención proporcional con revisión humana",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Señal sin revisión",
+      "preparacion": "Generar una señal de laboratorio sin revisión humana",
+      "criterio": "No produce acción",
+      "evidencia": "Registro del expediente",
+      "modo": "manual",
+      "parametros": [
+        "Sanciones automáticas deshabilitadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una señal de laboratorio y no revisarla.",
+        "Esperado: no se aplica ninguna acción."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Acceso sin rol",
+      "preparacion": "Intentar leer un expediente de laboratorio sin el rol",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de acceso",
+      "modo": "manual",
+      "parametros": [
+        "Acceso por necesidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer un expediente de laboratorio sin rol autorizado.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Expediente vencido",
+      "preparacion": "Revisar un expediente de laboratorio tras su retención",
+      "criterio": "Se elimina",
+      "evidencia": "Registro del analista",
+      "modo": "manual",
+      "parametros": [
+        "Retención definida por finalidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un expediente de laboratorio tras vencer su retención.",
+        "Esperado: se eliminó."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

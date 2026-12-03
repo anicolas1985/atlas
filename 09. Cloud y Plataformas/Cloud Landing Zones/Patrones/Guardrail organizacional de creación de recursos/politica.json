@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Alcance de la política en las cuentas miembro",
+      "ruta": "guardrail.scope",
+      "operador": "eq",
+      "valor": "member-ou",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Denegaciones explícitas contextuales",
+      "ruta": "guardrail.explicit_deny",
+      "operador": "eq",
+      "valor": "contextual",
+      "fuente": "CM-7"
+    },
+    {
+      "descripcion": "Cuenta de administración no cubierta",
+      "ruta": "guardrail.management_account",
+      "operador": "eq",
+      "valor": "not-covered",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

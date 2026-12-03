@@ -1,0 +1,22 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores son hipótesis de laboratorio, no política corporativa.
+segmentation:
+  default_action: deny
+  allow: app-to-db-5432
+  log: denies-and-contextual-allows
+database:
+  authentication: required
+audit:
+  fields:
+  - timestamp
+  - correlation_id
+  - subject_ref
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - credentials
+  - tokens
+  - session_contents

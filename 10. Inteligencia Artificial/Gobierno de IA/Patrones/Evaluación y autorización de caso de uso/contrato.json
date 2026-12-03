@@ -1,0 +1,97 @@
+{
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "pattern": "Evaluación y autorización de caso de uso",
+  "capability": "Gobierno de IA",
+  "source": {
+    "url": "https://www.nist.gov/itl/ai-risk-management-framework",
+    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+  },
+  "classification": "synthetic examples; real field classification by data owner",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "Dueño de producto IA",
+      "to": "Evaluador de riesgo y privacidad",
+      "interface": "Formulario estructurado",
+      "example": {
+        "use_case": "UC-01",
+        "model_ref": "M-01",
+        "purpose": "internal-summary",
+        "data_class": "internal",
+        "human_impact": "review"
+      },
+      "validate_at": "Evaluador de riesgo y privacidad",
+      "validation": "Evaluador verifica datos, finalidad, impacto, proveedor, supervisión y alcance"
+    },
+    {
+      "id": "F02",
+      "from": "Evaluador de riesgo y privacidad",
+      "to": "Registro de casos IA",
+      "interface": "Decisión y condiciones",
+      "example": {
+        "use_case": "UC-01",
+        "status": "conditional",
+        "approved_data": "internal",
+        "human_review": "required"
+      },
+      "validate_at": "Registro de casos IA",
+      "validation": "Dueño verifica condiciones antes de activar; reevalúa cambio material de modelo"
+    },
+    {
+      "id": "F03",
+      "from": "Evaluador de riesgo y privacidad",
+      "to": "Dueño de producto IA",
+      "interface": "response or workflow status through authenticated channel",
+      "example": {
+        "correlation_id": "R-01",
+        "decision": "allow-or-deny",
+        "reason_code": "policy-result"
+      },
+      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+    },
+    {
+      "id": "F04",
+      "from": "Evaluador de riesgo y privacidad",
+      "to": "Registro protegido",
+      "interface": "approved audit channel",
+      "example": {
+        "correlation_id": "R-01",
+        "timestamp": "2030-01-01T00:00:00Z",
+        "actor_ref": "synthetic-role",
+        "decision": "deny",
+        "policy_version": "example-v1"
+      },
+      "validation": "verify identity, integrity, minimization and retention"
+    }
+  ],
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Evaluador de riesgo y privacidad",
+    "parameters": {
+      "risk_review": "on-model-or-purpose-change",
+      "owner": "required",
+      "high_impact": "human-review"
+    }
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "stimulus": "Inputs and authority valid",
+      "expected": "F02 valid and F04 correlated",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "stimulus": "Se cambia finalidad a decisión de alto impacto sin revisión",
+      "expected": "Suspender aprobación para alcance nuevo y evaluar",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "stimulus": "Evidence channel or decision dependency unavailable",
+      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "status": "not_run"
+    }
+  ]
+}

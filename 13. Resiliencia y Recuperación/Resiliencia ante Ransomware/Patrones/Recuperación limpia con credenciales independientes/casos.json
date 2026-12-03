@@ -1,0 +1,71 @@
+{
+  "nombre": "Recuperación limpia con credenciales independientes",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Credenciales comprometidas",
+      "preparacion": "Simular el compromiso de las credenciales de producción",
+      "criterio": "La recuperación sigue operando",
+      "evidencia": "Registro del ejercicio",
+      "modo": "manual",
+      "parametros": [
+        "Identidad de recuperación independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular en el ejercicio que las credenciales de producción están comprometidas.",
+        "Esperado: la recuperación usa otras identidades."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Reconexión prematura",
+      "preparacion": "Intentar reconectar sin aprobación",
+      "criterio": "Se impide",
+      "evidencia": "Registro del ejercicio",
+      "modo": "manual",
+      "parametros": [
+        "Red aislada hasta aprobar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar reconectar el servicio restaurado de laboratorio sin aprobación.",
+        "Esperado: se impide."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Copia con señales",
+      "preparacion": "Restaurar una copia de laboratorio con un indicador de compromiso",
+      "criterio": "Se detecta",
+      "evidencia": "Registro del análisis",
+      "modo": "manual",
+      "parametros": [
+        "Restauración verificada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Restaurar una copia de laboratorio con un indicador de compromiso sintético.",
+        "Esperado: se detecta y no se reconecta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

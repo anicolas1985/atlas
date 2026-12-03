@@ -1,0 +1,71 @@
+{
+  "nombre": "Cuotas de costo en borde y aplicación",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Superar la cuota",
+      "preparacion": "Superar la cuota con tráfico autorizado de laboratorio",
+      "criterio": "Se rechaza tras el límite",
+      "evidencia": "Registro del gateway",
+      "modo": "manual",
+      "parametros": [
+        "Cuota por minuto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar 61 solicitudes en un minuto con un sujeto de laboratorio.",
+        "Esperado: la solicitud 61 se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Rechazo con tiempo de espera",
+      "preparacion": "Provocar un rechazo",
+      "criterio": "Incluye el tiempo de reintento",
+      "evidencia": "Respuesta del gateway",
+      "modo": "manual",
+      "parametros": [
+        "Tiempo de reintento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo por cuota en laboratorio.",
+        "Esperado: la respuesta indica el tiempo de reintento."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Umbral sin prueba",
+      "preparacion": "Revisar el origen de los umbrales",
+      "criterio": "Provienen de pruebas",
+      "evidencia": "Informe de capacidad",
+      "modo": "manual",
+      "parametros": [
+        "Umbral por prueba de capacidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el origen de los umbrales de laboratorio.",
+        "Esperado: existe una prueba de capacidad que los respalda."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

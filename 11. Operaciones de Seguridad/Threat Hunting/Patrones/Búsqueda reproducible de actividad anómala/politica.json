@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Consultas de solo lectura",
+      "ruta": "hunting.query_access",
+      "operador": "eq",
+      "valor": "read-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Alcance de datos autorizado",
+      "ruta": "hunting.dataset_scope",
+      "operador": "eq",
+      "valor": "authorized",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Fuentes faltantes: no concluyente",
+      "ruta": "hunting.missing_sources",
+      "operador": "eq",
+      "valor": "inconclusive",
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

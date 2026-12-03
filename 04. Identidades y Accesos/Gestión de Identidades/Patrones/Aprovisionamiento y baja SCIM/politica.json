@@ -1,0 +1,78 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Idempotencia por identificador de evento",
+      "ruta": "provisioning.idempotency_key",
+      "operador": "eq",
+      "valor": "event_id",
+      "fuente": "NIST AC-2"
+    },
+    {
+      "descripcion": "Orden por fecha efectiva",
+      "ruta": "provisioning.order_by",
+      "operador": "eq",
+      "valor": "effective_at"
+    },
+    {
+      "descripcion": "Se autentica la fuente",
+      "ruta": "provisioning.authenticate_source",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Confirmación de la baja",
+      "ruta": "deprovisioning.confirmation_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-2"
+    },
+    {
+      "descripcion": "Se revocan sesiones",
+      "ruta": "deprovisioning.revoke_sessions",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-12"
+    },
+    {
+      "descripcion": "Reintentos acotados",
+      "ruta": "deprovisioning.retry_max",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Alerta ante fallo",
+      "ruta": "deprovisioning.alert_on_failure",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Reconciliación obligatoria",
+      "ruta": "reconciliation.required",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-2(3)"
+    },
+    {
+      "descripcion": "Reconciliación al menos semanal",
+      "ruta": "reconciliation.interval_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        168
+      ]
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

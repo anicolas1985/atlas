@@ -1,0 +1,123 @@
+{
+  "historia": {
+    "problema": "Un equipo entrena un modelo que prioriza solicitudes de clientes y lo despliega un viernes. Nadie evaluó el sesgo, la procedencia de los datos no está documentada y no hay quien pueda detenerlo si falla. Meses después las decisiones empiezan a discriminar a un grupo y nadie lo detecta, porque tampoco se vigila la deriva. Cuando llega la pregunta de un auditor, no existe un expediente.",
+    "idea": "El sistema recorre cinco etapas con una pregunta cada una: clasificar el riesgo, gobernar los datos, validar antes de salir, aprobar con evidencia y monitorear después. La aprobación es una puerta registrada, no una conversación, y siempre hay una persona que puede detener la decisión automatizada."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Clasificar el riesgo",
+      "pregunta": "¿Qué impacto puede tener este sistema y quién responde por él?",
+      "si_falla": "no se sabe qué evidencia exigir; se despliega sin evaluación.",
+      "controles": [
+        {
+          "nombre": "Registro con dueño",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Nivel de riesgo y evaluación de impacto",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Gobernar los datos",
+      "pregunta": "¿De dónde vienen los datos y hay base para usarlos?",
+      "si_falla": "sesgo, envenenamiento o tratamiento ilícito de datos personales.",
+      "controles": [
+        {
+          "nombre": "Procedencia documentada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Base de consentimiento registrada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Validar antes de salir",
+      "pregunta": "¿Se probaron el sesgo y la robustez?",
+      "si_falla": "decisiones discriminatorias o frágiles llegan a producción.",
+      "controles": [
+        {
+          "nombre": "Pruebas de sesgo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Pruebas de robustez",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Aprobar con evidencia",
+      "pregunta": "¿Quién aprueba, con qué expediente y queda registrado?",
+      "si_falla": "despliegue sin puerta o sin responsable.",
+      "controles": [
+        {
+          "nombre": "Puerta de aprobación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Doble aprobación en riesgo alto",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Monitorear y supervisar",
+      "pregunta": "¿Se detecta la deriva y una persona puede detener la decisión?",
+      "si_falla": "el sistema se degrada o daña sin que nadie lo note.",
+      "controles": [
+        {
+          "nombre": "Umbral de deriva",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Supervisión humana",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Despliegue sin evaluación ni aprobación",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Sesgo y datos sin procedencia",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Deriva no detectada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Supervisión humana insuficiente",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "items": [
+        {
+          "nombre": "NIST AI RMF · Govern, Map, Measure, Manage",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "ISO/IEC 42001",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Reglamento (UE) 2024/1689",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

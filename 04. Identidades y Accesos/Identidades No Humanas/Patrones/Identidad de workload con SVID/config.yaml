@@ -1,0 +1,33 @@
+status: illustrative_not_deployed
+authority: advisory
+environment: synthetic_lab
+# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+identity:
+  trust_domain: example.invalid
+  static_credentials: avoid
+  svid_ttl_seconds: 3600
+  rotate_at_fraction_of_ttl: 0.5
+attestation:
+  required: true
+  selectors:
+  - namespace
+  - service_account
+  agent_socket_mode: '0660'
+authorization:
+  mtls_required: true
+  authorize_by: spiffe_id
+  allowed_peers: explicit_allowlist
+  default_decision: deny
+telemetry:
+  fields:
+  - timestamp
+  - request_id
+  - spiffe_id
+  - peer_spiffe_id
+  - decision
+  - reason_code
+  - policy_version
+  exclude:
+  - private_key
+  - svid_private_material
+  - authorization_header

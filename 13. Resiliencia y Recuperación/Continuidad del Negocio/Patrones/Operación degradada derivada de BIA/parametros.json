@@ -1,0 +1,137 @@
+{
+  "componentes": [
+    {
+      "nombre": "Coordinador de continuidad",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Objetivos aprobados por el análisis de impacto",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Equipo de operación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Procedimiento alternativo ejercitado",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Registro del modo degradado",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Objetivos aprobados por el análisis de impacto",
+      "valor": "aprobados",
+      "componente": "Coordinador de continuidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: Contingency Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-9: Criticality Analysis",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "RTO y RPO aprobados por el dueño del proceso con base en un análisis de impacto",
+      "riesgo_laxo": "Objetivos sin fundamento que no se pueden cumplir.",
+      "riesgo_estricto": "Objetivos muy ajustados exigen inversión alta."
+    },
+    {
+      "nombre": "Procedimiento alternativo ejercitado",
+      "valor": "ejercitado",
+      "componente": "Equipo de operación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-4: Contingency Plan Testing",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el procedimiento alternativo se prueba en ejercicios periódicos",
+      "riesgo_laxo": "Un plan que nunca se usó falla al necesitarlo.",
+      "riesgo_estricto": "Los ejercicios consumen tiempo y capacidad."
+    },
+    {
+      "nombre": "Registro del modo degradado",
+      "valor": "tiempo, impacto y transacciones",
+      "componente": "Equipo de operación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: Contingency Plan",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: System Recovery and Reconstitution",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "durante el modo degradado se registra el inicio, el impacto y lo realizado, para conciliar",
+      "riesgo_laxo": "Imposible conciliar después de la crisis.",
+      "riesgo_estricto": "Registrar en plena crisis añade carga; se simplifica el formato."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

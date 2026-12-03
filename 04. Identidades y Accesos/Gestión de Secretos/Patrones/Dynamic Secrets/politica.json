@@ -1,0 +1,47 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Validación de identidad de la carga",
+      "ruta": "dynsec.identity_validation",
+      "operador": "eq",
+      "valor": "issuer-audience-expiry-role",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Rol de base de datos de mínimo privilegio",
+      "ruta": "dynsec.db_role",
+      "operador": "eq",
+      "valor": "least-privilege",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Duración máxima del lease",
+      "ruta": "dynsec.lease_seconds",
+      "operador": "le",
+      "valor": 900,
+      "fuente": "IA-5(1)"
+    },
+    {
+      "descripcion": "Revocación al expirar",
+      "ruta": "dynsec.revocation",
+      "operador": "eq",
+      "valor": "on-expiry",
+      "fuente": "IA-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Retención aprobada",
+      "ruta": "backup.retention",
+      "operador": "eq",
+      "valor": "approved",
+      "fuente": "CP-9"
+    },
+    {
+      "descripcion": "Inmutabilidad según el contexto",
+      "ruta": "backup.immutability",
+      "operador": "eq",
+      "valor": "contextual",
+      "fuente": "CP-9(8)"
+    },
+    {
+      "descripcion": "Prueba de restauración obligatoria",
+      "ruta": "backup.restore_test",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-9(1)"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

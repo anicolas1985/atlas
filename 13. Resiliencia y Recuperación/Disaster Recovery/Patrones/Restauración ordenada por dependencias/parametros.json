@@ -1,0 +1,197 @@
+{
+  "componentes": [
+    {
+      "nombre": "Orquestador DR",
+      "artefactos": [
+        {
+          "nombre": "Orden, copias y criterio de recuperado",
+          "enlace": "config.yaml"
+        },
+        {
+          "nombre": "Contrato de flujos",
+          "enlace": "contrato.json"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Orden de dependencias",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Copia verificada",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Criterio de recuperado",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Medición de RTO y RPO",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Entorno alternativo",
+      "artefactos": [
+        {
+          "nombre": "Aislamiento y credenciales",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Entorno aislado",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Regreso controlado",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Campos y exclusiones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro sin datos sensibles",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Orden de dependencias",
+      "valor": "explícito, por capas, versionado",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: prioridades de restauración",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "grafo explícito y versionado, sin ciclos; identidad y red antes que datos, datos antes que aplicación",
+      "riesgo_laxo": "Un orden implícito restaura la base sin identidad y el servicio no funciona.",
+      "riesgo_estricto": "Un grafo demasiado fino impide restaurar parcialmente cuando solo una pieza falló."
+    },
+    {
+      "nombre": "Verificación de copia previa a restaurar",
+      "valor": "obligatoria",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9(1): pruebas de fiabilidad e integridad de la copia",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "verificar la huella de integridad de cada copia antes de usarla y caer a la anterior verificada si falla",
+      "riesgo_laxo": "Se restaura una copia corrupta o manipulada y se propaga el daño.",
+      "riesgo_estricto": "Verificar copias grandes alarga el RTO; se compensa verificando de forma periódica antes del desastre."
+    },
+    {
+      "nombre": "Entorno aislado",
+      "valor": "aislado, sin credenciales de producción",
+      "componente": "Entorno alternativo",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V04",
+      "recomendado": "restaurar en una red aislada, con identidades propias y sin credenciales de producción",
+      "riesgo_laxo": "Un entorno de recuperación con acceso a producción puede sobrescribirla o filtrar datos.",
+      "riesgo_estricto": "Un aislamiento total complica pruebas de integración y retrasa la apertura al tráfico real."
+    },
+    {
+      "nombre": "Criterio de servicio recuperado",
+      "valor": "salud funcional e identidad operativa",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-10: recuperación a un estado conocido",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "recuperado solo si pasa la verificación funcional de punta a punta, identidad incluida",
+      "riesgo_laxo": "Se declara éxito con la base arriba y sin acceso de usuarios.",
+      "riesgo_estricto": "Un criterio demasiado exigente retrasa el aviso de recuperación y la reapertura parcial del servicio."
+    },
+    {
+      "nombre": "Objetivos RTO y RPO",
+      "valor": "aprobados por BIA",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-2: objetivos de recuperación y métricas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "valores aprobados por el dueño del servicio según un análisis de impacto, medidos en cada ejercicio",
+      "riesgo_laxo": "Objetivos sin base: se prometen tiempos que la arquitectura no puede cumplir.",
+      "riesgo_estricto": "Objetivos muy agresivos exigen replicación continua y capacidad en espera, con costo alto."
+    },
+    {
+      "nombre": "Regreso a producción controlado",
+      "valor": "aprobado y con verificación de divergencia",
+      "componente": "Entorno alternativo",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el regreso requiere aprobación, comprobar que los datos no divergieron y un plan de reversión",
+      "riesgo_laxo": "Un regreso automático puede pisar datos escritos durante la contingencia.",
+      "riesgo_estricto": "Un regreso demasiado lento prolonga la operación en un entorno de menor capacidad."
+    },
+    {
+      "nombre": "Frecuencia de ejercicios",
+      "valor": "1 completo al año y 1 parcial por trimestre",
+      "componente": "Orquestador DR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-4: pruebas del plan de contingencia",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "al menos un ejercicio de restauración completo al año y uno parcial por trimestre; hipótesis a ajustar por criticidad",
+      "riesgo_laxo": "Un plan sin ejercicio se pudre: el grafo deja de reflejar la realidad.",
+      "riesgo_estricto": "Ejercicios muy frecuentes consumen capacidad y producen fatiga en el equipo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales, contenido de copias y datos personales",
+      "componente": "Registro protegido",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el registro lleva identificadores, decisión y tiempos; nunca contenido de copias ni credenciales",
+      "riesgo_laxo": "El registro se convierte en otra copia de datos sensibles.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

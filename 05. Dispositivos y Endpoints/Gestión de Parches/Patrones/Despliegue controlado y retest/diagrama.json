@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Se aplica un parche crítico a todos los servidores a la vez. Rompe la verificación de salud de un servicio clave y todo cae en cadena. Al mismo tiempo, doscientos hosts nunca recibieron la actualización porque la tarea «se envió» pero no se comprobó que se instaló.",
+    "idea": "El orquestador comprueba el origen y la aplicabilidad del parche y lo despliega por anillos: primero un grupo de prueba, luego los demás. Tras instalar, un verificador comprueba la versión efectiva y la salud; solo entonces se cierra. Existe una reversión definida, y los plazos dependen del riesgo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar el parche",
+      "pregunta": "¿Es auténtico y aplicable?",
+      "si_falla": "parches falsos.",
+      "controles": [
+        {
+          "nombre": "Despliegue por anillos",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Desplegar con red de seguridad",
+      "pregunta": "¿Hay reversión?",
+      "si_falla": "caídas masivas.",
+      "controles": [
+        {
+          "nombre": "Reversión definida",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Comprobar el resultado",
+      "pregunta": "¿Quedó instalado?",
+      "si_falla": "falsa sensación de seguridad.",
+      "controles": [
+        {
+          "nombre": "Verificación de la versión efectiva",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Cumplir plazos",
+      "pregunta": "¿A tiempo?",
+      "si_falla": "ventana de exposición.",
+      "controles": [
+        {
+          "nombre": "Plazo según riesgo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un parche falso o alterado se instala",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un parche rompe un servicio crítico",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se declara aplicado un parche que no se instaló",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Vulnerabilidades sin parchear por demasiado tiempo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

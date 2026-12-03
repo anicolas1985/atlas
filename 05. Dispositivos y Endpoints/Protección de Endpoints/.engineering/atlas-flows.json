@@ -1,0 +1,81 @@
+{
+  "capability": "Protección de Endpoints",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Evento de proceso",
+        "hash",
+        "estado agente"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "EDR valida sensor y política",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Alerta",
+        "decisión de aislamiento"
+      ],
+      "validation": "SOC confirma acción de impacto"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Cobertura, política antitamper, autorización aislamiento",
+    "values": "contextual_not_corporate",
+    "failure": "Sensor sin datos: incidente de cobertura"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "SI-3",
+      "SI-4",
+      "CM-8"
+    ],
+    "related_sources": [
+      "NIST CSF 2.0",
+      "CIS Controls 8.1"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Sensor sin datos",
+      "expected": "Sensor sin datos: incidente de cobertura",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

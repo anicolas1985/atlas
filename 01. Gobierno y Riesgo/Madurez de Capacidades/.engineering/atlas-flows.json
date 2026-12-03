@@ -1,0 +1,82 @@
+{
+  "capability": "Madurez de Capacidades",
+  "status": "proposed_not_tested",
+  "authority": "advisory",
+  "classification": "logical_reference_not_corporate",
+  "flows": [
+    {
+      "id": "F01",
+      "from": "origin_authorized",
+      "to": "validation_component",
+      "data": [
+        "Capacidad",
+        "nivel reclamado",
+        "evidencia"
+      ],
+      "interface": "logical; physical protocol and serialization require specialization",
+      "validation": "Evaluador contrasta evidencia con criterio del nivel",
+      "classification": "determined_by_data_owner"
+    },
+    {
+      "id": "F02",
+      "from": "validation_component",
+      "to": "destination_or_consumer",
+      "data": [
+        "Nivel sustentado",
+        "brecha",
+        "plan"
+      ],
+      "validation": "El destino verifica alcance y resultado según política aplicable"
+    },
+    {
+      "id": "F03",
+      "from": "validation_component",
+      "to": "evidence_repository",
+      "data": [
+        "correlation_id",
+        "timestamp",
+        "decision",
+        "policy_version",
+        "actor_ref"
+      ],
+      "validation": "no secret or unnecessary personal data; access and integrity"
+    }
+  ],
+  "baseline": {
+    "parameters": "Escala versionada y criterios por capacidad",
+    "values": "contextual_not_corporate",
+    "failure": "Evidencia insuficiente: nivel no demostrado"
+  },
+  "mapping": {
+    "nist_800_53_rev5_candidates": [
+      "CA-2",
+      "CA-7",
+      "PM-6"
+    ],
+    "related_sources": [
+      "NIST CSF 2.0",
+      "CIS Controls 8.1"
+    ],
+    "review": "candidate mappings; not an equivalence or compliance assertion"
+  },
+  "tests": [
+    {
+      "id": "V01",
+      "scenario": "Entrada autorizada y válida",
+      "expected": "Resultado autorizado trazable",
+      "status": "not_run"
+    },
+    {
+      "id": "V02",
+      "scenario": "Evidencia insuficiente",
+      "expected": "Evidencia insuficiente: nivel no demostrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V03",
+      "scenario": "Dependencia o evidencia indisponible",
+      "expected": "Aplicar estrategia aprobada y registrar degradación; no declarar éxito sin evidencia",
+      "status": "not_run"
+    }
+  ]
+}

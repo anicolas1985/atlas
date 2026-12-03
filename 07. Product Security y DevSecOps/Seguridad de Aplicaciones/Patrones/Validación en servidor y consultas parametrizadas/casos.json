@@ -1,0 +1,87 @@
+{
+  "nombre": "Validación en servidor y consultas parametrizadas",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Campo inesperado",
+      "preparacion": "Enviar un campo no definido y uno demasiado largo",
+      "criterio": "Se rechazan",
+      "evidencia": "Registro del backend",
+      "modo": "manual",
+      "parametros": [
+        "Esquema por lista permitida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un campo no declarado y otro más largo que el máximo.",
+        "Esperado: ambas peticiones se rechazan."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Caracteres especiales",
+      "preparacion": "Enviar `' OR '1'='1` en un campo de búsqueda de laboratorio",
+      "criterio": "Se trata como texto",
+      "evidencia": "Registro de la base",
+      "modo": "manual",
+      "parametros": [
+        "Consultas parametrizadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un texto de laboratorio con comillas y operadores SQL.",
+        "Esperado: se trata como texto y no cambia la consulta."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Rol de aplicación",
+      "preparacion": "Intentar una operación fuera del rol",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
+      "modo": "manual",
+      "parametros": [
+        "Rol de base de datos mínimo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con el rol de la aplicación de laboratorio, intentar leer una tabla no relacionada.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Etiqueta en un campo",
+      "preparacion": "Guardar `<script>` en un nombre y mostrarlo",
+      "criterio": "Se muestra como texto",
+      "evidencia": "Respuesta del backend",
+      "modo": "manual",
+      "parametros": [
+        "Codificación según contexto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Guardar un nombre de laboratorio con una etiqueta de script y verlo en la página.",
+        "Esperado: se muestra como texto, no se ejecuta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

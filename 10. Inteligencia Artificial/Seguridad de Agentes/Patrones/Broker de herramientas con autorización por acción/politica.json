@@ -1,0 +1,43 @@
+{
+  "reglas": [
+    {
+      "descripcion": "Lista de herramientas permitidas",
+      "ruta": "agents.tool_allowlist",
+      "operador": "eq",
+      "valor": "read_ticket",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Límite de pasos",
+      "ruta": "agents.max_steps",
+      "operador": "entre",
+      "valor": [
+        1,
+        50
+      ],
+      "fuente": "SC-5"
+    },
+    {
+      "descripcion": "Escrituras con aprobación explícita",
+      "ruta": "agents.write_requires",
+      "operador": "eq",
+      "valor": "explicit-approval",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
+    }
+  ]
+}

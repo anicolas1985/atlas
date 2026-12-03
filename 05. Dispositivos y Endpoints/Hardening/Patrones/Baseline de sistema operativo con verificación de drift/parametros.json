@@ -1,0 +1,132 @@
+{
+  "componentes": [
+    {
+      "nombre": "Host y verificador",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso directo de root denegado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Verificación de la configuración efectiva",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Gestor de configuración",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Reversión obligatoria",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Acceso directo de root denegado",
+      "valor": "no",
+      "componente": "Host y verificador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(2): Non-privileged Access for Nonsecurity Functions",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el acceso directo del superusuario por SSH está deshabilitado en la línea base",
+      "riesgo_laxo": "Un atacante prueba contraseñas contra la cuenta más poderosa.",
+      "riesgo_estricto": "Impedirlo obliga a usar cuentas nominales con elevación, lo que es el comportamiento deseado."
+    },
+    {
+      "nombre": "Verificación de la configuración efectiva",
+      "valor": "configuración efectiva",
+      "componente": "Host y verificador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el verificador consulta la configuración efectiva del servicio, no solo el archivo",
+      "riesgo_laxo": "El archivo dice una cosa y el servicio hace otra.",
+      "riesgo_estricto": "Requiere herramientas que consulten el servicio."
+    },
+    {
+      "nombre": "Reversión obligatoria",
+      "valor": "requerida",
+      "componente": "Gestor de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada cambio de línea base tiene reversión probada",
+      "riesgo_laxo": "Un endurecimiento que rompe un servicio no se puede deshacer.",
+      "riesgo_estricto": "Mantener reversión añade trabajo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

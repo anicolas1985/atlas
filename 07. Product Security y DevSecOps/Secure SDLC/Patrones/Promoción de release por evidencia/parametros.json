@@ -1,0 +1,127 @@
+{
+  "componentes": [
+    {
+      "nombre": "Entorno de despliegue",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Promoción por digest",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "Pipeline y motor de política",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Verificaciones requeridas por contexto",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Vencimiento de excepciones",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "parametros": [
+    {
+      "nombre": "Promoción por digest",
+      "valor": "digest",
+      "componente": "Entorno de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14: Signed Components",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el desplegador solo acepta referencias por digest; las etiquetas se rechazan",
+      "riesgo_laxo": "Se despliega algo distinto de lo evaluado.",
+      "riesgo_estricto": "Los digests son menos legibles; se compensa con metadatos y trazabilidad."
+    },
+    {
+      "nombre": "Verificaciones requeridas por contexto",
+      "valor": "contextual",
+      "componente": "Pipeline y motor de política",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: Developer Testing and Evaluation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "la lista de verificaciones obligatorias depende del riesgo del servicio; un resultado ausente equivale a rechazo",
+      "riesgo_laxo": "Un servicio crítico se promueve sin escaneo.",
+      "riesgo_estricto": "Exigir todo a todo frena a los servicios de bajo riesgo y empuja a evadir el control."
+    },
+    {
+      "nombre": "Vencimiento de excepciones",
+      "valor": "obligatorio",
+      "componente": "Pipeline y motor de política",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: Plan of Action and Milestones",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "toda excepción tiene responsable, motivo y fecha de vencimiento; vencida, deja de aplicar",
+      "riesgo_laxo": "Excepciones que se vuelven permanentes.",
+      "riesgo_estricto": "Vencimientos muy cortos obligan a renovar de forma automática sin revisar."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    }
+  ]
+}

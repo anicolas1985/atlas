@@ -1,0 +1,71 @@
+{
+  "nombre": "Firma y verificación por digest",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Etiqueta mutable",
+      "preparacion": "Desplegar por etiqueta",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de admisión",
+      "modo": "manual",
+      "parametros": [
+        "Etiquetas mutables denegadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desplegar una imagen de laboratorio por etiqueta.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Firmante no permitido",
+      "preparacion": "Presentar una imagen firmada por una identidad ajena",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de verificación",
+      "modo": "manual",
+      "parametros": [
+        "Lista explícita de firmantes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Firmar una imagen de laboratorio con una identidad no permitida e intentar desplegarla.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Artefacto sin firma",
+      "preparacion": "Desplegar una imagen sin firma",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de admisión",
+      "modo": "manual",
+      "parametros": [
+        "Verificación en la admisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desplegar una imagen de laboratorio sin firma.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}
