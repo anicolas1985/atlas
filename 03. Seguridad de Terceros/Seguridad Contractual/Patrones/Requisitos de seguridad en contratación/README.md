@@ -210,7 +210,7 @@ sequenceDiagram
  participant C as Expediente de contrato
  participant L as Registro protegido
  A->>B: F01 documento con cambios controlados
- B->>B: Legal valida exigibilidad; seguridad valida cobertura y evidencia técnica
+ B->>B: Legal valida exigibilidad, seguridad valida cobertura y evidencia técnica
  alt Autorizado
  B->>C: F02 matriz cláusula-requisito
  C-->>B: Confirmación verificable

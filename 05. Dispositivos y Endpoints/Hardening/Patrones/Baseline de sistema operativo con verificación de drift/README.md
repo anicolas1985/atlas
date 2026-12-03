@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Host y verificador
  participant L as Registro protegido
  A->>B: F01 configuración versionada
- B->>B: Comprobar compatibilidad, autorización y excepción; preparar reversión
+ B->>B: Comprobar compatibilidad, autorización y excepción, preparar reversión
  alt Autorizado
  B->>C: F02 aplicación y verificación local
  C-->>B: Confirmación verificable

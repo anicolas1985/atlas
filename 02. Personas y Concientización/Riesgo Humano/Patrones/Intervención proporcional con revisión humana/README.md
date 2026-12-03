@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Responsable de intervención
  participant L as Registro protegido
  A->>B: F01 formulario restringido
- B->>B: Verificar finalidad y contexto; evitar inferencias no sustentadas
+ B->>B: Verificar finalidad y contexto, evitar inferencias no sustentadas
  alt Autorizado
  B->>C: F02 expediente de intervención
  C-->>B: Confirmación verificable

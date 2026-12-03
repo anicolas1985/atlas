@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Entorno forense aislado
  participant L as Registro protegido
  A->>B: F01 adquisición autorizada y manifiesto
- B->>B: Verificar autorización, método, hash y cadena de custodia; proteger el original
+ B->>B: Verificar autorización, método, hash y cadena de custodia, proteger el original
  alt Autorizado
  B->>C: F02 copia de trabajo y resultado
  C-->>B: Confirmación verificable

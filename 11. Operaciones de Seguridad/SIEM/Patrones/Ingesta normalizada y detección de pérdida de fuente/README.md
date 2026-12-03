@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Motor SIEM
  participant L as Registro protegido
  A->>B: F01 eventos por Syslog TLS o HTTPS
- B->>B: Autenticar el origen, validar esquema y reloj; conservar la referencia
+ B->>B: Autenticar el origen, validar esquema y reloj, conservar la referencia
  alt Autorizado
  B->>C: F02 evento normalizado y control de cobertura
  C-->>B: Confirmación verificable

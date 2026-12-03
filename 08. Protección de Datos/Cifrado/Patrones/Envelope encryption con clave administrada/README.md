@@ -209,7 +209,7 @@ sequenceDiagram
  participant C as Almacenamiento
  participant L as Registro protegido
  A->>B: F01 operación criptográfica con contexto
- B->>B: Validar identidad y propósito; usar nonce único y datos asociados
+ B->>B: Validar identidad y propósito, usar nonce único y datos asociados
  alt Autorizado
  B->>C: F02 objeto cifrado con clave de datos cifrada
  C-->>B: Confirmación verificable

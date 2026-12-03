@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Cuenta de workload
  participant L as Registro protegido
  A->>B: F01 política de límites y asignación
- B->>B: Limitar los permisos máximos de las cuentas miembro; el permiso IAM sigue siendo necesario
+ B->>B: Limitar los permisos máximos de las cuentas miembro, el permiso IAM sigue siendo necesario
  alt Autorizado
  B->>C: F02 acción en la cuenta y evento de auditoría
  C-->>B: Confirmación verificable

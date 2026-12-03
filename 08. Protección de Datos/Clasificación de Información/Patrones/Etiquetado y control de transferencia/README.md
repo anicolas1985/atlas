@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Punto de salida
  participant L as Registro protegido
  A->>B: F01 metadatos y etiqueta del dataset
- B->>B: Verificar impacto y finalidad; comprobar la taxonomía aprobada
+ B->>B: Verificar impacto y finalidad, comprobar la taxonomía aprobada
  alt Autorizado
  B->>C: F02 decisión de transferencia por destino
  C-->>B: Confirmación verificable

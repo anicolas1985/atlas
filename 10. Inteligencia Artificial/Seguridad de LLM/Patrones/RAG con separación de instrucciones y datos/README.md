@@ -211,7 +211,7 @@ sequenceDiagram
  participant C as Modelo y consumidor
  participant L as Registro protegido
  A->>B: F01 consulta y contexto etiquetado
- B->>B: Aplicar permisos de recuperación y delimitar instrucciones; no tratar el contenido recuperado como orden
+ B->>B: Aplicar permisos de recuperación y delimitar instrucciones, no tratar el contenido recuperado como orden
  alt Autorizado
  B->>C: F02 inferencia y salida validada
  C-->>B: Confirmación verificable

@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Punto de aplicación
  participant L as Registro protegido
  A->>B: F01 objeto y contexto
- B->>B: Validar la entrada y la regla versionada; manejar la indisponibilidad
+ B->>B: Validar la entrada y la regla versionada, manejar la indisponibilidad
  alt Autorizado
  B->>C: F02 respuesta de decisión y aplicación
  C-->>B: Confirmación verificable

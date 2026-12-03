@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Runtime Kubernetes
  participant L as Registro protegido
  A->>B: F01 manifiesto de pod
- B->>B: Evaluar perfil y versión del estándar; el kubelet aplica el contexto
+ B->>B: Evaluar perfil y versión del estándar, el kubelet aplica el contexto
  alt Autorizado
  B->>C: F02 pod admitido y evento
  C-->>B: Confirmación verificable

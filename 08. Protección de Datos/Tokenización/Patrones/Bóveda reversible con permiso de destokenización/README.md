@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Consumidor de token
  participant L as Registro protegido
  A->>B: F01 valor y contexto
- B->>B: Verificar identidad, propósito y alcance; cifrar la asociación
+ B->>B: Verificar identidad, propósito y alcance, cifrar la asociación
  alt Autorizado
  B->>C: F02 token al consumidor
  C-->>B: Confirmación verificable

@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Backlog de remediación
  participant L as Registro protegido
  A->>B: F01 estado de recursos
- B->>B: Verificar cuenta, cobertura y línea base aplicable; identificar el dueño
+ B->>B: Verificar cuenta, cobertura y línea base aplicable, identificar el dueño
  alt Autorizado
  B->>C: F02 hallazgo versionado y reevaluación
  C-->>B: Confirmación verificable

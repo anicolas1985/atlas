@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Endpoint administrado
  participant L as Registro protegido
  A->>B: F01 telemetría del agente
- B->>B: Verificar identidad, frescura y salud del sensor; confirmar alcance
+ B->>B: Verificar identidad, frescura y salud del sensor, confirmar alcance
  alt Autorizado
  B->>C: F02 acción de aislamiento aprobada
  C-->>B: Confirmación verificable

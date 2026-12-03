@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Registro de hallazgos
  participant L as Registro protegido
  A->>B: F01 consulta de solo lectura al SIEM
- B->>B: Verificar cobertura, calidad, ventana y autorización; documentar la consulta
+ B->>B: Verificar cobertura, calidad, ventana y autorización, documentar la consulta
  alt Autorizado
  B->>C: F02 resultado con limitación
  C-->>B: Confirmación verificable

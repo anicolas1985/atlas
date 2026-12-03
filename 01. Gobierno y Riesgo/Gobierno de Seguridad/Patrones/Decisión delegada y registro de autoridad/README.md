@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Registro de decisiones
  participant L as Registro protegido
  A->>B: F01 expediente y flujo de aprobación
- B->>B: Cotejar mandato, delegación, vigencia y quórum; declarar conflictos
+ B->>B: Cotejar mandato, delegación, vigencia y quórum, declarar conflictos
  alt Autorizado
  B->>C: F02 acta versionada con control de acceso
  C-->>B: Confirmación verificable

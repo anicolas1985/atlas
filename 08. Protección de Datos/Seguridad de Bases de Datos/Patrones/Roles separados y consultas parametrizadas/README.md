@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Base de datos
  participant L as Registro protegido
  A->>B: F01 conexión TLS y sentencia preparada
- B->>B: Validar rol y esquema; aplicar tenant y objeto antes de consultar
+ B->>B: Validar rol y esquema, aplicar tenant y objeto antes de consultar
  alt Autorizado
  B->>C: F02 resultado y auditoría
  C-->>B: Confirmación verificable

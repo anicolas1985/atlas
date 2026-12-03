@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Backlog de producto
  participant L as Registro protegido
  A->>B: F01 ticket autenticado
- B->>B: Validar evidencia y alcance; definir tratamiento sin delegar la aceptación
+ B->>B: Validar evidencia y alcance, definir tratamiento sin delegar la aceptación
  alt Autorizado
  B->>C: F02 ticket de mitigación y decisión
  C-->>B: Confirmación verificable

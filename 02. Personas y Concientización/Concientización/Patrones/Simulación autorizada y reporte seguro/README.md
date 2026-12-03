@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Gestor de aprendizaje
  participant L as Registro protegido
  A->>B: F01 correo de ejercicio y reporte interno
- B->>B: Validar destinatarios autorizados; no pedir contraseñas; etiquetar el canal
+ B->>B: Validar destinatarios autorizados, no pedir contraseñas, etiquetar el canal
  alt Autorizado
  B->>C: F02 registro agregado de aprendizaje
  C-->>B: Confirmación verificable

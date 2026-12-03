@@ -213,7 +213,7 @@ sequenceDiagram
  participant C as Servicio de destino
  participant L as Registro protegido
  A->>B: F01 evento por un bus autenticado
- B->>B: Comprobar origen; validar esquema, duplicado y permiso
+ B->>B: Comprobar origen, validar esquema, duplicado y permiso
  alt Autorizado
  B->>C: F02 llamada con la identidad de la función
  C-->>B: Confirmación verificable

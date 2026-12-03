@@ -102,4 +102,4 @@ Los patrones que aún no pasaron por análisis experto se convirtieron automáti
 - **Derivado:** zonas y flechas (heurística por nombre; revisar), payload por flujo, parámetros con su valor propuesto, casos manuales, regla de política que replica el valor propuesto.
 - **Pendiente de análisis:** relato del problema, modelo STRIDE, valor recomendado, riesgo laxo/estricto, marcos (OWASP, NIST) y caso por parámetro. No se inventa nada de esto.
 - Los tests de rango/riesgo y de caso por parámetro se omiten (`skip`) mientras exista el flag; al completar el análisis se elimina `borrador` y pasan a ser obligatorios.
-- Excepción: `Dynamic Secrets` no tiene contrato completo y queda fuera.
+- Todos los patrones tienen ya análisis experto propio (sin borradores pendientes); `Dynamic Secrets` se reconstruyó a partir de su README previo.

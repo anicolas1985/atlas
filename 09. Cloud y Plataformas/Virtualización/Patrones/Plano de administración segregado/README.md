@@ -213,7 +213,7 @@ sequenceDiagram
  participant C as Hipervisor y VM
  participant L as Registro protegido
  A->>B: F01 sesión de consola desde la red de gestión
- B->>B: Validar zona, autenticar y evaluar RBAC; exigir aprobación en cambios sensibles
+ B->>B: Validar zona, autenticar y evaluar RBAC, exigir aprobación en cambios sensibles
  alt Autorizado
  B->>C: F02 operación en el hipervisor
  C-->>B: Confirmación verificable

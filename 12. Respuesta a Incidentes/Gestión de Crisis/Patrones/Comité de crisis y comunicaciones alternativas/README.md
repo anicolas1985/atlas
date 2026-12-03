@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Partes interesadas autorizadas
  participant L as Registro protegido
  A->>B: F01 informe de situación controlado
- B->>B: Verificar criterios de activación, roles y autoridad; validar el mensaje
+ B->>B: Verificar criterios de activación, roles y autoridad, validar el mensaje
  alt Autorizado
  B->>C: F02 comunicación y decisiones
  C-->>B: Confirmación verificable

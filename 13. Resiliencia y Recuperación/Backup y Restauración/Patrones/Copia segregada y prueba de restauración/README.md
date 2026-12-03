@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Entorno de restauración
  participant L as Registro protegido
  A->>B: F01 copia por un canal autenticado
- B->>B: Verificar alcance, permisos, integridad y retención; administración separada
+ B->>B: Verificar alcance, permisos, integridad y retención, administración separada
  alt Autorizado
  B->>C: F02 restauración autorizada a un entorno aislado
  C-->>B: Confirmación verificable

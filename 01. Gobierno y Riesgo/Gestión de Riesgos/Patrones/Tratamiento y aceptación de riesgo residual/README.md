@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Registro y tratamiento
  participant L as Registro protegido
  A->>B: F01 formulario estructurado
- B->>B: Comprobar activo, fuentes, impacto y control existente; no sumar escalas
+ B->>B: Comprobar activo, fuentes, impacto y control existente, no sumar escalas
  alt Autorizado
  B->>C: F02 flujo de tratamiento
  C-->>B: Confirmación verificable

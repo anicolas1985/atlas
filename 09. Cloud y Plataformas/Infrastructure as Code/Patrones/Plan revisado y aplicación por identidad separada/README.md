@@ -217,7 +217,7 @@ sequenceDiagram
  participant C as Proveedor cloud
  participant L as Registro protegido
  A->>B: F01 pull request y plan JSON
- B->>B: Evaluar plan y política; revisar versión y alcance; proteger el estado
+ B->>B: Evaluar plan y política, revisar versión y alcance, proteger el estado
  alt Autorizado
  B->>C: F02 aplicación del plan aprobado con identidad acotada
  C-->>B: Confirmación verificable

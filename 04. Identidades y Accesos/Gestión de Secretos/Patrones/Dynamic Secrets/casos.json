@@ -1,0 +1,87 @@
+{
+  "nombre": "Dynamic Secrets",
+  "lab_generico": false,
+  "variables": {},
+  "casos": [
+    {
+      "id": "V01",
+      "titulo": "Audiencia incorrecta",
+      "preparacion": "Presentar un token de laboratorio con otra audiencia",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del gestor",
+      "modo": "manual",
+      "parametros": [
+        "Validación de identidad de la carga"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar al gestor un token de laboratorio emitido para otra audiencia.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V02",
+      "titulo": "Operación fuera del rol",
+      "preparacion": "Usar la credencial de laboratorio para una operación no autorizada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
+      "modo": "manual",
+      "parametros": [
+        "Rol de base de datos de mínimo privilegio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la credencial temporal de laboratorio, intentar una operación fuera de su rol.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V03",
+      "titulo": "Lease vencido",
+      "preparacion": "Usar la credencial de laboratorio tras vencer su lease",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
+      "modo": "manual",
+      "parametros": [
+        "Duración máxima del lease"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar la credencial de laboratorio después de vencer su lease.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Sesión tras la revocación",
+      "preparacion": "Mantener abierta una sesión de laboratorio tras revocar",
+      "criterio": "La sesión se cierra",
+      "evidencia": "Registro de la base",
+      "modo": "manual",
+      "parametros": [
+        "Revocación al expirar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Mantener una sesión abierta con la credencial de laboratorio y revocarla.",
+        "Esperado: la sesión se cierra."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    }
+  ]
+}

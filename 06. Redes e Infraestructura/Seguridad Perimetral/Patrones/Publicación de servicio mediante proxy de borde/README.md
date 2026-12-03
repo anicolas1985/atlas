@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Servicio de aplicación
  participant L as Registro protegido
  A->>B: F01 solicitud HTTPS pública
- B->>B: Validar host, ruta, TLS y reglas; eliminar encabezados de identidad
+ B->>B: Validar host, ruta, TLS y reglas, eliminar encabezados de identidad
  alt Autorizado
  B->>C: F02 solicitud al backend restringido
  C-->>B: Confirmación verificable

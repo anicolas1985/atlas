@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Equipos técnicos y gobierno
  participant L as Registro protegido
  A->>B: F01 ticket de escalamiento autenticado
- B->>B: Confirmar alcance, severidad y autoridad de acciones; preservar evidencia
+ B->>B: Confirmar alcance, severidad y autoridad de acciones, preservar evidencia
  alt Autorizado
  B->>C: F02 registro de incidente y tarea
  C-->>B: Confirmación verificable

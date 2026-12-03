@@ -206,7 +206,7 @@ sequenceDiagram
  participant C as Destino externo
  participant L as Registro protegido
  A->>B: F01 carga con etiqueta y destino
- B->>B: Comprobar etiqueta, destino, regla y excepción; inspección mínima
+ B->>B: Comprobar etiqueta, destino, regla y excepción, inspección mínima
  alt Autorizado
  B->>C: F02 decisión de transferencia y evidencia
  C-->>B: Confirmación verificable

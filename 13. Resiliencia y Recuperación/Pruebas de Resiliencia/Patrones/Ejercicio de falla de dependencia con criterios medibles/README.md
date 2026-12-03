@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Backlog de mejoras
  participant L as Registro protegido
  A->>B: F01 plan de prueba y autorización
- B->>B: Verificar alcance y condiciones de parada; registrar tiempos
+ B->>B: Verificar alcance y condiciones de parada, registrar tiempos
  alt Autorizado
  B->>C: F02 resultado medido y mejoras
  C-->>B: Confirmación verificable

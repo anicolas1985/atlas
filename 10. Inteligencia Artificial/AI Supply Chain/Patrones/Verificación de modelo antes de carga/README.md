@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Runtime de inferencia
  participant L as Registro protegido
  A->>B: F01 descarga autenticada del artefacto
- B->>B: Comprobar hash, origen, licencia y formato; evaluar riesgos antes de cargar
+ B->>B: Comprobar hash, origen, licencia y formato, evaluar riesgos antes de cargar
  alt Autorizado
  B->>C: F02 promoción de un artefacto identificado
  C-->>B: Confirmación verificable

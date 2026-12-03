@@ -45,7 +45,7 @@ sequenceDiagram
  V->>D: F02 Respuesta filtrada, código HTTP, evento
  D-->>V: Resultado de la operación
  else Rechazo o fallo
- V-->>O: 401 token inválido; 403/404 acceso indebido; 429 cuota
+ V-->>O: 401 token inválido, 403/404 acceso indebido, 429 cuota
  end
  V->>E: F03 decisión, correlación, versión
 ```

@@ -208,7 +208,7 @@ sequenceDiagram
  participant C as Gestión de riesgos
  participant L as Registro protegido
  A->>B: F01 importación estructurada de servicios
- B->>B: Verificar identificadores, relaciones y propietario; no asumir independencia
+ B->>B: Verificar identificadores, relaciones y propietario, no asumir independencia
  alt Autorizado
  B->>C: F02 grafo de dependencias y riesgo
  C-->>B: Confirmación verificable

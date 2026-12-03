@@ -204,7 +204,7 @@ sequenceDiagram
  participant C as Triage SOC
  participant L as Registro protegido
  A->>B: F01 evento normalizado
- B->>B: Verificar campo y fuente; agrupar por cuenta y ventana sin asumir compromiso
+ B->>B: Verificar campo y fuente, agrupar por cuenta y ventana sin asumir compromiso
  alt Autorizado
  B->>C: F02 alerta versionada para triage
  C-->>B: Confirmación verificable
