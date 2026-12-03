@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "El administrador de la plataforma de claves puede crear una clave, asignarse permiso de descifrar y leer los datos de clientes. Nadie lo detecta porque ambas funciones están en el mismo rol y el registro no distingue administrar de usar.",
+    "idea": "El rol que administra las claves (crear, rotar, deshabilitar) es distinto del que las usa (cifrar, descifrar). La política se define por clave y contexto, el administrador no obtiene uso por defecto y la auditoría registra cada operación sin guardar el material de la clave."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Separar",
+      "pregunta": "¿Quién administra y quién usa?",
+      "si_falla": "un rol lo puede todo.",
+      "controles": [
+        {
+          "nombre": "Administración separada del uso",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Limitar el uso",
+      "pregunta": "¿Qué clave y qué operación?",
+      "si_falla": "consumidor con acceso a todo.",
+      "controles": [
+        {
+          "nombre": "Uso con mínimo privilegio",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Rotar",
+      "pregunta": "¿Cuánto vive?",
+      "si_falla": "claves antiguas.",
+      "controles": [
+        {
+          "nombre": "Rotación según tipo de clave y riesgo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Auditar",
+      "pregunta": "¿Quién hizo qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un administrador de claves se otorga permiso de descifrar",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un consumidor con permisos de más",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se distingue quién administró y quién usó",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Claves sin rotar durante años",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

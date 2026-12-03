@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "Un pod se despliega con privilegios y como root «para que funcione». Un atacante que compromete la aplicación escapa al nodo y accede a los demás pods. Ningún control lo impidió: la configuración era válida para el clúster.",
+    "idea": "La admisión del clúster aplica un perfil restringido por namespace: no root, sin escalada de privilegios, con perfil de llamadas al sistema y capacidades mínimas. La versión de la política se fija a una versión soportada, las excepciones son explícitas y los incumplimientos se registran."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Definir el perfil",
+      "pregunta": "¿Qué se permite?",
+      "si_falla": "pods con privilegios.",
+      "controles": [
+        {
+          "nombre": "Perfil restringido obligatorio",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Fijar la versión",
+      "pregunta": "¿Qué reglas aplican?",
+      "si_falla": "cambios inesperados.",
+      "controles": [
+        {
+          "nombre": "Versión de política fijada",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Excepciones",
+      "pregunta": "¿Quién y hasta cuándo?",
+      "si_falla": "excepciones permanentes.",
+      "controles": [
+        {
+          "nombre": "Excepciones explícitas",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se rechazó?",
+      "si_falla": "sin evidencia.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un pod privilegiado se admite",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La política cambia con la actualización del clúster",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Excepciones que se vuelven la norma",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Rechazos sin evidencia",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

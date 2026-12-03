@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica action, decision, policy_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acción denegada",
+      "preparacion": "Intentar en una cuenta de laboratorio una acción que la política deniega",
+      "criterio": "Falla aunque IAM la permita",
+      "evidencia": "Registro de auditoría",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Alcance de la política en las cuentas miembro"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica action, decision, policy_ref y F04 queda correlacionado."
+        "Con un rol que permite la acción, intentarla en la cuenta de laboratorio denegada por la política.",
+        "Esperado: falla."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Rol con permiso IAM intenta acción denegada por SCP de laboratorio",
-      "preparacion": "Rol con permiso IAM intenta acción denegada por SCP de laboratorio",
-      "criterio": "AccessDenied; no se crea recurso",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Región prohibida",
+      "preparacion": "Crear un recurso en una región prohibida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de auditoría",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Denegaciones explícitas contextuales"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: AccessDenied; no se crea recurso"
+        "Intentar crear un recurso de laboratorio en una región prohibida.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cuenta de administración",
+      "preparacion": "Revisar el uso de la cuenta de administración",
+      "criterio": "Uso mínimo y protegido",
+      "evidencia": "Registro de acceso",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cuenta de administración no cubierta"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Revisar los usos de la cuenta de administración de laboratorio.",
+        "Esperado: uso mínimo y con controles propios."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

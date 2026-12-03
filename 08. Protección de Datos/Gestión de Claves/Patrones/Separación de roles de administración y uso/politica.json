@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "key_admin_role mantiene el valor propuesto",
-      "ruta": "parametros.key_admin_role",
+      "descripcion": "Administración separada del uso",
+      "ruta": "keys.key_admin_role",
       "operador": "eq",
       "valor": "separate",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-5"
     },
     {
-      "descripcion": "key_usage mantiene el valor propuesto",
-      "ruta": "parametros.key_usage",
+      "descripcion": "Uso con mínimo privilegio",
+      "ruta": "keys.key_usage",
       "operador": "eq",
       "valor": "least-privilege",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
     },
     {
-      "descripcion": "rotation mantiene el valor propuesto",
-      "ruta": "parametros.rotation",
+      "descripcion": "Rotación según tipo de clave y riesgo",
+      "ruta": "keys.rotation",
       "operador": "eq",
       "valor": "key-type-risk-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

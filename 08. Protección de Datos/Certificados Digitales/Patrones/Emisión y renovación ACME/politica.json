@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "challenge mantiene el valor propuesto",
-      "ruta": "parametros.challenge",
+      "descripcion": "Desafío de control del identificador",
+      "ruta": "acme.challenge",
       "operador": "eq",
-      "valor": "dns-01-example",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "dns-01",
+      "fuente": "SC-17"
     },
     {
-      "descripcion": "renew_before mantiene el valor propuesto",
-      "ruta": "parametros.renew_before",
+      "descripcion": "Renovación anticipada",
+      "ruta": "acme.renew_before",
       "operador": "eq",
       "valor": "validity-and-risk-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-17"
     },
     {
-      "descripcion": "private_key mantiene el valor propuesto",
-      "ruta": "parametros.private_key",
+      "descripcion": "Clave privada local protegida",
+      "ruta": "acme.private_key",
       "operador": "eq",
       "valor": "local-protected",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

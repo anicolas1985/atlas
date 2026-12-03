@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica token, context, reversible y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Consumidor sin permiso",
+      "preparacion": "Pedir el valor original sin permiso",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Rol de destokenización separado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica token, context, reversible y F04 queda correlacionado."
+        "Con un consumidor de laboratorio sin permiso, pedir el valor original.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Consumidor sin permiso solicita valor original",
-      "preparacion": "Consumidor sin permiso solicita valor original",
-      "criterio": "Denegar sin devolver asociación",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Otro propósito",
+      "preparacion": "Usar un token fuera de su propósito",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Alcance del token por propósito"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar sin devolver asociación"
+        "Usar un token de laboratorio en un contexto distinto al emitido.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acceso a la bóveda",
+      "preparacion": "Intentar leer la bóveda con una cuenta de aplicación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la bóveda",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Acceso a la bóveda restringido"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar leer la bóveda con una cuenta de laboratorio de aplicación.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

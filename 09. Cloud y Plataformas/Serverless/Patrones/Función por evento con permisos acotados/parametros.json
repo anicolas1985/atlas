@@ -1,26 +1,25 @@
 {
-  "borrador": true,
   "componentes": [
     {
-      "nombre": "Trigger y función",
+      "nombre": "Disparador y función",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Idempotencia por identificador de evento",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Evento duplicado o de fuente no autoriz…",
+          "nombre": "Límites de tiempo y concurrencia",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Origen del evento verificado",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
@@ -28,53 +27,133 @@
       "nombre": "Servicio de destino",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Evento duplicado o de fuente no autoriz…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Rol mínimo de la función",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "lab_timeout_seconds",
-      "valor": "5",
-      "componente": "Trigger y función",
-      "fundamento": [],
+      "nombre": "Idempotencia por identificador de evento",
+      "valor": "obligatoria",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada evento tiene identificador y un duplicado no repite el efecto",
+      "riesgo_laxo": "Operaciones duplicadas (dobles cobros).",
+      "riesgo_estricto": "Guardar identificadores requiere almacenamiento y retención."
     },
     {
-      "nombre": "lab_max_concurrency",
-      "valor": "10",
-      "componente": "Trigger y función",
-      "fundamento": [],
+      "nombre": "Límites de tiempo y concurrencia",
+      "valor": "5 s y 10 (laboratorio)",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5: Denial-of-service Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "tiempo y concurrencia máximos definidos desde la carga esperada",
+      "riesgo_laxo": "Una ráfaga agota recursos o genera costos.",
+      "riesgo_estricto": "Límites bajos descartan trabajo legítimo."
     },
     {
-      "nombre": "idempotency",
-      "valor": "event-id",
-      "componente": "Trigger y función",
-      "fundamento": [],
+      "nombre": "Rol mínimo de la función",
+      "valor": "por función",
+      "componente": "Servicio de destino",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada función tiene su rol con permisos solo sobre sus recursos",
+      "riesgo_laxo": "Una función comprometida controla toda la cuenta.",
+      "riesgo_estricto": "Un rol por función añade mantenimiento."
+    },
+    {
+      "nombre": "Origen del evento verificado",
+      "valor": "lista de orígenes",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: Device Identification and Authentication",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: Transmission Confidentiality and Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "solo se aceptan eventos de orígenes explícitos y autenticados",
+      "riesgo_laxo": "Un tercero activa la función con eventos falsos.",
+      "riesgo_estricto": "Una lista rígida retrasa la integración de nuevos orígenes."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

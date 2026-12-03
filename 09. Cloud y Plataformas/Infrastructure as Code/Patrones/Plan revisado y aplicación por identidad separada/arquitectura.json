@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Repositorio",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Repositorio IaC"
+          "id": "A",
+          "nombre": "👤 Repositorio IaC<br/>propone cambios"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Runner y gate",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Runner de plan y gate"
-        },
-        {
-          "id": "N3",
-          "nombre": "Proveedor cloud"
+          "id": "B",
+          "nombre": "🛡️ Runner de plan y gate<br/>plan, política, identidad"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Proveedor cloud",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Proveedor cloud<br/>recibe solo lo aprobado",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Pull request y plan JSON",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "plan y solicitud de cambio",
       "vista": "principal",
       "interfaz": "Pull request y plan JSON",
       "campos": "commit, plan_digest, resource, public_access",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Gate evalúa plan y política; revisor comprueba versión y alcance; estado protegido",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se aprueba el código pero el plan hace algo distinto",
+          "mitigacion": "Revisar el plan, no solo el código",
+          "parametros": [
+            "Aplicación del mismo plan"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El archivo de estado expone secretos",
+          "mitigacion": "Estado cifrado y con bloqueo",
+          "parametros": [
+            "Estado cifrado y bloqueado"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "API de apply con identidad acotada",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "aplicación del plan",
       "vista": "principal",
-      "interfaz": "API de apply con identidad acotada",
+      "interfaz": "API de aplicación con identidad acotada",
       "campos": "plan_digest, change_ref, environment",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Runner aplica plan aprobado, verifica cambios y drift posterior",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El runner aplica el plan aprobado, verifica los cambios y el drift posterior.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La identidad de aplicación tiene permisos de administrador",
+          "mitigacion": "Identidad restringida al alcance del cambio",
+          "parametros": [
+            "Identidad de aplicación restringida"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se aplica un plan distinto al aprobado",
+          "mitigacion": "Coincidencia del digest del plan",
+          "parametros": [
+            "Aplicación del mismo plan"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El plan se evalúa y revisa (F01) y se aplica el mismo plan aprobado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

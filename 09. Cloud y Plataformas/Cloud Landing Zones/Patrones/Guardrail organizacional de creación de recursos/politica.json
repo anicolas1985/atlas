@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "scp_scope mantiene el valor propuesto",
-      "ruta": "parametros.scp_scope",
+      "descripcion": "Alcance de la política en las cuentas miembro",
+      "ruta": "guardrail.scope",
       "operador": "eq",
       "valor": "member-ou",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-3"
     },
     {
-      "descripcion": "explicit_deny mantiene el valor propuesto",
-      "ruta": "parametros.explicit_deny",
+      "descripcion": "Denegaciones explícitas contextuales",
+      "ruta": "guardrail.explicit_deny",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-7"
     },
     {
-      "descripcion": "management_account mantiene el valor propuesto",
-      "ruta": "parametros.management_account",
+      "descripcion": "Cuenta de administración no cubierta",
+      "ruta": "guardrail.management_account",
       "operador": "eq",
       "valor": "not-covered",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

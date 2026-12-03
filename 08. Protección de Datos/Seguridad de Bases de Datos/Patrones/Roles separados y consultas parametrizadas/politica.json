@@ -1,25 +1,39 @@
 {
   "reglas": [
     {
-      "descripcion": "reader_write mantiene el valor propuesto",
-      "ruta": "parametros.reader_write",
+      "descripcion": "Rol de lectura sin escritura",
+      "ruta": "database.reader_write",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
     },
     {
-      "descripcion": "tls_peer_verification mantiene el valor propuesto",
-      "ruta": "parametros.tls_peer_verification",
+      "descripcion": "Verificación TLS del servidor obligatoria",
+      "ruta": "database.tls_peer_verification",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-8"
     },
     {
-      "descripcion": "parameterized mantiene el valor propuesto",
-      "ruta": "parametros.parameterized",
-      "operador": "eq",
-      "valor": "true",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Consultas parametrizadas",
+      "ruta": "database.parameterized",
+      "operador": "es_verdadero",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Administrador",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Administrador de virtualización"
+          "id": "A",
+          "nombre": "👤 Administrador de virtualización<br/>opera la virtualización"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Consola y firewall",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Consola y firewall de gestión"
-        },
-        {
-          "id": "N3",
-          "nombre": "Hypervisor y VM"
+          "id": "B",
+          "nombre": "🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Hipervisor",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Hipervisor y VM<br/>acción verificada y registrada",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS consola desde red de gestión",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "sesión de consola",
       "vista": "principal",
-      "interfaz": "HTTPS consola desde red de gestión",
+      "interfaz": "Consola HTTPS desde la red de gestión",
       "campos": "subject, operation, cluster, source_zone",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Firewall valida zona; consola autentica y evalúa RBAC; cambios sensibles requieren autorización",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Acceso a la consola desde una red general o desde una VM",
+          "mitigacion": "Red de gestión separada",
+          "parametros": [
+            "Red de gestión separada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un administrador con permisos de más",
+          "mitigacion": "Permisos mínimos por rol",
+          "parametros": [
+            "Permisos mínimos por rol"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "API de hypervisor",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "operación en el hipervisor",
       "vista": "principal",
-      "interfaz": "API de hypervisor",
+      "interfaz": "API del hipervisor",
       "campos": "vm_id, operation, session_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Hypervisor verifica privilegio y registra acción; invitados no acceden a gestión",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una VM invitada llega al plano de gestión",
+          "mitigacion": "Sin gestión directa desde los invitados",
+          "parametros": [
+            "Gestión directa desde invitados denegada"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe quién hizo un cambio sensible",
+          "mitigacion": "Registro de cada acción y doble aprobación",
+          "parametros": [
+            "Doble aprobación en cambios sensibles"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El administrador entra por la red de gestión (F01) y la consola opera sobre el hipervisor (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

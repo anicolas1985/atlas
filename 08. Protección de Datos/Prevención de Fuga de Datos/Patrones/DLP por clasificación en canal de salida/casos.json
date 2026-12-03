@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica event_id, decision, rule_ref, object_hash y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Archivo restringido",
+      "preparacion": "Enviar un archivo restringido de laboratorio a un destino prohibido",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del control",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Restringido hacia el exterior denegado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica event_id, decision, rule_ref, object_hash y F04 queda correlacionado."
+        "Enviar un archivo sintético restringido a un destino prohibido.",
+        "Esperado: se bloquea y queda evidencia."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Archivo sintético restringido se envía a destino prohibido",
-      "preparacion": "Archivo sintético restringido se envía a destino prohibido",
-      "criterio": "Impedir transferencia y registrar evento sin datos sensibles",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Excepción sin autorizar",
+      "preparacion": "Usar una excepción sin autorización del dueño",
+      "criterio": "No aplica",
+      "evidencia": "Registro del control",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Excepciones autorizadas por el dueño"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Impedir transferencia y registrar evento sin datos sensibles"
+        "Intentar usar una excepción de laboratorio sin autorización.",
+        "Esperado: no aplica."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Contenido en el registro",
+      "preparacion": "Revisar la evidencia de un bloqueo",
+      "criterio": "No guarda el contenido completo",
+      "evidencia": "Registro del control",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Retención mínima del contenido"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Revisar la evidencia de un bloqueo de laboratorio.",
+        "Esperado: contiene huella y decisión, no el archivo."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

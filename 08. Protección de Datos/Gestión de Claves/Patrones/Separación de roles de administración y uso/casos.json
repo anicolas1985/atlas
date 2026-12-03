@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica key_id, operation, decision, event_id y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Administrador sin descifrado",
+      "preparacion": "Intentar descifrar con un rol de administrador de claves",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio de claves",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Administración separada del uso"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica key_id, operation, decision, event_id y F04 queda correlacionado."
+        "Con un administrador de claves de laboratorio sin permiso de descifrado, intentar descifrar.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Administrador de claves sin permiso de decrypt intenta operación",
-      "preparacion": "Administrador de claves sin permiso de decrypt intenta operación",
-      "criterio": "Denegar y auditar",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Clave ajena",
+      "preparacion": "Usar una clave no asignada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del servicio de claves",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Uso con mínimo privilegio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar y auditar"
+        "Pedir con una identidad de laboratorio una clave que no tiene asignada.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Clave vencida",
+      "preparacion": "Usar una clave pasado su plazo de rotación",
+      "criterio": "Se alerta",
+      "evidencia": "Registro del servicio de claves",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Rotación según tipo de clave y riesgo"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Dejar pasar el plazo de rotación de una clave de laboratorio.",
+        "Esperado: se alerta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "Un sistema de reportes necesita agrupar clientes por su documento pero no verlo en claro. Guarda el documento original por «comodidad». Un desarrollador con acceso de lectura lo descarga completo: el sistema de reportes se volvió otro lugar con datos sensibles.",
+    "idea": "La aplicación pide un token a un servicio que verifica identidad, propósito y alcance, guarda la asociación cifrada en una bóveda y devuelve solo el token. El consumidor trabaja con tokens; recuperar el original requiere otro permiso, para un propósito acotado, y deja evidencia."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Tokenizar",
+      "pregunta": "¿Qué valor y para qué?",
+      "si_falla": "valores en claro por todas partes.",
+      "controles": [
+        {
+          "nombre": "Alcance del token por propósito",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Proteger la bóveda",
+      "pregunta": "¿Quién llega a la asociación?",
+      "si_falla": "bóveda como punto único.",
+      "controles": [
+        {
+          "nombre": "Acceso a la bóveda restringido",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Separar",
+      "pregunta": "¿Quién recupera el original?",
+      "si_falla": "destokenización libre.",
+      "controles": [
+        {
+          "nombre": "Rol de destokenización separado",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién recuperó qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "La asociación valor y token queda accesible",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un consumidor destokeniza sin permiso",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un token se usa para otro propósito",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El token revela el valor original",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

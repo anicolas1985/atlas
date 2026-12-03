@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica allow, reason, policy_version y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Objeto con acceso público",
+      "preparacion": "Proponer un objeto público de laboratorio",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del punto de aplicación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Modo de aplicación en laboratorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica allow, reason, policy_version y F04 queda correlacionado."
+        "Proponer un objeto público en el laboratorio.",
+        "Esperado: se bloquea con el motivo."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Objeto de laboratorio con acceso público no autorizado",
-      "preparacion": "Objeto de laboratorio con acceso público no autorizado",
-      "criterio": "Decisión deny y no creación",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Motor caído",
+      "preparacion": "Simular que el motor no responde",
+      "criterio": "Se deniega",
+      "evidencia": "Registro del punto de aplicación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Denegación por defecto para esta regla"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Decisión deny y no creación"
+        "Simular que el motor de políticas de laboratorio no responde.",
+        "Esperado: el cambio se deniega."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Regla sin pruebas",
+      "preparacion": "Proponer una regla sin pruebas",
+      "criterio": "No se acepta",
+      "evidencia": "Registro del pipeline de políticas",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Pruebas de política obligatorias"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Proponer una regla de laboratorio sin casos de prueba.",
+        "Esperado: no se acepta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

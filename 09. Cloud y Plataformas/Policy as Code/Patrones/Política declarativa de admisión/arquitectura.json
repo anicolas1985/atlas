@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Solicitante",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Solicitante de recurso"
+          "id": "A",
+          "nombre": "👤 Solicitante de recurso<br/>propone un recurso"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Motor de políticas",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Motor de políticas"
-        },
-        {
-          "id": "N3",
-          "nombre": "Punto de aplicación"
+          "id": "B",
+          "nombre": "🛡️ Motor de políticas<br/>regla versionada y probada"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Punto de aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Punto de aplicación<br/>bloquea o admite",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS JSON de objeto y contexto",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "objeto y contexto",
       "vista": "principal",
-      "interfaz": "HTTPS JSON de objeto y contexto",
+      "interfaz": "JSON del objeto y su contexto",
       "campos": "kind, public_access, namespace, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Motor valida input y regla versionada; PEP verifica decisión y maneja indisponibilidad",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un objeto que incumple la regla se admite",
+          "mitigacion": "Regla aplicada en el punto de admisión",
+          "parametros": [
+            "Modo de aplicación en laboratorio"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una regla mal escrita deja pasar casi todo",
+          "mitigacion": "Pruebas obligatorias de la política",
+          "parametros": [
+            "Pruebas de política obligatorias"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Respuesta de decisión",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión",
       "vista": "principal",
       "interfaz": "Respuesta de decisión",
       "campos": "allow, reason, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "PEP bloquea cambio y registra correlación",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El punto de aplicación bloquea el cambio y registra la correlación.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El motor no responde y se admite todo",
+          "mitigacion": "Denegar por defecto para esta regla",
+          "parametros": [
+            "Denegación por defecto para esta regla"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe qué versión de la política decidió",
+          "mitigacion": "Versión de política en la decisión",
+          "parametros": [
+            "Pruebas de política obligatorias"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El solicitante propone (F01) y el punto de aplicación obedece la decisión (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

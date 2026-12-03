@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Motor de clasificación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Autoridad de etiquetado: dueño del dato",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Dataset restringido sin permiso intenta…",
+          "nombre": "Etiqueta desconocida a revisión",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,115 @@
       "nombre": "Punto de salida",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Dataset restringido sin permiso intenta…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Transferencia externa por política",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "unknown_label",
-      "valor": "review",
+      "nombre": "Autoridad de etiquetado: dueño del dato",
+      "valor": "dueño",
       "componente": "Motor de clasificación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-2: Security Categorization",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16: Security and Privacy Attributes",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la etiqueta la asigna o confirma el dueño del dato, no quien lo consume",
+      "riesgo_laxo": "Etiquetas inconsistentes o convenientes.",
+      "riesgo_estricto": "Esperar al dueño retrasa; se prevé un reemplazo definido."
     },
     {
-      "nombre": "label_authority",
-      "valor": "data-owner",
+      "nombre": "Etiqueta desconocida a revisión",
+      "valor": "revisión",
       "componente": "Motor de clasificación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-2: Security Categorization",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "un dato sin etiqueta no se transfiere hasta revisarlo",
+      "riesgo_laxo": "Lo no clasificado sale como si fuera público.",
+      "riesgo_estricto": "Bloquear lo no etiquetado genera fricción inicial."
     },
     {
-      "nombre": "external_transfer",
-      "valor": "policy-based",
-      "componente": "Motor de clasificación",
-      "fundamento": [],
+      "nombre": "Transferencia externa por política",
+      "valor": "según etiqueta y destino",
+      "componente": "Punto de salida",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: Information Flow Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "las transferencias externas se deciden por etiqueta, destino y excepción vigente",
+      "riesgo_laxo": "Datos sensibles salen sin control.",
+      "riesgo_estricto": "Reglas demasiado estrictas empujan a canales informales."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Dueño",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Dueño de dataset"
+          "id": "A",
+          "nombre": "👤 Dueño de dataset<br/>asigna la etiqueta"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Motor de clasificación",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Motor de clasificación"
-        },
-        {
-          "id": "N3",
-          "nombre": "Punto de salida"
+          "id": "B",
+          "nombre": "🛡️ Motor de clasificación<br/>taxonomía, finalidad"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Punto de salida",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Punto de salida<br/>decide la transferencia",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Metadatos de catálogo",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "etiqueta del dataset",
       "vista": "principal",
       "interfaz": "Metadatos de catálogo",
       "campos": "dataset_id, owner, classification, purpose",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Dueño verifica impacto y finalidad; motor comprueba taxonomía aprobada",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una etiqueta asignada por quien no es dueño",
+          "mitigacion": "Autoridad de etiquetado del dueño",
+          "parametros": [
+            "Autoridad de etiquetado: dueño del dato"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Datos sin etiqueta tratados como permitidos",
+          "mitigacion": "Etiqueta desconocida va a revisión",
+          "parametros": [
+            "Etiqueta desconocida a revisión"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Metadato de etiqueta y decisión",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión de transferencia",
       "vista": "principal",
-      "interfaz": "Metadato de etiqueta y decisión",
+      "interfaz": "Etiqueta y decisión",
       "campos": "dataset_id, label, destination, decision",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Punto de salida valida destino, etiqueta y excepción vigente",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El punto de salida valida destino, etiqueta y excepción vigente.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un dataset restringido sale a un destino no permitido",
+          "mitigacion": "Política por etiqueta y destino",
+          "parametros": [
+            "Transferencia externa por política"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Excepciones que no vencen",
+          "mitigacion": "Excepción con dueño y vencimiento",
+          "parametros": [
+            "Transferencia externa por política"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El dueño etiqueta (F01) y el punto de salida decide la transferencia (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

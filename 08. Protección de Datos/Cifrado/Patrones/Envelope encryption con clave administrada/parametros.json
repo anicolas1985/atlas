@@ -1,25 +1,24 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "KMS y biblioteca AEAD",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Algoritmo autenticado",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Alterar ciphertext o AAD en copia sinté…",
+          "nombre": "Nonce único por clave",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Clave administrada por propósito",
           "enlace": "Validacion.md#v03"
         }
       ]
@@ -28,53 +27,128 @@
       "nombre": "Almacenamiento",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
+          "nombre": "Material de claves fuera de los registros",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
         {
-          "nombre": "V02 · Alterar ciphertext o AAD en copia sinté…",
-          "enlace": "Validacion.md#v02"
-        },
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "algorithm",
-      "valor": "AES-GCM-example",
+      "nombre": "Algoritmo autenticado",
+      "valor": "AES-GCM (ejemplo)",
       "componente": "KMS y biblioteca AEAD",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-13: Cryptographic Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: Protection of Information at Rest",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "un cifrado autenticado con parámetros probados, de una biblioteca revisada",
+      "riesgo_laxo": "Un cifrado sin autenticación permite modificar datos sin que se note.",
+      "riesgo_estricto": "Algoritmos menos comunes tienen peor soporte."
     },
     {
-      "nombre": "nonce",
-      "valor": "unique-per-key",
+      "nombre": "Nonce único por clave",
+      "valor": "único",
       "componente": "KMS y biblioteca AEAD",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-13: Cryptographic Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el nonce no se repite con la misma clave; se genera de forma segura o por contador",
+      "riesgo_laxo": "Una repetición compromete clave e integridad en modos como GCM.",
+      "riesgo_estricto": "Gestionar contadores añade complejidad; se prefiere generación aleatoria con rotación de clave."
     },
     {
-      "nombre": "key_material_logging",
-      "valor": "deny",
+      "nombre": "Clave administrada por propósito",
+      "valor": "por propósito",
       "componente": "KMS y biblioteca AEAD",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada clave tiene un propósito y solo ciertas identidades la usan",
+      "riesgo_laxo": "Una aplicación usa una clave que no le corresponde.",
+      "riesgo_estricto": "Muchas claves añaden operación."
+    },
+    {
+      "nombre": "Material de claves fuera de los registros",
+      "valor": "denegar",
+      "componente": "Almacenamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: Content of Audit Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "nunca registrar claves, claves de datos ni datos en claro",
+      "riesgo_laxo": "El registro se convierte en la mayor fuga.",
+      "riesgo_estricto": "Menos detalle para diagnosticar; se compensa con referencias."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

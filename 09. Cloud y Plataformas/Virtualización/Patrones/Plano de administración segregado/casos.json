@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica vm_id, operation, session_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acceso desde red general",
+      "preparacion": "Intentar la consola desde la red general",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del firewall",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Red de gestión separada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica vm_id, operation, session_ref y F04 queda correlacionado."
+        "Intentar la consola de laboratorio desde la red general.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "VM de laboratorio intenta conexión al plano de gestión",
-      "preparacion": "VM de laboratorio intenta conexión al plano de gestión",
-      "criterio": "No alcanzable salvo flujo explícito autorizado",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Operación fuera del rol",
+      "preparacion": "Intentar con un rol limitado una operación no asignada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la consola",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Permisos mínimos por rol"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No alcanzable salvo flujo explícito autorizado"
+        "Con un rol de laboratorio limitado, intentar eliminar una máquina virtual.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Invitado hacia la gestión",
+      "preparacion": "Intentar desde una VM de laboratorio la conexión al plano de gestión",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del hipervisor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Gestión directa desde invitados denegada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Desde una VM de laboratorio, conectar con el plano de gestión.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Cambio sin segunda aprobación",
+      "preparacion": "Intentar un cambio sensible sin segunda aprobación",
+      "criterio": "No se ejecuta",
+      "evidencia": "Registro de la consola",
+      "modo": "manual",
+      "parametros": [
+        "Doble aprobación en cambios sensibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar un cambio global de laboratorio sin segunda aprobación.",
+        "Esperado: no se ejecuta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

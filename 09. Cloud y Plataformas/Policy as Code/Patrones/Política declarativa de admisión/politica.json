@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "mode mantiene el valor propuesto",
-      "ruta": "parametros.mode",
+      "descripcion": "Modo de aplicación en laboratorio",
+      "ruta": "policy.mode",
       "operador": "eq",
       "valor": "enforce-in-lab",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-6"
     },
     {
-      "descripcion": "default mantiene el valor propuesto",
-      "ruta": "parametros.default",
+      "descripcion": "Denegación por defecto para esta regla",
+      "ruta": "policy.default",
       "operador": "eq",
       "valor": "deny-for-this-rule",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-11"
     },
     {
-      "descripcion": "policy_tests mantiene el valor propuesto",
-      "ruta": "parametros.policy_tests",
+      "descripcion": "Pruebas de política obligatorias",
+      "ruta": "policy.tests",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

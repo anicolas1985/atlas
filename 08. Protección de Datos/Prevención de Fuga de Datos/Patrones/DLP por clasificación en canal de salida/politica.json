@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "restricted_external mantiene el valor propuesto",
-      "ruta": "parametros.restricted_external",
+      "descripcion": "Restringido hacia el exterior denegado",
+      "ruta": "dlp.restricted_external",
       "operador": "eq",
-      "valor": "deny-in-lab",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "valor": "deny",
+      "fuente": "SC-7"
     },
     {
-      "descripcion": "exceptions mantiene el valor propuesto",
-      "ruta": "parametros.exceptions",
+      "descripcion": "Excepciones autorizadas por el dueño",
+      "ruta": "dlp.exceptions",
       "operador": "eq",
       "valor": "owner-authorized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
     },
     {
-      "descripcion": "content_retention mantiene el valor propuesto",
-      "ruta": "parametros.content_retention",
+      "descripcion": "Retención mínima del contenido",
+      "ruta": "dlp.content_retention",
       "operador": "eq",
       "valor": "minimized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

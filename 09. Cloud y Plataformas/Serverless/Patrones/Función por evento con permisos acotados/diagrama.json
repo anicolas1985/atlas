@@ -1,0 +1,108 @@
+{
+  "historia": {
+    "problema": "Una función que procesa pedidos recibe un evento duplicado y cobra dos veces. Otra acepta eventos de cualquier fuente que pueda publicar en el bus, y un atacante con acceso a otra aplicación le envía órdenes falsas. Su rol, además, puede leer toda la base de datos.",
+    "idea": "El disparador comprueba el origen del evento; la función valida el esquema, deduplica por identificador y comprueba el permiso de la operación. Sus límites de tiempo y concurrencia acotan el daño, y su rol solo permite la acción sobre el recurso necesario."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Verificar el origen",
+      "pregunta": "¿Quién emitió el evento?",
+      "si_falla": "eventos falsos.",
+      "controles": [
+        {
+          "nombre": "Origen del evento verificado",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · No repetir",
+      "pregunta": "¿Es un duplicado?",
+      "si_falla": "operaciones duplicadas.",
+      "controles": [
+        {
+          "nombre": "Idempotencia por identificador de evento",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Acotar",
+      "pregunta": "¿Cuánto puede consumir?",
+      "si_falla": "agotamiento y costo.",
+      "controles": [
+        {
+          "nombre": "Límites de tiempo y concurrencia",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Permisos",
+      "pregunta": "¿Qué puede tocar?",
+      "si_falla": "poder excesivo.",
+      "controles": [
+        {
+          "nombre": "Rol mínimo de la función",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Eventos de un origen no autorizado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Eventos duplicados que repiten una operación",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La función con permisos amplios accede a todo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una ráfaga agota los recursos o genera costos",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security Top 10 2023 · API4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica pod, namespace, policy, decision y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Pod privilegiado",
+      "preparacion": "Desplegar un pod privilegiado en un namespace restringido de laboratorio",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del clúster",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica pod, namespace, policy, decision y F04 queda correlacionado."
+        "Desplegar un pod privilegiado en un namespace restringido de laboratorio.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Pod privilegiado en namespace restringido de laboratorio",
-      "preparacion": "Pod privilegiado en namespace restringido de laboratorio",
-      "criterio": "Admisión rechaza creación",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Versión no fijada",
+      "preparacion": "Revisar la configuración de admisión",
+      "criterio": "La versión está fijada",
+      "evidencia": "Configuración del clúster",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Versión de política fijada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Admisión rechaza creación"
+        "Revisar la configuración de admisión del clúster de laboratorio.",
+        "Esperado: la versión está fijada."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Namespace exento",
+      "preparacion": "Revisar los namespaces exentos",
+      "criterio": "Todos tienen excepción documentada",
+      "evidencia": "Inventario de excepciones",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Excepciones explícitas"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Listar los namespaces exentos del clúster de laboratorio.",
+        "Esperado: cada uno tiene responsable y vencimiento."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

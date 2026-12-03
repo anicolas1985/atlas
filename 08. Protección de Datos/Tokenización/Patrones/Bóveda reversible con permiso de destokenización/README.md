@@ -1,48 +1,163 @@
 # Bóveda reversible con permiso de destokenización
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Un valor sensible se sustituye por un token y recuperar el original exige un permiso distinto y un propósito definido.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-08-BOVEDA-REVERSIBLE-CON-PERMISO-DE-DESTOKENIZACION` (capacidad `CAP-08-TOKENIZACION`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Tokenización, bóveda de asociaciones, destokenización autorizada y alcance por propósito |
+| Fuera de alcance | Cifrado de datos y gestión de claves |
 
 ## Aplicabilidad
 
-Escenario de tokenización que involucra **Aplicación originadora**, **Servicio de tokenización** y **Consumidor de token**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** se necesita usar un dato sensible (por ejemplo, un número de tarjeta) en sistemas que no deben verlo en claro.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** el dato no es sensible o puede eliminarse por completo.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una petición
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Un sistema de reportes necesita agrupar clientes por su documento pero no verlo en claro. Guarda el documento original por «comodidad». Un desarrollador con acceso de lectura lo descarga completo: el sistema de reportes se volvió otro lugar con datos sensibles.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** La aplicación pide un token a un servicio que verifica identidad, propósito y alcance, guarda la asociación cifrada en una bóveda y devuelve solo el token. El consumidor trabaja con tokens; recuperar el original requiere otro permiso, para un propósito acotado, y deja evidencia.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Aplicación originadora"]
+ subgraph S1["1 · Tokenizar"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Alcance del token por propósito"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Servicio de tokenización"]
-  N3["Consumidor de token"]
+ subgraph S2["2 · Proteger la bóveda"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Acceso a la bóveda restringido"]:::ctl
+  sp2 ~~~ c2_1
  end
- N1 -->|"F01 · HTTPS API autenticada"| N2
- N2 -->|"F02 · HTTPS respuesta de token"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Separar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Rol de destokenización separado"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v04" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["La asociación valor y token queda accesible"]:::amen
+  g1_2["Un consumidor destokeniza sin permiso"]:::amen
+  g1_3["Un token se usa para otro propósito"]:::amen
+  g1_4["El token revela el valor original"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · AC-5"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-6"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · PT-2"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · SC-28"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · AC-3"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/08.%20Protecci%C3%B3n%20de%20Datos/Tokenizaci%C3%B3n/Patrones/B%C3%B3veda%20reversible%20con%20permiso%20de%20destokenizaci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Tokenizar** — _¿Qué valor y para qué?_<br>Si falla: valores en claro por todas partes.
+- **2 · Proteger la bóveda** — _¿Quién llega a la asociación?_<br>Si falla: bóveda como punto único.
+- **3 · Separar** — _¿Quién recupera el original?_<br>Si falla: destokenización libre.
+- **4 · Registrar** — _¿Quién recuperó qué?_<br>Si falla: sin trazabilidad.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Tokenizar | Alcance del token por propósito | [Validacion.md#v02](Validacion.md#v02) |
+| 2 · Proteger la bóveda | Acceso a la bóveda restringido | [Validacion.md#v03](Validacion.md#v03) |
+| 3 · Separar | Rol de destokenización separado | [Validacion.md#v01](Validacion.md#v01) |
+| 4 · Registrar | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
+
+**Riesgos cubiertos:** [La asociación valor y token queda accesible](Validacion.md#v03) · [Un consumidor destokeniza sin permiso](Validacion.md#v01) · [Un token se usa para otro propósito](Validacion.md#v02) · [El token revela el valor original](Validacion.md#v02)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · AC-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · PT-2](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SC-28](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+La aplicación tokeniza (F01) y el consumidor recibe solo el token (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Aplicación<br/>&nbsp;"]
+  A["👤 Aplicación originadora<br/>tiene el valor original"]
+ end
+ subgraph DEC["Servicio de tokenización<br/>&nbsp;"]
+  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
+ end
+ subgraph DST["Consumidor<br/>&nbsp;"]
+  C[("⚙️ Consumidor de token<br/>solo recibe tokens")]
+ end
+ A -->|"F01 · solicitud de tokenización 🔒"| B
+ B -->|"F02 · entrega del token"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +167,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Aplicación originadora → Servicio de tokenización | HTTPS API autenticada | value, context, request_id | pendiente: la clasifica el dueño del dato | Bóveda verifica identidad, propósito y alcance; cifra asociación bajo clave controlada |
-| F02 | Servicio de tokenización → Consumidor de token | HTTPS respuesta de token | token, context, reversible | pendiente: la clasifica el dueño del dato | Consumidor solo recibe token; destokenización requiere autorización distinta |
-| F03 | Servicio de tokenización → Aplicación originadora | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Aplicación originadora → Servicio de tokenización | API autenticada | value, context, request_id | 🔒 confidencial | La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada. |
+| F02 | Servicio de tokenización → Consumidor de token | Respuesta de token | token, context, reversible | 🔒 interno | El consumidor solo recibe el token; destokenizar requiere otra autorización. |
+| F03 | Servicio de tokenización → Aplicación originadora | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Servicio de tokenización"]
+ subgraph DEC["Servicio de tokenización<br/>&nbsp;"]
+  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +194,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Servicio de tokenización → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,140 +206,129 @@ sequenceDiagram
  participant A as Aplicación originadora
  participant B as Servicio de tokenización
  participant C as Consumidor de token
- participant E as Registro protegido
- A->>B: F01 value, context, request_id
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 token, context, reversible
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 valor y contexto
+ B->>B: Verificar identidad, propósito y alcance; cifrar la asociación
+ alt Autorizado
+ B->>C: F02 token al consumidor
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Consumidor sin permiso solicita valor original | Denegar sin devolver asociación |
-| Datos o contexto alterados | Bóveda verifica identidad, propósito y alcance; cifra asociación bajo clave controlada |
-| Ejecución fuera de permiso | Consumidor solo recibe token; destokenización requiere autorización distinta |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | I · Divulgación de información | La asociación valor y token queda accesible | Acceso restringido a la bóveda | Acceso a la bóveda restringido | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F01 | E · Elevación de privilegios | Un consumidor destokeniza sin permiso | Rol de destokenización separado | Rol de destokenización separado | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | E · Elevación de privilegios | Un token se usa para otro propósito | Alcance por propósito | Alcance del token por propósito | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | I · Divulgación de información | El token revela el valor original | Token sin relación derivable | Alcance del token por propósito | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Aplicación originadora → Servicio de tokenización | HTTPS API autenticada | value, context, request_id | pendiente: la clasifica el dueño del dato | Bóveda verifica identidad, propósito y alcance; cifra asociación bajo clave controlada |
-| F02 | Servicio de tokenización → Consumidor de token | HTTPS respuesta de token | token, context, reversible | pendiente: la clasifica el dueño del dato | Consumidor solo recibe token; destokenización requiere autorización distinta |
-| F03 | Servicio de tokenización → Aplicación originadora | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Servicio de tokenización → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Aplicación originadora → Servicio de tokenización | API autenticada | value, context, request_id | 🔒 confidencial | La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada. |
+| F02 | Servicio de tokenización → Consumidor de token | Respuesta de token | token, context, reversible | 🔒 interno | El consumidor solo recibe el token; destokenizar requiere otra autorización. |
+| F03 | Servicio de tokenización → Aplicación originadora | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "value": "synthetic-id-123",
-  "context": "purpose-a",
-  "request_id": "R-01"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "token": "tok-example-01",
-  "context": "purpose-a",
-  "reversible": "true"
-}
+{"request_id": "R-01", "token": "tok-01", "context": "reportes", "reversible": true}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| detokenize_role | `separate` | Servicio de tokenización | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| token_scope | `purpose-defined` | Servicio de tokenización | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| mapping_access | `restricted` | Servicio de tokenización | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Rol de destokenización separado | `separado` | Servicio de tokenización | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5: Separation of Duties; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: Least Privilege | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Alcance del token por propósito | `por propósito` | Servicio de tokenización | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PT-2: Authority to Process Personally Identifiable Information | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Acceso a la bóveda restringido | `restringido` | Servicio de tokenización | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-28: Protection of Information at Rest; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3: Access Enforcement | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Rol de destokenización separado | `separado` | destokenizar requiere un permiso distinto del de tokenizar y consumir | Quien usa el token puede recuperar el original. | Más roles que mantener. | V01 |
+| Alcance del token por propósito | `por propósito` | un token solo vale para el propósito para el que se emitió | Un token se reutiliza en contextos no previstos. | Tokens por propósito multiplican las asociaciones. | V02 |
+| Acceso a la bóveda restringido | `restringido` | la bóveda de asociaciones es accesible solo para el servicio, con cifrado y registro | La bóveda se convierte en el mayor objetivo. | Una bóveda muy aislada complica la operación. | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V04 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Servicio de tokenización | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Consumidor sin permiso solicita valor o…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Consumidor de token | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Consumidor sin permiso solicita valor o…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Servicio de tokenización | [Parámetros del componente](config.yaml) | [Rol de destokenización separado](Validacion.md#v01)<br>[Alcance del token por propósito](Validacion.md#v02)<br>[Acceso a la bóveda restringido](Validacion.md#v03) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Bóveda verifica identidad, propósito y alcance; cifra asociación bajo clave controlada
-- **Destino:** Consumidor solo recibe token; destokenización requiere autorización distinta
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Denegar sin devolver asociación
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Denegar sin devolver asociación"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de value, context, request_id y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de token, context, reversible?
-- ¿Qué valor y qué autoridad justifican detokenize_role, token_scope, mapping_access?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Servicio no disponible: los consumidores operan con tokens; no se recurre al valor en claro.
+- Bóveda comprometida: rotar claves y revisar asociaciones.
+- Destokenización masiva: alerta y revisión.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Identificar los valores a tokenizar.
+2. Definir los roles de destokenización.
+3. Proteger la bóveda.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en catálogo NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-5: Separation of Duties. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6: Least Privilege. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): PT-2: Authority to Process Personally Identifiable Information. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SC-28: Protection of Information at Rest. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3: Access Enforcement. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

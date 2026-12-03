@@ -1,26 +1,32 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "CA",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Desafío de control del identificador",
           "enlace": "Validacion.md#v01"
-        },
+        }
+      ]
+    },
+    {
+      "nombre": "Cliente ACME",
+      "artefactos": [
         {
-          "nombre": "V02 · CSR o challenge no demuestra control de…",
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Renovación anticipada",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +34,110 @@
       "nombre": "Endpoint TLS",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · CSR o challenge no demuestra control de…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Clave privada local protegida",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "challenge",
-      "valor": "dns-01-example",
+      "nombre": "Desafío de control del identificador",
+      "valor": "DNS u otro",
       "componente": "CA",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-17: Public Key Infrastructure Certificates",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la emisión exige un desafío que demuestre control del identificador",
+      "riesgo_laxo": "Se emiten certificados a quien no corresponde.",
+      "riesgo_estricto": "Los desafíos por DNS requieren delegar permisos de DNS; se acotan."
     },
     {
-      "nombre": "renew_before",
-      "valor": "validity-and-risk-based",
-      "componente": "CA",
-      "fundamento": [],
+      "nombre": "Renovación anticipada",
+      "valor": "antes del vencimiento, según riesgo",
+      "componente": "Cliente ACME",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-17: Public Key Infrastructure Certificates",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "renovar con margen suficiente (por ejemplo, un tercio de la vida restante) y alertar si falla",
+      "riesgo_laxo": "Caídas por certificados vencidos.",
+      "riesgo_estricto": "Renovar con demasiada frecuencia carga a la CA y a la operación."
     },
     {
-      "nombre": "private_key",
-      "valor": "local-protected",
-      "componente": "CA",
-      "fundamento": [],
+      "nombre": "Clave privada local protegida",
+      "valor": "local",
+      "componente": "Endpoint TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-13: Cryptographic Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la clave privada se genera y permanece en el endpoint, protegida con permisos mínimos",
+      "riesgo_laxo": "La clave se copia o filtra y se suplanta al servicio.",
+      "riesgo_estricto": "Claves en un módulo seguro añaden costo; se aplican según criticidad."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

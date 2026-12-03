@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "algorithm mantiene el valor propuesto",
-      "ruta": "parametros.algorithm",
+      "descripcion": "Algoritmo autenticado",
+      "ruta": "encryption.algorithm",
       "operador": "eq",
       "valor": "AES-GCM-example",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-13"
     },
     {
-      "descripcion": "nonce mantiene el valor propuesto",
-      "ruta": "parametros.nonce",
+      "descripcion": "Nonce único por clave",
+      "ruta": "encryption.nonce",
       "operador": "eq",
       "valor": "unique-per-key",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-13"
     },
     {
-      "descripcion": "key_material_logging mantiene el valor propuesto",
-      "ruta": "parametros.key_material_logging",
+      "descripcion": "Clave administrada por propósito",
+      "ruta": "encryption.key_scope",
+      "operador": "eq",
+      "valor": "per-purpose",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Material de claves fuera de los registros",
+      "ruta": "encryption.key_material_logging",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

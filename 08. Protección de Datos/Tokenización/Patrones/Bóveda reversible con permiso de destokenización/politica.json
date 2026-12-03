@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "detokenize_role mantiene el valor propuesto",
-      "ruta": "parametros.detokenize_role",
+      "descripcion": "Rol de destokenización separado",
+      "ruta": "tokenization.detokenize_role",
       "operador": "eq",
       "valor": "separate",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-5"
     },
     {
-      "descripcion": "token_scope mantiene el valor propuesto",
-      "ruta": "parametros.token_scope",
+      "descripcion": "Alcance del token por propósito",
+      "ruta": "tokenization.token_scope",
       "operador": "eq",
       "valor": "purpose-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PT-2"
     },
     {
-      "descripcion": "mapping_access mantiene el valor propuesto",
-      "ruta": "parametros.mapping_access",
+      "descripcion": "Acceso a la bóveda restringido",
+      "ruta": "tokenization.mapping_access",
       "operador": "eq",
       "valor": "restricted",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-28"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

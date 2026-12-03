@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "scan_scope mantiene el valor propuesto",
-      "ruta": "parametros.scan_scope",
+      "descripcion": "Alcance de todas las cuentas autorizadas",
+      "ruta": "posture.scan_scope",
       "operador": "eq",
       "valor": "all-authorized-accounts",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-7"
     },
     {
-      "descripcion": "missing_data mantiene el valor propuesto",
-      "ruta": "parametros.missing_data",
+      "descripcion": "Dato faltante tratado como desconocido",
+      "ruta": "posture.missing_data",
       "operador": "eq",
       "valor": "unknown",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-7"
     },
     {
-      "descripcion": "retest mantiene el valor propuesto",
-      "ruta": "parametros.retest",
+      "descripcion": "Reevaluación obligatoria para cerrar",
+      "ruta": "posture.retest",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

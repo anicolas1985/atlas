@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Se corrige un almacenamiento público y el hallazgo se marca como cerrado. Pero la fuente de inventario dejó de reportar esa cuenta: nadie nota que ya no se evalúa. Tres meses después el recurso vuelve a estar público y el panel sigue verde.",
+    "idea": "El evaluador revisa todas las cuentas autorizadas contra una línea base, identifica el dueño de cada hallazgo y, cuando los datos faltan, marca «desconocido» en lugar de «correcto». Un hallazgo se cierra solo después de volver a consultar la configuración y confirmar el cambio."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Cubrir",
+      "pregunta": "¿Qué cuentas se evalúan?",
+      "si_falla": "puntos ciegos.",
+      "controles": [
+        {
+          "nombre": "Alcance de todas las cuentas autorizadas",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · No asumir",
+      "pregunta": "¿Qué pasa si faltan datos?",
+      "si_falla": "ausencia leída como éxito.",
+      "controles": [
+        {
+          "nombre": "Dato faltante tratado como desconocido",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Cerrar de verdad",
+      "pregunta": "¿Se volvió a comprobar?",
+      "si_falla": "cierres falsos.",
+      "controles": [
+        {
+          "nombre": "Reevaluación obligatoria para cerrar",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién corrigió qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Una cuenta deja de reportar y se considera correcta",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Cuentas autorizadas fuera de la evaluación",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un hallazgo se cierra sin verificar",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El recurso vuelve a la configuración insegura",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

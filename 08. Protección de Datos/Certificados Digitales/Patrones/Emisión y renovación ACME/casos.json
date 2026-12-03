@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica cert_ref, san, not_after, chain y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Desafío fallido",
+      "preparacion": "Pedir un certificado sin cumplir el desafío",
+      "criterio": "La CA lo rechaza",
+      "evidencia": "Registro de la CA",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Desafío de control del identificador"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica cert_ref, san, not_after, chain y F04 queda correlacionado."
+        "Pedir un certificado de laboratorio sin completar el desafío.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "CSR o challenge no demuestra control del identificador",
-      "preparacion": "CSR o challenge no demuestra control del identificador",
-      "criterio": "No emitir certificado",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Falla de renovación",
+      "preparacion": "Simular una renovación fallida",
+      "criterio": "Se alerta antes del vencimiento",
+      "evidencia": "Registro del cliente",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Renovación anticipada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No emitir certificado"
+        "Simular un fallo de renovación en laboratorio.",
+        "Esperado: se alerta con margen antes del vencimiento."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Clave fuera del endpoint",
+      "preparacion": "Buscar la clave privada fuera del endpoint",
+      "criterio": "No existe",
+      "evidencia": "Inspección del entorno",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Clave privada local protegida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Buscar copias de la clave privada de laboratorio fuera del endpoint.",
+        "Esperado: no existen."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

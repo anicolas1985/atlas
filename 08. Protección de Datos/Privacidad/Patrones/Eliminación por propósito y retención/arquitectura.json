@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Responsable",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Responsable de datos"
+          "id": "A",
+          "nombre": "👤 Responsable de datos<br/>autoriza la solicitud"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Orquestador",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Orquestador de retención"
+          "id": "B",
+          "nombre": "🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Sistemas",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Sistemas y registro de evidencia",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Solicitud autorizada de eliminación",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "solicitud de eliminación",
       "vista": "principal",
-      "interfaz": "Solicitud autorizada de eliminación",
+      "interfaz": "Solicitud autorizada",
       "campos": "request_id, subject_ref, purpose, legal_hold",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Responsable verifica identidad cuando aplique, base legal, retención y bloqueos legales",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se elimina un dato bajo bloqueo legal",
+          "mitigacion": "Respetar el bloqueo legal",
+          "parametros": [
+            "Bloqueo legal respetado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Solicitud de eliminación de otra persona",
+          "mitigacion": "Verificar identidad cuando aplique",
+          "parametros": [
+            "Retención aprobada por propósito"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Tarea de eliminación por repositorio",
-      "vista": "telemetria",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "tarea por repositorio",
+      "vista": "principal",
       "interfaz": "Tarea de eliminación por repositorio",
       "campos": "dataset_id, subject_ref, action, request_id",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Sistema confirma alcance y resultado; respaldos según política de expiración y restauración",
-      "confidencial": false,
-      "tipo": "telemetria"
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se declara eliminado lo que sigue en un sistema",
+          "mitigacion": "Confirmación de eliminación por sistema",
+          "parametros": [
+            "Confirmación de eliminación"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los datos persisten más allá del propósito",
+          "mitigacion": "Retención por propósito aprobada",
+          "parametros": [
+            "Retención aprobada por propósito"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El responsable autoriza la eliminación (F01) y cada sistema la ejecuta y confirma (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
+      "id": "ORI",
       "nombre": "Origen",
-      "tipo": "borde",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Usuario o proceso"
+          "id": "A",
+          "nombre": "👤 Usuario o proceso<br/>intenta enviar"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Punto de control",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Punto de control DLP"
-        },
-        {
-          "id": "N3",
-          "nombre": "Destino externo"
+          "id": "B",
+          "nombre": "🛡️ Punto de control DLP<br/>etiqueta, destino, regla"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Destino externo",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Destino externo<br/>solo recibe lo permitido",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS carga de archivo autorizada d…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "intento de envío",
       "vista": "principal",
-      "interfaz": "HTTPS carga de archivo autorizada de laboratorio",
+      "interfaz": "Carga autorizada de laboratorio",
       "campos": "object_ref, label, destination, actor",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "DLP comprueba etiqueta, destino, regla y excepción; inspección mínima según propósito",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un dato restringido sale a un destino externo",
+          "mitigacion": "Bloquear restringido hacia destinos externos",
+          "parametros": [
+            "Restringido hacia el exterior denegado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Excepciones sin autorización",
+          "mitigacion": "Excepción autorizada por el dueño",
+          "parametros": [
+            "Excepciones autorizadas por el dueño"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Decisión de transferencia",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "decisión de transferencia",
       "vista": "principal",
       "interfaz": "Decisión de transferencia",
       "campos": "event_id, decision, rule_ref, object_hash",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Canal aplica bloqueo y genera evidencia sin contenido completo",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El canal aplica el bloqueo y genera evidencia sin el contenido completo.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia guarda el contenido sensible",
+          "mitigacion": "Guardar huella y decisión, no el contenido",
+          "parametros": [
+            "Retención mínima del contenido"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede explicar un bloqueo",
+          "mitigacion": "Regla y decisión registradas",
+          "parametros": [
+            "Restringido hacia el exterior denegado"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El usuario intenta la carga (F01) y el control permite o bloquea (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

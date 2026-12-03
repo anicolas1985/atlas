@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Una regla dice «los almacenamientos no deben ser públicos», pero solo está en un documento. Un cambio de laboratorio la incumple y se despliega porque nadie lo revisa. Al implementarla como código, una regla mal escrita deja pasar casi todo y nadie lo nota porque no tiene pruebas.",
+    "idea": "La regla se expresa como política versionada y con pruebas. El punto de aplicación consulta al motor para cada cambio: si la regla deniega, bloquea y registra con una correlación. Si el motor no responde, el comportamiento es explícito (fallar cerrado para esta regla)."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Escribir la regla",
+      "pregunta": "¿Qué se prohíbe?",
+      "si_falla": "reglas sin dueño.",
+      "controles": [
+        {
+          "nombre": "Pruebas de política obligatorias",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Imponer",
+      "pregunta": "¿Se aplica en admisión?",
+      "si_falla": "reglas que no bloquean.",
+      "controles": [
+        {
+          "nombre": "Modo de aplicación en laboratorio",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Fallar con criterio",
+      "pregunta": "¿Qué pasa si el motor cae?",
+      "si_falla": "admisión abierta por falla.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto para esta regla",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué regla decidió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un objeto que incumple la regla se admite",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una regla mal escrita deja pasar casi todo",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El motor no responde y se admite todo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se sabe qué versión de la política decidió",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

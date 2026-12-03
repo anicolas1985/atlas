@@ -1,25 +1,46 @@
 {
   "reglas": [
     {
-      "descripcion": "management_network mantiene el valor propuesto",
-      "ruta": "parametros.management_network",
+      "descripcion": "Red de gestión separada",
+      "ruta": "virtualization.management_network",
       "operador": "eq",
       "valor": "separate",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7"
     },
     {
-      "descripcion": "rbac mantiene el valor propuesto",
-      "ruta": "parametros.rbac",
+      "descripcion": "Permisos mínimos por rol",
+      "ruta": "virtualization.rbac",
       "operador": "eq",
       "valor": "least-privilege",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
     },
     {
-      "descripcion": "direct_guest_management mantiene el valor propuesto",
-      "ruta": "parametros.direct_guest_management",
+      "descripcion": "Gestión directa desde invitados denegada",
+      "ruta": "virtualization.direct_guest_management",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Doble aprobación en cambios sensibles",
+      "ruta": "virtualization.dual_approval",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

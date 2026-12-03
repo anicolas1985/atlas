@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "El servicio de reportes usa la misma cuenta que el de escritura y puede modificar cualquier tabla. Una falla en una consulta permite ejecutar un `UPDATE` que nadie esperaba: un lector se convierte en escritor. La conexión además no verifica el certificado del servidor.",
+    "idea": "Cada función tiene su rol: el de lectura no puede escribir. La aplicación valida tenant y objeto antes de consultar y usa sentencias preparadas. La conexión usa TLS con verificación del servidor, y la auditoría registra lo necesario sin datos sensibles."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Separar roles",
+      "pregunta": "¿Quién puede escribir?",
+      "si_falla": "lectores que escriben.",
+      "controles": [
+        {
+          "nombre": "Rol de lectura sin escritura",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Parametrizar",
+      "pregunta": "¿Se concatena?",
+      "si_falla": "inyección.",
+      "controles": [
+        {
+          "nombre": "Consultas parametrizadas",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Conectar con confianza",
+      "pregunta": "¿Es el servidor correcto?",
+      "si_falla": "suplantación.",
+      "controles": [
+        {
+          "nombre": "Verificación TLS del servidor obligatoria",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Auditar",
+      "pregunta": "¿Qué queda?",
+      "si_falla": "registros que filtran.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un rol de lectura escribe datos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Inyección por consultas concatenadas",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un impostor se hace pasar por el servidor de base",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La auditoría guarda datos sensibles",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-23",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

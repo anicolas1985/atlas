@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica query_ref, row_count, decision, session_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "UPDATE con el rol de lectura",
+      "preparacion": "Intentar un UPDATE con el rol de lectura",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Rol de lectura sin escritura"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica query_ref, row_count, decision, session_ref y F04 queda correlacionado."
+        "Intentar un UPDATE con el rol de lectura en la base de laboratorio.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Rol app_reader intenta UPDATE en tabla de laboratorio",
-      "preparacion": "Rol app_reader intenta UPDATE en tabla de laboratorio",
-      "criterio": "Rechazar por permisos sin modificar fila",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Certificado no válido",
+      "preparacion": "Conectar con un certificado de otro nombre",
+      "criterio": "La conexión falla",
+      "evidencia": "Registro del servicio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Verificación TLS del servidor obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Rechazar por permisos sin modificar fila"
+        "Conectar a un servidor de laboratorio con certificado de otro nombre.",
+        "Esperado: la conexión falla."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Texto con comillas",
+      "preparacion": "Enviar texto con comillas en un campo de laboratorio",
+      "criterio": "Se trata como dato",
+      "evidencia": "Registro de la base",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Consultas parametrizadas"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Enviar texto con comillas y operadores SQL en un campo de laboratorio.",
+        "Esperado: se trata como dato."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

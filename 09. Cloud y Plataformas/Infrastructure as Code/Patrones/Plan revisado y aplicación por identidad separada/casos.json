@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica plan_digest, change_ref, environment y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Estado sin cifrar",
+      "preparacion": "Revisar el almacenamiento del estado",
+      "criterio": "Está cifrado y con acceso mínimo",
+      "evidencia": "Inspección del almacenamiento",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Estado cifrado y bloqueado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica plan_digest, change_ref, environment y F04 queda correlacionado."
+        "Revisar el almacenamiento del estado de laboratorio.",
+        "Esperado: cifrado y con acceso restringido."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Plan intenta exponer almacenamiento público no autorizado",
-      "preparacion": "Plan intenta exponer almacenamiento público no autorizado",
-      "criterio": "Gate rechaza según regla; no aplicar",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Plan modificado",
+      "preparacion": "Modificar el plan tras la aprobación",
+      "criterio": "La aplicación se rechaza",
+      "evidencia": "Registro del runner",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aplicación del mismo plan"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Gate rechaza según regla; no aplicar"
+        "Modificar el plan de laboratorio después de aprobarlo.",
+        "Esperado: la aplicación se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Permiso de más",
+      "preparacion": "Intentar una acción fuera del alcance desde la identidad de aplicación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del proveedor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Identidad de aplicación restringida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Con la identidad de aplicación de laboratorio, intentar una acción fuera de su alcance.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Plan que expone",
+      "preparacion": "Proponer un plan que hace público un almacenamiento",
+      "criterio": "El gate lo bloquea",
+      "evidencia": "Registro del gate",
+      "modo": "manual",
+      "parametros": [
+        "Plan con política de exposición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer un plan de laboratorio que hace público un almacenamiento.",
+        "Esperado: el gate lo bloquea."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

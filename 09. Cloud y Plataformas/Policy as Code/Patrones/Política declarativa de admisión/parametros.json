@@ -1,80 +1,132 @@
 {
-  "borrador": true,
   "componentes": [
     {
-      "nombre": "Motor de políticas",
+      "nombre": "Punto de aplicación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Modo de aplicación en laboratorio",
           "enlace": "Validacion.md#v01"
-        },
+        }
+      ]
+    },
+    {
+      "nombre": "Motor de políticas",
+      "artefactos": [
         {
-          "nombre": "V02 · Objeto de laboratorio con acceso públic…",
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Denegación por defecto para esta regla",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Pruebas de política obligatorias",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Punto de aplicación",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Objeto de laboratorio con acceso públic…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "mode",
-      "valor": "enforce-in-lab",
-      "componente": "Motor de políticas",
-      "fundamento": [],
+      "nombre": "Modo de aplicación en laboratorio",
+      "valor": "imponer en laboratorio",
+      "componente": "Punto de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: Configuration Settings",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: Least Functionality",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "imponer la regla en laboratorio antes de generalizar; modo auditoría solo temporal",
+      "riesgo_laxo": "Una regla en modo auditoría nunca bloquea.",
+      "riesgo_estricto": "Imponer sin ensayar rompe despliegues legítimos."
     },
     {
-      "nombre": "default",
-      "valor": "deny-for-this-rule",
+      "nombre": "Denegación por defecto para esta regla",
+      "valor": "deny",
       "componente": "Motor de políticas",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: Developer Testing and Evaluation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "si el motor falla o no hay decisión, esta regla deniega",
+      "riesgo_laxo": "Una caída del motor deja pasar lo prohibido.",
+      "riesgo_estricto": "Una denegación por caída bloquea despliegues legítimos."
     },
     {
-      "nombre": "policy_tests",
-      "valor": "required",
+      "nombre": "Pruebas de política obligatorias",
+      "valor": "requeridas",
       "componente": "Motor de políticas",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada regla tiene casos que permiten y que deniegan, y se ejecutan en cada cambio",
+      "riesgo_laxo": "Una regla errónea no se detecta.",
+      "riesgo_estricto": "Mantener casos requiere esfuerzo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

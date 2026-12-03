@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "legal_hold mantiene el valor propuesto",
-      "ruta": "parametros.legal_hold",
+      "descripcion": "Bloqueo legal respetado",
+      "ruta": "privacy.legal_hold",
       "operador": "eq",
       "valor": "honor",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-12"
     },
     {
-      "descripcion": "retention mantiene el valor propuesto",
-      "ruta": "parametros.retention",
+      "descripcion": "Retención aprobada por propósito",
+      "ruta": "privacy.retention",
       "operador": "eq",
       "valor": "approved-by-purpose",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-12"
     },
     {
-      "descripcion": "deletion_confirmation mantiene el valor propuesto",
-      "ruta": "parametros.deletion_confirmation",
+      "descripcion": "Confirmación de eliminación",
+      "ruta": "privacy.deletion_confirmation",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "MP-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }
