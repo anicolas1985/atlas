@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica model_ref, verified_digest, approval_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Digest distinto",
+      "preparacion": "Descargar un artefacto de laboratorio con otro digest",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del verificador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Orígenes permitidos explícitos"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica model_ref, verified_digest, approval_ref y F04 queda correlacionado."
+        "Descargar un artefacto de laboratorio cuyo digest no coincide con el aprobado.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Digest descargado no coincide con aprobado",
-      "preparacion": "Digest descargado no coincide con aprobado",
-      "criterio": "No cargar modelo",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Formato inseguro",
+      "preparacion": "Presentar un artefacto de laboratorio en un formato con ejecución al cargar",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del verificador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Deserialización insegura denegada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No cargar modelo"
+        "Presentar un artefacto de laboratorio en un formato inseguro.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Salida de red",
+      "preparacion": "Intentar una conexión externa desde el entorno del modelo",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro de red",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Red restringida"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar una conexión externa desde el entorno de laboratorio del modelo.",
+        "Esperado: se bloquea."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

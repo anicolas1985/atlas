@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica event_id, event_type, ingest_time, source_id y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Fuente silenciada",
+      "preparacion": "Detener el envío de una fuente de laboratorio",
+      "criterio": "Se alerta su ausencia",
+      "evidencia": "Registro del SIEM",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Verificación de latido de fuente"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica event_id, event_type, ingest_time, source_id y F04 queda correlacionado."
+        "Detener el envío de una fuente de laboratorio.",
+        "Esperado: se genera la alerta de ausencia."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Detener envío de fuente de laboratorio",
-      "preparacion": "Detener envío de fuente de laboratorio",
-      "criterio": "Detectar pérdida dentro del objetivo definido; no inferir ausencia de amenazas",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Evento original",
+      "preparacion": "Recuperar el evento original de un evento normalizado",
+      "criterio": "Está disponible",
+      "evidencia": "Registro del colector",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Retención del registro original aprobada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detectar pérdida dentro del objetivo definido; no inferir ausencia de amenazas"
+        "Recuperar el evento original de laboratorio a partir de uno normalizado.",
+        "Esperado: está disponible dentro de la retención."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Credencial en un evento",
+      "preparacion": "Enviar un evento de laboratorio con un token",
+      "criterio": "No se almacena",
+      "evidencia": "Registro del colector",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Campos con credenciales excluidos"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Enviar un evento de laboratorio con un token sintético en un campo.",
+        "Esperado: el token no se almacena."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

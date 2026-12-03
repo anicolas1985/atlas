@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "sla mantiene el valor propuesto",
-      "ruta": "parametros.sla",
+      "descripcion": "Plazos por riesgo",
+      "ruta": "vuln.sla",
       "operador": "eq",
       "valor": "risk-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "RA-5"
     },
     {
-      "descripcion": "exception mantiene el valor propuesto",
-      "ruta": "parametros.exception",
+      "descripcion": "Excepciones autorizadas con vencimiento",
+      "ruta": "vuln.exception",
       "operador": "eq",
       "valor": "authorized-expiring",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
     },
     {
-      "descripcion": "closure mantiene el valor propuesto",
-      "ruta": "parametros.closure",
+      "descripcion": "Cierre solo con retest",
+      "ruta": "vuln.closure",
       "operador": "eq",
       "valor": "retest",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "RA-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

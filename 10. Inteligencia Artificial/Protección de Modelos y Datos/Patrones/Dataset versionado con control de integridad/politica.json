@@ -1,25 +1,39 @@
 {
   "reglas": [
     {
-      "descripcion": "dataset_acl mantiene el valor propuesto",
-      "ruta": "parametros.dataset_acl",
+      "descripcion": "Lista de control de acceso obligatoria",
+      "ruta": "datasets.acl",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-3"
     },
     {
-      "descripcion": "version_pin mantiene el valor propuesto",
-      "ruta": "parametros.version_pin",
-      "operador": "eq",
-      "valor": "true",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Versión fijada del dataset",
+      "ruta": "datasets.version_pin",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
     },
     {
-      "descripcion": "retention mantiene el valor propuesto",
-      "ruta": "parametros.retention",
+      "descripcion": "Retención definida por propósito",
+      "ruta": "datasets.retention",
       "operador": "eq",
       "valor": "purpose-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

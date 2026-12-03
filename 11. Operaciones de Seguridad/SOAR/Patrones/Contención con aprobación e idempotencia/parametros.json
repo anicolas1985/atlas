@@ -1,80 +1,126 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Orquestador SOAR",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Idempotencia por caso, acción y activo",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Webhook repetido para misma acción",
+          "nombre": "Aprobación según impacto",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Tiempo de espera según contexto",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Consola EDR",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Webhook repetido para misma acción",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "idempotency_key",
-      "valor": "case-action-asset",
+      "nombre": "Idempotencia por caso, acción y activo",
+      "valor": "clave única",
       "componente": "Orquestador SOAR",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada acción se identifica por caso, acción y activo; un duplicado no repite el efecto",
+      "riesgo_laxo": "La acción se repite y revierte o duplica el efecto.",
+      "riesgo_estricto": "Guardar claves requiere almacenamiento y retención."
     },
     {
-      "nombre": "impact_approval",
-      "valor": "required",
+      "nombre": "Aprobación según impacto",
+      "valor": "según el activo y la acción",
       "componente": "Orquestador SOAR",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: Separation of Duties",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "las acciones de alto impacto exigen aprobación; las de bajo impacto pueden ser automáticas",
+      "riesgo_laxo": "Se aísla un servicio crítico por una alerta falsa.",
+      "riesgo_estricto": "Exigir aprobación en todo retrasa la contención."
     },
     {
-      "nombre": "timeout",
-      "valor": "contextual",
+      "nombre": "Tiempo de espera según contexto",
+      "valor": "por acción",
       "componente": "Orquestador SOAR",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: Incident Handling",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada acción tiene un tiempo de espera y un número limitado de reintentos",
+      "riesgo_laxo": "Reintentos sin fin o acciones colgadas.",
+      "riesgo_estricto": "Tiempos cortos reintentan acciones lentas legítimas."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

@@ -1,48 +1,159 @@
 # IOC con procedencia y expiración
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los indicadores de amenaza se usan solo con su origen, vigencia y contexto, y se retiran al expirar; la confianza no se convierte en certeza.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-11-IOC-CON-PROCEDENCIA-Y-EXPIRACION` (capacidad `CAP-11-THREAT-INTELLIGENCE`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Procedencia de la fuente, vigencia, contexto de uso, bloqueo automático por política separada y respeto de licencias de redistribución |
+| Fuera de alcance | Análisis de campañas y atribución |
 
 ## Aplicabilidad
 
-Escenario de threat intelligence que involucra **Fuente de inteligencia autorizada**, **Curación CTI** y **SIEM o herramienta defensiva**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** se consumen listas de indicadores de varias fuentes y se bloquea tráfico sin saber de dónde vienen ni si siguen vigentes.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** no se consumen indicadores externos.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una petición
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Una lista pública incluye una dirección que pertenecía a un atacante hace dos años; hoy es de un servicio legítimo que usa toda la empresa. La herramienta defensiva la bloquea automáticamente sin vigencia ni origen, y se cae un servicio crítico.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** La curación comprueba el origen, la vigencia, el contexto y la licencia de redistribución de cada indicador. Los indicadores llevan fecha de validez y confianza; los vencidos o sin origen se excluyen. El bloqueo automático depende de una política aparte: confianza no es certeza.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Fuente de inteligencia autorizada"]
+ subgraph S1["1 · Verificar el origen"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Procedencia de la fuente obligatoria"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Curación CTI"]
-  N3["SIEM o herramienta defensiva"]
+ subgraph S2["2 · Vigencia"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Indicadores vencidos excluidos"]:::ctl
+  sp2 ~~~ c2_1
  end
- N1 -->|"F01 · STIX 2.1/TAXII según fuente"| N2
- N2 -->|"F02 · Indicador curado"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Decidir el uso"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Bloqueo automático con política separada"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v04" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Indicadores sin origen verificable"]:::amen
+  g1_2["Un indicador vencido bloquea tráfico legítimo"]:::amen
+  g1_3["Bloqueo automático por indicador de baja confianza"]:::amen
+  g1_4["No se sabe de dónde vino el indicador"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · RA-3"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · SI-5"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · SI-4"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/11.%20Operaciones%20de%20Seguridad/Threat%20Intelligence/Patrones/IOC%20con%20procedencia%20y%20expiraci%C3%B3n/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Verificar el origen** — _¿De dónde viene?_<br>Si falla: datos de origen dudoso.
+- **2 · Vigencia** — _¿Sigue vigente?_<br>Si falla: bloqueos con datos viejos.
+- **3 · Decidir el uso** — _¿Se bloquea solo?_<br>Si falla: bloqueos por baja confianza.
+- **4 · Registrar** — _¿Qué se distribuyó?_<br>Si falla: sin trazabilidad.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Verificar el origen | Procedencia de la fuente obligatoria | [Validacion.md#v03](Validacion.md#v03) |
+| 2 · Vigencia | Indicadores vencidos excluidos | [Validacion.md#v01](Validacion.md#v01) |
+| 3 · Decidir el uso | Bloqueo automático con política separada | [Validacion.md#v02](Validacion.md#v02) |
+| 4 · Registrar | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
+
+**Riesgos cubiertos:** [Indicadores sin origen verificable](Validacion.md#v03) · [Un indicador vencido bloquea tráfico legítimo](Validacion.md#v01) · [Bloqueo automático por indicador de baja confianza](Validacion.md#v02) · [No se sabe de dónde vino el indicador](Validacion.md#v03)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · RA-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-4](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+La fuente entrega indicadores (F01) y la herramienta recibe los curados (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Fuente<br/>&nbsp;"]
+  A["👤 Fuente de inteligencia autorizada<br/>indicadores sin validar"]
+ end
+ subgraph DEC["Curación<br/>&nbsp;"]
+  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
+ end
+ subgraph DST["Herramienta defensiva<br/>&nbsp;"]
+  C[("⚙️ SIEM o herramienta defensiva<br/>respeta el TTL")]
+ end
+ A -->|"F01 · indicadores de la fuente"| B
+ B -->|"F02 · indicador curado"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +163,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1/TAXII según fuente | type, pattern, valid_from, confidence | pendiente: la clasifica el dueño del dato | Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos |
-| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | pendiente: la clasifica el dueño del dato | Consumidor respeta TTL y política; no convierte confianza en certeza |
-| F03 | Curación CTI → Fuente de inteligencia autorizada | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1 o TAXII según la fuente | type, pattern, valid_from, confidence | 🔒 interno | El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza. |
+| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | 🔒 interno | El consumidor respeta la vigencia y la política; no convierte confianza en certeza. |
+| F03 | Curación CTI → Fuente de inteligencia autorizada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Curación CTI"]
+ subgraph DEC["Curación<br/>&nbsp;"]
+  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +190,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Curación CTI → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,142 +202,128 @@ sequenceDiagram
  participant A as Fuente de inteligencia autorizada
  participant B as Curación CTI
  participant C as SIEM o herramienta defensiva
- participant E as Registro protegido
- A->>B: F01 type, pattern, valid_from, confidence
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 indicator_ref, action, valid_until, source_ref
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 indicadores STIX/TAXII
+ B->>B: Comprobar origen, vigencia, contexto y autorización de redistribución
+ alt Autorizado
+ B->>C: F02 indicador curado con vigencia
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Indicador vencido o sin origen | No aplicar bloqueo automático; marcar para revisión |
-| Datos o contexto alterados | Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos |
-| Ejecución fuera de permiso | Consumidor respeta TTL y política; no convierte confianza en certeza |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | T · Manipulación | Indicadores sin origen verificable | Procedencia obligatoria | Procedencia de la fuente obligatoria | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F01 | D · Denegación de servicio | Un indicador vencido bloquea tráfico legítimo | Excluir los vencidos | Indicadores vencidos excluidos | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | D · Denegación de servicio | Bloqueo automático por indicador de baja confianza | Política de bloqueo separada | Bloqueo automático con política separada | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | R · Repudio | No se sabe de dónde vino el indicador | Referencia de la fuente en el indicador | Procedencia de la fuente obligatoria | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1/TAXII según fuente | type, pattern, valid_from, confidence | pendiente: la clasifica el dueño del dato | Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos |
-| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | pendiente: la clasifica el dueño del dato | Consumidor respeta TTL y política; no convierte confianza en certeza |
-| F03 | Curación CTI → Fuente de inteligencia autorizada | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Curación CTI → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1 o TAXII según la fuente | type, pattern, valid_from, confidence | 🔒 interno | El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza. |
+| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | 🔒 interno | El consumidor respeta la vigencia y la política; no convierte confianza en certeza. |
+| F03 | Curación CTI → Fuente de inteligencia autorizada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "type": "indicator",
-  "pattern": "[domain-name:value='example.invalid']",
-  "valid_from": "2030-01-01",
-  "confidence": "50"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "indicator_ref": "I-01",
-  "action": "detect-only",
-  "valid_until": "2030-01-08",
-  "source_ref": "F-01"
-}
+{"type": "indicator", "pattern": "[ipv4-addr:value = '203.0.113.10']", "valid_from": "2030-01-01T00:00:00Z", "valid_until": "2030-02-01T00:00:00Z", "confidence": 60}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| expired | `exclude` | Curación CTI | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| automatic_blocking | `separate-policy` | Curación CTI | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| source_provenance | `required` | Curación CTI | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Indicadores vencidos excluidos | `excluir` | Curación CTI | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · RA-3: Risk Assessment; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-5: Security Alerts, Advisories, and Directives | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Bloqueo automático con política separada | `política propia` | SIEM o herramienta defensiva | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-4: System Monitoring | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Procedencia de la fuente obligatoria | `requerida` | Curación CTI | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-5: Security Alerts, Advisories, and Directives | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Indicadores vencidos excluidos | `excluir` | un indicador vencido no se distribuye a las herramientas defensivas | Bloqueos basados en datos obsoletos. | Vigencias demasiado cortas pierden amenazas persistentes. | V01 |
+| Bloqueo automático con política separada | `política propia` | el bloqueo automático depende de una política aparte según confianza y contexto | Un indicador dudoso bloquea servicios legítimos. | Sin bloqueo automático, la respuesta es más lenta. | V02 |
+| Procedencia de la fuente obligatoria | `requerida` | cada indicador conserva su fuente, fecha y condiciones de uso | Indicadores de origen desconocido o con licencia restrictiva. | Descartar fuentes sin procedencia reduce volumen. | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V04 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Curación CTI | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Indicador vencido o sin origen](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| SIEM o herramienta defensiva | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Indicador vencido o sin origen](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Curación CTI | [Parámetros del componente](config.yaml) | [Indicadores vencidos excluidos](Validacion.md#v01)<br>[Procedencia de la fuente obligatoria](Validacion.md#v03) |
+| SIEM o herramienta defensiva | [Parámetros del componente](config.yaml) | [Bloqueo automático con política separada](Validacion.md#v02) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos
-- **Destino:** Consumidor respeta TTL y política; no convierte confianza en certeza
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** No aplicar bloqueo automático; marcar para revisión
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["No aplicar bloqueo automático; marcar para revisión"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de type, pattern, valid_from, confidence y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de indicator_ref, action, valid_until, source_ref?
-- ¿Qué valor y qué autoridad justifican expired, automatic_blocking, source_provenance?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Fuente comprometida: retirar sus indicadores.
+- Indicador que bloquea tráfico legítimo: quitar y revisar su confianza.
+- Condiciones de redistribución: respetarlas al compartir.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Definir las fuentes autorizadas.
+2. Establecer vigencia por tipo.
+3. Separar la política de bloqueo.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en estándar OASIS STIX](https://oasis-open.github.io/cti-documentation/).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): RA-3: Risk Assessment. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-5: Security Alerts, Advisories, and Directives. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-4: System Monitoring. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

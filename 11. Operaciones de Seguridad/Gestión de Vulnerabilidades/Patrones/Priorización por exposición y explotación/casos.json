@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica finding_id, priority, owner, retest_status y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Exploit público",
+      "preparacion": "Registrar un hallazgo de laboratorio expuesto con exploit público",
+      "criterio": "Recibe el plazo más corto",
+      "evidencia": "Registro del motor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Plazos por riesgo"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica finding_id, priority, owner, retest_status y F04 queda correlacionado."
+        "Registrar un hallazgo de laboratorio expuesto con exploit público.",
+        "Esperado: recibe la prioridad y el plazo más cortos."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Hallazgo marcado cerrado sin retest",
-      "preparacion": "Hallazgo marcado cerrado sin retest",
-      "criterio": "Mantener estado no verificado",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Excepción vencida",
+      "preparacion": "Dejar vencer una excepción",
+      "criterio": "El hallazgo vuelve a priorizarse",
+      "evidencia": "Registro del motor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Excepciones autorizadas con vencimiento"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Mantener estado no verificado"
+        "Dejar vencer una excepción de laboratorio.",
+        "Esperado: el hallazgo vuelve a la cola."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cierre sin retest",
+      "preparacion": "Intentar cerrar un hallazgo sin retest",
+      "criterio": "No se permite",
+      "evidencia": "Registro del backlog",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cierre solo con retest"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar cerrar un hallazgo de laboratorio sin retest.",
+        "Esperado: no se permite."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

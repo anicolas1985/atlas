@@ -1,25 +1,43 @@
 {
   "reglas": [
     {
-      "descripcion": "tool_allowlist mantiene el valor propuesto",
-      "ruta": "parametros.tool_allowlist",
+      "descripcion": "Lista de herramientas permitidas",
+      "ruta": "agents.tool_allowlist",
       "operador": "eq",
       "valor": "read_ticket",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
     },
     {
-      "descripcion": "max_steps mantiene el valor propuesto",
-      "ruta": "parametros.max_steps",
-      "operador": "eq",
-      "valor": "lab-10",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Límite de pasos",
+      "ruta": "agents.max_steps",
+      "operador": "entre",
+      "valor": [
+        1,
+        50
+      ],
+      "fuente": "SC-5"
     },
     {
-      "descripcion": "write_requires mantiene el valor propuesto",
-      "ruta": "parametros.write_requires",
+      "descripcion": "Escrituras con aprobación explícita",
+      "ruta": "agents.write_requires",
       "operador": "eq",
       "valor": "explicit-approval",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

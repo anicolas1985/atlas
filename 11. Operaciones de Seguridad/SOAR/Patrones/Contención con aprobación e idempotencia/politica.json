@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "idempotency_key mantiene el valor propuesto",
-      "ruta": "parametros.idempotency_key",
+      "descripcion": "Idempotencia por caso, acción y activo",
+      "ruta": "soar.idempotency_key",
       "operador": "eq",
       "valor": "case-action-asset",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "impact_approval mantiene el valor propuesto",
-      "ruta": "parametros.impact_approval",
+      "descripcion": "Aprobación según impacto",
+      "ruta": "soar.impact_approval",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "timeout mantiene el valor propuesto",
-      "ruta": "parametros.timeout",
+      "descripcion": "Tiempo de espera según contexto",
+      "ruta": "soar.timeout",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

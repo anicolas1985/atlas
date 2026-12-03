@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Dueño de datos",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Dueño de datos"
+          "id": "A",
+          "nombre": "👤 Dueño de datos<br/>origen y propósito"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Pipeline",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Pipeline de preparación"
-        },
-        {
-          "id": "N3",
-          "nombre": "Entrenamiento o inferencia"
+          "id": "B",
+          "nombre": "🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Entrenamiento",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Entrenamiento o inferencia<br/>versión exacta",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Manifiesto de dataset y lectura aut…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "manifiesto del dataset",
       "vista": "principal",
       "interfaz": "Manifiesto de dataset y lectura autorizada",
       "campos": "dataset_id, version, digest, purpose, classification",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Pipeline comprueba autorización, integridad, procedencia, minimización y esquema",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El pipeline comprueba autorización, integridad, procedencia, minimización y esquema.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Alteración del dataset tras la aprobación",
+          "mitigacion": "Verificar el digest antes de usarlo",
+          "parametros": [
+            "Versión fijada del dataset"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Acceso al dataset sin autorización",
+          "mitigacion": "Lista de acceso obligatoria",
+          "parametros": [
+            "Lista de control de acceso obligatoria"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Dataset aprobado y versión de ejecu…",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "dataset aprobado",
       "vista": "principal",
       "interfaz": "Dataset aprobado y versión de ejecución",
       "campos": "dataset_ref, run_id, model_ref, digest",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Entrenamiento verifica versión exacta; consumidor limita acceso y monitorea usos",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe qué datos produjeron qué modelo",
+          "mitigacion": "Registrar la versión usada por ejecución",
+          "parametros": [
+            "Versión fijada del dataset"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los datos se conservan más allá de su propósito",
+          "mitigacion": "Retención por propósito",
+          "parametros": [
+            "Retención definida por propósito"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El pipeline prepara el dataset (F01) y el entrenamiento usa la versión aprobada (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

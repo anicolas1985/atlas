@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Fuente",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Fuente de inteligencia autorizada"
+          "id": "A",
+          "nombre": "👤 Fuente de inteligencia autorizada<br/>indicadores sin validar"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Curación",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Curación CTI"
-        },
-        {
-          "id": "N3",
-          "nombre": "SIEM o herramienta defensiva"
+          "id": "B",
+          "nombre": "🛡️ Curación CTI<br/>origen, vigencia, licencia"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Herramienta defensiva",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ SIEM o herramienta defensiva<br/>respeta el TTL",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "STIX 2.1/TAXII según fuente",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "indicadores de la fuente",
       "vista": "principal",
-      "interfaz": "STIX 2.1/TAXII según fuente",
+      "interfaz": "STIX 2.1 o TAXII según la fuente",
       "campos": "type, pattern, valid_from, confidence",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Analista comprueba origen, vigencia, contexto, autorización de redistribución y falsos positivos",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Indicadores sin origen verificable",
+          "mitigacion": "Procedencia obligatoria",
+          "parametros": [
+            "Procedencia de la fuente obligatoria"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un indicador vencido bloquea tráfico legítimo",
+          "mitigacion": "Excluir los vencidos",
+          "parametros": [
+            "Indicadores vencidos excluidos"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Indicador curado",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "indicador curado",
       "vista": "principal",
       "interfaz": "Indicador curado",
       "campos": "indicator_ref, action, valid_until, source_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Consumidor respeta TTL y política; no convierte confianza en certeza",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El consumidor respeta la vigencia y la política; no convierte confianza en certeza.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Bloqueo automático por indicador de baja confianza",
+          "mitigacion": "Política de bloqueo separada",
+          "parametros": [
+            "Bloqueo automático con política separada"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe de dónde vino el indicador",
+          "mitigacion": "Referencia de la fuente en el indicador",
+          "parametros": [
+            "Procedencia de la fuente obligatoria"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "La fuente entrega indicadores (F01) y la herramienta recibe los curados (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

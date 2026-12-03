@@ -1,33 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
-      "tipo": "identidad",
+      "id": "ORI",
+      "nombre": "Registro de modelos",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Verificador y sandbox"
-        },
-        {
-          "id": "N3",
-          "nombre": "Runtime de inferencia"
+          "id": "A",
+          "nombre": "👤 Registro de modelos<br/>origen del artefacto"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DEC",
+      "nombre": "Verificador",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Verificador y sandbox<br/>digest, formato, licencia"
+        }
+      ]
+    },
+    {
+      "id": "DST",
+      "nombre": "Runtime",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Runtime de inferencia<br/>solo artefacto aprobado",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Registro de modelos",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -36,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Descarga autenticada de artefacto",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "descarga del artefacto",
       "vista": "principal",
       "interfaz": "Descarga autenticada de artefacto",
       "campos": "model_id, version, digest, format, license_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Verificador comprueba hash, origen, licencia y formato; evalúa riesgos antes de carga",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El modelo descargado no coincide con el aprobado",
+          "mitigacion": "Comparar el digest con el aprobado",
+          "parametros": [
+            "Orígenes permitidos explícitos"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un formato ejecuta código al deserializarse",
+          "mitigacion": "Rechazar formatos con deserialización insegura",
+          "parametros": [
+            "Deserialización insegura denegada"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Promoción de artefacto identificado",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "promoción del artefacto",
       "vista": "principal",
       "interfaz": "Promoción de artefacto identificado",
       "campos": "model_ref, verified_digest, approval_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Runtime carga solo artefacto permitido en entorno acotado; formato seguro no garantiza comportamiento seguro",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El modelo envía datos de entrada al exterior",
+          "mitigacion": "Red restringida en el entorno de evaluación y de ejecución",
+          "parametros": [
+            "Red restringida"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Se carga un modelo de un origen no aprobado",
+          "mitigacion": "Orígenes permitidos explícitos",
+          "parametros": [
+            "Orígenes permitidos explícitos"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
-      "vista": "telemetria",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "principal",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El verificador descarga y examina el modelo (F01) y el runtime solo carga el aprobado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

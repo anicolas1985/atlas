@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Hipótesis y datos",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Hipótesis y catálogo de datos"
+          "id": "A",
+          "nombre": "👤 Hipótesis y catálogo de datos<br/>punto de partida"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Analista",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Analista de hunting"
+          "id": "B",
+          "nombre": "🛡️ Analista de hunting<br/>cobertura, calidad, ventana"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Registro",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro de hallazgos<br/>resultado con limitaciones",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Registro de hallazgos",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Consulta SIEM de solo lectura",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "hipótesis y consulta",
       "vista": "principal",
-      "interfaz": "Consulta SIEM de solo lectura",
+      "interfaz": "Consulta de solo lectura al SIEM",
       "campos": "hunt_id, hypothesis, window, source",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Analista verifica cobertura, calidad, ventana y autorización; documenta consulta y supuestos",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La búsqueda modifica datos o accede a lo no autorizado",
+          "mitigacion": "Consultas de solo lectura",
+          "parametros": [
+            "Consultas de solo lectura"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Se usan conjuntos de datos fuera de lo autorizado",
+          "mitigacion": "Alcance de datos autorizado",
+          "parametros": [
+            "Alcance de datos autorizado"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Resultado con limitación",
-      "vista": "telemetria",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "resultado con limitación",
+      "vista": "principal",
       "interfaz": "Resultado con limitación",
       "campos": "hunt_id, query_version, matches, coverage, evidence_ref",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Revisor reproduce consulta sobre mismo conjunto; no confunde falta de eventos con seguridad",
+      "clasificacion": "🔒 interno",
+      "validacion": "El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se concluye «sin actividad» sin cobertura suficiente",
+          "mitigacion": "Fuentes faltantes llevan a «no concluyente»",
+          "parametros": [
+            "Fuentes faltantes: no concluyente"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La búsqueda no se puede reproducir",
+          "mitigacion": "Consulta versionada y conjunto fijado",
+          "parametros": [
+            "Consultas de solo lectura"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El analista ejecuta la consulta (F01) y registra el resultado con sus límites (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

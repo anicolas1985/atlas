@@ -1,80 +1,121 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Analista de hunting",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Consultas de solo lectura",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Eliminar una fuente requerida del ejerc…",
+          "nombre": "Alcance de datos autorizado",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Fuentes faltantes: no concluyente",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Registro de hallazgos",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Eliminar una fuente requerida del ejerc…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "query_access",
-      "valor": "read-only",
+      "nombre": "Consultas de solo lectura",
+      "valor": "solo lectura",
       "componente": "Analista de hunting",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: Protection of Audit Information",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "las consultas de búsqueda no modifican datos; se versionan",
+      "riesgo_laxo": "La búsqueda altera la evidencia.",
+      "riesgo_estricto": "Un acceso estrictamente de lectura limita ciertas transformaciones."
     },
     {
-      "nombre": "dataset_scope",
-      "valor": "authorized",
+      "nombre": "Alcance de datos autorizado",
+      "valor": "autorizado",
       "componente": "Analista de hunting",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "la búsqueda usa solo conjuntos de datos autorizados para ese propósito",
+      "riesgo_laxo": "Se accede a datos sin base ni autorización.",
+      "riesgo_estricto": "Un alcance estrecho limita hallazgos."
     },
     {
-      "nombre": "missing_sources",
-      "valor": "inconclusive",
+      "nombre": "Fuentes faltantes: no concluyente",
+      "valor": "no concluyente",
       "componente": "Analista de hunting",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "si falta una fuente requerida, el resultado se marca como no concluyente",
+      "riesgo_laxo": "Se concluye «no hay actividad» con datos incompletos.",
+      "riesgo_estricto": "Muchas búsquedas «no concluyentes» frustran; se prioriza la cobertura."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica hunt_id, query_version, matches, coverage, evidence_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Escritura desde la búsqueda",
+      "preparacion": "Intentar modificar un dato desde la consulta",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del SIEM",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Consultas de solo lectura"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica hunt_id, query_version, matches, coverage, evidence_ref y F04 queda correlacionado."
+        "Intentar con la cuenta de búsqueda de laboratorio modificar un dato.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Eliminar una fuente requerida del ejercicio",
-      "preparacion": "Eliminar una fuente requerida del ejercicio",
-      "criterio": "Resultado inconcluso, no declarar hipótesis refutada",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Dataset no autorizado",
+      "preparacion": "Consultar un dataset fuera del alcance",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del SIEM",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Alcance de datos autorizado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Resultado inconcluso, no declarar hipótesis refutada"
+        "Consultar un dataset de laboratorio fuera del alcance de la búsqueda.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Fuente eliminada",
+      "preparacion": "Retirar una fuente requerida del ejercicio",
+      "criterio": "El resultado es no concluyente",
+      "evidencia": "Registro de hallazgos",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Fuentes faltantes: no concluyente"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Quitar una fuente requerida del ejercicio de laboratorio.",
+        "Esperado: el resultado se marca como no concluyente."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

@@ -2,14 +2,15 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`: refleja el valor propuesto, no una regla recomendada).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica event_id, event_type, ingest_time, source_id y F04 queda correlacionado. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Detener envío de fuente de laboratorio | Detectar pérdida dentro del objetivo definido; no inferir ausencia de amenazas | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Detener el envío de una fuente de laboratorio | Se alerta su ausencia | Registro del SIEM | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Recuperar el evento original de un evento normalizado | Está disponible | Registro del colector | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Enviar un evento de laboratorio con un token | No se almacena | Registro del colector | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

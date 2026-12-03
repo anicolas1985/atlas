@@ -1,80 +1,121 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Regla de correlación SIEM",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Umbral y ventana desde línea base",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Cuatro fallos sintéticos y cinco en pru…",
+          "nombre": "Pruebas positivas y negativas obligatorias",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Regla versionada",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Triage SOC",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Cuatro fallos sintéticos y cinco en pru…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "lab_threshold",
-      "valor": "5",
+      "nombre": "Umbral y ventana desde línea base",
+      "valor": "5 en 300 s (laboratorio)",
       "componente": "Regla de correlación SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-6: Audit Record Review, Analysis, and Reporting",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "umbral y ventana derivados de la actividad normal medida, no estimados",
+      "riesgo_laxo": "Un umbral alto nunca dispara; uno bajo satura.",
+      "riesgo_estricto": "Ajustes constantes consumen tiempo; se revisan de forma periódica."
     },
     {
-      "nombre": "lab_window_seconds",
-      "valor": "300",
+      "nombre": "Pruebas positivas y negativas obligatorias",
+      "valor": "obligatorias",
       "componente": "Regla de correlación SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: System Monitoring",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "toda regla tiene casos que la disparan y casos que no",
+      "riesgo_laxo": "Una regla que nunca dispara o dispara siempre.",
+      "riesgo_estricto": "Mantener pruebas requiere esfuerzo."
     },
     {
-      "nombre": "baseline_tuning",
-      "valor": "required",
+      "nombre": "Regla versionada",
+      "valor": "versionada",
       "componente": "Regla de correlación SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada cambio de la regla genera una versión con motivo",
+      "riesgo_laxo": "No se puede explicar un cambio de comportamiento.",
+      "riesgo_estricto": "Versionar añade proceso."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

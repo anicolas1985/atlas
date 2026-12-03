@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica dataset_ref, run_id, model_ref, digest y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Lector no autorizado",
+      "preparacion": "Leer un dataset de laboratorio sin estar en la lista",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del pipeline",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Lista de control de acceso obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica dataset_ref, run_id, model_ref, digest y F04 queda correlacionado."
+        "Intentar leer un dataset de laboratorio con una identidad que no está en su lista.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Dataset alterado después de aprobación",
-      "preparacion": "Dataset alterado después de aprobación",
-      "criterio": "Detener antes de entrenamiento; investigar",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Dataset alterado",
+      "preparacion": "Alterar un dataset de laboratorio después de aprobarlo",
+      "criterio": "La verificación de integridad falla",
+      "evidencia": "Registro del pipeline",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Versión fijada del dataset"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detener antes de entrenamiento; investigar"
+        "Alterar un dato del dataset de laboratorio tras la aprobación y lanzar el entrenamiento.",
+        "Esperado: falla la verificación y no entrena."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Dataset vencido",
+      "preparacion": "Revisar datasets de laboratorio con propósito cumplido",
+      "criterio": "Se programa su retiro",
+      "evidencia": "Registro del pipeline",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Retención definida por propósito"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Revisar datasets de laboratorio con propósito cumplido.",
+        "Esperado: se programa su retiro."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

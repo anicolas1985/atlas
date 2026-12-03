@@ -1,48 +1,163 @@
 # Dataset versionado con control de integridad
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los datasets usados para entrenar o consultar un modelo están versionados, autorizados y protegidos contra alteraciones desde su aprobación.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-10-DATASET-VERSIONADO-CON-CONTROL-DE-INTEGRIDAD` (capacidad `CAP-10-PROTECCION-DE-MODELOS-Y-DATOS`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Manifiesto con digest, control de acceso, fijación de versión y retención por propósito |
+| Fuera de alcance | Calidad estadística de los datos y privacidad diferencial |
 
 ## Aplicabilidad
 
-Escenario de protección de modelos y datos que involucra **Dueño de datos**, **Pipeline de preparación** y **Entrenamiento o inferencia**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** los datos de entrenamiento cambian sin control y un dato manipulado podría alterar el comportamiento del modelo.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** los modelos no se entrenan ni se ajustan con datos propios.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una petición
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Alguien con acceso de escritura al almacenamiento modifica silenciosamente una parte del dataset de entrenamiento para introducir un sesgo. El siguiente entrenamiento usa el dataset «actual» sin comprobar nada y produce un modelo manipulado. Nadie sabe qué versión de los datos produjo qué modelo.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** Cada dataset tiene un manifiesto con propósito, clasificación y digest, y una versión inmutable. El pipeline verifica autorización, integridad, procedencia y esquema antes de usarlo; el entrenamiento fija la versión exacta y el acceso queda limitado por propósito y registrado.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Dueño de datos"]
+ subgraph S1["1 · Autorizar"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Lista de control de acceso obligatoria"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Pipeline de preparación"]
-  N3["Entrenamiento o inferencia"]
+ subgraph S2["2 · Fijar"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Versión fijada del dataset"]:::ctl
+  sp2 ~~~ c2_1
  end
- N1 -->|"F01 · Manifiesto de dataset y lectura aut…"| N2
- N2 -->|"F02 · Dataset aprobado y versión de ejecu…"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Limitar la vida"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Retención definida por propósito"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v04" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Alteración del dataset tras la aprobación"]:::amen
+  g1_2["Acceso al dataset sin autorización"]:::amen
+  g1_3["No se sabe qué datos produjeron qué modelo"]:::amen
+  g1_4["Los datos se conservan más allá de su propósito"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · AC-3"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-6"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · SI-7"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · CM-3"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · SI-12"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/10.%20Inteligencia%20Artificial/Protecci%C3%B3n%20de%20Modelos%20y%20Datos/Patrones/Dataset%20versionado%20con%20control%20de%20integridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Autorizar** — _¿Quién lee y para qué?_<br>Si falla: accesos amplios.
+- **2 · Fijar** — _¿Qué versión exacta?_<br>Si falla: datos que cambian en silencio.
+- **3 · Limitar la vida** — _¿Hasta cuándo?_<br>Si falla: datos conservados de más.
+- **4 · Registrar** — _¿Qué datos produjeron qué modelo?_<br>Si falla: sin trazabilidad.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Autorizar | Lista de control de acceso obligatoria | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Fijar | Versión fijada del dataset | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Limitar la vida | Retención definida por propósito | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Registrar | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
+
+**Riesgos cubiertos:** [Alteración del dataset tras la aprobación](Validacion.md#v02) · [Acceso al dataset sin autorización](Validacion.md#v01) · [No se sabe qué datos produjeron qué modelo](Validacion.md#v02) · [Los datos se conservan más allá de su propósito](Validacion.md#v03)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-7](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · CM-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-12](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+El pipeline prepara el dataset (F01) y el entrenamiento usa la versión aprobada (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Dueño de datos<br/>&nbsp;"]
+  A["👤 Dueño de datos<br/>origen y propósito"]
+ end
+ subgraph DEC["Pipeline<br/>&nbsp;"]
+  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
+ end
+ subgraph DST["Entrenamiento<br/>&nbsp;"]
+  C[("⚙️ Entrenamiento o inferencia<br/>versión exacta")]
+ end
+ A -->|"F01 · manifiesto del dataset 🔒"| B
+ B -->|"F02 · dataset aprobado 🔒"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +167,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | pendiente: la clasifica el dueño del dato | Pipeline comprueba autorización, integridad, procedencia, minimización y esquema |
-| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | pendiente: la clasifica el dueño del dato | Entrenamiento verifica versión exacta; consumidor limita acceso y monitorea usos |
-| F03 | Pipeline de preparación → Dueño de datos | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
+| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
+| F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Pipeline de preparación"]
+ subgraph DEC["Pipeline<br/>&nbsp;"]
+  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +194,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Pipeline de preparación → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,143 +206,130 @@ sequenceDiagram
  participant A as Dueño de datos
  participant B as Pipeline de preparación
  participant C as Entrenamiento o inferencia
- participant E as Registro protegido
- A->>B: F01 dataset_id, version, digest, purpose, classification
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 dataset_ref, run_id, model_ref, digest
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 manifiesto y lectura autorizada
+ B->>B: Comprobar autorización, integridad, procedencia, minimización y esquema
+ alt Autorizado
+ B->>C: F02 dataset aprobado y versión de ejecución
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Dataset alterado después de aprobación | Detener antes de entrenamiento; investigar |
-| Datos o contexto alterados | Pipeline comprueba autorización, integridad, procedencia, minimización y esquema |
-| Ejecución fuera de permiso | Entrenamiento verifica versión exacta; consumidor limita acceso y monitorea usos |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | T · Manipulación | Alteración del dataset tras la aprobación | Verificar el digest antes de usarlo | Versión fijada del dataset | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F01 | E · Elevación de privilegios | Acceso al dataset sin autorización | Lista de acceso obligatoria | Lista de control de acceso obligatoria | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | R · Repudio | No se sabe qué datos produjeron qué modelo | Registrar la versión usada por ejecución | Versión fijada del dataset | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | I · Divulgación de información | Los datos se conservan más allá de su propósito | Retención por propósito | Retención definida por propósito | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | pendiente: la clasifica el dueño del dato | Pipeline comprueba autorización, integridad, procedencia, minimización y esquema |
-| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | pendiente: la clasifica el dueño del dato | Entrenamiento verifica versión exacta; consumidor limita acceso y monitorea usos |
-| F03 | Pipeline de preparación → Dueño de datos | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Pipeline de preparación → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
+| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
+| F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "dataset_id": "DS-01",
-  "version": "v1",
-  "digest": "sha256:example",
-  "purpose": "training",
-  "classification": "internal"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "dataset_ref": "DS-01@v1",
-  "run_id": "RUN-01",
-  "model_ref": "M-01",
-  "digest": "sha256:example"
-}
+{"dataset_id": "ds-01", "version": "3", "digest": "sha256:<redacted>", "purpose": "entrenamiento", "classification": "interno", "run_id": "run-01"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| dataset_acl | `required` | Pipeline de preparación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| version_pin | `true` | Pipeline de preparación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| retention | `purpose-defined` | Pipeline de preparación | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Lista de control de acceso obligatoria | `obligatoria` | Pipeline de preparación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3: Access Enforcement; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: Least Privilege | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Versión fijada del dataset | `fijada por digest` | Entrenamiento o inferencia | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-7: Software, Firmware, and Information Integrity; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-3: Configuration Change Control | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Retención definida por propósito | `por propósito` | Pipeline de preparación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-12: Information Management and Retention | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Lista de control de acceso obligatoria | `obligatoria` | cada dataset tiene una lista de quién puede leerlo y para qué propósito | Cualquiera con acceso al almacenamiento modifica o lee los datos. | Listas granulares aumentan la administración. | V01 |
+| Versión fijada del dataset | `fijada por digest` | cada ejecución usa una versión exacta con su digest, que se verifica antes de empezar | Se entrena con datos distintos a los aprobados. | Fijar la versión exige un proceso de promoción de datos. | V02 |
+| Retención definida por propósito | `por propósito` | cada dataset tiene un plazo de retención ligado a su propósito | Datos conservados sin motivo, con riesgo para la privacidad. | Un plazo corto impide reproducir un entrenamiento antiguo. | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V04 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Pipeline de preparación | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Dataset alterado después de aprobación](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Entrenamiento o inferencia | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Dataset alterado después de aprobación](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Pipeline de preparación | [Parámetros del componente](config.yaml) | [Lista de control de acceso obligatoria](Validacion.md#v01)<br>[Retención definida por propósito](Validacion.md#v03) |
+| Entrenamiento o inferencia | [Parámetros del componente](config.yaml) | [Versión fijada del dataset](Validacion.md#v02) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Pipeline comprueba autorización, integridad, procedencia, minimización y esquema
-- **Destino:** Entrenamiento verifica versión exacta; consumidor limita acceso y monitorea usos
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Detener antes de entrenamiento; investigar
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Detener antes de entrenamiento; investigar"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de dataset_id, version, digest, purpose, classification y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de dataset_ref, run_id, model_ref, digest?
-- ¿Qué valor y qué autoridad justifican dataset_acl, version_pin, retention?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Dataset alterado: no se usa; se investiga y se restaura la versión aprobada.
+- Dato personal descubierto: tratamiento según privacidad antes de seguir.
+- Reentrenamiento urgente: solo con versiones aprobadas.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP Top 10 para LLM no se contrastó (fuente no accesible desde el entorno de redacción); se citan solo NIST y el razonamiento de ingeniería.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Versionar los datasets.
+2. Definir listas de acceso.
+3. Registrar la versión por ejecución.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en marco NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3: Access Enforcement. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6: Least Privilege. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-7: Software, Firmware, and Information Integrity. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CM-3: Configuration Change Control. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-12: Information Management and Retention. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

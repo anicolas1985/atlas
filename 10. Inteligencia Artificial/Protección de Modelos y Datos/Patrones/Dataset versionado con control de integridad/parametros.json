@@ -1,25 +1,20 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Pipeline de preparación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Lista de control de acceso obligatoria",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Dataset alterado después de aprobación",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Retención definida por propósito",
           "enlace": "Validacion.md#v03"
         }
       ]
@@ -28,53 +23,115 @@
       "nombre": "Entrenamiento o inferencia",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Dataset alterado después de aprobación",
+          "nombre": "Versión fijada del dataset",
           "enlace": "Validacion.md#v02"
-        },
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "dataset_acl",
-      "valor": "required",
+      "nombre": "Lista de control de acceso obligatoria",
+      "valor": "obligatoria",
       "componente": "Pipeline de preparación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada dataset tiene una lista de quién puede leerlo y para qué propósito",
+      "riesgo_laxo": "Cualquiera con acceso al almacenamiento modifica o lee los datos.",
+      "riesgo_estricto": "Listas granulares aumentan la administración."
     },
     {
-      "nombre": "version_pin",
-      "valor": "true",
-      "componente": "Pipeline de preparación",
-      "fundamento": [],
+      "nombre": "Versión fijada del dataset",
+      "valor": "fijada por digest",
+      "componente": "Entrenamiento o inferencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: Configuration Change Control",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "cada ejecución usa una versión exacta con su digest, que se verifica antes de empezar",
+      "riesgo_laxo": "Se entrena con datos distintos a los aprobados.",
+      "riesgo_estricto": "Fijar la versión exige un proceso de promoción de datos."
     },
     {
-      "nombre": "retention",
-      "valor": "purpose-defined",
+      "nombre": "Retención definida por propósito",
+      "valor": "por propósito",
       "componente": "Pipeline de preparación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "cada dataset tiene un plazo de retención ligado a su propósito",
+      "riesgo_laxo": "Datos conservados sin motivo, con riesgo para la privacidad.",
+      "riesgo_estricto": "Un plazo corto impide reproducir un entrenamiento antiguo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

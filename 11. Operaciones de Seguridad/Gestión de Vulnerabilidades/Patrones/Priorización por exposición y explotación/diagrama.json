@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "El escáner reporta cuatro mil hallazgos y el equipo los atiende por severidad técnica. Una vulnerabilidad de severidad media, con exploit público y expuesta a Internet, espera semanas; otra crítica, en un servidor aislado sin datos, consume la atención. Un hallazgo se marcó «cerrado» sin reescaneo y sigue abierto.",
+    "idea": "El motor combina la severidad con la exposición real del activo, si hay explotación conocida y la criticidad. El analista verifica que la versión coincida y que los controles no la neutralicen. Los plazos dependen del riesgo; una excepción tiene dueño y vencimiento; y un hallazgo se cierra solo tras un retest."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Contextualizar",
+      "pregunta": "¿Está expuesto y explotado?",
+      "si_falla": "atender por severidad ciega.",
+      "controles": [
+        {
+          "nombre": "Plazos por riesgo",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Excepcionar",
+      "pregunta": "¿Con qué compensación y hasta cuándo?",
+      "si_falla": "riesgo aceptado sin fecha.",
+      "controles": [
+        {
+          "nombre": "Excepciones autorizadas con vencimiento",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Cerrar de verdad",
+      "pregunta": "¿Se volvió a verificar?",
+      "si_falla": "cierres falsos.",
+      "controles": [
+        {
+          "nombre": "Cierre solo con retest",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién corrigió qué?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Los críticos esperan detrás de los demás",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un falso positivo o una coincidencia errónea de versión",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un hallazgo se cierra sin comprobar",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una excepción permanente deja la vulnerabilidad abierta",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

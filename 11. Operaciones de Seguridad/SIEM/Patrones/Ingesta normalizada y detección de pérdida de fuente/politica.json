@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "source_heartbeat mantiene el valor propuesto",
-      "ruta": "parametros.source_heartbeat",
+      "descripcion": "Verificación de latido de fuente",
+      "ruta": "siem.source_heartbeat",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-5"
     },
     {
-      "descripcion": "raw_retention mantiene el valor propuesto",
-      "ruta": "parametros.raw_retention",
+      "descripcion": "Retención del registro original aprobada",
+      "ruta": "siem.raw_retention",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-11"
     },
     {
-      "descripcion": "token_fields mantiene el valor propuesto",
-      "ruta": "parametros.token_fields",
+      "descripcion": "Campos con credenciales excluidos",
+      "ruta": "siem.token_fields",
       "operador": "eq",
       "valor": "excluded",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

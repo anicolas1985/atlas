@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "active_scan mantiene el valor propuesto",
-      "ruta": "parametros.active_scan",
+      "descripcion": "Pruebas activas con autorización explícita",
+      "ruta": "asm.active_scan",
       "operador": "eq",
       "valor": "explicit-authorization",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "RA-5"
     },
     {
-      "descripcion": "ownership_check mantiene el valor propuesto",
-      "ruta": "parametros.ownership_check",
+      "descripcion": "Verificación de propiedad obligatoria",
+      "ruta": "asm.ownership_check",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-8"
     },
     {
-      "descripcion": "scope mantiene el valor propuesto",
-      "ruta": "parametros.scope",
+      "descripcion": "Alcance aprobado",
+      "ruta": "asm.scope",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

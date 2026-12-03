@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Orquestador y validador",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Permisos de recuperación obligatorios",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Documento sintético contiene instrucció…",
+          "nombre": "Delimitación de instrucciones y datos",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,132 @@
       "nombre": "Modelo y consumidor",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Documento sintético contiene instrucció…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Esquema de salida por lista permitida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Sin acceso a herramientas en el ejemplo",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "tool_access",
-      "valor": "none-in-example",
+      "nombre": "Permisos de recuperación obligatorios",
+      "valor": "obligatorios",
       "componente": "Orquestador y validador",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Access Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: Information Flow Enforcement",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la recuperación aplica los permisos del usuario antes de entregar un documento al modelo",
+      "riesgo_laxo": "El modelo muestra datos que el usuario no podía ver.",
+      "riesgo_estricto": "Aplicar permisos a nivel de fragmento requiere metadatos correctos."
     },
     {
-      "nombre": "retrieval_acl",
-      "valor": "required",
+      "nombre": "Delimitación de instrucciones y datos",
+      "valor": "separados",
       "componente": "Orquestador y validador",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: Information Input Validation",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el contenido recuperado se marca como datos no confiables y nunca se concatena como instrucción",
+      "riesgo_laxo": "Un documento controla al modelo.",
+      "riesgo_estricto": "La delimitación reduce, no elimina, la inyección de instrucciones."
     },
     {
-      "nombre": "output_schema",
-      "valor": "allowlist",
-      "componente": "Orquestador y validador",
-      "fundamento": [],
+      "nombre": "Esquema de salida por lista permitida",
+      "valor": "lista permitida",
+      "componente": "Modelo y consumidor",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-15: Information Output Filtering",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la salida se valida contra un esquema permitido antes de entregarse",
+      "riesgo_laxo": "La salida filtra secretos o formatos peligrosos.",
+      "riesgo_estricto": "Un esquema estricto limita respuestas legítimas inusuales."
+    },
+    {
+      "nombre": "Sin acceso a herramientas en el ejemplo",
+      "valor": "ninguna",
+      "componente": "Modelo y consumidor",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el sistema de ejemplo no ejecuta acciones; cualquier herramienta requiere el patrón de broker",
+      "riesgo_laxo": "Una inyección se convierte en acción.",
+      "riesgo_estricto": "Sin herramientas, el asistente solo informa."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

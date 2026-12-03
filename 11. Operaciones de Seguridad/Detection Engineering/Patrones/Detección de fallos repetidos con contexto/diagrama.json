@@ -1,0 +1,92 @@
+{
+  "historia": {
+    "problema": "Una regla alerta por cada fallo de inicio de sesión: el SOC recibe miles de alertas diarias y deja de mirarlas. Otra regla, con un umbral muy alto, nunca dispara y un ataque de adivinación de contraseñas pasa durante semanas.",
+    "idea": "La regla agrupa eventos normalizados por cuenta y ventana, usa un umbral derivado de una línea base y se versiona. Cada alerta indica regla, versión, conteo y ventana; las exclusiones están justificadas, y la regla tiene casos de prueba positivos (dispara con 5) y negativos (no dispara con 4)."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Normalizar",
+      "pregunta": "¿El evento es confiable?",
+      "si_falla": "reglas que se evaden.",
+      "controles": [
+        {
+          "nombre": "Pruebas positivas y negativas obligatorias",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Calibrar",
+      "pregunta": "¿Qué umbral?",
+      "si_falla": "saturación o ceguera.",
+      "controles": [
+        {
+          "nombre": "Umbral y ventana desde línea base",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Versionar",
+      "pregunta": "¿Qué regla alertó?",
+      "si_falla": "cambios sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Regla versionada",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se alertó?",
+      "si_falla": "sin evidencia.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Fuente que deja de enviar eventos y la regla se calla",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Eventos mal normalizados que evaden la regla",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se sabe qué versión de la regla alertó",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Exceso de falsos positivos satura al SOC",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

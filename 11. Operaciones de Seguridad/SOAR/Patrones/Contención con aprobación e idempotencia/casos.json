@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica action_id, device_id, action y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Webhook repetido",
+      "preparacion": "Enviar dos veces el mismo webhook de laboratorio",
+      "criterio": "La segunda no ejecuta",
+      "evidencia": "Registro del orquestador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Idempotencia por caso, acción y activo"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica action_id, device_id, action y F04 queda correlacionado."
+        "Enviar dos veces el mismo webhook de laboratorio.",
+        "Esperado: la segunda vez no ejecuta la acción."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Webhook repetido para misma acción",
-      "preparacion": "Webhook repetido para misma acción",
-      "criterio": "No repetir efecto; devolver estado previo o reconciliar",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acción sin aprobación",
+      "preparacion": "Pedir una acción de alto impacto sin aprobación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del orquestador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aprobación según impacto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No repetir efecto; devolver estado previo o reconciliar"
+        "Pedir la contención de un activo crítico de laboratorio sin aprobación.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "EDR sin respuesta",
+      "preparacion": "Simular que el EDR no responde",
+      "criterio": "Se reintenta con límite y se alerta",
+      "evidencia": "Registro del orquestador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Tiempo de espera según contexto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Simular que el EDR de laboratorio no responde.",
+        "Esperado: reintentos limitados y alerta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

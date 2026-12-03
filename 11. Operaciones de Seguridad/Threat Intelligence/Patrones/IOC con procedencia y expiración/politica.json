@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "expired mantiene el valor propuesto",
-      "ruta": "parametros.expired",
+      "descripcion": "Indicadores vencidos excluidos",
+      "ruta": "cti.expired",
       "operador": "eq",
       "valor": "exclude",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "RA-3"
     },
     {
-      "descripcion": "automatic_blocking mantiene el valor propuesto",
-      "ruta": "parametros.automatic_blocking",
+      "descripcion": "Bloqueo automático con política separada",
+      "ruta": "cti.automatic_blocking",
       "operador": "eq",
       "valor": "separate-policy",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-4"
     },
     {
-      "descripcion": "source_provenance mantiene el valor propuesto",
-      "ruta": "parametros.source_provenance",
+      "descripcion": "Procedencia de la fuente obligatoria",
+      "ruta": "cti.source_provenance",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

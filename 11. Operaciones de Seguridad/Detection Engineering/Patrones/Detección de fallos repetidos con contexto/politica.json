@@ -1,25 +1,43 @@
 {
   "reglas": [
     {
-      "descripcion": "lab_threshold mantiene el valor propuesto",
-      "ruta": "parametros.lab_threshold",
-      "operador": "eq",
-      "valor": "5",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "descripcion": "Umbral y ventana desde línea base",
+      "ruta": "detection.lab_threshold",
+      "operador": "entre",
+      "valor": [
+        2,
+        50
+      ],
+      "fuente": "SI-4"
     },
     {
-      "descripcion": "lab_window_seconds mantiene el valor propuesto",
-      "ruta": "parametros.lab_window_seconds",
-      "operador": "eq",
-      "valor": "300",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
-    },
-    {
-      "descripcion": "baseline_tuning mantiene el valor propuesto",
-      "ruta": "parametros.baseline_tuning",
+      "descripcion": "Pruebas positivas y negativas obligatorias",
+      "ruta": "detection.tests",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Regla versionada",
+      "ruta": "detection.versioning",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }
