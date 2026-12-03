@@ -1,91 +1,202 @@
 # Due diligence de SaaS crítico
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. La profundidad de la evaluación de un proveedor depende de su criticidad, con evidencia vigente e independiente y condiciones verificadas antes de adjudicar.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-03-DUE-DILIGENCE-DE-SAAS-CRITICO` (capacidad `CAP-03-EVALUACION-DE-PROVEEDORES`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Clasificación por criticidad, evidencia vigente, independencia de la evidencia, aprobación delegada y condiciones antes de la adjudicación |
+| Fuera de alcance | Gestión continua del proveedor tras la contratación |
 
 ## Aplicabilidad
 
-Escenario de evaluación de proveedores que involucra **Solicitante y proveedor**, **Evaluador de terceros** y **Decisión de contratación**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** se va a contratar un servicio SaaS que tratará datos o soportará procesos críticos y hay que decidir con base en evidencia.
+
+**No lo uses (o adáptalo) cuando:** el servicio no trata datos ni soporta procesos relevantes.
+
+## El recorrido de una petición
+
+<!-- atlas:diagrama -->
+**El problema.** Se contrata un SaaS crítico con un cuestionario autocompletado por el proveedor. Un año después falla durante dos días y nadie sabe si existe un plan de recuperación; el informe de seguridad que presentó tenía tres años de antigüedad.
+
+**La idea.** El solicitante y el proveedor aportan cuestionario y evidencia con acceso restringido. El evaluador verifica alcance, vigencia, independencia y responsabilidad compartida según la criticidad. El informe de condiciones llega a Compras, que comprueba que se cumplan antes de adjudicar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph S1["1 · Clasificar"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Nivel por criticidad"]:::ctl
+  sp1 ~~~ c1_1
+ end
+ subgraph S2["2 · Pedir evidencia"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Vigencia de la evidencia"]:::ctl
+  sp2 ~~~ c2_1
+ end
+ subgraph S3["3 · Condicionar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Aprobación delegada"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Adjudicar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v04" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["La evidencia es antigua o no independiente"]:::amen
+  g1_2["Se evalúa a todos con la misma profundidad"]:::amen
+  g1_3["Se adjudica sin cumplir las condiciones"]:::amen
+  g1_4["No hay evidencia de recuperación del servicio crítico"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · SR-6"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · RA-3(1)"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · SA-9"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · SA-4"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · SR-5"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/03.%20Seguridad%20de%20Terceros/Evaluaci%C3%B3n%20de%20Proveedores/Patrones/Due%20diligence%20de%20SaaS%20cr%C3%ADtico/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Clasificar** — _¿Qué tan crítico es?_<br>Si falla: evaluaciones inadecuadas.
+- **2 · Pedir evidencia** — _¿Vigente e independiente?_<br>Si falla: evidencia vencida.
+- **3 · Condicionar** — _¿Qué falta?_<br>Si falla: riesgos ignorados.
+- **4 · Adjudicar** — _¿Se cumplió?_<br>Si falla: contratar sin condiciones.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Clasificar | Nivel por criticidad | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Pedir evidencia | Vigencia de la evidencia | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Condicionar | Aprobación delegada | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Adjudicar | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
+
+**Riesgos cubiertos:** [La evidencia es antigua o no independiente](Validacion.md#v02) · [Se evalúa a todos con la misma profundidad](Validacion.md#v01) · [Se adjudica sin cumplir las condiciones](Validacion.md#v03) · [No hay evidencia de recuperación del servicio crítico](Validacion.md#v02)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · SR-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · RA-3(1)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SA-9](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SA-4](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SR-5](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
 
 ## Arquitectura
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
 
 <!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+**1. El recorrido**
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+El proveedor aporta evidencia (F01) y el evaluador emite condiciones (F02).
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Solicitante y proveedor"]
+ subgraph ORI["Solicitante y proveedor<br/>&nbsp;"]
+  A["👤 Solicitante y proveedor<br/>aportan evidencia"]
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N3["Decisión de contratación"]
+ subgraph DEC["Evaluador<br/>&nbsp;"]
+  B["🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N2[("Evaluador de terceros")]
+ subgraph DST["Decisión<br/>&nbsp;"]
+  C[("⚙️ Decisión de contratación<br/>condiciones antes de adjudicar")]
  end
- N2 -->|"F02 · Informe de condiciones"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ A -->|"F01 · evidencia del proveedor"| B
+ B -->|"F02 · condiciones y adjudicación"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F02 | Evaluador de terceros → Decisión de contratación | Informe de condiciones | vendor_id, risk_id, condition, status | pendiente: la clasifica el dueño del dato | Compras verifica condiciones antes de adjudicación |
-| F03 | Evaluador de terceros → Solicitante y proveedor | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Solicitante y proveedor → Evaluador de terceros | Cuestionario y evidencias con acceso restringido | vendor_id, service_id, data_class, subprocessor_ref | 🔒 interno | El evaluador verifica alcance, vigencia, independencia de la evidencia y responsabilidad compartida. |
+| F02 | Evaluador de terceros → Decisión de contratación | Informe de condiciones | vendor_id, risk_id, condition, status | 🔒 interno | Compras verifica las condiciones antes de adjudicar. |
+| F03 | Evaluador de terceros → Solicitante y proveedor | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Solicitante y proveedor"]
+ subgraph DEC["Evaluador<br/>&nbsp;"]
+  B["🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N2[("Evaluador de terceros")]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N1 -.->|"F01 · Cuestionario y evidencias con acces…"| N2
- N2 -.->|"F04 · approved audit channel"| N4
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Solicitante y proveedor → Evaluador de terceros | Cuestionario y evidencias con acceso restringido | vendor_id, service_id, data_class, subprocessor_ref | pendiente: la clasifica el dueño del dato | Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades |
-| F04 | Evaluador de terceros → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Evaluador de terceros → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea punteada naranja = telemetría · línea continua = flujo de la petición; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -95,142 +206,130 @@ sequenceDiagram
  participant A as Solicitante y proveedor
  participant B as Evaluador de terceros
  participant C as Decisión de contratación
- participant E as Registro protegido
- A->>B: F01 vendor_id, service_id, data_class, subprocessor_ref
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 vendor_id, risk_id, condition, status
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 cuestionario y evidencias con acceso restringido
+ B->>B: Verificar alcance, vigencia, independencia de la evidencia y responsabilidad compartida
+ alt Autorizado
+ B->>C: F02 informe de condiciones
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| No existe evidencia de recuperación del servicio crítico | Condicionar aprobación o elevar riesgo; no marcar control verificado |
-| Datos o contexto alterados | Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades |
-| Ejecución fuera de permiso | Compras verifica condiciones antes de adjudicación |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | T · Manipulación | La evidencia es antigua o no independiente | Vigencia de la evidencia contextual | Vigencia de la evidencia | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F01 | I · Divulgación de información | Se evalúa a todos con la misma profundidad | Clasificación por criticidad | Nivel por criticidad | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F02 | E · Elevación de privilegios | Se adjudica sin cumplir las condiciones | Condiciones verificadas antes de adjudicar | Aprobación delegada | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F02 | R · Repudio | No hay evidencia de recuperación del servicio crítico | Evidencia de recuperación exigida | Vigencia de la evidencia | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Solicitante y proveedor → Evaluador de terceros | Cuestionario y evidencias con acceso restringido | vendor_id, service_id, data_class, subprocessor_ref | pendiente: la clasifica el dueño del dato | Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades |
-| F02 | Evaluador de terceros → Decisión de contratación | Informe de condiciones | vendor_id, risk_id, condition, status | pendiente: la clasifica el dueño del dato | Compras verifica condiciones antes de adjudicación |
-| F03 | Evaluador de terceros → Solicitante y proveedor | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Evaluador de terceros → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Solicitante y proveedor → Evaluador de terceros | Cuestionario y evidencias con acceso restringido | vendor_id, service_id, data_class, subprocessor_ref | 🔒 interno | El evaluador verifica alcance, vigencia, independencia de la evidencia y responsabilidad compartida. |
+| F02 | Evaluador de terceros → Decisión de contratación | Informe de condiciones | vendor_id, risk_id, condition, status | 🔒 interno | Compras verifica las condiciones antes de adjudicar. |
+| F03 | Evaluador de terceros → Solicitante y proveedor | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Evaluador de terceros → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "vendor_id": "V-001",
-  "service_id": "S-01",
-  "data_class": "restricted",
-  "subprocessor_ref": "SP-01"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "vendor_id": "V-001",
-  "risk_id": "R-01",
-  "condition": "restore-evidence",
-  "status": "conditional"
-}
+{"vendor_id": "V-01", "service_id": "S-01", "data_class": "confidencial", "subprocessor_ref": "SP-01", "risk_id": "R-01", "condition": "plan de recuperación", "status": "pendiente"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| tier | `criticality-based` | Evaluador de terceros | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| evidence_freshness | `contextual` | Evaluador de terceros | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| approval | `delegated` | Evaluador de terceros | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Nivel por criticidad | `por criticidad` | Evaluador de terceros | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SR-6: Supplier Assessments and Reviews; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · RA-3(1): Supply Chain Risk Assessment | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Vigencia de la evidencia | `según criticidad` | Evaluador de terceros | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SR-6: Supplier Assessments and Reviews; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SA-9: External System Services | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Aprobación delegada | `por criticidad` | Decisión de contratación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SA-4: Acquisition Process; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SR-5: Acquisition Strategies, Tools, and Methods | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Nivel por criticidad | `por criticidad` | la profundidad de la evaluación depende de la criticidad del servicio y de los datos | Evaluar de más o de menos. | Una clasificación inexacta distorsiona el esfuerzo. | V01 |
+| Vigencia de la evidencia | `según criticidad` | la evidencia debe estar vigente y proceder de una fuente independiente cuando el servicio es crítico | Decisiones basadas en información vencida. | Exigir evidencia muy reciente puede ser impracticable para algunos proveedores. | V02 |
+| Aprobación delegada | `por criticidad` | la aprobación sigue la criticidad y las condiciones se verifican antes de adjudicar | Se contrata sin autoridad o sin condiciones cumplidas. | Una aprobación muy alta retrasa contratos de bajo riesgo. | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V04 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Evaluador de terceros | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · No existe evidencia de recuperación del…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Decisión de contratación | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · No existe evidencia de recuperación del…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Evaluador de terceros | [Parámetros del componente](config.yaml) | [Nivel por criticidad](Validacion.md#v01)<br>[Vigencia de la evidencia](Validacion.md#v02) |
+| Decisión de contratación | [Parámetros del componente](config.yaml) | [Aprobación delegada](Validacion.md#v03) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades
-- **Destino:** Compras verifica condiciones antes de adjudicación
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Condicionar aprobación o elevar riesgo; no marcar control verificado
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Condicionar aprobación o elevar riesgo; no marcar control verificado"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de vendor_id, service_id, data_class, subprocessor_ref y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de vendor_id, risk_id, condition, status?
-- ¿Qué valor y qué autoridad justifican tier, evidence_freshness, approval?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Proveedor que se niega a compartir evidencia: se escala el riesgo.
+- Subencargado desconocido: se pide el listado.
+- Urgencia comercial: aprobación extraordinaria con plazo.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Clasificar los servicios por criticidad.
+2. Definir la vigencia de la evidencia.
+3. Integrar con Compras.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en catálogo NIST SP 800-53 Rev. 5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SR-6: Supplier Assessments and Reviews. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): RA-3(1): Supply Chain Risk Assessment. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SA-9: External System Services. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SA-4: Acquisition Process. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SR-5: Acquisition Strategies, Tools, and Methods. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

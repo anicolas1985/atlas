@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un proveedor SaaS sufre una brecha. Avisa por correo a una persona que ya no trabaja en la organización. El mismo aviso llega tres veces por distintos canales y nadie lo asocia. Pasan cinco días hasta que alguien nota el impacto.",
+    "idea": "El proveedor notifica por un webhook autenticado o por el canal del contrato. El gestor comprueba el proveedor, la integridad, los duplicados y el SLA. Se escala al SOC y al dueño de negocio, con el plazo que fija el contrato; si el canal primario no responde, se usa un contacto alternativo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Recibir",
+      "pregunta": "¿Es auténtico?",
+      "si_falla": "avisos falsos.",
+      "controles": [
+        {
+          "nombre": "Canal de notificación contractual",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Deduplicar",
+      "pregunta": "¿Ya lo teníamos?",
+      "si_falla": "duplicación.",
+      "controles": [
+        {
+          "nombre": "Clave de deduplicación",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Escalar",
+      "pregunta": "¿Cuánto tiempo hay?",
+      "si_falla": "plazos perdidos.",
+      "controles": [
+        {
+          "nombre": "Contacto alternativo obligatorio",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Cuándo avisaron?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un tercero falsifica una notificación del proveedor",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "La misma notificación llega varias veces",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El canal primario del proveedor no responde",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "No se sabe cuándo se avisó",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SR-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

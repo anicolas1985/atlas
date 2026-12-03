@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica exercise_id, reported, elapsed_seconds, cohort y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Destinatario fuera",
+      "preparacion": "Incluir a un usuario fuera de la cohorte",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la plataforma",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cohorte aprobada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica exercise_id, reported, elapsed_seconds, cohort y F04 queda correlacionado."
+        "Incluir en un ejercicio de laboratorio a un destinatario fuera de la cohorte.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Persona reporta mensaje simulado",
-      "preparacion": "Persona reporta mensaje simulado",
-      "criterio": "Confirmar recepción y medir reporte sin capturar credenciales",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Formulario de credenciales",
+      "preparacion": "Enviar contraseñas de laboratorio al formulario del ejercicio",
+      "criterio": "No se almacenan",
+      "evidencia": "Registro de la plataforma",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Captura de credenciales deshabilitada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Confirmar recepción y medir reporte sin capturar credenciales"
+        "Ingresar una contraseña de laboratorio en el formulario del ejercicio.",
+        "Esperado: no se almacena."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Datos vencidos",
+      "preparacion": "Revisar los datos individuales tras vencer su retención",
+      "criterio": "Se eliminan",
+      "evidencia": "Registro del gestor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Retención definida por finalidad"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Revisar los datos individuales de un ejercicio de laboratorio tras su retención.",
+        "Esperado: se eliminaron."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

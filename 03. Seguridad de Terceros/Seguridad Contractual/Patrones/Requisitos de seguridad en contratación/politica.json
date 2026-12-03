@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "notification_deadline mantiene el valor propuesto",
-      "ruta": "parametros.notification_deadline",
+      "descripcion": "Plazo de notificación definido en el contrato",
+      "ruta": "contract.notification_deadline",
       "operador": "eq",
       "valor": "contract-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SR-8"
     },
     {
-      "descripcion": "audit_rights mantiene el valor propuesto",
-      "ruta": "parametros.audit_rights",
+      "descripcion": "Derechos de auditoría revisados",
+      "ruta": "contract.audit_rights",
       "operador": "eq",
       "valor": "reviewed",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-9"
     },
     {
-      "descripcion": "exit_plan mantiene el valor propuesto",
-      "ruta": "parametros.exit_plan",
+      "descripcion": "Plan de salida exigido si es crítico",
+      "ruta": "contract.exit_plan",
       "operador": "eq",
       "valor": "required-if-critical",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Plataforma",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Plataforma de formación"
+          "id": "A",
+          "nombre": "👤 Plataforma de formación<br/>envía el ejercicio"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Canal de reporte",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Canal de reporte"
+          "id": "B",
+          "nombre": "🛡️ Canal de reporte<br/>destinatarios autorizados"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Gestor de aprendizaje",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Gestor de aprendizaje<br/>resultados agregados",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Gestor de aprendizaje",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Correo de ejercicio y reporte inter…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "ejercicio y reporte",
       "vista": "principal",
       "interfaz": "Correo de ejercicio y reporte interno",
       "campos": "exercise_id, recipient_ref, template_id, event",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Plataforma valida destinatarios autorizados y no pide contraseñas; canal etiqueta ejercicio",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "La plataforma valida destinatarios autorizados y no pide contraseñas; el canal está etiquetado.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El ejercicio captura credenciales reales",
+          "mitigacion": "Captura de credenciales deshabilitada",
+          "parametros": [
+            "Captura de credenciales deshabilitada"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se envía a personas fuera de la cohorte",
+          "mitigacion": "Cohorte aprobada",
+          "parametros": [
+            "Cohorte aprobada"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Registro agregado de aprendizaje",
-      "vista": "telemetria",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "aprendizaje agregado",
+      "vista": "principal",
       "interfaz": "Registro agregado de aprendizaje",
       "campos": "exercise_id, reported, elapsed_seconds, cohort",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Analista separa identidades de agregados y restringe acceso",
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista separa las identidades de los agregados y restringe el acceso.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Se publican nombres de quienes fallaron",
+          "mitigacion": "Resultados agregados, sin identidades",
+          "parametros": [
+            "Retención definida por finalidad"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Se usan datos para sancionar",
+          "mitigacion": "Uso solo para formación",
+          "parametros": [
+            "Retención definida por finalidad"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "La plataforma envía el ejercicio (F01) y los reportes alimentan el aprendizaje agregado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

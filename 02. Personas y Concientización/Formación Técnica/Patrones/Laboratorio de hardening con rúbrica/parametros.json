@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Laboratorio aislado",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Red aislada del laboratorio",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · El entorno intenta alcanzar producción",
+          "nombre": "Datos sintéticos",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,120 @@
       "nombre": "Evaluador de competencia",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · El entorno intenta alcanzar producción",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Rúbrica versionada",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "network",
-      "valor": "isolated",
+      "nombre": "Red aislada del laboratorio",
+      "valor": "aislada",
       "componente": "Laboratorio aislado",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: Boundary Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-3: Role-based Training",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el laboratorio no tiene conectividad hacia producción ni hacia datos reales",
+      "riesgo_laxo": "Un ejercicio alcanza sistemas reales.",
+      "riesgo_estricto": "El aislamiento total impide practicar integraciones reales."
     },
     {
-      "nombre": "dataset",
-      "valor": "synthetic",
+      "nombre": "Datos sintéticos",
+      "valor": "sintéticos",
       "componente": "Laboratorio aislado",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-3(2): Use of Live or Operational Data",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el laboratorio solo contiene datos generados",
+      "riesgo_laxo": "Datos reales en manos de todos los asistentes.",
+      "riesgo_estricto": "Los datos sintéticos pueden ser menos realistas."
     },
     {
-      "nombre": "rubric",
-      "valor": "versioned",
-      "componente": "Laboratorio aislado",
-      "fundamento": [],
+      "nombre": "Rúbrica versionada",
+      "valor": "versionada",
+      "componente": "Evaluador de competencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-3: Role-based Training",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: Training Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la rúbrica tiene versión y la evaluación se reproduce con ella",
+      "riesgo_laxo": "Evaluaciones inconsistentes y no comparables.",
+      "riesgo_estricto": "Cambiar la rúbrica a menudo impide comparar cohortes."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

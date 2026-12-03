@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica finding_id, owner, action, decision_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Hallazgo sin ruta",
+      "preparacion": "Cerrar un hallazgo de laboratorio sin escalarlo",
+      "criterio": "No se permite",
+      "evidencia": "Registro del ticket",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Ruta de escalamiento"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica finding_id, owner, action, decision_ref y F04 queda correlacionado."
+        "Intentar cerrar un hallazgo de laboratorio sin pasar por la ruta.",
+        "Esperado: no se permite."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Champion intenta cerrar riesgo sin autoridad",
-      "preparacion": "Champion intenta cerrar riesgo sin autoridad",
-      "criterio": "Mantener abierto y escalar decisión",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Aceptación del champion",
+      "preparacion": "Intentar que un champion acepte un riesgo de laboratorio",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del ticket",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aceptación por autoridad delegada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Mantener abierto y escalar decisión"
+        "Intentar que un champion acepte un riesgo de laboratorio.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cierre sin retest",
+      "preparacion": "Cerrar un hallazgo de laboratorio sin retest",
+      "criterio": "No se permite",
+      "evidencia": "Registro del backlog",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cierre con nueva prueba"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar cerrar un hallazgo de laboratorio sin repetir la prueba.",
+        "Esperado: no se permite."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

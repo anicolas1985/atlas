@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "tier mantiene el valor propuesto",
-      "ruta": "parametros.tier",
+      "descripcion": "Nivel por criticidad",
+      "ruta": "vendor.tier",
       "operador": "eq",
       "valor": "criticality-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SR-6"
     },
     {
-      "descripcion": "evidence_freshness mantiene el valor propuesto",
-      "ruta": "parametros.evidence_freshness",
+      "descripcion": "Vigencia de la evidencia",
+      "ruta": "vendor.evidence_freshness",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SR-6"
     },
     {
-      "descripcion": "approval mantiene el valor propuesto",
-      "ruta": "parametros.approval",
+      "descripcion": "Aprobación delegada",
+      "ruta": "vendor.approval",
       "operador": "eq",
       "valor": "delegated",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

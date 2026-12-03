@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "network mantiene el valor propuesto",
-      "ruta": "parametros.network",
+      "descripcion": "Red aislada del laboratorio",
+      "ruta": "training.network",
       "operador": "eq",
       "valor": "isolated",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7"
     },
     {
-      "descripcion": "dataset mantiene el valor propuesto",
-      "ruta": "parametros.dataset",
+      "descripcion": "Datos sintéticos",
+      "ruta": "training.dataset",
       "operador": "eq",
       "valor": "synthetic",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-3(2)"
     },
     {
-      "descripcion": "rubric mantiene el valor propuesto",
-      "ruta": "parametros.rubric",
+      "descripcion": "Rúbrica versionada",
+      "ruta": "training.rubric",
       "operador": "eq",
       "valor": "versioned",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AT-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Evaluador de terceros",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Nivel por criticidad",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · No existe evidencia de recuperación del…",
+          "nombre": "Vigencia de la evidencia",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,120 @@
       "nombre": "Decisión de contratación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · No existe evidencia de recuperación del…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Aprobación delegada",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "tier",
-      "valor": "criticality-based",
+      "nombre": "Nivel por criticidad",
+      "valor": "por criticidad",
       "componente": "Evaluador de terceros",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-6: Supplier Assessments and Reviews",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3(1): Supply Chain Risk Assessment",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la profundidad de la evaluación depende de la criticidad del servicio y de los datos",
+      "riesgo_laxo": "Evaluar de más o de menos.",
+      "riesgo_estricto": "Una clasificación inexacta distorsiona el esfuerzo."
     },
     {
-      "nombre": "evidence_freshness",
-      "valor": "contextual",
+      "nombre": "Vigencia de la evidencia",
+      "valor": "según criticidad",
       "componente": "Evaluador de terceros",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-6: Supplier Assessments and Reviews",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-9: External System Services",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "la evidencia debe estar vigente y proceder de una fuente independiente cuando el servicio es crítico",
+      "riesgo_laxo": "Decisiones basadas en información vencida.",
+      "riesgo_estricto": "Exigir evidencia muy reciente puede ser impracticable para algunos proveedores."
     },
     {
-      "nombre": "approval",
-      "valor": "delegated",
-      "componente": "Evaluador de terceros",
-      "fundamento": [],
+      "nombre": "Aprobación delegada",
+      "valor": "por criticidad",
+      "componente": "Decisión de contratación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-4: Acquisition Process",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-5: Acquisition Strategies, Tools, and Methods",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "la aprobación sigue la criticidad y las condiciones se verifican antes de adjudicar",
+      "riesgo_laxo": "Se contrata sin autoridad o sin condiciones cumplidas.",
+      "riesgo_estricto": "Una aprobación muy alta retrasa contratos de bajo riesgo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

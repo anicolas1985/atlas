@@ -1,80 +1,142 @@
 {
-  "borrador": true,
   "componentes": [
     {
-      "nombre": "Analista autorizado",
+      "nombre": "Responsable de intervención",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Sanciones automáticas deshabilitadas",
           "enlace": "Validacion.md#v01"
-        },
+        }
+      ]
+    },
+    {
+      "nombre": "Analista autorizado",
+      "artefactos": [
         {
-          "nombre": "V02 · Se recibe una señal ambigua sin corrobo…",
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Acceso por necesidad",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Retención definida por finalidad",
           "enlace": "Validacion.md#v03"
         }
       ]
     },
     {
-      "nombre": "Responsable de intervención",
+      "nombre": "Registro protegido",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Se recibe una señal ambigua sin corrobo…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "automated_sanctions",
-      "valor": "disabled",
-      "componente": "Analista autorizado",
-      "fundamento": [],
+      "nombre": "Sanciones automáticas deshabilitadas",
+      "valor": "deshabilitadas",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PS-8: Personnel Sanctions",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-12: Insider Threat Program",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "ninguna señal produce una sanción sin revisión humana",
+      "riesgo_laxo": "Decisiones injustas basadas en señales ambiguas.",
+      "riesgo_estricto": "Eliminar la automatización retrasa la respuesta ante un riesgo real."
     },
     {
-      "nombre": "access",
-      "valor": "need-to-know",
+      "nombre": "Acceso por necesidad",
+      "valor": "por necesidad",
       "componente": "Analista autorizado",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: Least Privilege",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-12: Insider Threat Program",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "solo roles definidos acceden a las señales y a los expedientes",
+      "riesgo_laxo": "Información sobre personas visible a muchos.",
+      "riesgo_estricto": "Un acceso muy estrecho concentra el riesgo en pocas personas."
     },
     {
-      "nombre": "retention",
-      "valor": "purpose-defined",
+      "nombre": "Retención definida por finalidad",
+      "valor": "según finalidad",
       "componente": "Analista autorizado",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PS-4: Personnel Termination",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "los expedientes se conservan solo mientras sirven a su finalidad",
+      "riesgo_laxo": "Se acumula información sensible sobre personas.",
+      "riesgo_estricto": "Retener poco limita el análisis de patrones."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

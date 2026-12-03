@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
-      "nombre": "Canal de reporte",
+      "nombre": "Plataforma de formación",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Cohorte aprobada",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Persona reporta mensaje simulado",
+          "nombre": "Captura de credenciales deshabilitada",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,115 @@
       "nombre": "Gestor de aprendizaje",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Persona reporta mensaje simulado",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Retención definida por finalidad",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "scope",
-      "valor": "approved-cohort",
-      "componente": "Canal de reporte",
-      "fundamento": [],
+      "nombre": "Cohorte aprobada",
+      "valor": "aprobada",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-2: Literacy Training and Awareness",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-2(1): Practical Exercises",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cada ejercicio se dirige solo a una cohorte autorizada previamente",
+      "riesgo_laxo": "Se simula contra quien no corresponde.",
+      "riesgo_estricto": "Cohortes muy pequeñas permiten identificar a las personas."
     },
     {
-      "nombre": "credential_collection",
-      "valor": "disabled",
-      "componente": "Canal de reporte",
-      "fundamento": [],
+      "nombre": "Captura de credenciales deshabilitada",
+      "valor": "deshabilitada",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-2(3): Social Engineering and Mining",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "las plantillas no solicitan ni almacenan contraseñas reales",
+      "riesgo_laxo": "Credenciales reales quedan expuestas.",
+      "riesgo_estricto": "Un ejercicio sin captura mide menos fielmente el engaño completo."
     },
     {
-      "nombre": "retention",
-      "valor": "purpose-defined",
-      "componente": "Canal de reporte",
-      "fundamento": [],
+      "nombre": "Retención definida por finalidad",
+      "valor": "según finalidad",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: Training Records",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: Information Management and Retention",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "los datos del ejercicio se conservan solo lo necesario y de forma agregada",
+      "riesgo_laxo": "Se acumulan datos que permiten perfilar personas.",
+      "riesgo_estricto": "Retener poco impide ver la evolución en el tiempo."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

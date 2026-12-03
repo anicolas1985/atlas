@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica lab_id, test_id, result, evidence_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Salida a producción",
+      "preparacion": "Intentar alcanzar un sistema de producción desde el laboratorio",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro de red",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Red aislada del laboratorio"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica lab_id, test_id, result, evidence_ref y F04 queda correlacionado."
+        "Intentar una conexión de laboratorio hacia un sistema de producción.",
+        "Esperado: se bloquea."
       ]
     },
     {
       "id": "V02",
-      "titulo": "El entorno intenta alcanzar producción",
-      "preparacion": "El entorno intenta alcanzar producción",
-      "criterio": "Detener ejercicio y bloquear ruta",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Dato real",
+      "preparacion": "Cargar un dato real marcado en el laboratorio",
+      "criterio": "Se detecta y rechaza",
+      "evidencia": "Registro del laboratorio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Datos sintéticos"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detener ejercicio y bloquear ruta"
+        "Cargar un dato marcado como real en el laboratorio.",
+        "Esperado: se detecta y rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Sin versión",
+      "preparacion": "Cargar un resultado sin versión de rúbrica",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del evaluador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Rúbrica versionada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Cargar un resultado de laboratorio sin versión de rúbrica.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]
