@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "adr_state mantiene el valor propuesto",
-      "ruta": "parametros.adr_state",
+      "descripcion": "Estados del ADR",
+      "ruta": "adr.state",
       "operador": "eq",
       "valor": "proposed-approved-superseded",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PL-8"
     },
     {
-      "descripcion": "review_trigger mantiene el valor propuesto",
-      "ruta": "parametros.review_trigger",
+      "descripcion": "Disparador de revisión",
+      "ruta": "adr.review_trigger",
       "operador": "eq",
       "valor": "trust-boundary-change",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SA-8"
     },
     {
-      "descripcion": "approval mantiene el valor propuesto",
-      "ruta": "parametros.approval",
+      "descripcion": "Aprobación obligatoria",
+      "ruta": "adr.approval",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PL-8"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

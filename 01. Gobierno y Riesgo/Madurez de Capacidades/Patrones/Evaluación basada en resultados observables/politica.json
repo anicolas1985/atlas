@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "rubric_version mantiene el valor propuesto",
-      "ruta": "parametros.rubric_version",
+      "descripcion": "Rúbrica versionada",
+      "ruta": "maturity.rubric_version",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-2"
     },
     {
-      "descripcion": "sample_scope mantiene el valor propuesto",
-      "ruta": "parametros.sample_scope",
+      "descripcion": "Muestra declarada",
+      "ruta": "maturity.sample_scope",
       "operador": "eq",
       "valor": "declared",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-2"
     },
     {
-      "descripcion": "missing_evidence mantiene el valor propuesto",
-      "ruta": "parametros.missing_evidence",
+      "descripcion": "Evidencia no presentada = no demostrado",
+      "ruta": "maturity.missing_evidence",
       "operador": "eq",
       "valor": "not-demonstrated",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

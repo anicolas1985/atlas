@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Evaluador independiente",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Rúbrica versionada",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Solo hay diagrama sin prueba de operaci…",
+          "nombre": "Muestra declarada",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,115 @@
       "nombre": "Registro de brechas",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Solo hay diagrama sin prueba de operaci…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Evidencia no presentada = no demostrado",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "rubric_version",
-      "valor": "required",
+      "nombre": "Rúbrica versionada",
+      "valor": "versionada",
       "componente": "Evaluador independiente",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: Control Assessments",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-6: Measures of Performance",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "la rúbrica tiene versión, y toda evaluación indica con cuál se hizo",
+      "riesgo_laxo": "Resultados que no se pueden comparar en el tiempo.",
+      "riesgo_estricto": "Cambiar la rúbrica a menudo rompe las comparaciones."
     },
     {
-      "nombre": "sample_scope",
-      "valor": "declared",
+      "nombre": "Muestra declarada",
+      "valor": "declarada",
       "componente": "Evaluador independiente",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: Control Assessments",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "la evaluación declara qué muestra y qué período revisó",
+      "riesgo_laxo": "Una muestra sesgada oculta los problemas.",
+      "riesgo_estricto": "Muestras grandes aumentan el costo de la evaluación."
     },
     {
-      "nombre": "missing_evidence",
-      "valor": "not-demonstrated",
-      "componente": "Evaluador independiente",
-      "fundamento": [],
+      "nombre": "Evidencia no presentada = no demostrado",
+      "valor": "no demostrado",
+      "componente": "Registro de brechas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: Control Assessments",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: Plan of Action and Milestones",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "lo que no tiene evidencia se califica como no demostrado, no como cumplido",
+      "riesgo_laxo": "Se infla la madurez con afirmaciones.",
+      "riesgo_estricto": "Ser estricto puede desmotivar; se compensa con plazos para aportar evidencia."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

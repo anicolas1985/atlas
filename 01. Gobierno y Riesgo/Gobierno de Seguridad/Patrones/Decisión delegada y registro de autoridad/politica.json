@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "delegation_registry mantiene el valor propuesto",
-      "ruta": "parametros.delegation_registry",
+      "descripcion": "Registro de delegaciones obligatorio",
+      "ruta": "governance.delegation_registry",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PM-2"
     },
     {
-      "descripcion": "approval_role mantiene el valor propuesto",
-      "ruta": "parametros.approval_role",
+      "descripcion": "Rol de aprobación definido por el mandato",
+      "ruta": "governance.approval_role",
       "operador": "eq",
       "valor": "mandate-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PM-2"
     },
     {
-      "descripcion": "review_date mantiene el valor propuesto",
-      "ruta": "parametros.review_date",
+      "descripcion": "Fecha de revisión obligatoria",
+      "ruta": "governance.review_date",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PM-1"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

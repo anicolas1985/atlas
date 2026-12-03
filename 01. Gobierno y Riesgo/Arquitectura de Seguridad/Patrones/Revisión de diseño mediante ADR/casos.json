@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica adr_id, status, decision, residual_risk y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Edición de decisión aprobada",
+      "preparacion": "Intentar reescribir un ADR aprobado de laboratorio",
+      "criterio": "Se exige un ADR nuevo que lo reemplace",
+      "evidencia": "Historial del repositorio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Estados del ADR"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica adr_id, status, decision, residual_risk y F04 queda correlacionado."
+        "Intentar modificar un ADR aprobado de laboratorio.",
+        "Esperado: se exige uno nuevo que lo reemplace."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Se agrega flujo externo sin revisión",
-      "preparacion": "Se agrega flujo externo sin revisión",
-      "criterio": "No declarar diseño aprobado; exigir actualización del DFD",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Flujo externo sin revisión",
+      "preparacion": "Agregar un flujo externo de laboratorio sin revisión",
+      "criterio": "Se bloquea el merge",
+      "evidencia": "Registro del pull request",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Disparador de revisión"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No declarar diseño aprobado; exigir actualización del DFD"
+        "Proponer un cambio de laboratorio con un flujo externo nuevo sin revisión.",
+        "Esperado: se bloquea hasta la revisión."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Autoaprobación",
+      "preparacion": "Aprobar un ADR de laboratorio por su propio autor",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del repositorio",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aprobación obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar que el autor apruebe su propio ADR de laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

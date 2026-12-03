@@ -1,0 +1,100 @@
+{
+  "historia": {
+    "problema": "El tablero dice que el noventa y ocho por ciento de los servidores tiene el agente instalado. Pero el denominador son solo los servidores que reportaron; los que nunca se registraron no aparecen. La cobertura real era sesenta por ciento.",
+    "idea": "El inventario y los colectores envían activos y señales de vida. El agregador deduplica por identificador de activo y contrasta la población con la ventana aprobada. El tablero muestra numerador, denominador, fecha de corte y faltantes; lo desconocido no se reemplaza por cero."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Inventariar",
+      "pregunta": "¿Cuántos activos existen?",
+      "si_falla": "denominador falso.",
+      "controles": [
+        {
+          "nombre": "Deduplicación por identificador de activo",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Recolectar",
+      "pregunta": "¿Quién reporta?",
+      "si_falla": "fuentes que desaparecen.",
+      "controles": [
+        {
+          "nombre": "Umbral de obsolescencia contextual",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Calcular",
+      "pregunta": "¿Con qué ventana?",
+      "si_falla": "datos mezclados.",
+      "controles": [
+        {
+          "nombre": "Ventana de medición aprobada",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Publicar",
+      "pregunta": "¿Qué falta?",
+      "si_falla": "ocultar lo desconocido.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Activos duplicados inflan la cobertura",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una fuente deja de reportar y desaparece del cálculo",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se informa cobertura sin denominador",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Se oculta lo desconocido",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

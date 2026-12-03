@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "window mantiene el valor propuesto",
-      "ruta": "parametros.window",
+      "descripcion": "Ventana de medición aprobada",
+      "ruta": "metrics.window",
       "operador": "eq",
       "valor": "approved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-7"
     },
     {
-      "descripcion": "stale_threshold mantiene el valor propuesto",
-      "ruta": "parametros.stale_threshold",
+      "descripcion": "Umbral de obsolescencia contextual",
+      "ruta": "metrics.stale_threshold",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-7"
     },
     {
-      "descripcion": "deduplicate_by mantiene el valor propuesto",
-      "ruta": "parametros.deduplicate_by",
+      "descripcion": "Deduplicación por identificador de activo",
+      "ruta": "metrics.deduplicate_by",
       "operador": "eq",
       "valor": "asset_id",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

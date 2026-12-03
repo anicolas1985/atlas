@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica metric_id, numerator, denominator, coverage, cutoff y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Corte distinto",
+      "preparacion": "Mezclar datos de dos cortes de laboratorio",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del agregador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Ventana de medición aprobada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica metric_id, numerator, denominator, coverage, cutoff y F04 queda correlacionado."
+        "Cargar datos de laboratorio con fechas de corte distintas.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Se retira una fuente del inventario",
-      "preparacion": "Se retira una fuente del inventario",
-      "criterio": "Mostrar cobertura incompleta y no extrapolar al universo",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Heartbeat vencido",
+      "preparacion": "Dejar vencer el heartbeat de un activo de laboratorio",
+      "criterio": "Se marca como obsoleto",
+      "evidencia": "Registro del agregador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Umbral de obsolescencia contextual"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Mostrar cobertura incompleta y no extrapolar al universo"
+        "Dejar que un activo de laboratorio supere el umbral sin reportar.",
+        "Esperado: se marca como obsoleto."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Activo duplicado",
+      "preparacion": "Cargar dos registros del mismo activo de laboratorio",
+      "criterio": "Se cuenta una vez",
+      "evidencia": "Registro del agregador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Deduplicación por identificador de activo"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Cargar dos registros del mismo activo de laboratorio.",
+        "Esperado: se cuenta una sola vez."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

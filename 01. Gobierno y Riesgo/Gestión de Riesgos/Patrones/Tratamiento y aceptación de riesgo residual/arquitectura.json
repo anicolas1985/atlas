@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Dueño",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Dueño de servicio"
+          "id": "A",
+          "nombre": "👤 Dueño de servicio<br/>describe el escenario"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Evaluación",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Evaluación de riesgo"
+          "id": "B",
+          "nombre": "🛡️ Evaluación de riesgo<br/>escala, activo, controles"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Registro",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro y tratamiento<br/>tratamiento y aceptación",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Registro y tratamiento",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Formulario estructurado",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "evaluación",
       "vista": "principal",
       "interfaz": "Formulario estructurado",
       "campos": "asset_id, scenario, impact, exposure",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas ordinales arbitrariamente",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Escalas distintas que no se pueden comparar",
+          "mitigacion": "Escala aprobada única",
+          "parametros": [
+            "Escala de riesgo aprobada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El riesgo no tiene dueño",
+          "mitigacion": "Dueño obligatorio del servicio",
+          "parametros": [
+            "Escala de riesgo aprobada"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Flujo de tratamiento",
-      "vista": "telemetria",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "tratamiento y aceptación",
+      "vista": "principal",
       "interfaz": "Flujo de tratamiento",
       "campos": "risk_id, residual_rating, treatment, acceptance_expiry",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Dueño y autoridad verifican riesgo residual y fecha de expiración",
+      "clasificacion": "🔒 interno",
+      "validacion": "El dueño y la autoridad verifican el riesgo residual y la fecha de expiración.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un riesgo crítico lo acepta quien no tiene autoridad",
+          "mitigacion": "Autoridad de aceptación delegada",
+          "parametros": [
+            "Autoridad de aceptación delegada"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un riesgo aceptado nunca se revisa",
+          "mitigacion": "Expiración obligatoria",
+          "parametros": [
+            "Expiración de la aceptación"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El dueño describe el riesgo (F01) y se trata o se acepta con expiración (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

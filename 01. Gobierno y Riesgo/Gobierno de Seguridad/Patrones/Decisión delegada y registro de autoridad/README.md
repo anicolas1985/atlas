@@ -1,87 +1,200 @@
 # Decisión delegada y registro de autoridad
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Cada decisión de seguridad la toma un comité o rol con mandato vigente, queda en un acta versionada y tiene fecha de revisión.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-01-DECISION-DELEGADA-Y-REGISTRO-DE-AUTORIDAD` (capacidad `CAP-01-GOBIERNO-DE-SEGURIDAD`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Mandato y delegación vigentes, quórum, conflictos de interés, acta versionada y fecha de revisión |
+| Fuera de alcance | Ejecución técnica de las decisiones |
 
 ## Aplicabilidad
 
-Escenario de gobierno de seguridad que involucra **Secretaría de gobierno**, **Comité con mandato** y **Registro de decisiones**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** las decisiones de seguridad se toman sin mandato claro o se aprueban por quien ya no tiene la autoridad.
+
+**No lo uses (o adáptalo) cuando:** la organización es muy pequeña y una persona decide todo.
+
+## El recorrido de una petición
+
+<!-- atlas:diagrama -->
+**El problema.** Una excepción de seguridad la aprobó un gerente que había cambiado de puesto tres meses atrás. Nadie revisó su vigencia. Cuando hay un incidente, se descubre que la decisión no estaba bajo su mandato y no se puede defender ante el regulador.
+
+**La idea.** La secretaría arma el expediente con la decisión, el alcance y el riesgo. Cotejó el mandato, la delegación, la vigencia y el quórum; los miembros declaran conflictos. La decisión queda en un acta versionada con responsable y fecha de revisión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph S1["1 · Verificar el mandato"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Registro de delegaciones obligatorio"]:::ctl
+  sp1 ~~~ c1_1
+ end
+ subgraph S2["2 · Decidir"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Rol de aprobación definido por el mandato"]:::ctl
+  sp2 ~~~ c2_1
+ end
+ subgraph S3["3 · Registrar"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Fecha de revisión obligatoria"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Revisar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v04" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Aprueba quien no tiene mandato vigente"]:::amen
+  g1_2["Se decide sin quórum"]:::amen
+  g1_3["Una decisión no se puede atribuir"]:::amen
+  g1_4["Una decisión envejece sin revisarse"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · PM-2"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · PM-1"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · PM-3"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · CA-2"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/01.%20Gobierno%20y%20Riesgo/Gobierno%20de%20Seguridad/Patrones/Decisi%C3%B3n%20delegada%20y%20registro%20de%20autoridad/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Verificar el mandato** — _¿Quién puede decidir?_<br>Si falla: aprobaciones sin autoridad.
+- **2 · Decidir** — _¿Con qué rol?_<br>Si falla: roles no autorizados.
+- **3 · Registrar** — _¿Queda el acta?_<br>Si falla: decisiones perdidas.
+- **4 · Revisar** — _¿Sigue vigente?_<br>Si falla: decisiones eternas.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Verificar el mandato | Registro de delegaciones obligatorio | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Decidir | Rol de aprobación definido por el mandato | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Registrar | Fecha de revisión obligatoria | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Revisar | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
+
+**Riesgos cubiertos:** [Aprueba quien no tiene mandato vigente](Validacion.md#v01) · [Se decide sin quórum](Validacion.md#v02) · [Una decisión no se puede atribuir](Validacion.md#v03) · [Una decisión envejece sin revisarse](Validacion.md#v03)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · PM-2](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · PM-1](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · PM-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · CA-2](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
 
 ## Arquitectura
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
 
 <!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+**1. El recorrido**
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+La secretaría presenta el expediente (F01) y el comité decide y registra (F02).
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Secretaría de gobierno"]
+ subgraph ORI["Secretaría<br/>&nbsp;"]
+  A["👤 Secretaría de gobierno<br/>arma el expediente"]
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Comité con mandato"]
+ subgraph DEC["Comité<br/>&nbsp;"]
+  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
  end
- N1 -->|"F01 · Expediente y flujo de aprobación"| N2
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph DST["Registro<br/>&nbsp;"]
+  C[("⚙️ Registro de decisiones<br/>acta versionada")]
+ end
+ A -->|"F01 · expediente"| B
+ B -->|"F02 · acta"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | pendiente: la clasifica el dueño del dato | Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos |
-| F03 | Comité con mandato → Secretaría de gobierno | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | 🔒 interno | La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos. |
+| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | 🔒 interno | El custodio comprueba que los aprobadores estén autorizados y preserva la versión. |
+| F03 | Comité con mandato → Secretaría de gobierno | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Comité con mandato"]
+ subgraph DEC["Comité<br/>&nbsp;"]
+  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N3[("Registro de decisiones")]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F02 · Acta versionada con control de acce…"| N3
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | pendiente: la clasifica el dueño del dato | Custodio comprueba aprobadores autorizados y preserva versión |
-| F04 | Comité con mandato → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Comité con mandato → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,142 +204,129 @@ sequenceDiagram
  participant A as Secretaría de gobierno
  participant B as Comité con mandato
  participant C as Registro de decisiones
- participant E as Registro protegido
- A->>B: F01 decision_id, scope, authority_ref, risk_ref
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 decision_id, status, owner, review_date
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 expediente y flujo de aprobación
+ B->>B: Cotejar mandato, delegación, vigencia y quórum; declarar conflictos
+ alt Autorizado
+ B->>C: F02 acta versionada con control de acceso
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Aprobador sin mandato vigente | Dejar decisión pendiente y escalar; no registrar aprobación |
-| Datos o contexto alterados | Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos |
-| Ejecución fuera de permiso | Custodio comprueba aprobadores autorizados y preserva versión |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | E · Elevación de privilegios | Aprueba quien no tiene mandato vigente | Registro de delegaciones | Registro de delegaciones obligatorio | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F01 | T · Manipulación | Se decide sin quórum | Quórum verificado | Rol de aprobación definido por el mandato | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | R · Repudio | Una decisión no se puede atribuir | Acta versionada | Fecha de revisión obligatoria | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F02 | D · Denegación de servicio | Una decisión envejece sin revisarse | Fecha de revisión | Fecha de revisión obligatoria | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | pendiente: la clasifica el dueño del dato | Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos |
-| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | pendiente: la clasifica el dueño del dato | Custodio comprueba aprobadores autorizados y preserva versión |
-| F03 | Comité con mandato → Secretaría de gobierno | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Comité con mandato → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | 🔒 interno | La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos. |
+| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | 🔒 interno | El custodio comprueba que los aprobadores estén autorizados y preserva la versión. |
+| F03 | Comité con mandato → Secretaría de gobierno | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Comité con mandato → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "decision_id": "D-001",
-  "scope": "api",
-  "authority_ref": "MAND-01",
-  "risk_ref": "R-07"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "decision_id": "D-001",
-  "status": "approved",
-  "owner": "role-security",
-  "review_date": "2030-06-01"
-}
+{"decision_id": "D-01", "scope": "excepción", "authority_ref": "MAN-01", "risk_ref": "R-01", "status": "approved", "review_date": "2030-01-01"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| delegation_registry | `required` | Comité con mandato | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| approval_role | `mandate-defined` | Comité con mandato | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| review_date | `required` | Comité con mandato | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Registro de delegaciones obligatorio | `requerido` | Comité con mandato | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM-2: Information Security Program Leadership Role; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM-1: Information Security Program Plan | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Rol de aprobación definido por el mandato | `definido por mandato` | Comité con mandato | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM-2: Information Security Program Leadership Role; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM-3: Information Security and Privacy Resources | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Fecha de revisión obligatoria | `obligatoria` | Registro de decisiones | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · PM-1: Information Security Program Plan; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CA-2: Control Assessments | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Registro de delegaciones obligatorio | `requerido` | existe un registro vigente de quién puede decidir qué y hasta cuándo | Delegaciones que nadie puede comprobar. | Mantener el registro cuesta trabajo continuo. | V01 |
+| Rol de aprobación definido por el mandato | `definido por mandato` | el rol que aprueba cada tipo de decisión surge del mandato, no de la costumbre | Se aprueba con roles no autorizados. | Un mandato muy rígido bloquea decisiones urgentes. | V02 |
+| Fecha de revisión obligatoria | `obligatoria` | toda decisión tiene una fecha de revisión | Decisiones que nunca se reconsideran. | Revisar con demasiada frecuencia genera carga sin valor. | V03 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V04 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Comité con mandato | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Aprobador sin mandato vigente](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Registro de decisiones | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Aprobador sin mandato vigente](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Comité con mandato | [Parámetros del componente](config.yaml) | [Registro de delegaciones obligatorio](Validacion.md#v01)<br>[Rol de aprobación definido por el mandato](Validacion.md#v02) |
+| Registro de decisiones | [Parámetros del componente](config.yaml) | [Fecha de revisión obligatoria](Validacion.md#v03) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos
-- **Destino:** Custodio comprueba aprobadores autorizados y preserva versión
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Dejar decisión pendiente y escalar; no registrar aprobación
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Dejar decisión pendiente y escalar; no registrar aprobación"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de decision_id, scope, authority_ref, risk_ref y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de decision_id, status, owner, review_date?
-- ¿Qué valor y qué autoridad justifican delegation_registry, approval_role, review_date?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Cambio de cargo: se revoca la delegación.
+- Conflicto de interés: el miembro se abstiene.
+- Decisión urgente: procedimiento extraordinario con ratificación.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Redactar el mandato.
+2. Crear el registro de delegaciones.
+3. Programar las revisiones.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en marco NIST CSF 2.0](https://www.nist.gov/cyberframework).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): PM-2: Information Security Program Leadership Role. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): PM-1: Information Security Program Plan. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): PM-3: Information Security and Privacy Resources. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CA-2: Control Assessments. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.
