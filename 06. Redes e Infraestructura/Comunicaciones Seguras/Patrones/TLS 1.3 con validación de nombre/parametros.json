@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
-      "nombre": "Handshake autenticado",
+      "nombre": "Cliente TLS",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Versión preferida TLS 1.3",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Certificado de otro nombre o vencido",
+          "nombre": "Verificación del par obligatoria",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,110 @@
       "nombre": "Servidor TLS",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Certificado de otro nombre o vencido",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Excepciones heredadas explícitas",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "preferred_tls",
+      "nombre": "Versión preferida TLS 1.3",
       "valor": "1.3",
-      "componente": "Handshake autenticado",
-      "fundamento": [],
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: Transmission Confidentiality and Integrity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8(1): Cryptographic Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "exigir TLS 1.3; versiones anteriores solo por excepción documentada",
+      "riesgo_laxo": "Un atacante fuerza una versión débil.",
+      "riesgo_estricto": "Sistemas antiguos dejan de conectar hasta migrarse."
     },
     {
-      "nombre": "peer_verification",
-      "valor": "required",
-      "componente": "Handshake autenticado",
-      "fundamento": [],
+      "nombre": "Verificación del par obligatoria",
+      "valor": "requerida",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: Session Authenticity",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el cliente valida cadena, nombre y vigencia; nunca desactiva la verificación",
+      "riesgo_laxo": "Un impostor intercepta el tráfico cifrado.",
+      "riesgo_estricto": "Entornos de pruebas con certificados propios requieren una raíz de confianza de laboratorio."
     },
     {
-      "nombre": "legacy_exception",
-      "valor": "explicit",
-      "componente": "Handshake autenticado",
-      "fundamento": [],
+      "nombre": "Excepciones heredadas explícitas",
+      "valor": "con vencimiento",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: Plan of Action and Milestones",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "toda excepción para sistemas antiguos tiene responsable, motivo y fecha límite",
+      "riesgo_laxo": "Excepciones permanentes y olvidadas.",
+      "riesgo_estricto": "Plazos muy cortos obligan a renovaciones automáticas sin revisión."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

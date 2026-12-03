@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica route, request_id, upstream y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Puerto no publicado",
+      "preparacion": "Escanear el borde desde fuera",
+      "criterio": "Solo responde el 443",
+      "evidencia": "Resultado del escaneo",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Puertos públicos mínimos"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica route, request_id, upstream y F04 queda correlacionado."
+        "Escanear desde un equipo externo de laboratorio.",
+        "Esperado: solo el puerto 443 responde."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Cliente externo intenta acceso directo a IP de backend",
-      "preparacion": "Cliente externo intenta acceso directo a IP de backend",
-      "criterio": "No alcanzable; registrar exposición si prueba falla",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Acceso directo al backend",
+      "preparacion": "Intentar llegar directo a la dirección del backend",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del backend",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Backend accesible solo desde el proxy"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: No alcanzable; registrar exposición si prueba falla"
+        "Desde un equipo externo de laboratorio, conectar directo al backend.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Administración por el camino público",
+      "preparacion": "Intentar la ruta de administración desde Internet",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del borde",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Red de administración separada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Intentar la consola de administración desde fuera en laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

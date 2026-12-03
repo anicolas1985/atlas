@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "resources mantiene el valor propuesto",
-      "ruta": "parametros.resources",
+      "descripcion": "Aplicaciones explícitas por persona",
+      "ruta": "access.resources",
       "operador": "eq",
       "valor": "explicit-allowlist",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-3"
     },
     {
-      "descripcion": "session_recheck mantiene el valor propuesto",
-      "ruta": "parametros.session_recheck",
+      "descripcion": "Reevaluación de la sesión",
+      "ruta": "access.session_recheck",
       "operador": "eq",
       "valor": "risk-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-12"
     },
     {
-      "descripcion": "admin_access mantiene el valor propuesto",
-      "ruta": "parametros.admin_access",
+      "descripcion": "Acceso por aplicación, no por red",
+      "ruta": "access.scope",
+      "operador": "eq",
+      "valor": "per-application",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Acceso administrativo separado",
+      "ruta": "access.admin_access",
       "operador": "eq",
       "valor": "separate",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -2,14 +2,15 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`: refleja el valor propuesto, no una regla recomendada).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica policy_id, src, dst, port, decision y F04 queda correlacionado. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Workload de prueba sin identidad permitida intenta misma conexión | Denegar sin romper flujo frontend autorizado | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Una carga de laboratorio sin permiso intenta la misma conexión | Se rechaza | Registro de enforcement | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Cambiar la etiqueta de una carga de laboratorio | No obtiene el permiso | Registro de enforcement | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Observar un flujo legítimo que la política no contempla | Aparece antes de imponer | Telemetría de observación | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

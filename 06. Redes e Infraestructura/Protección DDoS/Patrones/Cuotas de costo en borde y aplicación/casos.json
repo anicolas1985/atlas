@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica request_id, decision, status, retry_after y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Superar la cuota",
+      "preparacion": "Superar la cuota con tráfico autorizado de laboratorio",
+      "criterio": "Se rechaza tras el límite",
+      "evidencia": "Registro del gateway",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Cuota por minuto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica request_id, decision, status, retry_after y F04 queda correlacionado."
+        "Enviar 61 solicitudes en un minuto con un sujeto de laboratorio.",
+        "Esperado: la solicitud 61 se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Superar cuota de laboratorio con tráfico autorizado",
-      "preparacion": "Superar cuota de laboratorio con tráfico autorizado",
-      "criterio": "429 y preservación del flujo prioritario dentro de objetivo acordado",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Rechazo con tiempo de espera",
+      "preparacion": "Provocar un rechazo",
+      "criterio": "Incluye el tiempo de reintento",
+      "evidencia": "Respuesta del gateway",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Tiempo de reintento"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: 429 y preservación del flujo prioritario dentro de objetivo acordado"
+        "Provocar un rechazo por cuota en laboratorio.",
+        "Esperado: la respuesta indica el tiempo de reintento."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Umbral sin prueba",
+      "preparacion": "Revisar el origen de los umbrales",
+      "criterio": "Provienen de pruebas",
+      "evidencia": "Informe de capacidad",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Umbral por prueba de capacidad"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Revisar el origen de los umbrales de laboratorio.",
+        "Esperado: existe una prueba de capacidad que los respalda."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

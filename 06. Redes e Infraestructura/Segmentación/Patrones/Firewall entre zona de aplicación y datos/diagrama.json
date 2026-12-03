@@ -1,0 +1,104 @@
+{
+  "historia": {
+    "problema": "Un equipo de usuario infectado explora la red y encuentra el puerto de la base de datos abierto. Aunque requiere credenciales, puede intentar fuerza bruta durante semanas porque nadie bloquea ni registra esas conexiones.",
+    "idea": "El firewall entre zonas permite solo origen, destino y puerto necesarios para la aplicación, con regla vigente y justificada, y deniega el resto, registrando los intentos. Permitir la red no concede datos: la base autentica y limita roles por su cuenta."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Cerrar por defecto",
+      "pregunta": "¿Qué está prohibido?",
+      "si_falla": "accesos amplios.",
+      "controles": [
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Permitir lo necesario",
+      "pregunta": "¿Qué flujo se declara?",
+      "si_falla": "reglas amplias.",
+      "controles": [
+        {
+          "nombre": "Regla explícita app a base",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Autenticar en destino",
+      "pregunta": "¿La base confía en la red?",
+      "si_falla": "acceso con solo llegar.",
+      "controles": [
+        {
+          "nombre": "Autenticación propia de la base",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se denegó?",
+      "si_falla": "escaneos invisibles.",
+      "controles": [
+        {
+          "nombre": "Registro de denegaciones",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un equipo no autorizado alcanza el puerto de la base",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Reglas amplias y obsoletas",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Se asume que quien llega a la red puede leer datos",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Los intentos denegados no se registran",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

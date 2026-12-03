@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica src, dst, port, decision y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Equipo de usuario",
+      "preparacion": "Intentar conectar al puerto de la base desde un equipo de laboratorio",
+      "criterio": "Se deniega y se registra",
+      "evidencia": "Registro del firewall",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Denegación por defecto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica src, dst, port, decision y F04 queda correlacionado."
+        "Desde un equipo de usuario de laboratorio, intentar el puerto de la base.",
+        "Esperado: se deniega y queda registrado."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Equipo de usuario intenta conectar al puerto de base",
-      "preparacion": "Equipo de usuario intenta conectar al puerto de base",
-      "criterio": "Denegar y registrar flujo",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Puerto distinto",
+      "preparacion": "Intentar un puerto no declarado desde la aplicación",
+      "criterio": "Se deniega",
+      "evidencia": "Registro del firewall",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Regla explícita app a base"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar y registrar flujo"
+        "Desde la aplicación de laboratorio, intentar otro puerto de la base.",
+        "Esperado: se deniega."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Conexión permitida sin credenciales",
+      "preparacion": "Conectar a la base sin credenciales desde la zona permitida",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la base",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Autenticación propia de la base"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Desde la aplicación de laboratorio, conectar sin credenciales.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Escaneo",
+      "preparacion": "Provocar varias denegaciones seguidas",
+      "criterio": "Quedan registradas",
+      "evidencia": "Registro del firewall",
+      "modo": "manual",
+      "parametros": [
+        "Registro de denegaciones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar varias denegaciones desde un equipo de laboratorio.",
+        "Esperado: constan en el registro y generan alerta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

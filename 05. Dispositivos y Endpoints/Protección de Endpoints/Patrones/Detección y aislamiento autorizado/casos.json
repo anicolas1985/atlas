@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica device_id, action, case_id, approval_ref y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Sensor silencioso",
+      "preparacion": "Detener el agente de un equipo de laboratorio",
+      "criterio": "Se alerta",
+      "evidencia": "Registro de la consola",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Salud del sensor monitoreada"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica device_id, action, case_id, approval_ref y F04 queda correlacionado."
+        "Detener el agente de un equipo de laboratorio.",
+        "Esperado: se alerta la falta de reportes."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Sensor deja de reportar",
-      "preparacion": "Sensor deja de reportar",
-      "criterio": "Generar incidente de cobertura, no asumir endpoint sano",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Aislamiento sin aprobación",
+      "preparacion": "Aislar un activo crítico de laboratorio sin aprobación",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de la consola",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aprobación según impacto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Generar incidente de cobertura, no asumir endpoint sano"
+        "Intentar aislar un activo crítico de laboratorio sin aprobación.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Revertir un aislamiento",
+      "preparacion": "Aislar y revertir un equipo de laboratorio",
+      "criterio": "Se revierte desde la consola",
+      "evidencia": "Registro de la consola",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Canal de gestión preservado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Aislar un equipo de laboratorio y revertirlo.",
+        "Esperado: la consola puede revertirlo."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

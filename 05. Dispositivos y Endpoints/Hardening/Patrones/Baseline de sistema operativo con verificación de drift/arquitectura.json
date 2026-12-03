@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Repositorio",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Repositorio de configuración"
+          "id": "A",
+          "nombre": "👤 Repositorio de configuración<br/>línea base versionada"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Gestor",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Gestor de configuración"
-        },
-        {
-          "id": "N3",
-          "nombre": "Host y verificador"
+          "id": "B",
+          "nombre": "🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Host",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Host y verificador<br/>configuración efectiva",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Pull de configuración firmada/versi…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "línea base versionada",
       "vista": "principal",
-      "interfaz": "Pull de configuración firmada/versionada",
+      "interfaz": "Obtención de configuración firmada y versionada",
       "campos": "baseline_id, host_id, setting, value",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Gestor comprueba compatibilidad, autorización y excepción; prepara rollback",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una línea base alterada se aplica",
+          "mitigacion": "Configuración firmada y versionada",
+          "parametros": [
+            "Reversión obligatoria"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción permanente debilita el host",
+          "mitigacion": "Excepciones con vencimiento",
+          "parametros": [
+            "Reversión obligatoria"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Configuración SSH y comprobación lo…",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "aplicación y verificación",
       "vista": "principal",
-      "interfaz": "Configuración SSH y comprobación local",
+      "interfaz": "Configuración y comprobación local",
       "campos": "host_id, setting, observed, result",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Verificador usa configuración efectiva, no solo archivo fuente; probar acceso alternativo",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se reintroduce el acceso directo de root",
+          "mitigacion": "Verificar la configuración efectiva",
+          "parametros": [
+            "Verificación de la configuración efectiva"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una configuración endurecida bloquea el acceso legítimo",
+          "mitigacion": "Probar el acceso antes de cerrar",
+          "parametros": [
+            "Reversión obligatoria"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El gestor obtiene la línea base (F01) y la aplica y verifica en el host (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

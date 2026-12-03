@@ -2,14 +2,16 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`: refleja el valor propuesto, no una regla recomendada).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica session_ref, resource, subject y F04 queda correlacionado. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Usuario autenticado solicita app no asignada | Denegar sin crear ruta hacia aplicación | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Solicitar una aplicación no asignada | Se rechaza | Registro del broker | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Alterar la postura del dispositivo de laboratorio durante la sesión | Se corta o se reduce el acceso | Registro del broker | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Intentar llegar a otro sistema desde el túnel | No hay ruta | Registro de red | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Intentar una acción administrativa por el túnel de usuario | Se rechaza | Registro del broker | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

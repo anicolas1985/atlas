@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "default mantiene el valor propuesto",
-      "ruta": "parametros.default",
+      "descripcion": "Denegación por defecto",
+      "ruta": "segmentation.default",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7"
     },
     {
-      "descripcion": "allow mantiene el valor propuesto",
-      "ruta": "parametros.allow",
+      "descripcion": "Política por identidad",
+      "ruta": "segmentation.allow",
       "operador": "eq",
       "valor": "frontend-to-backend-8443",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7(5)"
     },
     {
-      "descripcion": "rollout mantiene el valor propuesto",
-      "ruta": "parametros.rollout",
+      "descripcion": "Despliegue de observar a imponer",
+      "ruta": "segmentation.rollout",
       "operador": "eq",
       "valor": "observe-then-enforce",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Dispositivo personal",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Dispositivo personal"
+          "id": "A",
+          "nombre": "👤 Dispositivo personal<br/>no gestionado"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Broker",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Broker y gestión de app"
-        },
-        {
-          "id": "N3",
-          "nombre": "Aplicación corporativa"
+          "id": "B",
+          "nombre": "🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Aplicación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Aplicación corporativa<br/>clasifica y limita exportación",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "HTTPS autenticado",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "acceso desde el dispositivo personal",
       "vista": "principal",
       "interfaz": "HTTPS autenticado",
       "campos": "subject, app_id, device_ref, data_class",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Broker verifica app autorizada y postura mínima; no recolecta datos personales innecesarios",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El broker verifica la aplicación autorizada y la postura mínima; no recolecta datos personales innecesarios.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El broker recolecta datos personales del dispositivo",
+          "mitigacion": "Minimizar la recolección",
+          "parametros": [
+            "Recolección de datos personales mínima"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se accede desde una aplicación no autorizada",
+          "mitigacion": "Solo aplicaciones autorizadas",
+          "parametros": [
+            "Alcance solo de la aplicación"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "HTTPS acceso por recurso",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "acceso al recurso",
       "vista": "principal",
-      "interfaz": "HTTPS acceso por recurso",
+      "interfaz": "HTTPS por recurso",
       "campos": "session_ref, resource, export_policy",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Aplicación aplica clasificación y restringe exportación según política",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La aplicación aplica la clasificación y restringe la exportación según la política.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Los datos laborales salen a almacenamiento personal",
+          "mitigacion": "Restringir exportación y copia",
+          "parametros": [
+            "Alcance solo de la aplicación"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Datos laborales quedan en el dispositivo tras la baja",
+          "mitigacion": "Borrado selectivo de datos laborales",
+          "parametros": [
+            "Borrado selectivo de datos laborales"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El dispositivo accede por la aplicación administrada (F01) y el broker abre el recurso con límites (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

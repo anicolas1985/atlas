@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "os_minimum mantiene el valor propuesto",
-      "ruta": "parametros.os_minimum",
+      "descripcion": "Versión mínima del sistema operativo",
+      "ruta": "mobile.os_minimum",
       "operador": "eq",
       "valor": "supported-risk-based",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-2"
     },
     {
-      "descripcion": "root_jailbreak mantiene el valor propuesto",
-      "ruta": "parametros.root_jailbreak",
+      "descripcion": "Política ante root o jailbreak",
+      "ruta": "mobile.root_jailbreak",
       "operador": "eq",
       "valor": "policy-defined",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-7"
     },
     {
-      "descripcion": "signal_age mantiene el valor propuesto",
-      "ruta": "parametros.signal_age",
+      "descripcion": "Antigüedad de la señal",
+      "ruta": "mobile.signal_age",
       "operador": "eq",
       "valor": "contextual",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Autorización por objeto",
+      "ruta": "backend.object_authorization",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "API1"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

@@ -1,0 +1,96 @@
+{
+  "historia": {
+    "problema": "Un equipo infectado usa un resolver externo para consultar dominios del atacante con datos codificados en los nombres. La organización no ve nada porque su resolver nunca interviene, y las respuestas falsas tampoco se detectan.",
+    "idea": "Los clientes solo consultan resolvers autorizados; el firewall bloquea el DNS hacia otros destinos. El resolver valida la cadena DNSSEC cuando la zona está firmada y devuelve error ante respuestas inválidas, en lugar de pasarlas."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Obligar al resolver",
+      "pregunta": "¿Quién resuelve?",
+      "si_falla": "evasión de controles.",
+      "controles": [
+        {
+          "nombre": "Resolvers autorizados",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Validar",
+      "pregunta": "¿La respuesta es auténtica?",
+      "si_falla": "envenenamiento.",
+      "controles": [
+        {
+          "nombre": "Validación DNSSEC",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Respuesta inválida como error",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Observar",
+      "pregunta": "¿Qué se consulta?",
+      "si_falla": "exfiltración invisible.",
+      "controles": [
+        {
+          "nombre": "Registro de consultas",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué decisión se tomó?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un cliente usa un resolver no autorizado para evadir controles",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Exfiltración de datos en nombres de dominio",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Respuesta falsa por envenenamiento de caché",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Una respuesta inválida se entrega como si fuera buena",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-20",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-21",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

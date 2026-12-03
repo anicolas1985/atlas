@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica session_ref, resource, subject y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Aplicación no asignada",
+      "preparacion": "Solicitar una aplicación no asignada",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del broker",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Aplicaciones explícitas por persona"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica session_ref, resource, subject y F04 queda correlacionado."
+        "Con un usuario de laboratorio, solicitar una aplicación que no tiene asignada.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Usuario autenticado solicita app no asignada",
-      "preparacion": "Usuario autenticado solicita app no asignada",
-      "criterio": "Denegar sin crear ruta hacia aplicación",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Postura que cambia",
+      "preparacion": "Alterar la postura del dispositivo de laboratorio durante la sesión",
+      "criterio": "Se corta o se reduce el acceso",
+      "evidencia": "Registro del broker",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Reevaluación de la sesión"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar sin crear ruta hacia aplicación"
+        "Alterar la postura del dispositivo de laboratorio con una sesión abierta.",
+        "Esperado: la sesión se reevalúa y se corta."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Exploración de red",
+      "preparacion": "Intentar llegar a otro sistema desde el túnel",
+      "criterio": "No hay ruta",
+      "evidencia": "Registro de red",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Acceso por aplicación, no por red"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Desde una sesión de laboratorio, intentar conectar con otro sistema interno.",
+        "Esperado: sin ruta ni respuesta."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Administración por el camino común",
+      "preparacion": "Intentar una acción administrativa por el túnel de usuario",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del broker",
+      "modo": "manual",
+      "parametros": [
+        "Acceso administrativo separado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una función administrativa con la sesión común de laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

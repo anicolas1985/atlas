@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica host_id, setting, observed, result y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Root directo",
+      "preparacion": "Habilitar el acceso directo de root en un host de laboratorio",
+      "criterio": "Se detecta la desviación",
+      "evidencia": "Registro del verificador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Acceso directo de root denegado"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica host_id, setting, observed, result y F04 queda correlacionado."
+        "Habilitar el acceso directo de root en un host de laboratorio.",
+        "Esperado: el verificador detecta el desvío."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Host de laboratorio reintroduce root login directo",
-      "preparacion": "Host de laboratorio reintroduce root login directo",
-      "criterio": "Detectar drift y remediar o escalar según política",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Archivo correcto, servicio distinto",
+      "preparacion": "Cambiar la opción solo en tiempo de ejecución",
+      "criterio": "Se detecta",
+      "evidencia": "Registro del verificador",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Verificación de la configuración efectiva"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Detectar drift y remediar o escalar según política"
+        "Cambiar la opción solo en memoria en el host de laboratorio.",
+        "Esperado: se detecta porque la configuración efectiva difiere."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Cambio que bloquea",
+      "preparacion": "Aplicar una opción que bloquea el acceso",
+      "criterio": "Se revierte",
+      "evidencia": "Registro del gestor",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Reversión obligatoria"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Aplicar en laboratorio una opción que bloquea el acceso y revertir.",
+        "Esperado: el acceso legítimo se recupera."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

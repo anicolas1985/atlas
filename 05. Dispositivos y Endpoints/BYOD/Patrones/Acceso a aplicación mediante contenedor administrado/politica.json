@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "device_scope mantiene el valor propuesto",
-      "ruta": "parametros.device_scope",
+      "descripcion": "Alcance solo de la aplicación",
+      "ruta": "byod.device_scope",
       "operador": "eq",
       "valor": "app-only",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AC-19"
     },
     {
-      "descripcion": "personal_data_collection mantiene el valor propuesto",
-      "ruta": "parametros.personal_data_collection",
+      "descripcion": "Recolección de datos personales mínima",
+      "ruta": "byod.personal_data_collection",
       "operador": "eq",
       "valor": "minimized",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "PT-2"
     },
     {
-      "descripcion": "selective_wipe mantiene el valor propuesto",
-      "ruta": "parametros.selective_wipe",
+      "descripcion": "Borrado selectivo de datos laborales",
+      "ruta": "byod.selective_wipe",
       "operador": "eq",
       "valor": "managed-data-only",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "MP-6"
+    },
+    {
+      "descripcion": "Restricción de exportación",
+      "ruta": "byod.export_policy",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "AC-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

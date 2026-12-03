@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Inventario y boletines",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Inventario y boletines"
+          "id": "A",
+          "nombre": "👤 Inventario y boletines<br/>fuente de parches"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Orquestador",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "Grupo de hosts"
+          "id": "B",
+          "nombre": "🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Hosts",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Grupo de hosts<br/>versión efectiva verificada",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Orquestador de parcheo",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "Registro de actualización firmado p…",
-      "vista": "telemetria",
-      "interfaz": "Registro de actualización firmado por proveedor",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "actualización y orden de cambio",
+      "vista": "principal",
+      "interfaz": "Registro de actualización firmado por el proveedor",
       "campos": "asset_id, package, installed_version, target_version, change_id",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Orquestador verifica origen, aplicabilidad, dependencia y autorización",
+      "clasificacion": "🔒 interno",
+      "validacion": "El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un parche falso o alterado se instala",
+          "mitigacion": "Verificar firma y origen",
+          "parametros": [
+            "Despliegue por anillos"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un parche rompe un servicio crítico",
+          "mitigacion": "Anillo de prueba y reversión definida",
+          "parametros": [
+            "Reversión definida"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Gestión de paquetes y verificación",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "instalación y verificación",
       "vista": "principal",
       "interfaz": "Gestión de paquetes y verificación",
       "campos": "asset_id, observed_version, healthcheck, reboot_required",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Validador confirma versión efectiva y salud; no cerrar solo por envío de tarea",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se declara aplicado un parche que no se instaló",
+          "mitigacion": "Verificar la versión efectiva",
+          "parametros": [
+            "Plazo según riesgo"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Vulnerabilidades sin parchear por demasiado tiempo",
+          "mitigacion": "Plazo según riesgo",
+          "parametros": [
+            "Plazo según riesgo"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El orquestador recibe la actualización (F01) y la despliega por anillos verificando el resultado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

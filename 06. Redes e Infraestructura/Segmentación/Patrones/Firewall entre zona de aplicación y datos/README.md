@@ -1,48 +1,166 @@
 # Firewall entre zona de aplicación y datos
 
-[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md)
+[Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> **Borrador estructural, generado automáticamente.** Los flujos, parámetros y casos provienen del contrato original del patrón (`contrato.json`) sin análisis experto. Lo marcado «pendiente de análisis» (relato, modelo de amenazas STRIDE, rangos recomendados, riesgos de la parametría y marcos aplicables) **no se ha elaborado** y no debe leerse como análisis. Todos los identificadores, valores y datos son sintéticos; nada fue ejecutado.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Solo la aplicación puede llegar a la base de datos, por un puerto concreto, y el firewall deniega y registra todo lo demás.
 
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
-| Estado | Borrador estructural; propuesto, ejemplo sintético, no aplicado ni probado |
+| Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Identificador | `PAT-06-FIREWALL-ENTRE-ZONA-DE-APLICACION-Y-DATOS` (capacidad `CAP-06-SEGMENTACION`) |
-| Última revisión | 2026-12-03, generado automáticamente sin revisión humana |
+| Versión | 0.1 (borrador) |
+| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
+| Alcance | Regla explícita entre zonas, denegación por defecto, registro de denegaciones y control propio de la base de datos |
+| Fuera de alcance | Segmentación interna por identidad (otro patrón) y seguridad de la base de datos |
 
 ## Aplicabilidad
 
-Escenario de segmentación que involucra **Aplicación origen**, **Firewall de zona** y **Base de datos**. El control se ubica donde se puede verificar la decisión antes de que llegue al recurso o proceso protegido. Si el escenario no presenta estos límites, adaptar el patrón sin transferir confianza implícita. La alternativa directa sin este punto de control debe justificar mitigaciones equivalentes y pruebas. Current / Target / GAP corporativos no establecidos.
+**Úsalo cuando:** los usuarios y otros servidores pueden conectarse directamente a la base de datos desde su red.
 
-## Arquitectura
+**No lo uses (o adáptalo) cuando:** no hay separación entre zonas ni datos sensibles.
 
-Zonas y flujos derivados automáticamente del contrato original. El relato del problema y la idea de diseño están **pendientes de análisis**.
+## El recorrido de una petición
 
-<!-- atlas:arquitectura -->
-**1. Los flujos del patrón**
+<!-- atlas:diagrama -->
+**El problema.** Un equipo de usuario infectado explora la red y encuentra el puerto de la base de datos abierto. Aunque requiere credenciales, puede intentar fuerza bruta durante semanas porque nadie bloquea ni registra esas conexiones.
 
-Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza.
+**La idea.** El firewall entre zonas permite solo origen, destino y puerto necesarios para la aplicación, con regla vigente y justificada, y deniega el resto, registrando los intentos. Permitir la red no concede datos: la base autentica y limita roles por su cuenta.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZBOR["Origen<br/>&nbsp;"]
-  N1["Aplicación origen"]
+ subgraph S1["1 · Cerrar por defecto"]
+  direction TB
+  sp1[" "]:::sep
+  c1_1["Denegación por defecto"]:::ctl
+  sp1 ~~~ c1_1
  end
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Firewall de zona"]
-  N3["Base de datos"]
+ subgraph S2["2 · Permitir lo necesario"]
+  direction TB
+  sp2[" "]:::sep
+  c2_1["Regla explícita app a base"]:::ctl
+  sp2 ~~~ c2_1
  end
- N1 -->|"F01 · TCP sobre red controlada"| N2
- N2 -->|"F02 · TCP permitido y TLS de aplicación"| N3
- N2 -->|"F03 · response or workflow status through…"| N1
- style ZBOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ subgraph S3["3 · Autenticar en destino"]
+  direction TB
+  sp3[" "]:::sep
+  c3_1["Autenticación propia de la base"]:::ctl
+  sp3 ~~~ c3_1
+ end
+ subgraph S4["4 · Registrar"]
+  direction TB
+  sp4[" "]:::sep
+  c4_1["Registro de denegaciones"]:::ctl
+  c4_2["Datos excluidos del registro"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2
+ end
+ S1 --> S2 --> S3 --> S4
+ style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S2 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S3 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
+ classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
+ classDef sep fill:none,stroke:none,color:none
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v05" "Abrir en el repositorio" _blank
+```
+
+_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph G1["Riesgos cubiertos"]
+  direction TB
+  gsp1[" "]:::sep
+  g1_1["Un equipo no autorizado alcanza el puerto de la base"]:::amen
+  g1_2["Reglas amplias y obsoletas"]:::amen
+  g1_3["Se asume que quien llega a la red puede leer datos"]:::amen
+  g1_4["Los intentos denegados no se registran"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+ end
+ subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
+  direction TB
+  gsp2[" "]:::sep
+  g2_1["NIST SP 800-53 Rev.5 · SC-7"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-4"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · CM-7"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · IA-5"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · AU-12"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
+ end
+ G1 ~~~ G2
+ classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
+ classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
+ classDef sep fill:none,stroke:none,color:none
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Segmentaci%C3%B3n/Patrones/Firewall%20entre%20zona%20de%20aplicaci%C3%B3n%20y%20datos/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+```
+
+- **1 · Cerrar por defecto** — _¿Qué está prohibido?_<br>Si falla: accesos amplios.
+- **2 · Permitir lo necesario** — _¿Qué flujo se declara?_<br>Si falla: reglas amplias.
+- **3 · Autenticar en destino** — _¿La base confía en la red?_<br>Si falla: acceso con solo llegar.
+- **4 · Registrar** — _¿Qué se denegó?_<br>Si falla: escaneos invisibles.
+
+<details>
+<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>
+
+| Etapa | Control | Dónde se define o se prueba |
+|---|---|---|
+| 1 · Cerrar por defecto | Denegación por defecto | [Validacion.md#v01](Validacion.md#v01) |
+| 2 · Permitir lo necesario | Regla explícita app a base | [Validacion.md#v02](Validacion.md#v02) |
+| 3 · Autenticar en destino | Autenticación propia de la base | [Validacion.md#v03](Validacion.md#v03) |
+| 4 · Registrar | Registro de denegaciones | [Validacion.md#v04](Validacion.md#v04) |
+|  | Datos excluidos del registro | [Validacion.md#v05](Validacion.md#v05) |
+
+**Riesgos cubiertos:** [Un equipo no autorizado alcanza el puerto de la base](Validacion.md#v01) · [Reglas amplias y obsoletas](Validacion.md#v02) · [Se asume que quien llega a la red puede leer datos](Validacion.md#v03) · [Los intentos denegados no se registran](Validacion.md#v04)
+
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · SC-7](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-4](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · CM-7](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-12](README.md#estándares-y-fundamentos-técnicos)
+
+</details>
+<!-- /atlas:diagrama -->
+
+## Arquitectura
+
+El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
+
+<!-- atlas:arquitectura -->
+**1. El recorrido**
+
+La aplicación intenta conectar (F01); el firewall permite solo lo declarado (F02).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
+flowchart LR
+ subgraph ORI["Zona de aplicación<br/>&nbsp;"]
+  A["👤 Aplicación origen<br/>origen permitido"]
+ end
+ subgraph DEC["Firewall<br/>&nbsp;"]
+  B["🛡️ Firewall de zona<br/>reglas explícitas"]
+ end
+ subgraph DST["Zona de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>autentica y limita rol")]
+ end
+ A -->|"F01 · conexión entre zonas"| B
+ B -->|"F02 · conexión permitida 🔒"| C
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
@@ -52,26 +170,26 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | pendiente: la clasifica el dueño del dato | Firewall evalúa regla explícita por origen, destino, dirección y vigencia |
-| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | pendiente: la clasifica el dueño del dato | DB autentica cliente y limita rol; permitir red no concede acceso a datos |
-| F03 | Firewall de zona → Aplicación origen | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
+| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | 🔒 interno | El firewall evalúa una regla explícita por origen, destino, dirección y vigencia. |
+| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
+| F03 | Firewall de zona → Aplicación origen | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
 **2. Qué queda registrado**
 
-El evento mínimo que cruza hacia el registro protegido.
+Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
 
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph ZIDE["Validación y decisión<br/>&nbsp;"]
-  N2["Firewall de zona"]
+ subgraph DEC["Firewall<br/>&nbsp;"]
+  B["🛡️ Firewall de zona<br/>reglas explícitas"]
  end
- subgraph ZOBS["Evidencia segregada<br/>&nbsp;"]
-  N4[("Registro protegido")]
+ subgraph OPS["Evidencia<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
  end
- N2 -.->|"F04 · approved audit channel"| N4
- style ZIDE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ZOBS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ B -.->|"F04 · decisión y correlación"| L
+ style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#d97706,stroke-width:1.6px
 ```
 
@@ -79,9 +197,9 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F04 | Firewall de zona → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F04 | Firewall de zona → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -91,143 +209,132 @@ sequenceDiagram
  participant A as Aplicación origen
  participant B as Firewall de zona
  participant C as Base de datos
- participant E as Registro protegido
- A->>B: F01 src_zone, dst_zone, dst_port, protocol, flow_ref
- B->>B: Verificar datos, autoridad y política
- alt Solicitud autorizada
- B->>C: F02 src, dst, port, decision
- C->>C: Validación propia del destino
- C-->>B: Resultado verificable
+ participant L as Registro protegido
+ A->>B: F01 conexión entre zonas
+ B->>B: Evaluar regla explícita por origen, destino, dirección y vigencia
+ alt Autorizado
+ B->>C: F02 conexión permitida con TLS
+ C-->>B: Confirmación verificable
  B-->>A: F03 resultado
- else Entrada inválida o no autorizada
- B-->>A: F03 rechazo o revisión
+ else Rechazado
+ B-->>A: F03 rechazo genérico
  end
- B->>E: F04 decisión y correlación
+ B->>L: F04 decisión y correlación
 ```
 
-## Modelo de amenazas
+## Modelo de amenazas y trazabilidad
 
-**Pendiente de análisis:** el modelo STRIDE por flujo, con su trazabilidad a parámetros y casos, no se ha elaborado para este patrón. Escenarios de amenaza y defensa que ya traía el contrato original:
+Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
 
-| Escenario | Control y resultado |
-|---|---|
-| Equipo de usuario intenta conectar al puerto de base | Denegar y registrar flujo |
-| Datos o contexto alterados | Firewall evalúa regla explícita por origen, destino, dirección y vigencia |
-| Ejecución fuera de permiso | DB autentica cliente y limita rol; permitir red no concede acceso a datos |
-| Pérdida de evidencia | Alertar ausencia de F04; distinguir ausencia de eventos de ausencia de actividad. |
+<!-- atlas:stride -->
+| Flujo | STRIDE | Amenaza | Mitigación | Parámetros | Caso | Estado de la prueba |
+|---|---|---|---|---|---|---|
+| F01 | E · Elevación de privilegios | Un equipo no autorizado alcanza el puerto de la base | Denegación por defecto | Denegación por defecto | [V01](Validacion.md#v01) | guía manual, no ejecutado |
+| F01 | D · Denegación de servicio | Reglas amplias y obsoletas | Regla explícita con vigencia | Regla explícita app a base | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F02 | E · Elevación de privilegios | Se asume que quien llega a la red puede leer datos | La base autentica y limita roles | Autenticación propia de la base | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F02 | I · Divulgación de información | Los intentos denegados no se registran | Registrar denegaciones y permisos contextuales | Registro de denegaciones | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+<!-- /atlas:stride -->
 
 ## Detalle de interfaces y datos
+
+Tabla completa de flujos (generada desde `arquitectura.json`):
 
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | pendiente: la clasifica el dueño del dato | Firewall evalúa regla explícita por origen, destino, dirección y vigencia |
-| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | pendiente: la clasifica el dueño del dato | DB autentica cliente y limita rol; permitir red no concede acceso a datos |
-| F03 | Firewall de zona → Aplicación origen | response or workflow status through authenticated channel | correlation_id, decision, reason_code | pendiente: la clasifica el dueño del dato | origin checks correlation and handles failure without retrying unauthorized action |
-| F04 | Firewall de zona → Registro protegido | approved audit channel | correlation_id, timestamp, actor_ref, decision, policy_version | pendiente: la clasifica el dueño del dato | verify identity, integrity, minimization and retention |
+| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | 🔒 interno | El firewall evalúa una regla explícita por origen, destino, dirección y vigencia. |
+| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
+| F03 | Firewall de zona → Aplicación origen | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Firewall de zona → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
-### Ejemplo F01
-```json
-{
-  "src_zone": "app",
-  "dst_zone": "data",
-  "dst_port": "5432",
-  "protocol": "tcp",
-  "flow_ref": "F-01"
-}
-```
+Ejemplo sintético (valores ficticios):
 
-### Ejemplo F02
 ```json
-{
-  "src": "app-subnet",
-  "dst": "db-endpoint",
-  "port": "5432",
-  "decision": "allow"
-}
+{"src_zone": "app", "dst_zone": "data", "dst_port": 5432, "protocol": "tcp", "decision": "allow", "flow_ref": "FL-01"}
 ```
 
 ## Baseline y configuración
 
-La configuración está en [config.yaml](config.yaml) y refleja los valores propuestos en el contrato original. No hay rango recomendado ni fundamento por parámetro todavía.
+La configuración de laboratorio está en [config.yaml](config.yaml). Los valores numéricos son hipótesis de laboratorio, no política corporativa.
 
-### Parametría
+### Parametría fundamentada según marcos
 
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| default_action | `deny` | Firewall de zona | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| allow | `app-to-db-5432` | Firewall de zona | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
-| log | `denies-and-contextual-allows` | Firewall de zona | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | — |
+| Denegación por defecto | `deny` | Firewall de zona | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-7: Boundary Protection; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-4: Information Flow Enforcement | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Regla explícita app a base | `origen, destino y puerto concretos` | Firewall de zona | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-7: Least Functionality | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Autenticación propia de la base | `requerida` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5: Authenticator Management | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Registro de denegaciones | `denegaciones y permisos contextuales` | Firewall de zona | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-12: Audit Record Generation | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
 
-**Pendiente de análisis:** qué se abre si cada valor queda demasiado laxo y qué se rompe si queda demasiado estricto, y el marco de referencia de cada uno.
+Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; demasiado estricto rompe el servicio o empuja a los equipos a saltarse el control. Las columnas de riesgo son razonamiento de ingeniería, no citas normativas.
+
+<!-- atlas:riesgos -->
+| Parámetro | Valor del laboratorio | Regla o rango recomendado | Si es demasiado laxo | Si es demasiado estricto | Prueba |
+|---|---|---|---|---|---|
+| Denegación por defecto | `deny` | todo lo que no esté explícitamente permitido se deniega | Cualquier equipo de la red llega a los datos. | Denegar sin inventario de flujos rompe aplicaciones. | V01 |
+| Regla explícita app a base | `origen, destino y puerto concretos` | una regla por flujo necesario, con origen y puerto concretos, responsable y fecha de revisión | Reglas amplias que permiten más de lo necesario. | Reglas muy específicas requieren cambios por cada ajuste. | V02 |
+| Autenticación propia de la base | `requerida` | la base autentica a cada cliente y limita el rol por su cuenta, aunque la red lo permita | Quien llega a la red lee datos. | Gestionar credenciales por aplicación añade operación. | V03 |
+| Registro de denegaciones | `denegaciones y permisos contextuales` | registrar denegaciones y permisos relevantes con alertas por patrón | Los escaneos pasan sin que nadie los vea. | Registrar todo genera volumen; se acota a lo relevante. | V04 |
+| Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V05 |
+<!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Firewall de zona | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Equipo de usuario intenta conectar al p…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
-| Base de datos | [Configuración propuesta](config.yaml) | [V01 · F01 de ejemplo con datos, autoridad y c…](Validacion.md#v01)<br>[V02 · Equipo de usuario intenta conectar al p…](Validacion.md#v02)<br>[V03 · Indisponibilidad simulada de dependenci…](Validacion.md#v03) |
+| Firewall de zona | [Parámetros del componente](config.yaml) | [Denegación por defecto](Validacion.md#v01)<br>[Regla explícita app a base](Validacion.md#v02)<br>[Registro de denegaciones](Validacion.md#v04) |
+| Base de datos | [Parámetros del componente](config.yaml) | [Autenticación propia de la base](Validacion.md#v03) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v05) |
 <!-- /atlas:ingenieria -->
-
-### Integración y responsabilidades
-
-- **Origen:** Firewall evalúa regla explícita por origen, destino, dirección y vigencia
-- **Destino:** DB autentica cliente y limita rol; permitir red no concede acceso a datos
-- **Operación:** confirmar F02 y correlacionar F04; asegurar acceso mínimo y protección de evidencia.
-- **Fallo de control:** Denegar y registrar flujo
-- **Rollback:** conservar versión anterior, evaluar impacto, aplicar reversión autorizada y repetir V01/V02. No restaurar una configuración conocida como insegura sin tratamiento explícito.
-- **Autoridad:** dueño técnico propone parámetros; responsable competente aprueba según riesgo y requisitos formalmente aplicables.
-
-Los parámetros son un modelo semántico, no un archivo directamente desplegable. Las configuraciones ejecutables por tecnología requieren versión, entorno, permisos y prueba independiente.
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Verifica que `config.yaml` mantenga el valor propuesto de cada parámetro y la coherencia entre parámetros, casos y flujos. No es una regla recomendada. | Ejecutado: pasa; los controles de rango y de riesgo se omiten hasta completar el análisis. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+
 
 ```bash
-python3 -m pytest pruebas/test_politica.py -v
+python3 -m pytest pruebas/test_politica.py -v   # offline
+
 ```
 
 ## Operación y escenarios de fallo
 
-```mermaid
-flowchart TD
- E["F04 y verificación de resultado"] --> M{"Control efectivo y evidencia disponible"}
- M -->|Sí| N["Operación dentro del alcance"]
- M -->|No| F["Denegar y registrar flujo"]
- F --> R["Escalar, corregir y retestar"]
- R --> E
-```
-
-Fallo de dependencia: declarar estado degradado; no otorgar autorización ni declarar éxito sin base verificable. La estrategia física de continuidad se acuerda según el impacto del proceso. Responsable operativo, frecuencia y retención deben definirse en la implementación.
-
-## Preguntas regentes
-
-- ¿Cuál es la fuente autoritativa de src_zone, dst_zone, dst_port, protocol, flow_ref y qué componente tiene autoridad de decisión?
-- ¿Cómo prueba el destino la integridad, el permiso y el alcance de src, dst, port, decision?
-- ¿Qué valor y qué autoridad justifican default_action, allow, log?
-- ¿Cómo reproducir el caso negativo y demostrar que no hubo efecto no autorizado?
-- ¿Qué dependencia, excepción o degradación cambia el diseño y requiere ADR?
+- Firewall caído: comportamiento definido (cerrar por defecto).
+- Regla temporal: con responsable y vencimiento.
+- Aplicación nueva: flujo declarado y revisado antes de abrir.
 
 ## Riesgo residual y límites
 
-- **Borrador:** sin análisis experto de amenazas, rangos ni riesgos de la parametría; no usar para decidir.
-- **Valores:** los parámetros son los del contrato original, criterio a resolver por el dueño; ninguna prueba se ejecutó.
-- **Referencias:** las listadas abajo son las del contrato original; no están contrastadas con su texto fuente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Ejecución:** ninguna prueba se ejecutó.
+
+## Adopción
+
+1. Inventariar flujos aplicación a datos.
+2. Cerrar por defecto y abrir lo necesario.
+3. Revisar las reglas periódicamente.
+4. Ejecutar los casos de `Validacion.md` y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
 
-- [Basado en guía NIST SP 800-207](https://csrc.nist.gov/pubs/sp/800/207/final).
-- [NIST SP 800-53 Rev. 5, controles de la capacidad](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final), mapeo candidato en la ficha de ingeniería.
-- [Modelo transversal ATLAS](../../../../.atlas/feature-01/README.md).
-- [Fuentes y autoridad](../../../../.atlas/feature-01/Fuentes.md).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SC-7: Boundary Protection. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-4: Information Flow Enforcement. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): CM-7: Least Functionality. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): IA-5: Authenticator Management. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AU-12: Audit Record Generation. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
+- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
-El escenario es una reconstrucción de referencia; las fuentes no se presentan como validación de esta implementación ni como equivalencia normativa.
+Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

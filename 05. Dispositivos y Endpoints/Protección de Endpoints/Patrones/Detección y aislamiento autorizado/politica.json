@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "sensor_health mantiene el valor propuesto",
-      "ruta": "parametros.sensor_health",
+      "descripcion": "Salud del sensor monitoreada",
+      "ruta": "edr.sensor_health",
       "operador": "eq",
       "valor": "monitored",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SI-4"
     },
     {
-      "descripcion": "isolation_approval mantiene el valor propuesto",
-      "ruta": "parametros.isolation_approval",
+      "descripcion": "Aprobación según impacto",
+      "ruta": "edr.isolation_approval",
       "operador": "eq",
       "valor": "required-by-impact",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
     },
     {
-      "descripcion": "management_channel mantiene el valor propuesto",
-      "ruta": "parametros.management_channel",
+      "descripcion": "Canal de gestión preservado",
+      "ruta": "edr.management_channel",
       "operador": "eq",
       "valor": "preserved",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

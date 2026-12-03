@@ -1,25 +1,47 @@
 {
   "reglas": [
     {
-      "descripcion": "default_action mantiene el valor propuesto",
-      "ruta": "parametros.default_action",
+      "descripcion": "Denegación por defecto",
+      "ruta": "segmentation.default_action",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-7"
     },
     {
-      "descripcion": "allow mantiene el valor propuesto",
-      "ruta": "parametros.allow",
+      "descripcion": "Regla explícita app a base",
+      "ruta": "segmentation.allow",
       "operador": "eq",
       "valor": "app-to-db-5432",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CM-7"
     },
     {
-      "descripcion": "log mantiene el valor propuesto",
-      "ruta": "parametros.log",
+      "descripcion": "Autenticación propia de la base",
+      "ruta": "database.authentication",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Registro de denegaciones",
+      "ruta": "segmentation.log",
       "operador": "eq",
       "valor": "denies-and-contextual-allows",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

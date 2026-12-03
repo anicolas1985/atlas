@@ -1,0 +1,108 @@
+{
+  "historia": {
+    "problema": "Un teléfono con root y un sistema operativo sin actualizar accede a la aplicación corporativa con credenciales válidas. El backend solo comprueba la sesión; malware con permisos elevados lee los datos de clientes.",
+    "idea": "El dispositivo reporta su postura (versión, cumplimiento, atestación cuando existe) a un servicio que valida origen y frescura. El backend decide combinando token, postura confiable y permiso por objeto; una señal ausente, vieja o alterada degrada o niega el acceso."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Reportar",
+      "pregunta": "¿Qué dice el dispositivo?",
+      "si_falla": "señales falsas.",
+      "controles": [
+        {
+          "nombre": "Versión mínima del sistema operativo",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Política ante root o jailbreak",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar",
+      "pregunta": "¿Es reciente y confiable?",
+      "si_falla": "decidir con datos viejos.",
+      "controles": [
+        {
+          "nombre": "Antigüedad de la señal",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Autorizar",
+      "pregunta": "¿Puede ver este objeto?",
+      "si_falla": "buena postura = permiso.",
+      "controles": [
+        {
+          "nombre": "Autorización por objeto",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Qué se decidió?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Postura falsificada o vencida",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un dispositivo con root accede",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Sistema operativo sin soporte accede a datos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una sesión sigue válida con un dispositivo ya comprometido",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security Top 10 2023 · API1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

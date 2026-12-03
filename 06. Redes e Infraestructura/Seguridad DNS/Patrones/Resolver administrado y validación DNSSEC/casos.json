@@ -5,44 +5,82 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica qname, rcode, dnssec_status, policy y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Resolver externo",
+      "preparacion": "Intentar consultar un resolver externo desde un cliente de laboratorio",
+      "criterio": "Se bloquea",
+      "evidencia": "Registro del firewall",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Resolvers autorizados"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica qname, rcode, dnssec_status, policy y F04 queda correlacionado."
+        "Desde un cliente de laboratorio, consultar un resolver no autorizado.",
+        "Esperado: se bloquea."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Respuesta firmada inválidamente en zona de laboratorio",
-      "preparacion": "Respuesta firmada inválidamente en zona de laboratorio",
-      "criterio": "Resolver no entrega datos como válidos",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Firma inválida",
+      "preparacion": "Consultar una zona de laboratorio con firma inválida",
+      "criterio": "No se acepta",
+      "evidencia": "Registro del resolver",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Validación DNSSEC"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Resolver no entrega datos como válidos"
+        "Consultar una zona firmada de forma inválida en laboratorio.",
+        "Esperado: la validación falla."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Respuesta bogus",
+      "preparacion": "Provocar una respuesta inválida",
+      "criterio": "El cliente recibe SERVFAIL",
+      "evidencia": "Respuesta del resolver",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Respuesta inválida como error"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Provocar una respuesta inválida desde la zona de laboratorio.",
+        "Esperado: el cliente recibe SERVFAIL."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Consulta anómala",
+      "preparacion": "Generar consultas con nombres largos y codificados",
+      "criterio": "Se detecta",
+      "evidencia": "Registro del resolver",
+      "modo": "manual",
+      "parametros": [
+        "Registro de consultas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar consultas de laboratorio con nombres anómalos.",
+        "Esperado: se registran y generan alerta."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

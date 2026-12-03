@@ -2,14 +2,16 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas, no ejecutados. Usar exclusivamente ambiente, datos y alcance autorizados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`: refleja el valor propuesto, no una regla recomendada).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | F01 de ejemplo con datos, autoridad y contexto válidos | F02 válido; destino verifica subject, device_ref, posture_decision, decision_ref y F04 queda correlacionado. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Dispositivo presenta postura alterada o vencida | Rechazar o requerir remediación según criticidad | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Indisponibilidad simulada de dependencia de decisión o evidencia | Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia. | Registro protegido (ver evidencia mínima) | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Reportar una versión sin soporte desde un dispositivo de laboratorio | Se niega o limita | Registro del servicio | Manual (guía en la colección y aquí) |
+| <a id="v02"></a>V02 | Reportar un dispositivo con root | Se niega el acceso sensible | Registro del servicio | Manual (guía en la colección y aquí) |
+| <a id="v03"></a>V03 | Presentar una postura vencida | Se trata como desconocida | Registro del servicio | Manual (guía en la colección y aquí) |
+| <a id="v04"></a>V04 | Pedir un objeto ajeno con postura buena | Se rechaza | Registro del backend | Manual (guía en la colección y aquí) |
+| <a id="v05"></a>V05 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
 <!-- /atlas:casos -->
 
-Evidencia mínima: identidad del ejecutor autorizado, fecha, ambiente, versión de configuración, entrada sintética, resultado esperado y observado, referencia a registro protegido y limitaciones. Una prueba solo cambia a ejecutada cuando se adjunta evidencia real.
+No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

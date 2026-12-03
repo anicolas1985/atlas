@@ -1,0 +1,104 @@
+{
+  "historia": {
+    "problema": "Un contratista conecta por VPN desde un portátil infectado. La VPN le asigna una dirección de la red interna y el malware explora toda la red: descubre servidores de archivos y bases de datos que el contratista nunca debió ver.",
+    "idea": "El broker autentica a la persona con factor fuerte, comprueba la postura del dispositivo y consulta qué aplicaciones tiene asignadas. Abre un túnel solo hacia esa aplicación; el resto de la red no existe para esa sesión. La sesión se reevalúa si cambia el riesgo."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Identificar",
+      "pregunta": "¿Quién y desde qué dispositivo?",
+      "si_falla": "suplantación.",
+      "controles": [
+        {
+          "nombre": "Reevaluación de la sesión",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Asignar",
+      "pregunta": "¿A qué aplicaciones?",
+      "si_falla": "acceso a más de lo necesario.",
+      "controles": [
+        {
+          "nombre": "Aplicaciones explícitas por persona",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Conectar",
+      "pregunta": "¿A qué se conecta?",
+      "si_falla": "movimiento lateral.",
+      "controles": [
+        {
+          "nombre": "Acceso por aplicación, no por red",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Separar y registrar",
+      "pregunta": "¿Administración aparte y con evidencia?",
+      "si_falla": "privilegios mezclados.",
+      "controles": [
+        {
+          "nombre": "Acceso administrativo separado",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un usuario pide una aplicación que no tiene asignada",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Dispositivo comprometido con credenciales válidas",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Desde el túnel se llega a otros sistemas de la red",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un administrador usa el mismo camino que un usuario",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

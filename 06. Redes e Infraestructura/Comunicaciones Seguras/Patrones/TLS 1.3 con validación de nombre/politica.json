@@ -1,25 +1,40 @@
 {
   "reglas": [
     {
-      "descripcion": "preferred_tls mantiene el valor propuesto",
-      "ruta": "parametros.preferred_tls",
+      "descripcion": "Versión preferida TLS 1.3",
+      "ruta": "tls.preferred_version",
       "operador": "eq",
       "valor": "1.3",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-8"
     },
     {
-      "descripcion": "peer_verification mantiene el valor propuesto",
-      "ruta": "parametros.peer_verification",
+      "descripcion": "Verificación del par obligatoria",
+      "ruta": "tls.peer_verification",
       "operador": "eq",
       "valor": "required",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "SC-23"
     },
     {
-      "descripcion": "legacy_exception mantiene el valor propuesto",
-      "ruta": "parametros.legacy_exception",
+      "descripcion": "Excepciones heredadas explícitas",
+      "ruta": "tls.legacy_exception",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "valor propuesto en el contrato original; no es una regla recomendada"
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "El registro excluye credenciales y tokens",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "credentials",
+        "tokens"
+      ]
+    },
+    {
+      "descripcion": "El registro no guarda credenciales",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "credentials"
     }
   ]
 }

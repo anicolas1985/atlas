@@ -1,26 +1,21 @@
 {
-  "borrador": true,
   "componentes": [
     {
       "nombre": "Servicio de mitigación y gateway",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
+          "nombre": "Cuota por minuto",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "V02 · Superar cuota de laboratorio con tráfic…",
+          "nombre": "Tiempo de reintento",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
-          "enlace": "Validacion.md#v03"
         }
       ]
     },
@@ -28,53 +23,110 @@
       "nombre": "Aplicación crítica",
       "artefactos": [
         {
-          "nombre": "Configuración propuesta",
+          "nombre": "Parámetros del componente",
           "enlace": "config.yaml"
         }
       ],
       "pruebas": [
         {
-          "nombre": "V01 · F01 de ejemplo con datos, autoridad y c…",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "V02 · Superar cuota de laboratorio con tráfic…",
-          "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "V03 · Indisponibilidad simulada de dependenci…",
+          "nombre": "Umbral por prueba de capacidad",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
   ],
   "parametros": [
     {
-      "nombre": "lab_quota_per_minute",
-      "valor": "60",
+      "nombre": "Cuota por minuto",
+      "valor": "60 por sujeto y ruta (laboratorio)",
       "componente": "Servicio de mitigación y gateway",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5: Denial-of-service Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "cuota por sujeto y ruta definida desde la capacidad probada, con margen para uso legítimo",
+      "riesgo_laxo": "Un sujeto consume toda la capacidad.",
+      "riesgo_estricto": "Cuotas bajas bloquean uso legítimo y generan quejas."
     },
     {
-      "nombre": "lab_retry_after_seconds",
-      "valor": "30",
+      "nombre": "Tiempo de reintento",
+      "valor": "30 s (laboratorio)",
       "componente": "Servicio de mitigación y gateway",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V02",
+      "recomendado": "el rechazo indica cuánto esperar para reintentar",
+      "riesgo_laxo": "Los clientes reintentan de inmediato y agravan la carga.",
+      "riesgo_estricto": "Tiempos largos penalizan a usuarios legítimos."
     },
     {
-      "nombre": "threshold",
-      "valor": "capacity-tested",
-      "componente": "Servicio de mitigación y gateway",
-      "fundamento": [],
+      "nombre": "Umbral por prueba de capacidad",
+      "valor": "medido",
+      "componente": "Aplicación crítica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5: Denial-of-service Protection",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "—"
+      "revision": "revisada",
+      "prueba": "V03",
+      "recomendado": "los umbrales salen de pruebas de capacidad, no de estimaciones",
+      "riesgo_laxo": "Umbrales irreales que no protegen o que bloquean uso normal.",
+      "riesgo_estricto": "Las pruebas de capacidad cuestan y caducan con los cambios."
+    },
+    {
+      "nombre": "Datos excluidos del registro",
+      "valor": "credenciales y tokens",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: contenido de los registros de auditoría",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V04",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
     }
   ]
 }

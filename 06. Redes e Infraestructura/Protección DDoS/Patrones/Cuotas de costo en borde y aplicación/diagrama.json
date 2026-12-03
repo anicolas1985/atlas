@@ -1,0 +1,88 @@
+{
+  "historia": {
+    "problema": "Un cliente autorizado programa un proceso que llama cada segundo a una ruta de exportación cara. Sin cuotas, el servicio crítico se degrada y la factura de la nube se multiplica; no hay un ataque, solo un uso sin límite.",
+    "idea": "El borde filtra el tráfico volumétrico; el gateway aplica una cuota por sujeto y ruta; la aplicación limita lo que cada solicitud puede costar. Los umbrales salen de pruebas de capacidad, y el rechazo informa cuándo reintentar para no empeorar la situación."
+  },
+  "etapas": [
+    {
+      "nombre": "1 · Filtrar en el borde",
+      "pregunta": "¿Cuánto tráfico llega?",
+      "si_falla": "saturación volumétrica.",
+      "controles": [
+        {
+          "nombre": "Umbral por prueba de capacidad",
+          "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Limitar por sujeto",
+      "pregunta": "¿Cuánto puede pedir cada uno?",
+      "si_falla": "un sujeto agota todo.",
+      "controles": [
+        {
+          "nombre": "Cuota por minuto",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Rechazar con información",
+      "pregunta": "¿Cuándo reintentar?",
+      "si_falla": "reintentos que agravan.",
+      "controles": [
+        {
+          "nombre": "Tiempo de reintento",
+          "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Quién abusó?",
+      "si_falla": "sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    }
+  ],
+  "grupos": [
+    {
+      "titulo": "Riesgos cubiertos",
+      "items": [
+        {
+          "nombre": "Un sujeto agota la capacidad con tráfico autorizado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una ruta cara se usa sin límite",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Los reintentos agravan la saturación",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "No se sabe quién generó el abuso",
+          "enlace": "Validacion.md#v01"
+        }
+      ]
+    },
+    {
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "items": [
+        {
+          "nombre": "OWASP API Security Top 10 2023 · API4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        }
+      ]
+    }
+  ]
+}

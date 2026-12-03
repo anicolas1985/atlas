@@ -1,40 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Cliente",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Cliente corporativo"
+          "id": "A",
+          "nombre": "👤 Cliente corporativo<br/>consulta DNS"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Resolver",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Resolver recursivo"
+          "id": "B",
+          "nombre": "🛡️ Resolver recursivo<br/>política y DNSSEC"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Autoritativo",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ DNS autoritativo<br/>zona firmada o no",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N3",
-          "nombre": "DNS autoritativo",
-          "forma": "datos"
-        },
-        {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -43,65 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "DNS por canal autorizado; UDP/TCP 5…",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "consulta DNS",
       "vista": "principal",
-      "interfaz": "DNS por canal autorizado; UDP/TCP 53 o DoT según diseño",
+      "interfaz": "DNS por canal autorizado",
       "campos": "qname, qtype, client_ref, query_id",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Resolver valida política de consulta y cadena DNSSEC cuando zona firmada; gestiona respuestas bogus",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un cliente usa un resolver no autorizado para evadir controles",
+          "mitigacion": "Resolvers autorizados y bloqueo de salida",
+          "parametros": [
+            "Resolvers autorizados"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Exfiltración de datos en nombres de dominio",
+          "mitigacion": "Registro y alertas sobre consultas anómalas",
+          "parametros": [
+            "Registro de consultas"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "DNS respuesta y registro",
-      "vista": "telemetria",
-      "interfaz": "DNS respuesta y registro",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "respuesta autoritativa",
+      "vista": "principal",
+      "interfaz": "Respuesta DNS y registro",
       "campos": "qname, rcode, dnssec_status, policy",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Cliente consume solo resolver autorizado; política de salida restringe bypass según caso",
+      "clasificacion": "🔒 interno",
+      "validacion": "El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Respuesta falsa por envenenamiento de caché",
+          "mitigacion": "Validación DNSSEC",
+          "parametros": [
+            "Validación DNSSEC"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una respuesta inválida se entrega como si fuera buena",
+          "mitigacion": "Devolver error ante una respuesta inválida",
+          "parametros": [
+            "Respuesta inválida como error"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El cliente consulta al resolver (F01) y este valida contra el autoritativo (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }

@@ -5,44 +5,66 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "preparacion": "F01 de ejemplo con datos, autoridad y contexto válidos",
-      "criterio": "F02 válido; destino verifica policy_id, src, dst, port, decision y F04 queda correlacionado.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Carga sin permiso",
+      "preparacion": "Una carga de laboratorio sin permiso intenta la misma conexión",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de enforcement",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Denegación por defecto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: F02 válido; destino verifica policy_id, src, dst, port, decision y F04 queda correlacionado."
+        "Intentar la conexión desde una carga de laboratorio sin identidad permitida.",
+        "Esperado: se rechaza."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Workload de prueba sin identidad permitida intenta misma conexión",
-      "preparacion": "Workload de prueba sin identidad permitida intenta misma conexión",
-      "criterio": "Denegar sin romper flujo frontend autorizado",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Etiqueta falsa",
+      "preparacion": "Cambiar la etiqueta de una carga de laboratorio",
+      "criterio": "No obtiene el permiso",
+      "evidencia": "Registro de enforcement",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Política por identidad"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Denegar sin romper flujo frontend autorizado"
+        "Cambiar la etiqueta de una carga de laboratorio para imitar al frontend.",
+        "Esperado: la política no cambia."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "preparacion": "Indisponibilidad simulada de dependencia de decisión o evidencia",
-      "criterio": "Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia.",
-      "evidencia": "Registro protegido (ver evidencia mínima)",
+      "titulo": "Flujo legítimo no declarado",
+      "preparacion": "Observar un flujo legítimo que la política no contempla",
+      "criterio": "Aparece antes de imponer",
+      "evidencia": "Telemetría de observación",
       "modo": "manual",
-      "parametros": [],
+      "parametros": [
+        "Despliegue de observar a imponer"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Preparar el estímulo indicado en un entorno autorizado y con datos sintéticos.",
-        "Esperado: Se aplica estrategia aprobada de fallo y escalamiento; no declarar éxito sin evidencia."
+        "Ejecutar en modo observar un flujo de laboratorio no declarado.",
+        "Esperado: se informa como bloqueo potencial."
+      ]
+    },
+    {
+      "id": "V04",
+      "titulo": "Registro sin datos sensibles",
+      "preparacion": "Revisar los registros de los demás casos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
     }
   ]

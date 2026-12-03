@@ -1,39 +1,47 @@
 {
   "zonas": [
     {
-      "id": "ZBOR",
-      "nombre": "Origen",
-      "tipo": "borde",
+      "id": "ORI",
+      "nombre": "Cliente",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "N1",
-          "nombre": "Cliente TLS"
+          "id": "A",
+          "nombre": "👤 Cliente TLS<br/>verifica al servidor"
         }
       ]
     },
     {
-      "id": "ZIDE",
-      "nombre": "Validación y decisión",
+      "id": "DEC",
+      "nombre": "Handshake",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "N2",
-          "nombre": "Handshake autenticado"
-        },
-        {
-          "id": "N3",
-          "nombre": "Servidor TLS"
+          "id": "B",
+          "nombre": "🛡️ Handshake autenticado<br/>versión, cadena, nombre"
         }
       ]
     },
     {
-      "id": "ZOBS",
-      "nombre": "Evidencia segregada",
+      "id": "DST",
+      "nombre": "Servidor",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Servidor TLS<br/>autenticación propia",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Evidencia",
       "tipo": "observabilidad",
       "nodos": [
         {
-          "id": "N4",
-          "nombre": "Registro protegido",
+          "id": "L",
+          "nombre": "🗄️ Registro protegido",
           "forma": "datos"
         }
       ]
@@ -42,64 +50,135 @@
   "flujos": [
     {
       "id": "F01",
-      "de": "N1",
-      "a": "N2",
-      "etiqueta": "TCP/TLS 1.3 handshake",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "handshake TLS",
       "vista": "principal",
-      "interfaz": "TCP/TLS 1.3 handshake",
+      "interfaz": "TLS 1.3",
       "campos": "server_name, supported_versions, key_share",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Cliente valida cadena, nombre, vigencia y política de confianza; servidor prueba posesión de clave",
-      "confidencial": false
+      "clasificacion": "🔒 interno",
+      "validacion": "El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un impostor presenta un certificado de otro nombre",
+          "mitigacion": "Validar el nombre del certificado",
+          "parametros": [
+            "Verificación del par obligatoria"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Degradación a una versión antigua",
+          "mitigacion": "Exigir TLS 1.3 salvo excepción",
+          "parametros": [
+            "Versión preferida TLS 1.3"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F02",
-      "de": "N2",
-      "a": "N3",
-      "etiqueta": "Canal cifrado con datos de aplicaci…",
+      "de": "B",
+      "a": "C",
+      "etiqueta": "canal cifrado",
       "vista": "principal",
       "interfaz": "Canal cifrado con datos de aplicación",
       "campos": "tls_version, peer, application_data",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "Aplicación mantiene autenticación y autorización propias; no registra claves de sesión",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Las claves de sesión quedan en los registros",
+          "mitigacion": "No registrar claves de sesión",
+          "parametros": [
+            "Excepciones heredadas explícitas"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción heredada se vuelve permanente",
+          "mitigacion": "Excepción con vencimiento",
+          "parametros": [
+            "Excepciones heredadas explícitas"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
-      "de": "N2",
-      "a": "N1",
-      "etiqueta": "response or workflow status through…",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
       "vista": "principal",
-      "interfaz": "response or workflow status through authenticated channel",
-      "campos": "correlation_id, decision, reason_code",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "origin checks correlation and handles failure without retrying unauthorized action",
-      "confidencial": false
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela por qué falló la validación",
+          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F04",
-      "de": "N2",
-      "a": "N4",
-      "etiqueta": "approved audit channel",
-      "vista": "telemetria",
-      "interfaz": "approved audit channel",
-      "campos": "correlation_id, timestamp, actor_ref, decision, policy_version",
-      "clasificacion": "pendiente: la clasifica el dueño del dato",
-      "validacion": "verify identity, integrity, minimization and retention",
+      "de": "B",
+      "a": "L",
+      "etiqueta": "decisión y correlación",
+      "vista": "evidencia",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización.",
       "confidencial": false,
-      "tipo": "telemetria"
+      "tipo": "telemetria",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
+          "mitigacion": "Evento correlacionado por decisión",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     }
   ],
   "vistas": [
     {
       "id": "principal",
-      "titulo": "1. Los flujos del patrón",
-      "texto": "Zonas y flechas derivadas automáticamente del contrato original; revisarlas antes de confiar en los límites de confianza."
+      "titulo": "1. El recorrido",
+      "texto": "El cliente inicia el handshake (F01) y, si verifica, se abre el canal cifrado (F02)."
     },
     {
-      "id": "telemetria",
+      "id": "evidencia",
       "titulo": "2. Qué queda registrado",
-      "texto": "El evento mínimo que cruza hacia el registro protegido."
+      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
     }
   ]
 }
