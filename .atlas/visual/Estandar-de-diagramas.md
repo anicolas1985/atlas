@@ -111,3 +111,15 @@ Los enlaces `click` de los diagramas apuntan a `blob/main/` (constante `BASE` en
 ## Pendiente de diseño
 
 Los diagramas de arquitectura de 81 patrones comparten el mismo esqueleto (4 nodos, 4 zonas, 4 flujos). Está propuesto darle a cada patrón sus componentes, zonas y vistas propias, como en `Seguridad de APIs/API REST`.
+
+## Criterio de calidad del propietario: arquitectura real, como Open Security Architecture
+
+Indicación del propietario (2026-12-07): las páginas con tira de etapas y esqueleto genérico (por ejemplo `04. Identidades y Accesos/Zero Trust`) **no** son lo que busca. Busca páginas parecidas a las de Open Security Architecture, con diagramas reales de la arquitectura del patrón:
+
+- **Flujos reales y detallados** (por ejemplo OAuth/OIDC con PKCE, validación de token con JWKS, consulta al punto de decisión) y no etapas abstractas.
+- **Varias capas y zonas con nombre propio** (zona no confiable, identidad, plano de control, señales, recursos, observabilidad), con los componentes concretos del patrón.
+- **Una vista por idea** (identidad, decisión, acceso, registro), con el payload de cada flecha.
+- Referencia interna ya existente: `07. Product Security y DevSecOps/Seguridad de APIs/Patrones/API REST` (9 nodos, 3 vistas). Prototipo de Zero Trust con 12 nodos, 6 zonas, 13 flujos y 4 vistas aprobado para evaluación, pendiente de aplicar.
+- Una tira de etapas puede quedar como apoyo (lista de controles), nunca como diagrama principal.
+
+Alcance pendiente: 81 de los 94 patrones usan hoy el esqueleto genérico y hay que rehacerlos según este criterio.
