@@ -31,6 +31,10 @@ jobs:
         run: |
           python3 .atlas/feature-02/test_maintain.py
           python3 .atlas/feature-02/test_f02.py
+      - name: Check OSCAL export
+        run: |
+          python3 .atlas/oscal/build_oscal.py --check
+          (cd .atlas/oscal && python3 -m unittest test_build_oscal)
       - name: Audit and derive F01 knowledge
         run: |
           python3 .atlas/feature-02/f02.py audit
