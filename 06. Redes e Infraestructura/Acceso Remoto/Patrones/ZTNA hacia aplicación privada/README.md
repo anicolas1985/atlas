@@ -65,11 +65,11 @@ flowchart LR
  style S4 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
  classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
  classDef sep fill:none,stroke:none,color:none
- click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v02" "Abrir en el repositorio" _blank
- click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v01" "Abrir en el repositorio" _blank
- click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v03" "Abrir en el repositorio" _blank
- click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v04" "Abrir en el repositorio" _blank
- click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v05" "Abrir en el repositorio" _blank
 ```
 
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
@@ -100,15 +100,15 @@ flowchart LR
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
  classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
  classDef sep fill:none,stroke:none,color:none
- click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v01" "Abrir en el repositorio" _blank
- click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v02" "Abrir en el repositorio" _blank
- click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v03" "Abrir en el repositorio" _blank
- click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v04" "Abrir en el repositorio" _blank
- click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
- click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
- click g2_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
- click g2_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
- click g2_5 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/06.%20Redes%20e%20Infraestructura/Acceso%20Remoto/Patrones/ZTNA%20hacia%20aplicaci%C3%B3n%20privada/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Identificar** — _¿Quién y desde qué dispositivo?_<br>Si falla: suplantación.

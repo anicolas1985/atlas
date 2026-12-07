@@ -13,6 +13,14 @@ SAE · En Construcción · Biblioteca privada de referencia
 
 ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de seguridad en una biblioteca navegable, versionada y trazable. Su contenido orienta el diseño; no constituye normativa autónoma.
 
+## Estado de la biblioteca
+
+- **94 patrones** en 13 dominios y 90 capacidades; todos con análisis propio (relato, STRIDE, parametría con riesgo laxo/estricto, casos de prueba con pasos y política como código). Ninguno queda en borrador estructural.
+- Marcos: NIST SP 800-53 Rev. 5 (contrastado con el catálogo OSCAL 5.2.0) y OWASP API Security 2023 donde aplica. OWASP LLM Top 10 no está contrastado.
+- Todo es **propuesto, con datos sintéticos y sin pruebas ejecutadas** en entornos reales; los valores recomendados son criterio de ingeniería, no medición.
+- Los diagramas Mermaid se generan desde JSON (`.atlas/visual/`) y se verificaron con un renderizador local; el render en GitHub no se ha comprobado.
+- En revisión: el estilo de los diagramas de arquitectura (81 patrones comparten el mismo esqueleto) para que cada uno refleje su propia arquitectura. Ver `.atlas/visual/Estandar-de-diagramas.md`.
+
 ## Explorar por dominio
 
 **Security Capability Map** · Seleccioná una tarjeta para ingresar al dominio.

@@ -73,13 +73,13 @@ flowchart LR
  style S5 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
  classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
  classDef sep fill:none,stroke:none,color:none
- click c1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v01" "Abrir en el repositorio" _blank
- click c2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v02" "Abrir en el repositorio" _blank
- click c3_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v04" "Abrir en el repositorio" _blank
- click c4_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v03" "Abrir en el repositorio" _blank
- click c4_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v05" "Abrir en el repositorio" _blank
- click c5_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v06" "Abrir en el repositorio" _blank
- click c5_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click c1_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click c3_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c4_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c5_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c5_2 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v07" "Abrir en el repositorio" _blank
 ```
 
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
@@ -107,12 +107,12 @@ flowchart LR
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
  classDef fund fill:#f1f5f9,stroke:#64748b,color:#334155
  classDef sep fill:none,stroke:none,color:none
- click g1_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v01" "Abrir en el repositorio" _blank
- click g1_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v02" "Abrir en el repositorio" _blank
- click g1_3 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v03" "Abrir en el repositorio" _blank
- click g1_4 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v04" "Abrir en el repositorio" _blank
- click g2_1 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
- click g2_2 "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g1_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click g1_2 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v02" "Abrir en el repositorio" _blank
+ click g1_3 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g2_1 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_2 "https://github.com/anicolas1985/atlas/blob/main/13.%20Resiliencia%20y%20Recuperaci%C3%B3n/Disaster%20Recovery/Patrones/Restauraci%C3%B3n%20ordenada%20por%20dependencias/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Declarar el orden** — _¿Qué depende de qué, y en qué orden se restaura?_<br>Si falla: se restaura en el orden equivocado.

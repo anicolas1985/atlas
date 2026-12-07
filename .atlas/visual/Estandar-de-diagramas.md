@@ -103,3 +103,11 @@ Los patrones que aún no pasaron por análisis experto se convirtieron automáti
 - **Pendiente de análisis:** relato del problema, modelo STRIDE, valor recomendado, riesgo laxo/estricto, marcos (OWASP, NIST) y caso por parámetro. No se inventa nada de esto.
 - Los tests de rango/riesgo y de caso por parámetro se omiten (`skip`) mientras exista el flag; al completar el análisis se elimina `borrador` y pasan a ser obligatorios.
 - Todos los patrones tienen ya análisis experto propio (sin borradores pendientes); `Dynamic Secrets` se reconstruyó a partir de su README previo.
+
+## Rama de los enlaces
+
+Los enlaces `click` de los diagramas apuntan a `blob/main/` (constante `BASE` en `build_diagramas.py`). Si cambia la rama de publicación, se actualiza ahí y se regenera con el generador.
+
+## Pendiente de diseño
+
+Los diagramas de arquitectura de 81 patrones comparten el mismo esqueleto (4 nodos, 4 zonas, 4 flujos). Está propuesto darle a cada patrón sus componentes, zonas y vistas propias, como en `Seguridad de APIs/API REST`.

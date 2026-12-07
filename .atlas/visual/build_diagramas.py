@@ -38,7 +38,7 @@ from pathlib import Path
 from urllib.parse import quote
 
 # Base de los enlaces de los clics. Si cambia la rama de publicación, actualizar aquí.
-BASE = "https://github.com/anicolas1985/atlas/blob/SAE-En-Construccion/"
+BASE = "https://github.com/anicolas1985/atlas/blob/main/"
 INICIO = "<!-- atlas:diagrama -->"
 FIN = "<!-- /atlas:diagrama -->"
 TOOLTIP = "Abrir en el repositorio"
