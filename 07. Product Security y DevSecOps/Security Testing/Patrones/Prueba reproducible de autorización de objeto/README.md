@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no existe un ambiente de laboratorio autorizado con datos sintéticos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El equipo asegura que cada usuario solo ve sus pedidos. Tras un refactor, una ruta nueva devuelve el pedido de cualquiera con solo cambiar el número. Ninguna prueba lo detecta porque las existentes comprueban que el usuario *sí* ve lo suyo, no que *no* ve lo ajeno.
 
 **La idea.** Una prueba autenticada con una identidad sintética de un tenant pide objetos de otro tenant y espera rechazo. Se ejecuta solo en el laboratorio, sobre datos sintéticos, y registra qué versión se probó y qué se obtuvo, de modo que cualquiera pueda repetirla.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se prepara el laboratorio**
+
+Dos tenants con datos sintéticos y tokens de prueba por usuario.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EJE["Ejecutor autorizado<br/>&nbsp;"]
+  A["👤 Ejecutor autorizado<br/>identidad sintética"]
+  DAT[("🧪 Datos sintéticos<br/>dos tenants")]
+ end
+ subgraph LAB["Aplicación de laboratorio<br/>&nbsp;"]
+  IDP["🔑 Emisor de tokens de prueba"]
+ end
+ A -->|"F05 · cargar datos sintéticos"| DAT
+ IDP -->|"F06 · tokens de prueba por usuario 🔒"| A
+ style EJE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style LAB fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Ejecutor autorizado → Datos sintéticos | Carga de datos | tenants, objetos | 🔒 interno | Solo datos generados |
+| F06 | Emisor de tokens de prueba → Ejecutor autorizado | Emisión de token | sub, tenant | 🔒 confidencial | Tokens válidos solo en el laboratorio |
+
+**2. Se ejecuta la prueba de objeto**
+
+Con el token del usuario A se solicita un objeto del usuario B y del propio tenant.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EJE["Ejecutor autorizado<br/>&nbsp;"]
+  A["👤 Ejecutor autorizado<br/>identidad sintética"]
+ end
+ subgraph LAB["Aplicación de laboratorio<br/>&nbsp;"]
+  B["🛡️ Aplicación de laboratorio<br/>autorización real de objeto"]
+ end
+ A -->|"F01 · prueba de acceso a un objeto ajeno"| B
+ B -->|"F03 · resultado"| A
+ style EJE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style LAB fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Ejecutor autorizado → Aplicación de laboratorio | Solicitud con identidad sintética | test_id, subject, resource_id, method | 🔒 interno | La aplicación verifica la autorización real del objeto; el ejecutor compara con la respuesta esperada. |
+| F03 | Aplicación de laboratorio → Ejecutor autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se registra el resultado reproducible**
+
+El resultado incluye versión, entrada y evidencia; se puede repetir.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph LAB["Aplicación de laboratorio<br/>&nbsp;"]
+  B["🛡️ Aplicación de laboratorio<br/>autorización real de objeto"]
+ end
+ subgraph RES["Resultados<br/>&nbsp;"]
+  C[("⚙️ Registro de resultados<br/>evidencia versionada")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · resultado de la prueba"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style LAB fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ style RES fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Aplicación de laboratorio → Registro de resultados | Resultado versionado | test_id, expected, actual, build_digest, evidence_ref | 🔒 interno | El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado. |
+| F04 | Aplicación de laboratorio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Ejecutor autorizado<br/>identidad sintética
+ participant n_DAT as 🧪 Datos sintéticos<br/>dos tenants
+ participant n_B as 🛡️ Aplicación de laboratorio<br/>autorización real de objeto
+ participant n_IDP as 🔑 Emisor de tokens de prueba
+ participant n_C as ⚙️ Registro de resultados<br/>evidencia versionada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_IDP: 1. Se prepara el laboratorio
+ n_A->>n_DAT: F05 · cargar datos sintéticos
+ n_IDP->>n_A: F06 · tokens de prueba por usuario 🔒
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_B: 2. Se ejecuta la prueba de objeto
+ n_A->>n_B: F01 · prueba de acceso a un objeto ajeno
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se registra el resultado reproducible
+ n_B->>n_C: F02 · resultado de la prueba
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El ejecutor lanza la prueba (F01) y registra el resultado frente a lo esperado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Ejecutor<br/>&nbsp;"]
-  A["👤 Ejecutor autorizado<br/>identidad sintética"]
- end
- subgraph DEC["Aplicación<br/>&nbsp;"]
-  B["🛡️ Aplicación de laboratorio<br/>autorización real de objeto"]
- end
- subgraph DST["Resultados<br/>&nbsp;"]
-  C[("⚙️ Registro de resultados<br/>evidencia versionada")]
- end
- A -->|"F01 · prueba de acceso a un objeto ajeno"| B
- B -->|"F02 · resultado de la prueba"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Ejecutor autorizado → Aplicación de laboratorio | Solicitud con identidad sintética | test_id, subject, resource_id, method | 🔒 interno | La aplicación verifica la autorización real del objeto; el ejecutor compara con la respuesta esperada. |
-| F02 | Aplicación de laboratorio → Registro de resultados | Resultado versionado | test_id, expected, actual, build_digest, evidence_ref | 🔒 interno | El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado. |
-| F03 | Aplicación de laboratorio → Ejecutor autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Aplicación<br/>&nbsp;"]
-  B["🛡️ Aplicación de laboratorio<br/>autorización real de objeto"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Aplicación de laboratorio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Ejecutor autorizado
- participant B as Aplicación de laboratorio
- participant C as Registro de resultados
- participant L as Registro protegido
- A->>B: F01 solicitud con identidad sintética
- B->>B: Verificar la autorización real del objeto y comparar con lo esperado
- alt Autorizado
- B->>C: F02 resultado versionado con evidencia
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,6 +285,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Ejecutor autorizado → Datos sintéticos | Carga de datos | tenants, objetos | 🔒 interno | Solo datos generados |
+| F06 | Emisor de tokens de prueba → Ejecutor autorizado | Emisión de token | sub, tenant | 🔒 confidencial | Tokens válidos solo en el laboratorio |
 | F01 | Ejecutor autorizado → Aplicación de laboratorio | Solicitud con identidad sintética | test_id, subject, resource_id, method | 🔒 interno | La aplicación verifica la autorización real del objeto; el ejecutor compara con la respuesta esperada. |
 | F02 | Aplicación de laboratorio → Registro de resultados | Resultado versionado | test_id, expected, actual, build_digest, evidence_ref | 🔒 interno | El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado. |
 | F03 | Aplicación de laboratorio → Ejecutor autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |

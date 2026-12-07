@@ -12,18 +12,28 @@
       ]
     },
     {
-      "id": "DEC",
+      "id": "ADM",
       "nombre": "Recuperación aislada",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Administrador de recuperación aislada<br/>identidad independiente, copia verificada"
+          "nombre": "🛡️ Administración de recuperación aislada"
+        },
+        {
+          "id": "CRD",
+          "nombre": "🔑 Credenciales independientes<br/>del entorno comprometido",
+          "forma": "datos"
+        },
+        {
+          "id": "COP",
+          "nombre": "✔️ Copia verificada limpia",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "SER",
       "nombre": "Servicio restaurado",
       "tipo": "aplicacion",
       "nodos": [
@@ -36,7 +46,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +63,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "autorización y copia",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Manifiesto de copia y autorización de recuperación",
       "campos": "incident_id, backup_ref, clean_env, credential_domain",
       "clasificacion": "🔒 confidencial",
       "validacion": "El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +87,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CRD",
+      "etiqueta": "emitir credenciales independientes",
+      "vista": "pre",
+      "interfaz": "Emisión",
+      "campos": "cuentas nuevas",
+      "clasificacion": "🔒 interno",
+      "validacion": "No se reutiliza nada del entorno comprometido",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "COP",
+      "etiqueta": "verificar copia limpia",
+      "vista": "pre",
+      "interfaz": "Verificación",
+      "campos": "copia, fecha, análisis",
+      "clasificacion": "🔒 interno",
+      "validacion": "La copia debe preceder al compromiso",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "restauración y reconexión",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Restauración y habilitación controlada",
       "campos": "restore_ref, scan_ref, functional_test, reconnect_approval",
       "clasificacion": "🔒 confidencial",
       "validacion": "El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +143,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +166,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "rec",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +199,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El equipo autoriza (F01) y el administrador restaura y habilita de forma controlada (F02)."
+      "id": "aut",
+      "titulo": "1. Se autoriza la recuperación",
+      "texto": "El equipo de crisis aprueba restaurar fuera del entorno comprometido."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pre",
+      "titulo": "2. Se prepara con identidad independiente",
+      "texto": "Credenciales nuevas y una copia verificada como limpia."
+    },
+    {
+      "id": "rec",
+      "titulo": "3. Se restaura y se reconecta con aprobación",
+      "texto": "El servicio vuelve solo con reconexión aprobada y monitoreo reforzado."
     }
   ]
 }

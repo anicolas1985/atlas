@@ -108,6 +108,14 @@ Los patrones que aún no pasaron por análisis experto se convirtieron automáti
 
 Los enlaces `click` de los diagramas apuntan a `blob/main/` (constante `BASE` en `build_diagramas.py`). Si cambia la rama de publicación, se actualiza ahí y se regenera con el generador.
 
-## Pendiente de diseño
+## Criterio de calidad del propietario: arquitectura real, como Open Security Architecture
 
-Los diagramas de arquitectura de 81 patrones comparten el mismo esqueleto (4 nodos, 4 zonas, 4 flujos). Está propuesto darle a cada patrón sus componentes, zonas y vistas propias, como en `Seguridad de APIs/API REST`.
+Indicación del propietario (2026-12-07): las páginas con tira de etapas y esqueleto genérico **no** son lo que busca. Busca páginas parecidas a las de Open Security Architecture, con diagramas reales de la arquitectura del patrón:
+
+- **Flujos reales y detallados** (por ejemplo OAuth/OIDC con PKCE, validación con JWKS, consulta al punto de decisión) y no etapas abstractas.
+- **Varias capas y zonas con nombre propio** (zona no confiable, identidad, plano de control, datos, gobierno, terceros, recuperación, observabilidad), con los componentes concretos del patrón.
+- **Una vista por idea**, con el payload de cada flecha (interfaz, campos, validación).
+- Referencia interna: `07. Product Security y DevSecOps/Seguridad de APIs/Patrones/API REST`.
+- Cada patrón incluye además un **diagrama de secuencia derivado** de los mismos flujos.
+
+Estado: aplicado a los 94 patrones (cada uno con sus propias zonas, componentes, 3 vistas y flujos con payload). Todo es propuesto y sintético; no hay pruebas ejecutadas. La generación es determinista: se edita `arquitectura.json` y se regenera con `build_diagramas.py`.

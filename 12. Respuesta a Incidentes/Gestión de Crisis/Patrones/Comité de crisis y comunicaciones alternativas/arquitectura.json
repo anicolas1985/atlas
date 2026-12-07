@@ -2,7 +2,7 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Coordinador",
+      "nombre": "Coordinación del incidente",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,40 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Comité",
+      "id": "COM",
+      "nombre": "Comité de crisis",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Comité de crisis<br/>activación, roles, mensaje validado"
+          "nombre": "🛡️ Comité de crisis<br/>activación y roles"
+        },
+        {
+          "id": "MSG",
+          "nombre": "📝 Mensaje validado",
+          "forma": "doc"
+        },
+        {
+          "id": "CAN",
+          "nombre": "📡 Canal alterno fuera de banda",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "PAR",
       "nombre": "Partes interesadas",
-      "tipo": "aplicacion",
+      "tipo": "terceros",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Partes interesadas autorizadas<br/>reciben mensajes autorizados",
-          "forma": "datos"
+          "nombre": "📣 Partes interesadas autorizadas"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +62,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "informe de situación",
-      "vista": "principal",
+      "vista": "act",
       "interfaz": "Informe de situación controlado",
       "campos": "crisis_id, incident_ref, impact, decision_needed",
       "clasificacion": "🔒 interno",
       "validacion": "El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +86,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "MSG",
+      "etiqueta": "redactar y validar mensaje",
+      "vista": "val",
+      "interfaz": "Aprobación",
+      "campos": "mensaje, aprobador",
+      "clasificacion": "🔒 interno",
+      "validacion": "Nada sale sin validación",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CAN",
+      "etiqueta": "usar canal alterno",
+      "vista": "val",
+      "interfaz": "Selección de canal",
+      "campos": "canal, destinatarios",
+      "clasificacion": "🔒 interno",
+      "validacion": "El canal no depende de la infraestructura afectada",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "comunicaciones y decisiones",
-      "vista": "principal",
+      "vista": "com",
       "interfaz": "Comunicaciones y decisiones",
       "campos": "crisis_id, decision, message_ref, recipient_group",
       "clasificacion": "🔒 interno",
       "validacion": "El canal confirma destinatarios y recepción; se registra la versión del mensaje.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +142,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "act",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "com",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El coordinador informa (F01) y el comité comunica y decide (F02)."
+      "id": "act",
+      "titulo": "1. Se activa el comité",
+      "texto": "El coordinador informa la situación y el comité asume roles."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "val",
+      "titulo": "2. Se valida el mensaje",
+      "texto": "Un solo mensaje validado por quien tiene autoridad, por un canal que no depende de lo comprometido."
+    },
+    {
+      "id": "com",
+      "titulo": "3. Se comunica y se registra",
+      "texto": "Solo reciben información las partes autorizadas; cada comunicación queda registrada."
     }
   ]
 }

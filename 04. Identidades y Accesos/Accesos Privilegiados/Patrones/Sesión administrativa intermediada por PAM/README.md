@@ -23,13 +23,162 @@
 
 **No lo uses (o adáptalo) cuando:** los sistemas administrados no admiten intermediación, o el riesgo no justifica el costo y la fricción; documentar las mitigaciones equivalentes.
 
-## El recorrido de una sesión administrativa
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Cinco administradores conocen la contraseña de la cuenta «root» de un servidor. Un cambio de configuración deja caído un servicio crítico y nadie puede decir quién lo hizo: todos entraron con la misma cuenta. Además, una de esas personas cambió de área hace seis meses y la contraseña nunca se rotó.
 
 **La idea.** El administrador se autentica con un factor fuerte ante un intermediario, que verifica la aprobación y la ventana, abre la sesión en su nombre sin entregar la credencial y registra la actividad. El acceso directo al sistema queda bloqueado; solo existe una vía de emergencia, auditada.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El administrador se autentica y pide la sesión**
+
+Inicia sesión con MFA y declara el motivo; el broker verifica la política y la ventana.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Administrador<br/>&nbsp;"]
+  A["👤 Administrador autenticado<br/>identidad con factor fuerte"]
+  IDP["🔑 Proveedor de identidad<br/>MFA"]
+ end
+ subgraph PAM["Bóveda y broker PAM<br/>&nbsp;"]
+  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
+  POL[/"📜 Política de sesión<br/>motivo y ventana"/]
+ end
+ A -.->|"F05 · autenticación con MFA"| IDP
+ A -->|"F01 · solicitud de sesión"| B
+ B -->|"F06 · verificar motivo y ventana"| POL
+ style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Administrador autenticado → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | El broker exige sesión con MFA reciente |
+| F01 | Administrador autenticado → Broker PAM | Solicitud con autenticación fuerte | request_id, subject, target, role, reason, ventana | 🔒 interno | El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona. |
+| F06 | Broker PAM → Política de sesión | Consulta de política | motivo, ventana, sistema | 🔒 interno | Se rechaza una sesión sin motivo o fuera de ventana |
+
+**2. El broker abre la sesión sin revelar la credencial**
+
+El broker toma la credencial de la bóveda y conecta; el administrador nunca la ve.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Administrador<br/>&nbsp;"]
+  A["👤 Administrador autenticado<br/>identidad con factor fuerte"]
+ end
+ subgraph PAM["Bóveda y broker PAM<br/>&nbsp;"]
+  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
+  VAU[("🗝️ Bóveda de credenciales<br/>rotación tras uso")]
+ end
+ subgraph SYS["Sistemas administrados<br/>&nbsp;"]
+  C[("⚙️ Sistema administrado<br/>solo acepta al broker")]
+ end
+ B -->|"F07 · obtener credencial efímera 🔒"| VAU
+ B -->|"F02 · sesión intermediada 🔒"| C
+ B -->|"F03 · resultado"| A
+ style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style SYS fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Broker PAM → Bóveda de credenciales | Retiro de credencial | secreto, lease | 🔒 confidencial | La credencial no se muestra y se rota al terminar |
+| F02 | Broker PAM → Sistema administrado | SSH o RDP a través del broker | session_ref, target, privilege, lease_ref | 🔒 confidencial (sesión administrativa) | El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad. |
+| F03 | Broker PAM → Administrador autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se graba y se rota**
+
+La sesión se graba, se registra y la credencial se rota al terminar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PAM["Bóveda y broker PAM<br/>&nbsp;"]
+  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
+ end
+ subgraph REG["Grabación y auditoría<br/>&nbsp;"]
+  REC[("🎥 Grabación de sesión")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -.->|"F08 · grabar la sesión"| REC
+ B -.->|"F04 · decisión y correlación"| L
+ style PAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F08 | Broker PAM → Grabación de sesión | Flujo de grabación | sesión, comandos | 🔒 interno | La grabación es inmutable y de acceso restringido |
+| F04 | Broker PAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea punteada azul = consulta de identidad · línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Administrador autenticado<br/>identidad con factor fuerte
+ participant n_IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant n_B as 🛡️ Broker PAM<br/>aprobación, ventana, registro
+ participant n_VAU as 🗝️ Bóveda de credenciales<br/>rotación tras uso
+ participant n_POL as 📜 Política de sesión<br/>motivo y ventana
+ participant n_C as ⚙️ Sistema administrado<br/>solo acepta al broker
+ participant n_REC as 🎥 Grabación de sesión
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_POL: 1. El administrador se autentica y pide la sesión
+ n_A-->>n_IDP: F05 · autenticación con MFA
+ n_A->>n_B: F01 · solicitud de sesión
+ n_B->>n_POL: F06 · verificar motivo y ventana
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_C: 2. El broker abre la sesión sin revelar la credencial
+ n_B->>n_VAU: F07 · obtener credencial efímera 🔒
+ n_B->>n_C: F02 · sesión intermediada 🔒
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se graba y se rota
+ n_B-->>n_REC: F08 · grabar la sesión
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +278,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. El sistema administrado solo acepta conexiones del intermediario; la credencial nunca llega al administrador.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El administrador pide la sesión (F01); el broker la valida y la abre sin entregar la credencial (F02) y responde sin detalles internos (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Administrador<br/>&nbsp;"]
-  A["👤 Administrador autenticado<br/>identidad con factor fuerte"]
- end
- subgraph DEC["Intermediación<br/>&nbsp;"]
-  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
- end
- subgraph DST["Sistema administrado<br/>&nbsp;"]
-  C[("⚙️ Sistema administrado<br/>solo acepta al broker")]
- end
- A -->|"F01 · solicitud de sesión"| B
- B -->|"F02 · sesión intermediada 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Administrador autenticado → Broker PAM | Solicitud con autenticación fuerte | request_id, subject, target, role, reason, ventana | 🔒 interno | El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona. |
-| F02 | Broker PAM → Sistema administrado | SSH o RDP a través del broker | session_ref, target, privilege, lease_ref | 🔒 confidencial (sesión administrativa) | El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad. |
-| F03 | Broker PAM → Administrador autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Intermediación<br/>&nbsp;"]
-  B["🛡️ Broker PAM<br/>aprobación, ventana, registro"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Broker PAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Administrador autenticado
- participant B as Broker PAM
- participant C as Sistema administrado
- participant L as Registro protegido
- A->>B: F01 solicitud con motivo y factor fuerte
- B->>B: Verificar identidad, aprobación, ventana y recurso
- alt Autorizado
- B->>C: F02 sesión intermediada con credencial prestada
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,8 +302,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Administrador autenticado → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | El broker exige sesión con MFA reciente |
 | F01 | Administrador autenticado → Broker PAM | Solicitud con autenticación fuerte | request_id, subject, target, role, reason, ventana | 🔒 interno | El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona. |
+| F06 | Broker PAM → Política de sesión | Consulta de política | motivo, ventana, sistema | 🔒 interno | Se rechaza una sesión sin motivo o fuera de ventana |
+| F07 | Broker PAM → Bóveda de credenciales | Retiro de credencial | secreto, lease | 🔒 confidencial | La credencial no se muestra y se rota al terminar |
 | F02 | Broker PAM → Sistema administrado | SSH o RDP a través del broker | session_ref, target, privilege, lease_ref | 🔒 confidencial (sesión administrativa) | El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad. |
+| F08 | Broker PAM → Grabación de sesión | Flujo de grabación | sesión, comandos | 🔒 interno | La grabación es inmutable y de acceso restringido |
 | F03 | Broker PAM → Administrador autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Broker PAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

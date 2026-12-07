@@ -1,42 +1,57 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Cliente",
+      "id": "CLI",
+      "nombre": "Cliente TLS",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Cliente TLS<br/>verifica al servidor"
+        },
+        {
+          "id": "TRU",
+          "nombre": "📜 Almacén de confianza<br/>CA permitidas",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Handshake",
-      "tipo": "identidad",
+      "id": "HAN",
+      "nombre": "Handshake autenticado",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Handshake autenticado<br/>versión, cadena, nombre"
+        },
+        {
+          "id": "NOM",
+          "nombre": "🔎 Validación de nombre",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Servidor",
+      "id": "SRV",
+      "nombre": "Servidor TLS",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Servidor TLS<br/>autenticación propia",
           "forma": "datos"
+        },
+        {
+          "id": "CER",
+          "nombre": "📄 Certificado del servidor<br/>y cadena",
+          "forma": "doc"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +68,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "handshake TLS",
-      "vista": "principal",
+      "vista": "hel",
       "interfaz": "TLS 1.3",
       "campos": "server_name, supported_versions, key_share",
       "clasificacion": "🔒 interno",
       "validacion": "El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +92,55 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CER",
+      "etiqueta": "presentar certificado y cadena",
+      "vista": "val",
+      "interfaz": "Certificado",
+      "campos": "cadena, SAN, validez",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza un certificado vencido o de otra CA",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "TRU",
+      "etiqueta": "validar la cadena",
+      "vista": "val",
+      "interfaz": "Comprobación de confianza",
+      "campos": "CA raíz, revocación",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo CA del almacén permitido",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "NOM",
+      "etiqueta": "comparar nombre con SAN",
+      "vista": "val",
+      "interfaz": "Comprobación de nombre",
+      "campos": "host, SAN",
+      "clasificacion": "🔒 interno",
+      "validacion": "Si el nombre no coincide se rechaza",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "canal cifrado",
-      "vista": "principal",
+      "vista": "dat",
       "interfaz": "Canal cifrado con datos de aplicación",
       "campos": "tls_version, peer, application_data",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +160,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "val",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +183,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dat",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +216,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente inicia el handshake (F01) y, si verifica, se abre el canal cifrado (F02)."
+      "id": "hel",
+      "titulo": "1. El cliente inicia el handshake",
+      "texto": "ClientHello con versión TLS 1.3 y SNI del nombre buscado."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "val",
+      "titulo": "2. El cliente valida la identidad del servidor",
+      "texto": "Valida la cadena contra el almacén de confianza y que el nombre coincida con el certificado."
+    },
+    {
+      "id": "dat",
+      "titulo": "3. Se protege el canal",
+      "texto": "Con las claves derivadas, los datos viajan cifrados y autenticados."
     }
   ]
 }

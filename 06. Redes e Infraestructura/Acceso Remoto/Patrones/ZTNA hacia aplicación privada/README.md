@@ -23,13 +23,158 @@
 
 **No lo uses (o adáptalo) cuando:** no hay aplicaciones privadas accesibles de forma remota.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un contratista conecta por VPN desde un portátil infectado. La VPN le asigna una dirección de la red interna y el malware explora toda la red: descubre servidores de archivos y bases de datos que el contratista nunca debió ver.
 
 **La idea.** El broker autentica a la persona con factor fuerte, comprueba la postura del dispositivo y consulta qué aplicaciones tiene asignadas. Abre un túnel solo hacia esa aplicación; el resto de la red no existe para esa sesión. La sesión se reevalúa si cambia el riesgo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se autentica la persona**
+
+El usuario se autentica con MFA y el dispositivo reporta su postura; ninguna conexión entra a la red.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USR["Usuario remoto<br/>&nbsp;"]
+  A["👤 Usuario remoto<br/>usuario y dispositivo no confiables"]
+  IDP["🔑 Proveedor de identidad<br/>MFA"]
+ end
+ A -.->|"F05 · autenticación con MFA"| IDP
+ style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Usuario remoto → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | Sesión con MFA reciente |
+
+**2. El broker decide por aplicación**
+
+Evalúa identidad, postura y política para esa aplicación y no da acceso a la red completa.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USR["Usuario remoto<br/>&nbsp;"]
+  A["👤 Usuario remoto<br/>usuario y dispositivo no confiables"]
+ end
+ subgraph ZT["Broker de acceso (ZTNA)<br/>&nbsp;"]
+  B["🛡️ Broker de acceso<br/>identidad, postura, asignación"]
+  POS[("📊 Postura del dispositivo")]
+  POL{{"⚖️ Política por aplicación"}}
+ end
+ A -->|"F01 · solicitud de acceso"| B
+ B -.->|"F06 · postura del dispositivo"| POS
+ B -->|"F07 · evaluar acceso a la aplicación"| POL
+ B -->|"F03 · resultado"| A
+ style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ZT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Usuario remoto → Broker de acceso | HTTPS con factor fuerte y postura | subject, device_ref, requested_resource, auth_context | 🔒 interno | El broker valida autenticación, postura, asignación y ventana. |
+| F06 | Broker de acceso → Postura del dispositivo | Atestación | device_id, postura | 🔒 interno | Se descarta postura vencida |
+| F07 | Broker de acceso → Política por aplicación | Evaluación de política | usuario, aplicación | 🔒 interno | Denegar por defecto |
+| F03 | Broker de acceso → Usuario remoto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se enlaza con la aplicación privada**
+
+El conector saliente abre un túnel hacia la aplicación pedida y solo hacia ella.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ZT["Broker de acceso (ZTNA)<br/>&nbsp;"]
+  B["🛡️ Broker de acceso<br/>identidad, postura, asignación"]
+ end
+ subgraph PRI["Red privada<br/>&nbsp;"]
+  CON["🔌 Conector saliente"]
+  C[("⚙️ Aplicación privada<br/>visible solo por el túnel")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F08 · autorizar túnel a una aplicación"| CON
+ CON -->|"F02 · túnel por aplicación 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style ZT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style PRI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F08 | Broker de acceso → Conector saliente | Instrucción de enlace | aplicación, vigencia | 🔒 interno | El túnel sirve a una sola aplicación |
+| F02 | Conector saliente → Aplicación privada | Túnel o proxy por aplicación | session_ref, resource, subject | 🔒 confidencial | La aplicación verifica identidad y permiso; no expone la red completa. |
+| F04 | Broker de acceso → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea punteada azul = consulta de identidad · línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Usuario remoto<br/>usuario y dispositivo no confiables
+ participant n_IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant n_B as 🛡️ Broker de acceso<br/>identidad, postura, asignación
+ participant n_POS as 📊 Postura del dispositivo
+ participant n_POL as ⚖️ Política por aplicación
+ participant n_CON as 🔌 Conector saliente
+ participant n_C as ⚙️ Aplicación privada<br/>visible solo por el túnel
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_IDP: 1. Se autentica la persona
+ n_A-->>n_IDP: F05 · autenticación con MFA
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_POL: 2. El broker decide por aplicación
+ n_A->>n_B: F01 · solicitud de acceso
+ n_B-->>n_POS: F06 · postura del dispositivo
+ n_B->>n_POL: F07 · evaluar acceso a la aplicación
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se enlaza con la aplicación privada
+ n_B->>n_CON: F08 · autorizar túnel a una aplicación
+ n_CON->>n_C: F02 · túnel por aplicación 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -134,94 +279,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El usuario solicita la aplicación (F01); el broker abre un túnel acotado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Internet<br/>&nbsp;"]
-  A["👤 Usuario remoto<br/>usuario y dispositivo no confiables"]
- end
- subgraph DEC["Broker<br/>&nbsp;"]
-  B["🛡️ Broker de acceso<br/>identidad, postura, asignación"]
- end
- subgraph DST["Aplicación privada<br/>&nbsp;"]
-  C[("⚙️ Aplicación privada<br/>visible solo por el túnel")]
- end
- A -->|"F01 · solicitud de acceso"| B
- B -->|"F02 · túnel por aplicación 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Usuario remoto → Broker de acceso | HTTPS con factor fuerte y postura | subject, device_ref, requested_resource, auth_context | 🔒 interno | El broker valida autenticación, postura, asignación y ventana. |
-| F02 | Broker de acceso → Aplicación privada | Túnel o proxy por aplicación | session_ref, resource, subject | 🔒 confidencial | La aplicación verifica identidad y permiso; no expone la red completa. |
-| F03 | Broker de acceso → Usuario remoto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Broker<br/>&nbsp;"]
-  B["🛡️ Broker de acceso<br/>identidad, postura, asignación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Broker de acceso → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Usuario remoto
- participant B as Broker de acceso
- participant C as Aplicación privada
- participant L as Registro protegido
- A->>B: F01 solicitud con identidad y postura
- B->>B: Validar autenticación, postura, asignación y ventana
- alt Autorizado
- B->>C: F02 túnel o proxy hacia esa aplicación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -245,8 +302,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Usuario remoto → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | Sesión con MFA reciente |
 | F01 | Usuario remoto → Broker de acceso | HTTPS con factor fuerte y postura | subject, device_ref, requested_resource, auth_context | 🔒 interno | El broker valida autenticación, postura, asignación y ventana. |
-| F02 | Broker de acceso → Aplicación privada | Túnel o proxy por aplicación | session_ref, resource, subject | 🔒 confidencial | La aplicación verifica identidad y permiso; no expone la red completa. |
+| F06 | Broker de acceso → Postura del dispositivo | Atestación | device_id, postura | 🔒 interno | Se descarta postura vencida |
+| F07 | Broker de acceso → Política por aplicación | Evaluación de política | usuario, aplicación | 🔒 interno | Denegar por defecto |
+| F08 | Broker de acceso → Conector saliente | Instrucción de enlace | aplicación, vigencia | 🔒 interno | El túnel sirve a una sola aplicación |
+| F02 | Conector saliente → Aplicación privada | Túnel o proxy por aplicación | session_ref, resource, subject | 🔒 confidencial | La aplicación verifica identidad y permiso; no expone la red completa. |
 | F03 | Broker de acceso → Usuario remoto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Broker de acceso → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -23,14 +23,19 @@
         },
         {
           "id": "K",
-          "nombre": "🗝️ Gestión de claves",
+          "nombre": "🗝️ Gestión de claves del cliente",
           "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política de retención y versiones",
+          "forma": "doc"
         }
       ]
     },
     {
       "id": "PRV",
-      "nombre": "Servicio del proveedor",
+      "nombre": "Responsabilidad del proveedor",
       "tipo": "aplicacion",
       "nodos": [
         {
@@ -46,7 +51,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "📈 Registro de acceso",
+          "nombre": "📈 Registro de acceso a datos",
           "forma": "datos"
         }
       ]
@@ -58,12 +63,11 @@
       "de": "P",
       "a": "IAM",
       "etiqueta": "solicitud de lectura o escritura",
-      "vista": "acceso",
-      "interfaz": "HTTPS · API del almacenamiento",
-      "campos": "principal, operación, objeto",
+      "vista": "acc",
+      "interfaz": "Solicitud autenticada",
+      "campos": "principal, objeto, acción",
       "clasificacion": "🔒 identidad",
-      "validacion": "Permisos mínimos por identidad; sin principales con comodín; sin acceso público.",
-      "confidencial": true,
+      "validacion": "Mínimo privilegio",
       "stride": [
         {
           "categoria": "I",
@@ -83,19 +87,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "IAM",
       "a": "S",
       "etiqueta": "operación sobre el objeto",
-      "vista": "acceso",
-      "interfaz": "HTTPS · TLS obligatorio",
-      "campos": "objeto, operación, metadatos",
+      "vista": "acc",
+      "interfaz": "Operación sobre objeto",
+      "campos": "objeto, versión",
       "clasificacion": "🔒 dato del cliente",
-      "validacion": "Solo conexiones cifradas; el dato viaja protegido.",
-      "confidencial": true,
+      "validacion": "Acceso público bloqueado",
       "stride": [
         {
           "categoria": "I",
@@ -106,19 +110,20 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "S",
       "a": "K",
       "etiqueta": "cifrado y descifrado",
-      "vista": "proteccion",
-      "interfaz": "Llamada a la gestión de claves",
-      "campos": "referencia de clave, solicitud de cifrado",
+      "vista": "pro",
+      "tipo": "identidad",
+      "interfaz": "Operación de clave",
+      "campos": "clave_id",
       "clasificacion": "🔒 clave",
-      "validacion": "La clave no sale de la gestión de claves; el acceso a la clave se audita.",
-      "confidencial": false,
+      "validacion": "La clave es del cliente",
       "stride": [
         {
           "categoria": "I",
@@ -130,20 +135,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "S",
       "a": "L",
       "etiqueta": "evento de acceso a datos",
-      "vista": "proteccion",
-      "interfaz": "Canal de auditoría autorizado",
-      "campos": "timestamp (UTC), request_id, principal, operación, referencia del objeto, decisión",
-      "clasificacion": "evento sin secretos",
-      "validacion": "Nunca el contenido del objeto ni claves de acceso; verificar cobertura.",
-      "confidencial": false,
+      "vista": "reg",
       "tipo": "telemetria",
+      "interfaz": "Evento",
+      "campos": "principal, objeto, resultado",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Se registra la lectura y la escritura",
       "stride": [
         {
           "categoria": "R",
@@ -154,19 +159,19 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "IAM",
       "a": "S",
       "etiqueta": "borrado y versiones",
-      "vista": "proteccion",
-      "interfaz": "HTTPS · TLS obligatorio",
-      "campos": "operación de borrado, versión del objeto",
+      "vista": "reg",
+      "interfaz": "Gestión de versiones",
+      "campos": "objeto, versión",
       "clasificacion": "🔒 dato del cliente",
-      "validacion": "El versionado y la aprobación de purga permiten recuperar.",
-      "confidencial": false,
+      "validacion": "El borrado exige control adicional",
       "stride": [
         {
           "categoria": "T",
@@ -178,19 +183,37 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "IAM",
+      "a": "POL",
+      "etiqueta": "aplicar retención",
+      "vista": "reg",
+      "interfaz": "Política",
+      "campos": "retención, versiones",
+      "validacion": "La retención es obligatoria",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "acceso",
-      "titulo": "1. Quién accede y cómo",
-      "texto": "La solicitud pasa primero por el control de acceso del cliente (F01), que bloquea el acceso público y aplica permisos mínimos. Solo entonces llega al almacenamiento, por TLS (F02)."
+      "id": "acc",
+      "titulo": "1. El cliente controla el acceso",
+      "texto": "Permisos mínimos y bloqueo del acceso público son del cliente."
     },
     {
-      "id": "proteccion",
-      "titulo": "2. Cómo se protege y se vigila",
-      "texto": "El almacenamiento cifra con una clave gestionada (F03) y registra cada acceso a datos (F04)."
+      "id": "pro",
+      "titulo": "2. El proveedor protege la infraestructura",
+      "texto": "El proveedor opera el servicio; el cliente decide cifrado, claves y versiones."
+    },
+    {
+      "id": "reg",
+      "titulo": "3. Se registra y se puede recuperar",
+      "texto": "El acceso queda registrado; las versiones permiten recuperar borrados."
     }
   ]
 }

@@ -23,13 +23,160 @@
 
 **No lo uses (o adáptalo) cuando:** la aplicación no federa identidades, o el emisor ya impone estos controles con evidencia equivalente.
 
-## El recorrido de un inicio de sesión federado
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una aplicación acepta tokens de «cualquier proveedor OIDC conocido». Un atacante monta su propio emisor, crea una cuenta con el correo de la víctima y obtiene un token firmado y válido. La aplicación vincula las cuentas por correo y le abre la sesión de la víctima.
 
 **La idea.** La aplicación acepta solo emisores de una lista explícita y exige el flujo de código con PKCE, estado y nonce. Valida firma, emisor, audiencia y expiración del token, y vincula la cuenta por la pareja emisor y sujeto, nunca por un correo mutable. La sesión es local y del lado del servidor.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El usuario se autentica en el proveedor**
+
+Flujo de código con PKCE: state y nonce ligan la solicitud a esta sesión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USU["Usuario y cliente<br/>&nbsp;"]
+  A["👤 Usuario en cliente OIDC<br/>la respuesta no es confiable"]
+ end
+ subgraph IDP["Proveedor OIDC<br/>&nbsp;"]
+  AUT["🔑 Endpoint de autorización"]
+ end
+ A -->|"F05 · solicitud de autorización (código + PKCE)"| AUT
+ AUT -->|"F06 · código de autorización 🔒"| A
+ style USU fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IDP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Usuario en cliente OIDC → Endpoint de autorización | Authorization request | client_id, redirect_uri, state, nonce, code_challenge | 🔒 interno | El redirect URI debe coincidir exactamente |
+| F06 | Endpoint de autorización → Usuario en cliente OIDC | Redirección | code, state | 🔒 confidencial | La RP rechaza un state que no es el suyo |
+
+**2. La Relying Party canjea y valida el token**
+
+Canjea el código por el token y valida firma, emisor, audiencia, nonce y expiración.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USU["Usuario y cliente<br/>&nbsp;"]
+  A["👤 Usuario en cliente OIDC<br/>la respuesta no es confiable"]
+ end
+ subgraph IDP["Proveedor OIDC<br/>&nbsp;"]
+  TOK["🎟️ Endpoint de token"]
+  JW[/"📜 JWKS<br/>claves públicas"/]
+ end
+ subgraph RPZ["Relying Party<br/>&nbsp;"]
+  B["🛡️ Relying Party<br/>emisor, cliente, token"]
+ end
+ A -->|"F01 · código de autorización con PKCE 🔒"| B
+ B -->|"F07 · canje de código + code_verifier 🔒"| TOK
+ B -.->|"F08 · obtener claves de firma"| JW
+ style USU fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IDP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style RPZ fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Usuario en cliente OIDC → Relying Party | HTTPS, flujo de código con PKCE | code, state, nonce, code_verifier | 🔒 interno; el código es de un solo uso | La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad. |
+| F07 | Relying Party → Endpoint de token | Token request | code, code_verifier, client_id | 🔒 confidencial | El código es de un solo uso y expira |
+| F08 | Relying Party → JWKS | Descubrimiento | kid, JWKS | 🔒 interno | Se acepta solo el emisor configurado |
+
+**3. Se abre la sesión local**
+
+Con los claims validados se crea una sesión local corta.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USU["Usuario y cliente<br/>&nbsp;"]
+  A["👤 Usuario en cliente OIDC<br/>la respuesta no es confiable"]
+ end
+ subgraph RPZ["Relying Party<br/>&nbsp;"]
+  B["🛡️ Relying Party<br/>emisor, cliente, token"]
+  C[("⚙️ Sesión local<br/>sesión del servidor")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · sesión local vinculada 🔒"| C
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style USU fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RPZ fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Relying Party → Sesión local | Sesión del lado del servidor | subject, issuer, session_ref | 🔒 confidencial (sesión) | La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad. |
+| F03 | Relying Party → Usuario en cliente OIDC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Usuario en cliente OIDC<br/>la respuesta no es confiable
+ participant n_AUT as 🔑 Endpoint de autorización
+ participant n_TOK as 🎟️ Endpoint de token
+ participant n_JW as 📜 JWKS<br/>claves públicas
+ participant n_B as 🛡️ Relying Party<br/>emisor, cliente, token
+ participant n_C as ⚙️ Sesión local<br/>sesión del servidor
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_AUT: 1. El usuario se autentica en el proveedor
+ n_A->>n_AUT: F05 · solicitud de autorización (código + PKCE)
+ n_AUT->>n_A: F06 · código de autorización 🔒
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_B: 2. La Relying Party canjea y valida el token
+ n_A->>n_B: F01 · código de autorización con PKCE 🔒
+ n_B->>n_TOK: F07 · canje de código + code_verifier 🔒
+ n_B-->>n_JW: F08 · obtener claves de firma
+ end
+ rect rgb(255,244,229)
+ Note over n_A,n_L: 3. Se abre la sesión local
+ n_B->>n_C: F02 · sesión local vinculada 🔒
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +278,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. La respuesta del emisor llega por el navegador del usuario, así que no es confiable hasta validarse.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El usuario regresa del emisor con un código (F01); la aplicación valida y abre la sesión local (F02) y responde (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Navegador del usuario<br/>&nbsp;"]
-  A["👤 Usuario en cliente OIDC<br/>la respuesta no es confiable"]
- end
- subgraph DEC["Validación federada<br/>&nbsp;"]
-  B["🛡️ Relying Party<br/>emisor, cliente, token"]
- end
- subgraph DST["Aplicación<br/>&nbsp;"]
-  C[("⚙️ Sesión local<br/>sesión del servidor")]
- end
- A -->|"F01 · código de autorización con PKCE 🔒"| B
- B -->|"F02 · sesión local vinculada 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Usuario en cliente OIDC → Relying Party | HTTPS, flujo de código con PKCE | code, state, nonce, code_verifier | 🔒 interno; el código es de un solo uso | La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad. |
-| F02 | Relying Party → Sesión local | Sesión del lado del servidor | subject, issuer, session_ref | 🔒 confidencial (sesión) | La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad. |
-| F03 | Relying Party → Usuario en cliente OIDC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Validación federada<br/>&nbsp;"]
-  B["🛡️ Relying Party<br/>emisor, cliente, token"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Usuario en cliente OIDC
- participant B as Relying Party
- participant C as Sesión local
- participant L as Registro protegido
- A->>B: F01 código de autorización con state y PKCE
- B->>B: Verificar state, canjear el código y validar firma, iss, aud, exp y nonce
- alt Autorizado
- B->>C: F02 vincular la cuenta por issuer y sub, y abrir la sesión
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,7 +301,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Usuario en cliente OIDC → Endpoint de autorización | Authorization request | client_id, redirect_uri, state, nonce, code_challenge | 🔒 interno | El redirect URI debe coincidir exactamente |
+| F06 | Endpoint de autorización → Usuario en cliente OIDC | Redirección | code, state | 🔒 confidencial | La RP rechaza un state que no es el suyo |
 | F01 | Usuario en cliente OIDC → Relying Party | HTTPS, flujo de código con PKCE | code, state, nonce, code_verifier | 🔒 interno; el código es de un solo uso | La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad. |
+| F07 | Relying Party → Endpoint de token | Token request | code, code_verifier, client_id | 🔒 confidencial | El código es de un solo uso y expira |
+| F08 | Relying Party → JWKS | Descubrimiento | kid, JWKS | 🔒 interno | Se acepta solo el emisor configurado |
 | F02 | Relying Party → Sesión local | Sesión del lado del servidor | subject, issuer, session_ref | 🔒 confidencial (sesión) | La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad. |
 | F03 | Relying Party → Usuario en cliente OIDC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

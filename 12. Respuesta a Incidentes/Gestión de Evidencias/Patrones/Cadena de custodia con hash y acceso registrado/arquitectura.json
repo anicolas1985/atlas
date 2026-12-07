@@ -7,42 +7,50 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Recolector autorizado<br/>origen de la evidencia"
+          "nombre": "🧑‍🔬 Recolector autorizado<br/>origen de la evidencia"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Repositorio",
+      "id": "REP",
+      "nombre": "Repositorio de evidencia",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Repositorio de evidencia<br/>hash, caso, clasificación"
+          "nombre": "🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"
+        },
+        {
+          "id": "HSH",
+          "nombre": "#️⃣ Hash al ingreso",
+          "forma": "datos"
+        },
+        {
+          "id": "ACL",
+          "nombre": "🔑 Acceso por rol y caso",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "REV",
       "nombre": "Custodio y revisor",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Custodio y revisor<br/>reciben con verificación",
-          "forma": "datos"
+          "nombre": "🧑‍⚖️ Custodio y revisor"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
-          "forma": "datos"
+          "nombre": "🗄️ Registro de custodia"
         }
       ]
     }
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "carga de evidencia",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Carga autenticada con manifiesto",
       "campos": "evidence_id, case_id, sha256, origin, collected_at",
       "clasificacion": "🔒 confidencial",
       "validacion": "El repositorio valida hash, identidad, caso, clasificación y metadatos.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +85,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "HSH",
+      "etiqueta": "calcular y guardar hash",
+      "vista": "ing",
+      "interfaz": "Cálculo de hash",
+      "campos": "sha256, hora",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin hash no se acepta",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "ACL",
+      "etiqueta": "autorizar acceso",
+      "vista": "cus",
+      "interfaz": "Evaluación de acceso",
+      "campos": "rol, caso",
+      "clasificacion": "🔒 interno",
+      "validacion": "Acceso por mínimo necesario",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "transferencia controlada",
-      "vista": "principal",
+      "vista": "tra",
       "interfaz": "Transferencia controlada y registro",
       "campos": "evidence_id, from_role, to_role, transfer_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El receptor verifica hash, permiso y registro; el original queda inmutable según la política.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +164,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "cus",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +197,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El recolector carga (F01) y el repositorio transfiere con registro (F02)."
+      "id": "ing",
+      "titulo": "1. Se ingresa con hash",
+      "texto": "La evidencia entra con caso, clasificación y hash."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cus",
+      "titulo": "2. Se controla el acceso",
+      "texto": "Solo acceden roles autorizados al caso; cada acceso queda registrado."
+    },
+    {
+      "id": "tra",
+      "titulo": "3. Se transfiere con verificación",
+      "texto": "Cada transferencia verifica el hash y registra quién entrega y quién recibe."
     }
   ]
 }

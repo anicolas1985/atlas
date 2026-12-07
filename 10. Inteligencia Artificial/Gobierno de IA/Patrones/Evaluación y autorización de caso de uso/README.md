@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** el uso es personal y no toca datos de la organización, o ya existe un proceso de aprobación equivalente (adaptar en lugar de duplicar).
 
-## El recorrido de un caso de uso de IA
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un analista pega un contrato de un cliente en un asistente de IA público para resumirlo. Nadie lo autorizó, nadie sabe qué datos salieron y no hay forma de detectarlo. Otro equipo contrata una herramienta de IA con una tarjeta corporativa y la conecta a la base de clientes.
 
 **La idea.** Cada caso de uso se declara, se clasifica por riesgo y por datos y se autoriza con condiciones y fecha de caducidad. Lo que no está autorizado se detecta y se regulariza, y lo autorizado se revisa en fechas fijas.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se declara el caso de uso**
+
+El solicitante declara propósito, datos, proveedor y usuarios.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOL["Solicitantes<br/>&nbsp;"]
+  S(["🧑‍💼 Solicitante del caso de uso"])
+ end
+ subgraph REG["Registro<br/>&nbsp;"]
+  R[("🗂️ Registro de casos de uso")]
+ end
+ S -->|"F01 · declarar el caso de uso"| R
+ style SOL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Solicitante del caso de uso → Registro de casos de uso | Declaración | propósito, datos, proveedor | 🔒 interno | Sin declaración no se usa |
+
+**2. Se evalúa y se recomienda**
+
+Evaluación de datos, impacto y proveedor; la recomendación incluye condiciones.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro<br/>&nbsp;"]
+  R[("🗂️ Registro de casos de uso")]
+ end
+ subgraph GOB["Evaluación y aprobación<br/>&nbsp;"]
+  E["⚖️ Evaluación de riesgo y datos"]
+  A{{"✅ Autoridad de aprobación"}}
+ end
+ R -->|"F02 · evaluar datos, impacto y proveedor 🔒"| E
+ E -->|"F03 · recomendación con condiciones"| A
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Registro de casos de uso → Evaluación de riesgo y datos | Evaluación | clasificación, riesgo | 🔒 interno | Datos sensibles requieren control adicional |
+| F03 | Evaluación de riesgo y datos → Autoridad de aprobación | Recomendación | condiciones | 🔒 interno | Las condiciones se verifican |
+
+**3. Se autoriza y se vigila**
+
+La autoridad decide con motivo; el uso no declarado se detecta y vuelve al registro.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro<br/>&nbsp;"]
+  R[("🗂️ Registro de casos de uso")]
+  L[("🗄️ Registro de decisiones")]
+ end
+ subgraph GOB["Evaluación y aprobación<br/>&nbsp;"]
+  A{{"✅ Autoridad de aprobación"}}
+ end
+ subgraph DET["Detección<br/>&nbsp;"]
+  M[("🔭 Detección de uso no declarado")]
+ end
+ A -.->|"F04 · autorización"| L
+ A -.->|"F05 · decisión y motivo"| L
+ M -.->|"F06 · uso no declarado detectado"| R
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DET fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Autoridad de aprobación → Registro de decisiones | Registro | decisión | ✅ integridad crítica | Queda trazable |
+| F05 | Autoridad de aprobación → Registro de decisiones | Registro | motivo, vigencia | 🔒 interno | La vigencia es obligatoria |
+| F06 | Detección de uso no declarado → Registro de casos de uso | Alerta | herramienta, usuario | 🔒 interno | Se regulariza o se bloquea |
+
+_Zonas: 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor n_S as 🧑‍💼 Solicitante del caso de uso
+ participant n_R as 🗂️ Registro de casos de uso
+ participant n_L as 🗄️ Registro de decisiones
+ participant n_E as ⚖️ Evaluación de riesgo y datos
+ participant n_A as ✅ Autoridad de aprobación
+ participant n_M as 🔭 Detección de uso no declarado
+ rect rgb(224,242,254)
+ Note over n_S,n_R: 1. Se declara el caso de uso
+ n_S->>n_R: F01 · declarar el caso de uso
+ end
+ rect rgb(236,253,245)
+ Note over n_R,n_A: 2. Se evalúa y se recomienda
+ n_R->>n_E: F02 · evaluar datos, impacto y proveedor 🔒
+ n_E->>n_A: F03 · recomendación con condiciones
+ end
+ rect rgb(255,244,229)
+ Note over n_R,n_M: 3. Se autoriza y se vigila
+ n_A-->>n_L: F04 · autorización
+ n_A-->>n_L: F05 · decisión y motivo
+ n_M-->>n_R: F06 · uso no declarado detectado
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -146,103 +283,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas de responsabilidad. El registro de casos de uso es la fuente de lo que está permitido.
-
-<!-- atlas:arquitectura -->
-**1. De la solicitud a la autorización**
-
-El solicitante declara el caso (F01). Se evalúan datos, impacto y proveedor (F02), se recomienda con condiciones (F03) y la autoridad decide (F04 o F05).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph SOL["Solicitantes<br/>&nbsp;"]
-  S(["🧑‍💼 Solicitante del caso de uso"])
- end
- subgraph REG["Registro<br/>&nbsp;"]
-  R["🗂️ Registro de casos de uso"]
-  L[("🗄️ Registro de decisiones")]
- end
- subgraph GOB["Evaluación y aprobación<br/>&nbsp;"]
-  E["⚖️ Evaluación de riesgo y datos"]
-  A{{"✅ Autoridad de aprobación"}}
- end
- S -->|"F01 · declarar el caso de uso"| R
- R -->|"F02 · evaluar datos, impacto y proveedor 🔒"| E
- E -->|"F03 · recomendación con condiciones"| A
- A -.->|"F04 · autorización"| L
- A -.->|"F05 · decisión y motivo"| L
- style SOL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
- linkStyle 3 stroke:#d97706,stroke-width:1.6px
- linkStyle 4 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Solicitante del caso de uso → Registro de casos de uso | Formulario de solicitud | tarea, herramienta, clases de datos, datos personales, dueño | 🔒 interno | Sin campos mínimos y dueño no se evalúa. |
-| F02 | Registro de casos de uso → Evaluación de riesgo y datos | Expediente de evaluación | clases de datos, impacto, proveedor, condiciones del proveedor | 🔒 interno | Los datos permitidos dependen de la clase y del nivel de riesgo. |
-| F03 | Evaluación de riesgo y datos → Autoridad de aprobación | Recomendación formal | nivel de riesgo, condiciones propuestas, caducidad | 🔒 interno | La recomendación lleva condiciones y caducidad; la decisión es de la autoridad. |
-| F04 | Autoridad de aprobación → Registro de decisiones | Registro de decisiones | use_case_id, decisión, condiciones, responsable, caducidad | ✅ integridad crítica | Autorización con condiciones y caducidad; sin renovación, vence. |
-| F05 | Autoridad de aprobación → Registro de decisiones | Registro de decisiones | decisión, motivo, responsable | 🔒 interno | Un rechazo también queda registrado con su motivo. |
-
-**2. Lo que nadie declaró**
-
-La detección de uso no declarado alimenta el registro (F06) para regularizar, restringir o prohibir.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph REG["Registro<br/>&nbsp;"]
-  R["🗂️ Registro de casos de uso"]
- end
- subgraph DET["Detección<br/>&nbsp;"]
-  M[("🔭 Detección de uso no declarado")]
- end
- M -.->|"F06 · uso no declarado detectado"| R
- style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style DET fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F06 | Detección de uso no declarado → Registro de casos de uso | Alerta de detección | herramienta detectada, equipo, momento; sin contenido | 🔒 interno | La detección aporta indicios, no contenidos de usuarios. |
-
-_Zonas: 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant S as Solicitante
- participant R as Registro de casos de uso
- participant E as Evaluación de riesgo y datos
- participant A as Autoridad de aprobación
- participant M as Detección de uso no declarado
- participant L as Registro de decisiones
- S->>R: F01 declarar el caso de uso
- R->>E: F02 evaluar datos, impacto y proveedor
- E->>A: F03 recomendación con condiciones
- alt No autorizado
- A->>L: F05 decisión y motivo
- else Autorizado con condiciones y caducidad
- A->>L: F04 autorización
- end
- M->>R: F06 uso no declarado detectado
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -266,12 +306,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Solicitante del caso de uso → Registro de casos de uso | Formulario de solicitud | tarea, herramienta, clases de datos, datos personales, dueño | 🔒 interno | Sin campos mínimos y dueño no se evalúa. |
-| F02 | Registro de casos de uso → Evaluación de riesgo y datos | Expediente de evaluación | clases de datos, impacto, proveedor, condiciones del proveedor | 🔒 interno | Los datos permitidos dependen de la clase y del nivel de riesgo. |
-| F03 | Evaluación de riesgo y datos → Autoridad de aprobación | Recomendación formal | nivel de riesgo, condiciones propuestas, caducidad | 🔒 interno | La recomendación lleva condiciones y caducidad; la decisión es de la autoridad. |
-| F04 | Autoridad de aprobación → Registro de decisiones | Registro de decisiones | use_case_id, decisión, condiciones, responsable, caducidad | ✅ integridad crítica | Autorización con condiciones y caducidad; sin renovación, vence. |
-| F05 | Autoridad de aprobación → Registro de decisiones | Registro de decisiones | decisión, motivo, responsable | 🔒 interno | Un rechazo también queda registrado con su motivo. |
-| F06 | Detección de uso no declarado → Registro de casos de uso | Alerta de detección | herramienta detectada, equipo, momento; sin contenido | 🔒 interno | La detección aporta indicios, no contenidos de usuarios. |
+| F01 | Solicitante del caso de uso → Registro de casos de uso | Declaración | propósito, datos, proveedor | 🔒 interno | Sin declaración no se usa |
+| F02 | Registro de casos de uso → Evaluación de riesgo y datos | Evaluación | clasificación, riesgo | 🔒 interno | Datos sensibles requieren control adicional |
+| F03 | Evaluación de riesgo y datos → Autoridad de aprobación | Recomendación | condiciones | 🔒 interno | Las condiciones se verifican |
+| F04 | Autoridad de aprobación → Registro de decisiones | Registro | decisión | ✅ integridad crítica | Queda trazable |
+| F05 | Autoridad de aprobación → Registro de decisiones | Registro | motivo, vigencia | 🔒 interno | La vigencia es obligatoria |
+| F06 | Detección de uso no declarado → Registro de casos de uso | Alerta | herramienta, usuario | 🔒 interno | Se regulariza o se bloquea |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de la solicitud de un caso de uso (los valores son ficticios):

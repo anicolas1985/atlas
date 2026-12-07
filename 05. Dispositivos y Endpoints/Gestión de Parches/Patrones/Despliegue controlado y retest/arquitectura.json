@@ -1,29 +1,42 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "INV",
       "nombre": "Inventario y boletines",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Inventario y boletines<br/>fuente de parches"
+        },
+        {
+          "id": "BOL",
+          "nombre": "📰 Boletín de vulnerabilidad",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Orquestador",
-      "tipo": "identidad",
+      "id": "ORQ",
+      "nombre": "Orquestador de parcheo",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"
+        },
+        {
+          "id": "CAN",
+          "nombre": "🐤 Grupo canario<br/>primera oleada"
+        },
+        {
+          "id": "VEN",
+          "nombre": "🕐 Ventana y aprobación"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "HOS",
       "nombre": "Hosts",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +44,12 @@
           "id": "C",
           "nombre": "⚙️ Grupo de hosts<br/>versión efectiva verificada",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "RET",
+          "nombre": "🔁 Retest de la vulnerabilidad",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +60,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "BOL",
+      "a": "A",
+      "etiqueta": "boletín y parche",
+      "vista": "pri",
+      "interfaz": "Aviso de vulnerabilidad",
+      "campos": "cve, parche, severidad",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se verifica la fuente del boletín",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "actualización y orden de cambio",
-      "vista": "principal",
+      "vista": "pri",
       "interfaz": "Registro de actualización firmado por el proveedor",
       "campos": "asset_id, package, installed_version, target_version, change_id",
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +100,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "VEN",
+      "etiqueta": "solicitar ventana y aprobación",
+      "vista": "des",
+      "interfaz": "Solicitud de ventana",
+      "campos": "grupo, riesgo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un grupo crítico requiere aprobación",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "CAN",
+      "etiqueta": "primera oleada",
+      "vista": "des",
+      "interfaz": "Orden de despliegue",
+      "campos": "parche, host_group",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un fallo en el canario detiene el despliegue",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "instalación y verificación",
-      "vista": "principal",
+      "vista": "des",
       "interfaz": "Gestión de paquetes y verificación",
       "campos": "asset_id, observed_version, healthcheck, reboot_required",
       "clasificacion": "🔒 interno",
       "validacion": "El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +156,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "RET",
+      "etiqueta": "reevaluar el host",
+      "vista": "ver",
+      "interfaz": "Escaneo de verificación",
+      "campos": "host, cve",
+      "clasificacion": "🔒 interno",
+      "validacion": "El cierre exige que el retest pase",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "pri",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +191,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ver",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +224,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El orquestador recibe la actualización (F01) y la despliega por anillos verificando el resultado (F02)."
+      "id": "pri",
+      "titulo": "1. Se prioriza con inventario y boletín",
+      "texto": "El inventario dice qué hosts están afectados y el boletín cuál es el parche."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "des",
+      "titulo": "2. Se despliega por oleadas",
+      "texto": "Primero un grupo canario; si no hay fallos se continúa en la ventana aprobada."
+    },
+    {
+      "id": "ver",
+      "titulo": "3. Se verifica el cierre",
+      "texto": "Un retest comprueba que la vulnerabilidad ya no existe; solo entonces se cierra."
     }
   ]
 }

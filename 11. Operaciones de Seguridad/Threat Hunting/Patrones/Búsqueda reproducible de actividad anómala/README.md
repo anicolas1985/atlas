@@ -23,13 +23,155 @@
 
 **No lo uses (o adáptalo) cuando:** no hay datos de telemetría para buscar.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona busca durante un día señales de un ataque, no encuentra nada y concluye que «no hay actividad». No consultó dos fuentes clave porque estaban caídas, y su consulta no quedó guardada. Meses después nadie sabe qué se cubrió y qué no.
 
 **La idea.** Cada búsqueda parte de una hipótesis y una ventana. La consulta es de solo lectura, se versiona y se ejecuta sobre un conjunto autorizado. El resultado registra cobertura y limitaciones; si faltan fuentes, la conclusión es «no concluyente», no «no hay actividad». Un revisor puede reproducir la consulta.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se plantea la hipótesis**
+
+Qué comportamiento buscar, sobre qué datos y por qué.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph HIP["Hipótesis y catálogo de datos<br/>&nbsp;"]
+  A["👤 Hipótesis y catálogo de datos<br/>punto de partida"]
+  CAT[("📚 Catálogo de fuentes")]
+ end
+ subgraph HUN["Analista de hunting<br/>&nbsp;"]
+  B["🛡️ Analista de hunting<br/>cobertura, calidad, ventana"]
+ end
+ A -->|"F05 · datos disponibles para la hipótesis"| CAT
+ A -->|"F01 · hipótesis y consulta"| B
+ B -->|"F03 · resultado"| A
+ style HIP fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style HUN fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Hipótesis y catálogo de datos → Catálogo de fuentes | Consulta de catálogo | fuentes, cobertura | 🔒 interno | Se declara la cobertura |
+| F01 | Hipótesis y catálogo de datos → Analista de hunting | Consulta de solo lectura al SIEM | hunt_id, hypothesis, window, source | 🔒 interno | El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta. |
+| F03 | Analista de hunting → Hipótesis y catálogo de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se ejecuta la búsqueda versionada**
+
+La consulta queda versionada y se compara con la línea base.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph HUN["Analista de hunting<br/>&nbsp;"]
+  B["🛡️ Analista de hunting<br/>cobertura, calidad, ventana"]
+  CON[/"🔬 Consulta versionada"/]
+  BAS[("📊 Línea base de actividad normal")]
+ end
+ B -->|"F06 · versionar la consulta"| CON
+ B -->|"F07 · comparar con lo normal"| BAS
+ style HUN fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Analista de hunting → Consulta versionada | Control de versión | consulta, parámetros | 🔒 interno | La búsqueda se puede repetir |
+| F07 | Analista de hunting → Línea base de actividad normal | Comparación | métricas | 🔒 interno | Una anomalía exige contexto |
+
+**3. Los hallazgos se registran**
+
+Cada hallazgo, también el negativo, queda registrado; lo útil pasa a detección permanente.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph HUN["Analista de hunting<br/>&nbsp;"]
+  B["🛡️ Analista de hunting<br/>cobertura, calidad, ventana"]
+ end
+ subgraph HAL["Registro de hallazgos<br/>&nbsp;"]
+  C[("⚙️ Registro de hallazgos<br/>resultado con limitaciones")]
+  DET[/"🛡️ Propuesta de detección"/]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · resultado con limitación"| C
+ C -->|"F08 · convertir en detección"| DET
+ B -.->|"F04 · decisión y correlación"| L
+ style HUN fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style HAL fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Analista de hunting → Registro de hallazgos | Resultado con limitación | hunt_id, query_version, matches, coverage, evidence_ref | 🔒 interno | El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad. |
+| F08 | Registro de hallazgos → Propuesta de detección | Propuesta | regla, evidencia | 🔒 interno | Solo con evidencia reproducible |
+| F04 | Analista de hunting → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Hipótesis y catálogo de datos<br/>punto de partida
+ participant n_CAT as 📚 Catálogo de fuentes
+ participant n_B as 🛡️ Analista de hunting<br/>cobertura, calidad, ventana
+ participant n_CON as 🔬 Consulta versionada
+ participant n_BAS as 📊 Línea base de actividad normal
+ participant n_C as ⚙️ Registro de hallazgos<br/>resultado con limitaciones
+ participant n_DET as 🛡️ Propuesta de detección
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se plantea la hipótesis
+ n_A->>n_CAT: F05 · datos disponibles para la hipótesis
+ n_A->>n_B: F01 · hipótesis y consulta
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_BAS: 2. Se ejecuta la búsqueda versionada
+ n_B->>n_CON: F06 · versionar la consulta
+ n_B->>n_BAS: F07 · comparar con lo normal
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Los hallazgos se registran
+ n_B->>n_C: F02 · resultado con limitación
+ n_C->>n_DET: F08 · convertir en detección
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +271,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El analista ejecuta la consulta (F01) y registra el resultado con sus límites (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Hipótesis y datos<br/>&nbsp;"]
-  A["👤 Hipótesis y catálogo de datos<br/>punto de partida"]
- end
- subgraph DEC["Analista<br/>&nbsp;"]
-  B["🛡️ Analista de hunting<br/>cobertura, calidad, ventana"]
- end
- subgraph DST["Registro<br/>&nbsp;"]
-  C[("⚙️ Registro de hallazgos<br/>resultado con limitaciones")]
- end
- A -->|"F01 · hipótesis y consulta"| B
- B -->|"F02 · resultado con limitación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Hipótesis y catálogo de datos → Analista de hunting | Consulta de solo lectura al SIEM | hunt_id, hypothesis, window, source | 🔒 interno | El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta. |
-| F02 | Analista de hunting → Registro de hallazgos | Resultado con limitación | hunt_id, query_version, matches, coverage, evidence_ref | 🔒 interno | El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad. |
-| F03 | Analista de hunting → Hipótesis y catálogo de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Analista<br/>&nbsp;"]
-  B["🛡️ Analista de hunting<br/>cobertura, calidad, ventana"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Analista de hunting → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Hipótesis y catálogo de datos
- participant B as Analista de hunting
- participant C as Registro de hallazgos
- participant L as Registro protegido
- A->>B: F01 consulta de solo lectura al SIEM
- B->>B: Verificar cobertura, calidad, ventana y autorización, documentar la consulta
- alt Autorizado
- B->>C: F02 resultado con limitación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,8 +294,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Hipótesis y catálogo de datos → Catálogo de fuentes | Consulta de catálogo | fuentes, cobertura | 🔒 interno | Se declara la cobertura |
 | F01 | Hipótesis y catálogo de datos → Analista de hunting | Consulta de solo lectura al SIEM | hunt_id, hypothesis, window, source | 🔒 interno | El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta. |
+| F06 | Analista de hunting → Consulta versionada | Control de versión | consulta, parámetros | 🔒 interno | La búsqueda se puede repetir |
+| F07 | Analista de hunting → Línea base de actividad normal | Comparación | métricas | 🔒 interno | Una anomalía exige contexto |
 | F02 | Analista de hunting → Registro de hallazgos | Resultado con limitación | hunt_id, query_version, matches, coverage, evidence_ref | 🔒 interno | El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad. |
+| F08 | Registro de hallazgos → Propuesta de detección | Propuesta | regla, evidencia | 🔒 interno | Solo con evidencia reproducible |
 | F03 | Analista de hunting → Hipótesis y catálogo de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Analista de hunting → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

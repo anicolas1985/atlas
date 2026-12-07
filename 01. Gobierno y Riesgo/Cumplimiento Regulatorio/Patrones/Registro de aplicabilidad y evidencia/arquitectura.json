@@ -2,24 +2,25 @@
   "zonas": [
     {
       "id": "FNT",
-      "nombre": "Fuentes",
+      "nombre": "Fuentes de requisitos",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "F",
-          "nombre": "📜 Normas y contratos<br/>fuentes externas",
+          "nombre": "📜 Normas, contratos y regulación",
           "forma": "doc"
         }
       ]
     },
     {
       "id": "REG",
-      "nombre": "Registro",
+      "nombre": "Registro de aplicabilidad",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "R",
-          "nombre": "🗂️ Registro de requisitos"
+          "nombre": "🗂️ Registro de requisitos",
+          "forma": "datos"
         },
         {
           "id": "L",
@@ -40,7 +41,8 @@
         },
         {
           "id": "K",
-          "nombre": "🧑‍🔧 Controles y dueños"
+          "nombre": "🧑‍🔧 Controles y dueños",
+          "forma": "actor"
         }
       ]
     },
@@ -51,7 +53,7 @@
       "nodos": [
         {
           "id": "E",
-          "nombre": "📎 Evidencia referenciada",
+          "nombre": "📎 Evidencia referenciada<br/>con fecha y dueño",
           "forma": "datos"
         }
       ]
@@ -63,12 +65,11 @@
       "de": "F",
       "a": "R",
       "etiqueta": "nuevo requisito o cambio",
-      "vista": "decision",
-      "interfaz": "Alta en el registro",
-      "campos": "fuente, versión de la norma, texto del requisito",
+      "vista": "ing",
+      "interfaz": "Alta de requisito",
+      "campos": "fuente, alcance, vigencia",
       "clasificacion": "🔒 interno",
-      "validacion": "Cada requisito entra con la versión de su fuente.",
-      "confidencial": false,
+      "validacion": "Sin fuente identificable no se registra",
       "stride": [
         {
           "categoria": "T",
@@ -79,19 +80,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "R",
       "a": "C",
       "etiqueta": "solicitar decisión",
-      "vista": "decision",
+      "vista": "dec",
       "interfaz": "Solicitud de decisión",
-      "campos": "requisito, alcance propuesto, contexto del negocio",
+      "campos": "requisito, contexto",
       "clasificacion": "🔒 interno",
-      "validacion": "La decisión la toma un responsable competente, no un sistema.",
-      "confidencial": false,
+      "validacion": "Decide solo el responsable competente",
       "stride": [
         {
           "categoria": "R",
@@ -102,19 +103,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "C",
       "a": "K",
       "etiqueta": "asignar controles y dueños",
-      "vista": "sosten",
-      "interfaz": "Asignación formal",
-      "campos": "requisito, controles, dueño, plazo",
+      "vista": "dec",
+      "interfaz": "Asignación",
+      "campos": "control, dueño",
       "clasificacion": "🔒 interno",
-      "validacion": "Un requisito que aplica tiene controles y dueño.",
-      "confidencial": false,
+      "validacion": "Cada control tiene un dueño",
       "stride": [
         {
           "categoria": "E",
@@ -125,19 +126,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "K",
       "a": "E",
       "etiqueta": "reunir evidencia con fecha y dueño",
-      "vista": "sosten",
+      "vista": "evi",
       "interfaz": "Carga de evidencia",
-      "campos": "referencia a la evidencia, fecha, dueño, vigencia",
+      "campos": "referencia, fecha",
       "clasificacion": "🔒 evidencia sensible",
-      "validacion": "Se referencia la evidencia; no se copia al registro.",
-      "confidencial": true,
+      "validacion": "La evidencia es referenciada, no copiada",
       "stride": [
         {
           "categoria": "T",
@@ -157,20 +158,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F05",
       "de": "E",
       "a": "L",
       "etiqueta": "referencia de evidencia",
-      "vista": "sosten",
-      "interfaz": "Registro de decisiones",
-      "campos": "requirement_id, evidence_ref, fecha, dueño",
-      "clasificacion": "🔒 interno",
-      "validacion": "El registro apunta a la evidencia, con fecha y dueño.",
-      "confidencial": false,
+      "vista": "evi",
       "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "evidencia_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "Queda trazable",
       "stride": [
         {
           "categoria": "R",
@@ -181,20 +182,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F06",
       "de": "C",
       "a": "L",
       "etiqueta": "decisión con justificación",
-      "vista": "decision",
-      "interfaz": "Registro de decisiones",
-      "campos": "decisión, justificación, alcance, fecha de revisión, responsable",
-      "clasificacion": "🔒 interno",
-      "validacion": "Incluso «no aplica» lleva justificación y fecha de revisión.",
-      "confidencial": false,
+      "vista": "dec",
       "tipo": "telemetria",
+      "interfaz": "Registro de decisión",
+      "campos": "decisión, motivo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin motivo no es válida",
       "stride": [
         {
           "categoria": "R",
@@ -206,19 +207,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "decision",
-      "titulo": "1. De la norma a la decisión",
-      "texto": "Un requisito nuevo o modificado entra al registro (F01). Un responsable competente decide la aplicabilidad (F02) y deja la decisión con su justificación (F06)."
+      "id": "ing",
+      "titulo": "1. Entra un requisito nuevo o cambia uno",
+      "texto": "La fuente externa se registra con su alcance y vigencia."
     },
     {
-      "id": "sosten",
-      "titulo": "2. Qué sostiene la decisión",
-      "texto": "Si aplica, se asignan controles y dueños (F03), se reúne la evidencia con fecha (F04) y se referencia en el registro (F05)."
+      "id": "dec",
+      "titulo": "2. Un responsable decide aplicabilidad",
+      "texto": "Se decide si aplica, con justificación, y se asignan controles y dueños."
+    },
+    {
+      "id": "evi",
+      "titulo": "3. Se reúne evidencia referenciada",
+      "texto": "Cada control apunta a evidencia con fecha y dueño; la decisión queda registrada."
     }
   ]
 }

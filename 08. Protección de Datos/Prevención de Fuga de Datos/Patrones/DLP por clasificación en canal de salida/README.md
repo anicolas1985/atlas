@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no hay datos sensibles ni canales de salida.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un empleado sube un archivo con datos de clientes a un servicio de almacenamiento personal. El control revisa solo el nombre del archivo y no la etiqueta, y lo permite. Cuando se bloquea un envío, el sistema guarda el archivo completo para «investigar» y crea otra copia de datos sensibles.
 
 **La idea.** El punto de control comprueba la etiqueta del dato, el destino, la regla y las excepciones. Los restringidos hacia destinos externos se bloquean salvo excepción autorizada por el dueño. La evidencia guarda una huella y la decisión, no el contenido completo, para no crear otra fuga.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Un usuario o proceso envía datos hacia afuera**
+
+El tráfico sale por un canal inspeccionado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Usuario o proceso<br/>&nbsp;"]
+  A["👤 Usuario o proceso<br/>intenta enviar"]
+  ETI[("🏷️ Etiqueta del dato")]
+ end
+ subgraph DLP["Punto de control DLP<br/>&nbsp;"]
+  B["🛡️ Punto de control DLP<br/>etiqueta, destino, regla"]
+ end
+ A -->|"F05 · leer etiqueta del dato"| ETI
+ A -->|"F01 · intento de envío"| B
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DLP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Usuario o proceso → Etiqueta del dato | Metadato | clasificación | 🔒 interno | La etiqueta viaja con el dato |
+| F01 | Usuario o proceso → Punto de control DLP | Carga autorizada de laboratorio | object_ref, label, destination, actor | 🔒 interno | El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito. |
+
+**2. El control inspecciona etiqueta y contenido**
+
+Combina la etiqueta con la inspección de contenido y la política por destino.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DLP["Punto de control DLP<br/>&nbsp;"]
+  B["🛡️ Punto de control DLP<br/>etiqueta, destino, regla"]
+  INS{{"🔎 Inspección de contenido<br/>y etiqueta"}}
+ end
+ B -->|"F06 · inspeccionar contenido"| INS
+ style DLP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Punto de control DLP → Inspección de contenido | Inspección | patrones, clasificación | 🔒 interno | Un hallazgo sin etiqueta también bloquea |
+
+**3. Permite, bloquea o escala**
+
+Un bloqueo informa al usuario y una excepción exige aprobación y vencimiento.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Usuario o proceso<br/>&nbsp;"]
+  A["👤 Usuario o proceso<br/>intenta enviar"]
+ end
+ subgraph DLP["Punto de control DLP<br/>&nbsp;"]
+  B["🛡️ Punto de control DLP<br/>etiqueta, destino, regla"]
+  APR["✅ Excepción con motivo"]
+ end
+ subgraph DES["Destino externo<br/>&nbsp;"]
+  C[("⚙️ Destino externo<br/>solo recibe lo permitido")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · decisión de transferencia"| C
+ B -->|"F07 · excepción con motivo"| APR
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DLP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DES fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Punto de control DLP → Destino externo | Decisión de transferencia | event_id, decision, rule_ref, object_hash | 🔒 interno | El canal aplica el bloqueo y genera evidencia sin el contenido completo. |
+| F07 | Punto de control DLP → Excepción con motivo | Solicitud de excepción | usuario, destino, motivo | 🔒 interno | La excepción vence |
+| F03 | Punto de control DLP → Usuario o proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Punto de control DLP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟫 Terceros. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Usuario o proceso<br/>intenta enviar
+ participant n_ETI as 🏷️ Etiqueta del dato
+ participant n_B as 🛡️ Punto de control DLP<br/>etiqueta, destino, regla
+ participant n_INS as 🔎 Inspección de contenido<br/>y etiqueta
+ participant n_APR as ✅ Excepción con motivo
+ participant n_C as ⚙️ Destino externo<br/>solo recibe lo permitido
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Un usuario o proceso envía datos hacia afuera
+ n_A->>n_ETI: F05 · leer etiqueta del dato
+ n_A->>n_B: F01 · intento de envío
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_INS: 2. El control inspecciona etiqueta y contenido
+ n_B->>n_INS: F06 · inspeccionar contenido
+ end
+ rect rgb(255,244,229)
+ Note over n_A,n_L: 3. Permite, bloquea o escala
+ n_B->>n_C: F02 · decisión de transferencia
+ n_B->>n_APR: F07 · excepción con motivo
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +269,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El usuario intenta la carga (F01) y el control permite o bloquea (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Origen<br/>&nbsp;"]
-  A["👤 Usuario o proceso<br/>intenta enviar"]
- end
- subgraph DEC["Punto de control<br/>&nbsp;"]
-  B["🛡️ Punto de control DLP<br/>etiqueta, destino, regla"]
- end
- subgraph DST["Destino externo<br/>&nbsp;"]
-  C[("⚙️ Destino externo<br/>solo recibe lo permitido")]
- end
- A -->|"F01 · intento de envío"| B
- B -->|"F02 · decisión de transferencia"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Usuario o proceso → Punto de control DLP | Carga autorizada de laboratorio | object_ref, label, destination, actor | 🔒 interno | El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito. |
-| F02 | Punto de control DLP → Destino externo | Decisión de transferencia | event_id, decision, rule_ref, object_hash | 🔒 interno | El canal aplica el bloqueo y genera evidencia sin el contenido completo. |
-| F03 | Punto de control DLP → Usuario o proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Punto de control<br/>&nbsp;"]
-  B["🛡️ Punto de control DLP<br/>etiqueta, destino, regla"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Punto de control DLP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Usuario o proceso
- participant B as Punto de control DLP
- participant C as Destino externo
- participant L as Registro protegido
- A->>B: F01 carga con etiqueta y destino
- B->>B: Comprobar etiqueta, destino, regla y excepción, inspección mínima
- alt Autorizado
- B->>C: F02 decisión de transferencia y evidencia
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,8 +292,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Usuario o proceso → Etiqueta del dato | Metadato | clasificación | 🔒 interno | La etiqueta viaja con el dato |
 | F01 | Usuario o proceso → Punto de control DLP | Carga autorizada de laboratorio | object_ref, label, destination, actor | 🔒 interno | El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito. |
+| F06 | Punto de control DLP → Inspección de contenido | Inspección | patrones, clasificación | 🔒 interno | Un hallazgo sin etiqueta también bloquea |
 | F02 | Punto de control DLP → Destino externo | Decisión de transferencia | event_id, decision, rule_ref, object_hash | 🔒 interno | El canal aplica el bloqueo y genera evidencia sin el contenido completo. |
+| F07 | Punto de control DLP → Excepción con motivo | Solicitud de excepción | usuario, destino, motivo | 🔒 interno | La excepción vence |
 | F03 | Punto de control DLP → Usuario o proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Punto de control DLP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

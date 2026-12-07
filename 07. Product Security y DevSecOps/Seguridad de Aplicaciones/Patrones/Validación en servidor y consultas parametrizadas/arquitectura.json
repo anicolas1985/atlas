@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Cliente",
+      "id": "CLI",
+      "nombre": "Cliente web",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,45 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Backend",
-      "tipo": "identidad",
+      "id": "APP",
+      "nombre": "Backend de aplicación",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Backend de aplicación<br/>esquema, autorización, codificación"
+        },
+        {
+          "id": "ESQ",
+          "nombre": "📐 Esquema de entrada",
+          "forma": "doc"
+        },
+        {
+          "id": "ORM",
+          "nombre": "🔧 Consulta parametrizada",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Datos",
-      "tipo": "aplicacion",
+      "id": "DAT",
+      "nombre": "Base de datos",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Base de datos<br/>sentencia preparada y rol mínimo",
           "forma": "datos"
+        },
+        {
+          "id": "ROL",
+          "nombre": "🛡️ Rol con mínimo privilegio"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +67,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "petición con datos del usuario",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "HTTPS con JSON",
       "campos": "request_id, resource_id, display_name",
       "clasificacion": "🔒 interno",
       "validacion": "El backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +91,43 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "ESQ",
+      "etiqueta": "validar contra el esquema",
+      "vista": "val",
+      "interfaz": "Validación",
+      "campos": "campos, tipos, longitudes",
+      "validacion": "Se rechaza lo que no cumple el esquema",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "ORM",
+      "etiqueta": "construir consulta parametrizada",
+      "vista": "val",
+      "interfaz": "Construcción de consulta",
+      "campos": "plantilla, parámetros",
+      "validacion": "Los valores nunca se concatenan",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "consulta a la base de datos",
-      "vista": "principal",
+      "vista": "dat",
       "interfaz": "Controlador SQL con parámetros",
       "campos": "statement, param_resource_id, tenant_id",
       "clasificacion": "🔒 confidencial",
       "validacion": "La base ejecuta una sentencia preparada con rol mínimo; no concatena entrada.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +147,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "ROL",
+      "etiqueta": "ejecutar con el rol limitado",
+      "vista": "dat",
+      "interfaz": "Autorización de base",
+      "campos": "rol, operación",
+      "validacion": "El rol no puede alterar el esquema",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +182,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dat",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +215,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente envía datos (F01); el backend valida y consulta con parámetros (F02)."
+      "id": "ent",
+      "titulo": "1. La entrada llega al servidor",
+      "texto": "El cliente envía datos que se tratan como no confiables."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "val",
+      "titulo": "2. El servidor valida y parametriza",
+      "texto": "Valida contra un esquema y arma la consulta con parámetros, nunca por concatenación."
+    },
+    {
+      "id": "dat",
+      "titulo": "3. La base ejecuta con mínimo privilegio",
+      "texto": "La consulta corre con un rol limitado; el error no revela la estructura."
     }
   ]
 }

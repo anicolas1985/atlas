@@ -7,36 +7,45 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Dueño de proceso<br/>conoce el impacto"
+          "nombre": "🧑‍💼 Dueño de proceso<br/>conoce el impacto"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Coordinador",
+      "id": "COO",
+      "nombre": "Coordinación de continuidad",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Coordinador de continuidad<br/>tolerancia, dependencia, procedimiento"
+          "nombre": "🛡️ Coordinador de continuidad"
+        },
+        {
+          "id": "BIA",
+          "nombre": "📊 BIA: tolerancia y dependencias",
+          "forma": "datos"
+        },
+        {
+          "id": "PRO",
+          "nombre": "📘 Procedimiento degradado",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Equipo",
+      "id": "EQU",
+      "nombre": "Operación",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Equipo de operación<br/>opera en modo degradado",
-          "forma": "datos"
+          "nombre": "🧑‍🔧 Equipo en modo degradado"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +62,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "declaración de interrupción",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Análisis de impacto y declaración",
       "campos": "process_id, dependency, impact, outage_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -78,19 +86,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "BIA",
+      "etiqueta": "consultar tolerancia y dependencias",
+      "vista": "act",
+      "interfaz": "Consulta de BIA",
+      "campos": "proceso, RTO",
+      "clasificacion": "🔒 interno",
+      "validacion": "La decisión usa el BIA vigente",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "PRO",
+      "etiqueta": "seleccionar procedimiento",
+      "vista": "act",
+      "interfaz": "Selección",
+      "campos": "procedimiento",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se ensaya antes de necesitarlo",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "activación del modo degradado",
-      "vista": "principal",
+      "vista": "ope",
       "interfaz": "Activación del modo degradado",
       "campos": "process_id, plan_ref, mode, start_at",
       "clasificacion": "🔒 interno",
       "validacion": "El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +142,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ope",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dueño declara la interrupción (F01) y el equipo opera en modo degradado (F02)."
+      "id": "dec",
+      "titulo": "1. Se declara la interrupción",
+      "texto": "El dueño del proceso indica el impacto y el plazo tolerable."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "act",
+      "titulo": "2. Se activa el modo degradado",
+      "texto": "El coordinador consulta el BIA y activa el procedimiento correspondiente."
+    },
+    {
+      "id": "ope",
+      "titulo": "3. Se opera y se retorna",
+      "texto": "El equipo opera con funciones reducidas y el retorno a normal se registra."
     }
   ]
 }

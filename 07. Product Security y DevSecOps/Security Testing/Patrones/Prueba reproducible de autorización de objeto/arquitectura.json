@@ -1,44 +1,46 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Ejecutor",
+      "id": "EJE",
+      "nombre": "Ejecutor autorizado",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Ejecutor autorizado<br/>identidad sintética"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Aplicación",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Aplicación de laboratorio<br/>autorización real de objeto"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Resultados",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Registro de resultados<br/>evidencia versionada",
+          "id": "DAT",
+          "nombre": "🧪 Datos sintéticos<br/>dos tenants",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "LAB",
+      "nombre": "Aplicación de laboratorio",
+      "tipo": "recuperacion",
       "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Aplicación de laboratorio<br/>autorización real de objeto"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Emisor de tokens de prueba"
+        }
+      ]
+    },
+    {
+      "id": "RES",
+      "nombre": "Resultados",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro de resultados<br/>evidencia versionada",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +51,39 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "DAT",
+      "etiqueta": "cargar datos sintéticos",
+      "vista": "pre",
+      "interfaz": "Carga de datos",
+      "campos": "tenants, objetos",
+      "validacion": "Solo datos generados",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "IDP",
+      "a": "A",
+      "etiqueta": "tokens de prueba por usuario",
+      "vista": "pre",
+      "interfaz": "Emisión de token",
+      "campos": "sub, tenant",
+      "validacion": "Tokens válidos solo en el laboratorio",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "prueba de acceso a un objeto ajeno",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Solicitud con identidad sintética",
       "campos": "test_id, subject, resource_id, method",
       "clasificacion": "🔒 interno",
       "validacion": "La aplicación verifica la autorización real del objeto; el ejecutor compara con la respuesta esperada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +103,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "resultado de la prueba",
-      "vista": "principal",
+      "vista": "res",
       "interfaz": "Resultado versionado",
       "campos": "test_id, expected, actual, build_digest, evidence_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +135,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +158,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "res",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +191,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El ejecutor lanza la prueba (F01) y registra el resultado frente a lo esperado (F02)."
+      "id": "pre",
+      "titulo": "1. Se prepara el laboratorio",
+      "texto": "Dos tenants con datos sintéticos y tokens de prueba por usuario."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eje",
+      "titulo": "2. Se ejecuta la prueba de objeto",
+      "texto": "Con el token del usuario A se solicita un objeto del usuario B y del propio tenant."
+    },
+    {
+      "id": "res",
+      "titulo": "3. Se registra el resultado reproducible",
+      "texto": "El resultado incluye versión, entrada y evidencia; se puede repetir."
     }
   ]
 }

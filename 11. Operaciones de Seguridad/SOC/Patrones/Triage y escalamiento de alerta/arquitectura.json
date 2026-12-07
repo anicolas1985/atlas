@@ -63,12 +63,11 @@
       "de": "D",
       "a": "T",
       "etiqueta": "alerta",
-      "vista": "clasificacion",
-      "interfaz": "Canal de ingestión",
-      "campos": "alert_id, regla, activo, usuario, momento",
+      "vista": "rec",
+      "interfaz": "Alerta",
+      "campos": "regla, activo, hora",
       "clasificacion": "🔒 dato no confiable",
-      "validacion": "Toda alerta entra a la cola; no hay alertas sin dueño.",
-      "confidencial": false,
+      "validacion": "Es dato no confiable",
       "stride": [
         {
           "categoria": "R",
@@ -79,19 +78,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "T",
       "a": "E",
       "etiqueta": "contexto del activo y del usuario",
-      "vista": "clasificacion",
-      "interfaz": "Consultas internas",
-      "campos": "criticidad del activo, rol del usuario, historial reciente",
+      "vista": "enr",
+      "interfaz": "Consulta de contexto",
+      "campos": "activo, usuario",
       "clasificacion": "🔒 interno",
-      "validacion": "El contexto decide la prioridad; si falta, se marca y no se descarta.",
-      "confidencial": false,
+      "validacion": "Sin contexto sube la prioridad",
       "stride": [
         {
           "categoria": "T",
@@ -102,19 +101,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "T",
       "a": "A",
       "etiqueta": "alerta enriquecida con prioridad y plazo",
-      "vista": "clasificacion",
-      "interfaz": "Cola de trabajo",
-      "campos": "alerta, contexto, prioridad, plazo, responsable",
+      "vista": "enr",
+      "interfaz": "Asignación",
+      "campos": "caso, prioridad, plazo",
       "clasificacion": "🔒 interno",
-      "validacion": "La prioridad sale de impacto y confianza; el plazo, de la prioridad.",
-      "confidencial": false,
+      "validacion": "El plazo es obligatorio",
       "stride": [
         {
           "categoria": "D",
@@ -125,19 +124,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "A",
       "a": "X",
       "etiqueta": "escalamiento con evidencia",
-      "vista": "decision",
-      "interfaz": "Canal de escalamiento",
-      "campos": "alerta, evidencia mínima, motivo del escalamiento",
+      "vista": "esc",
+      "interfaz": "Escalamiento",
+      "campos": "caso, evidencia",
       "clasificacion": "🔒 interno",
-      "validacion": "El escalamiento nombra a una persona; no basta un canal general.",
-      "confidencial": false,
+      "validacion": "La evidencia acompaña al caso",
       "stride": [
         {
           "categoria": "D",
@@ -157,20 +156,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "X",
       "a": "L",
       "etiqueta": "decisión y responsable",
-      "vista": "decision",
-      "interfaz": "Registro de casos",
-      "campos": "decisión, responsable, hora, evidencia referenciada",
-      "clasificacion": "🔒 interno",
-      "validacion": "Toda decisión queda registrada con su responsable.",
-      "confidencial": false,
+      "vista": "esc",
       "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "decisión, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "Todo escalamiento queda trazado",
       "stride": [
         {
           "categoria": "R",
@@ -181,20 +180,20 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F06",
       "de": "A",
       "a": "L",
       "etiqueta": "cierre con motivo",
-      "vista": "decision",
-      "interfaz": "Registro de casos",
-      "campos": "alert_id, decisión, motivo, retroalimentación a detección",
-      "clasificacion": "🔒 interno",
-      "validacion": "El falso positivo también se cierra con motivo para mejorar la detección.",
-      "confidencial": false,
+      "vista": "esc",
       "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "motivo de cierre",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin motivo no se cierra",
       "stride": [
         {
           "categoria": "R",
@@ -205,19 +204,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "clasificacion",
-      "titulo": "1. De la alerta a la prioridad",
-      "texto": "La alerta entra a la cola (F01), se enriquece con contexto del activo y del usuario (F02) y llega al analista con prioridad y plazo (F03)."
+      "id": "rec",
+      "titulo": "1. Llega la alerta",
+      "texto": "La alerta se trata como dato no confiable y entra a la cola con plazo."
     },
     {
-      "id": "decision",
-      "titulo": "2. Decidir y escalar",
-      "texto": "El analista cierra con un motivo (F06) o escala con evidencia (F04). El escalamiento deja una decisión con responsable (F05)."
+      "id": "enr",
+      "titulo": "2. Se enriquece y se prioriza",
+      "texto": "Contexto del activo y del usuario; prioridad según criticidad."
+    },
+    {
+      "id": "esc",
+      "titulo": "3. Se analiza, se escala o se cierra",
+      "texto": "El analista decide; el escalamiento lleva evidencia; todo cierre tiene motivo."
     }
   ]
 }

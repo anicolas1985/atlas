@@ -1,29 +1,43 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Agente",
+      "id": "AGE",
+      "nombre": "Agente de IA (no confiable)",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Agente de IA<br/>puede ser inducido por el contenido"
+        },
+        {
+          "id": "USU",
+          "nombre": "👤 Persona que delega",
+          "forma": "actor"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Broker",
-      "tipo": "identidad",
+      "id": "BRO",
+      "nombre": "Broker de permisos y aprobación",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Broker de permisos y aprobación<br/>herramienta, alcance, aprobación"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política por acción y datos",
+          "forma": "decision"
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobación humana<br/>para acciones de riesgo"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "NEG",
       "nombre": "API de negocio",
       "tipo": "aplicacion",
       "nodos": [
@@ -36,7 +50,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +67,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de herramienta",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Solicitud JSON de herramienta",
       "campos": "tool, actor, resource, purpose, request_id",
       "clasificacion": "🔒 interno",
       "validacion": "El broker valida usuario delegado, herramienta, alcance, argumentos y presupuesto; no confía en el texto del modelo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +91,55 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "USU",
+      "a": "B",
+      "etiqueta": "identidad y permisos del usuario",
+      "vista": "aut",
+      "interfaz": "Contexto de delegación",
+      "campos": "sub, permisos",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El agente no hereda más que el usuario",
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "¿se permite esta acción?",
+      "vista": "aut",
+      "interfaz": "Evaluación de política",
+      "campos": "acción, parámetros, datos",
+      "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "acción de riesgo: aprobación",
+      "vista": "aut",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "acción, impacto",
+      "clasificacion": "🔒 interno",
+      "validacion": "Aprueba una persona, no el agente",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "llamada con identidad acotada",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "API HTTPS con identidad acotada",
       "campos": "action, resource, principal, request_id",
       "clasificacion": "🔒 confidencial",
       "validacion": "La API aplica su autorización propia; el broker registra el resultado y exige aprobación en las escrituras.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +159,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +182,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "eje",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +215,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El agente pide una acción (F01) y el broker la autoriza y la ejecuta (F02)."
+      "id": "sol",
+      "titulo": "1. El agente propone una acción",
+      "texto": "El agente pide una herramienta con parámetros; ninguna acción se ejecuta directamente."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "aut",
+      "titulo": "2. El broker autoriza por acción",
+      "texto": "Evalúa la acción, los datos y el contexto del usuario que delega; las acciones de riesgo piden aprobación humana."
+    },
+    {
+      "id": "eje",
+      "titulo": "3. Se ejecuta con credencial acotada",
+      "texto": "El broker ejecuta con la identidad mínima y devuelve el resultado limitado."
     }
   ]
 }

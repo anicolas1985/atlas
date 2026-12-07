@@ -23,13 +23,156 @@
 
 **No lo uses (o adáptalo) cuando:** no hay DNS propio ni requisitos de integridad de respuestas.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo infectado usa un resolver externo para consultar dominios del atacante con datos codificados en los nombres. La organización no ve nada porque su resolver nunca interviene, y las respuestas falsas tampoco se detectan.
 
 **La idea.** Los clientes solo consultan resolvers autorizados; el firewall bloquea el DNS hacia otros destinos. El resolver valida la cadena DNSSEC cuando la zona está firmada y devuelve error ante respuestas inválidas, en lugar de pasarlas.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El cliente solo usa el resolver administrado**
+
+Cualquier consulta DNS directa a otro servidor se bloquea.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente corporativo<br/>&nbsp;"]
+  A["👤 Cliente corporativo<br/>consulta DNS"]
+  BLQ{{"🧱 Bloqueo de DNS directo<br/>solo resolvers autorizados"}}
+ end
+ A -->|"F05 · ¿consulta a un resolver autorizado?"| BLQ
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Cliente corporativo → Bloqueo de DNS directo | Regla de red | destino, puerto 53 | 🔒 interno | Se bloquea el DNS directo |
+
+**2. El resolver consulta y valida**
+
+Consulta al autoritativo y valida la firma con la cadena DNSSEC.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente corporativo<br/>&nbsp;"]
+  A["👤 Cliente corporativo<br/>consulta DNS"]
+ end
+ subgraph RES["Resolver recursivo<br/>&nbsp;"]
+  B["🛡️ Resolver recursivo<br/>política y DNSSEC"]
+ end
+ subgraph AUT["DNS autoritativo<br/>&nbsp;"]
+  C[("⚙️ DNS autoritativo<br/>zona firmada o no")]
+  DNK[/"🔑 Cadena DNSSEC<br/>DS · DNSKEY"/]
+ end
+ A -->|"F01 · consulta DNS"| B
+ B -->|"F02 · respuesta autoritativa"| C
+ C -.->|"F06 · cadena de confianza"| DNK
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style AUT fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente corporativo → Resolver recursivo | DNS por canal autorizado | qname, qtype, client_ref, query_id | 🔒 interno | El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas. |
+| F02 | Resolver recursivo → DNS autoritativo | Respuesta DNS y registro | qname, rcode, dnssec_status, policy | 🔒 interno | El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo. |
+| F06 | DNS autoritativo → Cadena DNSSEC | Validación DNSSEC | DS, DNSKEY, RRSIG | 🔒 interno | Firma inválida: la respuesta se descarta |
+
+**3. Se responde con lo validado**
+
+Una respuesta que no valida se descarta; solo lo validado entra en caché.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente corporativo<br/>&nbsp;"]
+  A["👤 Cliente corporativo<br/>consulta DNS"]
+ end
+ subgraph RES["Resolver recursivo<br/>&nbsp;"]
+  B["🛡️ Resolver recursivo<br/>política y DNSSEC"]
+  CAC[("⚡ Caché validada")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F07 · guardar lo validado"| CAC
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Resolver recursivo → Caché validada | Escritura de caché | nombre, TTL | 🔒 interno | Solo se cachea lo validado |
+| F03 | Resolver recursivo → Cliente corporativo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Resolver recursivo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟫 Terceros · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Cliente corporativo<br/>consulta DNS
+ participant n_BLQ as 🧱 Bloqueo de DNS directo<br/>solo resolvers autorizados
+ participant n_B as 🛡️ Resolver recursivo<br/>política y DNSSEC
+ participant n_CAC as ⚡ Caché validada
+ participant n_C as ⚙️ DNS autoritativo<br/>zona firmada o no
+ participant n_DNK as 🔑 Cadena DNSSEC<br/>DS · DNSKEY
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_BLQ: 1. El cliente solo usa el resolver administrado
+ n_A->>n_BLQ: F05 · ¿consulta a un resolver autorizado?
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_DNK: 2. El resolver consulta y valida
+ n_A->>n_B: F01 · consulta DNS
+ n_B->>n_C: F02 · respuesta autoritativa
+ n_C-->>n_DNK: F06 · cadena de confianza
+ end
+ rect rgb(255,244,229)
+ Note over n_A,n_L: 3. Se responde con lo validado
+ n_B->>n_CAC: F07 · guardar lo validado
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -130,94 +273,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El cliente consulta al resolver (F01) y este valida contra el autoritativo (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Cliente<br/>&nbsp;"]
-  A["👤 Cliente corporativo<br/>consulta DNS"]
- end
- subgraph DEC["Resolver<br/>&nbsp;"]
-  B["🛡️ Resolver recursivo<br/>política y DNSSEC"]
- end
- subgraph DST["Autoritativo<br/>&nbsp;"]
-  C[("⚙️ DNS autoritativo<br/>zona firmada o no")]
- end
- A -->|"F01 · consulta DNS"| B
- B -->|"F02 · respuesta autoritativa"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Cliente corporativo → Resolver recursivo | DNS por canal autorizado | qname, qtype, client_ref, query_id | 🔒 interno | El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas. |
-| F02 | Resolver recursivo → DNS autoritativo | Respuesta DNS y registro | qname, rcode, dnssec_status, policy | 🔒 interno | El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo. |
-| F03 | Resolver recursivo → Cliente corporativo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Resolver<br/>&nbsp;"]
-  B["🛡️ Resolver recursivo<br/>política y DNSSEC"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Resolver recursivo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Cliente corporativo
- participant B as Resolver recursivo
- participant C as DNS autoritativo
- participant L as Registro protegido
- A->>B: F01 consulta DNS
- B->>B: Validar política de consulta y cadena DNSSEC en zonas firmadas
- alt Autorizado
- B->>C: F02 respuesta autoritativa y registro
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,8 +296,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Cliente corporativo → Bloqueo de DNS directo | Regla de red | destino, puerto 53 | 🔒 interno | Se bloquea el DNS directo |
 | F01 | Cliente corporativo → Resolver recursivo | DNS por canal autorizado | qname, qtype, client_ref, query_id | 🔒 interno | El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas. |
 | F02 | Resolver recursivo → DNS autoritativo | Respuesta DNS y registro | qname, rcode, dnssec_status, policy | 🔒 interno | El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo. |
+| F06 | DNS autoritativo → Cadena DNSSEC | Validación DNSSEC | DS, DNSKEY, RRSIG | 🔒 interno | Firma inválida: la respuesta se descarta |
+| F07 | Resolver recursivo → Caché validada | Escritura de caché | nombre, TTL | 🔒 interno | Solo se cachea lo validado |
 | F03 | Resolver recursivo → Cliente corporativo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Resolver recursivo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

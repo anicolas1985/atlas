@@ -1,42 +1,57 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Dispositivo",
+      "id": "MOV",
+      "nombre": "App y dispositivo móvil",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 App y dispositivo<br/>reporta su estado"
+        },
+        {
+          "id": "ATE",
+          "nombre": "🛡️ Atestación de integridad<br/>del dispositivo y de la app",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Servicio de postura",
+      "id": "MDM",
+      "nombre": "MDM y servicio de postura",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ MDM y servicio de postura<br/>atestación, frescura"
+        },
+        {
+          "id": "RIE",
+          "nombre": "📊 Señal de riesgo",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backend",
+      "id": "BAC",
+      "nombre": "Backend de negocio",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Backend de negocio<br/>token, postura, permiso",
           "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política de acceso<br/>sensibilidad × postura",
+          "forma": "decision"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +64,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "ATE",
+      "etiqueta": "solicitar atestación",
+      "vista": "att",
+      "interfaz": "Atestación de plataforma",
+      "campos": "nonce, integridad, versión",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El nonce evita la reutilización",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "reporte de postura",
-      "vista": "principal",
+      "vista": "att",
       "interfaz": "HTTPS con reporte autenticado",
       "campos": "device_ref, os_version, compliance, observed_at",
       "clasificacion": "🔒 interno",
       "validacion": "El servicio valida la atestación cuando existe, el origen y la frescura; las señales no equivalen a una prueba de integridad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +104,44 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "RIE",
+      "etiqueta": "consultar riesgo del dispositivo",
+      "vista": "dec",
+      "tipo": "identidad",
+      "interfaz": "Consulta de riesgo",
+      "campos": "device_id, señales",
+      "clasificacion": "🔒 interno",
+      "validacion": "La ausencia de señal se trata como riesgo",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "evaluar sensibilidad × postura",
+      "vista": "dec",
+      "interfaz": "Evaluación de política",
+      "campos": "recurso, postura",
+      "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "API con token y postura",
-      "vista": "principal",
+      "vista": "acc",
       "interfaz": "HTTPS con token y decisión",
       "campos": "subject, device_ref, posture_decision, decision_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El backend valida el token, la postura confiable y el permiso sobre el objeto.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +161,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +184,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "acc",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +217,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dispositivo reporta su postura (F01) y el backend decide con ella (F02)."
+      "id": "att",
+      "titulo": "1. El dispositivo prueba su integridad",
+      "texto": "La app obtiene una atestación firmada de la plataforma y el MDM reporta la postura."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. Se decide según la sensibilidad",
+      "texto": "El servicio cruza la atestación, la postura y el riesgo con la sensibilidad del recurso."
+    },
+    {
+      "id": "acc",
+      "titulo": "3. El backend aplica la decisión",
+      "texto": "El backend acepta solo decisiones vigentes y autoriza por objeto."
     }
   ]
 }

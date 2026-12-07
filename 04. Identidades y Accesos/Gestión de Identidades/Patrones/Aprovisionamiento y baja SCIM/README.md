@@ -23,13 +23,152 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocas aplicaciones y personas, y el control manual con revisión periódica es suficiente y está evidenciado.
 
-## El recorrido de una baja de persona
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona deja la empresa un viernes. RR. HH. la da de baja en el sistema de personal, pero la baja en la aplicación de facturación depende de un correo que nadie lee. Tres meses después, esa cuenta sigue activa y alguien la usa desde fuera de la organización.
 
 **La idea.** La fuente autoritativa de personas emite un evento con identificador único. El orquestador lo verifica, evita procesarlo dos veces y lo propaga por SCIM a cada aplicación. La baja se considera completa solo cuando la aplicación confirma y las sesiones se revocaron; una reconciliación periódica detecta cuentas que no deberían existir.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. La fuente de personas informa un evento**
+
+Alta, cambio o baja llegan firmados desde la fuente autoritativa.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RH["Fuente autoritativa de personas<br/>&nbsp;"]
+  A["👤 Fuente autoritativa de personas<br/>autoritativa, pero externa"]
+ end
+ subgraph IAM["Orquestador IAM<br/>&nbsp;"]
+  B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
+ end
+ A -->|"F01 · evento de alta, cambio o baja 🔒"| B
+ B -->|"F03 · resultado"| A
+ style RH fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Fuente autoritativa de personas → Orquestador IAM | Evento autenticado y reconciliación | person_id, event_id, employment_status, effective_at | 🔒 interno; datos personales mínimos | El orquestador verifica el origen, el orden de los eventos, la identidad única y el mapeo de cuenta. |
+| F03 | Orquestador IAM → Fuente autoritativa de personas | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El orquestador aplica las reglas**
+
+Reglas por evento; los cambios sensibles piden aprobación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IAM["Orquestador IAM<br/>&nbsp;"]
+  B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
+  REG[/"📋 Reglas de ciclo de vida<br/>entrada · cambio · baja"/]
+  APR{{"✅ Aprobación de cambios sensibles"}}
+ end
+ B -->|"F05 · resolver reglas del evento"| REG
+ B -->|"F06 · cambio sensible: pedir aprobación"| APR
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Orquestador IAM → Reglas de ciclo de vida | Consulta de reglas | evento, atributos, aplicaciones | 🔒 interno | Un evento sin regla no se ejecuta |
+| F06 | Orquestador IAM → Aprobación de cambios sensibles | Solicitud de aprobación | person_ref, cambio | 🔒 interno | La aprobación la da un rol distinto al solicitante |
+
+**3. Se provisiona y se da de baja en cada aplicación**
+
+Operaciones SCIM; en la baja también se cierran sesiones y tokens.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IAM["Orquestador IAM<br/>&nbsp;"]
+  B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
+ end
+ subgraph APP["Aplicaciones (SCIM)<br/>&nbsp;"]
+  C[("⚙️ Aplicación SCIM<br/>cuenta y sesiones")]
+  SES[("🔌 Sesiones y tokens activos")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · cambio en la cuenta por SCIM 🔒"| C
+ C -->|"F07 · bloquear sesiones y tokens en la baja"| SES
+ B -.->|"F04 · decisión y correlación"| L
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Orquestador IAM → Aplicación SCIM | HTTPS SCIM PATCH sobre el usuario | op, path, value, externalId | 🔒 confidencial (identidad de persona) | El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones. |
+| F07 | Aplicación SCIM → Sesiones y tokens activos | Revocación | subject, sesiones | 🔒 interno | La baja se verifica por aplicación |
+| F04 | Orquestador IAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟨 Gobierno y decisión · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Fuente autoritativa de personas<br/>autoritativa, pero externa
+ participant n_B as 🛡️ Orquestador IAM<br/>origen, orden, idempotencia
+ participant n_REG as 📋 Reglas de ciclo de vida<br/>entrada · cambio · baja
+ participant n_APR as ✅ Aprobación de cambios sensibles
+ participant n_C as ⚙️ Aplicación SCIM<br/>cuenta y sesiones
+ participant n_SES as 🔌 Sesiones y tokens activos
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. La fuente de personas informa un evento
+ n_A->>n_B: F01 · evento de alta, cambio o baja 🔒
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_APR: 2. El orquestador aplica las reglas
+ n_B->>n_REG: F05 · resolver reglas del evento
+ n_B->>n_APR: F06 · cambio sensible: pedir aprobación
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se provisiona y se da de baja en cada aplicación
+ n_B->>n_C: F02 · cambio en la cuenta por SCIM 🔒
+ n_C->>n_SES: F07 · bloquear sesiones y tokens en la baja
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -126,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. El evento llega de un sistema externo al orquestador, que debe verificar origen y orden antes de actuar.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La fuente emite el evento (F01); el orquestador lo valida y lo propaga a la aplicación (F02) y confirma el resultado (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Fuente de personas<br/>&nbsp;"]
-  A["👤 Fuente autoritativa de personas<br/>autoritativa, pero externa"]
- end
- subgraph DEC["Orquestación<br/>&nbsp;"]
-  B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
- end
- subgraph DST["Aplicación destino<br/>&nbsp;"]
-  C[("⚙️ Aplicación SCIM<br/>cuenta y sesiones")]
- end
- A -->|"F01 · evento de alta, cambio o baja 🔒"| B
- B -->|"F02 · cambio en la cuenta por SCIM 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Fuente autoritativa de personas → Orquestador IAM | Evento autenticado y reconciliación | person_id, event_id, employment_status, effective_at | 🔒 interno; datos personales mínimos | El orquestador verifica el origen, el orden de los eventos, la identidad única y el mapeo de cuenta. |
-| F02 | Orquestador IAM → Aplicación SCIM | HTTPS SCIM PATCH sobre el usuario | op, path, value, externalId | 🔒 confidencial (identidad de persona) | El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones. |
-| F03 | Orquestador IAM → Fuente autoritativa de personas | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Orquestación<br/>&nbsp;"]
-  B["🛡️ Orquestador IAM<br/>origen, orden, idempotencia"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Orquestador IAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Fuente autoritativa de personas
- participant B as Orquestador IAM
- participant C as Aplicación SCIM
- participant L as Registro protegido
- A->>B: F01 evento de alta, cambio o baja
- B->>B: Verificar origen, orden, unicidad de identidad y mapeo de cuenta
- alt Autorizado
- B->>C: F02 PATCH SCIM sobre la cuenta
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,7 +289,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Fuente autoritativa de personas → Orquestador IAM | Evento autenticado y reconciliación | person_id, event_id, employment_status, effective_at | 🔒 interno; datos personales mínimos | El orquestador verifica el origen, el orden de los eventos, la identidad única y el mapeo de cuenta. |
+| F05 | Orquestador IAM → Reglas de ciclo de vida | Consulta de reglas | evento, atributos, aplicaciones | 🔒 interno | Un evento sin regla no se ejecuta |
+| F06 | Orquestador IAM → Aprobación de cambios sensibles | Solicitud de aprobación | person_ref, cambio | 🔒 interno | La aprobación la da un rol distinto al solicitante |
 | F02 | Orquestador IAM → Aplicación SCIM | HTTPS SCIM PATCH sobre el usuario | op, path, value, externalId | 🔒 confidencial (identidad de persona) | El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones. |
+| F07 | Aplicación SCIM → Sesiones y tokens activos | Revocación | subject, sesiones | 🔒 interno | La baja se verifica por aplicación |
 | F03 | Orquestador IAM → Fuente autoritativa de personas | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador IAM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

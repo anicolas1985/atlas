@@ -1,9 +1,9 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Proveedor",
-      "tipo": "no_confiable",
+      "id": "PRV",
+      "nombre": "Proveedor SaaS (tercero)",
+      "tipo": "terceros",
       "nodos": [
         {
           "id": "A",
@@ -12,31 +12,46 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Gestor",
-      "tipo": "identidad",
+      "id": "GES",
+      "nombre": "Gestor del servicio",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"
+        },
+        {
+          "id": "AUT",
+          "nombre": "🔐 Canal contractual autenticado",
+          "forma": "decision"
+        },
+        {
+          "id": "DED",
+          "nombre": "🔁 Deduplicación por event_id",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "SOC y dueño",
-      "tipo": "aplicacion",
+      "id": "RES",
+      "nombre": "Respuesta",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ SOC y dueño de negocio<br/>correlación y plazo",
           "forma": "datos"
+        },
+        {
+          "id": "ALT",
+          "nombre": "☎️ Contacto alternativo",
+          "forma": "doc"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +64,27 @@
   ],
   "flujos": [
     {
-      "id": "F01",
+      "id": "F05",
       "de": "A",
+      "a": "AUT",
+      "etiqueta": "webhook o canal contractual",
+      "vista": "not",
+      "interfaz": "Notificación autenticada",
+      "campos": "event_id, vendor_id, firma",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Se rechaza una firma inválida",
+      "confidencial": true
+    },
+    {
+      "id": "F01",
+      "de": "AUT",
       "a": "B",
       "etiqueta": "notificación del proveedor",
-      "vista": "principal",
+      "vista": "ges",
       "interfaz": "Webhook HTTPS autenticado o canal contractual",
       "campos": "event_id, vendor_id, service_id, severity, occurred_at",
       "clasificacion": "🔒 confidencial",
       "validacion": "El gestor comprueba proveedor, integridad, duplicado y SLA.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +104,44 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "DED",
+      "etiqueta": "asociar avisos repetidos",
+      "vista": "ges",
+      "interfaz": "Proceso interno",
+      "campos": "event_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "El mismo evento no genera incidentes nuevos",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "ALT",
+      "a": "B",
+      "etiqueta": "aviso por contacto alternativo",
+      "vista": "not",
+      "tipo": "identidad",
+      "interfaz": "Canal alternativo",
+      "campos": "contacto, evento",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se usa solo si el canal primario no responde",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "escalamiento",
-      "vista": "principal",
+      "vista": "esc",
       "interfaz": "Ticket de escalamiento",
       "campos": "incident_id, event_ref, owner, due_at",
       "clasificacion": "🔒 interno",
       "validacion": "El SOC correlaciona y el dueño valida el impacto; el plazo depende del contrato.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +161,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ges",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +184,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "esc",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +217,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El proveedor notifica (F01) y el gestor escala al SOC y al negocio (F02)."
+      "id": "not",
+      "titulo": "1. El proveedor notifica",
+      "texto": "La notificación llega por el canal del contrato y se autentica; si el canal primario falla se usa el alternativo."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ges",
+      "titulo": "2. El gestor valida y deduplica",
+      "texto": "Comprueba proveedor, integridad y SLA, y asocia avisos repetidos al mismo evento."
+    },
+    {
+      "id": "esc",
+      "titulo": "3. Se escala con plazo contractual",
+      "texto": "El SOC correlaciona y el dueño de negocio valida el impacto; el plazo lo fija el contrato."
     }
   ]
 }

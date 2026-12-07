@@ -1,9 +1,9 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "APZ",
       "nombre": "Zona de aplicación",
-      "tipo": "no_confiable",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "A",
@@ -12,31 +12,40 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Firewall",
-      "tipo": "identidad",
+      "id": "FW",
+      "nombre": "Firewall de zona",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Firewall de zona<br/>reglas explícitas"
+        },
+        {
+          "id": "REG",
+          "nombre": "📜 Reglas explícitas<br/>origen · destino · puerto",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "DAT",
       "nombre": "Zona de datos",
-      "tipo": "aplicacion",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Base de datos<br/>autentica y limita rol",
           "forma": "datos"
+        },
+        {
+          "id": "BAS",
+          "nombre": "🛡️ Autenticación de la base"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +58,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "REG",
+      "a": "B",
+      "etiqueta": "reglas vigentes",
+      "vista": "pol",
+      "interfaz": "Política de red",
+      "campos": "reglas, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se aplican solo reglas revisadas",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "conexión entre zonas",
-      "vista": "principal",
+      "vista": "tra",
       "interfaz": "TCP sobre red controlada",
       "campos": "src_zone, dst_zone, dst_port, protocol, flow_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El firewall evalúa una regla explícita por origen, destino, dirección y vigencia.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +98,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "conexión permitida",
-      "vista": "principal",
+      "vista": "dat",
       "interfaz": "TCP permitido y TLS de aplicación",
       "campos": "src, dst, port, decision",
       "clasificacion": "🔒 confidencial",
       "validacion": "La base autentica al cliente y limita el rol; permitir red no concede acceso a datos.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +130,31 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "C",
+      "a": "BAS",
+      "etiqueta": "autenticar la conexión",
+      "vista": "dat",
+      "interfaz": "Autenticación de base",
+      "campos": "usuario, método",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin credenciales, se rechaza",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "tra",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "tra",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La aplicación intenta conectar (F01); el firewall permite solo lo declarado (F02)."
+      "id": "pol",
+      "titulo": "1. Se definen reglas explícitas",
+      "texto": "Solo los orígenes, destinos y puertos necesarios; el resto se deniega."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "tra",
+      "titulo": "2. El firewall decide cada conexión",
+      "texto": "Compara la conexión con las reglas y registra lo permitido y lo negado."
+    },
+    {
+      "id": "dat",
+      "titulo": "3. La base autentica igualmente",
+      "texto": "Aunque el firewall permita la conexión, la base exige credenciales propias."
     }
   ]
 }

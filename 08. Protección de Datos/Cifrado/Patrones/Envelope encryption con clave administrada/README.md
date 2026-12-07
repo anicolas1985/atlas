@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** los datos no son sensibles o el almacenamiento ya cifra con evidencia equivalente.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una aplicación cifra registros con una clave que guarda en el mismo repositorio. Quien accede al repositorio lee todo. Además reutiliza el valor de inicialización: en un modo como GCM, repetirlo con la misma clave permite recuperar claves y falsificar datos.
 
 **La idea.** Cada objeto se cifra con una clave de datos propia y esa clave se guarda cifrada con una clave administrada en un servicio de claves, que valida identidad y propósito. Se usa cifrado autenticado con un nonce único y datos asociados coherentes; antes de usar un dato, se verifica su autenticidad.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. La aplicación cifra con una clave de datos**
+
+Pide una clave de datos al KMS y cifra localmente con AEAD.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APL["Aplicación<br/>&nbsp;"]
+  A["👤 Aplicación<br/>maneja datos en claro"]
+  AEA{{"🔐 Biblioteca AEAD<br/>AES-GCM"}}
+ end
+ A -->|"F05 · cifrar con la clave de datos 🔒"| AEA
+ style APL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Aplicación → Biblioteca AEAD | Cifrado local | plaintext, DEK, nonce | 🔒 confidencial | Nonce único por mensaje |
+
+**2. La clave de datos se envuelve**
+
+El KMS cifra la clave de datos con la clave maestra; la clave maestra nunca sale.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APL["Aplicación<br/>&nbsp;"]
+  A["👤 Aplicación<br/>maneja datos en claro"]
+ end
+ subgraph KMS["KMS y claves<br/>&nbsp;"]
+  B["🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"]
+  KEK[("🗝️ Clave maestra KEK<br/>no sale del KMS")]
+ end
+ A -->|"F01 · operación criptográfica"| B
+ B -->|"F06 · envolver con la clave maestra 🔒"| KEK
+ B -->|"F03 · resultado"| A
+ style APL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style KMS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Aplicación → KMS y biblioteca AEAD | API criptográfica autenticada | key_ref, context, plaintext_ref, operation | 🔒 interno | El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes. |
+| F06 | KMS y biblioteca AEAD → Clave maestra KEK | Operación de KMS | DEK, contexto | 🔒 confidencial | La clave maestra no se exporta |
+| F03 | KMS y biblioteca AEAD → Aplicación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se guarda el dato cifrado y su clave envuelta**
+
+Al leer, se pide al KMS descifrar la clave de datos con autorización y registro.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph KMS["KMS y claves<br/>&nbsp;"]
+  B["🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"]
+ end
+ subgraph ALM["Almacenamiento<br/>&nbsp;"]
+  C[("⚙️ Almacenamiento<br/>guarda solo cifrado")]
+  DEK[/"📦 Clave de datos cifrada"/]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · objeto cifrado 🔒"| C
+ C -->|"F07 · guardar la clave envuelta"| DEK
+ B -.->|"F04 · decisión y correlación"| L
+ style KMS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style ALM fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | KMS y biblioteca AEAD → Almacenamiento | Objeto cifrado | ciphertext, encrypted_dek, nonce, aad_ref, key_ref | 🔒 confidencial | El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro. |
+| F07 | Almacenamiento → Clave de datos cifrada | Almacenamiento | dek_cifrada, ciphertext | 🔒 interno | Nunca se guarda la clave en claro |
+| F04 | KMS y biblioteca AEAD → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟩 Aplicación · 🟦 Identidad · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Aplicación<br/>maneja datos en claro
+ participant n_AEA as 🔐 Biblioteca AEAD<br/>AES-GCM
+ participant n_B as 🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce
+ participant n_KEK as 🗝️ Clave maestra KEK<br/>no sale del KMS
+ participant n_C as ⚙️ Almacenamiento<br/>guarda solo cifrado
+ participant n_DEK as 📦 Clave de datos cifrada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_AEA: 1. La aplicación cifra con una clave de datos
+ n_A->>n_AEA: F05 · cifrar con la clave de datos 🔒
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_KEK: 2. La clave de datos se envuelve
+ n_A->>n_B: F01 · operación criptográfica
+ n_B->>n_KEK: F06 · envolver con la clave maestra 🔒
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se guarda el dato cifrado y su clave envuelta
+ n_B->>n_C: F02 · objeto cifrado 🔒
+ n_C->>n_DEK: F07 · guardar la clave envuelta
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -132,94 +268,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La aplicación pide cifrar (F01) y el objeto cifrado se almacena (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Aplicación<br/>&nbsp;"]
-  A["👤 Aplicación<br/>maneja datos en claro"]
- end
- subgraph DEC["KMS y biblioteca<br/>&nbsp;"]
-  B["🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"]
- end
- subgraph DST["Almacenamiento<br/>&nbsp;"]
-  C[("⚙️ Almacenamiento<br/>guarda solo cifrado")]
- end
- A -->|"F01 · operación criptográfica"| B
- B -->|"F02 · objeto cifrado 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Aplicación → KMS y biblioteca AEAD | API criptográfica autenticada | key_ref, context, plaintext_ref, operation | 🔒 interno | El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes. |
-| F02 | KMS y biblioteca AEAD → Almacenamiento | Objeto cifrado | ciphertext, encrypted_dek, nonce, aad_ref, key_ref | 🔒 confidencial | El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro. |
-| F03 | KMS y biblioteca AEAD → Aplicación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["KMS y biblioteca<br/>&nbsp;"]
-  B["🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | KMS y biblioteca AEAD → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Aplicación
- participant B as KMS y biblioteca AEAD
- participant C as Almacenamiento
- participant L as Registro protegido
- A->>B: F01 operación criptográfica con contexto
- B->>B: Validar identidad y propósito, usar nonce único y datos asociados
- alt Autorizado
- B->>C: F02 objeto cifrado con clave de datos cifrada
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -244,7 +292,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Aplicación → KMS y biblioteca AEAD | API criptográfica autenticada | key_ref, context, plaintext_ref, operation | 🔒 interno | El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes. |
+| F05 | Aplicación → Biblioteca AEAD | Cifrado local | plaintext, DEK, nonce | 🔒 confidencial | Nonce único por mensaje |
+| F06 | KMS y biblioteca AEAD → Clave maestra KEK | Operación de KMS | DEK, contexto | 🔒 confidencial | La clave maestra no se exporta |
 | F02 | KMS y biblioteca AEAD → Almacenamiento | Objeto cifrado | ciphertext, encrypted_dek, nonce, aad_ref, key_ref | 🔒 confidencial | El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro. |
+| F07 | Almacenamiento → Clave de datos cifrada | Almacenamiento | dek_cifrada, ciphertext | 🔒 interno | Nunca se guarda la clave en claro |
 | F03 | KMS y biblioteca AEAD → Aplicación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | KMS y biblioteca AEAD → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

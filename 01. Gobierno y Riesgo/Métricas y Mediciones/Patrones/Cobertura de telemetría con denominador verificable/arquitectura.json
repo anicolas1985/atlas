@@ -1,31 +1,46 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Inventario y colector",
+      "id": "FUE",
+      "nombre": "Fuentes",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Inventario y colector<br/>activos y heartbeat"
+        },
+        {
+          "id": "INV",
+          "nombre": "🗂️ Inventario autoritativo<br/>fuente del denominador",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Agregador",
-      "tipo": "identidad",
+      "id": "AGR",
+      "nombre": "Agregación de métricas",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Agregador de métricas<br/>población, ventana, deduplicación"
+        },
+        {
+          "id": "DED",
+          "nombre": "🔁 Deduplicación por asset_id",
+          "forma": "decision"
+        },
+        {
+          "id": "VEN",
+          "nombre": "📅 Ventana y umbral de obsolescencia",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Tablero",
-      "tipo": "aplicacion",
+      "id": "PUB",
+      "nombre": "Publicación",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "C",
@@ -36,7 +51,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +64,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "INV",
+      "a": "B",
+      "etiqueta": "población esperada",
+      "vista": "rec",
+      "interfaz": "Exportación de inventario",
+      "campos": "asset_id, criticidad, dueño",
+      "clasificacion": "🔒 interno",
+      "validacion": "El inventario es la única fuente del denominador",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "recolección",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Exportación de inventario y heartbeat",
       "campos": "asset_id, critical, last_seen, source",
       "clasificacion": "🔒 interno",
       "validacion": "El agregador deduplica asset_id y contrasta población y ventana.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +104,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "DED",
+      "etiqueta": "deduplicar registros",
+      "vista": "cal",
+      "interfaz": "Proceso interno",
+      "campos": "asset_id, source",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un activo con varios registros se cuenta una vez",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "VEN",
+      "etiqueta": "aplicar ventana y umbral",
+      "vista": "cal",
+      "interfaz": "Lectura de parámetros",
+      "campos": "window, stale_threshold",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un activo vencido se marca obsoleto y no cubierto",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "tablero",
-      "vista": "principal",
+      "vista": "pub",
       "interfaz": "Dataset agregado",
       "campos": "metric_id, numerator, denominator, coverage, cutoff",
       "clasificacion": "🔒 interno",
       "validacion": "El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +160,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "cal",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +183,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "pub",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +216,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El inventario y los colectores envían datos (F01) y el agregador publica la cobertura (F02)."
+      "id": "rec",
+      "titulo": "1. Se recolecta el inventario y la señal de vida",
+      "texto": "Las fuentes y el inventario envían activos con su último contacto."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cal",
+      "titulo": "2. Se calcula la cobertura",
+      "texto": "El agregador deduplica, contrasta la población con la ventana aprobada y marca los activos obsoletos."
+    },
+    {
+      "id": "pub",
+      "titulo": "3. Se publica sin ocultar lo desconocido",
+      "texto": "El tablero muestra numerador, denominador, fecha de corte y faltantes."
     }
   ]
 }

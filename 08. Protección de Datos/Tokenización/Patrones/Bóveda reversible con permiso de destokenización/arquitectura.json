@@ -2,8 +2,8 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Aplicación",
-      "tipo": "no_confiable",
+      "nombre": "Aplicación originadora",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "A",
@@ -12,33 +12,36 @@
       ]
     },
     {
-      "id": "DEC",
+      "id": "TOK",
       "nombre": "Servicio de tokenización",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"
+        },
+        {
+          "id": "PER",
+          "nombre": "🔐 Permiso de destokenización<br/>por finalidad",
+          "forma": "decision"
+        },
+        {
+          "id": "BOV",
+          "nombre": "🗄️ Bóveda de valores originales",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Consumidor",
+      "id": "CON",
+      "nombre": "Consumidor del token",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Consumidor de token<br/>solo recibe tokens",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +56,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de tokenización",
-      "vista": "principal",
+      "vista": "tok",
       "interfaz": "API autenticada",
       "campos": "value, context, request_id",
       "clasificacion": "🔒 confidencial",
       "validacion": "La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +80,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "BOV",
+      "etiqueta": "guardar el valor original",
+      "vista": "tok",
+      "interfaz": "Almacenamiento seguro",
+      "campos": "valor cifrado, token",
+      "validacion": "La bóveda está aislada y cifrada",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "entrega del token",
-      "vista": "principal",
+      "vista": "uso",
       "interfaz": "Respuesta de token",
       "campos": "token, context, reversible",
       "clasificacion": "🔒 interno",
       "validacion": "El consumidor solo recibe el token; destokenizar requiere otra autorización.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +124,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "C",
+      "a": "PER",
+      "etiqueta": "solicitar destokenización",
+      "vista": "des",
+      "interfaz": "Solicitud de destokenización",
+      "campos": "token, finalidad",
+      "validacion": "Solo roles con permiso y finalidad",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "tok",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +159,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "des",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +192,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La aplicación tokeniza (F01) y el consumidor recibe solo el token (F02)."
+      "id": "tok",
+      "titulo": "1. Se tokeniza el dato sensible",
+      "texto": "El originador envía el dato y recibe un token sin valor intrínseco; el original queda en la bóveda."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "uso",
+      "titulo": "2. El consumidor trabaja con el token",
+      "texto": "Los sistemas posteriores usan solo el token y no ven el dato original."
+    },
+    {
+      "id": "des",
+      "titulo": "3. Destokenizar exige permiso",
+      "texto": "Un permiso explícito por finalidad y un registro de cada recuperación."
     }
   ]
 }

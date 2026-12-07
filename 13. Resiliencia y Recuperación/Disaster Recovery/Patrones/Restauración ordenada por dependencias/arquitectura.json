@@ -13,13 +13,23 @@
       ]
     },
     {
-      "id": "ORQ",
+      "id": "DR",
       "nombre": "Control de recuperación",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "O",
           "nombre": "🎛️ Orquestador DR<br/>orden, integridad, salud"
+        },
+        {
+          "id": "PLA",
+          "nombre": "🗺️ Plan por dependencias",
+          "forma": "doc"
+        },
+        {
+          "id": "SAL",
+          "nombre": "💓 Verificación de salud por capa",
+          "forma": "decision"
         }
       ]
     },
@@ -30,13 +40,13 @@
       "nodos": [
         {
           "id": "E",
-          "nombre": "🏗️ Entorno alternativo<br/>identidad, red, datos, aplicación"
+          "nombre": "🏗️ Entorno alterno<br/>identidad, red, datos, aplicación"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +63,11 @@
       "de": "I",
       "a": "O",
       "etiqueta": "plan versionado y copias",
-      "vista": "plan",
+      "vista": "pla",
       "interfaz": "Plan de recuperación versionado",
       "campos": "service_id, backup_ref, huella de integridad, dependencia, target_env",
       "clasificacion": "🔒 interno; copias según su clasificación",
       "validacion": "El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +87,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F05",
+      "de": "O",
+      "a": "PLA",
+      "etiqueta": "leer orden de dependencias",
+      "vista": "pla",
+      "interfaz": "Lectura de plan",
+      "campos": "capas, orden",
+      "clasificacion": "🔒 interno",
+      "validacion": "El orden se respeta",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "O",
       "a": "E",
       "etiqueta": "restaurar capa y verificar salud",
-      "vista": "plan",
+      "vista": "res",
       "interfaz": "Operaciones de restauración y healthcheck",
       "campos": "service_id, tier, restore_ref, data_cutoff",
       "clasificacion": "🔒 interno",
       "validacion": "El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +131,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "E",
+      "a": "SAL",
+      "etiqueta": "comprobar salud de la capa",
+      "vista": "res",
+      "interfaz": "Verificación de salud",
+      "campos": "capa, resultado",
+      "clasificacion": "🔒 interno",
+      "validacion": "No se avanza sin salud verde",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "E",
       "a": "O",
       "etiqueta": "resultado de la capa",
-      "vista": "plan",
+      "vista": "res",
       "interfaz": "Estado de la restauración",
       "campos": "service_id, tier, health, elapsed_minutes",
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado».",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -142,20 +175,20 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "O",
       "a": "L",
       "etiqueta": "decisión y tiempos",
-      "vista": "evidencia",
+      "vista": "cie",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "service_id, tier, decisión, tiempo transcurrido, integridad, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -175,19 +208,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "plan",
-      "titulo": "1. Del plan a la restauración",
-      "texto": "El orquestador recibe el plan y las copias (F01), restaura capa por capa en el entorno aislado (F02) y recibe el resultado de cada una (F03)."
+      "id": "pla",
+      "titulo": "1. Se carga el plan versionado",
+      "texto": "El plan define el orden de las capas y verifica copias antes de restaurar."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada capa y la decisión final dejan un evento con tiempos medidos (F04), la base para demostrar RTO y RPO."
+      "id": "res",
+      "titulo": "2. Se restaura capa por capa",
+      "texto": "Identidad, red, datos y aplicación, en ese orden; no se avanza sin salud."
+    },
+    {
+      "id": "cie",
+      "titulo": "3. Se cierra con evidencia",
+      "texto": "Cada capa deja tiempos y resultado; lo aprendido vuelve al plan."
     }
   ]
 }

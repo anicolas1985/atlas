@@ -146,6 +146,27 @@ class PruebasArquitectura(unittest.TestCase):
         self.assertIn("_Zonas:", v)
 
 
+class PruebasSecuencia(unittest.TestCase):
+    def test_secuencia_derivada_de_los_flujos_agrupada_por_vista(self):
+        s = b.construir_secuencia(ARQ)
+        self.assertIn("\nsequenceDiagram\n", s)
+        self.assertIn("n_X->>n_Z: F01 · pide", s)
+        self.assertIn("n_Y-->>n_Z: F02 · avisa", s)  # telemetría: línea punteada
+        self.assertEqual(s.count(" rect "), 2)  # un bloque por vista
+        self.assertIn("Note over n_X,n_Z: Uno", s)
+
+    def test_punto_y_coma_no_rompe_la_secuencia(self):
+        datos = {**ARQ, "flujos": [dict(ARQ["flujos"][0], etiqueta="a; b")], "vistas": [ARQ["vistas"][0]]}
+        self.assertNotIn(";", b.construir_secuencia(datos))
+
+    def test_tipos_de_zona_nuevos_tienen_leyenda_y_color(self):
+        for tipo in ("datos", "gobierno", "terceros", "recuperacion"):
+            self.assertIn(tipo, b.ZONAS)
+            datos = {**ARQ, "zonas": [dict(ARQ["zonas"][0], tipo=tipo), ARQ["zonas"][1]]}
+            self.assertIn(b.ZONAS[tipo][1], b.construir_arquitectura(datos, "uno"))
+            self.assertIn(b.ZONAS[tipo][2], b.leyenda_arquitectura(datos))
+
+
 class PruebasStride(unittest.TestCase):
     ARQ = {"flujos": [{"id": "F01", "stride": [
         {"categoria": "S", "amenaza": "falsificar", "mitigacion": "firmar", "parametros": ["Alg"], "caso": "V02"},

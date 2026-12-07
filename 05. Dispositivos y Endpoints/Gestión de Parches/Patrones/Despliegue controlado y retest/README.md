@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocos sistemas y un proceso manual con verificación y evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Se aplica un parche crítico a todos los servidores a la vez. Rompe la verificación de salud de un servicio clave y todo cae en cadena. Al mismo tiempo, doscientos hosts nunca recibieron la actualización porque la tarea «se envió» pero no se comprobó que se instaló.
 
 **La idea.** El orquestador comprueba el origen y la aplicabilidad del parche y lo despliega por anillos: primero un grupo de prueba, luego los demás. Tras instalar, un verificador comprueba la versión efectiva y la salud; solo entonces se cierra. Existe una reversión definida, y los plazos dependen del riesgo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se prioriza con inventario y boletín**
+
+El inventario dice qué hosts están afectados y el boletín cuál es el parche.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph INV["Inventario y boletines<br/>&nbsp;"]
+  A["👤 Inventario y boletines<br/>fuente de parches"]
+  BOL[/"📰 Boletín de vulnerabilidad"/]
+ end
+ subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
+  B["🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+ end
+ BOL -->|"F05 · boletín y parche"| A
+ A -->|"F01 · actualización y orden de cambio"| B
+ B -->|"F03 · resultado"| A
+ style INV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Boletín de vulnerabilidad → Inventario y boletines | Aviso de vulnerabilidad | cve, parche, severidad | 🔒 interno | Se verifica la fuente del boletín |
+| F01 | Inventario y boletines → Orquestador de parcheo | Registro de actualización firmado por el proveedor | asset_id, package, installed_version, target_version, change_id | 🔒 interno | El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización. |
+| F03 | Orquestador de parcheo → Inventario y boletines | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se despliega por oleadas**
+
+Primero un grupo canario; si no hay fallos se continúa en la ventana aprobada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
+  B["🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+  CAN["🐤 Grupo canario<br/>primera oleada"]
+  VEN["🕐 Ventana y aprobación"]
+ end
+ subgraph HOS["Hosts<br/>&nbsp;"]
+  C[("⚙️ Grupo de hosts<br/>versión efectiva verificada")]
+ end
+ B -->|"F06 · solicitar ventana y aprobación"| VEN
+ B -->|"F07 · primera oleada"| CAN
+ B -->|"F02 · instalación y verificación"| C
+ style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style HOS fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Orquestador de parcheo → Ventana y aprobación | Solicitud de ventana | grupo, riesgo | 🔒 interno | Un grupo crítico requiere aprobación |
+| F07 | Orquestador de parcheo → Grupo canario | Orden de despliegue | parche, host_group | 🔒 interno | Un fallo en el canario detiene el despliegue |
+| F02 | Orquestador de parcheo → Grupo de hosts | Gestión de paquetes y verificación | asset_id, observed_version, healthcheck, reboot_required | 🔒 interno | El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea. |
+
+**3. Se verifica el cierre**
+
+Un retest comprueba que la vulnerabilidad ya no existe; solo entonces se cierra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
+  B["🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+ end
+ subgraph HOS["Hosts<br/>&nbsp;"]
+  C[("⚙️ Grupo de hosts<br/>versión efectiva verificada")]
+  RET{{"🔁 Retest de la vulnerabilidad"}}
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F08 · reevaluar el host"| RET
+ B -.->|"F04 · decisión y correlación"| L
+ style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style HOS fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F08 | Grupo de hosts → Retest de la vulnerabilidad | Escaneo de verificación | host, cve | 🔒 interno | El cierre exige que el retest pase |
+| F04 | Orquestador de parcheo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Inventario y boletines<br/>fuente de parches
+ participant n_BOL as 📰 Boletín de vulnerabilidad
+ participant n_B as 🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización
+ participant n_CAN as 🐤 Grupo canario<br/>primera oleada
+ participant n_VEN as 🕐 Ventana y aprobación
+ participant n_C as ⚙️ Grupo de hosts<br/>versión efectiva verificada
+ participant n_RET as 🔁 Retest de la vulnerabilidad
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se prioriza con inventario y boletín
+ n_BOL->>n_A: F05 · boletín y parche
+ n_A->>n_B: F01 · actualización y orden de cambio
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_C: 2. Se despliega por oleadas
+ n_B->>n_VEN: F06 · solicitar ventana y aprobación
+ n_B->>n_CAN: F07 · primera oleada
+ n_B->>n_C: F02 · instalación y verificación
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se verifica el cierre
+ n_C->>n_RET: F08 · reevaluar el host
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -128,94 +274,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El orquestador recibe la actualización (F01) y la despliega por anillos verificando el resultado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Inventario y boletines<br/>&nbsp;"]
-  A["👤 Inventario y boletines<br/>fuente de parches"]
- end
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
- end
- subgraph DST["Hosts<br/>&nbsp;"]
-  C[("⚙️ Grupo de hosts<br/>versión efectiva verificada")]
- end
- A -->|"F01 · actualización y orden de cambio"| B
- B -->|"F02 · instalación y verificación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario y boletines → Orquestador de parcheo | Registro de actualización firmado por el proveedor | asset_id, package, installed_version, target_version, change_id | 🔒 interno | El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización. |
-| F02 | Orquestador de parcheo → Grupo de hosts | Gestión de paquetes y verificación | asset_id, observed_version, healthcheck, reboot_required | 🔒 interno | El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea. |
-| F03 | Orquestador de parcheo → Inventario y boletines | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Orquestador de parcheo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Inventario y boletines
- participant B as Orquestador de parcheo
- participant C as Grupo de hosts
- participant L as Registro protegido
- A->>B: F01 actualización firmada y orden de cambio
- B->>B: Verificar origen, aplicabilidad, dependencias y autorización
- alt Autorizado
- B->>C: F02 instalación y verificación de la versión efectiva
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,8 +297,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Boletín de vulnerabilidad → Inventario y boletines | Aviso de vulnerabilidad | cve, parche, severidad | 🔒 interno | Se verifica la fuente del boletín |
 | F01 | Inventario y boletines → Orquestador de parcheo | Registro de actualización firmado por el proveedor | asset_id, package, installed_version, target_version, change_id | 🔒 interno | El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización. |
+| F06 | Orquestador de parcheo → Ventana y aprobación | Solicitud de ventana | grupo, riesgo | 🔒 interno | Un grupo crítico requiere aprobación |
+| F07 | Orquestador de parcheo → Grupo canario | Orden de despliegue | parche, host_group | 🔒 interno | Un fallo en el canario detiene el despliegue |
 | F02 | Orquestador de parcheo → Grupo de hosts | Gestión de paquetes y verificación | asset_id, observed_version, healthcheck, reboot_required | 🔒 interno | El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea. |
+| F08 | Grupo de hosts → Retest de la vulnerabilidad | Escaneo de verificación | host, cve | 🔒 interno | El cierre exige que el retest pase |
 | F03 | Orquestador de parcheo → Inventario y boletines | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador de parcheo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -23,13 +23,163 @@
 
 **No lo uses (o adáptalo) cuando:** no hay un proceso de riesgo ni autoridades definidas.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servicio crítico tiene una vulnerabilidad sin corregir. Nadie la acepta formalmente: simplemente queda en la lista. Dos años después, una auditoría pregunta quién aceptó ese riesgo y hasta cuándo; nadie lo sabe, y la escala usada por cada equipo es distinta.
 
 **La idea.** El dueño del servicio describe el escenario con una escala aprobada. El evaluador comprueba activo, fuentes, impacto y controles existentes. Si se decide aceptar el riesgo, la autoridad delegada lo acepta con una fecha de expiración tras la cual debe revisarse.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se evalúa el riesgo con una escala única**
+
+El dueño describe el escenario sobre un activo del inventario y el evaluador lo mide con la escala aprobada, considerando los controles existentes.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SV["Dueño del servicio<br/>&nbsp;"]
+  A["👤 Dueño de servicio<br/>describe el escenario"]
+  AS[("🗂️ Inventario de activos<br/>criticidad y dueño")]
+ end
+ subgraph RIE["Gestión de riesgos<br/>&nbsp;"]
+  B["🛡️ Evaluación de riesgo<br/>escala, activo, controles"]
+  ESC[/"📏 Escala de riesgo aprobada"/]
+ end
+ A -->|"F05 · identificar activo y dueño"| AS
+ A -->|"F01 · evaluación"| B
+ B -->|"F06 · medir con la escala aprobada"| ESC
+ style SV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RIE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Dueño de servicio → Inventario de activos | Consulta de inventario | asset_id, criticidad, dueño | 🔒 interno | El evaluador comprueba que el activo exista y tenga dueño |
+| F01 | Dueño de servicio → Evaluación de riesgo | Formulario estructurado | asset_id, scenario, impact, exposure | 🔒 interno | El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas. |
+| F06 | Evaluación de riesgo → Escala de riesgo aprobada | Lectura de escala | impacto, probabilidad, versión de escala | 🔒 interno | Se rechaza una escala no aprobada |
+
+**2. Se trata o se acepta con autoridad**
+
+El riesgo residual se acepta solo por la autoridad que corresponde a su severidad y siempre con fecha de expiración.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SV["Dueño del servicio<br/>&nbsp;"]
+  A["👤 Dueño de servicio<br/>describe el escenario"]
+ end
+ subgraph RIE["Gestión de riesgos<br/>&nbsp;"]
+  B["🛡️ Evaluación de riesgo<br/>escala, activo, controles"]
+  AU["✅ Autoridad de aceptación<br/>delegada por severidad"]
+ end
+ subgraph REG["Registro y seguimiento<br/>&nbsp;"]
+  C[("⚙️ Registro y tratamiento<br/>tratamiento y aceptación")]
+ end
+ B -->|"F07 · solicitar aceptación"| AU
+ B -->|"F02 · tratamiento y aceptación"| C
+ B -->|"F03 · resultado"| A
+ style SV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RIE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Evaluación de riesgo → Autoridad de aceptación | Solicitud de aceptación | risk_id, riesgo residual, tratamiento | 🔒 interno | La autoridad verifica que su delegación cubra esa severidad |
+| F02 | Evaluación de riesgo → Registro y tratamiento | Flujo de tratamiento | risk_id, residual_rating, treatment, acceptance_expiry | 🔒 interno | El dueño y la autoridad verifican el riesgo residual y la fecha de expiración. |
+| F03 | Evaluación de riesgo → Dueño de servicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Seguimiento y expiración**
+
+El registro conserva decisión y fecha; al acercarse la expiración se vuelve a evaluar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RIE["Gestión de riesgos<br/>&nbsp;"]
+  B["🛡️ Evaluación de riesgo<br/>escala, activo, controles"]
+ end
+ subgraph REG["Registro y seguimiento<br/>&nbsp;"]
+  C[("⚙️ Registro y tratamiento<br/>tratamiento y aceptación")]
+  L[("🗄️ Registro protegido")]
+  EXP{{"⏱️ Alerta de expiración"}}
+ end
+ C -->|"F08 · programar expiración"| EXP
+ B -.->|"F04 · decisión y correlación"| L
+ style RIE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F08 | Registro y tratamiento → Alerta de expiración | Evento programado | risk_id, acceptance_expiry | 🔒 interno | Toda aceptación tiene fecha; sin fecha, el registro la rechaza |
+| F04 | Evaluación de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Dueño de servicio<br/>describe el escenario
+ participant n_AS as 🗂️ Inventario de activos<br/>criticidad y dueño
+ participant n_B as 🛡️ Evaluación de riesgo<br/>escala, activo, controles
+ participant n_ESC as 📏 Escala de riesgo aprobada
+ participant n_AU as ✅ Autoridad de aceptación<br/>delegada por severidad
+ participant n_C as ⚙️ Registro y tratamiento<br/>tratamiento y aceptación
+ participant n_L as 🗄️ Registro protegido
+ participant n_EXP as ⏱️ Alerta de expiración
+ rect rgb(224,242,254)
+ Note over n_A,n_ESC: 1. Se evalúa el riesgo con una escala única
+ n_A->>n_AS: F05 · identificar activo y dueño
+ n_A->>n_B: F01 · evaluación
+ n_B->>n_ESC: F06 · medir con la escala aprobada
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_C: 2. Se trata o se acepta con autoridad
+ n_B->>n_AU: F07 · solicitar aceptación
+ n_B->>n_C: F02 · tratamiento y aceptación
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_EXP: 3. Seguimiento y expiración
+ n_C->>n_EXP: F08 · programar expiración
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +279,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dueño describe el riesgo (F01) y se trata o se acepta con expiración (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dueño<br/>&nbsp;"]
-  A["👤 Dueño de servicio<br/>describe el escenario"]
- end
- subgraph DEC["Evaluación<br/>&nbsp;"]
-  B["🛡️ Evaluación de riesgo<br/>escala, activo, controles"]
- end
- subgraph DST["Registro<br/>&nbsp;"]
-  C[("⚙️ Registro y tratamiento<br/>tratamiento y aceptación")]
- end
- A -->|"F01 · evaluación"| B
- B -->|"F02 · tratamiento y aceptación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño de servicio → Evaluación de riesgo | Formulario estructurado | asset_id, scenario, impact, exposure | 🔒 interno | El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas. |
-| F02 | Evaluación de riesgo → Registro y tratamiento | Flujo de tratamiento | risk_id, residual_rating, treatment, acceptance_expiry | 🔒 interno | El dueño y la autoridad verifican el riesgo residual y la fecha de expiración. |
-| F03 | Evaluación de riesgo → Dueño de servicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Evaluación<br/>&nbsp;"]
-  B["🛡️ Evaluación de riesgo<br/>escala, activo, controles"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Evaluación de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dueño de servicio
- participant B as Evaluación de riesgo
- participant C as Registro y tratamiento
- participant L as Registro protegido
- A->>B: F01 formulario estructurado
- B->>B: Comprobar activo, fuentes, impacto y control existente, no sumar escalas
- alt Autorizado
- B->>C: F02 flujo de tratamiento
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,8 +302,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Dueño de servicio → Inventario de activos | Consulta de inventario | asset_id, criticidad, dueño | 🔒 interno | El evaluador comprueba que el activo exista y tenga dueño |
 | F01 | Dueño de servicio → Evaluación de riesgo | Formulario estructurado | asset_id, scenario, impact, exposure | 🔒 interno | El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas. |
+| F06 | Evaluación de riesgo → Escala de riesgo aprobada | Lectura de escala | impacto, probabilidad, versión de escala | 🔒 interno | Se rechaza una escala no aprobada |
+| F07 | Evaluación de riesgo → Autoridad de aceptación | Solicitud de aceptación | risk_id, riesgo residual, tratamiento | 🔒 interno | La autoridad verifica que su delegación cubra esa severidad |
 | F02 | Evaluación de riesgo → Registro y tratamiento | Flujo de tratamiento | risk_id, residual_rating, treatment, acceptance_expiry | 🔒 interno | El dueño y la autoridad verifican el riesgo residual y la fecha de expiración. |
+| F08 | Registro y tratamiento → Alerta de expiración | Evento programado | risk_id, acceptance_expiry | 🔒 interno | Toda aceptación tiene fecha; sin fecha, el registro la rechaza |
 | F03 | Evaluación de riesgo → Dueño de servicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Evaluación de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

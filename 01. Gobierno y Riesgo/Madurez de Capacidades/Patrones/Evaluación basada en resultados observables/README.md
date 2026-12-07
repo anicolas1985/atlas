@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no existe una capacidad ni registros que evaluar.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El dueño de una capacidad afirma que la gestión de vulnerabilidades está en nivel cuatro y presenta un diagrama de proceso. Nadie verifica si se corrige algo. Cuando una auditoría externa pide muestras, no hay evidencia de que el proceso opere.
 
 **La idea.** El dueño presenta su afirmación con evidencias. Un evaluador independiente distingue entre diseño, implantación y resultado operativo, usa una rúbrica versionada y una muestra declarada, y lo que no se pueda demostrar se registra como brecha y no como cumplido.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El dueño declara y aporta evidencia**
+
+El dueño afirma un nivel y entrega evidencia separada en diseño, implantación y resultado operativo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DUE["Dueño de la capacidad<br/>&nbsp;"]
+  A["👤 Dueño de capacidad<br/>afirma y aporta evidencia"]
+  EV[("📎 Evidencias protegidas<br/>diseño · implantación · operación")]
+ end
+ subgraph EVA["Evaluación independiente<br/>&nbsp;"]
+  B["🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"]
+ end
+ A -->|"F05 · subir evidencias"| EV
+ A -->|"F01 · autoevaluación"| B
+ style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style EVA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Dueño de capacidad → Evidencias protegidas | Carga de evidencia | evidence_ref, capa, período | 🔒 interno | Se separan diseño, implantación y resultado |
+| F01 | Dueño de capacidad → Evaluador independiente | Cuestionario y evidencias protegidas | capability_id, claim, evidence_ref, period | 🔒 interno | El evaluador distingue diseño, implantación y resultado operativo. |
+
+**2. El evaluador independiente califica**
+
+Con una rúbrica versionada y una muestra declarada, el evaluador distingue lo demostrado de lo afirmado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DUE["Dueño de la capacidad<br/>&nbsp;"]
+  A["👤 Dueño de capacidad<br/>afirma y aporta evidencia"]
+ end
+ subgraph EVA["Evaluación independiente<br/>&nbsp;"]
+  B["🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"]
+  RUB[/"📐 Rúbrica versionada"/]
+  MUE{{"🎯 Muestra y período declarados"}}
+ end
+ B -->|"F06 · aplicar rúbrica de la versión"| RUB
+ B -->|"F07 · fijar muestra y período"| MUE
+ B -->|"F03 · resultado"| A
+ style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style EVA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Evaluador independiente → Rúbrica versionada | Lectura de rúbrica | rubric_version, criterios | 🔒 interno | Se rechaza una evaluación sin versión |
+| F07 | Evaluador independiente → Muestra y período declarados | Definición de muestra | alcance, período, criterio | 🔒 interno | La muestra se declara antes de evaluar |
+| F03 | Evaluador independiente → Dueño de capacidad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Las brechas quedan registradas**
+
+Lo no demostrado se registra como brecha con dueño; no se asume cumplido.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EVA["Evaluación independiente<br/>&nbsp;"]
+  B["🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"]
+ end
+ subgraph REG["Resultados<br/>&nbsp;"]
+  C[("⚙️ Registro de brechas<br/>brechas con dueño")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · calificación"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style EVA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Evaluador independiente → Registro de brechas | Ficha de madurez | assessment_id, level, gap_ref | 🔒 interno | El revisor confirma la evidencia y la rúbrica versionada. |
+| F04 | Evaluador independiente → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Dueño de capacidad<br/>afirma y aporta evidencia
+ participant n_EV as 📎 Evidencias protegidas<br/>diseño · implantación · operación
+ participant n_B as 🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias
+ participant n_RUB as 📐 Rúbrica versionada
+ participant n_MUE as 🎯 Muestra y período declarados
+ participant n_C as ⚙️ Registro de brechas<br/>brechas con dueño
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. El dueño declara y aporta evidencia
+ n_A->>n_EV: F05 · subir evidencias
+ n_A->>n_B: F01 · autoevaluación
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_MUE: 2. El evaluador independiente califica
+ n_B->>n_RUB: F06 · aplicar rúbrica de la versión
+ n_B->>n_MUE: F07 · fijar muestra y período
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Las brechas quedan registradas
+ n_B->>n_C: F02 · calificación
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dueño presenta evidencias (F01) y el evaluador califica y registra brechas (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dueño<br/>&nbsp;"]
-  A["👤 Dueño de capacidad<br/>afirma y aporta evidencia"]
- end
- subgraph DEC["Evaluador<br/>&nbsp;"]
-  B["🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"]
- end
- subgraph DST["Registro de brechas<br/>&nbsp;"]
-  C[("⚙️ Registro de brechas<br/>brechas con dueño")]
- end
- A -->|"F01 · autoevaluación"| B
- B -->|"F02 · calificación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño de capacidad → Evaluador independiente | Cuestionario y evidencias protegidas | capability_id, claim, evidence_ref, period | 🔒 interno | El evaluador distingue diseño, implantación y resultado operativo. |
-| F02 | Evaluador independiente → Registro de brechas | Ficha de madurez | assessment_id, level, gap_ref | 🔒 interno | El revisor confirma la evidencia y la rúbrica versionada. |
-| F03 | Evaluador independiente → Dueño de capacidad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Evaluador<br/>&nbsp;"]
-  B["🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Evaluador independiente → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dueño de capacidad
- participant B as Evaluador independiente
- participant C as Registro de brechas
- participant L as Registro protegido
- A->>B: F01 cuestionario y evidencias protegidas
- B->>B: Distinguir diseño, implantación y resultado operativo
- alt Autorizado
- B->>C: F02 ficha de madurez
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,7 +290,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Dueño de capacidad → Evidencias protegidas | Carga de evidencia | evidence_ref, capa, período | 🔒 interno | Se separan diseño, implantación y resultado |
 | F01 | Dueño de capacidad → Evaluador independiente | Cuestionario y evidencias protegidas | capability_id, claim, evidence_ref, period | 🔒 interno | El evaluador distingue diseño, implantación y resultado operativo. |
+| F06 | Evaluador independiente → Rúbrica versionada | Lectura de rúbrica | rubric_version, criterios | 🔒 interno | Se rechaza una evaluación sin versión |
+| F07 | Evaluador independiente → Muestra y período declarados | Definición de muestra | alcance, período, criterio | 🔒 interno | La muestra se declara antes de evaluar |
 | F02 | Evaluador independiente → Registro de brechas | Ficha de madurez | assessment_id, level, gap_ref | 🔒 interno | El revisor confirma la evidencia y la rúbrica versionada. |
 | F03 | Evaluador independiente → Dueño de capacidad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Evaluador independiente → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

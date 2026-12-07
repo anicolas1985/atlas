@@ -1,29 +1,43 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Repositorio",
+      "id": "IAC",
+      "nombre": "Repositorio IaC",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Repositorio IaC<br/>propone cambios"
+        },
+        {
+          "id": "REV",
+          "nombre": "👥 Revisión del plan"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Runner y gate",
-      "tipo": "identidad",
+      "id": "RUN",
+      "nombre": "Runner de plan y gate",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Runner de plan y gate<br/>plan, política, identidad"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política sobre el plan",
+          "forma": "decision"
+        },
+        {
+          "id": "PLA",
+          "nombre": "📄 Plan versionado",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "NUB",
       "nombre": "Proveedor cloud",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +45,11 @@
           "id": "C",
           "nombre": "⚙️ Proveedor cloud<br/>recibe solo lo aprobado",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "IDE",
+          "nombre": "🔑 Identidad de aplicación<br/>distinta a la de planificación"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +64,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "plan y solicitud de cambio",
-      "vista": "principal",
+      "vista": "pla",
       "interfaz": "Pull request y plan JSON",
       "campos": "commit, plan_digest, resource, public_access",
       "clasificacion": "🔒 interno",
       "validacion": "El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +88,67 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "PLA",
+      "etiqueta": "guardar plan versionado",
+      "vista": "pla",
+      "interfaz": "Artefacto de plan",
+      "campos": "plan, digest",
+      "validacion": "Se aplica solo el plan aprobado",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "evaluar el plan",
+      "vista": "rev",
+      "interfaz": "Evaluación de política",
+      "campos": "plan, reglas",
+      "validacion": "Un plan que viola la política se bloquea",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "PLA",
+      "a": "REV",
+      "etiqueta": "aprobación independiente",
+      "vista": "rev",
+      "interfaz": "Solicitud de revisión",
+      "campos": "plan, cambios",
+      "validacion": "El autor no aprueba",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "IDE",
+      "a": "B",
+      "etiqueta": "credenciales de aplicación",
+      "vista": "apl",
+      "interfaz": "Credencial corta",
+      "campos": "rol de aplicación",
+      "validacion": "Distinta a la identidad de planificación",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "aplicación del plan",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "API de aplicación con identidad acotada",
       "campos": "plan_digest, change_ref, environment",
       "clasificacion": "🔒 confidencial",
       "validacion": "El runner aplica el plan aprobado, verifica los cambios y el drift posterior.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +168,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "pla",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +191,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "apl",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +224,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El plan se evalúa y revisa (F01) y se aplica el mismo plan aprobado (F02)."
+      "id": "pla",
+      "titulo": "1. Se genera el plan con identidad de solo lectura",
+      "texto": "El runner calcula el plan con permisos de lectura y lo guarda versionado."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "rev",
+      "titulo": "2. El plan se evalúa y se revisa",
+      "texto": "La política analiza el plan y una persona independiente lo aprueba."
+    },
+    {
+      "id": "apl",
+      "titulo": "3. Se aplica con otra identidad",
+      "texto": "La aplicación usa una identidad distinta y aplica exactamente el plan aprobado."
     }
   ]
 }

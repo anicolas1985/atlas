@@ -1,44 +1,57 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Hipótesis y datos",
+      "id": "HIP",
+      "nombre": "Hipótesis y catálogo de datos",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Hipótesis y catálogo de datos<br/>punto de partida"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Analista",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Analista de hunting<br/>cobertura, calidad, ventana"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Registro",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Registro de hallazgos<br/>resultado con limitaciones",
+          "id": "CAT",
+          "nombre": "📚 Catálogo de fuentes",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "HUN",
+      "nombre": "Analista de hunting",
+      "tipo": "gobierno",
       "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Analista de hunting<br/>cobertura, calidad, ventana"
+        },
+        {
+          "id": "CON",
+          "nombre": "🔬 Consulta versionada",
+          "forma": "doc"
+        },
+        {
+          "id": "BAS",
+          "nombre": "📊 Línea base de actividad normal",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "HAL",
+      "nombre": "Registro de hallazgos",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro de hallazgos<br/>resultado con limitaciones",
+          "forma": "datos"
+        },
+        {
+          "id": "DET",
+          "nombre": "🛡️ Propuesta de detección",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +62,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "CAT",
+      "etiqueta": "datos disponibles para la hipótesis",
+      "vista": "hip",
+      "interfaz": "Consulta de catálogo",
+      "campos": "fuentes, cobertura",
+      "validacion": "Se declara la cobertura",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "hipótesis y consulta",
-      "vista": "principal",
+      "vista": "hip",
       "interfaz": "Consulta de solo lectura al SIEM",
       "campos": "hunt_id, hypothesis, window, source",
       "clasificacion": "🔒 interno",
       "validacion": "El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +102,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CON",
+      "etiqueta": "versionar la consulta",
+      "vista": "bus",
+      "interfaz": "Control de versión",
+      "campos": "consulta, parámetros",
+      "validacion": "La búsqueda se puede repetir",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "BAS",
+      "etiqueta": "comparar con lo normal",
+      "vista": "bus",
+      "interfaz": "Comparación",
+      "campos": "métricas",
+      "validacion": "Una anomalía exige contexto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "resultado con limitación",
-      "vista": "principal",
+      "vista": "hal",
       "interfaz": "Resultado con limitación",
       "campos": "hunt_id, query_version, matches, coverage, evidence_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +158,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "DET",
+      "etiqueta": "convertir en detección",
+      "vista": "hal",
+      "interfaz": "Propuesta",
+      "campos": "regla, evidencia",
+      "validacion": "Solo con evidencia reproducible",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "hip",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +193,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "hal",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +226,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El analista ejecuta la consulta (F01) y registra el resultado con sus límites (F02)."
+      "id": "hip",
+      "titulo": "1. Se plantea la hipótesis",
+      "texto": "Qué comportamiento buscar, sobre qué datos y por qué."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "bus",
+      "titulo": "2. Se ejecuta la búsqueda versionada",
+      "texto": "La consulta queda versionada y se compara con la línea base."
+    },
+    {
+      "id": "hal",
+      "titulo": "3. Los hallazgos se registran",
+      "texto": "Cada hallazgo, también el negativo, queda registrado; lo útil pasa a detección permanente."
     }
   ]
 }

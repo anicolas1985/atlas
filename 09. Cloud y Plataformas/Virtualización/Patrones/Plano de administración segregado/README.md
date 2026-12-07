@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** no hay infraestructura de virtualización propia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servidor web comprometido, ubicado en una máquina virtual, puede alcanzar la consola de administración porque está en la misma red. Con una credencial débil, el atacante toma el hipervisor y todas las máquinas del clúster.
 
 **La idea.** La administración usa una red de gestión separada, protegida por un firewall de zona. La consola autentica y evalúa permisos por rol; los cambios sensibles exigen una segunda aprobación. Las máquinas invitadas no tienen ruta al plano de gestión, y el hipervisor registra cada acción.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El administrador entra por el host de salto**
+
+Solo desde la red de administración y con MFA.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Administrador de virtualización<br/>&nbsp;"]
+  A["👤 Administrador de virtualización<br/>opera la virtualización"]
+  BAS["🏰 Host de salto"]
+ end
+ subgraph GES["Plano de gestión (red separada)<br/>&nbsp;"]
+  MFA["🔑 MFA y roles"]
+ end
+ A -->|"F05 · conexión de administración"| BAS
+ BAS -.->|"F06 · autenticar con MFA"| MFA
+ style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style GES fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Administrador de virtualización → Host de salto | Acceso administrativo | identidad, destino | 🔒 interno | Solo desde la red de gestión |
+| F06 | Host de salto → MFA y roles | Autenticación fuerte | identidad, MFA | 🔒 interno | Sesión con MFA reciente |
+
+**2. La consola decide por rol**
+
+El firewall de gestión admite solo la consola y los puertos de gestión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Administrador de virtualización<br/>&nbsp;"]
+  BAS["🏰 Host de salto"]
+ end
+ subgraph GES["Plano de gestión (red separada)<br/>&nbsp;"]
+  B["🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"]
+ end
+ BAS -->|"F01 · sesión de consola"| B
+ B -->|"F03 · resultado"| BAS
+ style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style GES fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Host de salto → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject, operation, cluster, source_zone | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
+| F03 | Consola y firewall de gestión → Host de salto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se opera el hipervisor**
+
+La gestión del hipervisor no es alcanzable desde la red de las VM ni de usuarios.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GES["Plano de gestión (red separada)<br/>&nbsp;"]
+  B["🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"]
+ end
+ subgraph HIP["Hipervisor y VM<br/>&nbsp;"]
+  C[("⚙️ Hipervisor y VM<br/>acción verificada y registrada")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · operación en el hipervisor 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style GES fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ style HIP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Consola y firewall de gestión → Hipervisor y VM | API del hipervisor | vm_id, operation, session_ref | 🔒 confidencial | El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión. |
+| F04 | Consola y firewall de gestión → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Administrador de virtualización<br/>opera la virtualización
+ participant n_BAS as 🏰 Host de salto
+ participant n_B as 🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación
+ participant n_MFA as 🔑 MFA y roles
+ participant n_C as ⚙️ Hipervisor y VM<br/>acción verificada y registrada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_MFA: 1. El administrador entra por el host de salto
+ n_A->>n_BAS: F05 · conexión de administración
+ n_BAS-->>n_MFA: F06 · autenticar con MFA
+ end
+ rect rgb(236,253,245)
+ Note over n_BAS,n_B: 2. La consola decide por rol
+ n_BAS->>n_B: F01 · sesión de consola
+ n_B->>n_BAS: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se opera el hipervisor
+ n_B->>n_C: F02 · operación en el hipervisor 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -136,94 +272,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El administrador entra por la red de gestión (F01) y la consola opera sobre el hipervisor (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Administrador<br/>&nbsp;"]
-  A["👤 Administrador de virtualización<br/>opera la virtualización"]
- end
- subgraph DEC["Consola y firewall<br/>&nbsp;"]
-  B["🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"]
- end
- subgraph DST["Hipervisor<br/>&nbsp;"]
-  C[("⚙️ Hipervisor y VM<br/>acción verificada y registrada")]
- end
- A -->|"F01 · sesión de consola"| B
- B -->|"F02 · operación en el hipervisor 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Administrador de virtualización → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject, operation, cluster, source_zone | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
-| F02 | Consola y firewall de gestión → Hipervisor y VM | API del hipervisor | vm_id, operation, session_ref | 🔒 confidencial | El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión. |
-| F03 | Consola y firewall de gestión → Administrador de virtualización | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Consola y firewall<br/>&nbsp;"]
-  B["🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Consola y firewall de gestión → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Administrador de virtualización
- participant B as Consola y firewall de gestión
- participant C as Hipervisor y VM
- participant L as Registro protegido
- A->>B: F01 sesión de consola desde la red de gestión
- B->>B: Validar zona, autenticar y evaluar RBAC, exigir aprobación en cambios sensibles
- alt Autorizado
- B->>C: F02 operación en el hipervisor
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -247,9 +295,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Administrador de virtualización → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject, operation, cluster, source_zone | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
+| F05 | Administrador de virtualización → Host de salto | Acceso administrativo | identidad, destino | 🔒 interno | Solo desde la red de gestión |
+| F06 | Host de salto → MFA y roles | Autenticación fuerte | identidad, MFA | 🔒 interno | Sesión con MFA reciente |
+| F01 | Host de salto → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject, operation, cluster, source_zone | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
 | F02 | Consola y firewall de gestión → Hipervisor y VM | API del hipervisor | vm_id, operation, session_ref | 🔒 confidencial | El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión. |
-| F03 | Consola y firewall de gestión → Administrador de virtualización | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F03 | Consola y firewall de gestión → Host de salto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Consola y firewall de gestión → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 

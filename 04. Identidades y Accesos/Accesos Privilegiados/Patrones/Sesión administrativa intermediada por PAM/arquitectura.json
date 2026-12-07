@@ -1,30 +1,44 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "ADM",
       "nombre": "Administrador",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Administrador autenticado<br/>identidad con factor fuerte"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Proveedor de identidad<br/>MFA"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Intermediación",
+      "id": "PAM",
+      "nombre": "Bóveda y broker PAM",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Broker PAM<br/>aprobación, ventana, registro"
+        },
+        {
+          "id": "VAU",
+          "nombre": "🗝️ Bóveda de credenciales<br/>rotación tras uso",
+          "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política de sesión<br/>motivo y ventana",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Sistema administrado",
+      "id": "SYS",
+      "nombre": "Sistemas administrados",
       "tipo": "aplicacion",
       "nodos": [
         {
@@ -35,10 +49,15 @@
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
+      "id": "REG",
+      "nombre": "Grabación y auditoría",
       "tipo": "observabilidad",
       "nodos": [
+        {
+          "id": "REC",
+          "nombre": "🎥 Grabación de sesión",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +68,28 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "IDP",
+      "etiqueta": "autenticación con MFA",
+      "vista": "aut",
+      "tipo": "identidad",
+      "interfaz": "Autenticación fuerte",
+      "campos": "identidad, MFA",
+      "clasificacion": "🔒 interno",
+      "validacion": "El broker exige sesión con MFA reciente",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de sesión",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Solicitud con autenticación fuerte",
       "campos": "request_id, subject, target, role, reason, ventana",
       "clasificacion": "🔒 interno",
       "validacion": "El broker verifica la identidad con factor fuerte, la aprobación, la ventana y el recurso; la credencial no se entrega a la persona.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +109,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "verificar motivo y ventana",
+      "vista": "aut",
+      "interfaz": "Consulta de política",
+      "campos": "motivo, ventana, sistema",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una sesión sin motivo o fuera de ventana",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "VAU",
+      "etiqueta": "obtener credencial efímera",
+      "vista": "ses",
+      "interfaz": "Retiro de credencial",
+      "campos": "secreto, lease",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La credencial no se muestra y se rota al terminar",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "sesión intermediada",
-      "vista": "principal",
+      "vista": "ses",
       "interfaz": "SSH o RDP a través del broker",
       "campos": "session_ref, target, privilege, lease_ref",
       "clasificacion": "🔒 confidencial (sesión administrativa)",
       "validacion": "El destino acepta solo conexiones del broker; el broker graba la sesión según la política de privacidad.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -119,19 +174,32 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "REC",
+      "etiqueta": "grabar la sesión",
+      "vista": "aud",
+      "tipo": "telemetria",
+      "interfaz": "Flujo de grabación",
+      "campos": "sesión, comandos",
+      "clasificacion": "🔒 interno",
+      "validacion": "La grabación es inmutable y de acceso restringido",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ses",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -142,20 +210,20 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "aud",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -175,19 +243,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El administrador pide la sesión (F01); el broker la valida y la abre sin entregar la credencial (F02) y responde sin detalles internos (F03)."
+      "id": "aut",
+      "titulo": "1. El administrador se autentica y pide la sesión",
+      "texto": "Inicia sesión con MFA y declara el motivo; el broker verifica la política y la ventana."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ses",
+      "titulo": "2. El broker abre la sesión sin revelar la credencial",
+      "texto": "El broker toma la credencial de la bóveda y conecta; el administrador nunca la ve."
+    },
+    {
+      "id": "aud",
+      "titulo": "3. Se graba y se rota",
+      "texto": "La sesión se graba, se registra y la credencial se rota al terminar."
     }
   ]
 }

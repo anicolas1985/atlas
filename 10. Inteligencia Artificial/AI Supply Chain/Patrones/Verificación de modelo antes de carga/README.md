@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** los modelos se entrenan y almacenan completamente dentro de la organización con controles equivalentes.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo descarga un modelo popular de un repositorio público y lo carga. El archivo usa un formato que ejecuta código al deserializarse, y contiene una puerta trasera que envía los datos de entrada a un servidor externo. Nadie comparó el digest con el publicado ni limitó la red del entorno.
 
 **La idea.** El verificador descarga el artefacto de un origen permitido y comprueba su digest, licencia y formato (rechazando los que ejecutan código al cargar). El modelo se prueba en un entorno sin red hacia el exterior antes de promoverse; el runtime solo carga artefactos identificados y aprobados.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se descarga el modelo con su firma**
+
+El registro entrega el modelo con hash y firma del publicador.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro de modelos<br/>&nbsp;"]
+  A["👤 Registro de modelos<br/>origen del artefacto"]
+  FIR[("✍️ Firma y hash del modelo")]
+ end
+ subgraph VER["Verificador y sandbox<br/>&nbsp;"]
+  B["🛡️ Verificador y sandbox<br/>digest, formato, licencia"]
+ end
+ A -->|"F05 · descargar con hash y firma"| FIR
+ A -->|"F01 · descarga del artefacto"| B
+ B -->|"F03 · resultado"| A
+ style REG fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style VER fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Registro de modelos → Firma y hash del modelo | Descarga | modelo, sha256, firma | 🔒 interno | Se verifica el publicador y el hash |
+| F01 | Registro de modelos → Verificador y sandbox | Descarga autenticada de artefacto | model_id, version, digest, format, license_ref | 🔒 interno | El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar. |
+| F03 | Verificador y sandbox → Registro de modelos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se verifica antes de cargarlo**
+
+El verificador comprueba firma y hash, exige un formato sin ejecución de código y lo analiza en un sandbox.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph VER["Verificador y sandbox<br/>&nbsp;"]
+  B["🛡️ Verificador y sandbox<br/>digest, formato, licencia"]
+  FMT[/"📄 Formato seguro<br/>safetensors, sin código"/]
+  SBX{{"🧪 Sandbox de análisis"}}
+ end
+ B -->|"F06 · validar formato sin código"| FMT
+ B -->|"F07 · probar en aislamiento"| SBX
+ style VER fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Verificador y sandbox → Formato seguro | Análisis de formato | extensión, contenido | 🔒 interno | Se rechaza pickle y formatos ejecutables |
+| F07 | Verificador y sandbox → Sandbox de análisis | Ejecución en sandbox | modelo, entradas de prueba | 🔒 interno | El sandbox no tiene red ni secretos |
+
+**3. Solo se carga lo verificado**
+
+El runtime carga únicamente modelos aprobados y su procedencia queda registrada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph VER["Verificador y sandbox<br/>&nbsp;"]
+  B["🛡️ Verificador y sandbox<br/>digest, formato, licencia"]
+ end
+ subgraph RUN["Runtime de inferencia<br/>&nbsp;"]
+  C[("⚙️ Runtime de inferencia<br/>solo artefacto aprobado")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · promoción del artefacto"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style VER fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ style RUN fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Verificador y sandbox → Runtime de inferencia | Promoción de artefacto identificado | model_ref, verified_digest, approval_ref | 🔒 interno | El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno. |
+| F04 | Verificador y sandbox → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟫 Terceros · 🧪 Aislado / recuperación · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Registro de modelos<br/>origen del artefacto
+ participant n_FIR as ✍️ Firma y hash del modelo
+ participant n_B as 🛡️ Verificador y sandbox<br/>digest, formato, licencia
+ participant n_FMT as 📄 Formato seguro<br/>safetensors, sin código
+ participant n_SBX as 🧪 Sandbox de análisis
+ participant n_C as ⚙️ Runtime de inferencia<br/>solo artefacto aprobado
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se descarga el modelo con su firma
+ n_A->>n_FIR: F05 · descargar con hash y firma
+ n_A->>n_B: F01 · descarga del artefacto
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_SBX: 2. Se verifica antes de cargarlo
+ n_B->>n_FMT: F06 · validar formato sin código
+ n_B->>n_SBX: F07 · probar en aislamiento
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Solo se carga lo verificado
+ n_B->>n_C: F02 · promoción del artefacto
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El verificador descarga y examina el modelo (F01) y el runtime solo carga el aprobado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Registro de modelos<br/>&nbsp;"]
-  A["👤 Registro de modelos<br/>origen del artefacto"]
- end
- subgraph DEC["Verificador<br/>&nbsp;"]
-  B["🛡️ Verificador y sandbox<br/>digest, formato, licencia"]
- end
- subgraph DST["Runtime<br/>&nbsp;"]
-  C[("⚙️ Runtime de inferencia<br/>solo artefacto aprobado")]
- end
- A -->|"F01 · descarga del artefacto"| B
- B -->|"F02 · promoción del artefacto"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Registro de modelos → Verificador y sandbox | Descarga autenticada de artefacto | model_id, version, digest, format, license_ref | 🔒 interno | El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar. |
-| F02 | Verificador y sandbox → Runtime de inferencia | Promoción de artefacto identificado | model_ref, verified_digest, approval_ref | 🔒 interno | El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno. |
-| F03 | Verificador y sandbox → Registro de modelos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Verificador<br/>&nbsp;"]
-  B["🛡️ Verificador y sandbox<br/>digest, formato, licencia"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Verificador y sandbox → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Registro de modelos
- participant B as Verificador y sandbox
- participant C as Runtime de inferencia
- participant L as Registro protegido
- A->>B: F01 descarga autenticada del artefacto
- B->>B: Comprobar hash, origen, licencia y formato, evaluar riesgos antes de cargar
- alt Autorizado
- B->>C: F02 promoción de un artefacto identificado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,7 +290,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Registro de modelos → Firma y hash del modelo | Descarga | modelo, sha256, firma | 🔒 interno | Se verifica el publicador y el hash |
 | F01 | Registro de modelos → Verificador y sandbox | Descarga autenticada de artefacto | model_id, version, digest, format, license_ref | 🔒 interno | El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar. |
+| F06 | Verificador y sandbox → Formato seguro | Análisis de formato | extensión, contenido | 🔒 interno | Se rechaza pickle y formatos ejecutables |
+| F07 | Verificador y sandbox → Sandbox de análisis | Ejecución en sandbox | modelo, entradas de prueba | 🔒 interno | El sandbox no tiene red ni secretos |
 | F02 | Verificador y sandbox → Runtime de inferencia | Promoción de artefacto identificado | model_ref, verified_digest, approval_ref | 🔒 interno | El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno. |
 | F03 | Verificador y sandbox → Registro de modelos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Verificador y sandbox → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

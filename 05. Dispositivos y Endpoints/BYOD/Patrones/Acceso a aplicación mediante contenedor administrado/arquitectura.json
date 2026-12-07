@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Dispositivo personal",
+      "id": "DIS",
+      "nombre": "Dispositivo personal (no administrado)",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,45 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Broker",
+      "id": "BRO",
+      "nombre": "Broker y gestión de aplicaciones",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Proveedor de identidad<br/>MFA"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política de contenedor<br/>copiar · guardar · cifrado",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Aplicación",
+      "id": "APP",
+      "nombre": "Aplicación corporativa",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Aplicación corporativa<br/>clasifica y limita exportación",
           "forma": "datos"
+        },
+        {
+          "id": "WIP",
+          "nombre": "🧹 Borrado selectivo",
+          "forma": "decision"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +63,28 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "IDP",
+      "etiqueta": "inicio de sesión con MFA",
+      "vista": "aut",
+      "tipo": "identidad",
+      "interfaz": "Autenticación fuerte",
+      "campos": "identidad, MFA",
+      "clasificacion": "🔒 interno",
+      "validacion": "La app administrada exige MFA",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "acceso desde el dispositivo personal",
-      "vista": "principal",
+      "vista": "pol",
       "interfaz": "HTTPS autenticado",
       "campos": "subject, app_id, device_ref, data_class",
       "clasificacion": "🔒 interno",
       "validacion": "El broker verifica la aplicación autorizada y la postura mínima; no recolecta datos personales innecesarios.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +104,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "entregar política de contenedor",
+      "vista": "pol",
+      "interfaz": "Política de aplicación",
+      "campos": "restricciones, cifrado",
+      "clasificacion": "🔒 interno",
+      "validacion": "La política se aplica antes de abrir datos",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "acceso al recurso",
-      "vista": "principal",
+      "vista": "baj",
       "interfaz": "HTTPS por recurso",
       "campos": "session_ref, resource, export_policy",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación aplica la clasificación y restringe la exportación según la política.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +148,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "WIP",
+      "etiqueta": "ordenar borrado selectivo",
+      "vista": "baj",
+      "interfaz": "Comando de gestión",
+      "campos": "device_id, contenedor",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo se borra el contenedor corporativo",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "pol",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +183,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "baj",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +216,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dispositivo accede por la aplicación administrada (F01) y el broker abre el recurso con límites (F02)."
+      "id": "aut",
+      "titulo": "1. Se autentica el usuario en la app administrada",
+      "texto": "La aplicación del contenedor obtiene un token del proveedor de identidad con MFA."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pol",
+      "titulo": "2. El broker aplica la política del contenedor",
+      "texto": "El broker entrega la política que limita copiar, guardar y compartir; los datos viven cifrados dentro del contenedor."
+    },
+    {
+      "id": "baj",
+      "titulo": "3. Se accede y se borra selectivamente",
+      "texto": "El acceso a la aplicación usa el token del contenedor; ante baja o pérdida se borra solo el contenedor."
     }
   ]
 }

@@ -23,13 +23,142 @@
 
 **No lo uses (o adáptalo) cuando:** los usuarios no cuentan con dispositivos compatibles y no hay alternativa de igual fortaleza; documentar el factor alternativo y su riesgo.
 
-## El recorrido de un inicio de sesión con passkey
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un empleado recibe un correo que imita el portal de la empresa. Escribe su contraseña y el código de su aplicación en el sitio falso, que los reenvía al portal real en tiempo real. El atacante entra con una sesión válida y el segundo factor, aunque «fuerte», no sirvió de nada.
 
 **La idea.** El navegador firma un desafío único con una clave privada que nunca sale del autenticador y que está ligada al dominio legítimo. Un sitio falso, con otro dominio, no puede obtener esa firma. El servidor valida desafío, origen y firma antes de abrir una sesión con cookie segura.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El usuario registra una passkey**
+
+El autenticador crea un par de claves ligado al RP ID; el servidor guarda solo la clave pública.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+
+**2. Inicia sesión con un desafío**
+
+El servidor emite un challenge de un solo uso; el autenticador firma con el origen verificado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Dispositivo del usuario<br/>&nbsp;"]
+  A["👤 Navegador y autenticador<br/>no confiable"]
+  SEC(["🔒 Autenticador<br/>clave privada local"])
+ end
+ subgraph RP["Relying Party<br/>&nbsp;"]
+  B["🛡️ Relying Party<br/>desafío, origen, firma"]
+  CHA{{"🎲 Desafío de un solo uso<br/>challenge"}}
+  CRE[("🗝️ Credenciales públicas<br/>por usuario y RP ID")]
+ end
+ B -->|"F05 · emitir challenge"| CHA
+ A -->|"F06 · solicitar firma"| SEC
+ A -->|"F01 · aserción WebAuthn"| B
+ B -->|"F07 · validar firma con clave pública"| CRE
+ B -->|"F03 · resultado"| A
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Relying Party → Desafío de un solo uso | Generación de desafío | challenge aleatorio, vigencia | 🔒 interno | El challenge es de un solo uso y expira |
+| F06 | Navegador y autenticador → Autenticador | API WebAuthn | challenge, rp_id, origen | 🔒 interno | El navegador solo firma para el RP ID correcto |
+| F01 | Navegador y autenticador → Relying Party | HTTPS, aserción WebAuthn | credentialId, clientDataJSON, authenticatorData, signature | 🔒 interno; la clave privada nunca viaja | El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política. |
+| F07 | Relying Party → Credenciales públicas | Verificación | credential_id, firma, contador | 🔒 interno | Se rechaza un contador no creciente |
+| F03 | Relying Party → Navegador y autenticador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se abre la sesión de la aplicación**
+
+Verificada la firma, el origen y el contador, se emite una sesión corta.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RP["Relying Party<br/>&nbsp;"]
+  B["🛡️ Relying Party<br/>desafío, origen, firma"]
+ end
+ subgraph APP["Aplicación<br/>&nbsp;"]
+  C[("⚙️ Sesión de aplicación<br/>sesión autenticada")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · sesión autenticada 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style RP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Relying Party → Sesión de aplicación | Cookie de sesión segura | session_id, auth_method, assurance | 🔒 confidencial (sesión) | La aplicación verifica la sesión y la autorización; nunca recibe la clave privada. |
+| F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Navegador y autenticador<br/>no confiable
+ actor n_SEC as 🔒 Autenticador<br/>clave privada local
+ participant n_B as 🛡️ Relying Party<br/>desafío, origen, firma
+ participant n_CHA as 🎲 Desafío de un solo uso<br/>challenge
+ participant n_CRE as 🗝️ Credenciales públicas<br/>por usuario y RP ID
+ participant n_C as ⚙️ Sesión de aplicación<br/>sesión autenticada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(236,253,245)
+ Note over n_A,n_CRE: 2. Inicia sesión con un desafío
+ n_B->>n_CHA: F05 · emitir challenge
+ n_A->>n_SEC: F06 · solicitar firma
+ n_A->>n_B: F01 · aserción WebAuthn
+ n_B->>n_CRE: F07 · validar firma con clave pública
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se abre la sesión de la aplicación
+ n_B->>n_C: F02 · sesión autenticada 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -126,94 +255,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. La aserción llega de un navegador no confiable; el servidor es quien valida el desafío, el origen y la firma.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El navegador envía la aserción (F01); el servidor valida y abre la sesión (F02) y responde sin detalles (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dispositivo del usuario<br/>&nbsp;"]
-  A["👤 Navegador y autenticador<br/>no confiable"]
- end
- subgraph DEC["Validación<br/>&nbsp;"]
-  B["🛡️ Relying Party<br/>desafío, origen, firma"]
- end
- subgraph DST["Aplicación<br/>&nbsp;"]
-  C[("⚙️ Sesión de aplicación<br/>sesión autenticada")]
- end
- A -->|"F01 · aserción WebAuthn"| B
- B -->|"F02 · sesión autenticada 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Navegador y autenticador → Relying Party | HTTPS, aserción WebAuthn | credentialId, clientDataJSON, authenticatorData, signature | 🔒 interno; la clave privada nunca viaja | El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política. |
-| F02 | Relying Party → Sesión de aplicación | Cookie de sesión segura | session_id, auth_method, assurance | 🔒 confidencial (sesión) | La aplicación verifica la sesión y la autorización; nunca recibe la clave privada. |
-| F03 | Relying Party → Navegador y autenticador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Validación<br/>&nbsp;"]
-  B["🛡️ Relying Party<br/>desafío, origen, firma"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Navegador y autenticador
- participant B as Relying Party
- participant C as Sesión de aplicación
- participant L as Registro protegido
- A->>B: F01 aserción WebAuthn firmada sobre el desafío
- B->>B: Verificar desafío de un solo uso, origen, firma y banderas
- alt Autorizado
- B->>C: F02 sesión con cookie segura
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -237,7 +278,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Relying Party → Desafío de un solo uso | Generación de desafío | challenge aleatorio, vigencia | 🔒 interno | El challenge es de un solo uso y expira |
+| F06 | Navegador y autenticador → Autenticador | API WebAuthn | challenge, rp_id, origen | 🔒 interno | El navegador solo firma para el RP ID correcto |
 | F01 | Navegador y autenticador → Relying Party | HTTPS, aserción WebAuthn | credentialId, clientDataJSON, authenticatorData, signature | 🔒 interno; la clave privada nunca viaja | El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política. |
+| F07 | Relying Party → Credenciales públicas | Verificación | credential_id, firma, contador | 🔒 interno | Se rechaza un contador no creciente |
 | F02 | Relying Party → Sesión de aplicación | Cookie de sesión segura | session_id, auth_method, assurance | 🔒 confidencial (sesión) | La aplicación verifica la sesión y la autorización; nunca recibe la clave privada. |
 | F03 | Relying Party → Navegador y autenticador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

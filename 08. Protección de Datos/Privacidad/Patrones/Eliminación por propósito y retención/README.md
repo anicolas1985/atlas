@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no se tratan datos personales.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona solicita eliminar sus datos. El área responde que «se eliminó», pero los datos siguen en tres sistemas y en los respaldos, y uno de los registros estaba bajo un bloqueo legal que debía respetarse. Nadie puede demostrar qué se borró y qué no.
 
 **La idea.** Una solicitud autorizada pasa por un orquestador que verifica identidad cuando aplica, la base legal, la retención y los bloqueos legales. Genera tareas por repositorio; cada sistema confirma alcance y resultado, y los respaldos siguen su política de expiración documentada. Lo que está bajo bloqueo no se elimina, y se explica por qué.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se define cuánto y por qué se conserva**
+
+El responsable asocia cada dato a un propósito, un plazo y una base legal.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RES["Responsable de datos<br/>&nbsp;"]
+  A["👤 Responsable de datos<br/>autoriza la solicitud"]
+  POL[/"📜 Política de retención<br/>por propósito y ley"/]
+ end
+ A -->|"F05 · asignar propósito y plazo"| POL
+ style RES fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Responsable de datos → Política de retención | Registro de política | dataset, propósito, plazo | 🔒 interno | Sin propósito no se conserva |
+
+**2. El orquestador ejecuta la eliminación**
+
+Al vencer, consulta si hay bloqueo legal y ordena el borrado en cada sistema.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RES["Responsable de datos<br/>&nbsp;"]
+  A["👤 Responsable de datos<br/>autoriza la solicitud"]
+ end
+ subgraph ORQ["Orquestador de retención<br/>&nbsp;"]
+  B["🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"]
+  BLO{{"⚖️ Bloqueo legal"}}
+ end
+ subgraph SIS["Sistemas y registro de evidencia<br/>&nbsp;"]
+  C[("⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman")]
+ end
+ A -->|"F01 · solicitud de eliminación 🔒"| B
+ B -->|"F06 · ¿hay bloqueo legal?"| BLO
+ B -->|"F02 · tarea por repositorio 🔒"| C
+ B -->|"F03 · resultado"| A
+ style RES fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SIS fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Responsable de datos → Orquestador de retención | Solicitud autorizada | request_id, subject_ref, purpose, legal_hold | 🔒 confidencial | El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales. |
+| F06 | Orquestador de retención → Bloqueo legal | Consulta de bloqueo | dataset, caso | 🔒 interno | Con bloqueo no se elimina |
+| F02 | Orquestador de retención → Sistemas y registro de evidencia | Tarea de eliminación por repositorio | dataset_id, subject_ref, action, request_id | 🔒 confidencial | Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración. |
+| F03 | Orquestador de retención → Responsable de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se deja evidencia, también de las copias**
+
+Cada sistema confirma, incluidos los respaldos, y se guarda evidencia de la eliminación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORQ["Orquestador de retención<br/>&nbsp;"]
+  B["🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"]
+ end
+ subgraph SIS["Sistemas y registro de evidencia<br/>&nbsp;"]
+  C[("⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman")]
+  BCK[("💾 Copias y respaldos")]
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · eliminar en copias"| BCK
+ B -.->|"F04 · decisión y correlación"| L
+ style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SIS fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Sistemas y registro de evidencia → Copias y respaldos | Orden de borrado | dataset, respaldo | 🔒 interno | Las copias también cumplen la retención |
+| F04 | Orquestador de retención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟨 Gobierno y decisión · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Responsable de datos<br/>autoriza la solicitud
+ participant n_POL as 📜 Política de retención<br/>por propósito y ley
+ participant n_B as 🛡️ Orquestador de retención<br/>base legal, retención, bloqueos
+ participant n_BLO as ⚖️ Bloqueo legal
+ participant n_C as ⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman
+ participant n_BCK as 💾 Copias y respaldos
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_POL: 1. Se define cuánto y por qué se conserva
+ n_A->>n_POL: F05 · asignar propósito y plazo
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_C: 2. El orquestador ejecuta la eliminación
+ n_A->>n_B: F01 · solicitud de eliminación 🔒
+ n_B->>n_BLO: F06 · ¿hay bloqueo legal?
+ n_B->>n_C: F02 · tarea por repositorio 🔒
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se deja evidencia, también de las copias
+ n_C->>n_BCK: F07 · eliminar en copias
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El responsable autoriza la eliminación (F01) y cada sistema la ejecuta y confirma (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Responsable<br/>&nbsp;"]
-  A["👤 Responsable de datos<br/>autoriza la solicitud"]
- end
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"]
- end
- subgraph DST["Sistemas<br/>&nbsp;"]
-  C[("⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman")]
- end
- A -->|"F01 · solicitud de eliminación 🔒"| B
- B -->|"F02 · tarea por repositorio 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Responsable de datos → Orquestador de retención | Solicitud autorizada | request_id, subject_ref, purpose, legal_hold | 🔒 confidencial | El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales. |
-| F02 | Orquestador de retención → Sistemas y registro de evidencia | Tarea de eliminación por repositorio | dataset_id, subject_ref, action, request_id | 🔒 confidencial | Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración. |
-| F03 | Orquestador de retención → Responsable de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Orquestador de retención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Responsable de datos
- participant B as Orquestador de retención
- participant C as Sistemas y registro de evidencia
- participant L as Registro protegido
- A->>B: F01 solicitud autorizada de eliminación
- B->>B: Verificar identidad, base legal, retención y bloqueos
- alt Autorizado
- B->>C: F02 tarea de eliminación por repositorio y confirmación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +290,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Responsable de datos → Política de retención | Registro de política | dataset, propósito, plazo | 🔒 interno | Sin propósito no se conserva |
 | F01 | Responsable de datos → Orquestador de retención | Solicitud autorizada | request_id, subject_ref, purpose, legal_hold | 🔒 confidencial | El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales. |
+| F06 | Orquestador de retención → Bloqueo legal | Consulta de bloqueo | dataset, caso | 🔒 interno | Con bloqueo no se elimina |
 | F02 | Orquestador de retención → Sistemas y registro de evidencia | Tarea de eliminación por repositorio | dataset_id, subject_ref, action, request_id | 🔒 confidencial | Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración. |
+| F07 | Sistemas y registro de evidencia → Copias y respaldos | Orden de borrado | dataset, respaldo | 🔒 interno | Las copias también cumplen la retención |
 | F03 | Orquestador de retención → Responsable de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador de retención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

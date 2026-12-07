@@ -23,13 +23,158 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocos activos y una revisión manual con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El escáner reporta cuatro mil hallazgos y el equipo los atiende por severidad técnica. Una vulnerabilidad de severidad media, con exploit público y expuesta a Internet, espera semanas; otra crítica, en un servidor aislado sin datos, consume la atención. Un hallazgo se marcó «cerrado» sin reescaneo y sigue abierto.
 
 **La idea.** El motor combina la severidad con la exposición real del activo, si hay explotación conocida y la criticidad. El analista verifica que la versión coincida y que los controles no la neutralicen. Los plazos dependen del riesgo; una excepción tiene dueño y vencimiento; y un hallazgo se cierra solo tras un retest.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Llegan los hallazgos**
+
+Vulnerabilidades por activo, con severidad base.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ESC["Escáner e inventario<br/>&nbsp;"]
+  A["👤 Escáner e inventario<br/>datos de hallazgos"]
+ end
+ subgraph RIE["Motor de riesgo contextual<br/>&nbsp;"]
+  B["🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"]
+ end
+ A -->|"F01 · hallazgos del escáner"| B
+ B -->|"F03 · resultado"| A
+ style ESC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RIE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Escáner e inventario → Motor de riesgo contextual | Exportación autenticada de hallazgos | asset_id, cve, exposure, exploit_status, criticality | 🔒 interno | El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola. |
+| F03 | Motor de riesgo contextual → Escáner e inventario | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se enriquecen con contexto**
+
+Exposición a internet, criticidad del activo y probabilidad de explotación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ESC["Escáner e inventario<br/>&nbsp;"]
+  EPS[("📈 Probabilidad de explotación<br/>EPSS · KEV")]
+ end
+ subgraph RIE["Motor de riesgo contextual<br/>&nbsp;"]
+  B["🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"]
+  EXP[("🌐 Exposición a internet")]
+  CRI[("🏷️ Criticidad del activo")]
+ end
+ EPS -.->|"F05 · explotación conocida"| B
+ B -->|"F06 · ¿expuesto a internet?"| EXP
+ B -->|"F07 · criticidad del activo"| CRI
+ style ESC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RIE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Probabilidad de explotación → Motor de riesgo contextual | Consulta de inteligencia | cve, EPSS, KEV | 🔒 interno | Una vulnerabilidad explotada sube de prioridad |
+| F06 | Motor de riesgo contextual → Exposición a internet | Consulta de exposición | asset_id, puertos | 🔒 interno | La exposición eleva la prioridad |
+| F07 | Motor de riesgo contextual → Criticidad del activo | Consulta de criticidad | asset_id | 🔒 interno | Sin dueño ni criticidad, se asigna la máxima |
+
+**3. Se prioriza y se asigna**
+
+Cada hallazgo recibe prioridad y plazo; el backlog sigue el SLA.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RIE["Motor de riesgo contextual<br/>&nbsp;"]
+  B["🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"]
+ end
+ subgraph BAC["Backlog de remediación<br/>&nbsp;"]
+  C[("⚙️ Backlog de remediación<br/>dueño, plazo y retest")]
+  SLA{{"⏱️ SLA por prioridad"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · ticket y retest"| C
+ C -->|"F08 · plazo según prioridad"| SLA
+ B -.->|"F04 · decisión y correlación"| L
+ style RIE fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor de riesgo contextual → Backlog de remediación | Ticket y retest | finding_id, priority, owner, retest_status | 🔒 interno | El dueño corrige y el verificador confirma la versión y la exposición. |
+| F08 | Backlog de remediación → SLA por prioridad | Evento programado | prioridad, vencimiento | 🔒 interno | El plazo es obligatorio |
+| F04 | Motor de riesgo contextual → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Escáner e inventario<br/>datos de hallazgos
+ participant n_EPS as 📈 Probabilidad de explotación<br/>EPSS · KEV
+ participant n_B as 🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad
+ participant n_EXP as 🌐 Exposición a internet
+ participant n_CRI as 🏷️ Criticidad del activo
+ participant n_C as ⚙️ Backlog de remediación<br/>dueño, plazo y retest
+ participant n_SLA as ⏱️ SLA por prioridad
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Llegan los hallazgos
+ n_A->>n_B: F01 · hallazgos del escáner
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_EPS,n_CRI: 2. Se enriquecen con contexto
+ n_EPS-->>n_B: F05 · explotación conocida
+ n_B->>n_EXP: F06 · ¿expuesto a internet?
+ n_B->>n_CRI: F07 · criticidad del activo
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se prioriza y se asigna
+ n_B->>n_C: F02 · ticket y retest
+ n_C->>n_SLA: F08 · plazo según prioridad
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +274,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El escáner entrega hallazgos (F01) y el motor genera tickets y verifica el cierre (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Escáner<br/>&nbsp;"]
-  A["👤 Escáner e inventario<br/>datos de hallazgos"]
- end
- subgraph DEC["Motor de riesgo<br/>&nbsp;"]
-  B["🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"]
- end
- subgraph DST["Backlog<br/>&nbsp;"]
-  C[("⚙️ Backlog de remediación<br/>dueño, plazo y retest")]
- end
- A -->|"F01 · hallazgos del escáner"| B
- B -->|"F02 · ticket y retest"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Escáner e inventario → Motor de riesgo contextual | Exportación autenticada de hallazgos | asset_id, cve, exposure, exploit_status, criticality | 🔒 interno | El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola. |
-| F02 | Motor de riesgo contextual → Backlog de remediación | Ticket y retest | finding_id, priority, owner, retest_status | 🔒 interno | El dueño corrige y el verificador confirma la versión y la exposición. |
-| F03 | Motor de riesgo contextual → Escáner e inventario | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Motor de riesgo<br/>&nbsp;"]
-  B["🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor de riesgo contextual → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Escáner e inventario
- participant B as Motor de riesgo contextual
- participant C as Backlog de remediación
- participant L as Registro protegido
- A->>B: F01 exportación autenticada de hallazgos
- B->>B: Verificar coincidencia de versión, exposición, explotación y controles
- alt Autorizado
- B->>C: F02 ticket y retest
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +298,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Escáner e inventario → Motor de riesgo contextual | Exportación autenticada de hallazgos | asset_id, cve, exposure, exploit_status, criticality | 🔒 interno | El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola. |
+| F05 | Probabilidad de explotación → Motor de riesgo contextual | Consulta de inteligencia | cve, EPSS, KEV | 🔒 interno | Una vulnerabilidad explotada sube de prioridad |
+| F06 | Motor de riesgo contextual → Exposición a internet | Consulta de exposición | asset_id, puertos | 🔒 interno | La exposición eleva la prioridad |
+| F07 | Motor de riesgo contextual → Criticidad del activo | Consulta de criticidad | asset_id | 🔒 interno | Sin dueño ni criticidad, se asigna la máxima |
 | F02 | Motor de riesgo contextual → Backlog de remediación | Ticket y retest | finding_id, priority, owner, retest_status | 🔒 interno | El dueño corrige y el verificador confirma la versión y la exposición. |
+| F08 | Backlog de remediación → SLA por prioridad | Evento programado | prioridad, vencimiento | 🔒 interno | El plazo es obligatorio |
 | F03 | Motor de riesgo contextual → Escáner e inventario | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor de riesgo contextual → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** los cambios son menores, sin datos sensibles ni límites nuevos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo agrega un proveedor externo de análisis para «mejorar la experiencia» y le envía el correo y el documento del cliente. Nadie de seguridad lo revisó: el proveedor no tenía contrato de tratamiento de datos y la transferencia solo se descubrió un año después en una auditoría.
 
 **La idea.** Un cambio que cruza un límite de confianza o agrega datos sensibles dispara una revisión. El equipo presenta un diagrama versionado; el arquitecto valida destinatario, propósito, autenticación y minimización, y las decisiones quedan como una decisión de arquitectura con criterios de aceptación que entran al backlog.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se solicita la revisión del flujo**
+
+El product owner describe el flujo con un DFD y la clasificación de los datos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PO["Product owner<br/>&nbsp;"]
+  A["👤 Product owner<br/>cambio aún no revisado"]
+  DFD[/"🧭 Diagrama de flujo de datos"/]
+ end
+ subgraph SEG["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"]
+ end
+ A -->|"F05 · adjuntar DFD"| DFD
+ A -->|"F01 · propuesta de cambio con diagrama"| B
+ B -->|"F03 · resultado"| A
+ style PO fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style SEG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Product owner → Diagrama de flujo de datos | Entrega de diseño | dfd_ref, límites | 🔒 interno | Se exige el DFD con límites de confianza |
+| F01 | Product owner → Arquitecto de seguridad | Diagrama de flujo y propuesta versionados | change_id, asset, boundary, classification | 🔒 interno | El arquitecto valida destinatario, propósito, flujo, autenticación y minimización antes de aprobar. |
+| F03 | Arquitecto de seguridad → Product owner | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Seguridad revisa límites y controles**
+
+Se revisan límites de confianza, cifrado, acceso y retención del nuevo flujo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEG["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"]
+  CLA[("🏷️ Clasificación de los datos")]
+ end
+ B -->|"F06 · confirmar la clasificación"| CLA
+ style SEG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Arquitecto de seguridad → Clasificación de los datos | Consulta de clasificación | data_class | 🔒 interno | La clasificación la define el dueño de los datos |
+
+**3. Se decide y se registra en el backlog**
+
+Los controles exigidos pasan al backlog; la aceptación de riesgo la hace la autoridad.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEG["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"]
+  AUT{{"✅ Autoridad de aceptación"}}
+ end
+ subgraph BAC["Backlog y decisión<br/>&nbsp;"]
+  C[("⚙️ Backlog y decisión<br/>criterios de aceptación")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F07 · riesgo residual a aceptar"| AUT
+ B -->|"F02 · decisión y criterios"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style SEG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Arquitecto de seguridad → Autoridad de aceptación | Solicitud de decisión | riesgo, tratamiento | 🔒 interno | Solo la autoridad acepta |
+| F02 | Arquitecto de seguridad → Backlog y decisión | Decisión de arquitectura y criterios de aceptación | adr_id, control_ref, test_ref, owner | 🔒 interno | El dueño comprueba que los criterios entran al backlog con pruebas asociadas. |
+| F04 | Arquitecto de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Product owner<br/>cambio aún no revisado
+ participant n_DFD as 🧭 Diagrama de flujo de datos
+ participant n_B as 🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización
+ participant n_CLA as 🏷️ Clasificación de los datos
+ participant n_AUT as ✅ Autoridad de aceptación
+ participant n_C as ⚙️ Backlog y decisión<br/>criterios de aceptación
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se solicita la revisión del flujo
+ n_A->>n_DFD: F05 · adjuntar DFD
+ n_A->>n_B: F01 · propuesta de cambio con diagrama
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_CLA: 2. Seguridad revisa límites y controles
+ n_B->>n_CLA: F06 · confirmar la clasificación
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se decide y se registra en el backlog
+ n_B->>n_AUT: F07 · riesgo residual a aceptar
+ n_B->>n_C: F02 · decisión y criterios
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El equipo presenta el cambio (F01); el arquitecto decide y deja los criterios en el backlog (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Propuesta<br/>&nbsp;"]
-  A["👤 Product owner<br/>cambio aún no revisado"]
- end
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"]
- end
- subgraph DST["Backlog<br/>&nbsp;"]
-  C[("⚙️ Backlog y decisión<br/>criterios de aceptación")]
- end
- A -->|"F01 · propuesta de cambio con diagrama"| B
- B -->|"F02 · decisión y criterios"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Product owner → Arquitecto de seguridad | Diagrama de flujo y propuesta versionados | change_id, asset, boundary, classification | 🔒 interno | El arquitecto valida destinatario, propósito, flujo, autenticación y minimización antes de aprobar. |
-| F02 | Arquitecto de seguridad → Backlog y decisión | Decisión de arquitectura y criterios de aceptación | adr_id, control_ref, test_ref, owner | 🔒 interno | El dueño comprueba que los criterios entran al backlog con pruebas asociadas. |
-| F03 | Arquitecto de seguridad → Product owner | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Arquitecto de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Product owner
- participant B as Arquitecto de seguridad
- participant C as Backlog y decisión
- participant L as Registro protegido
- A->>B: F01 propuesta de cambio y diagrama de flujo
- B->>B: Validar destinatario, propósito, autenticación y minimización
- alt Autorizado
- B->>C: F02 decisión de arquitectura y criterios
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,7 +286,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Product owner → Diagrama de flujo de datos | Entrega de diseño | dfd_ref, límites | 🔒 interno | Se exige el DFD con límites de confianza |
 | F01 | Product owner → Arquitecto de seguridad | Diagrama de flujo y propuesta versionados | change_id, asset, boundary, classification | 🔒 interno | El arquitecto valida destinatario, propósito, flujo, autenticación y minimización antes de aprobar. |
+| F06 | Arquitecto de seguridad → Clasificación de los datos | Consulta de clasificación | data_class | 🔒 interno | La clasificación la define el dueño de los datos |
+| F07 | Arquitecto de seguridad → Autoridad de aceptación | Solicitud de decisión | riesgo, tratamiento | 🔒 interno | Solo la autoridad acepta |
 | F02 | Arquitecto de seguridad → Backlog y decisión | Decisión de arquitectura y criterios de aceptación | adr_id, control_ref, test_ref, owner | 🔒 interno | El dueño comprueba que los criterios entran al backlog con pruebas asociadas. |
 | F03 | Arquitecto de seguridad → Product owner | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Arquitecto de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

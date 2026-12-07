@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Canal",
+      "id": "CAN",
+      "nombre": "Canal de reporte",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,53 +12,72 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Analista",
-      "tipo": "identidad",
+      "id": "ANA",
+      "nombre": "Análisis restringido",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"
+        },
+        {
+          "id": "FIN",
+          "nombre": "🎯 Finalidad y contexto declarados",
+          "forma": "doc"
+        },
+        {
+          "id": "COR",
+          "nombre": "🔍 Corroboración humana",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Responsable",
-      "tipo": "aplicacion",
+      "id": "INT",
+      "nombre": "Intervención",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Responsable de intervención<br/>intervención proporcional",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "RET",
+          "nombre": "⏳ Retención por finalidad",
+          "forma": "decision"
         }
       ]
     }
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "FIN",
+      "etiqueta": "declarar finalidad y contexto",
+      "vista": "rec",
+      "interfaz": "Formulario restringido",
+      "campos": "purpose, contexto",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una señal sin finalidad",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "recepción de la señal",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Formulario restringido",
       "campos": "signal_id, subject_ref, context, purpose",
       "clasificacion": "🔒 interno",
       "validacion": "El analista verifica finalidad y contexto y evita inferencias no sustentadas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +97,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "COR",
+      "etiqueta": "corroborar sin inferencias",
+      "vista": "cor",
+      "interfaz": "Revisión humana",
+      "campos": "signal_id, evidencias",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una señal ambigua se archiva o pide más contexto",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "intervención",
-      "vista": "principal",
+      "vista": "int",
       "interfaz": "Expediente de intervención",
       "campos": "signal_id, action, reviewer, retention_class",
       "clasificacion": "🔒 interno",
       "validacion": "El responsable verifica autoridad y proporcionalidad de la acción.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "RET",
+      "etiqueta": "fijar retención",
+      "vista": "int",
+      "interfaz": "Evento programado",
+      "campos": "retention_class",
+      "clasificacion": "🔒 interno",
+      "validacion": "El expediente se elimina al vencer su finalidad",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "cor",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "int",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La señal llega al analista (F01) y el responsable decide la intervención (F02)."
+      "id": "rec",
+      "titulo": "1. Llega una señal con su finalidad",
+      "texto": "La señal entra por un formulario restringido con finalidad y contexto; el analista no infiere intenciones sin sustento."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cor",
+      "titulo": "2. Un analista autorizado la corrobora",
+      "texto": "Antes de abrir un expediente, una persona corrobora; ninguna sanción es automática."
+    },
+    {
+      "id": "int",
+      "titulo": "3. Una autoridad decide una respuesta proporcional",
+      "texto": "El responsable verifica autoridad y proporcionalidad; el expediente se conserva solo lo necesario."
     }
   ]
 }

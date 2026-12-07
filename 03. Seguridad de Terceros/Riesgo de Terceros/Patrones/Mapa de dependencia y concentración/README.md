@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** no hay inventario contractual de servicios ni proveedores.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Dos proveedores críticos parecían independientes. Cuando una nube de la que ambos dependían falló, los dos cayeron a la vez y la alternativa prevista nunca se había probado: el mapa no incluía a los subencargados.
 
 **La idea.** El inventario contractual se importa a un motor que verifica identificadores, relaciones y propietario, sin asumir independencia. El grafo de dependencias muestra qué servicios se ven afectados y si hay alternativa con evidencia; el dueño confirma cada dependencia y la recuperabilidad.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se importa el inventario contractual**
+
+Servicios, proveedores y relaciones, con identificador y propietario.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph INV["Inventario contractual<br/>&nbsp;"]
+  A["👤 Inventario contractual<br/>servicios y proveedores"]
+ end
+ subgraph MOT["Motor de relaciones<br/>&nbsp;"]
+  B["🛡️ Motor de relaciones<br/>identificadores, relaciones"]
+ end
+ A -->|"F01 · importación de servicios"| B
+ B -->|"F03 · resultado"| A
+ style INV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Inventario contractual → Motor de relaciones | Importación estructurada de servicios | vendor_id, service_id, depends_on, criticality | 🔒 interno | El motor verifica identificadores, relaciones y propietario; no asume independencia. |
+| F03 | Motor de relaciones → Inventario contractual | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se construye el grafo**
+
+El motor une subencargados y plataformas y detecta quién cae junto.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOT["Motor de relaciones<br/>&nbsp;"]
+  B["🛡️ Motor de relaciones<br/>identificadores, relaciones"]
+  SUB[("🔗 Subencargados y plataformas")]
+  CON{{"⚠️ Detección de concentración"}}
+ end
+ B -->|"F05 · resolver subencargados"| SUB
+ SUB -->|"F06 · relaciones y plataformas comunes"| CON
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Motor de relaciones → Subencargados y plataformas | Resolución de relaciones | vendor_id, depends_on | 🔒 interno | No se asume independencia entre proveedores |
+| F06 | Subencargados y plataformas → Detección de concentración | Cálculo de grafo | dependency_id, affected_services | 🔒 interno | Dos proveedores sobre la misma plataforma se marcan como concentración |
+
+**3. Se evalúa la recuperabilidad**
+
+El dueño confirma cada dependencia y si existe alternativa con evidencia de prueba.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOT["Motor de relaciones<br/>&nbsp;"]
+  B["🛡️ Motor de relaciones<br/>identificadores, relaciones"]
+ end
+ subgraph RIE["Gestión de riesgos<br/>&nbsp;"]
+  C[("⚙️ Gestión de riesgos<br/>dependencias y alternativas")]
+  ALT[/"🛟 Alternativa con evidencia de prueba"/]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · grafo y riesgo"| C
+ C -->|"F07 · exigir alternativa probada"| ALT
+ B -.->|"F04 · decisión y correlación"| L
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style RIE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor de relaciones → Gestión de riesgos | Grafo de dependencias y riesgo | dependency_id, affected_services, alternative_status | 🔒 interno | El dueño confirma la dependencia y la recuperabilidad. |
+| F07 | Gestión de riesgos → Alternativa con evidencia de prueba | Consulta de alternativa | alternative_status, evidencia | 🔒 interno | Una alternativa sin prueba no cuenta |
+| F04 | Motor de relaciones → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Inventario contractual<br/>servicios y proveedores
+ participant n_B as 🛡️ Motor de relaciones<br/>identificadores, relaciones
+ participant n_SUB as 🔗 Subencargados y plataformas
+ participant n_CON as ⚠️ Detección de concentración
+ participant n_C as ⚙️ Gestión de riesgos<br/>dependencias y alternativas
+ participant n_ALT as 🛟 Alternativa con evidencia de prueba
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se importa el inventario contractual
+ n_A->>n_B: F01 · importación de servicios
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_CON: 2. Se construye el grafo
+ n_B->>n_SUB: F05 · resolver subencargados
+ n_SUB->>n_CON: F06 · relaciones y plataformas comunes
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se evalúa la recuperabilidad
+ n_B->>n_C: F02 · grafo y riesgo
+ n_C->>n_ALT: F07 · exigir alternativa probada
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El inventario alimenta el motor (F01) y el grafo llega a la gestión de riesgos (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Inventario<br/>&nbsp;"]
-  A["👤 Inventario contractual<br/>servicios y proveedores"]
- end
- subgraph DEC["Motor<br/>&nbsp;"]
-  B["🛡️ Motor de relaciones<br/>identificadores, relaciones"]
- end
- subgraph DST["Gestión de riesgos<br/>&nbsp;"]
-  C[("⚙️ Gestión de riesgos<br/>dependencias y alternativas")]
- end
- A -->|"F01 · importación de servicios"| B
- B -->|"F02 · grafo y riesgo"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario contractual → Motor de relaciones | Importación estructurada de servicios | vendor_id, service_id, depends_on, criticality | 🔒 interno | El motor verifica identificadores, relaciones y propietario; no asume independencia. |
-| F02 | Motor de relaciones → Gestión de riesgos | Grafo de dependencias y riesgo | dependency_id, affected_services, alternative_status | 🔒 interno | El dueño confirma la dependencia y la recuperabilidad. |
-| F03 | Motor de relaciones → Inventario contractual | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Motor<br/>&nbsp;"]
-  B["🛡️ Motor de relaciones<br/>identificadores, relaciones"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor de relaciones → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Inventario contractual
- participant B as Motor de relaciones
- participant C as Gestión de riesgos
- participant L as Registro protegido
- A->>B: F01 importación estructurada de servicios
- B->>B: Verificar identificadores, relaciones y propietario, no asumir independencia
- alt Autorizado
- B->>C: F02 grafo de dependencias y riesgo
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -243,7 +291,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Inventario contractual → Motor de relaciones | Importación estructurada de servicios | vendor_id, service_id, depends_on, criticality | 🔒 interno | El motor verifica identificadores, relaciones y propietario; no asume independencia. |
+| F05 | Motor de relaciones → Subencargados y plataformas | Resolución de relaciones | vendor_id, depends_on | 🔒 interno | No se asume independencia entre proveedores |
+| F06 | Subencargados y plataformas → Detección de concentración | Cálculo de grafo | dependency_id, affected_services | 🔒 interno | Dos proveedores sobre la misma plataforma se marcan como concentración |
 | F02 | Motor de relaciones → Gestión de riesgos | Grafo de dependencias y riesgo | dependency_id, affected_services, alternative_status | 🔒 interno | El dueño confirma la dependencia y la recuperabilidad. |
+| F07 | Gestión de riesgos → Alternativa con evidencia de prueba | Consulta de alternativa | alternative_status, evidencia | 🔒 interno | Una alternativa sin prueba no cuenta |
 | F03 | Motor de relaciones → Inventario contractual | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor de relaciones → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -23,13 +23,148 @@
 
 **No lo uses (o adáptalo) cuando:** la aplicación no tiene configuración ni secretos separables, o ya hay una bóveda con separación y evidencia equivalentes.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un desarrollador sube un archivo `.env` con la clave de la base de datos de producción a un repositorio «interno». Meses después el repositorio se clona en un portátil personal y la clave aparece en un volcado público. Nadie sabe desde cuándo estaba expuesta.
 
 **La idea.** La configuración no sensible se versiona y valida por esquema. Los secretos nunca se escriben ahí: la configuración solo lleva una referencia y la aplicación recupera el valor por un canal independiente al arrancar. Un chequeo en el pipeline bloquea material que parezca secreto.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El repositorio solo tiene lo no sensible**
+
+Variables no sensibles y referencias a secretos; el escáner bloquea valores secretos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REP["Repositorio<br/>&nbsp;"]
+  A["👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos"]
+ end
+ subgraph PIP["Pipeline de configuración<br/>&nbsp;"]
+  B["🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"]
+  ESC{{"🔎 Escáner de secretos"}}
+ end
+ A -->|"F01 · variable de configuración"| B
+ A -->|"F05 · escaneo antes de integrar"| ESC
+ B -->|"F03 · resultado"| A
+ style REP fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Repositorio de variables no sensibles → Pipeline de configuración | YAML versionado y validación de esquema | environment, key, value, classification | 🔒 interno | El pipeline verifica clasificación, esquema y ámbito, y bloquea material que parezca secreto. |
+| F05 | Repositorio de variables no sensibles → Escáner de secretos | Verificación de commit | diff, reglas | 🔒 interno | Un valor secreto bloquea el cambio |
+| F03 | Pipeline de configuración → Repositorio de variables no sensibles | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El pipeline resuelve referencias**
+
+El pipeline arma la configuración con referencias; no ve los valores.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline de configuración<br/>&nbsp;"]
+  B["🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"]
+  SEC[("🗝️ Gestor de secretos<br/>referencias, no valores")]
+ end
+ B -->|"F06 · resolver referencia"| SEC
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Pipeline de configuración → Gestor de secretos | Consulta de referencia | secret_ref | 🔒 interno | El pipeline no recibe el valor |
+
+**3. El workload obtiene el valor en ejecución**
+
+El workload se autentica y trae el secreto desde el gestor en el momento de usarlo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline de configuración<br/>&nbsp;"]
+  B["🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"]
+  SEC[("🗝️ Gestor de secretos<br/>referencias, no valores")]
+ end
+ subgraph WRK["Entorno de ejecución<br/>&nbsp;"]
+  C[("⚙️ Workload<br/>recupera el secreto aparte")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · inyección en tiempo de ejecución 🔒"| C
+ C -->|"F07 · leer el secreto al usar 🔒"| SEC
+ B -.->|"F04 · decisión y correlación"| L
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style WRK fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Pipeline de configuración → Workload | Configuración de runtime | config_version, FEATURE_FLAG, secret_ref | 🔒 confidencial | La aplicación valida tipo y presencia y recupera el secreto por un canal independiente. |
+| F07 | Workload → Gestor de secretos | Lectura de secreto | secret_ref, identidad | 🔒 confidencial | Solo con identidad del workload |
+| F04 | Pipeline de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos
+ participant n_B as 🛡️ Pipeline de configuración<br/>esquema, clasificación, scope
+ participant n_ESC as 🔎 Escáner de secretos
+ participant n_SEC as 🗝️ Gestor de secretos<br/>referencias, no valores
+ participant n_C as ⚙️ Workload<br/>recupera el secreto aparte
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_ESC: 1. El repositorio solo tiene lo no sensible
+ n_A->>n_B: F01 · variable de configuración
+ n_A->>n_ESC: F05 · escaneo antes de integrar
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_SEC: 2. El pipeline resuelve referencias
+ n_B->>n_SEC: F06 · resolver referencia
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. El workload obtiene el valor en ejecución
+ n_B->>n_C: F02 · inyección en tiempo de ejecución 🔒
+ n_C->>n_SEC: F07 · leer el secreto al usar 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -130,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La variable pasa por el pipeline (F01); el pipeline la inyecta con la referencia del secreto (F02) y la aplicación recupera el valor aparte.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Repositorio<br/>&nbsp;"]
-  A["👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos"]
- end
- subgraph DEC["Validación<br/>&nbsp;"]
-  B["🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"]
- end
- subgraph DST["Aplicación<br/>&nbsp;"]
-  C[("⚙️ Workload<br/>recupera el secreto aparte")]
- end
- A -->|"F01 · variable de configuración"| B
- B -->|"F02 · inyección en tiempo de ejecución 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Repositorio de variables no sensibles → Pipeline de configuración | YAML versionado y validación de esquema | environment, key, value, classification | 🔒 interno | El pipeline verifica clasificación, esquema y ámbito, y bloquea material que parezca secreto. |
-| F02 | Pipeline de configuración → Workload | Configuración de runtime | config_version, FEATURE_FLAG, secret_ref | 🔒 confidencial | La aplicación valida tipo y presencia y recupera el secreto por un canal independiente. |
-| F03 | Pipeline de configuración → Repositorio de variables no sensibles | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Validación<br/>&nbsp;"]
-  B["🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Pipeline de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Repositorio de variables no sensibles
- participant B as Pipeline de configuración
- participant C as Workload
- participant L as Registro protegido
- A->>B: F01 variable con clasificación y ámbito
- B->>B: Verificar clasificación, esquema y que no haya material secreto
- alt Autorizado
- B->>C: F02 inyección de configuración con referencia al secreto
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +288,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Repositorio de variables no sensibles → Pipeline de configuración | YAML versionado y validación de esquema | environment, key, value, classification | 🔒 interno | El pipeline verifica clasificación, esquema y ámbito, y bloquea material que parezca secreto. |
+| F05 | Repositorio de variables no sensibles → Escáner de secretos | Verificación de commit | diff, reglas | 🔒 interno | Un valor secreto bloquea el cambio |
+| F06 | Pipeline de configuración → Gestor de secretos | Consulta de referencia | secret_ref | 🔒 interno | El pipeline no recibe el valor |
 | F02 | Pipeline de configuración → Workload | Configuración de runtime | config_version, FEATURE_FLAG, secret_ref | 🔒 confidencial | La aplicación valida tipo y presencia y recupera el secreto por un canal independiente. |
+| F07 | Workload → Gestor de secretos | Lectura de secreto | secret_ref, identidad | 🔒 confidencial | Solo con identidad del workload |
 | F03 | Pipeline de configuración → Repositorio de variables no sensibles | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Pipeline de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "CLI",
       "nombre": "Cliente ACME",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Cliente ACME<br/>pide certificados"
+        },
+        {
+          "id": "CHA",
+          "nombre": "🧩 Desafío de dominio<br/>HTTP-01 · DNS-01",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "CA",
+      "id": "CA",
+      "nombre": "Autoridad certificadora",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ CA<br/>verifica control e identificador"
+        },
+        {
+          "id": "CT",
+          "nombre": "📜 Registro de transparencia<br/>Certificate Transparency",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Endpoint",
+      "id": "END",
+      "nombre": "Endpoint TLS",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Endpoint TLS<br/>instala y valida la cadena",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "MON",
+          "nombre": "⏱️ Monitor de vencimiento",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "orden, desafío y solicitud",
-      "vista": "principal",
+      "vista": "ord",
       "interfaz": "HTTPS ACME con orden y desafío",
       "campos": "identifier, order_ref, csr, challenge",
       "clasificacion": "🔒 interno",
       "validacion": "La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +85,44 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CHA",
+      "etiqueta": "verificar control del dominio",
+      "vista": "ord",
+      "interfaz": "Desafío ACME",
+      "campos": "token, dominio",
+      "validacion": "La CA valida control del dominio antes de emitir",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CT",
+      "etiqueta": "registrar certificado emitido",
+      "vista": "emi",
+      "tipo": "telemetria",
+      "interfaz": "Registro público",
+      "campos": "certificado, SCT",
+      "validacion": "Todo certificado queda en transparencia",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "certificado emitido",
-      "vista": "principal",
+      "vista": "emi",
       "interfaz": "Descarga y despliegue del certificado",
       "campos": "cert_ref, san, not_after, chain",
       "clasificacion": "🔒 interno",
       "validacion": "El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +142,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "MON",
+      "etiqueta": "programar renovación",
+      "vista": "ren",
+      "interfaz": "Evento programado",
+      "campos": "vencimiento, umbral",
+      "validacion": "Se renueva antes del vencimiento, no después",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ord",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +177,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ren",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +210,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente pide la emisión (F01) y el endpoint instala el certificado (F02)."
+      "id": "ord",
+      "titulo": "1. El cliente pide el certificado",
+      "texto": "Crea una orden y demuestra el control del dominio con un desafío."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "emi",
+      "titulo": "2. La CA valida y emite",
+      "texto": "Comprueba el desafío, emite el certificado y lo registra en transparencia."
+    },
+    {
+      "id": "ren",
+      "titulo": "3. Se instala y se renueva solo",
+      "texto": "El endpoint carga el certificado; el monitor renueva antes del vencimiento."
     }
   ]
 }

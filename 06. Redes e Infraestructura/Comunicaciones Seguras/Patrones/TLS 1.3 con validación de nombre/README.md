@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** no hay comunicaciones entre sistemas.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servicio interno se conecta a otro con TLS pero configurado con «no verificar certificado» porque «daba error en pruebas». Un atacante en la red presenta un certificado cualquiera y el servicio le entrega las credenciales: el cifrado protegía contra espías, pero no contra un impostor.
 
 **La idea.** El cliente exige TLS 1.3 y valida la cadena, el nombre y la vigencia contra un conjunto de confianza definido; el servidor prueba posesión de la clave. Las versiones antiguas solo se admiten como excepción explícita y con vencimiento.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El cliente inicia el handshake**
+
+ClientHello con versión TLS 1.3 y SNI del nombre buscado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente TLS<br/>&nbsp;"]
+  A["👤 Cliente TLS<br/>verifica al servidor"]
+ end
+ subgraph HAN["Handshake autenticado<br/>&nbsp;"]
+  B["🛡️ Handshake autenticado<br/>versión, cadena, nombre"]
+ end
+ A -->|"F01 · handshake TLS"| B
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style HAN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente TLS → Handshake autenticado | TLS 1.3 | server_name, supported_versions, key_share | 🔒 interno | El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave. |
+
+**2. El cliente valida la identidad del servidor**
+
+Valida la cadena contra el almacén de confianza y que el nombre coincida con el certificado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente TLS<br/>&nbsp;"]
+  A["👤 Cliente TLS<br/>verifica al servidor"]
+  TRU[/"📜 Almacén de confianza<br/>CA permitidas"/]
+ end
+ subgraph HAN["Handshake autenticado<br/>&nbsp;"]
+  B["🛡️ Handshake autenticado<br/>versión, cadena, nombre"]
+  NOM{{"🔎 Validación de nombre"}}
+ end
+ subgraph SRV["Servidor TLS<br/>&nbsp;"]
+  CER[/"📄 Certificado del servidor<br/>y cadena"/]
+ end
+ B -->|"F05 · presentar certificado y cadena"| CER
+ B -->|"F06 · validar la cadena"| TRU
+ B -->|"F07 · comparar nombre con SAN"| NOM
+ B -->|"F03 · resultado"| A
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style HAN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Handshake autenticado → Certificado del servidor | Certificado | cadena, SAN, validez | 🔒 interno | Se rechaza un certificado vencido o de otra CA |
+| F06 | Handshake autenticado → Almacén de confianza | Comprobación de confianza | CA raíz, revocación | 🔒 interno | Solo CA del almacén permitido |
+| F07 | Handshake autenticado → Validación de nombre | Comprobación de nombre | host, SAN | 🔒 interno | Si el nombre no coincide se rechaza |
+| F03 | Handshake autenticado → Cliente TLS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se protege el canal**
+
+Con las claves derivadas, los datos viajan cifrados y autenticados.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph HAN["Handshake autenticado<br/>&nbsp;"]
+  B["🛡️ Handshake autenticado<br/>versión, cadena, nombre"]
+ end
+ subgraph SRV["Servidor TLS<br/>&nbsp;"]
+  C[("⚙️ Servidor TLS<br/>autenticación propia")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · canal cifrado 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style HAN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Handshake autenticado → Servidor TLS | Canal cifrado con datos de aplicación | tls_version, peer, application_data | 🔒 confidencial | La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión. |
+| F04 | Handshake autenticado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Cliente TLS<br/>verifica al servidor
+ participant n_TRU as 📜 Almacén de confianza<br/>CA permitidas
+ participant n_B as 🛡️ Handshake autenticado<br/>versión, cadena, nombre
+ participant n_NOM as 🔎 Validación de nombre
+ participant n_C as ⚙️ Servidor TLS<br/>autenticación propia
+ participant n_CER as 📄 Certificado del servidor<br/>y cadena
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. El cliente inicia el handshake
+ n_A->>n_B: F01 · handshake TLS
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_CER: 2. El cliente valida la identidad del servidor
+ n_B->>n_CER: F05 · presentar certificado y cadena
+ n_B->>n_TRU: F06 · validar la cadena
+ n_B->>n_NOM: F07 · comparar nombre con SAN
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se protege el canal
+ n_B->>n_C: F02 · canal cifrado 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +275,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El cliente inicia el handshake (F01) y, si verifica, se abre el canal cifrado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Cliente<br/>&nbsp;"]
-  A["👤 Cliente TLS<br/>verifica al servidor"]
- end
- subgraph DEC["Handshake<br/>&nbsp;"]
-  B["🛡️ Handshake autenticado<br/>versión, cadena, nombre"]
- end
- subgraph DST["Servidor<br/>&nbsp;"]
-  C[("⚙️ Servidor TLS<br/>autenticación propia")]
- end
- A -->|"F01 · handshake TLS"| B
- B -->|"F02 · canal cifrado 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Cliente TLS → Handshake autenticado | TLS 1.3 | server_name, supported_versions, key_share | 🔒 interno | El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave. |
-| F02 | Handshake autenticado → Servidor TLS | Canal cifrado con datos de aplicación | tls_version, peer, application_data | 🔒 confidencial | La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión. |
-| F03 | Handshake autenticado → Cliente TLS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Handshake<br/>&nbsp;"]
-  B["🛡️ Handshake autenticado<br/>versión, cadena, nombre"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Handshake autenticado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Cliente TLS
- participant B as Handshake autenticado
- participant C as Servidor TLS
- participant L as Registro protegido
- A->>B: F01 inicio de conexión TLS
- B->>B: Validar cadena, nombre, vigencia y política de confianza
- alt Autorizado
- B->>C: F02 canal cifrado con datos de aplicación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,6 +299,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Cliente TLS → Handshake autenticado | TLS 1.3 | server_name, supported_versions, key_share | 🔒 interno | El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave. |
+| F05 | Handshake autenticado → Certificado del servidor | Certificado | cadena, SAN, validez | 🔒 interno | Se rechaza un certificado vencido o de otra CA |
+| F06 | Handshake autenticado → Almacén de confianza | Comprobación de confianza | CA raíz, revocación | 🔒 interno | Solo CA del almacén permitido |
+| F07 | Handshake autenticado → Validación de nombre | Comprobación de nombre | host, SAN | 🔒 interno | Si el nombre no coincide se rechaza |
 | F02 | Handshake autenticado → Servidor TLS | Canal cifrado con datos de aplicación | tls_version, peer, application_data | 🔒 confidencial | La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión. |
 | F03 | Handshake autenticado → Cliente TLS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Handshake autenticado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

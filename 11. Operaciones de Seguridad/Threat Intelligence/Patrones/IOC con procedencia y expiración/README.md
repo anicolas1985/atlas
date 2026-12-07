@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** no se consumen indicadores externos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una lista pública incluye una dirección que pertenecía a un atacante hace dos años; hoy es de un servicio legítimo que usa toda la empresa. La herramienta defensiva la bloquea automáticamente sin vigencia ni origen, y se cae un servicio crítico.
 
 **La idea.** La curación comprueba el origen, la vigencia, el contexto y la licencia de redistribución de cada indicador. Los indicadores llevan fecha de validez y confianza; los vencidos o sin origen se excluyen. El bloqueo automático depende de una política aparte: confianza no es certeza.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se recibe el indicador de una fuente autorizada**
+
+Con su procedencia y un nivel de confianza.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FUE["Fuente de inteligencia autorizada<br/>&nbsp;"]
+  A["👤 Fuente de inteligencia autorizada<br/>indicadores sin validar"]
+ end
+ subgraph CTI["Curación CTI<br/>&nbsp;"]
+  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
+ end
+ A -->|"F01 · indicadores de la fuente"| B
+ B -->|"F03 · resultado"| A
+ style FUE fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style CTI fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1 o TAXII según la fuente | type, pattern, valid_from, confidence | 🔒 interno | El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza. |
+| F03 | Curación CTI → Fuente de inteligencia autorizada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se cura y se le pone fecha de expiración**
+
+El analista contrasta, asigna confianza y expiración.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CTI["Curación CTI<br/>&nbsp;"]
+  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
+  PRO[/"🧾 Procedencia y confianza"/]
+  EXP{{"⏳ Expiración del indicador"}}
+ end
+ B -->|"F05 · registrar procedencia"| PRO
+ B -->|"F06 · fijar expiración"| EXP
+ style CTI fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Curación CTI → Procedencia y confianza | Registro | fuente, confianza | 🔒 interno | Sin procedencia no se publica |
+| F06 | Curación CTI → Expiración del indicador | Evento programado | ioc, vencimiento | 🔒 interno | Todo indicador expira |
+
+**3. Se aplica y se retira**
+
+La herramienta defensiva lo usa mientras sea válido; los falsos positivos vuelven a la curación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CTI["Curación CTI<br/>&nbsp;"]
+  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
+ end
+ subgraph DEF["SIEM o herramienta defensiva<br/>&nbsp;"]
+  C[("⚙️ SIEM o herramienta defensiva<br/>respeta el TTL")]
+  FAL{{"🧯 Retroalimentación de falsos positivos"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · indicador curado"| C
+ C -->|"F07 · reportar falso positivo"| FAL
+ B -.->|"F04 · decisión y correlación"| L
+ style CTI fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style DEF fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | 🔒 interno | El consumidor respeta la vigencia y la política; no convierte confianza en certeza. |
+| F07 | SIEM o herramienta defensiva → Retroalimentación de falsos positivos | Retroalimentación | ioc, caso | 🔒 interno | El indicador se revisa o se retira |
+| F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟫 Terceros · 🟨 Gobierno y decisión · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Fuente de inteligencia autorizada<br/>indicadores sin validar
+ participant n_B as 🛡️ Curación CTI<br/>origen, vigencia, licencia
+ participant n_PRO as 🧾 Procedencia y confianza
+ participant n_EXP as ⏳ Expiración del indicador
+ participant n_C as ⚙️ SIEM o herramienta defensiva<br/>respeta el TTL
+ participant n_FAL as 🧯 Retroalimentación de falsos positivos
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se recibe el indicador de una fuente autorizada
+ n_A->>n_B: F01 · indicadores de la fuente
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_EXP: 2. Se cura y se le pone fecha de expiración
+ n_B->>n_PRO: F05 · registrar procedencia
+ n_B->>n_EXP: F06 · fijar expiración
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se aplica y se retira
+ n_B->>n_C: F02 · indicador curado
+ n_C->>n_FAL: F07 · reportar falso positivo
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La fuente entrega indicadores (F01) y la herramienta recibe los curados (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Fuente<br/>&nbsp;"]
-  A["👤 Fuente de inteligencia autorizada<br/>indicadores sin validar"]
- end
- subgraph DEC["Curación<br/>&nbsp;"]
-  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
- end
- subgraph DST["Herramienta defensiva<br/>&nbsp;"]
-  C[("⚙️ SIEM o herramienta defensiva<br/>respeta el TTL")]
- end
- A -->|"F01 · indicadores de la fuente"| B
- B -->|"F02 · indicador curado"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1 o TAXII según la fuente | type, pattern, valid_from, confidence | 🔒 interno | El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza. |
-| F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | 🔒 interno | El consumidor respeta la vigencia y la política; no convierte confianza en certeza. |
-| F03 | Curación CTI → Fuente de inteligencia autorizada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Curación<br/>&nbsp;"]
-  B["🛡️ Curación CTI<br/>origen, vigencia, licencia"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Fuente de inteligencia autorizada
- participant B as Curación CTI
- participant C as SIEM o herramienta defensiva
- participant L as Registro protegido
- A->>B: F01 indicadores STIX/TAXII
- B->>B: Comprobar origen, vigencia, contexto y autorización de redistribución
- alt Autorizado
- B->>C: F02 indicador curado con vigencia
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,7 +287,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Fuente de inteligencia autorizada → Curación CTI | STIX 2.1 o TAXII según la fuente | type, pattern, valid_from, confidence | 🔒 interno | El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza. |
+| F05 | Curación CTI → Procedencia y confianza | Registro | fuente, confianza | 🔒 interno | Sin procedencia no se publica |
+| F06 | Curación CTI → Expiración del indicador | Evento programado | ioc, vencimiento | 🔒 interno | Todo indicador expira |
 | F02 | Curación CTI → SIEM o herramienta defensiva | Indicador curado | indicator_ref, action, valid_until, source_ref | 🔒 interno | El consumidor respeta la vigencia y la política; no convierte confianza en certeza. |
+| F07 | SIEM o herramienta defensiva → Retroalimentación de falsos positivos | Retroalimentación | ioc, caso | 🔒 interno | El indicador se revisa o se retira |
 | F03 | Curación CTI → Fuente de inteligencia autorizada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -1,9 +1,9 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Fuente de personas",
-      "tipo": "no_confiable",
+      "id": "RH",
+      "nombre": "Fuente autoritativa de personas",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "A",
@@ -12,31 +12,46 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Orquestación",
+      "id": "IAM",
+      "nombre": "Orquestador IAM",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Orquestador IAM<br/>origen, orden, idempotencia"
+        },
+        {
+          "id": "REG",
+          "nombre": "📋 Reglas de ciclo de vida<br/>entrada · cambio · baja",
+          "forma": "doc"
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobación de cambios sensibles",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Aplicación destino",
+      "id": "APP",
+      "nombre": "Aplicaciones (SCIM)",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Aplicación SCIM<br/>cuenta y sesiones",
           "forma": "datos"
+        },
+        {
+          "id": "SES",
+          "nombre": "🔌 Sesiones y tokens activos",
+          "forma": "datos"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +68,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "evento de alta, cambio o baja",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Evento autenticado y reconciliación",
       "campos": "person_id, event_id, employment_status, effective_at",
       "clasificacion": "🔒 interno; datos personales mínimos",
       "validacion": "El orquestador verifica el origen, el orden de los eventos, la identidad única y el mapeo de cuenta.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +92,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "REG",
+      "etiqueta": "resolver reglas del evento",
+      "vista": "apr",
+      "interfaz": "Consulta de reglas",
+      "campos": "evento, atributos, aplicaciones",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un evento sin regla no se ejecuta",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "cambio sensible: pedir aprobación",
+      "vista": "apr",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "person_ref, cambio",
+      "clasificacion": "🔒 interno",
+      "validacion": "La aprobación la da un rol distinto al solicitante",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "cambio en la cuenta por SCIM",
-      "vista": "principal",
+      "vista": "scim",
       "interfaz": "HTTPS SCIM PATCH sobre el usuario",
       "campos": "op, path, value, externalId",
       "clasificacion": "🔒 confidencial (identidad de persona)",
       "validacion": "El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +148,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "SES",
+      "etiqueta": "bloquear sesiones y tokens en la baja",
+      "vista": "scim",
+      "interfaz": "Revocación",
+      "campos": "subject, sesiones",
+      "clasificacion": "🔒 interno",
+      "validacion": "La baja se verifica por aplicación",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +183,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "scim",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +216,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La fuente emite el evento (F01); el orquestador lo valida y lo propaga a la aplicación (F02) y confirma el resultado (F03)."
+      "id": "ing",
+      "titulo": "1. La fuente de personas informa un evento",
+      "texto": "Alta, cambio o baja llegan firmados desde la fuente autoritativa."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "apr",
+      "titulo": "2. El orquestador aplica las reglas",
+      "texto": "Reglas por evento; los cambios sensibles piden aprobación."
+    },
+    {
+      "id": "scim",
+      "titulo": "3. Se provisiona y se da de baja en cada aplicación",
+      "texto": "Operaciones SCIM; en la baja también se cierran sesiones y tokens."
     }
   ]
 }

@@ -1,30 +1,38 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Administrador",
+      "id": "ADM",
+      "nombre": "Administrador de virtualización",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Administrador de virtualización<br/>opera la virtualización"
+        },
+        {
+          "id": "BAS",
+          "nombre": "🏰 Host de salto"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Consola y firewall",
-      "tipo": "identidad",
+      "id": "GES",
+      "nombre": "Plano de gestión (red separada)",
+      "tipo": "recuperacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación"
+        },
+        {
+          "id": "MFA",
+          "nombre": "🔑 MFA y roles"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Hipervisor",
+      "id": "HIP",
+      "nombre": "Hipervisor y VM",
       "tipo": "aplicacion",
       "nodos": [
         {
@@ -36,7 +44,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +57,40 @@
   ],
   "flujos": [
     {
-      "id": "F01",
+      "id": "F05",
       "de": "A",
+      "a": "BAS",
+      "etiqueta": "conexión de administración",
+      "vista": "ac",
+      "interfaz": "Acceso administrativo",
+      "campos": "identidad, destino",
+      "validacion": "Solo desde la red de gestión",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "BAS",
+      "a": "MFA",
+      "etiqueta": "autenticar con MFA",
+      "vista": "ac",
+      "tipo": "identidad",
+      "interfaz": "Autenticación fuerte",
+      "campos": "identidad, MFA",
+      "validacion": "Sesión con MFA reciente",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F01",
+      "de": "BAS",
       "a": "B",
       "etiqueta": "sesión de consola",
-      "vista": "principal",
+      "vista": "ge",
       "interfaz": "Consola HTTPS desde la red de gestión",
       "campos": "subject, operation, cluster, source_zone",
       "clasificacion": "🔒 interno",
       "validacion": "El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +110,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "operación en el hipervisor",
-      "vista": "principal",
+      "vista": "hip",
       "interfaz": "API del hipervisor",
       "campos": "vm_id, operation, session_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +142,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
-      "a": "A",
+      "a": "BAS",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ge",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "hip",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El administrador entra por la red de gestión (F01) y la consola opera sobre el hipervisor (F02)."
+      "id": "ac",
+      "titulo": "1. El administrador entra por el host de salto",
+      "texto": "Solo desde la red de administración y con MFA."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ge",
+      "titulo": "2. La consola decide por rol",
+      "texto": "El firewall de gestión admite solo la consola y los puertos de gestión."
+    },
+    {
+      "id": "hip",
+      "titulo": "3. Se opera el hipervisor",
+      "texto": "La gestión del hipervisor no es alcanzable desde la red de las VM ni de usuarios."
     }
   ]
 }

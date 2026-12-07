@@ -1,44 +1,58 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Equipo",
+      "id": "EQ",
+      "nombre": "Equipo de producto",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Equipo de arquitectura<br/>propone el cambio"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Revisión",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Registro ADR",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Registro ADR<br/>decisión versionada",
+          "id": "GIT",
+          "nombre": "🌿 Repositorio Git<br/>rama protegida",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "CI",
+      "nombre": "Controles automáticos",
+      "tipo": "borde",
       "nodos": [
+        {
+          "id": "CHK",
+          "nombre": "🤖 Verificación de CI<br/>ADR y DFD presentes"
+        }
+      ]
+    },
+    {
+      "id": "REV",
+      "nombre": "Revisión de seguridad",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"
+        },
+        {
+          "id": "TM",
+          "nombre": "🧭 Modelo de amenazas<br/>DFD por límite de confianza",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro de decisiones",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro ADR<br/>decisión versionada",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +63,39 @@
   ],
   "flujos": [
     {
-      "id": "F01",
+      "id": "F05",
       "de": "A",
+      "a": "GIT",
+      "etiqueta": "commit con ADR y DFD",
+      "vista": "propuesta",
+      "interfaz": "Pull request",
+      "campos": "adr_id, diagram_ref, boundary",
+      "clasificacion": "🔒 interno",
+      "validacion": "La rama protegida exige verificación y revisión antes de integrar",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "GIT",
+      "a": "CHK",
+      "etiqueta": "disparar verificación",
+      "vista": "propuesta",
+      "interfaz": "Webhook de CI",
+      "campos": "commit, rutas modificadas",
+      "clasificacion": "🔒 interno",
+      "validacion": "El CI detecta cambios de límite sin ADR y bloquea",
+      "confidencial": false
+    },
+    {
+      "id": "F01",
+      "de": "GIT",
       "a": "B",
       "etiqueta": "propuesta de cambio",
-      "vista": "principal",
+      "vista": "propuesta",
       "interfaz": "Pull request de documentos y diagrama",
       "campos": "system_id, diagram_ref, boundary, alternative",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor verifica límites, datos, dependencias, controles y alternativas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +115,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "TM",
+      "etiqueta": "contrastar DFD y alternativas",
+      "vista": "decision",
+      "interfaz": "Revisión de modelo",
+      "campos": "DFD, amenazas, alternativas",
+      "clasificacion": "🔒 interno",
+      "validacion": "El revisor confirma datos, dependencias y controles",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "registro de decisión",
-      "vista": "principal",
+      "vista": "decision",
       "interfaz": "Merge de ADR versionado",
       "campos": "adr_id, status, decision, residual_risk",
       "clasificacion": "🔒 interno",
       "validacion": "El repositorio exige aprobación por rol y preserva las decisiones reemplazadas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +159,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "decision",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +182,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "registro",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +215,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El equipo propone (F01) y la revisión aprueba y registra el ADR (F02)."
+      "id": "propuesta",
+      "titulo": "1. Se propone el cambio con su ADR y su DFD",
+      "texto": "El equipo sube el ADR y el diagrama de flujo de datos; la verificación automática comprueba que existan y que el cambio de límite de confianza esté declarado."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "decision",
+      "titulo": "2. La revisión de seguridad decide",
+      "texto": "La revisión contrasta el DFD con los controles y las alternativas y aprueba por rol; nadie aprueba su propio cambio."
+    },
+    {
+      "id": "registro",
+      "titulo": "3. La decisión queda versionada",
+      "texto": "El ADR pasa a aprobado, las decisiones anteriores quedan como reemplazadas y todo se registra."
     }
   ]
 }

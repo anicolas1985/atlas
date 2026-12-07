@@ -1,7 +1,7 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "DEV",
       "nombre": "Desarrollador",
       "tipo": "no_confiable",
       "nodos": [
@@ -12,33 +12,35 @@
       ]
     },
     {
-      "id": "DEC",
+      "id": "GIT",
       "nombre": "Servicio Git",
-      "tipo": "identidad",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Servicio Git<br/>reglas de la rama"
+        },
+        {
+          "id": "CHK",
+          "nombre": "🤖 Verificaciones requeridas",
+          "forma": "decision"
+        },
+        {
+          "id": "OWN",
+          "nombre": "👥 CODEOWNERS<br/>revisión independiente"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "RAM",
       "nombre": "Rama protegida",
-      "tipo": "aplicacion",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Rama protegida<br/>solo cambios revisados",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +55,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "push o pull request",
-      "vista": "principal",
+      "vista": "pr",
       "interfaz": "HTTPS o SSH autenticado",
       "campos": "actor, branch, commit, pr_id",
       "clasificacion": "🔒 interno",
       "validacion": "El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +79,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CHK",
+      "etiqueta": "verificaciones requeridas",
+      "vista": "rev",
+      "interfaz": "Estado de verificación",
+      "campos": "checks, resultado",
+      "validacion": "Todas deben pasar",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "OWN",
+      "etiqueta": "solicitar revisión del dueño",
+      "vista": "rev",
+      "interfaz": "Solicitud de revisión",
+      "campos": "rutas, revisores",
+      "validacion": "El autor no puede aprobar su cambio",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "fusión autorizada",
-      "vista": "principal",
+      "vista": "mer",
       "interfaz": "Fusión autorizada",
       "campos": "target_branch, commit, review_ref, checks",
       "clasificacion": "🔒 interno",
       "validacion": "El repositorio verifica una revisión válida y que no haya evasión no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +135,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "pr",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +158,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "mer",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +191,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El desarrollador propone el cambio (F01) y el servicio fusiona solo si cumple las reglas (F02)."
+      "id": "pr",
+      "titulo": "1. El desarrollador abre un pull request",
+      "texto": "El cambio llega por pull request; no se escribe directo en la rama protegida."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "rev",
+      "titulo": "2. Verificaciones y revisión independiente",
+      "texto": "Las verificaciones deben pasar y la revisión la hace alguien distinto al autor."
+    },
+    {
+      "id": "mer",
+      "titulo": "3. Se integra con trazabilidad",
+      "texto": "Solo se integra si todo está en verde; el historial no se reescribe."
     }
   ]
 }

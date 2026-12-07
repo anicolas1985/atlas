@@ -1,7 +1,7 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "INV",
       "nombre": "Inventario cloud",
       "tipo": "no_confiable",
       "nodos": [
@@ -12,33 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Evaluador",
-      "tipo": "identidad",
+      "id": "EVA",
+      "nombre": "Evaluador de postura",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Evaluador de postura<br/>línea base, cobertura"
+        },
+        {
+          "id": "BAS",
+          "nombre": "📐 Línea base de configuración",
+          "forma": "doc"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepciones vigentes",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backlog",
-      "tipo": "aplicacion",
+      "id": "BAC",
+      "nombre": "Backlog de remediación",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Backlog de remediación<br/>dueño y cierre verificado",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "RET",
+          "nombre": "🔁 Reevaluación de cierre",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "estado de los recursos",
-      "vista": "principal",
+      "vista": "inv",
       "interfaz": "API de lectura autenticada",
       "campos": "resource_id, setting, observed, observed_at",
       "clasificacion": "🔒 interno",
       "validacion": "El evaluador verifica cuenta, cobertura y línea base aplicable, e identifica al dueño.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -78,19 +85,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "BAS",
+      "etiqueta": "comparar con la línea base",
+      "vista": "eva",
+      "interfaz": "Comparación",
+      "campos": "recurso, control",
+      "validacion": "Cada diferencia se clasifica",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "EXC",
+      "etiqueta": "¿excepción vigente?",
+      "vista": "eva",
+      "interfaz": "Consulta de excepción",
+      "campos": "control, vencimiento",
+      "validacion": "Una excepción vencida es drift",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "hallazgo y cierre",
-      "vista": "principal",
+      "vista": "cie",
       "interfaz": "Hallazgo versionado",
       "campos": "finding_id, resource_id, expected, observed, status",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño corrige mediante un cambio autorizado; el evaluador vuelve a consultar la configuración.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "RET",
+      "etiqueta": "solicitar reevaluación",
+      "vista": "cie",
+      "interfaz": "Evaluación",
+      "campos": "recurso, control",
+      "validacion": "El cierre exige que la reevaluación pase",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "inv",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "cie",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El inventario reporta (F01) y el evaluador abre o cierra hallazgos (F02)."
+      "id": "inv",
+      "titulo": "1. Se lee el estado real",
+      "texto": "El inventario entrega la configuración actual de los recursos."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. Se compara con la línea base",
+      "texto": "El evaluador marca desviaciones y distingue excepciones vigentes de drift."
+    },
+    {
+      "id": "cie",
+      "titulo": "3. Se cierra solo con reevaluación",
+      "texto": "Una desviación se remedia y el cierre exige una reevaluación que pase."
     }
   ]
 }

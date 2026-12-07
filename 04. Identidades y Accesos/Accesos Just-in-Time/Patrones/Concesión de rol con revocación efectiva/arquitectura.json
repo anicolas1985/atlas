@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Solicitud",
+      "id": "SOL",
+      "nombre": "Solicitante",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,51 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Decisión y concesión",
-      "tipo": "identidad",
+      "id": "IGA",
+      "nombre": "Plano de gobierno de acceso",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobador del dueño<br/>del recurso",
+          "forma": "actor"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política de roles elegibles<br/>duración máxima",
+          "forma": "doc"
         }
       ]
     },
     {
       "id": "DST",
-      "nombre": "Recurso protegido",
+      "nombre": "Sistema de destino",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Sistema de destino<br/>rol y sesiones",
           "forma": "datos"
+        },
+        {
+          "id": "REV",
+          "nombre": "⏱️ Temporizador de revocación",
+          "forma": "decision"
+        },
+        {
+          "id": "SES",
+          "nombre": "🔌 Sesiones y tokens activos",
+          "forma": "datos"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +73,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de rol",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Solicitud autenticada",
       "campos": "request_id, subject, role, resource, duration_seconds, task_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El motor verifica la tarea, el rol pedido, la aprobación, el límite de duración y los conflictos de permisos.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +97,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "validar rol elegible y duración",
+      "vista": "sol",
+      "interfaz": "Consulta de política",
+      "campos": "role, duración, justificación",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza un rol no elegible o una duración mayor al máximo",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "pedir aprobación",
+      "vista": "sol",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "request_id, rol, recurso",
+      "clasificacion": "🔒 interno",
+      "validacion": "El aprobador no puede ser el solicitante",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "concesión con vencimiento",
-      "vista": "principal",
+      "vista": "con",
       "interfaz": "API de administración autenticada",
       "campos": "grant_id, subject, role, expires_at",
       "clasificacion": "🔒 interno",
       "validacion": "El destino confirma la creación y el retiro; las sesiones activas se verifican por separado.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +153,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "REV",
+      "etiqueta": "programar fin de la asignación",
+      "vista": "rev",
+      "interfaz": "Evento programado",
+      "campos": "assignment_id, fin",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda asignación tiene fecha de fin",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "REV",
+      "a": "SES",
+      "etiqueta": "cerrar sesiones y tokens",
+      "vista": "rev",
+      "interfaz": "Revocación",
+      "campos": "subject, sesiones, tokens",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se verifica que no queden sesiones activas con el rol",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +200,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y concesión",
-      "vista": "evidencia",
+      "vista": "rev",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +233,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El solicitante pide el rol (F01); el motor valida y concede con vencimiento (F02) y responde sin detalles internos (F03)."
+      "id": "sol",
+      "titulo": "1. Se solicita y se aprueba",
+      "texto": "El solicitante pide un rol elegible con justificación; la política limita rol y duración y el dueño del recurso aprueba."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "con",
+      "titulo": "2. Se concede por tiempo limitado",
+      "texto": "El motor crea la asignación con fecha de fin y la entrega al sistema de destino."
+    },
+    {
+      "id": "rev",
+      "titulo": "3. Vence y se revoca de forma efectiva",
+      "texto": "Al vencer, además de quitar el rol se cierran sesiones y tokens ya emitidos y se verifica."
     }
   ]
 }

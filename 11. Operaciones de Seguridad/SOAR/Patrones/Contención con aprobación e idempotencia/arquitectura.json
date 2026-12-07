@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Alerta",
+      "id": "ALE",
+      "nombre": "Alerta confirmada",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,40 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Orquestador",
-      "tipo": "identidad",
+      "id": "SOA",
+      "nombre": "Orquestador SOAR",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobación humana"
+        },
+        {
+          "id": "IDM",
+          "nombre": "🔁 Clave de idempotencia",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "EDR",
+      "id": "EDR",
+      "nombre": "Consola EDR",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Consola EDR<br/>aplica y confirma",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "REV",
+          "nombre": "↩️ Reversión de la contención",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +60,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "caso y acción solicitada",
-      "vista": "principal",
+      "vista": "alr",
       "interfaz": "Webhook autenticado del caso",
       "campos": "case_id, asset_id, action, approval_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +84,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "pedir aprobación",
+      "vista": "apr",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "acción, activo, impacto",
+      "validacion": "Solo aprueba un humano autorizado",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "IDM",
+      "etiqueta": "registrar clave de idempotencia",
+      "vista": "apr",
+      "interfaz": "Registro",
+      "campos": "action_id",
+      "validacion": "Una acción repetida no se ejecuta otra vez",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "acción en el EDR",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "API autenticada del EDR",
       "campos": "action_id, device_id, action",
       "clasificacion": "🔒 confidencial",
       "validacion": "El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +140,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "REV",
+      "etiqueta": "reversión disponible",
+      "vista": "eje",
+      "interfaz": "Orden de reversión",
+      "campos": "action_id, activo",
+      "validacion": "La reversión se prueba",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "alr",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +175,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "eje",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +208,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La alerta llega al orquestador (F01) y este ejecuta la acción en el EDR (F02)."
+      "id": "alr",
+      "titulo": "1. Se confirma la alerta",
+      "texto": "Un analista confirma la detección antes de actuar."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "apr",
+      "titulo": "2. Se aprueba y se evita duplicar",
+      "texto": "Las acciones destructivas piden aprobación; la clave de idempotencia evita ejecutarlas dos veces."
+    },
+    {
+      "id": "eje",
+      "titulo": "3. Se ejecuta y se puede revertir",
+      "texto": "La consola EDR ejecuta; toda contención tiene una reversión probada."
     }
   ]
 }

@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** no hay incidentes activos ni activos aislables.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo aísla de la red el servidor de bases de datos de producción creyendo que es el origen del incidente. El servicio de facturación cae. Como el aislamiento cortó también el canal de gestión, nadie puede revertirlo sin ir al centro de datos.
 
 **La idea.** El coordinador autoriza una acción por caso y con alcance definido. El operador verifica la identidad del activo, el impacto y la autorización; ejecuta el aislamiento preservando el canal de gestión y con una reversión predefinida. Después se verifica que la propagación cesó antes de pasar a erradicar.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El coordinador autoriza la acción**
+
+La orden indica activo, alcance y plan de reversión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Coordinación del incidente<br/>&nbsp;"]
+  A["👤 Coordinador de incidente<br/>autoriza la acción"]
+ end
+ subgraph OPE["Operador de contención<br/>&nbsp;"]
+  B["🛡️ Operador de contención"]
+  IMP{{"📏 Evaluación de impacto y alcance"}}
+ end
+ A -->|"F01 · orden de contención"| B
+ B -->|"F05 · evaluar impacto y alcance"| IMP
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style OPE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Coordinador de incidente → Operador de contención | Orden autorizada | incident_id, asset_id, action, approval_ref, rollback_ref | 🔒 interno | El operador verifica la identidad del activo, el impacto, el alcance y la autorización. |
+| F05 | Operador de contención → Evaluación de impacto y alcance | Evaluación | activo, dependencias | 🔒 interno | Se documenta qué se interrumpe |
+
+**2. Se aísla y se verifica**
+
+El operador aísla la red, preserva la gestión y confirma que el aislamiento es efectivo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph OPE["Operador de contención<br/>&nbsp;"]
+  B["🛡️ Operador de contención"]
+ end
+ subgraph ACT["Activo afectado<br/>&nbsp;"]
+  C[("💻 Activo aislado<br/>con gestión preservada")]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · aislamiento y verificación"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style OPE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style ACT fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Operador de contención → Activo aislado | API de control y verificación | asset_id, isolation_state, action_id | 🔒 interno | El equipo verifica que la propagación cesó y que el canal de gestión funciona. |
+| F04 | Operador de contención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+**3. Se revierte con control**
+
+El aislamiento se retira solo con orden expresa y verificación posterior.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Coordinación del incidente<br/>&nbsp;"]
+  A["👤 Coordinador de incidente<br/>autoriza la acción"]
+ end
+ subgraph OPE["Operador de contención<br/>&nbsp;"]
+  B["🛡️ Operador de contención"]
+  REV[/"↩️ Plan de reversión"/]
+ end
+ B -->|"F06 · registrar plan de reversión"| REV
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style OPE fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Operador de contención → Plan de reversión | Plan | pasos, responsable | 🔒 interno | Toda contención se puede revertir |
+| F03 | Operador de contención → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Coordinador de incidente<br/>autoriza la acción
+ participant n_B as 🛡️ Operador de contención
+ participant n_IMP as 📏 Evaluación de impacto y alcance
+ participant n_REV as ↩️ Plan de reversión
+ participant n_C as 💻 Activo aislado<br/>con gestión preservada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_IMP: 1. El coordinador autoriza la acción
+ n_A->>n_B: F01 · orden de contención
+ n_B->>n_IMP: F05 · evaluar impacto y alcance
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_L: 2. Se aísla y se verifica
+ n_B->>n_C: F02 · aislamiento y verificación
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+ rect rgb(255,244,229)
+ Note over n_A,n_REV: 3. Se revierte con control
+ n_B->>n_REV: F06 · registrar plan de reversión
+ n_B->>n_A: F03 · resultado
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +264,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El coordinador ordena (F01) y el operador aísla y verifica (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Coordinador<br/>&nbsp;"]
-  A["👤 Coordinador de incidente<br/>autoriza la acción"]
- end
- subgraph DEC["Operador<br/>&nbsp;"]
-  B["🛡️ Operador de contención<br/>identidad, impacto, alcance"]
- end
- subgraph DST["Activo afectado<br/>&nbsp;"]
-  C[("⚙️ Activo afectado<br/>aislado con gestión preservada")]
- end
- A -->|"F01 · orden de contención"| B
- B -->|"F02 · aislamiento y verificación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Coordinador de incidente → Operador de contención | Orden autorizada | incident_id, asset_id, action, approval_ref, rollback_ref | 🔒 interno | El operador verifica la identidad del activo, el impacto, el alcance y la autorización. |
-| F02 | Operador de contención → Activo afectado | API de control y verificación | asset_id, isolation_state, action_id | 🔒 interno | El equipo verifica que la propagación cesó y que el canal de gestión funciona. |
-| F03 | Operador de contención → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Operador<br/>&nbsp;"]
-  B["🛡️ Operador de contención<br/>identidad, impacto, alcance"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Operador de contención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Coordinador de incidente
- participant B as Operador de contención
- participant C as Activo afectado
- participant L as Registro protegido
- A->>B: F01 orden autorizada
- B->>B: Verificar identidad del activo, impacto, alcance y autorización
- alt Autorizado
- B->>C: F02 aislamiento y verificación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,7 +288,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Coordinador de incidente → Operador de contención | Orden autorizada | incident_id, asset_id, action, approval_ref, rollback_ref | 🔒 interno | El operador verifica la identidad del activo, el impacto, el alcance y la autorización. |
-| F02 | Operador de contención → Activo afectado | API de control y verificación | asset_id, isolation_state, action_id | 🔒 interno | El equipo verifica que la propagación cesó y que el canal de gestión funciona. |
+| F05 | Operador de contención → Evaluación de impacto y alcance | Evaluación | activo, dependencias | 🔒 interno | Se documenta qué se interrumpe |
+| F02 | Operador de contención → Activo aislado | API de control y verificación | asset_id, isolation_state, action_id | 🔒 interno | El equipo verifica que la propagación cesó y que el canal de gestión funciona. |
+| F06 | Operador de contención → Plan de reversión | Plan | pasos, responsable | 🔒 interno | Toda contención se puede revertir |
 | F03 | Operador de contención → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Operador de contención → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

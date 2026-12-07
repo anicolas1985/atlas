@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Solicitante",
+      "id": "SOL",
+      "nombre": "Solicitante de recurso",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,18 +12,28 @@
       ]
     },
     {
-      "id": "DEC",
+      "id": "MOT",
       "nombre": "Motor de políticas",
-      "tipo": "identidad",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Motor de políticas<br/>regla versionada y probada"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política declarativa versionada",
+          "forma": "doc"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepción acotada",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "PUN",
       "nombre": "Punto de aplicación",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +41,7 @@
           "id": "C",
           "nombre": "⚙️ Punto de aplicación<br/>bloquea o admite",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +56,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "objeto y contexto",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "JSON del objeto y su contexto",
       "campos": "kind, public_access, namespace, policy_version",
       "clasificacion": "🔒 interno",
       "validacion": "El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +80,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "leer política versionada",
+      "vista": "eva",
+      "interfaz": "Lectura de política",
+      "campos": "policy_version",
+      "validacion": "Solo políticas aprobadas",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "EXC",
+      "etiqueta": "buscar excepción vigente",
+      "vista": "eva",
+      "interfaz": "Consulta de excepción",
+      "campos": "recurso, alcance",
+      "validacion": "Excepción vencida: no aplica",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "decisión",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "Respuesta de decisión",
       "campos": "allow, reason, policy_version",
       "clasificacion": "🔒 interno",
       "validacion": "El punto de aplicación bloquea el cambio y registra la correlación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +136,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +159,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "apl",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +192,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El solicitante propone (F01) y el punto de aplicación obedece la decisión (F02)."
+      "id": "sol",
+      "titulo": "1. Se solicita crear o cambiar un recurso",
+      "texto": "El solicitante envía la definición del recurso al punto de aplicación."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. El motor evalúa la política",
+      "texto": "Compara la definición con la política versionada y las excepciones vigentes."
+    },
+    {
+      "id": "apl",
+      "titulo": "3. El punto de aplicación obedece",
+      "texto": "Admite o rechaza y devuelve el motivo."
     }
   ]
 }

@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** se trata de un incidente real (otro proceso), o de un escaneo automatizado rutinario ya cubierto por el programa de vulnerabilidades.
 
-## El recorrido de un ejercicio de seguridad ofensiva autorizado
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo externo prueba el portal de clientes un viernes. Sin límites claros, un escaneo agresivo tumba la base de datos; sin una persona de contacto, el SOC lo trata como un ataque real y bloquea a media empresa; y al final del ejercicio quedan cuentas de prueba y datos copiados en el portátil del proveedor.
 
 **La idea.** Nada empieza sin una autorización escrita con alcance, ventana, reglas de actuación y contactos. Hay una parada de emergencia que cualquiera puede activar, la evidencia se trata como dato sensible y el ejercicio termina con limpieza, informe y lecciones para la defensa.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se solicita y se autoriza**
+
+El patrocinador pide; la autoridad aprueba alcance, ventana y reglas.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
+  P(["🧑‍💼 Patrocinador"])
+  A{{"✅ Autoridad de aprobación"}}
+ end
+ subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
+  E["🧑‍💻 Equipo del ejercicio<br/>reglas de actuación"]
+ end
+ P -->|"F01 · solicitud del ejercicio"| A
+ A -->|"F02 · autorización y reglas de actuación 🔒"| E
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Patrocinador → Autoridad de aprobación | Solicitud | objetivo, alcance, ventana | 🔒 interno | Sin alcance escrito no hay ejercicio |
+| F02 | Autoridad de aprobación → Equipo del ejercicio | Autorización | reglas, límites | 🔒 interno | Se firma antes de actuar |
+
+**2. Se ejecuta dentro del alcance**
+
+Se avisa a la defensa y se actúa solo sobre sistemas en alcance, con parada disponible.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
+  E["🧑‍💻 Equipo del ejercicio<br/>reglas de actuación"]
+ end
+ subgraph DEF["Defensa<br/>&nbsp;"]
+  D(["🛡️ SOC y contactos de parada"])
+ end
+ subgraph ALC["Alcance autorizado<br/>&nbsp;"]
+  S["🎯 Sistemas en alcance"]
+ end
+ E -->|"F03 · aviso de inicio y parada"| D
+ E -->|"F04 · actividad dentro del alcance 🔒"| S
+ style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DEF fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ style ALC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Equipo del ejercicio → SOC y contactos de parada | Aviso | ventana, contactos | 🔒 interno | La parada tiene precedencia |
+| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad | objetivo, acciones | 🔒 sistemas de negocio | Fuera de alcance, se detiene |
+
+**3. Se registra y se aprende**
+
+Toda evidencia se protege; el informe vuelve al patrocinador.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
+  P(["🧑‍💼 Patrocinador"])
+ end
+ subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
+  E["🧑‍💻 Equipo del ejercicio<br/>reglas de actuación"]
+ end
+ subgraph EVI["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro y evidencia")]
+ end
+ E -.->|"F05 · evidencia protegida 🔒"| L
+ E -->|"F06 · informe y lecciones"| P
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Equipo del ejercicio → Registro y evidencia | Registro | acciones, resultados | 🔒 evidencia sensible | Evidencia con hash |
+| F06 | Equipo del ejercicio → Patrocinador | Informe | hallazgos, lecciones | 🔒 interno | Sin datos sensibles innecesarios |
+
+_Zonas: 🟦 Identidad · 🟧 Borde · ⬜ Observabilidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor n_P as 🧑‍💼 Patrocinador
+ participant n_A as ✅ Autoridad de aprobación
+ participant n_E as 🧑‍💻 Equipo del ejercicio<br/>reglas de actuación
+ actor n_D as 🛡️ SOC y contactos de parada
+ participant n_S as 🎯 Sistemas en alcance
+ participant n_L as 🗄️ Registro y evidencia
+ rect rgb(224,242,254)
+ Note over n_P,n_E: 1. Se solicita y se autoriza
+ n_P->>n_A: F01 · solicitud del ejercicio
+ n_A->>n_E: F02 · autorización y reglas de actuación 🔒
+ end
+ rect rgb(236,253,245)
+ Note over n_E,n_S: 2. Se ejecuta dentro del alcance
+ n_E->>n_D: F03 · aviso de inicio y parada
+ n_E->>n_S: F04 · actividad dentro del alcance 🔒
+ end
+ rect rgb(255,244,229)
+ Note over n_P,n_L: 3. Se registra y se aprende
+ n_E-->>n_L: F05 · evidencia protegida 🔒
+ n_E->>n_P: F06 · informe y lecciones
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -149,115 +289,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas de responsabilidad. El ejercicio ocurre dentro del alcance autorizado; el resto del entorno no se toca.
-
-<!-- atlas:arquitectura -->
-**1. Antes de empezar**
-
-El patrocinador pide el ejercicio con objetivo, alcance y ventana (F01). Una autoridad independiente lo aprueba y emite las reglas de actuación (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
-  P(["🧑‍💼 Patrocinador"])
-  A{{"✅ Autoridad de aprobación"}}
- end
- subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
-  E["🧑‍💻 Equipo del ejercicio"]
- end
- P -->|"F01 · solicitud del ejercicio"| A
- A -->|"F02 · autorización y reglas de actuación 🔒"| E
- style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Patrocinador → Autoridad de aprobación | Solicitud formal | objetivo, alcance, ventana, riesgos previstos | 🔒 interno | Sin solicitud completa no hay revisión. |
-| F02 | Autoridad de aprobación → Equipo del ejercicio | Documento firmado | alcance explícito, ventana, acciones prohibidas, contactos, parada | 🔒 interno | El alcance es una lista; lo que no está en la lista está fuera. |
-
-**2. Durante y después**
-
-Se avisa a la defensa (F03), el equipo actúa dentro del alcance (F04), la evidencia se protege (F05) y se cierra con limpieza e informe (F06).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph GOB["Gobierno del ejercicio<br/>&nbsp;"]
-  P(["🧑‍💼 Patrocinador"])
- end
- subgraph EQP["Equipo del ejercicio<br/>&nbsp;"]
-  E["🧑‍💻 Equipo del ejercicio"]
- end
- subgraph DEF["Defensa<br/>&nbsp;"]
-  D(["🛡️ SOC y contactos de parada"])
- end
- subgraph ALC["Alcance autorizado<br/>&nbsp;"]
-  S["🎯 Sistemas en alcance"]
- end
- subgraph EVI["Evidencia protegida<br/>&nbsp;"]
-  L[("🗄️ Registro y evidencia")]
- end
- E -->|"F03 · aviso de inicio y parada"| D
- E -->|"F04 · actividad dentro del alcance 🔒"| S
- E -->|"F05 · evidencia protegida 🔒"| L
- E -->|"F06 · informe y lecciones"| P
- style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style EQP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style DEF fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- style ALC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
- linkStyle 3 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F03 | Equipo del ejercicio → SOC y contactos de parada | Canal de comunicación acordado | ventana, contacto de parada, orígenes esperados | 🔒 interno | La defensa sabe que existe el ejercicio, sin revelar más de lo necesario. |
-| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad de prueba | acciones del ejercicio dentro del alcance y la ventana | 🔒 sistemas de negocio | Acciones prohibidas excluidas; todo queda registrado. |
-| F05 | Equipo del ejercicio → Registro y evidencia | Canal protegido | capturas, registros de actividad, hallazgos | 🔒 evidencia sensible | Cifrada, con acceso restringido y retención definida. |
-| F06 | Equipo del ejercicio → Patrocinador | Informe formal | hallazgos, impacto, recomendaciones, limpieza realizada | 🔒 interno | Cierre con verificación de limpieza y lecciones para la defensa. |
-
-_Zonas: 🟦 Identidad · 🟧 Borde · ⬜ Observabilidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant P as Patrocinador del ejercicio
- participant A as Autoridad de aprobación
- participant E as Equipo del ejercicio
- participant D as Defensa y contactos
- participant S as Sistemas en alcance
- participant L as Registro y evidencia
- P->>A: F01 solicitud con objetivo, alcance y ventana
- A->>A: Revisar riesgo, alcance y reglas
- alt No aprobado
- A-->>P: Rechazo o ajuste
- else Aprobado y firmado
- A->>E: F02 autorización y reglas de actuación
- end
- E->>D: F03 aviso de inicio y contacto de parada
- E->>S: F04 actividad dentro del alcance y la ventana
- alt Parada de emergencia
- D-->>E: Detener
- end
- E->>L: F05 evidencia protegida
- E->>P: F06 informe, limpieza y lecciones
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -281,12 +312,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Patrocinador → Autoridad de aprobación | Solicitud formal | objetivo, alcance, ventana, riesgos previstos | 🔒 interno | Sin solicitud completa no hay revisión. |
-| F02 | Autoridad de aprobación → Equipo del ejercicio | Documento firmado | alcance explícito, ventana, acciones prohibidas, contactos, parada | 🔒 interno | El alcance es una lista; lo que no está en la lista está fuera. |
-| F03 | Equipo del ejercicio → SOC y contactos de parada | Canal de comunicación acordado | ventana, contacto de parada, orígenes esperados | 🔒 interno | La defensa sabe que existe el ejercicio, sin revelar más de lo necesario. |
-| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad de prueba | acciones del ejercicio dentro del alcance y la ventana | 🔒 sistemas de negocio | Acciones prohibidas excluidas; todo queda registrado. |
-| F05 | Equipo del ejercicio → Registro y evidencia | Canal protegido | capturas, registros de actividad, hallazgos | 🔒 evidencia sensible | Cifrada, con acceso restringido y retención definida. |
-| F06 | Equipo del ejercicio → Patrocinador | Informe formal | hallazgos, impacto, recomendaciones, limpieza realizada | 🔒 interno | Cierre con verificación de limpieza y lecciones para la defensa. |
+| F01 | Patrocinador → Autoridad de aprobación | Solicitud | objetivo, alcance, ventana | 🔒 interno | Sin alcance escrito no hay ejercicio |
+| F02 | Autoridad de aprobación → Equipo del ejercicio | Autorización | reglas, límites | 🔒 interno | Se firma antes de actuar |
+| F03 | Equipo del ejercicio → SOC y contactos de parada | Aviso | ventana, contactos | 🔒 interno | La parada tiene precedencia |
+| F04 | Equipo del ejercicio → Sistemas en alcance | Actividad | objetivo, acciones | 🔒 sistemas de negocio | Fuera de alcance, se detiene |
+| F05 | Equipo del ejercicio → Registro y evidencia | Registro | acciones, resultados | 🔒 evidencia sensible | Evidencia con hash |
+| F06 | Equipo del ejercicio → Patrocinador | Informe | hallazgos, lecciones | 🔒 interno | Sin datos sensibles innecesarios |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de la ficha de reglas de actuación (los valores son ficticios):

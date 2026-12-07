@@ -23,13 +23,143 @@
 
 **No lo uses (o adáptalo) cuando:** hay un solo control sencillo y no se admiten excepciones.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una vulnerabilidad bloqueante recibe una excepción «temporal» para cumplir un lanzamiento. Nadie la vuelve a revisar: dieciocho meses después sigue activa y cubre también versiones nuevas del componente, donde el problema empeoró.
 
 **La idea.** El motor de política recibe resultados íntegros, los evalúa con reglas versionadas y decide por digest. Una excepción solo cubre un hallazgo concreto, sobre un artefacto concreto y hasta una fecha; vencida, vuelve a bloquear.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Las herramientas entregan hallazgos**
+
+Escáneres y pruebas envían hallazgos con severidad y artefacto.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph HER["Herramientas de seguridad<br/>&nbsp;"]
+  A["👤 Herramientas de seguridad<br/>resultados a verificar"]
+ end
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>reglas versionadas y excepciones"]
+ end
+ A -->|"F01 · hallazgos y resultados"| B
+ B -->|"F03 · resultado"| A
+ style HER fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Herramientas de seguridad → Motor de políticas | JSON de hallazgos y resultados | finding_id, severity, exploitable, artifact_digest, test_status | 🔒 interno | El motor valida la integridad del resultado, la política, el riesgo y la excepción por digest. |
+| F03 | Motor de políticas → Herramientas de seguridad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El motor evalúa política y excepciones**
+
+Compara con la política versionada; una excepción aplica solo si está vigente y dentro de su alcance.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>reglas versionadas y excepciones"]
+  POL[/"📜 Política como código<br/>versionada"/]
+  EXC[/"📝 Excepción acotada<br/>dueño · alcance · vencimiento"/]
+ end
+ B -->|"F05 · cargar política versionada"| POL
+ B -->|"F06 · buscar excepción vigente"| EXC
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Motor de políticas → Política como código | Lectura de política | policy_version | 🔒 interno | Solo políticas aprobadas |
+| F06 | Motor de políticas → Excepción acotada | Consulta de excepciones | control, alcance, vencimiento | 🔒 interno | La excepción vencida no aplica |
+
+**3. Se decide la promoción**
+
+Bloquea, advierte o permite, y deja la regla y la excepción usadas.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>reglas versionadas y excepciones"]
+ end
+ subgraph PRO["Control de promoción<br/>&nbsp;"]
+  C[("⚙️ Control de promoción<br/>decisión por digest")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · decisión versionada"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style PRO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor de políticas → Control de promoción | Decisión versionada | decision_id, result, rule_id, exception_ref | 🔒 interno | El desplegador comprueba la decisión para el digest exacto y no acepta resultados de otro build. |
+| F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Herramientas de seguridad<br/>resultados a verificar
+ participant n_B as 🛡️ Motor de políticas<br/>reglas versionadas y excepciones
+ participant n_POL as 📜 Política como código<br/>versionada
+ participant n_EXC as 📝 Excepción acotada<br/>dueño · alcance · vencimiento
+ participant n_C as ⚙️ Control de promoción<br/>decisión por digest
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Las herramientas entregan hallazgos
+ n_A->>n_B: F01 · hallazgos y resultados
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_EXC: 2. El motor evalúa política y excepciones
+ n_B->>n_POL: F05 · cargar política versionada
+ n_B->>n_EXC: F06 · buscar excepción vigente
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se decide la promoción
+ n_B->>n_C: F02 · decisión versionada
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +257,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-Los resultados llegan al motor (F01) y la decisión va al control de promoción (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Herramientas<br/>&nbsp;"]
-  A["👤 Herramientas de seguridad<br/>resultados a verificar"]
- end
- subgraph DEC["Política<br/>&nbsp;"]
-  B["🛡️ Motor de políticas<br/>reglas versionadas y excepciones"]
- end
- subgraph DST["Promoción<br/>&nbsp;"]
-  C[("⚙️ Control de promoción<br/>decisión por digest")]
- end
- A -->|"F01 · hallazgos y resultados"| B
- B -->|"F02 · decisión versionada"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Herramientas de seguridad → Motor de políticas | JSON de hallazgos y resultados | finding_id, severity, exploitable, artifact_digest, test_status | 🔒 interno | El motor valida la integridad del resultado, la política, el riesgo y la excepción por digest. |
-| F02 | Motor de políticas → Control de promoción | Decisión versionada | decision_id, result, rule_id, exception_ref | 🔒 interno | El desplegador comprueba la decisión para el digest exacto y no acepta resultados de otro build. |
-| F03 | Motor de políticas → Herramientas de seguridad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Política<br/>&nbsp;"]
-  B["🛡️ Motor de políticas<br/>reglas versionadas y excepciones"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Herramientas de seguridad
- participant B as Motor de políticas
- participant C as Control de promoción
- participant L as Registro protegido
- A->>B: F01 hallazgos y resultados por digest
- B->>B: Validar integridad, política, riesgo y excepción por digest
- alt Autorizado
- B->>C: F02 decisión versionada para el digest
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,6 +281,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Herramientas de seguridad → Motor de políticas | JSON de hallazgos y resultados | finding_id, severity, exploitable, artifact_digest, test_status | 🔒 interno | El motor valida la integridad del resultado, la política, el riesgo y la excepción por digest. |
+| F05 | Motor de políticas → Política como código | Lectura de política | policy_version | 🔒 interno | Solo políticas aprobadas |
+| F06 | Motor de políticas → Excepción acotada | Consulta de excepciones | control, alcance, vencimiento | 🔒 interno | La excepción vencida no aplica |
 | F02 | Motor de políticas → Control de promoción | Decisión versionada | decision_id, result, rule_id, exception_ref | 🔒 interno | El desplegador comprueba la decisión para el digest exacto y no acepta resultados de otro build. |
 | F03 | Motor de políticas → Herramientas de seguridad | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

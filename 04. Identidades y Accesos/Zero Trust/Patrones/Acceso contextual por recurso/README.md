@@ -23,13 +23,219 @@
 
 **No lo uses (o adáptalo) cuando:** el recurso es público, o hay un único sistema aislado con pocos usuarios donde la complejidad no se justifica.
 
-## El recorrido de una solicitud de acceso
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona entra a la VPN con un portátil sin actualizar y, desde ahí, alcanza el sistema de nóminas igual que cualquier otro empleado: estar «dentro» dio acceso a todo. Cuando su sesión es robada, el atacante hereda esa confianza.
 
 **La idea.** Ninguna solicitud se confía por dónde viene. Un punto de decisión evalúa, para cada recurso, quién es, desde qué dispositivo, con qué señales de riesgo y qué sensibilidad tiene el recurso, y un punto de aplicación permite o niega. La decisión es corta, se vuelve a evaluar y queda registrada.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Quién es y con qué dispositivo**
+
+La persona se autentica con OIDC, PKCE y MFA; el dispositivo reporta su postura por un canal propio.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USR["Zona no confiable (cualquier red)<br/>&nbsp;"]
+  U(["👤 Persona<br/>sesión y navegador"])
+  DV["💻 Dispositivo<br/>agente de postura"]
+ end
+ subgraph IAM["Identidad<br/>&nbsp;"]
+  IDP["🔑 Proveedor de identidad<br/>OIDC · PKCE · MFA"]
+ end
+ subgraph SIG["Señales de confianza<br/>&nbsp;"]
+  MDM[("🧰 MDM / EDR<br/>estado del dispositivo")]
+ end
+ U -->|"F06 · login OIDC + PKCE + MFA"| IDP
+ IDP -->|"F07 · token de acceso corto (JWT) 🔒"| U
+ DV -.->|"F08 · postura: parche, cifrado, EDR"| MDM
+ style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style SIG fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Persona → Proveedor de identidad | Autorización OIDC (código + PKCE) | client_id, code_challenge, state, nonce | 🔒 interno | El proveedor valida credenciales, MFA y redirect URI exacto |
+| F07 | Proveedor de identidad → Persona | Respuesta de token | access_token (vida corta), id_token | 🔒 confidencial | El PEP validará firma, emisor, audiencia y expiración |
+| F08 | Dispositivo → MDM / EDR | Atestación de dispositivo | device_id, parche, cifrado, EDR activo | 🔒 interno | El MDM firma la atestación y fija su vigencia |
+
+**2. Cada solicitud se decide: PEP, PDP y señales**
+
+El punto de aplicación valida el token y pregunta al punto de decisión, que cruza identidad, postura del dispositivo y riesgo antes de responder.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph USR["Zona no confiable (cualquier red)<br/>&nbsp;"]
+  U(["👤 Persona<br/>sesión y navegador"])
+ end
+ subgraph IAM["Identidad<br/>&nbsp;"]
+  JW[/"📜 JWKS<br/>claves públicas"/]
+ end
+ subgraph SIG["Señales de confianza<br/>&nbsp;"]
+  MDM[("🧰 MDM / EDR<br/>estado del dispositivo")]
+  S[("📊 Motor de riesgo<br/>comportamiento · geografía")]
+ end
+ subgraph APL["Plano de control de acceso<br/>&nbsp;"]
+  PEP["🚪 Punto de aplicación (PEP)<br/>proxy de acceso"]
+  PDP{{"⚖️ Punto de decisión (PDP)<br/>política por recurso"}}
+ end
+ U -->|"F01 · solicitud de acceso 🔒"| PEP
+ PEP -.->|"F09 · validar firma del token"| JW
+ PEP -->|"F02 · consulta con identidad y contexto"| PDP
+ PDP -.->|"F03 · consultar postura vigente"| MDM
+ PDP -.->|"F10 · consultar riesgo de sesión"| S
+ PDP -->|"F11 · permitir · denegar · exigir MFA"| PEP
+ style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style SIG fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 4 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 5 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Persona → Punto de aplicación (PEP) | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
+| F09 | Punto de aplicación (PEP) → JWKS | Obtención de claves públicas | kid, JWKS | 🔒 interno | El PEP guarda en caché con expiración y rechaza kid desconocido |
+| F02 | Punto de aplicación (PEP) → Punto de decisión (PDP) | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
+| F03 | Punto de decisión (PDP) → MDM / EDR | Consulta a fuente de contexto | device_id, postura, antigüedad | 🔒 interno | El PDP descarta atestaciones vencidas |
+| F10 | Punto de decisión (PDP) → Motor de riesgo | Consulta de riesgo | subject, ip, geografía, nivel de riesgo | 🔒 interno | El PDP trata la ausencia de señal como riesgo, no como permiso |
+| F11 | Punto de decisión (PDP) → Punto de aplicación (PEP) | Decisión firmada | decision, reason_code, vigencia, policy_version | 🔒 interno | El PEP aplica solo decisiones vigentes y no cacheadas más allá de su vigencia |
+
+**3. Acceso mínimo y de corta vida**
+
+Solo se abre el recurso pedido, con sesión corta, y el backend recibe una identidad delegada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APL["Plano de control de acceso<br/>&nbsp;"]
+  PEP["🚪 Punto de aplicación (PEP)<br/>proxy de acceso"]
+ end
+ subgraph REC["Recursos protegidos<br/>&nbsp;"]
+  R["⚙️ Aplicación de nóminas<br/>sensibilidad alta"]
+  DB[("🗄️ Datos")]
+ end
+ PEP -->|"F04 · acceso al recurso 🔒"| R
+ R -->|"F12 · consulta con identidad delegada"| DB
+ style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style REC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Punto de aplicación (PEP) → Aplicación de nóminas | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
+| F12 | Aplicación de nóminas → Datos | Consulta autenticada | identidad delegada, consulta parametrizada | 🔒 interno | El backend aplica mínimo privilegio sobre la identidad recibida |
+
+**4. Qué queda registrado**
+
+Toda decisión y su motivo van a una zona de observabilidad separada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APL["Plano de control de acceso<br/>&nbsp;"]
+  PEP["🚪 Punto de aplicación (PEP)<br/>proxy de acceso"]
+  PDP{{"⚖️ Punto de decisión (PDP)<br/>política por recurso"}}
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 SIEM · registro de decisiones")]
+ end
+ PDP -.->|"F05 · decisión y motivo"| L
+ PEP -.->|"F13 · acceso permitido o negado"| L
+ style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Punto de decisión (PDP) → SIEM · registro de decisiones | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
+| F13 | Punto de aplicación (PEP) → SIEM · registro de decisiones | Evento de acceso | request_id, sujeto, recurso, resultado | 🔒 interno | Sin tokens ni datos de negocio |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · ⬜ Observabilidad · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor n_U as 👤 Persona<br/>sesión y navegador
+ participant n_DV as 💻 Dispositivo<br/>agente de postura
+ participant n_IDP as 🔑 Proveedor de identidad<br/>OIDC · PKCE · MFA
+ participant n_JW as 📜 JWKS<br/>claves públicas
+ participant n_MDM as 🧰 MDM / EDR<br/>estado del dispositivo
+ participant n_S as 📊 Motor de riesgo<br/>comportamiento · geografía
+ participant n_PEP as 🚪 Punto de aplicación (PEP)<br/>proxy de acceso
+ participant n_PDP as ⚖️ Punto de decisión (PDP)<br/>política por recurso
+ participant n_R as ⚙️ Aplicación de nóminas<br/>sensibilidad alta
+ participant n_DB as 🗄️ Datos
+ participant n_L as 📈 SIEM · registro de decisiones
+ rect rgb(224,242,254)
+ Note over n_U,n_MDM: 1. Quién es y con qué dispositivo
+ n_U->>n_IDP: F06 · login OIDC + PKCE + MFA
+ n_IDP->>n_U: F07 · token de acceso corto (JWT) 🔒
+ n_DV-->>n_MDM: F08 · postura: parche, cifrado, EDR
+ end
+ rect rgb(236,253,245)
+ Note over n_U,n_PDP: 2. Cada solicitud se decide: PEP, PDP y señales
+ n_U->>n_PEP: F01 · solicitud de acceso 🔒
+ n_PEP-->>n_JW: F09 · validar firma del token
+ n_PEP->>n_PDP: F02 · consulta con identidad y contexto
+ n_PDP-->>n_MDM: F03 · consultar postura vigente
+ n_PDP-->>n_S: F10 · consultar riesgo de sesión
+ n_PDP->>n_PEP: F11 · permitir · denegar · exigir MFA
+ end
+ rect rgb(255,244,229)
+ Note over n_PEP,n_DB: 3. Acceso mínimo y de corta vida
+ n_PEP->>n_R: F04 · acceso al recurso 🔒
+ n_R->>n_DB: F12 · consulta con identidad delegada
+ end
+ rect rgb(245,243,255)
+ Note over n_PEP,n_L: 4. Qué queda registrado
+ n_PDP-->>n_L: F05 · decisión y motivo
+ n_PEP-->>n_L: F13 · acceso permitido o negado
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -138,111 +344,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. El punto de decisión (qué se permite) y el de aplicación (quién lo ejecuta) están separados del recurso.
-
-<!-- atlas:arquitectura -->
-**1. Cómo se decide**
-
-La solicitud llega al punto de aplicación (F01), que consulta al punto de decisión (F02). Este reúne las señales de contexto (F03) y decide por recurso.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph USR["Usuario y dispositivo<br/>&nbsp;"]
-  U(["👤 Usuario y dispositivo"])
- end
- subgraph APL["Aplicación<br/>&nbsp;"]
-  PEP["🚪 Punto de aplicación<br/>permite o niega"]
- end
- subgraph DCS["Decisión<br/>&nbsp;"]
-  PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
-  S[("📡 Señales de contexto")]
- end
- U -->|"F01 · solicitud de acceso 🔒"| PEP
- PEP -->|"F02 · consulta con identidad y contexto"| PDP
- PDP -->|"F03 · estado del dispositivo y riesgo"| S
- style USR fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style DCS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Usuario y dispositivo → Punto de aplicación | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
-| F02 | Punto de aplicación → Punto de decisión | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
-| F03 | Punto de decisión → Señales de contexto | Consulta a fuentes de contexto | postura del dispositivo, nivel de riesgo | 🔒 interno | Una señal ausente no se asume como «cumple». |
-
-**2. Acceso y registro**
-
-Solo si se permite, el punto de aplicación abre el acceso al recurso (F04). Toda decisión queda registrada con su motivo (F05).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph APL["Aplicación<br/>&nbsp;"]
-  PEP["🚪 Punto de aplicación<br/>permite o niega"]
- end
- subgraph DCS["Decisión<br/>&nbsp;"]
-  PDP["⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"]
- end
- subgraph REC["Recurso<br/>&nbsp;"]
-  R["🗄️ Recurso protegido"]
- end
- subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
-  L[("📈 Registro protegido")]
- end
- PEP -->|"F04 · acceso al recurso 🔒"| R
- PDP -.->|"F05 · decisión y motivo"| L
- style APL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style DCS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style REC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Punto de aplicación → Recurso protegido | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
-| F05 | Punto de decisión → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
-
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant U as Usuario y dispositivo
- participant PEP as Punto de aplicación
- participant PDP as Punto de decisión
- participant S as Señales de contexto
- participant R as Recurso
- participant L as Registro
- U->>PEP: F01 solicitud de acceso al recurso
- PEP->>PDP: F02 consulta con identidad y contexto
- PDP->>S: F03 estado del dispositivo y riesgo
- S-->>PDP: Señales
- alt Contexto no cumple
- PDP-->>PEP: Denegar o exigir paso adicional
- PEP-->>U: Acceso denegado
- else Cumple
- PDP-->>PEP: Permitir con vigencia corta
- PEP->>R: F04 acceso al recurso
- R-->>U: Respuesta
- end
- PDP->>L: F05 decisión y motivo
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -265,11 +366,19 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Usuario y dispositivo → Punto de aplicación | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
-| F02 | Punto de aplicación → Punto de decisión | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
-| F03 | Punto de decisión → Señales de contexto | Consulta a fuentes de contexto | postura del dispositivo, nivel de riesgo | 🔒 interno | Una señal ausente no se asume como «cumple». |
-| F04 | Punto de aplicación → Recurso protegido | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
-| F05 | Punto de decisión → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
+| F06 | Persona → Proveedor de identidad | Autorización OIDC (código + PKCE) | client_id, code_challenge, state, nonce | 🔒 interno | El proveedor valida credenciales, MFA y redirect URI exacto |
+| F07 | Proveedor de identidad → Persona | Respuesta de token | access_token (vida corta), id_token | 🔒 confidencial | El PEP validará firma, emisor, audiencia y expiración |
+| F08 | Dispositivo → MDM / EDR | Atestación de dispositivo | device_id, parche, cifrado, EDR activo | 🔒 interno | El MDM firma la atestación y fija su vigencia |
+| F01 | Persona → Punto de aplicación (PEP) | HTTPS · solicitud al recurso | identidad, recurso, acción | 🔒 identidad | Ninguna solicitud es de confianza por su origen de red. |
+| F09 | Punto de aplicación (PEP) → JWKS | Obtención de claves públicas | kid, JWKS | 🔒 interno | El PEP guarda en caché con expiración y rechaza kid desconocido |
+| F02 | Punto de aplicación (PEP) → Punto de decisión (PDP) | Llamada autenticada interna | sujeto, recurso, acción, antigüedad de autenticación, señales | 🔒 identidad | El punto de decisión no confía en lo que declara el cliente; verifica las señales. |
+| F03 | Punto de decisión (PDP) → MDM / EDR | Consulta a fuente de contexto | device_id, postura, antigüedad | 🔒 interno | El PDP descarta atestaciones vencidas |
+| F10 | Punto de decisión (PDP) → Motor de riesgo | Consulta de riesgo | subject, ip, geografía, nivel de riesgo | 🔒 interno | El PDP trata la ausencia de señal como riesgo, no como permiso |
+| F11 | Punto de decisión (PDP) → Punto de aplicación (PEP) | Decisión firmada | decision, reason_code, vigencia, policy_version | 🔒 interno | El PEP aplica solo decisiones vigentes y no cacheadas más allá de su vigencia |
+| F04 | Punto de aplicación (PEP) → Aplicación de nóminas | HTTPS autenticado | solicitud ya decidida y vigencia corta | 🔒 identidad | El recurso solo es alcanzable a través del punto de aplicación. |
+| F12 | Aplicación de nóminas → Datos | Consulta autenticada | identidad delegada, consulta parametrizada | 🔒 interno | El backend aplica mínimo privilegio sobre la identidad recibida |
+| F05 | Punto de decisión (PDP) → SIEM · registro de decisiones | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
+| F13 | Punto de aplicación (PEP) → SIEM · registro de decisiones | Evento de acceso | request_id, sujeto, recurso, resultado | 🔒 interno | Sin tokens ni datos de negocio |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de la consulta al punto de decisión (los valores son ficticios):

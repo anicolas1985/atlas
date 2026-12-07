@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no hay autorización ni un canal para reportar mensajes sospechosos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un ejercicio de correo falso engaña a medio equipo y se publica una lista con los nombres de quienes hicieron clic. Esas personas dejan de reportar por miedo, y el ejercicio siguiente no mide nada: nadie se atreve a informar.
 
 **La idea.** La plataforma envía un mensaje simulado a una cohorte aprobada, sin pedir contraseñas. Quien sospecha lo reporta por un canal etiquetado; el analista agrega los resultados por cohorte, separa las identidades y usa lo aprendido para mejorar la formación, no para sancionar.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se envía el ejercicio a la cohorte aprobada**
+
+La plataforma envía una plantilla que no pide contraseñas, solo a quienes están en la cohorte autorizada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PER["Personas (cohorte aprobada)<br/>&nbsp;"]
+  A["👤 Plataforma de formación<br/>envía el ejercicio"]
+ end
+ subgraph PLA["Plataforma de formación<br/>&nbsp;"]
+  B["🛡️ Canal de reporte<br/>destinatarios autorizados"]
+  COH[/"✅ Cohorte aprobada"/]
+  TPL[/"✉️ Plantilla sin captura de credenciales"/]
+ end
+ A -->|"F05 · validar destinatarios"| COH
+ A -->|"F06 · cargar plantilla"| TPL
+ A -->|"F01 · ejercicio y reporte"| B
+ style PER fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PLA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Plataforma de formación → Cohorte aprobada | Consulta de cohorte | cohort_id, recipient_ref | 🔒 interno | Se rechaza un destinatario fuera de la cohorte |
+| F06 | Plataforma de formación → Plantilla sin captura de credenciales | Lectura de plantilla | template_id, versión | 🔒 interno | La plantilla no contiene formulario de credenciales |
+| F01 | Plataforma de formación → Canal de reporte | Correo de ejercicio y reporte interno | exercise_id, recipient_ref, template_id, event | 🔒 interno | La plataforma valida destinatarios autorizados y no pide contraseñas; el canal está etiquetado. |
+
+**2. La persona reporta**
+
+Quien sospecha usa el botón de reporte; el canal está etiquetado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PER["Personas (cohorte aprobada)<br/>&nbsp;"]
+  U(["👤 Persona de la cohorte"])
+  A["👤 Plataforma de formación<br/>envía el ejercicio"]
+ end
+ subgraph PLA["Plataforma de formación<br/>&nbsp;"]
+  B["🛡️ Canal de reporte<br/>destinatarios autorizados"]
+ end
+ U -->|"F07 · reportar mensaje"| B
+ B -->|"F03 · resultado"| A
+ style PER fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PLA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Persona de la cohorte → Canal de reporte | Reporte de mensaje | exercise_id, evento, elapsed_seconds | 🔒 interno | El canal etiqueta el reporte y no expone al usuario |
+| F03 | Canal de reporte → Plataforma de formación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se aprende en agregado**
+
+Los resultados se agrupan por cohorte, sin exponer identidades, y se usan para mejorar la formación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PLA["Plataforma de formación<br/>&nbsp;"]
+  B["🛡️ Canal de reporte<br/>destinatarios autorizados"]
+ end
+ subgraph APR["Aprendizaje agregado<br/>&nbsp;"]
+  C[("⚙️ Gestor de aprendizaje<br/>resultados agregados")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · aprendizaje agregado"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style PLA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APR fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Canal de reporte → Gestor de aprendizaje | Registro agregado de aprendizaje | exercise_id, reported, elapsed_seconds, cohort | 🔒 interno | El analista separa las identidades de los agregados y restringe el acceso. |
+| F04 | Canal de reporte → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor n_U as 👤 Persona de la cohorte
+ participant n_A as 👤 Plataforma de formación<br/>envía el ejercicio
+ participant n_B as 🛡️ Canal de reporte<br/>destinatarios autorizados
+ participant n_COH as ✅ Cohorte aprobada
+ participant n_TPL as ✉️ Plantilla sin captura de credenciales
+ participant n_C as ⚙️ Gestor de aprendizaje<br/>resultados agregados
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_TPL: 1. Se envía el ejercicio a la cohorte aprobada
+ n_A->>n_COH: F05 · validar destinatarios
+ n_A->>n_TPL: F06 · cargar plantilla
+ n_A->>n_B: F01 · ejercicio y reporte
+ end
+ rect rgb(236,253,245)
+ Note over n_U,n_B: 2. La persona reporta
+ n_U->>n_B: F07 · reportar mensaje
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se aprende en agregado
+ n_B->>n_C: F02 · aprendizaje agregado
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +271,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La plataforma envía el ejercicio (F01) y los reportes alimentan el aprendizaje agregado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Plataforma<br/>&nbsp;"]
-  A["👤 Plataforma de formación<br/>envía el ejercicio"]
- end
- subgraph DEC["Canal de reporte<br/>&nbsp;"]
-  B["🛡️ Canal de reporte<br/>destinatarios autorizados"]
- end
- subgraph DST["Gestor de aprendizaje<br/>&nbsp;"]
-  C[("⚙️ Gestor de aprendizaje<br/>resultados agregados")]
- end
- A -->|"F01 · ejercicio y reporte"| B
- B -->|"F02 · aprendizaje agregado"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Plataforma de formación → Canal de reporte | Correo de ejercicio y reporte interno | exercise_id, recipient_ref, template_id, event | 🔒 interno | La plataforma valida destinatarios autorizados y no pide contraseñas; el canal está etiquetado. |
-| F02 | Canal de reporte → Gestor de aprendizaje | Registro agregado de aprendizaje | exercise_id, reported, elapsed_seconds, cohort | 🔒 interno | El analista separa las identidades de los agregados y restringe el acceso. |
-| F03 | Canal de reporte → Plataforma de formación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Canal de reporte<br/>&nbsp;"]
-  B["🛡️ Canal de reporte<br/>destinatarios autorizados"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Canal de reporte → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Plataforma de formación
- participant B as Canal de reporte
- participant C as Gestor de aprendizaje
- participant L as Registro protegido
- A->>B: F01 correo de ejercicio y reporte interno
- B->>B: Validar destinatarios autorizados, no pedir contraseñas, etiquetar el canal
- alt Autorizado
- B->>C: F02 registro agregado de aprendizaje
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,7 +294,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Plataforma de formación → Cohorte aprobada | Consulta de cohorte | cohort_id, recipient_ref | 🔒 interno | Se rechaza un destinatario fuera de la cohorte |
+| F06 | Plataforma de formación → Plantilla sin captura de credenciales | Lectura de plantilla | template_id, versión | 🔒 interno | La plantilla no contiene formulario de credenciales |
 | F01 | Plataforma de formación → Canal de reporte | Correo de ejercicio y reporte interno | exercise_id, recipient_ref, template_id, event | 🔒 interno | La plataforma valida destinatarios autorizados y no pide contraseñas; el canal está etiquetado. |
+| F07 | Persona de la cohorte → Canal de reporte | Reporte de mensaje | exercise_id, evento, elapsed_seconds | 🔒 interno | El canal etiqueta el reporte y no expone al usuario |
 | F02 | Canal de reporte → Gestor de aprendizaje | Registro agregado de aprendizaje | exercise_id, reported, elapsed_seconds, cohort | 🔒 interno | El analista separa las identidades de los agregados y restringe el acceso. |
 | F03 | Canal de reporte → Plataforma de formación | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Canal de reporte → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

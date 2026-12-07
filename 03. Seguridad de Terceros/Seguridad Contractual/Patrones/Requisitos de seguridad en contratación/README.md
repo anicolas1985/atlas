@@ -23,13 +23,157 @@
 
 **No lo uses (o adáptalo) cuando:** el servicio es de bajo riesgo y se usa un contrato estándar sin negociación.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Se negocia un contrato con una cláusula de notificación de incidentes en 24 horas. En la versión final, tras varios intercambios, Legal elimina la cláusula de salida y suaviza la notificación. Al ocurrir un incidente, el proveedor avisa en diez días y no hay forma de migrar.
 
 **La idea.** Seguridad y Legal acuerdan requisitos y los traducen en cláusulas con cambios controlados. Legal valida exigibilidad y seguridad valida cobertura. Una matriz cláusula-requisito acompaña el expediente y Compras comprueba que la versión final las conserve antes de la firma.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se redactan las cláusulas**
+
+Seguridad y Legal parten del catálogo y definen plazos, auditoría y salida.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEG["Seguridad y legal<br/>&nbsp;"]
+  A["👤 Seguridad y legal<br/>fijan requisitos"]
+  CAT[/"📚 Catálogo de cláusulas"/]
+ end
+ subgraph REV["Revisión de cláusulas<br/>&nbsp;"]
+  B["🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"]
+ end
+ A -->|"F05 · tomar cláusulas del catálogo"| CAT
+ A -->|"F01 · redacción de cláusulas"| B
+ style SEG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Seguridad y legal → Catálogo de cláusulas | Lectura de catálogo | requirement_id, cláusula tipo | 🔒 interno | Se parte de cláusulas aprobadas |
+| F01 | Seguridad y legal → Revisión de cláusulas | Documento con cambios controlados | contract_id, requirement_id, topic, service_scope | 🔒 interno | Legal valida la exigibilidad; seguridad valida cobertura y evidencia técnica. |
+
+**2. Se revisa exigibilidad y cobertura**
+
+Legal valida que sea exigible; seguridad, que cubra el requisito.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEG["Seguridad y legal<br/>&nbsp;"]
+  A["👤 Seguridad y legal<br/>fijan requisitos"]
+ end
+ subgraph REV["Revisión de cláusulas<br/>&nbsp;"]
+  B["🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"]
+  COB{{"🧾 Cobertura de requisitos"}}
+ end
+ subgraph EXP["Expediente de contrato<br/>&nbsp;"]
+  C[("⚙️ Expediente de contrato<br/>matriz y versión final")]
+ end
+ B -->|"F06 · contrastar con requisitos"| COB
+ B -->|"F02 · matriz y versión final"| C
+ B -->|"F03 · resultado"| A
+ style SEG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style EXP fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Revisión de cláusulas → Cobertura de requisitos | Matriz de cobertura | requirement_id, clause_ref | 🔒 interno | Un requisito sin cláusula se señala |
+| F02 | Revisión de cláusulas → Expediente de contrato | Matriz cláusula-requisito | contract_id, clause_ref, owner, status | 🔒 interno | Compras comprueba la versión final y la aprobación. |
+| F03 | Revisión de cláusulas → Seguridad y legal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se verifica la versión final**
+
+Compras comprueba que la versión firmada conserve cada cláusula de la matriz.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REV["Revisión de cláusulas<br/>&nbsp;"]
+  B["🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"]
+ end
+ subgraph EXP["Expediente de contrato<br/>&nbsp;"]
+  C[("⚙️ Expediente de contrato<br/>matriz y versión final")]
+  L[("🗄️ Registro protegido")]
+  FIN{{"🔎 Verificación de versión final"}}
+ end
+ C -->|"F07 · comparar versión final con la matriz"| FIN
+ B -.->|"F04 · decisión y correlación"| L
+ style REV fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style EXP fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Expediente de contrato → Verificación de versión final | Verificación | contract_id, versión | 🔒 interno | Una cláusula eliminada bloquea la firma |
+| F04 | Revisión de cláusulas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟨 Gobierno y decisión · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Seguridad y legal<br/>fijan requisitos
+ participant n_CAT as 📚 Catálogo de cláusulas
+ participant n_B as 🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura
+ participant n_COB as 🧾 Cobertura de requisitos
+ participant n_C as ⚙️ Expediente de contrato<br/>matriz y versión final
+ participant n_L as 🗄️ Registro protegido
+ participant n_FIN as 🔎 Verificación de versión final
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se redactan las cláusulas
+ n_A->>n_CAT: F05 · tomar cláusulas del catálogo
+ n_A->>n_B: F01 · redacción de cláusulas
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_C: 2. Se revisa exigibilidad y cobertura
+ n_B->>n_COB: F06 · contrastar con requisitos
+ n_B->>n_C: F02 · matriz y versión final
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_FIN: 3. Se verifica la versión final
+ n_C->>n_FIN: F07 · comparar versión final con la matriz
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -133,94 +277,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-Seguridad y Legal redactan (F01) y la matriz llega al expediente (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Seguridad y Legal<br/>&nbsp;"]
-  A["👤 Seguridad y legal<br/>fijan requisitos"]
- end
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"]
- end
- subgraph DST["Expediente<br/>&nbsp;"]
-  C[("⚙️ Expediente de contrato<br/>matriz y versión final")]
- end
- A -->|"F01 · redacción de cláusulas"| B
- B -->|"F02 · matriz y versión final"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Seguridad y legal → Revisión de cláusulas | Documento con cambios controlados | contract_id, requirement_id, topic, service_scope | 🔒 interno | Legal valida la exigibilidad; seguridad valida cobertura y evidencia técnica. |
-| F02 | Revisión de cláusulas → Expediente de contrato | Matriz cláusula-requisito | contract_id, clause_ref, owner, status | 🔒 interno | Compras comprueba la versión final y la aprobación. |
-| F03 | Revisión de cláusulas → Seguridad y legal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Revisión de cláusulas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Seguridad y legal
- participant B as Revisión de cláusulas
- participant C as Expediente de contrato
- participant L as Registro protegido
- A->>B: F01 documento con cambios controlados
- B->>B: Legal valida exigibilidad, seguridad valida cobertura y evidencia técnica
- alt Autorizado
- B->>C: F02 matriz cláusula-requisito
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -244,8 +300,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Seguridad y legal → Catálogo de cláusulas | Lectura de catálogo | requirement_id, cláusula tipo | 🔒 interno | Se parte de cláusulas aprobadas |
 | F01 | Seguridad y legal → Revisión de cláusulas | Documento con cambios controlados | contract_id, requirement_id, topic, service_scope | 🔒 interno | Legal valida la exigibilidad; seguridad valida cobertura y evidencia técnica. |
+| F06 | Revisión de cláusulas → Cobertura de requisitos | Matriz de cobertura | requirement_id, clause_ref | 🔒 interno | Un requisito sin cláusula se señala |
 | F02 | Revisión de cláusulas → Expediente de contrato | Matriz cláusula-requisito | contract_id, clause_ref, owner, status | 🔒 interno | Compras comprueba la versión final y la aprobación. |
+| F07 | Expediente de contrato → Verificación de versión final | Verificación | contract_id, versión | 🔒 interno | Una cláusula eliminada bloquea la firma |
 | F03 | Revisión de cláusulas → Seguridad y legal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Revisión de cláusulas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -1,31 +1,40 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Cliente",
+      "id": "SRV",
+      "nombre": "Servicio autenticado",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Servicio autenticado<br/>el identificador no es confiable"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Emisor de identidad"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Decisión de acceso",
-      "tipo": "identidad",
+      "id": "BAC",
+      "nombre": "Backend",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Backend con PDP<br/>tenant verificado, acción"
+        },
+        {
+          "id": "PDP",
+          "nombre": "⚖️ Política de acceso<br/>sujeto · objeto · tenant",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Datos",
-      "tipo": "aplicacion",
+      "id": "DAT",
+      "nombre": "Datos por tenant",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
@@ -36,7 +45,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +58,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "IDP",
+      "a": "A",
+      "etiqueta": "token con sujeto y tenant",
+      "vista": "aut",
+      "interfaz": "Emisión de token",
+      "campos": "sub, tenant, scope, exp",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El backend valida firma, emisor, audiencia y expiración",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "acción sobre un objeto",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Llamada interna o local autenticada",
       "campos": "subject, tenant, action, object_id",
       "clasificacion": "🔒 interno",
       "validacion": "El backend extrae el tenant de un contexto confiable, consulta la pertenencia real y evalúa la acción antes de tocar el objeto.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +98,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "PDP",
+      "etiqueta": "¿puede este sujeto con este objeto?",
+      "vista": "dec",
+      "interfaz": "Consulta de política",
+      "campos": "sujeto, acción, object_id, tenant",
+      "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto ante duda",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "consulta con filtro por tenant",
-      "vista": "principal",
+      "vista": "dat",
       "interfaz": "Consulta parametrizada",
       "campos": "tenant_id, resource_id, decisión",
       "clasificacion": "🔒 confidencial (datos del tenant)",
       "validacion": "El repositorio limita rol y filtro por tenant; la respuesta excluye lo no autorizado.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +142,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dat",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dat",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El servicio pide un objeto (F01); el backend decide con el tenant verificado y consulta con filtro (F02) y responde (F03)."
+      "id": "aut",
+      "titulo": "1. El servicio presenta su identidad",
+      "texto": "La solicitud trae un token con sujeto y tenant firmados por el emisor de identidad."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. El backend decide por objeto",
+      "texto": "Antes de leer, el backend pregunta a la política si ese sujeto puede acceder a ese objeto de ese tenant."
+    },
+    {
+      "id": "dat",
+      "titulo": "3. Solo se devuelve lo autorizado",
+      "texto": "La consulta se limita al tenant y la respuesta no revela la existencia de objetos ajenos."
     }
   ]
 }

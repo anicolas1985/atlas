@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no hay necesidad de custodia formal de evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Después de un incidente, la evidencia queda en una carpeta compartida que muchas personas pueden editar. Meses más tarde, alguien modificó un archivo y nadie sabe quién ni cuándo; el hash original no se había registrado. La evidencia ya no se puede usar.
 
 **La idea.** El recolector carga cada evidencia con un manifiesto (hash, origen, caso, clasificación). El repositorio verifica los datos y limita el acceso al caso. Cada transferencia entre roles se registra y el receptor verifica el hash; el original queda inmutable y respeta los bloqueos legales.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se ingresa con hash**
+
+La evidencia entra con caso, clasificación y hash.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Recolector<br/>&nbsp;"]
+  A["🧑‍🔬 Recolector autorizado<br/>origen de la evidencia"]
+ end
+ subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
+  HSH[("#️⃣ Hash al ingreso")]
+ end
+ A -->|"F01 · carga de evidencia 🔒"| B
+ B -->|"F05 · calcular y guardar hash"| HSH
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Recolector autorizado → Repositorio de evidencia | Carga autenticada con manifiesto | evidence_id, case_id, sha256, origin, collected_at | 🔒 confidencial | El repositorio valida hash, identidad, caso, clasificación y metadatos. |
+| F05 | Repositorio de evidencia → Hash al ingreso | Cálculo de hash | sha256, hora | 🔒 interno | Sin hash no se acepta |
+| F03 | Repositorio de evidencia → Recolector autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se controla el acceso**
+
+Solo acceden roles autorizados al caso; cada acceso queda registrado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
+  ACL{{"🔑 Acceso por rol y caso"}}
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L["🗄️ Registro de custodia"]
+ end
+ B -->|"F06 · autorizar acceso"| ACL
+ B -.->|"F04 · decisión y correlación"| L
+ style REP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Repositorio de evidencia → Acceso por rol y caso | Evaluación de acceso | rol, caso | 🔒 interno | Acceso por mínimo necesario |
+| F04 | Repositorio de evidencia → Registro de custodia | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+**3. Se transfiere con verificación**
+
+Cada transferencia verifica el hash y registra quién entrega y quién recibe.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REP["Repositorio de evidencia<br/>&nbsp;"]
+  B["🗃️ Repositorio de evidencia<br/>hash, caso, clasificación"]
+ end
+ subgraph REV["Custodio y revisor<br/>&nbsp;"]
+  C["🧑‍⚖️ Custodio y revisor"]
+ end
+ B -->|"F02 · transferencia controlada 🔒"| C
+ style REP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style REV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Repositorio de evidencia → Custodio y revisor | Transferencia controlada y registro | evidence_id, from_role, to_role, transfer_ref | 🔒 confidencial | El receptor verifica hash, permiso y registro; el original queda inmutable según la política. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 🧑‍🔬 Recolector autorizado<br/>origen de la evidencia
+ participant n_B as 🗃️ Repositorio de evidencia<br/>hash, caso, clasificación
+ participant n_HSH as #️⃣ Hash al ingreso
+ participant n_ACL as 🔑 Acceso por rol y caso
+ participant n_C as 🧑‍⚖️ Custodio y revisor
+ participant n_L as 🗄️ Registro de custodia
+ rect rgb(224,242,254)
+ Note over n_A,n_HSH: 1. Se ingresa con hash
+ n_A->>n_B: F01 · carga de evidencia 🔒
+ n_B->>n_HSH: F05 · calcular y guardar hash
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_L: 2. Se controla el acceso
+ n_B->>n_ACL: F06 · autorizar acceso
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_C: 3. Se transfiere con verificación
+ n_B->>n_C: F02 · transferencia controlada 🔒
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -136,94 +269,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El recolector carga (F01) y el repositorio transfiere con registro (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Recolector<br/>&nbsp;"]
-  A["👤 Recolector autorizado<br/>origen de la evidencia"]
- end
- subgraph DEC["Repositorio<br/>&nbsp;"]
-  B["🛡️ Repositorio de evidencia<br/>hash, caso, clasificación"]
- end
- subgraph DST["Custodio y revisor<br/>&nbsp;"]
-  C[("⚙️ Custodio y revisor<br/>reciben con verificación")]
- end
- A -->|"F01 · carga de evidencia 🔒"| B
- B -->|"F02 · transferencia controlada 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Recolector autorizado → Repositorio de evidencia | Carga autenticada con manifiesto | evidence_id, case_id, sha256, origin, collected_at | 🔒 confidencial | El repositorio valida hash, identidad, caso, clasificación y metadatos. |
-| F02 | Repositorio de evidencia → Custodio y revisor | Transferencia controlada y registro | evidence_id, from_role, to_role, transfer_ref | 🔒 confidencial | El receptor verifica hash, permiso y registro; el original queda inmutable según la política. |
-| F03 | Repositorio de evidencia → Recolector autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Repositorio<br/>&nbsp;"]
-  B["🛡️ Repositorio de evidencia<br/>hash, caso, clasificación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Repositorio de evidencia → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Recolector autorizado
- participant B as Repositorio de evidencia
- participant C as Custodio y revisor
- participant L as Registro protegido
- A->>B: F01 carga autenticada con manifiesto
- B->>B: Validar hash, identidad, caso, clasificación y metadatos
- alt Autorizado
- B->>C: F02 transferencia controlada y registro
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -248,9 +293,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Recolector autorizado → Repositorio de evidencia | Carga autenticada con manifiesto | evidence_id, case_id, sha256, origin, collected_at | 🔒 confidencial | El repositorio valida hash, identidad, caso, clasificación y metadatos. |
+| F05 | Repositorio de evidencia → Hash al ingreso | Cálculo de hash | sha256, hora | 🔒 interno | Sin hash no se acepta |
+| F06 | Repositorio de evidencia → Acceso por rol y caso | Evaluación de acceso | rol, caso | 🔒 interno | Acceso por mínimo necesario |
 | F02 | Repositorio de evidencia → Custodio y revisor | Transferencia controlada y registro | evidence_id, from_role, to_role, transfer_ref | 🔒 confidencial | El receptor verifica hash, permiso y registro; el original queda inmutable según la política. |
 | F03 | Repositorio de evidencia → Recolector autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-| F04 | Repositorio de evidencia → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F04 | Repositorio de evidencia → Registro de custodia | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

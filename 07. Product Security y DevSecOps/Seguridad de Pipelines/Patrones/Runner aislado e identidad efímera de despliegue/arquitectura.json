@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Código",
+      "id": "COD",
+      "nombre": "Pull request o commit confiable",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,38 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Runner e identidad",
-      "tipo": "identidad",
+      "id": "RUN",
+      "nombre": "Runner y proveedor OIDC",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"
+        },
+        {
+          "id": "OID",
+          "nombre": "🔑 Token OIDC del job<br/>subject, rama, workflow"
+        },
+        {
+          "id": "EFI",
+          "nombre": "⏱️ Runner efímero aislado"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Despliegue",
+      "id": "DES",
+      "nombre": "Servicio de despliegue",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Servicio de despliegue<br/>rol mínimo",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "ROL",
+          "nombre": "🛡️ Rol de despliegue<br/>condiciones sobre el token"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +58,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "evento Git y token del trabajo",
-      "vista": "principal",
+      "vista": "dis",
       "interfaz": "Evento Git autenticado",
       "campos": "repo, ref, workflow, run_id",
       "clasificacion": "🔒 interno",
       "validacion": "El runner separa los pull requests no confiables; el emisor y el receptor restringen los claims de repositorio, rama y flujo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +82,55 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "EFI",
+      "etiqueta": "lanzar runner efímero",
+      "vista": "dis",
+      "interfaz": "Aprovisionamiento",
+      "campos": "imagen, aislamiento",
+      "validacion": "El runner se destruye al terminar",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "OID",
+      "etiqueta": "solicitar token del job",
+      "vista": "idn",
+      "interfaz": "Token OIDC",
+      "campos": "sub, ref, workflow, aud",
+      "validacion": "La audiencia es la del servicio de destino",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "OID",
+      "a": "ROL",
+      "etiqueta": "intercambiar por credenciales cortas",
+      "vista": "des",
+      "interfaz": "Federación",
+      "campos": "token, rol solicitado",
+      "validacion": "Se validan sub, rama y workflow",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "intercambio de identidad y despliegue",
-      "vista": "principal",
+      "vista": "des",
       "interfaz": "Intercambio de identidad federada",
       "campos": "sub, aud, artifact_digest",
       "clasificacion": "🔒 confidencial",
       "validacion": "El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +150,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dis",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +173,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "des",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +206,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El evento llega al runner (F01) y el runner obtiene una identidad efímera para desplegar (F02)."
+      "id": "dis",
+      "titulo": "1. Se dispara el job desde código confiable",
+      "texto": "Solo ramas protegidas pueden desplegar; un fork no recibe identidad."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "idn",
+      "titulo": "2. El job obtiene una identidad efímera",
+      "texto": "El runner pide un token OIDC firmado con el sujeto del repositorio y de la rama."
+    },
+    {
+      "id": "des",
+      "titulo": "3. El servicio autoriza por condiciones",
+      "texto": "El servicio cambia el token por credenciales cortas solo si repositorio y rama coinciden."
     }
   ]
 }

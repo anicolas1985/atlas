@@ -2,7 +2,7 @@
   "zonas": [
     {
       "id": "WL",
-      "nombre": "Zona del workload",
+      "nombre": "Nodo del workload",
       "tipo": "aplicacion",
       "nodos": [
         {
@@ -13,6 +13,11 @@
         {
           "id": "A",
           "nombre": "🛂 Agente local<br/>atesta y entrega la identidad"
+        },
+        {
+          "id": "ATT",
+          "nombre": "🔍 Atestación del nodo y del proceso",
+          "forma": "decision"
         }
       ]
     },
@@ -24,6 +29,11 @@
         {
           "id": "E",
           "nombre": "🏛️ Emisor de identidad<br/>firma los SVID"
+        },
+        {
+          "id": "CA",
+          "nombre": "🗝️ Autoridad raíz<br/>clave protegida",
+          "forma": "datos"
         }
       ]
     },
@@ -35,6 +45,11 @@
         {
           "id": "R",
           "nombre": "⚙️ Servicio receptor<br/>mTLS y autorización"
+        },
+        {
+          "id": "BUN",
+          "nombre": "📚 Bundle de confianza",
+          "forma": "doc"
         }
       ]
     },
@@ -57,12 +72,11 @@
       "de": "W",
       "a": "A",
       "etiqueta": "pedir identidad",
-      "vista": "emision",
-      "interfaz": "Workload API local (socket local)",
-      "campos": "solicitud de identidad; sin credenciales",
+      "vista": "emi",
+      "interfaz": "Solicitud de identidad",
+      "campos": "pid, selector",
       "clasificacion": "✅ canal local",
-      "validacion": "El socket local solo es accesible por el workload; no hay secreto compartido.",
-      "confidencial": false,
+      "validacion": "El agente verifica el proceso",
       "stride": [
         {
           "categoria": "S",
@@ -74,19 +88,32 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "A",
+      "a": "ATT",
+      "etiqueta": "atestar nodo y proceso",
+      "vista": "emi",
+      "interfaz": "Atestación",
+      "campos": "nodo, selectores",
+      "validacion": "Sin atestación no hay identidad",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "A",
       "a": "E",
       "etiqueta": "solicitud de firma",
-      "vista": "emision",
-      "interfaz": "Canal autenticado agente-emisor",
-      "campos": "clave pública, selectores atestados",
+      "vista": "emi",
+      "tipo": "identidad",
+      "interfaz": "Solicitud de firma",
+      "campos": "CSR, identidad",
       "clasificacion": "🔒 interno",
-      "validacion": "El emisor solo firma identidades registradas para esos selectores.",
-      "confidencial": false,
+      "validacion": "Se emite solo a lo atestado",
       "stride": [
         {
           "categoria": "E",
@@ -97,19 +124,32 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "E",
+      "a": "CA",
+      "etiqueta": "firmar con la autoridad",
+      "vista": "emi",
+      "tipo": "identidad",
+      "interfaz": "Firma",
+      "campos": "certificado",
+      "validacion": "La clave raíz no sale de su límite",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "A",
       "a": "W",
       "etiqueta": "SVID y bundle",
-      "vista": "emision",
-      "interfaz": "Workload API local",
-      "campos": "X.509-SVID, clave privada, bundle de confianza",
+      "vista": "emi",
+      "interfaz": "Entrega",
+      "campos": "SVID, bundle",
       "clasificacion": "🔒 secreto",
-      "validacion": "La clave privada vive en memoria del workload; no se guarda en disco.",
-      "confidencial": true,
+      "validacion": "Vida corta, rotación automática",
       "stride": [
         {
           "categoria": "I",
@@ -121,7 +161,8 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F04",
@@ -129,11 +170,10 @@
       "a": "R",
       "etiqueta": "mTLS con SVID",
       "vista": "uso",
-      "interfaz": "mTLS entre servicios",
-      "campos": "certificado de cliente (SVID), solicitud de aplicación",
+      "interfaz": "mTLS",
+      "campos": "SVID, ID de servicio",
       "clasificacion": "🔒 identidad",
-      "validacion": "El receptor verifica cadena, dominio de confianza y autoriza por el nombre de la identidad.",
-      "confidencial": true,
+      "validacion": "El receptor autoriza por identidad",
       "stride": [
         {
           "categoria": "S",
@@ -162,20 +202,32 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "R",
+      "a": "BUN",
+      "etiqueta": "validar contra el bundle",
+      "vista": "uso",
+      "interfaz": "Validación",
+      "campos": "cadena, vigencia",
+      "validacion": "Un certificado fuera del bundle se rechaza",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "A",
       "a": "L",
       "etiqueta": "evento sin material criptográfico",
-      "vista": "telemetria",
-      "interfaz": "Canal de auditoría autorizado",
-      "campos": "timestamp (UTC), request_id, spiffe_id, decisión, reason_code, policy_version",
-      "clasificacion": "evento sin secretos",
-      "validacion": "Nunca claves privadas ni cabeceras de autorización; verificar cobertura.",
-      "confidencial": false,
+      "vista": "tel",
       "tipo": "telemetria",
+      "interfaz": "Evento",
+      "campos": "identidad, resultado",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Nunca se registra la clave",
       "stride": [
         {
           "categoria": "R",
@@ -186,24 +238,25 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "emision",
-      "titulo": "1. Cómo el workload obtiene su identidad",
-      "texto": "El workload pide su identidad al agente local (F01). El agente lo atesta, pide la firma al emisor (F02) y entrega un SVID de vida corta (F03)."
+      "id": "emi",
+      "titulo": "1. Se atesta y se emite el SVID",
+      "texto": "El agente atesta el nodo y el proceso; el emisor firma un SVID de vida corta."
     },
     {
       "id": "uso",
-      "titulo": "2. Cómo se usa la identidad",
-      "texto": "Dos servicios se hablan por mTLS con sus SVID (F04). El receptor verifica la cadena y autoriza por el nombre de la identidad."
+      "titulo": "2. mTLS entre workloads",
+      "texto": "El workload presenta su SVID y el receptor lo valida contra el bundle de confianza."
     },
     {
-      "id": "telemetria",
-      "titulo": "3. Qué queda registrado",
-      "texto": "Emisión, rotación y decisiones dejan eventos sin material criptográfico (F05)."
+      "id": "tel",
+      "titulo": "3. Rotación y registro",
+      "texto": "El SVID se rota antes de vencer; los eventos no incluyen material criptográfico."
     }
   ]
 }

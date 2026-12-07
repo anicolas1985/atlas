@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no hay una necesidad de evidencia con valor probatorio.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un analista inicia el análisis directamente sobre el disco original del servidor afectado. Los accesos que realiza alteran las marcas de tiempo y ejecuta una herramienta que escribe en el disco. Después no puede demostrar que el contenido original no cambió: la evidencia pierde su valor.
 
 **La idea.** El custodio verifica la autorización y el método, adquiere una imagen con su hash y protege el original en solo lectura. El análisis se hace sobre una copia de trabajo en un entorno aislado; antes de empezar se verifica que el hash coincida con el manifiesto, y se registran método y herramientas para que otra persona pueda reproducir el hallazgo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se autoriza la adquisición**
+
+Sin autorización escrita y alcance no se toca el activo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
+  AUT{{"✅ Autorización de adquisición"}}
+ end
+ B -->|"F05 · verificar autorización"| AUT
+ style CUS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Custodio → Autorización de adquisición | Verificación | caso, alcance, firmante | 🔒 interno | Sin autorización no se adquiere |
+
+**2. Se adquiere con hash y manifiesto**
+
+La imagen se toma con bloqueo de escritura, y su hash se calcula en origen y destino.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Activo de origen<br/>&nbsp;"]
+  A["💻 Activo de laboratorio<br/>origen de la evidencia"]
+ end
+ subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
+  HSH[("#️⃣ Hash de origen y de copia")]
+ end
+ A -->|"F01 · adquisición y manifiesto 🔒"| B
+ B -->|"F06 · calcular hash de origen y copia"| HSH
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CUS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Activo de laboratorio → Custodio | Adquisición autorizada y manifiesto | case_id, asset_id, image_ref, sha256, acquired_at | 🔒 confidencial | El custodio verifica autorización, método, hash y cadena de custodia, y protege el original. |
+| F06 | Custodio → Hash de origen y de copia | Cálculo de hash | sha256, hora | 🔒 interno | Los dos hashes deben coincidir |
+| F03 | Custodio → Activo de laboratorio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se analiza solo la copia**
+
+El análisis ocurre en un entorno aislado, sobre una copia de trabajo; el original queda intacto.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CUS["Custodio de evidencia<br/>&nbsp;"]
+  B["🛡️ Custodio<br/>autorización, hash, manifiesto"]
+ end
+ subgraph FOR["Entorno forense aislado<br/>&nbsp;"]
+  C[("🔬 Copia de trabajo aislada")]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · copia de trabajo 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style CUS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style FOR fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Custodio → Copia de trabajo aislada | Copia de trabajo y resultado | copy_ref, source_ref, hash_verified, tool_version | 🔒 confidencial | El analista verifica la copia y registra el método; un revisor reproduce el hallazgo. |
+| F04 | Custodio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 💻 Activo de laboratorio<br/>origen de la evidencia
+ participant n_B as 🛡️ Custodio<br/>autorización, hash, manifiesto
+ participant n_AUT as ✅ Autorización de adquisición
+ participant n_HSH as #️⃣ Hash de origen y de copia
+ participant n_C as 🔬 Copia de trabajo aislada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_B,n_AUT: 1. Se autoriza la adquisición
+ n_B->>n_AUT: F05 · verificar autorización
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_HSH: 2. Se adquiere con hash y manifiesto
+ n_A->>n_B: F01 · adquisición y manifiesto 🔒
+ n_B->>n_HSH: F06 · calcular hash de origen y copia
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se analiza solo la copia
+ n_B->>n_C: F02 · copia de trabajo 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El activo se adquiere (F01) y la copia de trabajo se analiza en el entorno aislado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Activo<br/>&nbsp;"]
-  A["👤 Activo de laboratorio<br/>origen de la evidencia"]
- end
- subgraph DEC["Custodio<br/>&nbsp;"]
-  B["🛡️ Custodio de evidencia<br/>autorización, hash, custodia"]
- end
- subgraph DST["Entorno forense<br/>&nbsp;"]
-  C[("⚙️ Entorno forense aislado<br/>copia de trabajo aislada")]
- end
- A -->|"F01 · adquisición y manifiesto 🔒"| B
- B -->|"F02 · copia de trabajo 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Activo de laboratorio → Custodio de evidencia | Adquisición autorizada y manifiesto | case_id, asset_id, image_ref, sha256, acquired_at | 🔒 confidencial | El custodio verifica autorización, método, hash y cadena de custodia, y protege el original. |
-| F02 | Custodio de evidencia → Entorno forense aislado | Copia de trabajo y resultado | copy_ref, source_ref, hash_verified, tool_version | 🔒 confidencial | El analista verifica la copia y registra el método; un revisor reproduce el hallazgo. |
-| F03 | Custodio de evidencia → Activo de laboratorio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Custodio<br/>&nbsp;"]
-  B["🛡️ Custodio de evidencia<br/>autorización, hash, custodia"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Custodio de evidencia → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Activo de laboratorio
- participant B as Custodio de evidencia
- participant C as Entorno forense aislado
- participant L as Registro protegido
- A->>B: F01 adquisición autorizada y manifiesto
- B->>B: Verificar autorización, método, hash y cadena de custodia, proteger el original
- alt Autorizado
- B->>C: F02 copia de trabajo y resultado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,10 +285,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Activo de laboratorio → Custodio de evidencia | Adquisición autorizada y manifiesto | case_id, asset_id, image_ref, sha256, acquired_at | 🔒 confidencial | El custodio verifica autorización, método, hash y cadena de custodia, y protege el original. |
-| F02 | Custodio de evidencia → Entorno forense aislado | Copia de trabajo y resultado | copy_ref, source_ref, hash_verified, tool_version | 🔒 confidencial | El analista verifica la copia y registra el método; un revisor reproduce el hallazgo. |
-| F03 | Custodio de evidencia → Activo de laboratorio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-| F04 | Custodio de evidencia → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F05 | Custodio → Autorización de adquisición | Verificación | caso, alcance, firmante | 🔒 interno | Sin autorización no se adquiere |
+| F01 | Activo de laboratorio → Custodio | Adquisición autorizada y manifiesto | case_id, asset_id, image_ref, sha256, acquired_at | 🔒 confidencial | El custodio verifica autorización, método, hash y cadena de custodia, y protege el original. |
+| F06 | Custodio → Hash de origen y de copia | Cálculo de hash | sha256, hora | 🔒 interno | Los dos hashes deben coincidir |
+| F02 | Custodio → Copia de trabajo aislada | Copia de trabajo y resultado | copy_ref, source_ref, hash_verified, tool_version | 🔒 confidencial | El analista verifica la copia y registra el método; un revisor reproduce el hallazgo. |
+| F03 | Custodio → Activo de laboratorio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Custodio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

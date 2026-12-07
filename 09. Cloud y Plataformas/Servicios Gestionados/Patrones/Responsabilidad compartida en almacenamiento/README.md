@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** el almacenamiento es local y propio (el reparto de responsabilidades es otro), o los datos son públicos por diseño y sin valor.
 
-## El recorrido de un dato en un almacenamiento gestionado
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo crea un bucket de almacenamiento para reportes. Por comodidad queda con acceso público «temporal» que nadie retira. El proveedor garantiza que el servicio está bien operado, pero la configuración era del equipo: un buscador indexa los reportes y aparecen datos de clientes en Internet.
 
 **La idea.** El proveedor protege la infraestructura; el cliente responde de la configuración y del acceso. El patrón convierte esa frontera en una lista: qué se bloquea por defecto, quién accede con qué mínimo, cómo se cifra, cómo se recupera y qué se registra, y cada punto tiene una prueba.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El cliente controla el acceso**
+
+Permisos mínimos y bloqueo del acceso público son del cliente.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PRN["Principales<br/>&nbsp;"]
+  P(["👤 Usuario o servicio"])
+ end
+ subgraph CLI["Responsabilidad del cliente<br/>&nbsp;"]
+  IAM["🔑 Control de acceso<br/>permisos y bloqueo público"]
+ end
+ subgraph PRV["Responsabilidad del proveedor<br/>&nbsp;"]
+  S["🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"]
+ end
+ P -->|"F01 · solicitud de lectura o escritura 🔒"| IAM
+ IAM -->|"F02 · operación sobre el objeto 🔒"| S
+ style PRN fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Usuario o servicio → Control de acceso | Solicitud autenticada | principal, objeto, acción | 🔒 identidad | Mínimo privilegio |
+| F02 | Control de acceso → Almacenamiento gestionado | Operación sobre objeto | objeto, versión | 🔒 dato del cliente | Acceso público bloqueado |
+
+**2. El proveedor protege la infraestructura**
+
+El proveedor opera el servicio; el cliente decide cifrado, claves y versiones.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Responsabilidad del cliente<br/>&nbsp;"]
+  K[("🗝️ Gestión de claves del cliente")]
+ end
+ subgraph PRV["Responsabilidad del proveedor<br/>&nbsp;"]
+  S["🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"]
+ end
+ S -.->|"F03 · cifrado y descifrado"| K
+ style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Almacenamiento gestionado → Gestión de claves del cliente | Operación de clave | clave_id | 🔒 clave | La clave es del cliente |
+
+**3. Se registra y se puede recuperar**
+
+El acceso queda registrado; las versiones permiten recuperar borrados.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Responsabilidad del cliente<br/>&nbsp;"]
+  IAM["🔑 Control de acceso<br/>permisos y bloqueo público"]
+  POL[/"📜 Política de retención y versiones"/]
+ end
+ subgraph PRV["Responsabilidad del proveedor<br/>&nbsp;"]
+  S["🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Registro de acceso a datos")]
+ end
+ S -.->|"F04 · evento de acceso a datos"| L
+ IAM -->|"F05 · borrado y versiones"| S
+ IAM -->|"F06 · aplicar retención"| POL
+ style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Almacenamiento gestionado → Registro de acceso a datos | Evento | principal, objeto, resultado | evento sin secretos | Se registra la lectura y la escritura |
+| F05 | Control de acceso → Almacenamiento gestionado | Gestión de versiones | objeto, versión | 🔒 dato del cliente | El borrado exige control adicional |
+| F06 | Control de acceso → Política de retención y versiones | Política | retención, versiones | 🔒 interno | La retención es obligatoria |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor n_P as 👤 Usuario o servicio
+ participant n_IAM as 🔑 Control de acceso<br/>permisos y bloqueo público
+ participant n_K as 🗝️ Gestión de claves del cliente
+ participant n_POL as 📜 Política de retención y versiones
+ participant n_S as 🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor
+ participant n_L as 📈 Registro de acceso a datos
+ rect rgb(224,242,254)
+ Note over n_P,n_S: 1. El cliente controla el acceso
+ n_P->>n_IAM: F01 · solicitud de lectura o escritura 🔒
+ n_IAM->>n_S: F02 · operación sobre el objeto 🔒
+ end
+ rect rgb(236,253,245)
+ Note over n_K,n_S: 2. El proveedor protege la infraestructura
+ n_S-->>n_K: F03 · cifrado y descifrado
+ end
+ rect rgb(255,244,229)
+ Note over n_IAM,n_L: 3. Se registra y se puede recuperar
+ n_S-->>n_L: F04 · evento de acceso a datos
+ n_IAM->>n_S: F05 · borrado y versiones
+ n_IAM->>n_POL: F06 · aplicar retención
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -141,104 +281,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas de responsabilidad. Lo que está en la zona del cliente es lo que este patrón configura y prueba.
-
-<!-- atlas:arquitectura -->
-**1. Quién accede y cómo**
-
-La solicitud pasa primero por el control de acceso del cliente (F01), que bloquea el acceso público y aplica permisos mínimos. Solo entonces llega al almacenamiento, por TLS (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph PRN["Principales<br/>&nbsp;"]
-  P(["👤 Usuario o servicio"])
- end
- subgraph CLI["Responsabilidad del cliente<br/>&nbsp;"]
-  IAM["🔑 Control de acceso<br/>permisos y bloqueo público"]
- end
- subgraph PRV["Servicio del proveedor<br/>&nbsp;"]
-  S["🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"]
- end
- P -->|"F01 · solicitud de lectura o escritura 🔒"| IAM
- IAM -->|"F02 · operación sobre el objeto 🔒"| S
- style PRN fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Usuario o servicio → Control de acceso | HTTPS · API del almacenamiento | principal, operación, objeto | 🔒 identidad | Permisos mínimos por identidad; sin principales con comodín; sin acceso público. |
-| F02 | Control de acceso → Almacenamiento gestionado | HTTPS · TLS obligatorio | objeto, operación, metadatos | 🔒 dato del cliente | Solo conexiones cifradas; el dato viaja protegido. |
-
-**2. Cómo se protege y se vigila**
-
-El almacenamiento cifra con una clave gestionada (F03) y registra cada acceso a datos (F04).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph CLI["Responsabilidad del cliente<br/>&nbsp;"]
-  IAM["🔑 Control de acceso<br/>permisos y bloqueo público"]
-  K[("🗝️ Gestión de claves")]
- end
- subgraph PRV["Servicio del proveedor<br/>&nbsp;"]
-  S["🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor"]
- end
- subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
-  L[("📈 Registro de acceso")]
- end
- S -->|"F03 · cifrado y descifrado"| K
- S -.->|"F04 · evento de acceso a datos"| L
- IAM -->|"F05 · borrado y versiones"| S
- style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F03 | Almacenamiento gestionado → Gestión de claves | Llamada a la gestión de claves | referencia de clave, solicitud de cifrado | 🔒 clave | La clave no sale de la gestión de claves; el acceso a la clave se audita. |
-| F04 | Almacenamiento gestionado → Registro de acceso | Canal de auditoría autorizado | timestamp (UTC), request_id, principal, operación, referencia del objeto, decisión | evento sin secretos | Nunca el contenido del objeto ni claves de acceso; verificar cobertura. |
-| F05 | Control de acceso → Almacenamiento gestionado | HTTPS · TLS obligatorio | operación de borrado, versión del objeto | 🔒 dato del cliente | El versionado y la aprobación de purga permiten recuperar. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant P as Principal (usuario o servicio)
- participant IAM as Control de acceso del cliente
- participant S as Almacenamiento gestionado
- participant K as Gestión de claves
- participant L as Registro de acceso
- P->>IAM: F01 solicitud de lectura o escritura
- IAM->>IAM: Evaluar permisos mínimos y bloqueo de acceso público
- alt Acceso no permitido
- IAM-->>P: Denegado
- else Permitido
- IAM->>S: F02 operación sobre el objeto, solo por TLS
- S->>K: F03 cifrado y descifrado con la clave
- S-->>P: Resultado
- end
- S->>L: F04 evento de acceso a datos
- IAM->>S: F05 borrado, versiones y purga con aprobación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -261,11 +303,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Usuario o servicio → Control de acceso | HTTPS · API del almacenamiento | principal, operación, objeto | 🔒 identidad | Permisos mínimos por identidad; sin principales con comodín; sin acceso público. |
-| F02 | Control de acceso → Almacenamiento gestionado | HTTPS · TLS obligatorio | objeto, operación, metadatos | 🔒 dato del cliente | Solo conexiones cifradas; el dato viaja protegido. |
-| F03 | Almacenamiento gestionado → Gestión de claves | Llamada a la gestión de claves | referencia de clave, solicitud de cifrado | 🔒 clave | La clave no sale de la gestión de claves; el acceso a la clave se audita. |
-| F04 | Almacenamiento gestionado → Registro de acceso | Canal de auditoría autorizado | timestamp (UTC), request_id, principal, operación, referencia del objeto, decisión | evento sin secretos | Nunca el contenido del objeto ni claves de acceso; verificar cobertura. |
-| F05 | Control de acceso → Almacenamiento gestionado | HTTPS · TLS obligatorio | operación de borrado, versión del objeto | 🔒 dato del cliente | El versionado y la aprobación de purga permiten recuperar. |
+| F01 | Usuario o servicio → Control de acceso | Solicitud autenticada | principal, objeto, acción | 🔒 identidad | Mínimo privilegio |
+| F02 | Control de acceso → Almacenamiento gestionado | Operación sobre objeto | objeto, versión | 🔒 dato del cliente | Acceso público bloqueado |
+| F03 | Almacenamiento gestionado → Gestión de claves del cliente | Operación de clave | clave_id | 🔒 clave | La clave es del cliente |
+| F04 | Almacenamiento gestionado → Registro de acceso a datos | Evento | principal, objeto, resultado | evento sin secretos | Se registra la lectura y la escritura |
+| F05 | Control de acceso → Almacenamiento gestionado | Gestión de versiones | objeto, versión | 🔒 dato del cliente | El borrado exige control adicional |
+| F06 | Control de acceso → Política de retención y versiones | Política | retención, versiones | 🔒 interno | La retención es obligatoria |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de política que bloquea el acceso público (los valores son ficticios):

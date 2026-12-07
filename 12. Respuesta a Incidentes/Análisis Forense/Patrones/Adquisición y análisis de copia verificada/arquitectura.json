@@ -2,41 +2,51 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Activo",
+      "nombre": "Activo de origen",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Activo de laboratorio<br/>origen de la evidencia"
+          "nombre": "💻 Activo de laboratorio<br/>origen de la evidencia"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Custodio",
+      "id": "CUS",
+      "nombre": "Custodio de evidencia",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Custodio de evidencia<br/>autorización, hash, custodia"
+          "nombre": "🛡️ Custodio<br/>autorización, hash, manifiesto"
+        },
+        {
+          "id": "AUT",
+          "nombre": "✅ Autorización de adquisición",
+          "forma": "decision"
+        },
+        {
+          "id": "HSH",
+          "nombre": "#️⃣ Hash de origen y de copia",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Entorno forense",
+      "id": "FOR",
+      "nombre": "Entorno forense aislado",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Entorno forense aislado<br/>copia de trabajo aislada",
+          "nombre": "🔬 Copia de trabajo aislada",
           "forma": "datos"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +59,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "verificar autorización",
+      "vista": "aut",
+      "interfaz": "Verificación",
+      "campos": "caso, alcance, firmante",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin autorización no se adquiere",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "adquisición y manifiesto",
-      "vista": "principal",
+      "vista": "adq",
       "interfaz": "Adquisición autorizada y manifiesto",
       "campos": "case_id, asset_id, image_ref, sha256, acquired_at",
       "clasificacion": "🔒 confidencial",
       "validacion": "El custodio verifica autorización, método, hash y cadena de custodia, y protege el original.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +99,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "HSH",
+      "etiqueta": "calcular hash de origen y copia",
+      "vista": "adq",
+      "interfaz": "Cálculo de hash",
+      "campos": "sha256, hora",
+      "clasificacion": "🔒 interno",
+      "validacion": "Los dos hashes deben coincidir",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "copia de trabajo",
-      "vista": "principal",
+      "vista": "ana",
       "interfaz": "Copia de trabajo y resultado",
       "campos": "copy_ref, source_ref, hash_verified, tool_version",
       "clasificacion": "🔒 confidencial",
       "validacion": "El analista verifica la copia y registra el método; un revisor reproduce el hallazgo.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +143,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "adq",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +166,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ana",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +199,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El activo se adquiere (F01) y la copia de trabajo se analiza en el entorno aislado (F02)."
+      "id": "aut",
+      "titulo": "1. Se autoriza la adquisición",
+      "texto": "Sin autorización escrita y alcance no se toca el activo."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "adq",
+      "titulo": "2. Se adquiere con hash y manifiesto",
+      "texto": "La imagen se toma con bloqueo de escritura, y su hash se calcula en origen y destino."
+    },
+    {
+      "id": "ana",
+      "titulo": "3. Se analiza solo la copia",
+      "texto": "El análisis ocurre en un entorno aislado, sobre una copia de trabajo; el original queda intacto."
     }
   ]
 }

@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Champion",
+      "id": "CEL",
+      "nombre": "Célula de producto",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Champion de célula<br/>detecta y valida"
+        },
+        {
+          "id": "TKT",
+          "nombre": "🎫 Ticket autenticado<br/>hallazgo y evidencia",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Arquitectura y dueño",
-      "tipo": "identidad",
+      "id": "SAE",
+      "nombre": "Arquitectura de seguridad",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"
+        },
+        {
+          "id": "AUT",
+          "nombre": "✅ Autoridad de aceptación<br/>delegada",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backlog",
-      "tipo": "aplicacion",
+      "id": "BAC",
+      "nombre": "Backlog y verificación",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Backlog de producto<br/>responsable y cierre",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "TST",
+          "nombre": "🧪 Retest independiente",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
-      "id": "F01",
+      "id": "F05",
       "de": "A",
+      "a": "TKT",
+      "etiqueta": "abrir hallazgo con evidencia",
+      "vista": "esc",
+      "interfaz": "Alta de ticket",
+      "campos": "finding_id, evidencia, alcance",
+      "clasificacion": "🔒 interno",
+      "validacion": "El ticket exige evidencia y producto",
+      "confidencial": false
+    },
+    {
+      "id": "F01",
+      "de": "TKT",
       "a": "B",
       "etiqueta": "escalamiento",
-      "vista": "principal",
+      "vista": "esc",
       "interfaz": "Ticket autenticado",
       "campos": "finding_id, product_id, change_ref, risk",
       "clasificacion": "🔒 interno",
       "validacion": "El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +97,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "solicitar aceptación",
+      "vista": "dec",
+      "interfaz": "Solicitud de decisión",
+      "campos": "risk, tratamiento",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo la autoridad delegada acepta",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "mitigación y decisión",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Ticket de mitigación y decisión",
       "campos": "finding_id, owner, action, decision_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El backlog exige responsable y criterio de cierre.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "TST",
+      "etiqueta": "solicitar retest",
+      "vista": "cie",
+      "interfaz": "Orden de prueba",
+      "campos": "finding_id, criterio de cierre",
+      "clasificacion": "🔒 interno",
+      "validacion": "El retest lo ejecuta quien no corrigió",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "esc",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "cie",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El champion escala (F01) y se decide y se asigna la mitigación (F02)."
+      "id": "esc",
+      "titulo": "1. El champion valida y escala",
+      "texto": "El champion valida evidencia y alcance y abre un ticket; no puede cerrar ni aceptar."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. Se decide el tratamiento",
+      "texto": "La arquitectura de seguridad define el tratamiento y la aceptación recae en la autoridad delegada."
+    },
+    {
+      "id": "cie",
+      "titulo": "3. Se cierra solo con una nueva prueba",
+      "texto": "El backlog exige responsable y criterio de cierre; se cierra con retest."
     }
   ]
 }

@@ -23,13 +23,154 @@
 
 **No lo uses (o adáptalo) cuando:** el despliegue ya exige firma y evidencia por digest con revisión independiente.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El pipeline escanea la imagen `app:1.4` y todo pasa. Antes del despliegue alguien reconstruye `app:1.4` con una dependencia nueva; la etiqueta es la misma, el contenido no. Se despliega la imagen sin escanear, con una vulnerabilidad crítica, y el informe dice «aprobado».
 
 **La idea.** La promoción se decide por digest, no por etiqueta: el motor de política comprueba que los resultados requeridos corresponden al digest exacto, que las excepciones siguen vigentes y que el desplegador instalará ese mismo digest.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se construye y se reúne la evidencia**
+
+El pipeline produce el artefacto y adjunta pruebas, SBOM y firma.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COD["Repositorio de código<br/>&nbsp;"]
+  A["👤 Repositorio de código<br/>evidencia aún no verificada"]
+ end
+ subgraph PIP["Pipeline y motor de política<br/>&nbsp;"]
+  B["🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"]
+  EVI[("📎 Evidencia de la release<br/>pruebas · SBOM · firma")]
+ end
+ A -->|"F01 · evidencia de build y pruebas"| B
+ B -->|"F05 · adjuntar evidencia"| EVI
+ style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Repositorio de código → Pipeline y motor de política | Evento Git y artefactos de prueba | commit, build_id, test_ref, artifact_digest | 🔒 interno | El pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes. |
+| F05 | Pipeline y motor de política → Evidencia de la release | Publicación de evidencia | pruebas, sbom, firma | 🔒 interno | La evidencia se asocia al digest del artefacto |
+
+**2. Se evalúa la política**
+
+El motor compara la evidencia con la política del entorno de destino.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COD["Repositorio de código<br/>&nbsp;"]
+  A["👤 Repositorio de código<br/>evidencia aún no verificada"]
+ end
+ subgraph PIP["Pipeline y motor de política<br/>&nbsp;"]
+  B["🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"]
+  POL{{"⚖️ Política de promoción"}}
+ end
+ B -->|"F06 · evaluar con política"| POL
+ B -->|"F03 · resultado"| A
+ style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Pipeline y motor de política → Política de promoción | Evaluación de política | evidencia, destino | 🔒 interno | Denegar por defecto |
+| F03 | Pipeline y motor de política → Repositorio de código | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se promueve o se bloquea**
+
+Si cumple, se promueve; si el riesgo lo exige, se pide aprobación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline y motor de política<br/>&nbsp;"]
+  B["🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"]
+  POL{{"⚖️ Política de promoción"}}
+ end
+ subgraph DES["Entornos de despliegue<br/>&nbsp;"]
+  C[("⚙️ Entorno de despliegue<br/>solo el digest decidido")]
+  APR["✅ Aprobación por riesgo"]
+  L[("🗄️ Registro protegido")]
+ end
+ POL -->|"F07 · solicitar aprobación si el riesgo lo exige"| APR
+ B -->|"F02 · despliegue por digest 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DES fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Política de promoción → Aprobación por riesgo | Solicitud de aprobación | release, riesgo | 🔒 interno | Un rol distinto al del autor |
+| F02 | Pipeline y motor de política → Entorno de despliegue | API de despliegue por digest | release_id, digest, decision, policy_version | 🔒 confidencial | El desplegador verifica que el digest promovido coincide con el evaluado. |
+| F04 | Pipeline y motor de política → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Repositorio de código<br/>evidencia aún no verificada
+ participant n_B as 🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones
+ participant n_EVI as 📎 Evidencia de la release<br/>pruebas · SBOM · firma
+ participant n_POL as ⚖️ Política de promoción
+ participant n_C as ⚙️ Entorno de despliegue<br/>solo el digest decidido
+ participant n_APR as ✅ Aprobación por riesgo
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_EVI: 1. Se construye y se reúne la evidencia
+ n_A->>n_B: F01 · evidencia de build y pruebas
+ n_B->>n_EVI: F05 · adjuntar evidencia
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_POL: 2. Se evalúa la política
+ n_B->>n_POL: F06 · evaluar con política
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se promueve o se bloquea
+ n_POL->>n_APR: F07 · solicitar aprobación si el riesgo lo exige
+ n_B->>n_C: F02 · despliegue por digest 🔒
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +268,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El pipeline reúne la evidencia del build (F01) y decide la promoción (F02) por el digest exacto.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Código y build<br/>&nbsp;"]
-  A["👤 Repositorio de código<br/>evidencia aún no verificada"]
- end
- subgraph DEC["Política<br/>&nbsp;"]
-  B["🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"]
- end
- subgraph DST["Despliegue<br/>&nbsp;"]
-  C[("⚙️ Entorno de despliegue<br/>solo el digest decidido")]
- end
- A -->|"F01 · evidencia de build y pruebas"| B
- B -->|"F02 · despliegue por digest 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Repositorio de código → Pipeline y motor de política | Evento Git y artefactos de prueba | commit, build_id, test_ref, artifact_digest | 🔒 interno | El pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes. |
-| F02 | Pipeline y motor de política → Entorno de despliegue | API de despliegue por digest | release_id, digest, decision, policy_version | 🔒 confidencial | El desplegador verifica que el digest promovido coincide con el evaluado. |
-| F03 | Pipeline y motor de política → Repositorio de código | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Política<br/>&nbsp;"]
-  B["🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Pipeline y motor de política → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Repositorio de código
- participant B as Pipeline y motor de política
- participant C as Entorno de despliegue
- participant L as Registro protegido
- A->>B: F01 commit, build y evidencia de pruebas
- B->>B: Verificar identidad, digest, resultados requeridos y excepciones vigentes
- alt Autorizado
- B->>C: F02 despliegue por digest decidido
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,6 +292,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Repositorio de código → Pipeline y motor de política | Evento Git y artefactos de prueba | commit, build_id, test_ref, artifact_digest | 🔒 interno | El pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes. |
+| F05 | Pipeline y motor de política → Evidencia de la release | Publicación de evidencia | pruebas, sbom, firma | 🔒 interno | La evidencia se asocia al digest del artefacto |
+| F06 | Pipeline y motor de política → Política de promoción | Evaluación de política | evidencia, destino | 🔒 interno | Denegar por defecto |
+| F07 | Política de promoción → Aprobación por riesgo | Solicitud de aprobación | release, riesgo | 🔒 interno | Un rol distinto al del autor |
 | F02 | Pipeline y motor de política → Entorno de despliegue | API de despliegue por digest | release_id, digest, decision, policy_version | 🔒 confidencial | El desplegador verifica que el digest promovido coincide con el evaluado. |
 | F03 | Pipeline y motor de política → Repositorio de código | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Pipeline y motor de política → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

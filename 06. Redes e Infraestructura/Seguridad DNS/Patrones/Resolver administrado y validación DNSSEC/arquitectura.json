@@ -1,42 +1,57 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Cliente",
+      "id": "CLI",
+      "nombre": "Cliente corporativo",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Cliente corporativo<br/>consulta DNS"
+        },
+        {
+          "id": "BLQ",
+          "nombre": "🧱 Bloqueo de DNS directo<br/>solo resolvers autorizados",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Resolver",
-      "tipo": "identidad",
+      "id": "RES",
+      "nombre": "Resolver recursivo",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Resolver recursivo<br/>política y DNSSEC"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Autoritativo",
-      "tipo": "aplicacion",
-      "nodos": [
+        },
         {
-          "id": "C",
-          "nombre": "⚙️ DNS autoritativo<br/>zona firmada o no",
+          "id": "CAC",
+          "nombre": "⚡ Caché validada",
           "forma": "datos"
         }
       ]
     },
     {
+      "id": "AUT",
+      "nombre": "DNS autoritativo",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ DNS autoritativo<br/>zona firmada o no",
+          "forma": "datos"
+        },
+        {
+          "id": "DNK",
+          "nombre": "🔑 Cadena DNSSEC<br/>DS · DNSKEY",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +64,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "BLQ",
+      "etiqueta": "¿consulta a un resolver autorizado?",
+      "vista": "con",
+      "interfaz": "Regla de red",
+      "campos": "destino, puerto 53",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se bloquea el DNS directo",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "consulta DNS",
-      "vista": "principal",
+      "vista": "res",
       "interfaz": "DNS por canal autorizado",
       "campos": "qname, qtype, client_ref, query_id",
       "clasificacion": "🔒 interno",
       "validacion": "El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +104,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "respuesta autoritativa",
-      "vista": "principal",
+      "vista": "res",
       "interfaz": "Respuesta DNS y registro",
       "campos": "qname, rcode, dnssec_status, policy",
       "clasificacion": "🔒 interno",
       "validacion": "El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +136,44 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "C",
+      "a": "DNK",
+      "etiqueta": "cadena de confianza",
+      "vista": "res",
+      "tipo": "identidad",
+      "interfaz": "Validación DNSSEC",
+      "campos": "DS, DNSKEY, RRSIG",
+      "clasificacion": "🔒 interno",
+      "validacion": "Firma inválida: la respuesta se descarta",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "CAC",
+      "etiqueta": "guardar lo validado",
+      "vista": "rta",
+      "interfaz": "Escritura de caché",
+      "campos": "nombre, TTL",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo se cachea lo validado",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rta",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +184,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "rta",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +217,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente consulta al resolver (F01) y este valida contra el autoritativo (F02)."
+      "id": "con",
+      "titulo": "1. El cliente solo usa el resolver administrado",
+      "texto": "Cualquier consulta DNS directa a otro servidor se bloquea."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "res",
+      "titulo": "2. El resolver consulta y valida",
+      "texto": "Consulta al autoritativo y valida la firma con la cadena DNSSEC."
+    },
+    {
+      "id": "rta",
+      "titulo": "3. Se responde con lo validado",
+      "texto": "Una respuesta que no valida se descarta; solo lo validado entra en caché."
     }
   ]
 }

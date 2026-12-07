@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Internet",
+      "id": "EXT",
+      "nombre": "Cliente externo",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,46 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Borde y gateway",
-      "tipo": "identidad",
+      "id": "BOR",
+      "nombre": "Borde",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Servicio de mitigación y gateway<br/>cuotas por sujeto y ruta"
+        },
+        {
+          "id": "CUO",
+          "nombre": "📏 Cuotas por cliente y ruta",
+          "forma": "decision"
+        },
+        {
+          "id": "CAC",
+          "nombre": "⚡ Caché",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Aplicación",
+      "id": "APP",
+      "nombre": "Aplicación crítica",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Aplicación crítica<br/>límites de costo",
           "forma": "datos"
+        },
+        {
+          "id": "COS",
+          "nombre": "💲 Cuota de costo<br/>por operación cara",
+          "forma": "decision"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +68,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "solicitudes y contadores",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "HTTPS y contadores de tráfico",
       "campos": "route, subject, request_count, estimated_cost",
       "clasificacion": "🔒 interno",
       "validacion": "El borde evalúa el volumen; el gateway aplica cuota por sujeto y ruta; la aplicación limita costo por solicitud.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -78,19 +92,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CUO",
+      "etiqueta": "consultar cuota",
+      "vista": "cuo",
+      "interfaz": "Consulta de cuota",
+      "campos": "cliente, ruta, contador",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza al excederla con límite y espera",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CAC",
+      "etiqueta": "servir desde caché",
+      "vista": "cuo",
+      "interfaz": "Lectura de caché",
+      "campos": "clave, TTL",
+      "clasificacion": "🔒 interno",
+      "validacion": "La caché no mezcla respuestas de distintos clientes",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "admisión o rechazo",
-      "vista": "principal",
+      "vista": "app",
       "interfaz": "HTTPS con admisión o rechazo",
       "campos": "request_id, decision, status, retry_after",
       "clasificacion": "🔒 interno",
       "validacion": "La aplicación no ejecuta lo rechazado y monitorea el cumplimiento de sus objetivos de servicio.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +148,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "COS",
+      "etiqueta": "limitar operación costosa",
+      "vista": "app",
+      "interfaz": "Control de costo",
+      "campos": "operación, unidades",
+      "clasificacion": "🔒 interno",
+      "validacion": "La operación cara tiene su propio tope",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +183,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "app",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +216,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente envía solicitudes (F01); el gateway admite o rechaza (F02)."
+      "id": "ent",
+      "titulo": "1. La solicitud llega al borde",
+      "texto": "El servicio de mitigación filtra tráfico volumétrico y el gateway identifica al cliente."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cuo",
+      "titulo": "2. Se aplican las cuotas",
+      "texto": "Cuotas por cliente y ruta antes de que la solicitud llegue a operaciones costosas."
+    },
+    {
+      "id": "app",
+      "titulo": "3. La aplicación protege lo caro",
+      "texto": "Las operaciones de alto costo tienen su propia cuota y el borde sirve desde caché cuando puede."
     }
   ]
 }

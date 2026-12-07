@@ -1,29 +1,44 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Entrada",
+      "id": "USU",
+      "nombre": "Usuario y documentos recuperados",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Usuario y documentos recuperados<br/>texto no confiable"
+        },
+        {
+          "id": "IDX",
+          "nombre": "🗂️ Índice vectorial<br/>con permisos por documento",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Orquestador",
-      "tipo": "identidad",
+      "id": "ORQ",
+      "nombre": "Orquestador y validador",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Orquestador y validador<br/>permisos, delimitación"
+        },
+        {
+          "id": "FIL",
+          "nombre": "🔎 Filtro de permisos",
+          "forma": "decision"
+        },
+        {
+          "id": "SAN",
+          "nombre": "🧼 Etiquetado de contenido recuperado<br/>como dato",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "MOD",
       "nombre": "Modelo y consumidor",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +46,12 @@
           "id": "C",
           "nombre": "⚙️ Modelo y consumidor<br/>salida validada",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "SAL",
+          "nombre": "🛡️ Validación de salida",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +66,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "consulta y contexto recuperado",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Consulta y contexto etiquetado",
       "campos": "user_intent, document_ref, trust, classification",
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador aplica los permisos de recuperación y delimita las instrucciones; nunca trata el contenido recuperado como instrucción.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +90,55 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "IDX",
+      "etiqueta": "búsqueda semántica",
+      "vista": "rec",
+      "interfaz": "Consulta vectorial",
+      "campos": "embedding, filtros",
+      "clasificacion": "🔒 interno",
+      "validacion": "El índice respeta permisos por documento",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "IDX",
+      "a": "FIL",
+      "etiqueta": "documentos candidatos",
+      "vista": "rec",
+      "interfaz": "Filtrado",
+      "campos": "documento, permisos",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se descarta lo que el usuario no puede ver",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "FIL",
+      "a": "SAN",
+      "etiqueta": "contenido marcado como dato",
+      "vista": "pro",
+      "interfaz": "Armado de prompt",
+      "campos": "instrucciones, datos",
+      "clasificacion": "🔒 interno",
+      "validacion": "Los datos no se ejecutan como instrucciones",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "salida validada",
-      "vista": "principal",
+      "vista": "sal",
       "interfaz": "Inferencia y salida validada",
       "campos": "output_type, source_refs, tool_calls, validation",
       "clasificacion": "🔒 interno",
       "validacion": "El validador verifica esquema, minimización y la autorización de efectos fuera del modelo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +158,31 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "SAL",
+      "etiqueta": "validar la salida",
+      "vista": "sal",
+      "interfaz": "Validación de salida",
+      "campos": "respuesta, políticas",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se bloquea la fuga de datos sensibles",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +193,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "sal",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +226,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La consulta y el contexto llegan al orquestador (F01) y la salida validada va al consumidor (F02)."
+      "id": "rec",
+      "titulo": "1. Se recupera contenido autorizado",
+      "texto": "El orquestador consulta el índice y filtra por los permisos del usuario."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pro",
+      "titulo": "2. Se separan instrucciones y datos",
+      "texto": "El contenido recuperado se marca como dato y no puede introducir instrucciones."
+    },
+    {
+      "id": "sal",
+      "titulo": "3. Se valida la salida",
+      "texto": "La respuesta del modelo se valida antes de llegar al consumidor."
     }
   ]
 }

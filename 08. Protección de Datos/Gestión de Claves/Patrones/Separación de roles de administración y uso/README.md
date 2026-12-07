@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** hay una sola clave y una sola persona responsable con compensaciones documentadas.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El administrador de la plataforma de claves puede crear una clave, asignarse permiso de descifrar y leer los datos de clientes. Nadie lo detecta porque ambas funciones están en el mismo rol y el registro no distingue administrar de usar.
 
 **La idea.** El rol que administra las claves (crear, rotar, deshabilitar) es distinto del que las usa (cifrar, descifrar). La política se define por clave y contexto, el administrador no obtiene uso por defecto y la auditoría registra cada operación sin guardar el material de la clave.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se administran las claves**
+
+El rol administrador crea, rota y deshabilita claves, pero no puede usarlas para descifrar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph KMS["KMS y HSM<br/>&nbsp;"]
+  B["🛡️ KMS y HSM<br/>política por clave, rol, contexto"]
+  ADM(["🧑‍🔧 Rol de administración<br/>crea y rota claves"])
+ end
+ ADM -->|"F05 · administrar claves"| B
+ style KMS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Rol de administración → KMS y HSM | Gestión de claves | key_id, acción | 🔒 interno | El administrador no tiene permiso de descifrado |
+
+**2. Se usan las claves**
+
+El servicio consumidor tiene el rol de uso, limitado a su clave y operación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SCO["Servicio consumidor<br/>&nbsp;"]
+  A["👤 Servicio consumidor<br/>usa claves"]
+ end
+ subgraph KMS["KMS y HSM<br/>&nbsp;"]
+  B["🛡️ KMS y HSM<br/>política por clave, rol, contexto"]
+  USO{{"🔓 Rol de uso<br/>cifra y descifra"}}
+ end
+ A -->|"F01 · uso de la clave"| B
+ B -->|"F06 · verificar el rol de uso"| USO
+ B -->|"F03 · resultado"| A
+ style SCO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style KMS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Servicio consumidor → KMS y HSM | API autenticada de uso de clave | principal, key_id, operation, context | 🔒 interno | El servicio evalúa la política por clave, rol, contexto y estado; el administrador no obtiene uso por defecto. |
+| F06 | KMS y HSM → Rol de uso | Autorización | rol, operación, key_id | 🔒 interno | Solo cifrar o descifrar con su clave |
+| F03 | KMS y HSM → Servicio consumidor | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. La operación ocurre dentro del HSM**
+
+La clave no sale del módulo; cada operación se registra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph KMS["KMS y HSM<br/>&nbsp;"]
+  B["🛡️ KMS y HSM<br/>política por clave, rol, contexto"]
+ end
+ subgraph OPE["Operación criptográfica<br/>&nbsp;"]
+  C[("⚙️ Operación criptográfica<br/>resultado y auditoría")]
+  HSM[("🔒 HSM")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · resultado y auditoría"| C
+ C -->|"F07 · operar dentro del módulo"| HSM
+ B -.->|"F04 · decisión y correlación"| L
+ style KMS fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPE fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | KMS y HSM → Operación criptográfica | Resultado criptográfico y auditoría | key_id, operation, decision, event_id | 🔒 interno | El consumidor protege el resultado; la auditoría no registra material de claves. |
+| F07 | Operación criptográfica → HSM | Operación en HSM | operación, key_id | 🔒 interno | La clave no se exporta |
+| F04 | KMS y HSM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟩 Aplicación · 🟦 Identidad · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Servicio consumidor<br/>usa claves
+ participant n_B as 🛡️ KMS y HSM<br/>política por clave, rol, contexto
+ actor n_ADM as 🧑‍🔧 Rol de administración<br/>crea y rota claves
+ participant n_USO as 🔓 Rol de uso<br/>cifra y descifra
+ participant n_C as ⚙️ Operación criptográfica<br/>resultado y auditoría
+ participant n_HSM as 🔒 HSM
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_B,n_ADM: 1. Se administran las claves
+ n_ADM->>n_B: F05 · administrar claves
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_USO: 2. Se usan las claves
+ n_A->>n_B: F01 · uso de la clave
+ n_B->>n_USO: F06 · verificar el rol de uso
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. La operación ocurre dentro del HSM
+ n_B->>n_C: F02 · resultado y auditoría
+ n_C->>n_HSM: F07 · operar dentro del módulo
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El servicio pide usar una clave (F01) y el servicio de claves decide y audita (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Consumidor<br/>&nbsp;"]
-  A["👤 Servicio consumidor<br/>usa claves"]
- end
- subgraph DEC["KMS y HSM<br/>&nbsp;"]
-  B["🛡️ KMS y HSM<br/>política por clave, rol, contexto"]
- end
- subgraph DST["Operación<br/>&nbsp;"]
-  C[("⚙️ Operación criptográfica<br/>resultado y auditoría")]
- end
- A -->|"F01 · uso de la clave"| B
- B -->|"F02 · resultado y auditoría"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Servicio consumidor → KMS y HSM | API autenticada de uso de clave | principal, key_id, operation, context | 🔒 interno | El servicio evalúa la política por clave, rol, contexto y estado; el administrador no obtiene uso por defecto. |
-| F02 | KMS y HSM → Operación criptográfica | Resultado criptográfico y auditoría | key_id, operation, decision, event_id | 🔒 interno | El consumidor protege el resultado; la auditoría no registra material de claves. |
-| F03 | KMS y HSM → Servicio consumidor | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["KMS y HSM<br/>&nbsp;"]
-  B["🛡️ KMS y HSM<br/>política por clave, rol, contexto"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | KMS y HSM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Servicio consumidor
- participant B as KMS y HSM
- participant C as Operación criptográfica
- participant L as Registro protegido
- A->>B: F01 uso de una clave con contexto
- B->>B: Evaluar política por clave, rol, contexto y estado
- alt Autorizado
- B->>C: F02 resultado criptográfico y auditoría
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +286,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Rol de administración → KMS y HSM | Gestión de claves | key_id, acción | 🔒 interno | El administrador no tiene permiso de descifrado |
 | F01 | Servicio consumidor → KMS y HSM | API autenticada de uso de clave | principal, key_id, operation, context | 🔒 interno | El servicio evalúa la política por clave, rol, contexto y estado; el administrador no obtiene uso por defecto. |
+| F06 | KMS y HSM → Rol de uso | Autorización | rol, operación, key_id | 🔒 interno | Solo cifrar o descifrar con su clave |
 | F02 | KMS y HSM → Operación criptográfica | Resultado criptográfico y auditoría | key_id, operation, decision, event_id | 🔒 interno | El consumidor protege el resultado; la auditoría no registra material de claves. |
+| F07 | Operación criptográfica → HSM | Operación en HSM | operación, key_id | 🔒 interno | La clave no se exporta |
 | F03 | KMS y HSM → Servicio consumidor | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | KMS y HSM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

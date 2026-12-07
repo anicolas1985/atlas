@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** el cambio no altera datos, límites ni dependencias.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo agrega una integración externa que envía datos de clientes a un proveedor. Se decidió en una llamada. Un año después nadie sabe por qué se eligió ese proveedor, qué alternativas había ni quién aceptó el riesgo; la auditoría pide la decisión y no existe.
 
 **La idea.** El equipo propone el cambio con diagrama, límites y alternativas. Seguridad revisa datos, dependencias y controles. La decisión se registra como ADR (propuesto, aprobado, reemplazado) con riesgo residual y aprobador; las decisiones antiguas se conservan.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se propone el cambio con su ADR y su DFD**
+
+El equipo sube el ADR y el diagrama de flujo de datos; la verificación automática comprueba que existan y que el cambio de límite de confianza esté declarado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EQ["Equipo de producto<br/>&nbsp;"]
+  A["👤 Equipo de arquitectura<br/>propone el cambio"]
+  GIT[("🌿 Repositorio Git<br/>rama protegida")]
+ end
+ subgraph CI["Controles automáticos<br/>&nbsp;"]
+  CHK["🤖 Verificación de CI<br/>ADR y DFD presentes"]
+ end
+ subgraph REV["Revisión de seguridad<br/>&nbsp;"]
+  B["🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"]
+ end
+ A -->|"F05 · commit con ADR y DFD"| GIT
+ GIT -->|"F06 · disparar verificación"| CHK
+ GIT -->|"F01 · propuesta de cambio"| B
+ style EQ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CI fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Equipo de arquitectura → Repositorio Git | Pull request | adr_id, diagram_ref, boundary | 🔒 interno | La rama protegida exige verificación y revisión antes de integrar |
+| F06 | Repositorio Git → Verificación de CI | Webhook de CI | commit, rutas modificadas | 🔒 interno | El CI detecta cambios de límite sin ADR y bloquea |
+| F01 | Repositorio Git → Revisión de seguridad | Pull request de documentos y diagrama | system_id, diagram_ref, boundary, alternative | 🔒 interno | El revisor verifica límites, datos, dependencias, controles y alternativas. |
+
+**2. La revisión de seguridad decide**
+
+La revisión contrasta el DFD con los controles y las alternativas y aprueba por rol; nadie aprueba su propio cambio.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EQ["Equipo de producto<br/>&nbsp;"]
+  A["👤 Equipo de arquitectura<br/>propone el cambio"]
+ end
+ subgraph REV["Revisión de seguridad<br/>&nbsp;"]
+  B["🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"]
+  TM[/"🧭 Modelo de amenazas<br/>DFD por límite de confianza"/]
+ end
+ subgraph REG["Registro de decisiones<br/>&nbsp;"]
+  C[("⚙️ Registro ADR<br/>decisión versionada")]
+ end
+ B -->|"F07 · contrastar DFD y alternativas"| TM
+ B -->|"F02 · registro de decisión"| C
+ B -->|"F03 · resultado"| A
+ style EQ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Revisión de seguridad → Modelo de amenazas | Revisión de modelo | DFD, amenazas, alternativas | 🔒 interno | El revisor confirma datos, dependencias y controles |
+| F02 | Revisión de seguridad → Registro ADR | Merge de ADR versionado | adr_id, status, decision, residual_risk | 🔒 interno | El repositorio exige aprobación por rol y preserva las decisiones reemplazadas. |
+| F03 | Revisión de seguridad → Equipo de arquitectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. La decisión queda versionada**
+
+El ADR pasa a aprobado, las decisiones anteriores quedan como reemplazadas y todo se registra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REV["Revisión de seguridad<br/>&nbsp;"]
+  B["🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"]
+ end
+ subgraph REG["Registro de decisiones<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -.->|"F04 · decisión y correlación"| L
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Revisión de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Equipo de arquitectura<br/>propone el cambio
+ participant n_GIT as 🌿 Repositorio Git<br/>rama protegida
+ participant n_CHK as 🤖 Verificación de CI<br/>ADR y DFD presentes
+ participant n_B as 🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas
+ participant n_TM as 🧭 Modelo de amenazas<br/>DFD por límite de confianza
+ participant n_C as ⚙️ Registro ADR<br/>decisión versionada
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. Se propone el cambio con su ADR y su DFD
+ n_A->>n_GIT: F05 · commit con ADR y DFD
+ n_GIT->>n_CHK: F06 · disparar verificación
+ n_GIT->>n_B: F01 · propuesta de cambio
+ end
+ rect rgb(236,253,245)
+ Note over n_A,n_C: 2. La revisión de seguridad decide
+ n_B->>n_TM: F07 · contrastar DFD y alternativas
+ n_B->>n_C: F02 · registro de decisión
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. La decisión queda versionada
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +275,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El equipo propone (F01) y la revisión aprueba y registra el ADR (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Equipo<br/>&nbsp;"]
-  A["👤 Equipo de arquitectura<br/>propone el cambio"]
- end
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"]
- end
- subgraph DST["Registro ADR<br/>&nbsp;"]
-  C[("⚙️ Registro ADR<br/>decisión versionada")]
- end
- A -->|"F01 · propuesta de cambio"| B
- B -->|"F02 · registro de decisión"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Equipo de arquitectura → Revisión de seguridad | Pull request de documentos y diagrama | system_id, diagram_ref, boundary, alternative | 🔒 interno | El revisor verifica límites, datos, dependencias, controles y alternativas. |
-| F02 | Revisión de seguridad → Registro ADR | Merge de ADR versionado | adr_id, status, decision, residual_risk | 🔒 interno | El repositorio exige aprobación por rol y preserva las decisiones reemplazadas. |
-| F03 | Revisión de seguridad → Equipo de arquitectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Revisión de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Equipo de arquitectura
- participant B as Revisión de seguridad
- participant C as Registro ADR
- participant L as Registro protegido
- A->>B: F01 pull request con documentos y diagrama de flujo
- B->>B: Verificar límites, datos, dependencias, controles y alternativas
- alt Autorizado
- B->>C: F02 merge de ADR versionado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,7 +298,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Equipo de arquitectura → Revisión de seguridad | Pull request de documentos y diagrama | system_id, diagram_ref, boundary, alternative | 🔒 interno | El revisor verifica límites, datos, dependencias, controles y alternativas. |
+| F05 | Equipo de arquitectura → Repositorio Git | Pull request | adr_id, diagram_ref, boundary | 🔒 interno | La rama protegida exige verificación y revisión antes de integrar |
+| F06 | Repositorio Git → Verificación de CI | Webhook de CI | commit, rutas modificadas | 🔒 interno | El CI detecta cambios de límite sin ADR y bloquea |
+| F01 | Repositorio Git → Revisión de seguridad | Pull request de documentos y diagrama | system_id, diagram_ref, boundary, alternative | 🔒 interno | El revisor verifica límites, datos, dependencias, controles y alternativas. |
+| F07 | Revisión de seguridad → Modelo de amenazas | Revisión de modelo | DFD, amenazas, alternativas | 🔒 interno | El revisor confirma datos, dependencias y controles |
 | F02 | Revisión de seguridad → Registro ADR | Merge de ADR versionado | adr_id, status, decision, residual_risk | 🔒 interno | El repositorio exige aprobación por rol y preserva las decisiones reemplazadas. |
 | F03 | Revisión de seguridad → Equipo de arquitectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Revisión de seguridad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

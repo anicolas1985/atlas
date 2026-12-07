@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no hay células de producto ni champions designados.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un champion detecta una falla en el flujo de pago y, por presión de la fecha de entrega, la marca como aceptada en el ticket. Nadie con autoridad lo vio. Tras el lanzamiento, la falla se explota.
 
 **La idea.** El champion valida evidencia y alcance y escala por un ticket autenticado a la arquitectura de seguridad y al dueño del riesgo. Ellos definen el tratamiento y la aceptación recae en la autoridad delegada. El backlog exige responsable y criterio de cierre, y se cierra solo con un nuevo test.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El champion valida y escala**
+
+El champion valida evidencia y alcance y abre un ticket; no puede cerrar ni aceptar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CEL["Célula de producto<br/>&nbsp;"]
+  A["👤 Champion de célula<br/>detecta y valida"]
+  TKT[/"🎫 Ticket autenticado<br/>hallazgo y evidencia"/]
+ end
+ subgraph SAE["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"]
+ end
+ A -->|"F05 · abrir hallazgo con evidencia"| TKT
+ TKT -->|"F01 · escalamiento"| B
+ B -->|"F03 · resultado"| A
+ style CEL fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style SAE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Champion de célula → Ticket autenticado | Alta de ticket | finding_id, evidencia, alcance | 🔒 interno | El ticket exige evidencia y producto |
+| F01 | Ticket autenticado → Arquitectura de seguridad y dueño de riesgo | Ticket autenticado | finding_id, product_id, change_ref, risk | 🔒 interno | El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación. |
+| F03 | Arquitectura de seguridad y dueño de riesgo → Champion de célula | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se decide el tratamiento**
+
+La arquitectura de seguridad define el tratamiento y la aceptación recae en la autoridad delegada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SAE["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"]
+  AUT{{"✅ Autoridad de aceptación<br/>delegada"}}
+ end
+ subgraph BAC["Backlog y verificación<br/>&nbsp;"]
+  C[("⚙️ Backlog de producto<br/>responsable y cierre")]
+ end
+ B -->|"F06 · solicitar aceptación"| AUT
+ B -->|"F02 · mitigación y decisión"| C
+ style SAE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Arquitectura de seguridad y dueño de riesgo → Autoridad de aceptación | Solicitud de decisión | risk, tratamiento | 🔒 interno | Solo la autoridad delegada acepta |
+| F02 | Arquitectura de seguridad y dueño de riesgo → Backlog de producto | Ticket de mitigación y decisión | finding_id, owner, action, decision_ref | 🔒 interno | El backlog exige responsable y criterio de cierre. |
+
+**3. Se cierra solo con una nueva prueba**
+
+El backlog exige responsable y criterio de cierre; se cierra con retest.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SAE["Arquitectura de seguridad<br/>&nbsp;"]
+  B["🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"]
+ end
+ subgraph BAC["Backlog y verificación<br/>&nbsp;"]
+  C[("⚙️ Backlog de producto<br/>responsable y cierre")]
+  TST{{"🧪 Retest independiente"}}
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · solicitar retest"| TST
+ B -.->|"F04 · decisión y correlación"| L
+ style SAE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Backlog de producto → Retest independiente | Orden de prueba | finding_id, criterio de cierre | 🔒 interno | El retest lo ejecuta quien no corrigió |
+| F04 | Arquitectura de seguridad y dueño de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Champion de célula<br/>detecta y valida
+ participant n_TKT as 🎫 Ticket autenticado<br/>hallazgo y evidencia
+ participant n_B as 🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación
+ participant n_AUT as ✅ Autoridad de aceptación<br/>delegada
+ participant n_C as ⚙️ Backlog de producto<br/>responsable y cierre
+ participant n_TST as 🧪 Retest independiente
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. El champion valida y escala
+ n_A->>n_TKT: F05 · abrir hallazgo con evidencia
+ n_TKT->>n_B: F01 · escalamiento
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_C: 2. Se decide el tratamiento
+ n_B->>n_AUT: F06 · solicitar aceptación
+ n_B->>n_C: F02 · mitigación y decisión
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se cierra solo con una nueva prueba
+ n_C->>n_TST: F07 · solicitar retest
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +271,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El champion escala (F01) y se decide y se asigna la mitigación (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Champion<br/>&nbsp;"]
-  A["👤 Champion de célula<br/>detecta y valida"]
- end
- subgraph DEC["Arquitectura y dueño<br/>&nbsp;"]
-  B["🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"]
- end
- subgraph DST["Backlog<br/>&nbsp;"]
-  C[("⚙️ Backlog de producto<br/>responsable y cierre")]
- end
- A -->|"F01 · escalamiento"| B
- B -->|"F02 · mitigación y decisión"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Champion de célula → Arquitectura de seguridad y dueño de riesgo | Ticket autenticado | finding_id, product_id, change_ref, risk | 🔒 interno | El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación. |
-| F02 | Arquitectura de seguridad y dueño de riesgo → Backlog de producto | Ticket de mitigación y decisión | finding_id, owner, action, decision_ref | 🔒 interno | El backlog exige responsable y criterio de cierre. |
-| F03 | Arquitectura de seguridad y dueño de riesgo → Champion de célula | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Arquitectura y dueño<br/>&nbsp;"]
-  B["🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Arquitectura de seguridad y dueño de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Champion de célula
- participant B as Arquitectura de seguridad y dueño de riesgo
- participant C as Backlog de producto
- participant L as Registro protegido
- A->>B: F01 ticket autenticado
- B->>B: Validar evidencia y alcance, definir tratamiento sin delegar la aceptación
- alt Autorizado
- B->>C: F02 ticket de mitigación y decisión
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,8 +294,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Champion de célula → Arquitectura de seguridad y dueño de riesgo | Ticket autenticado | finding_id, product_id, change_ref, risk | 🔒 interno | El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación. |
+| F05 | Champion de célula → Ticket autenticado | Alta de ticket | finding_id, evidencia, alcance | 🔒 interno | El ticket exige evidencia y producto |
+| F01 | Ticket autenticado → Arquitectura de seguridad y dueño de riesgo | Ticket autenticado | finding_id, product_id, change_ref, risk | 🔒 interno | El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación. |
+| F06 | Arquitectura de seguridad y dueño de riesgo → Autoridad de aceptación | Solicitud de decisión | risk, tratamiento | 🔒 interno | Solo la autoridad delegada acepta |
 | F02 | Arquitectura de seguridad y dueño de riesgo → Backlog de producto | Ticket de mitigación y decisión | finding_id, owner, action, decision_ref | 🔒 interno | El backlog exige responsable y criterio de cierre. |
+| F07 | Backlog de producto → Retest independiente | Orden de prueba | finding_id, criterio de cierre | 🔒 interno | El retest lo ejecuta quien no corrigió |
 | F03 | Arquitectura de seguridad y dueño de riesgo → Champion de célula | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Arquitectura de seguridad y dueño de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

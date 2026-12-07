@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** los contenedores no se ejecutan en un clúster gestionado.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un pod se despliega con privilegios y como root «para que funcione». Un atacante que compromete la aplicación escapa al nodo y accede a los demás pods. Ningún control lo impidió: la configuración era válida para el clúster.
 
 **La idea.** La admisión del clúster aplica un perfil restringido por namespace: no root, sin escalada de privilegios, con perfil de llamadas al sistema y capacidades mínimas. La versión de la política se fija a una versión soportada, las excepciones son explícitas y los incumplimientos se registran.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El pipeline envía el pod al servidor de API**
+
+El pod se autentica y autoriza antes de pasar por admisión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline de despliegue<br/>&nbsp;"]
+  A["👤 Pipeline de despliegue<br/>propone el pod"]
+ end
+ subgraph API["Plano de control Kubernetes<br/>&nbsp;"]
+  B["🛡️ Pod Security Admission<br/>perfil y versión"]
+ end
+ A -->|"F01 · manifiesto de pod"| B
+ B -->|"F03 · resultado"| A
+ style PIP fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style API fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Pipeline de despliegue → Pod Security Admission | API de Kubernetes con manifiesto de pod | namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile | 🔒 interno | La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad. |
+| F03 | Pod Security Admission → Pipeline de despliegue | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. La admisión comprueba el perfil**
+
+Pod Security Admission verifica que cumpla el perfil restringido definido por la etiqueta del namespace.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph API["Plano de control Kubernetes<br/>&nbsp;"]
+  B["🛡️ Pod Security Admission<br/>perfil y versión"]
+  PSA{{"🛡️ Pod Security Admission<br/>perfil restricted"}}
+  NSL[/"🏷️ Etiqueta de namespace"/]
+ end
+ B -->|"F05 · evaluar el perfil del pod"| PSA
+ PSA -->|"F06 · leer el perfil del namespace"| NSL
+ style API fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Pod Security Admission → Pod Security Admission | Admisión | securityContext, capacidades | 🔒 interno | Se rechaza privilegiado o hostPath |
+| F06 | Pod Security Admission → Etiqueta de namespace | Lectura de etiqueta | namespace, perfil | 🔒 interno | La etiqueta la controla la plataforma |
+
+**3. Solo lo conforme llega al runtime**
+
+Un pod no conforme se rechaza; los namespaces exentos están documentados.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph API["Plano de control Kubernetes<br/>&nbsp;"]
+  B["🛡️ Pod Security Admission<br/>perfil y versión"]
+ end
+ subgraph RUN["Runtime Kubernetes<br/>&nbsp;"]
+  C[("⚙️ Runtime Kubernetes<br/>aplica límites configurados")]
+  EXC[/"📝 Namespace exento"/]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · pod admitido"| C
+ C -->|"F07 · ¿namespace exento?"| EXC
+ B -.->|"F04 · decisión y correlación"| L
+ style API fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style RUN fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Pod Security Admission → Runtime Kubernetes | Pod admitido y evento | pod, namespace, policy, decision | 🔒 interno | El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento. |
+| F07 | Runtime Kubernetes → Namespace exento | Consulta de exención | namespace | 🔒 interno | Toda exención está documentada |
+| F04 | Pod Security Admission → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Pipeline de despliegue<br/>propone el pod
+ participant n_B as 🛡️ Pod Security Admission<br/>perfil y versión
+ participant n_PSA as 🛡️ Pod Security Admission<br/>perfil restricted
+ participant n_NSL as 🏷️ Etiqueta de namespace
+ participant n_C as ⚙️ Runtime Kubernetes<br/>aplica límites configurados
+ participant n_EXC as 📝 Namespace exento
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. El pipeline envía el pod al servidor de API
+ n_A->>n_B: F01 · manifiesto de pod
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_NSL: 2. La admisión comprueba el perfil
+ n_B->>n_PSA: F05 · evaluar el perfil del pod
+ n_PSA->>n_NSL: F06 · leer el perfil del namespace
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Solo lo conforme llega al runtime
+ n_B->>n_C: F02 · pod admitido
+ n_C->>n_EXC: F07 · ¿namespace exento?
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El despliegue propone el pod (F01) y la admisión lo admite o lo rechaza (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Pipeline<br/>&nbsp;"]
-  A["👤 Pipeline de despliegue<br/>propone el pod"]
- end
- subgraph DEC["Admisión<br/>&nbsp;"]
-  B["🛡️ Pod Security Admission<br/>perfil y versión"]
- end
- subgraph DST["Runtime<br/>&nbsp;"]
-  C[("⚙️ Runtime Kubernetes<br/>aplica límites configurados")]
- end
- A -->|"F01 · manifiesto de pod"| B
- B -->|"F02 · pod admitido"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Pipeline de despliegue → Pod Security Admission | API de Kubernetes con manifiesto de pod | namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile | 🔒 interno | La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad. |
-| F02 | Pod Security Admission → Runtime Kubernetes | Pod admitido y evento | pod, namespace, policy, decision | 🔒 interno | El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento. |
-| F03 | Pod Security Admission → Pipeline de despliegue | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Admisión<br/>&nbsp;"]
-  B["🛡️ Pod Security Admission<br/>perfil y versión"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Pod Security Admission → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Pipeline de despliegue
- participant B as Pod Security Admission
- participant C as Runtime Kubernetes
- participant L as Registro protegido
- A->>B: F01 manifiesto de pod
- B->>B: Evaluar perfil y versión del estándar, el kubelet aplica el contexto
- alt Autorizado
- B->>C: F02 pod admitido y evento
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -243,7 +291,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Pipeline de despliegue → Pod Security Admission | API de Kubernetes con manifiesto de pod | namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile | 🔒 interno | La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad. |
+| F05 | Pod Security Admission → Pod Security Admission | Admisión | securityContext, capacidades | 🔒 interno | Se rechaza privilegiado o hostPath |
+| F06 | Pod Security Admission → Etiqueta de namespace | Lectura de etiqueta | namespace, perfil | 🔒 interno | La etiqueta la controla la plataforma |
 | F02 | Pod Security Admission → Runtime Kubernetes | Pod admitido y evento | pod, namespace, policy, decision | 🔒 interno | El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento. |
+| F07 | Runtime Kubernetes → Namespace exento | Consulta de exención | namespace | 🔒 interno | Toda exención está documentada |
 | F03 | Pod Security Admission → Pipeline de despliegue | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Pod Security Admission → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

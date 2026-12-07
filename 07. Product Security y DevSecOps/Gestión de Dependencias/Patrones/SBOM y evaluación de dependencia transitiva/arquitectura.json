@@ -1,44 +1,56 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Repositorio",
+      "id": "COD",
+      "nombre": "Código y dependencias",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Repositorio y lockfile<br/>declara dependencias"
+        },
+        {
+          "id": "REG",
+          "nombre": "📦 Registro de paquetes"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Generación y análisis",
-      "tipo": "identidad",
+      "id": "CI",
+      "nombre": "Pipeline de CI",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Gate",
-      "tipo": "aplicacion",
-      "nodos": [
+        },
         {
-          "id": "C",
-          "nombre": "⚙️ Backlog y gate<br/>decisión contextual",
+          "id": "SBM",
+          "nombre": "📋 SBOM firmado<br/>CycloneDX · SPDX",
+          "forma": "doc"
+        },
+        {
+          "id": "VUL",
+          "nombre": "🗃️ Base de vulnerabilidades<br/>y explotación conocida",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "GAT",
+      "nombre": "Control de entrega",
+      "tipo": "gobierno",
       "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog y gate<br/>decisión contextual",
+          "forma": "datos"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepción con vencimiento",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +61,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "REG",
+      "a": "A",
+      "etiqueta": "paquetes con versión exacta",
+      "vista": "gen",
+      "interfaz": "Resolución de dependencias",
+      "campos": "nombre, versión, hash",
+      "validacion": "Se verifica el hash contra el lockfile",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "manifiesto y archivo de bloqueo",
-      "vista": "principal",
+      "vista": "gen",
       "interfaz": "Manifiesto y archivo de bloqueo del build",
       "campos": "component, dependency_scope, lock_digest",
       "clasificacion": "🔒 interno",
       "validacion": "El generador relaciona la versión resuelta con el árbol transitivo; el análisis correlaciona avisos y contexto.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +101,44 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "SBM",
+      "etiqueta": "emitir SBOM firmado",
+      "vista": "gen",
+      "interfaz": "Publicación de SBOM",
+      "campos": "componentes, versiones, firma",
+      "validacion": "El SBOM se firma y se asocia al artefacto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "VUL",
+      "etiqueta": "consultar vulnerabilidades",
+      "vista": "eva",
+      "tipo": "identidad",
+      "interfaz": "Consulta de base",
+      "campos": "cve, explotación conocida",
+      "validacion": "Se usa la versión vigente de la base",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "SBOM y hallazgos",
-      "vista": "principal",
+      "vista": "gat",
       "interfaz": "SBOM CycloneDX y hallazgo",
       "campos": "bom_ref, purl, finding_ref, reachability",
       "clasificacion": "🔒 interno",
       "validacion": "El gate evalúa política contextual y excepción; «desconocido» no equivale a «no explotable».",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +158,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "EXC",
+      "etiqueta": "¿hay excepción vigente?",
+      "vista": "gat",
+      "interfaz": "Consulta de excepción",
+      "campos": "cve, componente, vencimiento",
+      "validacion": "Una excepción vencida bloquea",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "gat",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +193,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "gat",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +226,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El repositorio entrega manifiesto y bloqueo (F01) y el análisis genera el inventario y los hallazgos para el gate (F02)."
+      "id": "gen",
+      "titulo": "1. Se resuelven y listan las dependencias",
+      "texto": "El lockfile fija versiones exactas, incluidas las transitivas, y el generador produce el SBOM."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. Se evalúan contra vulnerabilidades",
+      "texto": "El SCA cruza cada componente con la base de vulnerabilidades y las marcadas como explotadas."
+    },
+    {
+      "id": "gat",
+      "titulo": "3. El gate decide",
+      "texto": "El gate bloquea lo crítico explotable; una excepción tiene dueño y vencimiento."
     }
   ]
 }

@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** el requisito es único y trivial, o ya existe un sistema de gestión de cumplimiento con registro de aplicabilidad vigente (adaptar en lugar de duplicar).
 
-## El recorrido de un requisito regulatorio
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un auditor pregunta por qué una norma de protección de datos «no aplica» al servicio de reportes. Nadie recuerda quién lo decidió ni por qué; la evidencia está en tres hojas de cálculo y dos correos. La organización no puede probar que la decisión fue deliberada.
 
 **La idea.** Cada requisito entra a un registro con una decisión de aplicabilidad firmada por un responsable competente, la justificación, el alcance, los controles que lo sostienen y la evidencia con fecha y dueño. El registro se revisa en fechas fijas y cuando cambia la norma o el negocio.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Entra un requisito nuevo o cambia uno**
+
+La fuente externa se registra con su alcance y vigencia.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FNT["Fuentes de requisitos<br/>&nbsp;"]
+  F[/"📜 Normas, contratos y regulación"/]
+ end
+ subgraph REG["Registro de aplicabilidad<br/>&nbsp;"]
+  R[("🗂️ Registro de requisitos")]
+ end
+ F -->|"F01 · nuevo requisito o cambio"| R
+ style FNT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Normas, contratos y regulación → Registro de requisitos | Alta de requisito | fuente, alcance, vigencia | 🔒 interno | Sin fuente identificable no se registra |
+
+**2. Un responsable decide aplicabilidad**
+
+Se decide si aplica, con justificación, y se asignan controles y dueños.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro de aplicabilidad<br/>&nbsp;"]
+  R[("🗂️ Registro de requisitos")]
+  L[("🗄️ Registro de decisiones")]
+ end
+ subgraph RSP["Responsabilidad<br/>&nbsp;"]
+  C{{"⚖️ Responsable competente"}}
+  K(["🧑‍🔧 Controles y dueños"])
+ end
+ R -->|"F02 · solicitar decisión"| C
+ C -->|"F03 · asignar controles y dueños"| K
+ C -.->|"F06 · decisión con justificación"| L
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, contexto | 🔒 interno | Decide solo el responsable competente |
+| F03 | Responsable competente → Controles y dueños | Asignación | control, dueño | 🔒 interno | Cada control tiene un dueño |
+| F06 | Responsable competente → Registro de decisiones | Registro de decisión | decisión, motivo | 🔒 interno | Sin motivo no es válida |
+
+**3. Se reúne evidencia referenciada**
+
+Cada control apunta a evidencia con fecha y dueño; la decisión queda registrada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro de aplicabilidad<br/>&nbsp;"]
+  L[("🗄️ Registro de decisiones")]
+ end
+ subgraph RSP["Responsabilidad<br/>&nbsp;"]
+  K(["🧑‍🔧 Controles y dueños"])
+ end
+ subgraph EVI["Evidencia<br/>&nbsp;"]
+  E[("📎 Evidencia referenciada<br/>con fecha y dueño")]
+ end
+ K -->|"F04 · reunir evidencia con fecha y dueño 🔒"| E
+ E -.->|"F05 · referencia de evidencia"| L
+ style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia, fecha | 🔒 evidencia sensible | La evidencia es referenciada, no copiada |
+| F05 | Evidencia referenciada → Registro de decisiones | Registro | evidencia_id | 🔒 interno | Queda trazable |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_F as 📜 Normas, contratos y regulación
+ participant n_R as 🗂️ Registro de requisitos
+ participant n_L as 🗄️ Registro de decisiones
+ participant n_C as ⚖️ Responsable competente
+ actor n_K as 🧑‍🔧 Controles y dueños
+ participant n_E as 📎 Evidencia referenciada<br/>con fecha y dueño
+ rect rgb(224,242,254)
+ Note over n_F,n_R: 1. Entra un requisito nuevo o cambia uno
+ n_F->>n_R: F01 · nuevo requisito o cambio
+ end
+ rect rgb(236,253,245)
+ Note over n_R,n_K: 2. Un responsable decide aplicabilidad
+ n_R->>n_C: F02 · solicitar decisión
+ n_C->>n_K: F03 · asignar controles y dueños
+ n_C-->>n_L: F06 · decisión con justificación
+ end
+ rect rgb(255,244,229)
+ Note over n_L,n_E: 3. Se reúne evidencia referenciada
+ n_K->>n_E: F04 · reunir evidencia con fecha y dueño 🔒
+ n_E-->>n_L: F05 · referencia de evidencia
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -141,108 +278,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas de responsabilidad. El registro es la única fuente de la decisión; la evidencia queda referenciada, no copiada.
-
-<!-- atlas:arquitectura -->
-**1. De la norma a la decisión**
-
-Un requisito nuevo o modificado entra al registro (F01). Un responsable competente decide la aplicabilidad (F02) y deja la decisión con su justificación (F06).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph FNT["Fuentes<br/>&nbsp;"]
-  F[/"📜 Normas y contratos<br/>fuentes externas"/]
- end
- subgraph REG["Registro<br/>&nbsp;"]
-  R["🗂️ Registro de requisitos"]
-  L[("🗄️ Registro de decisiones")]
- end
- subgraph RSP["Responsabilidad<br/>&nbsp;"]
-  C{{"⚖️ Responsable competente"}}
- end
- F -->|"F01 · nuevo requisito o cambio"| R
- R -->|"F02 · solicitar decisión"| C
- C -.->|"F06 · decisión con justificación"| L
- style FNT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Normas y contratos → Registro de requisitos | Alta en el registro | fuente, versión de la norma, texto del requisito | 🔒 interno | Cada requisito entra con la versión de su fuente. |
-| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, alcance propuesto, contexto del negocio | 🔒 interno | La decisión la toma un responsable competente, no un sistema. |
-| F06 | Responsable competente → Registro de decisiones | Registro de decisiones | decisión, justificación, alcance, fecha de revisión, responsable | 🔒 interno | Incluso «no aplica» lleva justificación y fecha de revisión. |
-
-**2. Qué sostiene la decisión**
-
-Si aplica, se asignan controles y dueños (F03), se reúne la evidencia con fecha (F04) y se referencia en el registro (F05).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph REG["Registro<br/>&nbsp;"]
-  L[("🗄️ Registro de decisiones")]
- end
- subgraph RSP["Responsabilidad<br/>&nbsp;"]
-  C{{"⚖️ Responsable competente"}}
-  K["🧑‍🔧 Controles y dueños"]
- end
- subgraph EVI["Evidencia<br/>&nbsp;"]
-  E[("📎 Evidencia referenciada")]
- end
- C -->|"F03 · asignar controles y dueños"| K
- K -->|"F04 · reunir evidencia con fecha y dueño 🔒"| E
- E -.->|"F05 · referencia de evidencia"| L
- style REG fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style RSP fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style EVI fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F03 | Responsable competente → Controles y dueños | Asignación formal | requisito, controles, dueño, plazo | 🔒 interno | Un requisito que aplica tiene controles y dueño. |
-| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia a la evidencia, fecha, dueño, vigencia | 🔒 evidencia sensible | Se referencia la evidencia; no se copia al registro. |
-| F05 | Evidencia referenciada → Registro de decisiones | Registro de decisiones | requirement_id, evidence_ref, fecha, dueño | 🔒 interno | El registro apunta a la evidencia, con fecha y dueño. |
-
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant F as Fuente del requisito
- participant R as Registro de requisitos
- participant C as Responsable competente
- participant K as Controles y dueños
- participant E as Evidencia
- participant L as Registro de decisiones
- F->>R: F01 nuevo requisito o cambio
- R->>C: F02 solicitar decisión de aplicabilidad
- C->>C: Evaluar alcance y justificación
- alt No aplica
- C->>L: F06 decisión con justificación y fecha de revisión
- else Aplica
- C->>K: F03 asignar controles y dueños
- K->>E: F04 reunir evidencia con fecha y dueño
- E->>L: F05 referencia de evidencia
- end
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -266,12 +301,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Normas y contratos → Registro de requisitos | Alta en el registro | fuente, versión de la norma, texto del requisito | 🔒 interno | Cada requisito entra con la versión de su fuente. |
-| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, alcance propuesto, contexto del negocio | 🔒 interno | La decisión la toma un responsable competente, no un sistema. |
-| F03 | Responsable competente → Controles y dueños | Asignación formal | requisito, controles, dueño, plazo | 🔒 interno | Un requisito que aplica tiene controles y dueño. |
-| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia a la evidencia, fecha, dueño, vigencia | 🔒 evidencia sensible | Se referencia la evidencia; no se copia al registro. |
-| F05 | Evidencia referenciada → Registro de decisiones | Registro de decisiones | requirement_id, evidence_ref, fecha, dueño | 🔒 interno | El registro apunta a la evidencia, con fecha y dueño. |
-| F06 | Responsable competente → Registro de decisiones | Registro de decisiones | decisión, justificación, alcance, fecha de revisión, responsable | 🔒 interno | Incluso «no aplica» lleva justificación y fecha de revisión. |
+| F01 | Normas, contratos y regulación → Registro de requisitos | Alta de requisito | fuente, alcance, vigencia | 🔒 interno | Sin fuente identificable no se registra |
+| F02 | Registro de requisitos → Responsable competente | Solicitud de decisión | requisito, contexto | 🔒 interno | Decide solo el responsable competente |
+| F03 | Responsable competente → Controles y dueños | Asignación | control, dueño | 🔒 interno | Cada control tiene un dueño |
+| F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia, fecha | 🔒 evidencia sensible | La evidencia es referenciada, no copiada |
+| F05 | Evidencia referenciada → Registro de decisiones | Registro | evidencia_id | 🔒 interno | Queda trazable |
+| F06 | Responsable competente → Registro de decisiones | Registro de decisión | decisión, motivo | 🔒 interno | Sin motivo no es válida |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de una entrada del registro (los valores son ficticios):

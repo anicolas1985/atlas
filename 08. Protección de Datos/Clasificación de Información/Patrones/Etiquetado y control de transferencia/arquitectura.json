@@ -1,29 +1,39 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Dueño",
+      "id": "DUE",
+      "nombre": "Dueño del dataset",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Dueño de dataset<br/>asigna la etiqueta"
+        },
+        {
+          "id": "CAT",
+          "nombre": "📚 Catálogo de datos",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
+      "id": "CLA",
       "nombre": "Motor de clasificación",
-      "tipo": "identidad",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Motor de clasificación<br/>taxonomía, finalidad"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política de transferencia<br/>por etiqueta y destino",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "SAL",
       "nombre": "Punto de salida",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +41,11 @@
           "id": "C",
           "nombre": "⚙️ Punto de salida<br/>decide la transferencia",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Excepción aprobada"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +56,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "CAT",
+      "etiqueta": "registrar dataset y etiqueta",
+      "vista": "eti",
+      "interfaz": "Alta en catálogo",
+      "campos": "dataset_id, clasificación",
+      "validacion": "El dueño del dato define la etiqueta",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "etiqueta del dataset",
-      "vista": "principal",
+      "vista": "eva",
       "interfaz": "Metadatos de catálogo",
       "campos": "dataset_id, owner, classification, purpose",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +96,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "cruzar etiqueta, destino y política",
+      "vista": "eva",
+      "interfaz": "Evaluación de política",
+      "campos": "etiqueta, destino",
+      "validacion": "Denegar por defecto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "decisión de transferencia",
-      "vista": "principal",
+      "vista": "sal",
       "interfaz": "Etiqueta y decisión",
       "campos": "dataset_id, label, destination, decision",
       "clasificacion": "🔒 interno",
       "validacion": "El punto de salida valida destino, etiqueta y excepción vigente.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +140,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "APR",
+      "etiqueta": "excepción para transferir",
+      "vista": "sal",
+      "interfaz": "Solicitud de excepción",
+      "campos": "dataset, destino, motivo",
+      "validacion": "Excepción con vencimiento",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eva",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +175,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "sal",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +208,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dueño etiqueta (F01) y el punto de salida decide la transferencia (F02)."
+      "id": "eti",
+      "titulo": "1. Se etiqueta el dataset",
+      "texto": "El dueño asigna la clasificación y el catálogo la conserva con el dataset."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. Se evalúa cada transferencia",
+      "texto": "El motor cruza la etiqueta del dato con el destino y la política."
+    },
+    {
+      "id": "sal",
+      "titulo": "3. El punto de salida aplica la decisión",
+      "texto": "Permite, bloquea o exige una excepción aprobada; todo se registra."
     }
   ]
 }

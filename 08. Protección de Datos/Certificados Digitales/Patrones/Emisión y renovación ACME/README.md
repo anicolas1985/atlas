@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocos certificados con un proceso manual controlado y evidencia equivalente.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un certificado de un servicio crítico caduca un sábado porque la renovación dependía de una persona. El servicio cae. En otro caso, alguien obtiene un certificado para un dominio que no controla porque la emisión no verificaba el desafío.
 
 **La idea.** El cliente ACME crea una orden y demuestra control del identificador (por ejemplo, por DNS). La CA emite según su política y el cliente guarda la clave privada solo localmente. La renovación se dispara antes del vencimiento y según el riesgo, y el endpoint comprueba que clave y certificado correspondan.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El cliente pide el certificado**
+
+Crea una orden y demuestra el control del dominio con un desafío.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente ACME<br/>&nbsp;"]
+  A["👤 Cliente ACME<br/>pide certificados"]
+  CHA{{"🧩 Desafío de dominio<br/>HTTP-01 · DNS-01"}}
+ end
+ subgraph CA["Autoridad certificadora<br/>&nbsp;"]
+  B["🛡️ CA<br/>verifica control e identificador"]
+ end
+ A -->|"F01 · orden, desafío y solicitud"| B
+ B -->|"F05 · verificar control del dominio"| CHA
+ B -->|"F03 · resultado"| A
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente ACME → CA | HTTPS ACME con orden y desafío | identifier, order_ref, csr, challenge | 🔒 interno | La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada. |
+| F05 | CA → Desafío de dominio | Desafío ACME | token, dominio | 🔒 interno | La CA valida control del dominio antes de emitir |
+| F03 | CA → Cliente ACME | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. La CA valida y emite**
+
+Comprueba el desafío, emite el certificado y lo registra en transparencia.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CA["Autoridad certificadora<br/>&nbsp;"]
+  B["🛡️ CA<br/>verifica control e identificador"]
+  CT[/"📜 Registro de transparencia<br/>Certificate Transparency"/]
+ end
+ subgraph END["Endpoint TLS<br/>&nbsp;"]
+  C[("⚙️ Endpoint TLS<br/>instala y valida la cadena")]
+ end
+ B -.->|"F06 · registrar certificado emitido"| CT
+ B -->|"F02 · certificado emitido"| C
+ style CA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style END fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | CA → Registro de transparencia | Registro público | certificado, SCT | 🔒 interno | Todo certificado queda en transparencia |
+| F02 | CA → Endpoint TLS | Descarga y despliegue del certificado | cert_ref, san, not_after, chain | 🔒 interno | El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena. |
+
+**3. Se instala y se renueva solo**
+
+El endpoint carga el certificado; el monitor renueva antes del vencimiento.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CA["Autoridad certificadora<br/>&nbsp;"]
+  B["🛡️ CA<br/>verifica control e identificador"]
+ end
+ subgraph END["Endpoint TLS<br/>&nbsp;"]
+  C[("⚙️ Endpoint TLS<br/>instala y valida la cadena")]
+  MON{{"⏱️ Monitor de vencimiento"}}
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · programar renovación"| MON
+ B -.->|"F04 · decisión y correlación"| L
+ style CA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style END fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Endpoint TLS → Monitor de vencimiento | Evento programado | vencimiento, umbral | 🔒 interno | Se renueva antes del vencimiento, no después |
+| F04 | CA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Cliente ACME<br/>pide certificados
+ participant n_CHA as 🧩 Desafío de dominio<br/>HTTP-01 · DNS-01
+ participant n_B as 🛡️ CA<br/>verifica control e identificador
+ participant n_CT as 📜 Registro de transparencia<br/>Certificate Transparency
+ participant n_C as ⚙️ Endpoint TLS<br/>instala y valida la cadena
+ participant n_MON as ⏱️ Monitor de vencimiento
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_B: 1. El cliente pide el certificado
+ n_A->>n_B: F01 · orden, desafío y solicitud
+ n_B->>n_CHA: F05 · verificar control del dominio
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_C: 2. La CA valida y emite
+ n_B-->>n_CT: F06 · registrar certificado emitido
+ n_B->>n_C: F02 · certificado emitido
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. Se instala y se renueva solo
+ n_C->>n_MON: F07 · programar renovación
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El cliente pide la emisión (F01) y el endpoint instala el certificado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Cliente ACME<br/>&nbsp;"]
-  A["👤 Cliente ACME<br/>pide certificados"]
- end
- subgraph DEC["CA<br/>&nbsp;"]
-  B["🛡️ CA<br/>verifica control e identificador"]
- end
- subgraph DST["Endpoint<br/>&nbsp;"]
-  C[("⚙️ Endpoint TLS<br/>instala y valida la cadena")]
- end
- A -->|"F01 · orden, desafío y solicitud"| B
- B -->|"F02 · certificado emitido"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Cliente ACME → CA | HTTPS ACME con orden y desafío | identifier, order_ref, csr, challenge | 🔒 interno | La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada. |
-| F02 | CA → Endpoint TLS | Descarga y despliegue del certificado | cert_ref, san, not_after, chain | 🔒 interno | El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena. |
-| F03 | CA → Cliente ACME | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["CA<br/>&nbsp;"]
-  B["🛡️ CA<br/>verifica control e identificador"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | CA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Cliente ACME
- participant B as CA
- participant C as Endpoint TLS
- participant L as Registro protegido
- A->>B: F01 orden con desafío y CSR
- B->>B: Verificar control del identificador y política de emisión
- alt Autorizado
- B->>C: F02 descarga y despliegue del certificado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,7 +291,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Cliente ACME → CA | HTTPS ACME con orden y desafío | identifier, order_ref, csr, challenge | 🔒 interno | La CA verifica el control del identificador y la política de emisión; el cliente protege la clave privada. |
+| F05 | CA → Desafío de dominio | Desafío ACME | token, dominio | 🔒 interno | La CA valida control del dominio antes de emitir |
+| F06 | CA → Registro de transparencia | Registro público | certificado, SCT | 🔒 interno | Todo certificado queda en transparencia |
 | F02 | CA → Endpoint TLS | Descarga y despliegue del certificado | cert_ref, san, not_after, chain | 🔒 interno | El endpoint comprueba la correspondencia clave y certificado; los clientes validan la cadena. |
+| F07 | Endpoint TLS → Monitor de vencimiento | Evento programado | vencimiento, umbral | 🔒 interno | Se renueva antes del vencimiento, no después |
 | F03 | CA → Cliente ACME | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | CA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

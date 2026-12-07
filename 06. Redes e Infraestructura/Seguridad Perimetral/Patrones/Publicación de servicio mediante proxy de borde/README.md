@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** el servicio no se publica.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servicio interno se publica abriendo su puerto al mundo. Los escáneres lo encuentran en minutos, explotan una versión vieja y entran. Además, por el mismo puerto se alcanzaba la consola de administración.
 
 **La idea.** Un proxy inverso es lo único visible: expone el puerto 443, valida host, ruta y TLS, y elimina encabezados de identidad que el cliente podría falsificar. El backend solo acepta tráfico del proxy y la administración usa una red distinta.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El cliente llega al proxy de borde**
+
+El proxy termina TLS y presenta el servicio; el origen no se expone.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EXT["Cliente externo<br/>&nbsp;"]
+  A["👤 Cliente externo<br/>no confiable"]
+ end
+ subgraph BOR["Borde (DMZ)<br/>&nbsp;"]
+  B["🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"]
+  TLS["🔒 Terminación TLS"]
+ end
+ A -->|"F01 · solicitud pública"| TLS
+ B -->|"F03 · resultado"| A
+ style EXT fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente externo → Terminación TLS | HTTPS público | host, method, path, source_ref | 🔒 interno | El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente. |
+| F03 | Proxy inverso y firewall → Cliente externo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El borde filtra**
+
+Reglas de firewall y WAF antes de reenviar al servicio.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BOR["Borde (DMZ)<br/>&nbsp;"]
+  B["🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"]
+  WAF{{"🛡️ Reglas WAF"}}
+  TLS["🔒 Terminación TLS"]
+ end
+ TLS -->|"F05 · tráfico descifrado"| B
+ B -->|"F06 · inspección de reglas"| WAF
+ style BOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Terminación TLS → Proxy inverso y firewall | Tráfico interno | petición | 🔒 interno | Se descifra solo en el borde |
+| F06 | Proxy inverso y firewall → Reglas WAF | Inspección | petición, reglas | 🔒 interno | Se bloquea lo que viola la política |
+
+**3. El servicio responde solo al proxy**
+
+El servicio acepta tráfico únicamente del proxy y reporta su estado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BOR["Borde (DMZ)<br/>&nbsp;"]
+  B["🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"]
+ end
+ subgraph APP["Servicio de aplicación<br/>&nbsp;"]
+  C[("⚙️ Servicio de aplicación<br/>solo acepta al proxy")]
+  SAL{{"🩺 Verificación de salud"}}
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · solicitud al backend 🔒"| C
+ C -->|"F07 · estado del servicio"| SAL
+ B -.->|"F04 · decisión y correlación"| L
+ style BOR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Proxy inverso y firewall → Servicio de aplicación | HTTPS restringido hacia el backend | route, request_id, upstream | 🔒 confidencial | El backend valida la identidad del proxy y el acceso del usuario si aplica. |
+| F07 | Servicio de aplicación → Verificación de salud | Chequeo de salud | estado | 🔒 interno | El borde saca del balanceo un servicio no sano |
+| F04 | Proxy inverso y firewall → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant n_A as 👤 Cliente externo<br/>no confiable
+ participant n_B as 🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas
+ participant n_WAF as 🛡️ Reglas WAF
+ participant n_TLS as 🔒 Terminación TLS
+ participant n_C as ⚙️ Servicio de aplicación<br/>solo acepta al proxy
+ participant n_SAL as 🩺 Verificación de salud
+ participant n_L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over n_A,n_TLS: 1. El cliente llega al proxy de borde
+ n_A->>n_TLS: F01 · solicitud pública
+ n_B->>n_A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over n_B,n_TLS: 2. El borde filtra
+ n_TLS->>n_B: F05 · tráfico descifrado
+ n_B->>n_WAF: F06 · inspección de reglas
+ end
+ rect rgb(255,244,229)
+ Note over n_B,n_L: 3. El servicio responde solo al proxy
+ n_B->>n_C: F02 · solicitud al backend 🔒
+ n_C->>n_SAL: F07 · estado del servicio
+ n_B-->>n_L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El cliente llega al proxy (F01) y este reenvía al backend (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Internet<br/>&nbsp;"]
-  A["👤 Cliente externo<br/>no confiable"]
- end
- subgraph DEC["Borde<br/>&nbsp;"]
-  B["🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"]
- end
- subgraph DST["Backend<br/>&nbsp;"]
-  C[("⚙️ Servicio de aplicación<br/>solo acepta al proxy")]
- end
- A -->|"F01 · solicitud pública"| B
- B -->|"F02 · solicitud al backend 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Cliente externo → Proxy inverso y firewall | HTTPS público | host, method, path, source_ref | 🔒 interno | El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente. |
-| F02 | Proxy inverso y firewall → Servicio de aplicación | HTTPS restringido hacia el backend | route, request_id, upstream | 🔒 confidencial | El backend valida la identidad del proxy y el acceso del usuario si aplica. |
-| F03 | Proxy inverso y firewall → Cliente externo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Borde<br/>&nbsp;"]
-  B["🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Proxy inverso y firewall → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Cliente externo
- participant B as Proxy inverso y firewall
- participant C as Servicio de aplicación
- participant L as Registro protegido
- A->>B: F01 solicitud HTTPS pública
- B->>B: Validar host, ruta, TLS y reglas, eliminar encabezados de identidad
- alt Autorizado
- B->>C: F02 solicitud al backend restringido
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +290,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Cliente externo → Proxy inverso y firewall | HTTPS público | host, method, path, source_ref | 🔒 interno | El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente. |
+| F01 | Cliente externo → Terminación TLS | HTTPS público | host, method, path, source_ref | 🔒 interno | El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente. |
+| F05 | Terminación TLS → Proxy inverso y firewall | Tráfico interno | petición | 🔒 interno | Se descifra solo en el borde |
+| F06 | Proxy inverso y firewall → Reglas WAF | Inspección | petición, reglas | 🔒 interno | Se bloquea lo que viola la política |
 | F02 | Proxy inverso y firewall → Servicio de aplicación | HTTPS restringido hacia el backend | route, request_id, upstream | 🔒 confidencial | El backend valida la identidad del proxy y el acceso del usuario si aplica. |
+| F07 | Servicio de aplicación → Verificación de salud | Chequeo de salud | estado | 🔒 interno | El borde saca del balanceo un servicio no sano |
 | F03 | Proxy inverso y firewall → Cliente externo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Proxy inverso y firewall → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
