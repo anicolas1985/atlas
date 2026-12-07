@@ -147,30 +147,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Repositorio de configuración<br/>línea base versionada
- participant REV as 👥 Revisión de cambios
- participant B as 🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión
- participant BAS as 📐 Baseline versionado
- participant C as ⚙️ Host y verificador<br/>configuración efectiva
- participant DRI as 🔎 Verificador de drift
- participant EXC as 📝 Excepción aprobada con vencimiento
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Repositorio de configuración<br/>línea base versionada
+ participant n_REV as 👥 Revisión de cambios
+ participant n_B as 🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión
+ participant n_BAS as 📐 Baseline versionado
+ participant n_C as ⚙️ Host y verificador<br/>configuración efectiva
+ participant n_DRI as 🔎 Verificador de drift
+ participant n_EXC as 📝 Excepción aprobada con vencimiento
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se define el baseline con revisión
- A->>REV: F05 · cambio de baseline
- A->>B: F01 · línea base versionada
+ Note over n_A,n_B: 1. Se define el baseline con revisión
+ n_A->>n_REV: F05 · cambio de baseline
+ n_A->>n_B: F01 · línea base versionada
  end
  rect rgb(236,253,245)
- Note over A,C: 2. Se aplica al host
- B->>BAS: F06 · leer baseline de la versión
- B->>C: F02 · aplicación y verificación
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. Se aplica al host
+ n_B->>n_BAS: F06 · leer baseline de la versión
+ n_B->>n_C: F02 · aplicación y verificación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se verifica la desviación
- C->>DRI: F07 · medir contra el baseline
- DRI->>EXC: F08 · ¿hay excepción vigente?
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se verifica la desviación
+ n_C->>n_DRI: F07 · medir contra el baseline
+ n_DRI->>n_EXC: F08 · ¿hay excepción vigente?
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

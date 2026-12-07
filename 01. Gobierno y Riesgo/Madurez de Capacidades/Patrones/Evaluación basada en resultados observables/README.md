@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Dueño de capacidad<br/>afirma y aporta evidencia
- participant EV as 📎 Evidencias protegidas<br/>diseño · implantación · operación
- participant B as 🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias
- participant RUB as 📐 Rúbrica versionada
- participant MUE as 🎯 Muestra y período declarados
- participant C as ⚙️ Registro de brechas<br/>brechas con dueño
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Dueño de capacidad<br/>afirma y aporta evidencia
+ participant n_EV as 📎 Evidencias protegidas<br/>diseño · implantación · operación
+ participant n_B as 🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias
+ participant n_RUB as 📐 Rúbrica versionada
+ participant n_MUE as 🎯 Muestra y período declarados
+ participant n_C as ⚙️ Registro de brechas<br/>brechas con dueño
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El dueño declara y aporta evidencia
- A->>EV: F05 · subir evidencias
- A->>B: F01 · autoevaluación
+ Note over n_A,n_B: 1. El dueño declara y aporta evidencia
+ n_A->>n_EV: F05 · subir evidencias
+ n_A->>n_B: F01 · autoevaluación
  end
  rect rgb(236,253,245)
- Note over A,MUE: 2. El evaluador independiente califica
- B->>RUB: F06 · aplicar rúbrica de la versión
- B->>MUE: F07 · fijar muestra y período
- B->>A: F03 · resultado
+ Note over n_A,n_MUE: 2. El evaluador independiente califica
+ n_B->>n_RUB: F06 · aplicar rúbrica de la versión
+ n_B->>n_MUE: F07 · fijar muestra y período
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Las brechas quedan registradas
- B->>C: F02 · calificación
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Las brechas quedan registradas
+ n_B->>n_C: F02 · calificación
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

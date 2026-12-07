@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Equipo de plataforma<br/>define límites
- participant B as 🛡️ Organización y control de cuenta<br/>política máxima y denegaciones
- participant SCP as 🚧 Política preventiva<br/>guardrail
- participant EXC as 📝 Excepción con vencimiento
- participant C as ⚙️ Cuenta de workload<br/>sujeta al límite
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Equipo de plataforma<br/>define límites
+ participant n_B as 🛡️ Organización y control de cuenta<br/>política máxima y denegaciones
+ participant n_SCP as 🚧 Política preventiva<br/>guardrail
+ participant n_EXC as 📝 Excepción con vencimiento
+ participant n_C as ⚙️ Cuenta de workload<br/>sujeta al límite
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over B,SCP: 1. La organización define guardrails
- B->>SCP: F05 · aplicar política preventiva
+ Note over n_B,n_SCP: 1. La organización define guardrails
+ n_B->>n_SCP: F05 · aplicar política preventiva
  end
  rect rgb(236,253,245)
- Note over A,C: 2. El equipo crea recursos
- A->>B: F01 · política y asignación
- B->>C: F02 · acción y evento de auditoría
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. El equipo crea recursos
+ n_A->>n_B: F01 · política y asignación
+ n_B->>n_C: F02 · acción y evento de auditoría
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Las excepciones son acotadas
- A->>EXC: F06 · solicitar excepción
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. Las excepciones son acotadas
+ n_A->>n_EXC: F06 · solicitar excepción
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

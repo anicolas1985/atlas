@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Aplicación origen<br/>origen permitido
- participant B as 🛡️ Firewall de zona<br/>reglas explícitas
- participant REG as 📜 Reglas explícitas<br/>origen · destino · puerto
- participant C as ⚙️ Base de datos<br/>autentica y limita rol
- participant BAS as 🛡️ Autenticación de la base
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Aplicación origen<br/>origen permitido
+ participant n_B as 🛡️ Firewall de zona<br/>reglas explícitas
+ participant n_REG as 📜 Reglas explícitas<br/>origen · destino · puerto
+ participant n_C as ⚙️ Base de datos<br/>autentica y limita rol
+ participant n_BAS as 🛡️ Autenticación de la base
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over B,REG: 1. Se definen reglas explícitas
- REG->>B: F05 · reglas vigentes
+ Note over n_B,n_REG: 1. Se definen reglas explícitas
+ n_REG->>n_B: F05 · reglas vigentes
  end
  rect rgb(236,253,245)
- Note over A,L: 2. El firewall decide cada conexión
- A->>B: F01 · conexión entre zonas
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 2. El firewall decide cada conexión
+ n_A->>n_B: F01 · conexión entre zonas
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
  rect rgb(255,244,229)
- Note over B,BAS: 3. La base autentica igualmente
- B->>C: F02 · conexión permitida 🔒
- C->>BAS: F06 · autenticar la conexión
+ Note over n_B,n_BAS: 3. La base autentica igualmente
+ n_B->>n_C: F02 · conexión permitida 🔒
+ n_C->>n_BAS: F06 · autenticar la conexión
  end
 ```
 <!-- /atlas:secuencia -->

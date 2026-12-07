@@ -142,30 +142,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Escáner e inventario<br/>datos de hallazgos
- participant EPS as 📈 Probabilidad de explotación<br/>EPSS · KEV
- participant B as 🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad
- participant EXP as 🌐 Exposición a internet
- participant CRI as 🏷️ Criticidad del activo
- participant C as ⚙️ Backlog de remediación<br/>dueño, plazo y retest
- participant SLA as ⏱️ SLA por prioridad
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Escáner e inventario<br/>datos de hallazgos
+ participant n_EPS as 📈 Probabilidad de explotación<br/>EPSS · KEV
+ participant n_B as 🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad
+ participant n_EXP as 🌐 Exposición a internet
+ participant n_CRI as 🏷️ Criticidad del activo
+ participant n_C as ⚙️ Backlog de remediación<br/>dueño, plazo y retest
+ participant n_SLA as ⏱️ SLA por prioridad
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Llegan los hallazgos
- A->>B: F01 · hallazgos del escáner
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Llegan los hallazgos
+ n_A->>n_B: F01 · hallazgos del escáner
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over EPS,CRI: 2. Se enriquecen con contexto
- EPS-->>B: F05 · explotación conocida
- B->>EXP: F06 · ¿expuesto a internet?
- B->>CRI: F07 · criticidad del activo
+ Note over n_EPS,n_CRI: 2. Se enriquecen con contexto
+ n_EPS-->>n_B: F05 · explotación conocida
+ n_B->>n_EXP: F06 · ¿expuesto a internet?
+ n_B->>n_CRI: F07 · criticidad del activo
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se prioriza y se asigna
- B->>C: F02 · ticket y retest
- C->>SLA: F08 · plazo según prioridad
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se prioriza y se asigna
+ n_B->>n_C: F02 · ticket y retest
+ n_C->>n_SLA: F08 · plazo según prioridad
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

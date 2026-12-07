@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Responsable de datos<br/>autoriza la solicitud
- participant POL as 📜 Política de retención<br/>por propósito y ley
- participant B as 🛡️ Orquestador de retención<br/>base legal, retención, bloqueos
- participant BLO as ⚖️ Bloqueo legal
- participant C as ⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman
- participant BCK as 💾 Copias y respaldos
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Responsable de datos<br/>autoriza la solicitud
+ participant n_POL as 📜 Política de retención<br/>por propósito y ley
+ participant n_B as 🛡️ Orquestador de retención<br/>base legal, retención, bloqueos
+ participant n_BLO as ⚖️ Bloqueo legal
+ participant n_C as ⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman
+ participant n_BCK as 💾 Copias y respaldos
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,POL: 1. Se define cuánto y por qué se conserva
- A->>POL: F05 · asignar propósito y plazo
+ Note over n_A,n_POL: 1. Se define cuánto y por qué se conserva
+ n_A->>n_POL: F05 · asignar propósito y plazo
  end
  rect rgb(236,253,245)
- Note over A,C: 2. El orquestador ejecuta la eliminación
- A->>B: F01 · solicitud de eliminación 🔒
- B->>BLO: F06 · ¿hay bloqueo legal?
- B->>C: F02 · tarea por repositorio 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. El orquestador ejecuta la eliminación
+ n_A->>n_B: F01 · solicitud de eliminación 🔒
+ n_B->>n_BLO: F06 · ¿hay bloqueo legal?
+ n_B->>n_C: F02 · tarea por repositorio 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se deja evidencia, también de las copias
- C->>BCK: F07 · eliminar en copias
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se deja evidencia, también de las copias
+ n_C->>n_BCK: F07 · eliminar en copias
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

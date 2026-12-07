@@ -143,28 +143,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Secretaría de gobierno<br/>arma el expediente
- participant B as 🛡️ Comité con mandato<br/>mandato, vigencia, quórum
- participant MAN as 📜 Mandato y delegaciones<br/>vigencia y quórum
- participant CI as ⚠️ Declaración de conflicto de interés
- participant C as ⚙️ Registro de decisiones<br/>acta versionada
- participant L as 🗄️ Registro protegido
- participant REV as ⏱️ Agenda de revisión
+ participant n_A as 👤 Secretaría de gobierno<br/>arma el expediente
+ participant n_B as 🛡️ Comité con mandato<br/>mandato, vigencia, quórum
+ participant n_MAN as 📜 Mandato y delegaciones<br/>vigencia y quórum
+ participant n_CI as ⚠️ Declaración de conflicto de interés
+ participant n_C as ⚙️ Registro de decisiones<br/>acta versionada
+ participant n_L as 🗄️ Registro protegido
+ participant n_REV as ⏱️ Agenda de revisión
  rect rgb(224,242,254)
- Note over A,MAN: 1. El expediente llega al comité
- A->>MAN: F05 · cotejar mandato y vigencia
- A->>B: F01 · expediente
+ Note over n_A,n_MAN: 1. El expediente llega al comité
+ n_A->>n_MAN: F05 · cotejar mandato y vigencia
+ n_A->>n_B: F01 · expediente
  end
  rect rgb(236,253,245)
- Note over A,C: 2. El comité decide con mandato
- B->>CI: F06 · declarar conflictos
- B->>C: F02 · acta
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. El comité decide con mandato
+ n_B->>n_CI: F06 · declarar conflictos
+ n_B->>n_C: F02 · acta
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,REV: 3. El acta queda versionada y revisable
- C->>REV: F07 · fijar fecha de revisión
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_REV: 3. El acta queda versionada y revisable
+ n_C->>n_REV: F07 · fijar fecha de revisión
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

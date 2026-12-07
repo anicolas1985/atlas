@@ -309,7 +309,7 @@ def construir_secuencia(datos):
         if i in usados:
             n = nodos[i]
             clase = "actor" if n.get("forma") == "actor" else "participant"
-            lineas.append(f" {clase} {i} as {_etiqueta(n['nombre']).replace(';', ',')}")
+            lineas.append(f" {clase} n_{i} as {_etiqueta(n['nombre']).replace(';', ',')}")
     fondos = ["rgb(224,242,254)", "rgb(236,253,245)", "rgb(255,244,229)", "rgb(245,243,255)", "rgb(241,245,249)"]
     vistas = datos.get("vistas") or [{"id": None, "titulo": ""}]
     for k, v in enumerate(vistas):
@@ -320,11 +320,11 @@ def construir_secuencia(datos):
         izq, der = orden[min(ids)], orden[max(ids)]
         lineas.append(f" rect {fondos[k % len(fondos)]}")
         if v.get("titulo"):
-            lineas.append(f" Note over {izq},{der}: {_etiqueta(v['titulo']).replace(';', ',')}")
+            lineas.append(f" Note over n_{izq},n_{der}: {_etiqueta(v['titulo']).replace(';', ',')}")
         for f in fl:
             flecha = "-->>" if f.get("tipo") in ("identidad", "telemetria") else "->>"
             texto = f"{f['id']} · {_etiqueta(f['etiqueta'])}{' 🔒' if f.get('confidencial') else ''}".replace(";", ",")
-            lineas.append(f" {f['de']}{flecha}{f['a']}: {texto}")
+            lineas.append(f" n_{f['de']}{flecha}n_{f['a']}: {texto}")
         lineas.append(" end")
     return "\n".join(lineas)
 

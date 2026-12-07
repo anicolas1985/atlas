@@ -131,26 +131,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Constructor aislado<br/>produce la declaración
- participant FIR as ✍️ Firma de provenance<br/>identidad del builder
- participant B as 🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto
- participant POL as 📜 Política esperada<br/>repositorio · builder · parámetros
- participant C as ⚙️ Control de despliegue<br/>solo digest comprobado
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Constructor aislado<br/>produce la declaración
+ participant n_FIR as ✍️ Firma de provenance<br/>identidad del builder
+ participant n_B as 🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto
+ participant n_POL as 📜 Política esperada<br/>repositorio · builder · parámetros
+ participant n_C as ⚙️ Control de despliegue<br/>solo digest comprobado
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El constructor aislado produce el artefacto
- A->>B: F01 · declaración de procedencia
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El constructor aislado produce el artefacto
+ n_A->>n_B: F01 · declaración de procedencia
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over A,FIR: 2. Se firma la procedencia
- A->>FIR: F05 · firmar la procedencia 🔒
+ Note over n_A,n_FIR: 2. Se firma la procedencia
+ n_A->>n_FIR: F05 · firmar la procedencia 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El control verifica antes de desplegar
- B->>POL: F06 · contrastar con lo esperado
- B->>C: F02 · decisión de promoción
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El control verifica antes de desplegar
+ n_B->>n_POL: F06 · contrastar con lo esperado
+ n_B->>n_C: F02 · decisión de promoción
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

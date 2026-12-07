@@ -138,28 +138,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Fuente autoritativa de personas<br/>autoritativa, pero externa
- participant B as 🛡️ Orquestador IAM<br/>origen, orden, idempotencia
- participant REG as 📋 Reglas de ciclo de vida<br/>entrada · cambio · baja
- participant APR as ✅ Aprobación de cambios sensibles
- participant C as ⚙️ Aplicación SCIM<br/>cuenta y sesiones
- participant SES as 🔌 Sesiones y tokens activos
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Fuente autoritativa de personas<br/>autoritativa, pero externa
+ participant n_B as 🛡️ Orquestador IAM<br/>origen, orden, idempotencia
+ participant n_REG as 📋 Reglas de ciclo de vida<br/>entrada · cambio · baja
+ participant n_APR as ✅ Aprobación de cambios sensibles
+ participant n_C as ⚙️ Aplicación SCIM<br/>cuenta y sesiones
+ participant n_SES as 🔌 Sesiones y tokens activos
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. La fuente de personas informa un evento
- A->>B: F01 · evento de alta, cambio o baja 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. La fuente de personas informa un evento
+ n_A->>n_B: F01 · evento de alta, cambio o baja 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,APR: 2. El orquestador aplica las reglas
- B->>REG: F05 · resolver reglas del evento
- B->>APR: F06 · cambio sensible: pedir aprobación
+ Note over n_B,n_APR: 2. El orquestador aplica las reglas
+ n_B->>n_REG: F05 · resolver reglas del evento
+ n_B->>n_APR: F06 · cambio sensible: pedir aprobación
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se provisiona y se da de baja en cada aplicación
- B->>C: F02 · cambio en la cuenta por SCIM 🔒
- C->>SES: F07 · bloquear sesiones y tokens en la baja
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se provisiona y se da de baja en cada aplicación
+ n_B->>n_C: F02 · cambio en la cuenta por SCIM 🔒
+ n_C->>n_SES: F07 · bloquear sesiones y tokens en la baja
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

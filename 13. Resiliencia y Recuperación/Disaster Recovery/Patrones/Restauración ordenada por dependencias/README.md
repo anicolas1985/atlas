@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant I as 🗄️ Inventario y copias<br/>verificar antes de confiar
- participant O as 🎛️ Orquestador DR<br/>orden, integridad, salud
- participant PLA as 🗺️ Plan por dependencias
- participant SAL as 💓 Verificación de salud por capa
- participant E as 🏗️ Entorno alterno<br/>identidad, red, datos, aplicación
- participant L as 🗄️ Registro protegido
+ participant n_I as 🗄️ Inventario y copias<br/>verificar antes de confiar
+ participant n_O as 🎛️ Orquestador DR<br/>orden, integridad, salud
+ participant n_PLA as 🗺️ Plan por dependencias
+ participant n_SAL as 💓 Verificación de salud por capa
+ participant n_E as 🏗️ Entorno alterno<br/>identidad, red, datos, aplicación
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over I,PLA: 1. Se carga el plan versionado
- I->>O: F01 · plan versionado y copias 🔒
- O->>PLA: F05 · leer orden de dependencias
+ Note over n_I,n_PLA: 1. Se carga el plan versionado
+ n_I->>n_O: F01 · plan versionado y copias 🔒
+ n_O->>n_PLA: F05 · leer orden de dependencias
  end
  rect rgb(236,253,245)
- Note over O,E: 2. Se restaura capa por capa
- O->>E: F02 · restaurar capa y verificar salud 🔒
- E->>SAL: F06 · comprobar salud de la capa
- E->>O: F03 · resultado de la capa
+ Note over n_O,n_E: 2. Se restaura capa por capa
+ n_O->>n_E: F02 · restaurar capa y verificar salud 🔒
+ n_E->>n_SAL: F06 · comprobar salud de la capa
+ n_E->>n_O: F03 · resultado de la capa
  end
  rect rgb(255,244,229)
- Note over O,L: 3. Se cierra con evidencia
- O-->>L: F04 · decisión y tiempos
+ Note over n_O,n_L: 3. Se cierra con evidencia
+ n_O-->>n_L: F04 · decisión y tiempos
  end
 ```
 <!-- /atlas:secuencia -->

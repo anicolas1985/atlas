@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente externo<br/>no confiable
- participant B as 🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas
- participant WAF as 🛡️ Reglas WAF
- participant TLS as 🔒 Terminación TLS
- participant C as ⚙️ Servicio de aplicación<br/>solo acepta al proxy
- participant SAL as 🩺 Verificación de salud
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente externo<br/>no confiable
+ participant n_B as 🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas
+ participant n_WAF as 🛡️ Reglas WAF
+ participant n_TLS as 🔒 Terminación TLS
+ participant n_C as ⚙️ Servicio de aplicación<br/>solo acepta al proxy
+ participant n_SAL as 🩺 Verificación de salud
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,TLS: 1. El cliente llega al proxy de borde
- A->>TLS: F01 · solicitud pública
- B->>A: F03 · resultado
+ Note over n_A,n_TLS: 1. El cliente llega al proxy de borde
+ n_A->>n_TLS: F01 · solicitud pública
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,TLS: 2. El borde filtra
- TLS->>B: F05 · tráfico descifrado
- B->>WAF: F06 · inspección de reglas
+ Note over n_B,n_TLS: 2. El borde filtra
+ n_TLS->>n_B: F05 · tráfico descifrado
+ n_B->>n_WAF: F06 · inspección de reglas
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El servicio responde solo al proxy
- B->>C: F02 · solicitud al backend 🔒
- C->>SAL: F07 · estado del servicio
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El servicio responde solo al proxy
+ n_B->>n_C: F02 · solicitud al backend 🔒
+ n_C->>n_SAL: F07 · estado del servicio
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

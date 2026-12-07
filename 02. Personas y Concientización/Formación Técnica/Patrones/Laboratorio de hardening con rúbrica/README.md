@@ -146,30 +146,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Instructor<br/>prepara el ejercicio
- participant IMG as 📦 Imagen sintética verificada<br/>digest conocido
- participant B as 🛡️ Laboratorio aislado<br/>sin red a producción, datos sintéticos
- actor APR as 🧑‍🎓 Aprendiz<br/>aplica cambios
- participant SEG as 🧱 Aislamiento de red
- participant C as ⚙️ Evaluador de competencia<br/>reproduce y califica
- participant RUB as 📐 Rúbrica versionada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Instructor<br/>prepara el ejercicio
+ participant n_IMG as 📦 Imagen sintética verificada<br/>digest conocido
+ participant n_B as 🛡️ Laboratorio aislado<br/>sin red a producción, datos sintéticos
+ actor n_APR as 🧑‍🎓 Aprendiz<br/>aplica cambios
+ participant n_SEG as 🧱 Aislamiento de red
+ participant n_C as ⚙️ Evaluador de competencia<br/>reproduce y califica
+ participant n_RUB as 📐 Rúbrica versionada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se prepara el laboratorio sintético
- A->>IMG: F05 · publicar imagen sintética
- A->>B: F01 · preparación del laboratorio
+ Note over n_A,n_B: 1. Se prepara el laboratorio sintético
+ n_A->>n_IMG: F05 · publicar imagen sintética
+ n_A->>n_B: F01 · preparación del laboratorio
  end
  rect rgb(236,253,245)
- Note over A,SEG: 2. El aprendiz aplica los cambios
- SEG->>B: F06 · red aislada hacia producción: ninguna
- APR->>B: F07 · cambios de hardening
- B->>A: F03 · resultado
+ Note over n_A,n_SEG: 2. El aprendiz aplica los cambios
+ n_SEG->>n_B: F06 · red aislada hacia producción: ninguna
+ n_APR->>n_B: F07 · cambios de hardening
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se evalúa con rúbrica y se reproduce
- B->>C: F02 · entrega y evaluación
- C->>RUB: F08 · aplicar rúbrica
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se evalúa con rúbrica y se reproduce
+ n_B->>n_C: F02 · entrega y evaluación
+ n_C->>n_RUB: F08 · aplicar rúbrica
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

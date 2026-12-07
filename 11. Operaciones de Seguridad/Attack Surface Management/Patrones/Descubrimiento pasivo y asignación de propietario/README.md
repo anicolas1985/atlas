@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Inventario DNS y certificados<br/>datos externos
- participant B as 🛡️ Correlador de exposición<br/>propiedad y alcance
- participant CMD as 🗂️ CMDB y propiedad
- participant RES as 🔗 Resolución de activo
- participant C as ⚙️ Dueño de activo<br/>confirma y remedia
- participant SLA as ⏱️ Plazo de confirmación
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Inventario DNS y certificados<br/>datos externos
+ participant n_B as 🛡️ Correlador de exposición<br/>propiedad y alcance
+ participant n_CMD as 🗂️ CMDB y propiedad
+ participant n_RES as 🔗 Resolución de activo
+ participant n_C as ⚙️ Dueño de activo<br/>confirma y remedia
+ participant n_SLA as ⏱️ Plazo de confirmación
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se descubren activos de forma pasiva
- A->>B: F01 · observaciones de fuentes pasivas
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se descubren activos de forma pasiva
+ n_A->>n_B: F01 · observaciones de fuentes pasivas
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,RES: 2. Se correlaciona con la CMDB
- B->>RES: F05 · resolver activo
- RES->>CMD: F06 · buscar propietario
+ Note over n_B,n_RES: 2. Se correlaciona con la CMDB
+ n_B->>n_RES: F05 · resolver activo
+ n_RES->>n_CMD: F06 · buscar propietario
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El dueño confirma o rechaza
- B->>C: F02 · hallazgo de activo
- C->>SLA: F07 · plazo de confirmación
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El dueño confirma o rechaza
+ n_B->>n_C: F02 · hallazgo de activo
+ n_C->>n_SLA: F07 · plazo de confirmación
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

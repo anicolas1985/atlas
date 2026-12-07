@@ -135,26 +135,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Solicitante de recurso<br/>propone un recurso
- participant B as 🛡️ Motor de políticas<br/>regla versionada y probada
- participant POL as 📜 Política declarativa versionada
- participant EXC as 📝 Excepción acotada
- participant C as ⚙️ Punto de aplicación<br/>bloquea o admite
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Solicitante de recurso<br/>propone un recurso
+ participant n_B as 🛡️ Motor de políticas<br/>regla versionada y probada
+ participant n_POL as 📜 Política declarativa versionada
+ participant n_EXC as 📝 Excepción acotada
+ participant n_C as ⚙️ Punto de aplicación<br/>bloquea o admite
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se solicita crear o cambiar un recurso
- A->>B: F01 · objeto y contexto
+ Note over n_A,n_B: 1. Se solicita crear o cambiar un recurso
+ n_A->>n_B: F01 · objeto y contexto
  end
  rect rgb(236,253,245)
- Note over B,EXC: 2. El motor evalúa la política
- B->>POL: F05 · leer política versionada
- B->>EXC: F06 · buscar excepción vigente
+ Note over n_B,n_EXC: 2. El motor evalúa la política
+ n_B->>n_POL: F05 · leer política versionada
+ n_B->>n_EXC: F06 · buscar excepción vigente
  end
  rect rgb(255,244,229)
- Note over A,L: 3. El punto de aplicación obedece
- B->>C: F02 · decisión
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. El punto de aplicación obedece
+ n_B->>n_C: F02 · decisión
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

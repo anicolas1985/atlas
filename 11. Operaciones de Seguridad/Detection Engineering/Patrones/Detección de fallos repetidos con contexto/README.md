@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Fuente de autenticación<br/>eventos normalizados
- participant IDP as 🔑 Proveedor de identidad
- participant B as 🛡️ Regla de correlación SIEM<br/>umbral, ventana, agrupación
- participant CTX as 🧩 Contexto del usuario<br/>geografía · dispositivo · rol
- participant UMB as 📏 Umbrales por criticidad
- participant C as ⚙️ Triage SOC<br/>alerta con contexto
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Fuente de autenticación<br/>eventos normalizados
+ participant n_IDP as 🔑 Proveedor de identidad
+ participant n_B as 🛡️ Regla de correlación SIEM<br/>umbral, ventana, agrupación
+ participant n_CTX as 🧩 Contexto del usuario<br/>geografía · dispositivo · rol
+ participant n_UMB as 📏 Umbrales por criticidad
+ participant n_C as ⚙️ Triage SOC<br/>alerta con contexto
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Llegan eventos de autenticación
- IDP-->>A: F05 · eventos de autenticación
- A->>B: F01 · evento de autenticación
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Llegan eventos de autenticación
+ n_IDP-->>n_A: F05 · eventos de autenticación
+ n_A->>n_B: F01 · evento de autenticación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,UMB: 2. La regla correlaciona con contexto
- B->>CTX: F06 · enriquecer con contexto
- B->>UMB: F07 · aplicar umbral por criticidad
+ Note over n_B,n_UMB: 2. La regla correlaciona con contexto
+ n_B->>n_CTX: F06 · enriquecer con contexto
+ n_B->>n_UMB: F07 · aplicar umbral por criticidad
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El SOC recibe un caso con contexto
- B->>C: F02 · alerta versionada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El SOC recibe un caso con contexto
+ n_B->>n_C: F02 · alerta versionada
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

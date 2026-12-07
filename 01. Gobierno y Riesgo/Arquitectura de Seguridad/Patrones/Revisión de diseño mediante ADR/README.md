@@ -145,28 +145,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Equipo de arquitectura<br/>propone el cambio
- participant GIT as 🌿 Repositorio Git<br/>rama protegida
- participant CHK as 🤖 Verificación de CI<br/>ADR y DFD presentes
- participant B as 🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas
- participant TM as 🧭 Modelo de amenazas<br/>DFD por límite de confianza
- participant C as ⚙️ Registro ADR<br/>decisión versionada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Equipo de arquitectura<br/>propone el cambio
+ participant n_GIT as 🌿 Repositorio Git<br/>rama protegida
+ participant n_CHK as 🤖 Verificación de CI<br/>ADR y DFD presentes
+ participant n_B as 🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas
+ participant n_TM as 🧭 Modelo de amenazas<br/>DFD por límite de confianza
+ participant n_C as ⚙️ Registro ADR<br/>decisión versionada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se propone el cambio con su ADR y su DFD
- A->>GIT: F05 · commit con ADR y DFD
- GIT->>CHK: F06 · disparar verificación
- GIT->>B: F01 · propuesta de cambio
+ Note over n_A,n_B: 1. Se propone el cambio con su ADR y su DFD
+ n_A->>n_GIT: F05 · commit con ADR y DFD
+ n_GIT->>n_CHK: F06 · disparar verificación
+ n_GIT->>n_B: F01 · propuesta de cambio
  end
  rect rgb(236,253,245)
- Note over A,C: 2. La revisión de seguridad decide
- B->>TM: F07 · contrastar DFD y alternativas
- B->>C: F02 · registro de decisión
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. La revisión de seguridad decide
+ n_B->>n_TM: F07 · contrastar DFD y alternativas
+ n_B->>n_C: F02 · registro de decisión
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La decisión queda versionada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La decisión queda versionada
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

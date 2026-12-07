@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor S as 🧑‍💼 Solicitante del caso de uso
- participant R as 🗂️ Registro de casos de uso
- participant L as 🗄️ Registro de decisiones
- participant E as ⚖️ Evaluación de riesgo y datos
- participant A as ✅ Autoridad de aprobación
- participant M as 🔭 Detección de uso no declarado
+ actor n_S as 🧑‍💼 Solicitante del caso de uso
+ participant n_R as 🗂️ Registro de casos de uso
+ participant n_L as 🗄️ Registro de decisiones
+ participant n_E as ⚖️ Evaluación de riesgo y datos
+ participant n_A as ✅ Autoridad de aprobación
+ participant n_M as 🔭 Detección de uso no declarado
  rect rgb(224,242,254)
- Note over S,R: 1. Se declara el caso de uso
- S->>R: F01 · declarar el caso de uso
+ Note over n_S,n_R: 1. Se declara el caso de uso
+ n_S->>n_R: F01 · declarar el caso de uso
  end
  rect rgb(236,253,245)
- Note over R,A: 2. Se evalúa y se recomienda
- R->>E: F02 · evaluar datos, impacto y proveedor 🔒
- E->>A: F03 · recomendación con condiciones
+ Note over n_R,n_A: 2. Se evalúa y se recomienda
+ n_R->>n_E: F02 · evaluar datos, impacto y proveedor 🔒
+ n_E->>n_A: F03 · recomendación con condiciones
  end
  rect rgb(255,244,229)
- Note over R,M: 3. Se autoriza y se vigila
- A-->>L: F04 · autorización
- A-->>L: F05 · decisión y motivo
- M-->>R: F06 · uso no declarado detectado
+ Note over n_R,n_M: 3. Se autoriza y se vigila
+ n_A-->>n_L: F04 · autorización
+ n_A-->>n_L: F05 · decisión y motivo
+ n_M-->>n_R: F06 · uso no declarado detectado
  end
 ```
 <!-- /atlas:secuencia -->

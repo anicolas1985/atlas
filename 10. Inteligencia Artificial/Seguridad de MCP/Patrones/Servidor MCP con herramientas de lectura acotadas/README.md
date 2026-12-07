@@ -141,28 +141,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🤖 Cliente MCP<br/>asistente de IA
- participant B as 🧰 Servidor MCP<br/>solo lectura, recurso acotado
- participant CAT as 🧰 Catálogo de herramientas<br/>solo lectura
- participant VAL as 📐 Validación de argumentos
- participant C as 📁 Repositorio permitido<br/>contenido no confiable
- participant LIS as 📋 Lista de rutas permitidas
- participant L as 📈 Registro protegido
+ participant n_A as 🤖 Cliente MCP<br/>asistente de IA
+ participant n_B as 🧰 Servidor MCP<br/>solo lectura, recurso acotado
+ participant n_CAT as 🧰 Catálogo de herramientas<br/>solo lectura
+ participant n_VAL as 📐 Validación de argumentos
+ participant n_C as 📁 Repositorio permitido<br/>contenido no confiable
+ participant n_LIS as 📋 Lista de rutas permitidas
+ participant n_L as 📈 Registro protegido
  rect rgb(224,242,254)
- Note over A,CAT: 1. El cliente descubre las herramientas
- A->>CAT: F05 · listar herramientas
+ Note over n_A,n_CAT: 1. El cliente descubre las herramientas
+ n_A->>n_CAT: F05 · listar herramientas
  end
  rect rgb(236,253,245)
- Note over A,LIS: 2. El cliente invoca una herramienta
- A->>B: F01 · tools/call 🔒
- B->>VAL: F06 · validar argumentos
- B->>LIS: F07 · consultar rutas permitidas
- B->>A: F03 · contenido o rechazo 🔒
+ Note over n_A,n_LIS: 2. El cliente invoca una herramienta
+ n_A->>n_B: F01 · tools/call 🔒
+ n_B->>n_VAL: F06 · validar argumentos
+ n_B->>n_LIS: F07 · consultar rutas permitidas
+ n_B->>n_A: F03 · contenido o rechazo 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se lee solo lo permitido
- B->>C: F02 · lectura del recurso 🔒
- B-->>L: F04 · evento sin contenido
+ Note over n_B,n_L: 3. Se lee solo lo permitido
+ n_B->>n_C: F02 · lectura del recurso 🔒
+ n_B-->>n_L: F04 · evento sin contenido
  end
 ```
 <!-- /atlas:secuencia -->

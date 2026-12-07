@@ -138,27 +138,27 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor D as 🧑‍💼 Dueño del caso de uso
- participant R as ⚖️ Evaluación de riesgo<br/>nivel y requisitos
- participant G as ✅ Puerta de aprobación
- participant T as 🧪 Equipo de datos y desarrollo
- participant P as 🤖 Sistema de IA en producción
- participant M as 📈 Monitoreo de deriva y equidad
- actor H as 🧑‍⚖️ Revisión humana
+ actor n_D as 🧑‍💼 Dueño del caso de uso
+ participant n_R as ⚖️ Evaluación de riesgo<br/>nivel y requisitos
+ participant n_G as ✅ Puerta de aprobación
+ participant n_T as 🧪 Equipo de datos y desarrollo
+ participant n_P as 🤖 Sistema de IA en producción
+ participant n_M as 📈 Monitoreo de deriva y equidad
+ actor n_H as 🧑‍⚖️ Revisión humana
  rect rgb(224,242,254)
- Note over D,R: 1. Se solicita y se clasifica
- D->>R: F01 · solicitud con caso de uso
+ Note over n_D,n_R: 1. Se solicita y se clasifica
+ n_D->>n_R: F01 · solicitud con caso de uso
  end
  rect rgb(236,253,245)
- Note over R,T: 2. Se construye el expediente
- R->>T: F02 · requisitos según el nivel
- T->>G: F03 · expediente de evidencia 🔒
+ Note over n_R,n_T: 2. Se construye el expediente
+ n_R->>n_T: F02 · requisitos según el nivel
+ n_T->>n_G: F03 · expediente de evidencia 🔒
  end
  rect rgb(255,244,229)
- Note over G,H: 3. Se aprueba, se opera y se supervisa
- G->>P: F04 · autorización de despliegue
- P-->>M: F05 · métricas de deriva y equidad
- M-->>H: F06 · alerta de revisión
+ Note over n_G,n_H: 3. Se aprueba, se opera y se supervisa
+ n_G->>n_P: F04 · autorización de despliegue
+ n_P-->>n_M: F05 · métricas de deriva y equidad
+ n_M-->>n_H: F06 · alerta de revisión
  end
 ```
 <!-- /atlas:secuencia -->

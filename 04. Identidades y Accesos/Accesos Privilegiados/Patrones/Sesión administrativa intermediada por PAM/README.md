@@ -146,30 +146,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Administrador autenticado<br/>identidad con factor fuerte
- participant IDP as 🔑 Proveedor de identidad<br/>MFA
- participant B as 🛡️ Broker PAM<br/>aprobación, ventana, registro
- participant VAU as 🗝️ Bóveda de credenciales<br/>rotación tras uso
- participant POL as 📜 Política de sesión<br/>motivo y ventana
- participant C as ⚙️ Sistema administrado<br/>solo acepta al broker
- participant REC as 🎥 Grabación de sesión
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Administrador autenticado<br/>identidad con factor fuerte
+ participant n_IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant n_B as 🛡️ Broker PAM<br/>aprobación, ventana, registro
+ participant n_VAU as 🗝️ Bóveda de credenciales<br/>rotación tras uso
+ participant n_POL as 📜 Política de sesión<br/>motivo y ventana
+ participant n_C as ⚙️ Sistema administrado<br/>solo acepta al broker
+ participant n_REC as 🎥 Grabación de sesión
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,POL: 1. El administrador se autentica y pide la sesión
- A-->>IDP: F05 · autenticación con MFA
- A->>B: F01 · solicitud de sesión
- B->>POL: F06 · verificar motivo y ventana
+ Note over n_A,n_POL: 1. El administrador se autentica y pide la sesión
+ n_A-->>n_IDP: F05 · autenticación con MFA
+ n_A->>n_B: F01 · solicitud de sesión
+ n_B->>n_POL: F06 · verificar motivo y ventana
  end
  rect rgb(236,253,245)
- Note over A,C: 2. El broker abre la sesión sin revelar la credencial
- B->>VAU: F07 · obtener credencial efímera 🔒
- B->>C: F02 · sesión intermediada 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. El broker abre la sesión sin revelar la credencial
+ n_B->>n_VAU: F07 · obtener credencial efímera 🔒
+ n_B->>n_C: F02 · sesión intermediada 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se graba y se rota
- B-->>REC: F08 · grabar la sesión
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se graba y se rota
+ n_B-->>n_REC: F08 · grabar la sesión
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

@@ -142,30 +142,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor W as 📦 Workload
- participant A as 🛂 Agente local<br/>atesta y entrega la identidad
- participant ATT as 🔍 Atestación del nodo y del proceso
- participant E as 🏛️ Emisor de identidad<br/>firma los SVID
- participant CA as 🗝️ Autoridad raíz<br/>clave protegida
- participant R as ⚙️ Servicio receptor<br/>mTLS y autorización
- participant BUN as 📚 Bundle de confianza
- participant L as 📈 Registro protegido
+ actor n_W as 📦 Workload
+ participant n_A as 🛂 Agente local<br/>atesta y entrega la identidad
+ participant n_ATT as 🔍 Atestación del nodo y del proceso
+ participant n_E as 🏛️ Emisor de identidad<br/>firma los SVID
+ participant n_CA as 🗝️ Autoridad raíz<br/>clave protegida
+ participant n_R as ⚙️ Servicio receptor<br/>mTLS y autorización
+ participant n_BUN as 📚 Bundle de confianza
+ participant n_L as 📈 Registro protegido
  rect rgb(224,242,254)
- Note over W,CA: 1. Se atesta y se emite el SVID
- W->>A: F01 · pedir identidad
- A->>ATT: F06 · atestar nodo y proceso
- A-->>E: F02 · solicitud de firma
- E-->>CA: F07 · firmar con la autoridad
- A->>W: F03 · SVID y bundle 🔒
+ Note over n_W,n_CA: 1. Se atesta y se emite el SVID
+ n_W->>n_A: F01 · pedir identidad
+ n_A->>n_ATT: F06 · atestar nodo y proceso
+ n_A-->>n_E: F02 · solicitud de firma
+ n_E-->>n_CA: F07 · firmar con la autoridad
+ n_A->>n_W: F03 · SVID y bundle 🔒
  end
  rect rgb(236,253,245)
- Note over W,BUN: 2. mTLS entre workloads
- W->>R: F04 · mTLS con SVID 🔒
- R->>BUN: F08 · validar contra el bundle
+ Note over n_W,n_BUN: 2. mTLS entre workloads
+ n_W->>n_R: F04 · mTLS con SVID 🔒
+ n_R->>n_BUN: F08 · validar contra el bundle
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Rotación y registro
- A-->>L: F05 · evento sin material criptográfico
+ Note over n_A,n_L: 3. Rotación y registro
+ n_A-->>n_L: F05 · evento sin material criptográfico
  end
 ```
 <!-- /atlas:secuencia -->

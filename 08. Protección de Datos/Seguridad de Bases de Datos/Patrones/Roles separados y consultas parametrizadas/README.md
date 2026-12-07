@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Servicio de lectura<br/>consulta
- participant B as 🛡️ Control de roles SQL<br/>rol, esquema, parámetros
- participant RLE as 👁️ Rol de lectura<br/>solo SELECT
- actor RDM as 🧑‍🔧 Rol de administración<br/>DDL
- participant C as ⚙️ Base de datos<br/>limita lo que ve
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Servicio de lectura<br/>consulta
+ participant n_B as 🛡️ Control de roles SQL<br/>rol, esquema, parámetros
+ participant n_RLE as 👁️ Rol de lectura<br/>solo SELECT
+ actor n_RDM as 🧑‍🔧 Rol de administración<br/>DDL
+ participant n_C as ⚙️ Base de datos<br/>limita lo que ve
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,RLE: 1. El servicio se conecta con su rol
- A->>B: F01 · conexión y consulta
- B->>RLE: F05 · autenticar con el rol de lectura 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_RLE: 1. El servicio se conecta con su rol
+ n_A->>n_B: F01 · conexión y consulta
+ n_B->>n_RLE: F05 · autenticar con el rol de lectura 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. Cada consulta va parametrizada
- B->>C: F02 · resultado y auditoría 🔒
+ Note over n_B,n_C: 2. Cada consulta va parametrizada
+ n_B->>n_C: F02 · resultado y auditoría 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La administración queda aparte
- RDM->>C: F06 · cambios de esquema (DDL)
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La administración queda aparte
+ n_RDM->>n_C: F06 · cambios de esquema (DDL)
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

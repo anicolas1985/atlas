@@ -141,26 +141,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor P as 👤 Usuario o servicio
- participant IAM as 🔑 Control de acceso<br/>permisos y bloqueo público
- participant K as 🗝️ Gestión de claves del cliente
- participant POL as 📜 Política de retención y versiones
- participant S as 🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor
- participant L as 📈 Registro de acceso a datos
+ actor n_P as 👤 Usuario o servicio
+ participant n_IAM as 🔑 Control de acceso<br/>permisos y bloqueo público
+ participant n_K as 🗝️ Gestión de claves del cliente
+ participant n_POL as 📜 Política de retención y versiones
+ participant n_S as 🗄️ Almacenamiento gestionado<br/>infraestructura del proveedor
+ participant n_L as 📈 Registro de acceso a datos
  rect rgb(224,242,254)
- Note over P,S: 1. El cliente controla el acceso
- P->>IAM: F01 · solicitud de lectura o escritura 🔒
- IAM->>S: F02 · operación sobre el objeto 🔒
+ Note over n_P,n_S: 1. El cliente controla el acceso
+ n_P->>n_IAM: F01 · solicitud de lectura o escritura 🔒
+ n_IAM->>n_S: F02 · operación sobre el objeto 🔒
  end
  rect rgb(236,253,245)
- Note over K,S: 2. El proveedor protege la infraestructura
- S-->>K: F03 · cifrado y descifrado
+ Note over n_K,n_S: 2. El proveedor protege la infraestructura
+ n_S-->>n_K: F03 · cifrado y descifrado
  end
  rect rgb(255,244,229)
- Note over IAM,L: 3. Se registra y se puede recuperar
- S-->>L: F04 · evento de acceso a datos
- IAM->>S: F05 · borrado y versiones
- IAM->>POL: F06 · aplicar retención
+ Note over n_IAM,n_L: 3. Se registra y se puede recuperar
+ n_S-->>n_L: F04 · evento de acceso a datos
+ n_IAM->>n_S: F05 · borrado y versiones
+ n_IAM->>n_POL: F06 · aplicar retención
  end
 ```
 <!-- /atlas:secuencia -->

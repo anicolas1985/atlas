@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🗄️ Servicio de datos<br/>origen de la copia
- participant B as 🛡️ Gestor de backup aislado<br/>integridad y retención
- participant INM as 🔒 Copia inmutable<br/>administración separada
- participant INT as #️⃣ Verificación de integridad
- participant C as 🧪 Restauración de prueba<br/>con prueba funcional
- participant L as 🗄️ Registro protegido
+ participant n_A as 🗄️ Servicio de datos<br/>origen de la copia
+ participant n_B as 🛡️ Gestor de backup aislado<br/>integridad y retención
+ participant n_INM as 🔒 Copia inmutable<br/>administración separada
+ participant n_INT as #️⃣ Verificación de integridad
+ participant n_C as 🧪 Restauración de prueba<br/>con prueba funcional
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,INM: 1. Se copia a un dominio separado
- A->>B: F01 · copia de datos 🔒
- B->>INM: F05 · guardar copia inmutable
- B->>A: F03 · resultado
+ Note over n_A,n_INM: 1. Se copia a un dominio separado
+ n_A->>n_B: F01 · copia de datos 🔒
+ n_B->>n_INM: F05 · guardar copia inmutable
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,INT: 2. Se verifica la integridad
- B->>INT: F06 · verificar integridad
+ Note over n_B,n_INT: 2. Se verifica la integridad
+ n_B->>n_INT: F06 · verificar integridad
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se prueba la restauración
- B->>C: F02 · restauración de prueba 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se prueba la restauración
+ n_B->>n_C: F02 · restauración de prueba 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

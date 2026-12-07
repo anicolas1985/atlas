@@ -143,30 +143,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Repositorio IaC<br/>propone cambios
- participant REV as 👥 Revisión del plan
- participant B as 🛡️ Runner de plan y gate<br/>plan, política, identidad
- participant POL as ⚖️ Política sobre el plan
- participant PLA as 📄 Plan versionado
- participant C as ⚙️ Proveedor cloud<br/>recibe solo lo aprobado
- participant IDE as 🔑 Identidad de aplicación<br/>distinta a la de planificación
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Repositorio IaC<br/>propone cambios
+ participant n_REV as 👥 Revisión del plan
+ participant n_B as 🛡️ Runner de plan y gate<br/>plan, política, identidad
+ participant n_POL as ⚖️ Política sobre el plan
+ participant n_PLA as 📄 Plan versionado
+ participant n_C as ⚙️ Proveedor cloud<br/>recibe solo lo aprobado
+ participant n_IDE as 🔑 Identidad de aplicación<br/>distinta a la de planificación
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,PLA: 1. Se genera el plan con identidad de solo lectura
- A->>B: F01 · plan y solicitud de cambio
- B->>PLA: F05 · guardar plan versionado
- B->>A: F03 · resultado
+ Note over n_A,n_PLA: 1. Se genera el plan con identidad de solo lectura
+ n_A->>n_B: F01 · plan y solicitud de cambio
+ n_B->>n_PLA: F05 · guardar plan versionado
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over REV,PLA: 2. El plan se evalúa y se revisa
- B->>POL: F06 · evaluar el plan
- PLA->>REV: F07 · aprobación independiente
+ Note over n_REV,n_PLA: 2. El plan se evalúa y se revisa
+ n_B->>n_POL: F06 · evaluar el plan
+ n_PLA->>n_REV: F07 · aprobación independiente
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se aplica con otra identidad
- IDE->>B: F08 · credenciales de aplicación 🔒
- B->>C: F02 · aplicación del plan 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se aplica con otra identidad
+ n_IDE->>n_B: F08 · credenciales de aplicación 🔒
+ n_B->>n_C: F02 · aplicación del plan 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

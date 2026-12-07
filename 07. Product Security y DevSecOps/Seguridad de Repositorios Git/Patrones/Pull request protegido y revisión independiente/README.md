@@ -131,26 +131,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Desarrollador<br/>propone cambios
- participant B as 🛡️ Servicio Git<br/>reglas de la rama
- participant CHK as 🤖 Verificaciones requeridas
- participant OWN as 👥 CODEOWNERS<br/>revisión independiente
- participant C as ⚙️ Rama protegida<br/>solo cambios revisados
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Desarrollador<br/>propone cambios
+ participant n_B as 🛡️ Servicio Git<br/>reglas de la rama
+ participant n_CHK as 🤖 Verificaciones requeridas
+ participant n_OWN as 👥 CODEOWNERS<br/>revisión independiente
+ participant n_C as ⚙️ Rama protegida<br/>solo cambios revisados
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El desarrollador abre un pull request
- A->>B: F01 · push o pull request
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El desarrollador abre un pull request
+ n_A->>n_B: F01 · push o pull request
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,OWN: 2. Verificaciones y revisión independiente
- B->>CHK: F05 · verificaciones requeridas
- B->>OWN: F06 · solicitar revisión del dueño
+ Note over n_B,n_OWN: 2. Verificaciones y revisión independiente
+ n_B->>n_CHK: F05 · verificaciones requeridas
+ n_B->>n_OWN: F06 · solicitar revisión del dueño
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se integra con trazabilidad
- B->>C: F02 · fusión autorizada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se integra con trazabilidad
+ n_B->>n_C: F02 · fusión autorizada
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

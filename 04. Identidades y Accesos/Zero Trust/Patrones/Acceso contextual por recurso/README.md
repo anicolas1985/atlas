@@ -192,41 +192,41 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor U as 👤 Persona<br/>sesión y navegador
- participant DV as 💻 Dispositivo<br/>agente de postura
- participant IDP as 🔑 Proveedor de identidad<br/>OIDC · PKCE · MFA
- participant JW as 📜 JWKS<br/>claves públicas
- participant MDM as 🧰 MDM / EDR<br/>estado del dispositivo
- participant S as 📊 Motor de riesgo<br/>comportamiento · geografía
- participant PEP as 🚪 Punto de aplicación (PEP)<br/>proxy de acceso
- participant PDP as ⚖️ Punto de decisión (PDP)<br/>política por recurso
- participant R as ⚙️ Aplicación de nóminas<br/>sensibilidad alta
- participant DB as 🗄️ Datos
- participant L as 📈 SIEM · registro de decisiones
+ actor n_U as 👤 Persona<br/>sesión y navegador
+ participant n_DV as 💻 Dispositivo<br/>agente de postura
+ participant n_IDP as 🔑 Proveedor de identidad<br/>OIDC · PKCE · MFA
+ participant n_JW as 📜 JWKS<br/>claves públicas
+ participant n_MDM as 🧰 MDM / EDR<br/>estado del dispositivo
+ participant n_S as 📊 Motor de riesgo<br/>comportamiento · geografía
+ participant n_PEP as 🚪 Punto de aplicación (PEP)<br/>proxy de acceso
+ participant n_PDP as ⚖️ Punto de decisión (PDP)<br/>política por recurso
+ participant n_R as ⚙️ Aplicación de nóminas<br/>sensibilidad alta
+ participant n_DB as 🗄️ Datos
+ participant n_L as 📈 SIEM · registro de decisiones
  rect rgb(224,242,254)
- Note over U,MDM: 1. Quién es y con qué dispositivo
- U->>IDP: F06 · login OIDC + PKCE + MFA
- IDP->>U: F07 · token de acceso corto (JWT) 🔒
- DV-->>MDM: F08 · postura: parche, cifrado, EDR
+ Note over n_U,n_MDM: 1. Quién es y con qué dispositivo
+ n_U->>n_IDP: F06 · login OIDC + PKCE + MFA
+ n_IDP->>n_U: F07 · token de acceso corto (JWT) 🔒
+ n_DV-->>n_MDM: F08 · postura: parche, cifrado, EDR
  end
  rect rgb(236,253,245)
- Note over U,PDP: 2. Cada solicitud se decide: PEP, PDP y señales
- U->>PEP: F01 · solicitud de acceso 🔒
- PEP-->>JW: F09 · validar firma del token
- PEP->>PDP: F02 · consulta con identidad y contexto
- PDP-->>MDM: F03 · consultar postura vigente
- PDP-->>S: F10 · consultar riesgo de sesión
- PDP->>PEP: F11 · permitir · denegar · exigir MFA
+ Note over n_U,n_PDP: 2. Cada solicitud se decide: PEP, PDP y señales
+ n_U->>n_PEP: F01 · solicitud de acceso 🔒
+ n_PEP-->>n_JW: F09 · validar firma del token
+ n_PEP->>n_PDP: F02 · consulta con identidad y contexto
+ n_PDP-->>n_MDM: F03 · consultar postura vigente
+ n_PDP-->>n_S: F10 · consultar riesgo de sesión
+ n_PDP->>n_PEP: F11 · permitir · denegar · exigir MFA
  end
  rect rgb(255,244,229)
- Note over PEP,DB: 3. Acceso mínimo y de corta vida
- PEP->>R: F04 · acceso al recurso 🔒
- R->>DB: F12 · consulta con identidad delegada
+ Note over n_PEP,n_DB: 3. Acceso mínimo y de corta vida
+ n_PEP->>n_R: F04 · acceso al recurso 🔒
+ n_R->>n_DB: F12 · consulta con identidad delegada
  end
  rect rgb(245,243,255)
- Note over PEP,L: 4. Qué queda registrado
- PDP-->>L: F05 · decisión y motivo
- PEP-->>L: F13 · acceso permitido o negado
+ Note over n_PEP,n_L: 4. Qué queda registrado
+ n_PDP-->>n_L: F05 · decisión y motivo
+ n_PEP-->>n_L: F13 · acceso permitido o negado
  end
 ```
 <!-- /atlas:secuencia -->

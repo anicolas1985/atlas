@@ -139,30 +139,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Hipótesis y catálogo de datos<br/>punto de partida
- participant CAT as 📚 Catálogo de fuentes
- participant B as 🛡️ Analista de hunting<br/>cobertura, calidad, ventana
- participant CON as 🔬 Consulta versionada
- participant BAS as 📊 Línea base de actividad normal
- participant C as ⚙️ Registro de hallazgos<br/>resultado con limitaciones
- participant DET as 🛡️ Propuesta de detección
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Hipótesis y catálogo de datos<br/>punto de partida
+ participant n_CAT as 📚 Catálogo de fuentes
+ participant n_B as 🛡️ Analista de hunting<br/>cobertura, calidad, ventana
+ participant n_CON as 🔬 Consulta versionada
+ participant n_BAS as 📊 Línea base de actividad normal
+ participant n_C as ⚙️ Registro de hallazgos<br/>resultado con limitaciones
+ participant n_DET as 🛡️ Propuesta de detección
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se plantea la hipótesis
- A->>CAT: F05 · datos disponibles para la hipótesis
- A->>B: F01 · hipótesis y consulta
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se plantea la hipótesis
+ n_A->>n_CAT: F05 · datos disponibles para la hipótesis
+ n_A->>n_B: F01 · hipótesis y consulta
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,BAS: 2. Se ejecuta la búsqueda versionada
- B->>CON: F06 · versionar la consulta
- B->>BAS: F07 · comparar con lo normal
+ Note over n_B,n_BAS: 2. Se ejecuta la búsqueda versionada
+ n_B->>n_CON: F06 · versionar la consulta
+ n_B->>n_BAS: F07 · comparar con lo normal
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Los hallazgos se registran
- B->>C: F02 · resultado con limitación
- C->>DET: F08 · convertir en detección
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Los hallazgos se registran
+ n_B->>n_C: F02 · resultado con limitación
+ n_C->>n_DET: F08 · convertir en detección
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

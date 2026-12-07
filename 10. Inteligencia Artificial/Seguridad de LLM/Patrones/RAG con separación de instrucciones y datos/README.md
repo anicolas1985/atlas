@@ -139,30 +139,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Usuario y documentos recuperados<br/>texto no confiable
- participant IDX as 🗂️ Índice vectorial<br/>con permisos por documento
- participant B as 🛡️ Orquestador y validador<br/>permisos, delimitación
- participant FIL as 🔎 Filtro de permisos
- participant SAN as 🧼 Etiquetado de contenido recuperado<br/>como dato
- participant C as ⚙️ Modelo y consumidor<br/>salida validada
- participant SAL as 🛡️ Validación de salida
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Usuario y documentos recuperados<br/>texto no confiable
+ participant n_IDX as 🗂️ Índice vectorial<br/>con permisos por documento
+ participant n_B as 🛡️ Orquestador y validador<br/>permisos, delimitación
+ participant n_FIL as 🔎 Filtro de permisos
+ participant n_SAN as 🧼 Etiquetado de contenido recuperado<br/>como dato
+ participant n_C as ⚙️ Modelo y consumidor<br/>salida validada
+ participant n_SAL as 🛡️ Validación de salida
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,FIL: 1. Se recupera contenido autorizado
- A->>B: F01 · consulta y contexto recuperado
- B->>IDX: F05 · búsqueda semántica
- IDX->>FIL: F06 · documentos candidatos
- B->>A: F03 · resultado
+ Note over n_A,n_FIL: 1. Se recupera contenido autorizado
+ n_A->>n_B: F01 · consulta y contexto recuperado
+ n_B->>n_IDX: F05 · búsqueda semántica
+ n_IDX->>n_FIL: F06 · documentos candidatos
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over FIL,SAN: 2. Se separan instrucciones y datos
- FIL->>SAN: F07 · contenido marcado como dato
+ Note over n_FIL,n_SAN: 2. Se separan instrucciones y datos
+ n_FIL->>n_SAN: F07 · contenido marcado como dato
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se valida la salida
- B->>C: F02 · salida validada
- C->>SAL: F08 · validar la salida
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se valida la salida
+ n_B->>n_C: F02 · salida validada
+ n_C->>n_SAL: F08 · validar la salida
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

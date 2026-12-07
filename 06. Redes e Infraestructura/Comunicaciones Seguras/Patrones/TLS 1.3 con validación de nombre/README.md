@@ -145,28 +145,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente TLS<br/>verifica al servidor
- participant TRU as 📜 Almacén de confianza<br/>CA permitidas
- participant B as 🛡️ Handshake autenticado<br/>versión, cadena, nombre
- participant NOM as 🔎 Validación de nombre
- participant C as ⚙️ Servidor TLS<br/>autenticación propia
- participant CER as 📄 Certificado del servidor<br/>y cadena
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente TLS<br/>verifica al servidor
+ participant n_TRU as 📜 Almacén de confianza<br/>CA permitidas
+ participant n_B as 🛡️ Handshake autenticado<br/>versión, cadena, nombre
+ participant n_NOM as 🔎 Validación de nombre
+ participant n_C as ⚙️ Servidor TLS<br/>autenticación propia
+ participant n_CER as 📄 Certificado del servidor<br/>y cadena
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El cliente inicia el handshake
- A->>B: F01 · handshake TLS
+ Note over n_A,n_B: 1. El cliente inicia el handshake
+ n_A->>n_B: F01 · handshake TLS
  end
  rect rgb(236,253,245)
- Note over A,CER: 2. El cliente valida la identidad del servidor
- B->>CER: F05 · presentar certificado y cadena
- B->>TRU: F06 · validar la cadena
- B->>NOM: F07 · comparar nombre con SAN
- B->>A: F03 · resultado
+ Note over n_A,n_CER: 2. El cliente valida la identidad del servidor
+ n_B->>n_CER: F05 · presentar certificado y cadena
+ n_B->>n_TRU: F06 · validar la cadena
+ n_B->>n_NOM: F07 · comparar nombre con SAN
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se protege el canal
- B->>C: F02 · canal cifrado 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se protege el canal
+ n_B->>n_C: F02 · canal cifrado 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

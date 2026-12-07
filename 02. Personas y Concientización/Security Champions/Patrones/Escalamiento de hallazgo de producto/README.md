@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Champion de célula<br/>detecta y valida
- participant TKT as 🎫 Ticket autenticado<br/>hallazgo y evidencia
- participant B as 🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación
- participant AUT as ✅ Autoridad de aceptación<br/>delegada
- participant C as ⚙️ Backlog de producto<br/>responsable y cierre
- participant TST as 🧪 Retest independiente
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Champion de célula<br/>detecta y valida
+ participant n_TKT as 🎫 Ticket autenticado<br/>hallazgo y evidencia
+ participant n_B as 🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación
+ participant n_AUT as ✅ Autoridad de aceptación<br/>delegada
+ participant n_C as ⚙️ Backlog de producto<br/>responsable y cierre
+ participant n_TST as 🧪 Retest independiente
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El champion valida y escala
- A->>TKT: F05 · abrir hallazgo con evidencia
- TKT->>B: F01 · escalamiento
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El champion valida y escala
+ n_A->>n_TKT: F05 · abrir hallazgo con evidencia
+ n_TKT->>n_B: F01 · escalamiento
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. Se decide el tratamiento
- B->>AUT: F06 · solicitar aceptación
- B->>C: F02 · mitigación y decisión
+ Note over n_B,n_C: 2. Se decide el tratamiento
+ n_B->>n_AUT: F06 · solicitar aceptación
+ n_B->>n_C: F02 · mitigación y decisión
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se cierra solo con una nueva prueba
- C->>TST: F07 · solicitar retest
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se cierra solo con una nueva prueba
+ n_C->>n_TST: F07 · solicitar retest
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

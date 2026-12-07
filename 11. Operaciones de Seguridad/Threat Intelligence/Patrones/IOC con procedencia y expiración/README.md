@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Fuente de inteligencia autorizada<br/>indicadores sin validar
- participant B as 🛡️ Curación CTI<br/>origen, vigencia, licencia
- participant PRO as 🧾 Procedencia y confianza
- participant EXP as ⏳ Expiración del indicador
- participant C as ⚙️ SIEM o herramienta defensiva<br/>respeta el TTL
- participant FAL as 🧯 Retroalimentación de falsos positivos
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Fuente de inteligencia autorizada<br/>indicadores sin validar
+ participant n_B as 🛡️ Curación CTI<br/>origen, vigencia, licencia
+ participant n_PRO as 🧾 Procedencia y confianza
+ participant n_EXP as ⏳ Expiración del indicador
+ participant n_C as ⚙️ SIEM o herramienta defensiva<br/>respeta el TTL
+ participant n_FAL as 🧯 Retroalimentación de falsos positivos
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se recibe el indicador de una fuente autorizada
- A->>B: F01 · indicadores de la fuente
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se recibe el indicador de una fuente autorizada
+ n_A->>n_B: F01 · indicadores de la fuente
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,EXP: 2. Se cura y se le pone fecha de expiración
- B->>PRO: F05 · registrar procedencia
- B->>EXP: F06 · fijar expiración
+ Note over n_B,n_EXP: 2. Se cura y se le pone fecha de expiración
+ n_B->>n_PRO: F05 · registrar procedencia
+ n_B->>n_EXP: F06 · fijar expiración
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se aplica y se retira
- B->>C: F02 · indicador curado
- C->>FAL: F07 · reportar falso positivo
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se aplica y se retira
+ n_B->>n_C: F02 · indicador curado
+ n_C->>n_FAL: F07 · reportar falso positivo
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

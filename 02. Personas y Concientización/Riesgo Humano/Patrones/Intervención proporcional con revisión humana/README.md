@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Canal de reporte<br/>llega la señal
- participant B as 🛡️ Analista autorizado<br/>finalidad, contexto, corroboración
- participant FIN as 🎯 Finalidad y contexto declarados
- participant COR as 🔍 Corroboración humana
- participant C as ⚙️ Responsable de intervención<br/>intervención proporcional
- participant L as 🗄️ Registro protegido
- participant RET as ⏳ Retención por finalidad
+ participant n_A as 👤 Canal de reporte<br/>llega la señal
+ participant n_B as 🛡️ Analista autorizado<br/>finalidad, contexto, corroboración
+ participant n_FIN as 🎯 Finalidad y contexto declarados
+ participant n_COR as 🔍 Corroboración humana
+ participant n_C as ⚙️ Responsable de intervención<br/>intervención proporcional
+ participant n_L as 🗄️ Registro protegido
+ participant n_RET as ⏳ Retención por finalidad
  rect rgb(224,242,254)
- Note over A,FIN: 1. Llega una señal con su finalidad
- A->>FIN: F05 · declarar finalidad y contexto
- A->>B: F01 · recepción de la señal
+ Note over n_A,n_FIN: 1. Llega una señal con su finalidad
+ n_A->>n_FIN: F05 · declarar finalidad y contexto
+ n_A->>n_B: F01 · recepción de la señal
  end
  rect rgb(236,253,245)
- Note over A,COR: 2. Un analista autorizado la corrobora
- B->>COR: F06 · corroborar sin inferencias
- B->>A: F03 · resultado
+ Note over n_A,n_COR: 2. Un analista autorizado la corrobora
+ n_B->>n_COR: F06 · corroborar sin inferencias
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,RET: 3. Una autoridad decide una respuesta proporcional
- B->>C: F02 · intervención
- C->>RET: F07 · fijar retención
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_RET: 3. Una autoridad decide una respuesta proporcional
+ n_B->>n_C: F02 · intervención
+ n_C->>n_RET: F07 · fijar retención
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

@@ -146,28 +146,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Proveedor SaaS<br/>notifica el evento
- participant B as 🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA
- participant AUT as 🔐 Canal contractual autenticado
- participant DED as 🔁 Deduplicación por event_id
- participant C as ⚙️ SOC y dueño de negocio<br/>correlación y plazo
- participant ALT as ☎️ Contacto alternativo
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Proveedor SaaS<br/>notifica el evento
+ participant n_B as 🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA
+ participant n_AUT as 🔐 Canal contractual autenticado
+ participant n_DED as 🔁 Deduplicación por event_id
+ participant n_C as ⚙️ SOC y dueño de negocio<br/>correlación y plazo
+ participant n_ALT as ☎️ Contacto alternativo
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,ALT: 1. El proveedor notifica
- A->>AUT: F05 · webhook o canal contractual 🔒
- ALT-->>B: F07 · aviso por contacto alternativo
+ Note over n_A,n_ALT: 1. El proveedor notifica
+ n_A->>n_AUT: F05 · webhook o canal contractual 🔒
+ n_ALT-->>n_B: F07 · aviso por contacto alternativo
  end
  rect rgb(236,253,245)
- Note over A,DED: 2. El gestor valida y deduplica
- AUT->>B: F01 · notificación del proveedor 🔒
- B->>DED: F06 · asociar avisos repetidos
- B->>A: F03 · resultado
+ Note over n_A,n_DED: 2. El gestor valida y deduplica
+ n_AUT->>n_B: F01 · notificación del proveedor 🔒
+ n_B->>n_DED: F06 · asociar avisos repetidos
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se escala con plazo contractual
- B->>C: F02 · escalamiento
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se escala con plazo contractual
+ n_B->>n_C: F02 · escalamiento
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

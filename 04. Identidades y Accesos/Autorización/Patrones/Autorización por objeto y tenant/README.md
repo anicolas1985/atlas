@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Servicio autenticado<br/>el identificador no es confiable
- participant IDP as 🔑 Emisor de identidad
- participant B as 🛡️ Backend con PDP<br/>tenant verificado, acción
- participant PDP as ⚖️ Política de acceso<br/>sujeto · objeto · tenant
- participant C as ⚙️ Repositorio de objetos<br/>filtro por tenant
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Servicio autenticado<br/>el identificador no es confiable
+ participant n_IDP as 🔑 Emisor de identidad
+ participant n_B as 🛡️ Backend con PDP<br/>tenant verificado, acción
+ participant n_PDP as ⚖️ Política de acceso<br/>sujeto · objeto · tenant
+ participant n_C as ⚙️ Repositorio de objetos<br/>filtro por tenant
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El servicio presenta su identidad
- IDP->>A: F05 · token con sujeto y tenant 🔒
- A->>B: F01 · acción sobre un objeto
+ Note over n_A,n_B: 1. El servicio presenta su identidad
+ n_IDP->>n_A: F05 · token con sujeto y tenant 🔒
+ n_A->>n_B: F01 · acción sobre un objeto
  end
  rect rgb(236,253,245)
- Note over B,PDP: 2. El backend decide por objeto
- B->>PDP: F06 · ¿puede este sujeto con este objeto?
+ Note over n_B,n_PDP: 2. El backend decide por objeto
+ n_B->>n_PDP: F06 · ¿puede este sujeto con este objeto?
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Solo se devuelve lo autorizado
- B->>C: F02 · consulta con filtro por tenant 🔒
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. Solo se devuelve lo autorizado
+ n_B->>n_C: F02 · consulta con filtro por tenant 🔒
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

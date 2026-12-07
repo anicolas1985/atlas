@@ -131,26 +131,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Productor de eventos<br/>emite eventos
- participant B as 🛡️ Disparador y función<br/>origen, esquema, idempotencia
- participant ROL as 🔐 Rol de ejecución<br/>mínimo privilegio
- participant DLQ as 📥 Cola de fallidos
- participant C as ⚙️ Servicio de destino<br/>autoriza el rol de la función
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Productor de eventos<br/>emite eventos
+ participant n_B as 🛡️ Disparador y función<br/>origen, esquema, idempotencia
+ participant n_ROL as 🔐 Rol de ejecución<br/>mínimo privilegio
+ participant n_DLQ as 📥 Cola de fallidos
+ participant n_C as ⚙️ Servicio de destino<br/>autoriza el rol de la función
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El evento llega al disparador
- A->>B: F01 · evento
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El evento llega al disparador
+ n_A->>n_B: F01 · evento
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,ROL: 2. La función corre con permisos acotados
- B->>ROL: F05 · asumir el rol de ejecución 🔒
+ Note over n_B,n_ROL: 2. La función corre con permisos acotados
+ n_B->>n_ROL: F05 · asumir el rol de ejecución 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El resultado llega al destino
- B->>C: F02 · llamada al destino 🔒
- B->>DLQ: F06 · eventos fallidos
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El resultado llega al destino
+ n_B->>n_C: F02 · llamada al destino 🔒
+ n_B->>n_DLQ: F06 · eventos fallidos
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

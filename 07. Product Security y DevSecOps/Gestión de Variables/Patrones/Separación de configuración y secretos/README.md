@@ -135,27 +135,27 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos
- participant B as 🛡️ Pipeline de configuración<br/>esquema, clasificación, scope
- participant ESC as 🔎 Escáner de secretos
- participant SEC as 🗝️ Gestor de secretos<br/>referencias, no valores
- participant C as ⚙️ Workload<br/>recupera el secreto aparte
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Repositorio de variables no sensibles<br/>versionado, no confiable para secretos
+ participant n_B as 🛡️ Pipeline de configuración<br/>esquema, clasificación, scope
+ participant n_ESC as 🔎 Escáner de secretos
+ participant n_SEC as 🗝️ Gestor de secretos<br/>referencias, no valores
+ participant n_C as ⚙️ Workload<br/>recupera el secreto aparte
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,ESC: 1. El repositorio solo tiene lo no sensible
- A->>B: F01 · variable de configuración
- A->>ESC: F05 · escaneo antes de integrar
- B->>A: F03 · resultado
+ Note over n_A,n_ESC: 1. El repositorio solo tiene lo no sensible
+ n_A->>n_B: F01 · variable de configuración
+ n_A->>n_ESC: F05 · escaneo antes de integrar
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,SEC: 2. El pipeline resuelve referencias
- B->>SEC: F06 · resolver referencia
+ Note over n_B,n_SEC: 2. El pipeline resuelve referencias
+ n_B->>n_SEC: F06 · resolver referencia
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El workload obtiene el valor en ejecución
- B->>C: F02 · inyección en tiempo de ejecución 🔒
- C->>SEC: F07 · leer el secreto al usar 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El workload obtiene el valor en ejecución
+ n_B->>n_C: F02 · inyección en tiempo de ejecución 🔒
+ n_C->>n_SEC: F07 · leer el secreto al usar 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

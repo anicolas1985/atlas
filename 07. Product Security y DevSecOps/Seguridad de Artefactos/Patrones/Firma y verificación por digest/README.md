@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Build autorizado<br/>produce y firma
- participant KMS as 🗝️ Clave de firma<br/>KMS o firma sin clave
- participant B as 🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest
- participant TRA as 📜 Transparencia de firmas
- participant C as ⚙️ Admisión de despliegue<br/>solo lo verificado
- participant POL as ⚖️ Política de firmantes aceptados
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Build autorizado<br/>produce y firma
+ participant n_KMS as 🗝️ Clave de firma<br/>KMS o firma sin clave
+ participant n_B as 🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest
+ participant n_TRA as 📜 Transparencia de firmas
+ participant n_C as ⚙️ Admisión de despliegue<br/>solo lo verificado
+ participant n_POL as ⚖️ Política de firmantes aceptados
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El build firma el artefacto
- A->>KMS: F05 · firmar digest 🔒
- A->>B: F01 · artefacto firmado
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El build firma el artefacto
+ n_A->>n_KMS: F05 · firmar digest 🔒
+ n_A->>n_B: F01 · artefacto firmado
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,TRA: 2. El verificador comprueba
- B-->>TRA: F06 · registrar la firma
+ Note over n_B,n_TRA: 2. El verificador comprueba
+ n_B-->>n_TRA: F06 · registrar la firma
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La admisión decide
- C->>POL: F07 · ¿firmante aceptado?
- B->>C: F02 · solicitud de despliegue 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La admisión decide
+ n_C->>n_POL: F07 · ¿firmante aceptado?
+ n_B->>n_C: F02 · solicitud de despliegue 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

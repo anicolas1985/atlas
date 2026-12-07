@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 💻 Activo de laboratorio<br/>origen de la evidencia
- participant B as 🛡️ Custodio<br/>autorización, hash, manifiesto
- participant AUT as ✅ Autorización de adquisición
- participant HSH as #️⃣ Hash de origen y de copia
- participant C as 🔬 Copia de trabajo aislada
- participant L as 🗄️ Registro protegido
+ participant n_A as 💻 Activo de laboratorio<br/>origen de la evidencia
+ participant n_B as 🛡️ Custodio<br/>autorización, hash, manifiesto
+ participant n_AUT as ✅ Autorización de adquisición
+ participant n_HSH as #️⃣ Hash de origen y de copia
+ participant n_C as 🔬 Copia de trabajo aislada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over B,AUT: 1. Se autoriza la adquisición
- B->>AUT: F05 · verificar autorización
+ Note over n_B,n_AUT: 1. Se autoriza la adquisición
+ n_B->>n_AUT: F05 · verificar autorización
  end
  rect rgb(236,253,245)
- Note over A,HSH: 2. Se adquiere con hash y manifiesto
- A->>B: F01 · adquisición y manifiesto 🔒
- B->>HSH: F06 · calcular hash de origen y copia
- B->>A: F03 · resultado
+ Note over n_A,n_HSH: 2. Se adquiere con hash y manifiesto
+ n_A->>n_B: F01 · adquisición y manifiesto 🔒
+ n_B->>n_HSH: F06 · calcular hash de origen y copia
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se analiza solo la copia
- B->>C: F02 · copia de trabajo 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se analiza solo la copia
+ n_B->>n_C: F02 · copia de trabajo 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

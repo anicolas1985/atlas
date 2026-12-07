@@ -141,26 +141,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor P as 🧑‍💼 Patrocinador
- participant A as ✅ Autoridad de aprobación
- participant E as 🧑‍💻 Equipo del ejercicio<br/>reglas de actuación
- actor D as 🛡️ SOC y contactos de parada
- participant S as 🎯 Sistemas en alcance
- participant L as 🗄️ Registro y evidencia
+ actor n_P as 🧑‍💼 Patrocinador
+ participant n_A as ✅ Autoridad de aprobación
+ participant n_E as 🧑‍💻 Equipo del ejercicio<br/>reglas de actuación
+ actor n_D as 🛡️ SOC y contactos de parada
+ participant n_S as 🎯 Sistemas en alcance
+ participant n_L as 🗄️ Registro y evidencia
  rect rgb(224,242,254)
- Note over P,E: 1. Se solicita y se autoriza
- P->>A: F01 · solicitud del ejercicio
- A->>E: F02 · autorización y reglas de actuación 🔒
+ Note over n_P,n_E: 1. Se solicita y se autoriza
+ n_P->>n_A: F01 · solicitud del ejercicio
+ n_A->>n_E: F02 · autorización y reglas de actuación 🔒
  end
  rect rgb(236,253,245)
- Note over E,S: 2. Se ejecuta dentro del alcance
- E->>D: F03 · aviso de inicio y parada
- E->>S: F04 · actividad dentro del alcance 🔒
+ Note over n_E,n_S: 2. Se ejecuta dentro del alcance
+ n_E->>n_D: F03 · aviso de inicio y parada
+ n_E->>n_S: F04 · actividad dentro del alcance 🔒
  end
  rect rgb(255,244,229)
- Note over P,L: 3. Se registra y se aprende
- E-->>L: F05 · evidencia protegida 🔒
- E->>P: F06 · informe y lecciones
+ Note over n_P,n_L: 3. Se registra y se aprende
+ n_E-->>n_L: F05 · evidencia protegida 🔒
+ n_E->>n_P: F06 · informe y lecciones
  end
 ```
 <!-- /atlas:secuencia -->

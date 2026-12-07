@@ -142,28 +142,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente corporativo<br/>consulta DNS
- participant BLQ as 🧱 Bloqueo de DNS directo<br/>solo resolvers autorizados
- participant B as 🛡️ Resolver recursivo<br/>política y DNSSEC
- participant CAC as ⚡ Caché validada
- participant C as ⚙️ DNS autoritativo<br/>zona firmada o no
- participant DNK as 🔑 Cadena DNSSEC<br/>DS · DNSKEY
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente corporativo<br/>consulta DNS
+ participant n_BLQ as 🧱 Bloqueo de DNS directo<br/>solo resolvers autorizados
+ participant n_B as 🛡️ Resolver recursivo<br/>política y DNSSEC
+ participant n_CAC as ⚡ Caché validada
+ participant n_C as ⚙️ DNS autoritativo<br/>zona firmada o no
+ participant n_DNK as 🔑 Cadena DNSSEC<br/>DS · DNSKEY
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,BLQ: 1. El cliente solo usa el resolver administrado
- A->>BLQ: F05 · ¿consulta a un resolver autorizado?
+ Note over n_A,n_BLQ: 1. El cliente solo usa el resolver administrado
+ n_A->>n_BLQ: F05 · ¿consulta a un resolver autorizado?
  end
  rect rgb(236,253,245)
- Note over A,DNK: 2. El resolver consulta y valida
- A->>B: F01 · consulta DNS
- B->>C: F02 · respuesta autoritativa
- C-->>DNK: F06 · cadena de confianza
+ Note over n_A,n_DNK: 2. El resolver consulta y valida
+ n_A->>n_B: F01 · consulta DNS
+ n_B->>n_C: F02 · respuesta autoritativa
+ n_C-->>n_DNK: F06 · cadena de confianza
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Se responde con lo validado
- B->>CAC: F07 · guardar lo validado
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. Se responde con lo validado
+ n_B->>n_CAC: F07 · guardar lo validado
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

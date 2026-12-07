@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Inventario contractual<br/>servicios y proveedores
- participant B as 🛡️ Motor de relaciones<br/>identificadores, relaciones
- participant SUB as 🔗 Subencargados y plataformas
- participant CON as ⚠️ Detección de concentración
- participant C as ⚙️ Gestión de riesgos<br/>dependencias y alternativas
- participant ALT as 🛟 Alternativa con evidencia de prueba
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Inventario contractual<br/>servicios y proveedores
+ participant n_B as 🛡️ Motor de relaciones<br/>identificadores, relaciones
+ participant n_SUB as 🔗 Subencargados y plataformas
+ participant n_CON as ⚠️ Detección de concentración
+ participant n_C as ⚙️ Gestión de riesgos<br/>dependencias y alternativas
+ participant n_ALT as 🛟 Alternativa con evidencia de prueba
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se importa el inventario contractual
- A->>B: F01 · importación de servicios
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se importa el inventario contractual
+ n_A->>n_B: F01 · importación de servicios
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,CON: 2. Se construye el grafo
- B->>SUB: F05 · resolver subencargados
- SUB->>CON: F06 · relaciones y plataformas comunes
+ Note over n_B,n_CON: 2. Se construye el grafo
+ n_B->>n_SUB: F05 · resolver subencargados
+ n_SUB->>n_CON: F06 · relaciones y plataformas comunes
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se evalúa la recuperabilidad
- B->>C: F02 · grafo y riesgo
- C->>ALT: F07 · exigir alternativa probada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se evalúa la recuperabilidad
+ n_B->>n_C: F02 · grafo y riesgo
+ n_C->>n_ALT: F07 · exigir alternativa probada
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

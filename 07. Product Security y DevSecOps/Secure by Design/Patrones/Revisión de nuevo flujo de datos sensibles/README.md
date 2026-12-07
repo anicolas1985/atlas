@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Product owner<br/>cambio aún no revisado
- participant DFD as 🧭 Diagrama de flujo de datos
- participant B as 🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización
- participant CLA as 🏷️ Clasificación de los datos
- participant AUT as ✅ Autoridad de aceptación
- participant C as ⚙️ Backlog y decisión<br/>criterios de aceptación
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Product owner<br/>cambio aún no revisado
+ participant n_DFD as 🧭 Diagrama de flujo de datos
+ participant n_B as 🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización
+ participant n_CLA as 🏷️ Clasificación de los datos
+ participant n_AUT as ✅ Autoridad de aceptación
+ participant n_C as ⚙️ Backlog y decisión<br/>criterios de aceptación
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se solicita la revisión del flujo
- A->>DFD: F05 · adjuntar DFD
- A->>B: F01 · propuesta de cambio con diagrama
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se solicita la revisión del flujo
+ n_A->>n_DFD: F05 · adjuntar DFD
+ n_A->>n_B: F01 · propuesta de cambio con diagrama
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,CLA: 2. Seguridad revisa límites y controles
- B->>CLA: F06 · confirmar la clasificación
+ Note over n_B,n_CLA: 2. Seguridad revisa límites y controles
+ n_B->>n_CLA: F06 · confirmar la clasificación
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se decide y se registra en el backlog
- B->>AUT: F07 · riesgo residual a aceptar
- B->>C: F02 · decisión y criterios
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se decide y se registra en el backlog
+ n_B->>n_AUT: F07 · riesgo residual a aceptar
+ n_B->>n_C: F02 · decisión y criterios
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

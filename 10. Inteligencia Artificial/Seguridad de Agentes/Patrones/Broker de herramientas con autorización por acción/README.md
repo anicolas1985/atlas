@@ -145,28 +145,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Agente de IA<br/>puede ser inducido por el contenido
- actor USU as 👤 Persona que delega
- participant B as 🛡️ Broker de permisos y aprobación<br/>herramienta, alcance, aprobación
- participant POL as ⚖️ Política por acción y datos
- participant APR as ✅ Aprobación humana<br/>para acciones de riesgo
- participant C as ⚙️ API de negocio<br/>autorización propia
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Agente de IA<br/>puede ser inducido por el contenido
+ actor n_USU as 👤 Persona que delega
+ participant n_B as 🛡️ Broker de permisos y aprobación<br/>herramienta, alcance, aprobación
+ participant n_POL as ⚖️ Política por acción y datos
+ participant n_APR as ✅ Aprobación humana<br/>para acciones de riesgo
+ participant n_C as ⚙️ API de negocio<br/>autorización propia
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El agente propone una acción
- A->>B: F01 · solicitud de herramienta
+ Note over n_A,n_B: 1. El agente propone una acción
+ n_A->>n_B: F01 · solicitud de herramienta
  end
  rect rgb(236,253,245)
- Note over USU,APR: 2. El broker autoriza por acción
- USU->>B: F05 · identidad y permisos del usuario 🔒
- B->>POL: F06 · ¿se permite esta acción?
- B->>APR: F07 · acción de riesgo: aprobación
+ Note over n_USU,n_APR: 2. El broker autoriza por acción
+ n_USU->>n_B: F05 · identidad y permisos del usuario 🔒
+ n_B->>n_POL: F06 · ¿se permite esta acción?
+ n_B->>n_APR: F07 · acción de riesgo: aprobación
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Se ejecuta con credencial acotada
- B->>C: F02 · llamada con identidad acotada 🔒
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. Se ejecuta con credencial acotada
+ n_B->>n_C: F02 · llamada con identidad acotada 🔒
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

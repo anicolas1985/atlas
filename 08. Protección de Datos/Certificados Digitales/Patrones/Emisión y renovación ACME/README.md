@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente ACME<br/>pide certificados
- participant CHA as 🧩 Desafío de dominio<br/>HTTP-01 · DNS-01
- participant B as 🛡️ CA<br/>verifica control e identificador
- participant CT as 📜 Registro de transparencia<br/>Certificate Transparency
- participant C as ⚙️ Endpoint TLS<br/>instala y valida la cadena
- participant MON as ⏱️ Monitor de vencimiento
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente ACME<br/>pide certificados
+ participant n_CHA as 🧩 Desafío de dominio<br/>HTTP-01 · DNS-01
+ participant n_B as 🛡️ CA<br/>verifica control e identificador
+ participant n_CT as 📜 Registro de transparencia<br/>Certificate Transparency
+ participant n_C as ⚙️ Endpoint TLS<br/>instala y valida la cadena
+ participant n_MON as ⏱️ Monitor de vencimiento
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El cliente pide el certificado
- A->>B: F01 · orden, desafío y solicitud
- B->>CHA: F05 · verificar control del dominio
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El cliente pide el certificado
+ n_A->>n_B: F01 · orden, desafío y solicitud
+ n_B->>n_CHA: F05 · verificar control del dominio
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. La CA valida y emite
- B-->>CT: F06 · registrar certificado emitido
- B->>C: F02 · certificado emitido
+ Note over n_B,n_C: 2. La CA valida y emite
+ n_B-->>n_CT: F06 · registrar certificado emitido
+ n_B->>n_C: F02 · certificado emitido
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se instala y se renueva solo
- C->>MON: F07 · programar renovación
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se instala y se renueva solo
+ n_C->>n_MON: F07 · programar renovación
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

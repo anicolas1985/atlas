@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Coordinador de incidente<br/>informa la situación
- participant B as 🛡️ Comité de crisis<br/>activación y roles
- participant MSG as 📝 Mensaje validado
- participant CAN as 📡 Canal alterno fuera de banda
- participant C as 📣 Partes interesadas autorizadas
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Coordinador de incidente<br/>informa la situación
+ participant n_B as 🛡️ Comité de crisis<br/>activación y roles
+ participant n_MSG as 📝 Mensaje validado
+ participant n_CAN as 📡 Canal alterno fuera de banda
+ participant n_C as 📣 Partes interesadas autorizadas
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se activa el comité
- A->>B: F01 · informe de situación
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se activa el comité
+ n_A->>n_B: F01 · informe de situación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,CAN: 2. Se valida el mensaje
- B->>MSG: F05 · redactar y validar mensaje
- B->>CAN: F06 · usar canal alterno
+ Note over n_B,n_CAN: 2. Se valida el mensaje
+ n_B->>n_MSG: F05 · redactar y validar mensaje
+ n_B->>n_CAN: F06 · usar canal alterno
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se comunica y se registra
- B->>C: F02 · comunicaciones y decisiones
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se comunica y se registra
+ n_B->>n_C: F02 · comunicaciones y decisiones
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

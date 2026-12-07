@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant D as 🚨 Fuente de detección<br/>las alertas son datos no confiables
- participant T as 📥 Cola de triage<br/>prioridad y plazo
- participant E as 🔎 Enriquecimiento<br/>activo y usuario
- actor A as 🧑‍💻 Analista
- participant X as 📟 Escalamiento y guardia
- participant L as 🗄️ Registro de casos
+ participant n_D as 🚨 Fuente de detección<br/>las alertas son datos no confiables
+ participant n_T as 📥 Cola de triage<br/>prioridad y plazo
+ participant n_E as 🔎 Enriquecimiento<br/>activo y usuario
+ actor n_A as 🧑‍💻 Analista
+ participant n_X as 📟 Escalamiento y guardia
+ participant n_L as 🗄️ Registro de casos
  rect rgb(224,242,254)
- Note over D,T: 1. Llega la alerta
- D->>T: F01 · alerta
+ Note over n_D,n_T: 1. Llega la alerta
+ n_D->>n_T: F01 · alerta
  end
  rect rgb(236,253,245)
- Note over T,A: 2. Se enriquece y se prioriza
- T->>E: F02 · contexto del activo y del usuario
- T->>A: F03 · alerta enriquecida con prioridad y plazo
+ Note over n_T,n_A: 2. Se enriquece y se prioriza
+ n_T->>n_E: F02 · contexto del activo y del usuario
+ n_T->>n_A: F03 · alerta enriquecida con prioridad y plazo
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Se analiza, se escala o se cierra
- A->>X: F04 · escalamiento con evidencia
- X-->>L: F05 · decisión y responsable
- A-->>L: F06 · cierre con motivo
+ Note over n_A,n_L: 3. Se analiza, se escala o se cierra
+ n_A->>n_X: F04 · escalamiento con evidencia
+ n_X-->>n_L: F05 · decisión y responsable
+ n_A-->>n_L: F06 · cierre con motivo
  end
 ```
 <!-- /atlas:secuencia -->

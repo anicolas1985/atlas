@@ -142,30 +142,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Usuario remoto<br/>usuario y dispositivo no confiables
- participant IDP as 🔑 Proveedor de identidad<br/>MFA
- participant B as 🛡️ Broker de acceso<br/>identidad, postura, asignación
- participant POS as 📊 Postura del dispositivo
- participant POL as ⚖️ Política por aplicación
- participant CON as 🔌 Conector saliente
- participant C as ⚙️ Aplicación privada<br/>visible solo por el túnel
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Usuario remoto<br/>usuario y dispositivo no confiables
+ participant n_IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant n_B as 🛡️ Broker de acceso<br/>identidad, postura, asignación
+ participant n_POS as 📊 Postura del dispositivo
+ participant n_POL as ⚖️ Política por aplicación
+ participant n_CON as 🔌 Conector saliente
+ participant n_C as ⚙️ Aplicación privada<br/>visible solo por el túnel
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,IDP: 1. Se autentica la persona
- A-->>IDP: F05 · autenticación con MFA
+ Note over n_A,n_IDP: 1. Se autentica la persona
+ n_A-->>n_IDP: F05 · autenticación con MFA
  end
  rect rgb(236,253,245)
- Note over A,POL: 2. El broker decide por aplicación
- A->>B: F01 · solicitud de acceso
- B-->>POS: F06 · postura del dispositivo
- B->>POL: F07 · evaluar acceso a la aplicación
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 2. El broker decide por aplicación
+ n_A->>n_B: F01 · solicitud de acceso
+ n_B-->>n_POS: F06 · postura del dispositivo
+ n_B->>n_POL: F07 · evaluar acceso a la aplicación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se enlaza con la aplicación privada
- B->>CON: F08 · autorizar túnel a una aplicación
- CON->>C: F02 · túnel por aplicación 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se enlaza con la aplicación privada
+ n_B->>n_CON: F08 · autorizar túnel a una aplicación
+ n_CON->>n_C: F02 · túnel por aplicación 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

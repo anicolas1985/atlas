@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🧑‍💼 Coordinador de ejercicio<br/>define el ejercicio
- participant B as 🛡️ Entorno autorizado y observador
- participant CRI as 🎯 Criterios medibles
- participant PAR as 🛑 Condición de parada
- participant C as 📋 Backlog de mejoras y retest
- participant L as 🗄️ Registro protegido
+ participant n_A as 🧑‍💼 Coordinador de ejercicio<br/>define el ejercicio
+ participant n_B as 🛡️ Entorno autorizado y observador
+ participant n_CRI as 🎯 Criterios medibles
+ participant n_PAR as 🛑 Condición de parada
+ participant n_C as 📋 Backlog de mejoras y retest
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,CRI: 1. Se diseña con criterios medibles
- A->>B: F01 · plan de ejercicio
- B->>CRI: F05 · definir criterios
- B->>A: F03 · resultado
+ Note over n_A,n_CRI: 1. Se diseña con criterios medibles
+ n_A->>n_B: F01 · plan de ejercicio
+ n_B->>n_CRI: F05 · definir criterios
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,L: 2. Se ejecuta en entorno autorizado
- B->>PAR: F06 · evaluar condición de parada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 2. Se ejecuta en entorno autorizado
+ n_B->>n_PAR: F06 · evaluar condición de parada
+ n_B-->>n_L: F04 · decisión y correlación
  end
  rect rgb(255,244,229)
- Note over B,C: 3. Se registran mejoras y retest
- B->>C: F02 · resultado medido
+ Note over n_B,n_C: 3. Se registran mejoras y retest
+ n_B->>n_C: F02 · resultado medido
  end
 ```
 <!-- /atlas:secuencia -->

@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Equipo de crisis<br/>autoriza la recuperación
- participant B as 🛡️ Administración de recuperación aislada
- participant CRD as 🔑 Credenciales independientes<br/>del entorno comprometido
- participant COP as ✔️ Copia verificada limpia
- participant C as ⚙️ Servicio restaurado<br/>reconexión aprobada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Equipo de crisis<br/>autoriza la recuperación
+ participant n_B as 🛡️ Administración de recuperación aislada
+ participant n_CRD as 🔑 Credenciales independientes<br/>del entorno comprometido
+ participant n_COP as ✔️ Copia verificada limpia
+ participant n_C as ⚙️ Servicio restaurado<br/>reconexión aprobada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se autoriza la recuperación
- A->>B: F01 · autorización y copia 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se autoriza la recuperación
+ n_A->>n_B: F01 · autorización y copia 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,COP: 2. Se prepara con identidad independiente
- B->>CRD: F05 · emitir credenciales independientes
- B->>COP: F06 · verificar copia limpia
+ Note over n_B,n_COP: 2. Se prepara con identidad independiente
+ n_B->>n_CRD: F05 · emitir credenciales independientes
+ n_B->>n_COP: F06 · verificar copia limpia
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se restaura y se reconecta con aprobación
- B->>C: F02 · restauración y reconexión 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se restaura y se reconecta con aprobación
+ n_B->>n_C: F02 · restauración y reconexión 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

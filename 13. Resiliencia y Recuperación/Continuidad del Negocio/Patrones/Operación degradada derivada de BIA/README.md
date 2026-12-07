@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🧑‍💼 Dueño de proceso<br/>conoce el impacto
- participant B as 🛡️ Coordinador de continuidad
- participant BIA as 📊 BIA: tolerancia y dependencias
- participant PRO as 📘 Procedimiento degradado
- participant C as 🧑‍🔧 Equipo en modo degradado
- participant L as 🗄️ Registro protegido
+ participant n_A as 🧑‍💼 Dueño de proceso<br/>conoce el impacto
+ participant n_B as 🛡️ Coordinador de continuidad
+ participant n_BIA as 📊 BIA: tolerancia y dependencias
+ participant n_PRO as 📘 Procedimiento degradado
+ participant n_C as 🧑‍🔧 Equipo en modo degradado
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se declara la interrupción
- A->>B: F01 · declaración de interrupción
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se declara la interrupción
+ n_A->>n_B: F01 · declaración de interrupción
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,PRO: 2. Se activa el modo degradado
- B->>BIA: F05 · consultar tolerancia y dependencias
- B->>PRO: F06 · seleccionar procedimiento
+ Note over n_B,n_PRO: 2. Se activa el modo degradado
+ n_B->>n_BIA: F05 · consultar tolerancia y dependencias
+ n_B->>n_PRO: F06 · seleccionar procedimiento
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se opera y se retorna
- B->>C: F02 · activación del modo degradado
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se opera y se retorna
+ n_B->>n_C: F02 · activación del modo degradado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

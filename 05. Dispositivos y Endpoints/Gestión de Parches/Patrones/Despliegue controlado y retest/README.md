@@ -143,30 +143,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Inventario y boletines<br/>fuente de parches
- participant BOL as 📰 Boletín de vulnerabilidad
- participant B as 🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización
- participant CAN as 🐤 Grupo canario<br/>primera oleada
- participant VEN as 🕐 Ventana y aprobación
- participant C as ⚙️ Grupo de hosts<br/>versión efectiva verificada
- participant RET as 🔁 Retest de la vulnerabilidad
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Inventario y boletines<br/>fuente de parches
+ participant n_BOL as 📰 Boletín de vulnerabilidad
+ participant n_B as 🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización
+ participant n_CAN as 🐤 Grupo canario<br/>primera oleada
+ participant n_VEN as 🕐 Ventana y aprobación
+ participant n_C as ⚙️ Grupo de hosts<br/>versión efectiva verificada
+ participant n_RET as 🔁 Retest de la vulnerabilidad
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se prioriza con inventario y boletín
- BOL->>A: F05 · boletín y parche
- A->>B: F01 · actualización y orden de cambio
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se prioriza con inventario y boletín
+ n_BOL->>n_A: F05 · boletín y parche
+ n_A->>n_B: F01 · actualización y orden de cambio
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. Se despliega por oleadas
- B->>VEN: F06 · solicitar ventana y aprobación
- B->>CAN: F07 · primera oleada
- B->>C: F02 · instalación y verificación
+ Note over n_B,n_C: 2. Se despliega por oleadas
+ n_B->>n_VEN: F06 · solicitar ventana y aprobación
+ n_B->>n_CAN: F07 · primera oleada
+ n_B->>n_C: F02 · instalación y verificación
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se verifica el cierre
- C->>RET: F08 · reevaluar el host
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se verifica el cierre
+ n_C->>n_RET: F08 · reevaluar el host
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

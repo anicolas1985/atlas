@@ -147,30 +147,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Dueño de servicio<br/>describe el escenario
- participant AS as 🗂️ Inventario de activos<br/>criticidad y dueño
- participant B as 🛡️ Evaluación de riesgo<br/>escala, activo, controles
- participant ESC as 📏 Escala de riesgo aprobada
- participant AU as ✅ Autoridad de aceptación<br/>delegada por severidad
- participant C as ⚙️ Registro y tratamiento<br/>tratamiento y aceptación
- participant L as 🗄️ Registro protegido
- participant EXP as ⏱️ Alerta de expiración
+ participant n_A as 👤 Dueño de servicio<br/>describe el escenario
+ participant n_AS as 🗂️ Inventario de activos<br/>criticidad y dueño
+ participant n_B as 🛡️ Evaluación de riesgo<br/>escala, activo, controles
+ participant n_ESC as 📏 Escala de riesgo aprobada
+ participant n_AU as ✅ Autoridad de aceptación<br/>delegada por severidad
+ participant n_C as ⚙️ Registro y tratamiento<br/>tratamiento y aceptación
+ participant n_L as 🗄️ Registro protegido
+ participant n_EXP as ⏱️ Alerta de expiración
  rect rgb(224,242,254)
- Note over A,ESC: 1. Se evalúa el riesgo con una escala única
- A->>AS: F05 · identificar activo y dueño
- A->>B: F01 · evaluación
- B->>ESC: F06 · medir con la escala aprobada
+ Note over n_A,n_ESC: 1. Se evalúa el riesgo con una escala única
+ n_A->>n_AS: F05 · identificar activo y dueño
+ n_A->>n_B: F01 · evaluación
+ n_B->>n_ESC: F06 · medir con la escala aprobada
  end
  rect rgb(236,253,245)
- Note over A,C: 2. Se trata o se acepta con autoridad
- B->>AU: F07 · solicitar aceptación
- B->>C: F02 · tratamiento y aceptación
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. Se trata o se acepta con autoridad
+ n_B->>n_AU: F07 · solicitar aceptación
+ n_B->>n_C: F02 · tratamiento y aceptación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,EXP: 3. Seguimiento y expiración
- C->>EXP: F08 · programar expiración
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_EXP: 3. Seguimiento y expiración
+ n_C->>n_EXP: F08 · programar expiración
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

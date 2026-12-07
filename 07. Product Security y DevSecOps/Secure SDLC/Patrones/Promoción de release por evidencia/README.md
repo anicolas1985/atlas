@@ -140,28 +140,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Repositorio de código<br/>evidencia aún no verificada
- participant B as 🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones
- participant EVI as 📎 Evidencia de la release<br/>pruebas · SBOM · firma
- participant POL as ⚖️ Política de promoción
- participant C as ⚙️ Entorno de despliegue<br/>solo el digest decidido
- participant APR as ✅ Aprobación por riesgo
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Repositorio de código<br/>evidencia aún no verificada
+ participant n_B as 🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones
+ participant n_EVI as 📎 Evidencia de la release<br/>pruebas · SBOM · firma
+ participant n_POL as ⚖️ Política de promoción
+ participant n_C as ⚙️ Entorno de despliegue<br/>solo el digest decidido
+ participant n_APR as ✅ Aprobación por riesgo
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,EVI: 1. Se construye y se reúne la evidencia
- A->>B: F01 · evidencia de build y pruebas
- B->>EVI: F05 · adjuntar evidencia
+ Note over n_A,n_EVI: 1. Se construye y se reúne la evidencia
+ n_A->>n_B: F01 · evidencia de build y pruebas
+ n_B->>n_EVI: F05 · adjuntar evidencia
  end
  rect rgb(236,253,245)
- Note over A,POL: 2. Se evalúa la política
- B->>POL: F06 · evaluar con política
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 2. Se evalúa la política
+ n_B->>n_POL: F06 · evaluar con política
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se promueve o se bloquea
- POL->>APR: F07 · solicitar aprobación si el riesgo lo exige
- B->>C: F02 · despliegue por digest 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se promueve o se bloquea
+ n_POL->>n_APR: F07 · solicitar aprobación si el riesgo lo exige
+ n_B->>n_C: F02 · despliegue por digest 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

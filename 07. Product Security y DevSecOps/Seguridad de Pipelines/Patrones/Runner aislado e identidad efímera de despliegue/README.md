@@ -136,28 +136,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Pull request o commit confiable<br/>puede no ser confiable
- participant B as 🛡️ Runner y proveedor OIDC<br/>aislamiento, claims
- participant OID as 🔑 Token OIDC del job<br/>subject, rama, workflow
- participant EFI as ⏱️ Runner efímero aislado
- participant C as ⚙️ Servicio de despliegue<br/>rol mínimo
- participant ROL as 🛡️ Rol de despliegue<br/>condiciones sobre el token
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Pull request o commit confiable<br/>puede no ser confiable
+ participant n_B as 🛡️ Runner y proveedor OIDC<br/>aislamiento, claims
+ participant n_OID as 🔑 Token OIDC del job<br/>subject, rama, workflow
+ participant n_EFI as ⏱️ Runner efímero aislado
+ participant n_C as ⚙️ Servicio de despliegue<br/>rol mínimo
+ participant n_ROL as 🛡️ Rol de despliegue<br/>condiciones sobre el token
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,EFI: 1. Se dispara el job desde código confiable
- A->>B: F01 · evento Git y token del trabajo
- B->>EFI: F05 · lanzar runner efímero
- B->>A: F03 · resultado
+ Note over n_A,n_EFI: 1. Se dispara el job desde código confiable
+ n_A->>n_B: F01 · evento Git y token del trabajo
+ n_B->>n_EFI: F05 · lanzar runner efímero
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,OID: 2. El job obtiene una identidad efímera
- B->>OID: F06 · solicitar token del job 🔒
+ Note over n_B,n_OID: 2. El job obtiene una identidad efímera
+ n_B->>n_OID: F06 · solicitar token del job 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El servicio autoriza por condiciones
- OID->>ROL: F07 · intercambiar por credenciales cortas 🔒
- B->>C: F02 · intercambio de identidad y despliegue 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El servicio autoriza por condiciones
+ n_OID->>n_ROL: F07 · intercambiar por credenciales cortas 🔒
+ n_B->>n_C: F02 · intercambio de identidad y despliegue 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

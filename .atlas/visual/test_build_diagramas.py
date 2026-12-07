@@ -150,8 +150,8 @@ class PruebasSecuencia(unittest.TestCase):
     def test_secuencia_derivada_de_los_flujos_agrupada_por_vista(self):
         s = b.construir_secuencia(ARQ)
         self.assertIn("\nsequenceDiagram\n", s)
-        self.assertIn("X->>Z: F01 · pide", s)
-        self.assertIn("Y-->>Z: F02 · avisa", s)  # telemetría: línea punteada
+        self.assertIn("n_X->>n_Z: F01 · pide", s)
+        self.assertIn("n_Y-->>n_Z: F02 · avisa", s)  # telemetría: línea punteada
         self.assertEqual(s.count(" rect "), 2)  # un bloque por vista
         self.assertIn("Note over X,Z: Uno", s)
 

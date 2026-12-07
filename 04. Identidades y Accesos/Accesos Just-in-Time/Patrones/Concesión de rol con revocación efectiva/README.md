@@ -146,30 +146,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Solicitante<br/>no confiable hasta validar
- participant B as 🛡️ Motor JIT<br/>tarea, aprobación, vencimiento
- actor APR as ✅ Aprobador del dueño<br/>del recurso
- participant POL as 📜 Política de roles elegibles<br/>duración máxima
- participant C as ⚙️ Sistema de destino<br/>rol y sesiones
- participant REV as ⏱️ Temporizador de revocación
- participant SES as 🔌 Sesiones y tokens activos
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Solicitante<br/>no confiable hasta validar
+ participant n_B as 🛡️ Motor JIT<br/>tarea, aprobación, vencimiento
+ actor n_APR as ✅ Aprobador del dueño<br/>del recurso
+ participant n_POL as 📜 Política de roles elegibles<br/>duración máxima
+ participant n_C as ⚙️ Sistema de destino<br/>rol y sesiones
+ participant n_REV as ⏱️ Temporizador de revocación
+ participant n_SES as 🔌 Sesiones y tokens activos
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,POL: 1. Se solicita y se aprueba
- A->>B: F01 · solicitud de rol
- B->>POL: F05 · validar rol elegible y duración
- B->>APR: F06 · pedir aprobación
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 1. Se solicita y se aprueba
+ n_A->>n_B: F01 · solicitud de rol
+ n_B->>n_POL: F05 · validar rol elegible y duración
+ n_B->>n_APR: F06 · pedir aprobación
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. Se concede por tiempo limitado
- B->>C: F02 · concesión con vencimiento 🔒
+ Note over n_B,n_C: 2. Se concede por tiempo limitado
+ n_B->>n_C: F02 · concesión con vencimiento 🔒
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Vence y se revoca de forma efectiva
- C->>REV: F07 · programar fin de la asignación
- REV->>SES: F08 · cerrar sesiones y tokens
- B-->>L: F04 · decisión y concesión
+ Note over n_B,n_L: 3. Vence y se revoca de forma efectiva
+ n_C->>n_REV: F07 · programar fin de la asignación
+ n_REV->>n_SES: F08 · cerrar sesiones y tokens
+ n_B-->>n_L: F04 · decisión y concesión
  end
 ```
 <!-- /atlas:secuencia -->

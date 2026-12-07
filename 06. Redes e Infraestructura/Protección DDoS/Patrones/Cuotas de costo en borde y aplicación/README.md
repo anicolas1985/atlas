@@ -138,28 +138,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente externo<br/>tráfico no confiable
- participant B as 🛡️ Servicio de mitigación y gateway<br/>cuotas por sujeto y ruta
- participant CUO as 📏 Cuotas por cliente y ruta
- participant CAC as ⚡ Caché
- participant C as ⚙️ Aplicación crítica<br/>límites de costo
- participant COS as 💲 Cuota de costo<br/>por operación cara
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente externo<br/>tráfico no confiable
+ participant n_B as 🛡️ Servicio de mitigación y gateway<br/>cuotas por sujeto y ruta
+ participant n_CUO as 📏 Cuotas por cliente y ruta
+ participant n_CAC as ⚡ Caché
+ participant n_C as ⚙️ Aplicación crítica<br/>límites de costo
+ participant n_COS as 💲 Cuota de costo<br/>por operación cara
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. La solicitud llega al borde
- A->>B: F01 · solicitudes y contadores
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. La solicitud llega al borde
+ n_A->>n_B: F01 · solicitudes y contadores
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,CAC: 2. Se aplican las cuotas
- B->>CUO: F05 · consultar cuota
- B->>CAC: F06 · servir desde caché
+ Note over n_B,n_CAC: 2. Se aplican las cuotas
+ n_B->>n_CUO: F05 · consultar cuota
+ n_B->>n_CAC: F06 · servir desde caché
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La aplicación protege lo caro
- B->>C: F02 · admisión o rechazo
- C->>COS: F07 · limitar operación costosa
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La aplicación protege lo caro
+ n_B->>n_C: F02 · admisión o rechazo
+ n_C->>n_COS: F07 · limitar operación costosa
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

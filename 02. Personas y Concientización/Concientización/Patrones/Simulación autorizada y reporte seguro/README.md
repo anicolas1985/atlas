@@ -139,28 +139,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor U as 👤 Persona de la cohorte
- participant A as 👤 Plataforma de formación<br/>envía el ejercicio
- participant B as 🛡️ Canal de reporte<br/>destinatarios autorizados
- participant COH as ✅ Cohorte aprobada
- participant TPL as ✉️ Plantilla sin captura de credenciales
- participant C as ⚙️ Gestor de aprendizaje<br/>resultados agregados
- participant L as 🗄️ Registro protegido
+ actor n_U as 👤 Persona de la cohorte
+ participant n_A as 👤 Plataforma de formación<br/>envía el ejercicio
+ participant n_B as 🛡️ Canal de reporte<br/>destinatarios autorizados
+ participant n_COH as ✅ Cohorte aprobada
+ participant n_TPL as ✉️ Plantilla sin captura de credenciales
+ participant n_C as ⚙️ Gestor de aprendizaje<br/>resultados agregados
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,TPL: 1. Se envía el ejercicio a la cohorte aprobada
- A->>COH: F05 · validar destinatarios
- A->>TPL: F06 · cargar plantilla
- A->>B: F01 · ejercicio y reporte
+ Note over n_A,n_TPL: 1. Se envía el ejercicio a la cohorte aprobada
+ n_A->>n_COH: F05 · validar destinatarios
+ n_A->>n_TPL: F06 · cargar plantilla
+ n_A->>n_B: F01 · ejercicio y reporte
  end
  rect rgb(236,253,245)
- Note over U,B: 2. La persona reporta
- U->>B: F07 · reportar mensaje
- B->>A: F03 · resultado
+ Note over n_U,n_B: 2. La persona reporta
+ n_U->>n_B: F07 · reportar mensaje
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se aprende en agregado
- B->>C: F02 · aprendizaje agregado
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se aprende en agregado
+ n_B->>n_C: F02 · aprendizaje agregado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

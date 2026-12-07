@@ -137,26 +137,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Administrador de virtualización<br/>opera la virtualización
- participant BAS as 🏰 Host de salto
- participant B as 🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación
- participant MFA as 🔑 MFA y roles
- participant C as ⚙️ Hipervisor y VM<br/>acción verificada y registrada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Administrador de virtualización<br/>opera la virtualización
+ participant n_BAS as 🏰 Host de salto
+ participant n_B as 🛡️ Consola y firewall de gestión<br/>zona, RBAC, doble aprobación
+ participant n_MFA as 🔑 MFA y roles
+ participant n_C as ⚙️ Hipervisor y VM<br/>acción verificada y registrada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,MFA: 1. El administrador entra por el host de salto
- A->>BAS: F05 · conexión de administración
- BAS-->>MFA: F06 · autenticar con MFA
+ Note over n_A,n_MFA: 1. El administrador entra por el host de salto
+ n_A->>n_BAS: F05 · conexión de administración
+ n_BAS-->>n_MFA: F06 · autenticar con MFA
  end
  rect rgb(236,253,245)
- Note over BAS,B: 2. La consola decide por rol
- BAS->>B: F01 · sesión de consola
- B->>BAS: F03 · resultado
+ Note over n_BAS,n_B: 2. La consola decide por rol
+ n_BAS->>n_B: F01 · sesión de consola
+ n_B->>n_BAS: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se opera el hipervisor
- B->>C: F02 · operación en el hipervisor 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se opera el hipervisor
+ n_B->>n_C: F02 · operación en el hipervisor 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

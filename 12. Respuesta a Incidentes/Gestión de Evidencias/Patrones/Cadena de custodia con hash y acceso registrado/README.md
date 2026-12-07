@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🧑‍🔬 Recolector autorizado<br/>origen de la evidencia
- participant B as 🗃️ Repositorio de evidencia<br/>hash, caso, clasificación
- participant HSH as #️⃣ Hash al ingreso
- participant ACL as 🔑 Acceso por rol y caso
- participant C as 🧑‍⚖️ Custodio y revisor
- participant L as 🗄️ Registro de custodia
+ participant n_A as 🧑‍🔬 Recolector autorizado<br/>origen de la evidencia
+ participant n_B as 🗃️ Repositorio de evidencia<br/>hash, caso, clasificación
+ participant n_HSH as #️⃣ Hash al ingreso
+ participant n_ACL as 🔑 Acceso por rol y caso
+ participant n_C as 🧑‍⚖️ Custodio y revisor
+ participant n_L as 🗄️ Registro de custodia
  rect rgb(224,242,254)
- Note over A,HSH: 1. Se ingresa con hash
- A->>B: F01 · carga de evidencia 🔒
- B->>HSH: F05 · calcular y guardar hash
- B->>A: F03 · resultado
+ Note over n_A,n_HSH: 1. Se ingresa con hash
+ n_A->>n_B: F01 · carga de evidencia 🔒
+ n_B->>n_HSH: F05 · calcular y guardar hash
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,L: 2. Se controla el acceso
- B->>ACL: F06 · autorizar acceso
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 2. Se controla el acceso
+ n_B->>n_ACL: F06 · autorizar acceso
+ n_B-->>n_L: F04 · decisión y correlación
  end
  rect rgb(255,244,229)
- Note over B,C: 3. Se transfiere con verificación
- B->>C: F02 · transferencia controlada 🔒
+ Note over n_B,n_C: 3. Se transfiere con verificación
+ n_B->>n_C: F02 · transferencia controlada 🔒
  end
 ```
 <!-- /atlas:secuencia -->

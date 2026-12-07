@@ -142,28 +142,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Inventario y colector<br/>activos y heartbeat
- participant INV as 🗂️ Inventario autoritativo<br/>fuente del denominador
- participant B as 🛡️ Agregador de métricas<br/>población, ventana, deduplicación
- participant DED as 🔁 Deduplicación por asset_id
- participant VEN as 📅 Ventana y umbral de obsolescencia
- participant C as ⚙️ Tablero ejecutivo<br/>cobertura con faltantes
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Inventario y colector<br/>activos y heartbeat
+ participant n_INV as 🗂️ Inventario autoritativo<br/>fuente del denominador
+ participant n_B as 🛡️ Agregador de métricas<br/>población, ventana, deduplicación
+ participant n_DED as 🔁 Deduplicación por asset_id
+ participant n_VEN as 📅 Ventana y umbral de obsolescencia
+ participant n_C as ⚙️ Tablero ejecutivo<br/>cobertura con faltantes
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se recolecta el inventario y la señal de vida
- INV->>B: F05 · población esperada
- A->>B: F01 · recolección
+ Note over n_A,n_B: 1. Se recolecta el inventario y la señal de vida
+ n_INV->>n_B: F05 · población esperada
+ n_A->>n_B: F01 · recolección
  end
  rect rgb(236,253,245)
- Note over A,VEN: 2. Se calcula la cobertura
- B->>DED: F06 · deduplicar registros
- B->>VEN: F07 · aplicar ventana y umbral
- B->>A: F03 · resultado
+ Note over n_A,n_VEN: 2. Se calcula la cobertura
+ n_B->>n_DED: F06 · deduplicar registros
+ n_B->>n_VEN: F07 · aplicar ventana y umbral
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se publica sin ocultar lo desconocido
- B->>C: F02 · tablero
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se publica sin ocultar lo desconocido
+ n_B->>n_C: F02 · tablero
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

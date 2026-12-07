@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Aplicación<br/>maneja datos en claro
- participant AEA as 🔐 Biblioteca AEAD<br/>AES-GCM
- participant B as 🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce
- participant KEK as 🗝️ Clave maestra KEK<br/>no sale del KMS
- participant C as ⚙️ Almacenamiento<br/>guarda solo cifrado
- participant DEK as 📦 Clave de datos cifrada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Aplicación<br/>maneja datos en claro
+ participant n_AEA as 🔐 Biblioteca AEAD<br/>AES-GCM
+ participant n_B as 🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce
+ participant n_KEK as 🗝️ Clave maestra KEK<br/>no sale del KMS
+ participant n_C as ⚙️ Almacenamiento<br/>guarda solo cifrado
+ participant n_DEK as 📦 Clave de datos cifrada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,AEA: 1. La aplicación cifra con una clave de datos
- A->>AEA: F05 · cifrar con la clave de datos 🔒
+ Note over n_A,n_AEA: 1. La aplicación cifra con una clave de datos
+ n_A->>n_AEA: F05 · cifrar con la clave de datos 🔒
  end
  rect rgb(236,253,245)
- Note over A,KEK: 2. La clave de datos se envuelve
- A->>B: F01 · operación criptográfica
- B->>KEK: F06 · envolver con la clave maestra 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_KEK: 2. La clave de datos se envuelve
+ n_A->>n_B: F01 · operación criptográfica
+ n_B->>n_KEK: F06 · envolver con la clave maestra 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se guarda el dato cifrado y su clave envuelta
- B->>C: F02 · objeto cifrado 🔒
- C->>DEK: F07 · guardar la clave envuelta
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se guarda el dato cifrado y su clave envuelta
+ n_B->>n_C: F02 · objeto cifrado 🔒
+ n_C->>n_DEK: F07 · guardar la clave envuelta
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

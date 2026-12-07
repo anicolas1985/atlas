@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 🔭 SOC<br/>escala con evidencia
- participant B as 🛡️ Coordinador de incidentes
- participant SEV as 🌡️ Clasificación de severidad
- participant AUT as 📜 Autoridad y roles
- participant C as 🧑‍💻 Equipos técnicos<br/>y gobierno
- participant L as 🗄️ Registro del incidente
+ participant n_A as 🔭 SOC<br/>escala con evidencia
+ participant n_B as 🛡️ Coordinador de incidentes
+ participant n_SEV as 🌡️ Clasificación de severidad
+ participant n_AUT as 📜 Autoridad y roles
+ participant n_C as 🧑‍💻 Equipos técnicos<br/>y gobierno
+ participant n_L as 🗄️ Registro del incidente
  rect rgb(224,242,254)
- Note over A,B: 1. El SOC escala con evidencia
- A->>B: F01 · escalamiento del SOC
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El SOC escala con evidencia
+ n_A->>n_B: F01 · escalamiento del SOC
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,AUT: 2. Se declara y se clasifica
- B->>SEV: F05 · clasificar severidad
- B->>AUT: F06 · asignar autoridad y roles
+ Note over n_B,n_AUT: 2. Se declara y se clasifica
+ n_B->>n_SEV: F05 · clasificar severidad
+ n_B->>n_AUT: F06 · asignar autoridad y roles
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se coordinan equipos y notificaciones
- B->>C: F02 · registro y tareas
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se coordinan equipos y notificaciones
+ n_B->>n_C: F02 · registro y tareas
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

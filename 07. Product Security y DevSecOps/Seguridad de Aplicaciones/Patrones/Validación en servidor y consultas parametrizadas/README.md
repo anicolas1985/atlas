@@ -138,28 +138,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Cliente web<br/>no confiable
- participant B as 🛡️ Backend de aplicación<br/>esquema, autorización, codificación
- participant ESQ as 📐 Esquema de entrada
- participant ORM as 🔧 Consulta parametrizada
- participant C as ⚙️ Base de datos<br/>sentencia preparada y rol mínimo
- participant ROL as 🛡️ Rol con mínimo privilegio
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Cliente web<br/>no confiable
+ participant n_B as 🛡️ Backend de aplicación<br/>esquema, autorización, codificación
+ participant n_ESQ as 📐 Esquema de entrada
+ participant n_ORM as 🔧 Consulta parametrizada
+ participant n_C as ⚙️ Base de datos<br/>sentencia preparada y rol mínimo
+ participant n_ROL as 🛡️ Rol con mínimo privilegio
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. La entrada llega al servidor
- A->>B: F01 · petición con datos del usuario
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. La entrada llega al servidor
+ n_A->>n_B: F01 · petición con datos del usuario
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,ORM: 2. El servidor valida y parametriza
- B->>ESQ: F05 · validar contra el esquema
- B->>ORM: F06 · construir consulta parametrizada
+ Note over n_B,n_ORM: 2. El servidor valida y parametriza
+ n_B->>n_ESQ: F05 · validar contra el esquema
+ n_B->>n_ORM: F06 · construir consulta parametrizada
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La base ejecuta con mínimo privilegio
- B->>C: F02 · consulta a la base de datos 🔒
- C->>ROL: F07 · ejecutar con el rol limitado
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La base ejecuta con mínimo privilegio
+ n_B->>n_C: F02 · consulta a la base de datos 🔒
+ n_C->>n_ROL: F07 · ejecutar con el rol limitado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Coordinador de incidente<br/>autoriza la acción
- participant B as 🛡️ Operador de contención
- participant IMP as 📏 Evaluación de impacto y alcance
- participant REV as ↩️ Plan de reversión
- participant C as 💻 Activo aislado<br/>con gestión preservada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Coordinador de incidente<br/>autoriza la acción
+ participant n_B as 🛡️ Operador de contención
+ participant n_IMP as 📏 Evaluación de impacto y alcance
+ participant n_REV as ↩️ Plan de reversión
+ participant n_C as 💻 Activo aislado<br/>con gestión preservada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,IMP: 1. El coordinador autoriza la acción
- A->>B: F01 · orden de contención
- B->>IMP: F05 · evaluar impacto y alcance
+ Note over n_A,n_IMP: 1. El coordinador autoriza la acción
+ n_A->>n_B: F01 · orden de contención
+ n_B->>n_IMP: F05 · evaluar impacto y alcance
  end
  rect rgb(236,253,245)
- Note over B,L: 2. Se aísla y se verifica
- B->>C: F02 · aislamiento y verificación
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 2. Se aísla y se verifica
+ n_B->>n_C: F02 · aislamiento y verificación
+ n_B-->>n_L: F04 · decisión y correlación
  end
  rect rgb(255,244,229)
- Note over A,REV: 3. Se revierte con control
- B->>REV: F06 · registrar plan de reversión
- B->>A: F03 · resultado
+ Note over n_A,n_REV: 3. Se revierte con control
+ n_B->>n_REV: F06 · registrar plan de reversión
+ n_B->>n_A: F03 · resultado
  end
 ```
 <!-- /atlas:secuencia -->

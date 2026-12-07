@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Alerta confirmada<br/>origen de la acción
- participant B as 🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados
- participant APR as ✅ Aprobación humana
- participant IDM as 🔁 Clave de idempotencia
- participant C as ⚙️ Consola EDR<br/>aplica y confirma
- participant REV as ↩️ Reversión de la contención
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Alerta confirmada<br/>origen de la acción
+ participant n_B as 🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados
+ participant n_APR as ✅ Aprobación humana
+ participant n_IDM as 🔁 Clave de idempotencia
+ participant n_C as ⚙️ Consola EDR<br/>aplica y confirma
+ participant n_REV as ↩️ Reversión de la contención
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Se confirma la alerta
- A->>B: F01 · caso y acción solicitada
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Se confirma la alerta
+ n_A->>n_B: F01 · caso y acción solicitada
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,IDM: 2. Se aprueba y se evita duplicar
- B->>APR: F05 · pedir aprobación
- B->>IDM: F06 · registrar clave de idempotencia
+ Note over n_B,n_IDM: 2. Se aprueba y se evita duplicar
+ n_B->>n_APR: F05 · pedir aprobación
+ n_B->>n_IDM: F06 · registrar clave de idempotencia
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se ejecuta y se puede revertir
- B->>C: F02 · acción en el EDR 🔒
- C->>REV: F07 · reversión disponible
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se ejecuta y se puede revertir
+ n_B->>n_C: F02 · acción en el EDR 🔒
+ n_C->>n_REV: F07 · reversión disponible
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

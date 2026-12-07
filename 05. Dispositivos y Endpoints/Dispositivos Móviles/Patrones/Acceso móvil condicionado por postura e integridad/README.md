@@ -145,28 +145,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 App y dispositivo<br/>reporta su estado
- participant ATE as 🛡️ Atestación de integridad<br/>del dispositivo y de la app
- participant B as 🛡️ MDM y servicio de postura<br/>atestación, frescura
- participant RIE as 📊 Señal de riesgo
- participant C as ⚙️ Backend de negocio<br/>token, postura, permiso
- participant POL as ⚖️ Política de acceso<br/>sensibilidad × postura
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 App y dispositivo<br/>reporta su estado
+ participant n_ATE as 🛡️ Atestación de integridad<br/>del dispositivo y de la app
+ participant n_B as 🛡️ MDM y servicio de postura<br/>atestación, frescura
+ participant n_RIE as 📊 Señal de riesgo
+ participant n_C as ⚙️ Backend de negocio<br/>token, postura, permiso
+ participant n_POL as ⚖️ Política de acceso<br/>sensibilidad × postura
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El dispositivo prueba su integridad
- A->>ATE: F05 · solicitar atestación 🔒
- A->>B: F01 · reporte de postura
+ Note over n_A,n_B: 1. El dispositivo prueba su integridad
+ n_A->>n_ATE: F05 · solicitar atestación 🔒
+ n_A->>n_B: F01 · reporte de postura
  end
  rect rgb(236,253,245)
- Note over A,POL: 2. Se decide según la sensibilidad
- B-->>RIE: F06 · consultar riesgo del dispositivo
- B->>POL: F07 · evaluar sensibilidad × postura
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 2. Se decide según la sensibilidad
+ n_B-->>n_RIE: F06 · consultar riesgo del dispositivo
+ n_B->>n_POL: F07 · evaluar sensibilidad × postura
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. El backend aplica la decisión
- B->>C: F02 · API con token y postura 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. El backend aplica la decisión
+ n_B->>n_C: F02 · API con token y postura 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

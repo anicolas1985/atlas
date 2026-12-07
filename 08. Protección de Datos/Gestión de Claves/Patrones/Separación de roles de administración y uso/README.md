@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Servicio consumidor<br/>usa claves
- participant B as 🛡️ KMS y HSM<br/>política por clave, rol, contexto
- actor ADM as 🧑‍🔧 Rol de administración<br/>crea y rota claves
- participant USO as 🔓 Rol de uso<br/>cifra y descifra
- participant C as ⚙️ Operación criptográfica<br/>resultado y auditoría
- participant HSM as 🔒 HSM
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Servicio consumidor<br/>usa claves
+ participant n_B as 🛡️ KMS y HSM<br/>política por clave, rol, contexto
+ actor n_ADM as 🧑‍🔧 Rol de administración<br/>crea y rota claves
+ participant n_USO as 🔓 Rol de uso<br/>cifra y descifra
+ participant n_C as ⚙️ Operación criptográfica<br/>resultado y auditoría
+ participant n_HSM as 🔒 HSM
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over B,ADM: 1. Se administran las claves
- ADM->>B: F05 · administrar claves
+ Note over n_B,n_ADM: 1. Se administran las claves
+ n_ADM->>n_B: F05 · administrar claves
  end
  rect rgb(236,253,245)
- Note over A,USO: 2. Se usan las claves
- A->>B: F01 · uso de la clave
- B->>USO: F06 · verificar el rol de uso
- B->>A: F03 · resultado
+ Note over n_A,n_USO: 2. Se usan las claves
+ n_A->>n_B: F01 · uso de la clave
+ n_B->>n_USO: F06 · verificar el rol de uso
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. La operación ocurre dentro del HSM
- B->>C: F02 · resultado y auditoría
- C->>HSM: F07 · operar dentro del módulo
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. La operación ocurre dentro del HSM
+ n_B->>n_C: F02 · resultado y auditoría
+ n_C->>n_HSM: F07 · operar dentro del módulo
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

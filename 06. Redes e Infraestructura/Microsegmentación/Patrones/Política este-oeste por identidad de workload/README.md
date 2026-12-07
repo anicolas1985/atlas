@@ -134,26 +134,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Workload frontend<br/>identidad por carga
- participant SVD as 🪪 Identidad del workload<br/>certificado corto
- participant B as 🛡️ Enforcement distribuido<br/>política por identidad
- participant POL as ⚖️ Política por identidad<br/>origen → destino
- participant C as ⚙️ Workload backend<br/>autentica al servicio
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Workload frontend<br/>identidad por carga
+ participant n_SVD as 🪪 Identidad del workload<br/>certificado corto
+ participant n_B as 🛡️ Enforcement distribuido<br/>política por identidad
+ participant n_POL as ⚖️ Política por identidad<br/>origen → destino
+ participant n_C as ⚙️ Workload backend<br/>autentica al servicio
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,SVD: 1. Cada workload recibe una identidad
- SVD->>A: F05 · certificado corto del workload 🔒
+ Note over n_A,n_SVD: 1. Cada workload recibe una identidad
+ n_SVD->>n_A: F05 · certificado corto del workload 🔒
  end
  rect rgb(236,253,245)
- Note over A,POL: 2. El enforcement decide por identidad
- A->>B: F01 · conexión entre cargas
- B->>POL: F06 · ¿origen puede hablar con destino?
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 2. El enforcement decide por identidad
+ n_A->>n_B: F01 · conexión entre cargas
+ n_B->>n_POL: F06 · ¿origen puede hablar con destino?
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Solo pasa lo permitido
- B->>C: F02 · conexión permitida
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Solo pasa lo permitido
+ n_B->>n_C: F02 · conexión permitida
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

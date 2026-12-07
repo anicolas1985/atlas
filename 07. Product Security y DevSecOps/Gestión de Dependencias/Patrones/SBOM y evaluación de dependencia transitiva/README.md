@@ -143,30 +143,30 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Repositorio y lockfile<br/>declara dependencias
- participant REG as 📦 Registro de paquetes
- participant B as 🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos
- participant SBM as 📋 SBOM firmado<br/>CycloneDX · SPDX
- participant VUL as 🗃️ Base de vulnerabilidades<br/>y explotación conocida
- participant C as ⚙️ Backlog y gate<br/>decisión contextual
- participant EXC as 📝 Excepción con vencimiento
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Repositorio y lockfile<br/>declara dependencias
+ participant n_REG as 📦 Registro de paquetes
+ participant n_B as 🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos
+ participant n_SBM as 📋 SBOM firmado<br/>CycloneDX · SPDX
+ participant n_VUL as 🗃️ Base de vulnerabilidades<br/>y explotación conocida
+ participant n_C as ⚙️ Backlog y gate<br/>decisión contextual
+ participant n_EXC as 📝 Excepción con vencimiento
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,SBM: 1. Se resuelven y listan las dependencias
- REG->>A: F05 · paquetes con versión exacta
- A->>B: F01 · manifiesto y archivo de bloqueo
- B->>SBM: F06 · emitir SBOM firmado
+ Note over n_A,n_SBM: 1. Se resuelven y listan las dependencias
+ n_REG->>n_A: F05 · paquetes con versión exacta
+ n_A->>n_B: F01 · manifiesto y archivo de bloqueo
+ n_B->>n_SBM: F06 · emitir SBOM firmado
  end
  rect rgb(236,253,245)
- Note over B,VUL: 2. Se evalúan contra vulnerabilidades
- B-->>VUL: F07 · consultar vulnerabilidades
+ Note over n_B,n_VUL: 2. Se evalúan contra vulnerabilidades
+ n_B-->>n_VUL: F07 · consultar vulnerabilidades
  end
  rect rgb(255,244,229)
- Note over A,L: 3. El gate decide
- B->>C: F02 · SBOM y hallazgos
- C->>EXC: F08 · ¿hay excepción vigente?
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. El gate decide
+ n_B->>n_C: F02 · SBOM y hallazgos
+ n_C->>n_EXC: F08 · ¿hay excepción vigente?
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

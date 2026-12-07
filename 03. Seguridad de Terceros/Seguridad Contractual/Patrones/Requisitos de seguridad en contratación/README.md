@@ -143,28 +143,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Seguridad y legal<br/>fijan requisitos
- participant CAT as 📚 Catálogo de cláusulas
- participant B as 🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura
- participant COB as 🧾 Cobertura de requisitos
- participant C as ⚙️ Expediente de contrato<br/>matriz y versión final
- participant L as 🗄️ Registro protegido
- participant FIN as 🔎 Verificación de versión final
+ participant n_A as 👤 Seguridad y legal<br/>fijan requisitos
+ participant n_CAT as 📚 Catálogo de cláusulas
+ participant n_B as 🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura
+ participant n_COB as 🧾 Cobertura de requisitos
+ participant n_C as ⚙️ Expediente de contrato<br/>matriz y versión final
+ participant n_L as 🗄️ Registro protegido
+ participant n_FIN as 🔎 Verificación de versión final
  rect rgb(224,242,254)
- Note over A,B: 1. Se redactan las cláusulas
- A->>CAT: F05 · tomar cláusulas del catálogo
- A->>B: F01 · redacción de cláusulas
+ Note over n_A,n_B: 1. Se redactan las cláusulas
+ n_A->>n_CAT: F05 · tomar cláusulas del catálogo
+ n_A->>n_B: F01 · redacción de cláusulas
  end
  rect rgb(236,253,245)
- Note over A,C: 2. Se revisa exigibilidad y cobertura
- B->>COB: F06 · contrastar con requisitos
- B->>C: F02 · matriz y versión final
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. Se revisa exigibilidad y cobertura
+ n_B->>n_COB: F06 · contrastar con requisitos
+ n_B->>n_C: F02 · matriz y versión final
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,FIN: 3. Se verifica la versión final
- C->>FIN: F07 · comparar versión final con la matriz
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_FIN: 3. Se verifica la versión final
+ n_C->>n_FIN: F07 · comparar versión final con la matriz
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

@@ -149,29 +149,29 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Aplicación (workload)<br/>pide una credencial
- participant IDP as 🔑 Proveedor de identidad<br/>token de la carga de trabajo
- participant B as 🛡️ Gestor de secretos<br/>valida identidad, emite, revoca
- participant POL as 📜 Rol de base de datos<br/>mínimo privilegio
- participant LEA as ⏱️ Lease y revocación
- participant C as ⚙️ Base de datos<br/>recibe la credencial temporal
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Aplicación (workload)<br/>pide una credencial
+ participant n_IDP as 🔑 Proveedor de identidad<br/>token de la carga de trabajo
+ participant n_B as 🛡️ Gestor de secretos<br/>valida identidad, emite, revoca
+ participant n_POL as 📜 Rol de base de datos<br/>mínimo privilegio
+ participant n_LEA as ⏱️ Lease y revocación
+ participant n_C as ⚙️ Base de datos<br/>recibe la credencial temporal
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. La aplicación prueba su identidad
- IDP->>A: F05 · token firmado de la carga 🔒
- A->>B: F01 · solicitud de credencial 🔒
+ Note over n_A,n_B: 1. La aplicación prueba su identidad
+ n_IDP->>n_A: F05 · token firmado de la carga 🔒
+ n_A->>n_B: F01 · solicitud de credencial 🔒
  end
  rect rgb(236,253,245)
- Note over A,C: 2. El gestor emite una credencial temporal
- B->>POL: F06 · elegir el rol de la aplicación
- B->>C: F02 · emisión y revocación 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_C: 2. El gestor emite una credencial temporal
+ n_B->>n_POL: F06 · elegir el rol de la aplicación
+ n_B->>n_C: F02 · emisión y revocación 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se usa y se revoca al vencer
- B->>LEA: F07 · registrar lease
- LEA->>C: F08 · revocar al vencer
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se usa y se revoca al vencer
+ n_B->>n_LEA: F07 · registrar lease
+ n_LEA->>n_C: F08 · revocar al vencer
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Dueño de datos<br/>origen y propósito
- participant VER as 🏷️ Versión y hash del dataset
- participant B as 🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia
- participant PRO as 🧬 Procedencia y linaje
- participant CAL as 📊 Controles de calidad<br/>y anomalías
- participant C as ⚙️ Entrenamiento o inferencia<br/>versión exacta
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Dueño de datos<br/>origen y propósito
+ participant n_VER as 🏷️ Versión y hash del dataset
+ participant n_B as 🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia
+ participant n_PRO as 🧬 Procedencia y linaje
+ participant n_CAL as 📊 Controles de calidad<br/>y anomalías
+ participant n_C as ⚙️ Entrenamiento o inferencia<br/>versión exacta
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El dueño entrega una versión del dataset
- A->>VER: F05 · versionar y calcular hash
- A->>B: F01 · manifiesto del dataset 🔒
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El dueño entrega una versión del dataset
+ n_A->>n_VER: F05 · versionar y calcular hash
+ n_A->>n_B: F01 · manifiesto del dataset 🔒
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,CAL: 2. El pipeline prepara y valida
- B->>PRO: F06 · registrar linaje
- B->>CAL: F07 · controles de calidad
+ Note over n_B,n_CAL: 2. El pipeline prepara y valida
+ n_B->>n_PRO: F06 · registrar linaje
+ n_B->>n_CAL: F07 · controles de calidad
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Solo se usan versiones aprobadas
- B->>C: F02 · dataset aprobado 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Solo se usan versiones aprobadas
+ n_B->>n_C: F02 · dataset aprobado 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

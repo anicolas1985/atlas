@@ -138,26 +138,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant F as 📜 Normas, contratos y regulación
- participant R as 🗂️ Registro de requisitos
- participant L as 🗄️ Registro de decisiones
- participant C as ⚖️ Responsable competente
- actor K as 🧑‍🔧 Controles y dueños
- participant E as 📎 Evidencia referenciada<br/>con fecha y dueño
+ participant n_F as 📜 Normas, contratos y regulación
+ participant n_R as 🗂️ Registro de requisitos
+ participant n_L as 🗄️ Registro de decisiones
+ participant n_C as ⚖️ Responsable competente
+ actor n_K as 🧑‍🔧 Controles y dueños
+ participant n_E as 📎 Evidencia referenciada<br/>con fecha y dueño
  rect rgb(224,242,254)
- Note over F,R: 1. Entra un requisito nuevo o cambia uno
- F->>R: F01 · nuevo requisito o cambio
+ Note over n_F,n_R: 1. Entra un requisito nuevo o cambia uno
+ n_F->>n_R: F01 · nuevo requisito o cambio
  end
  rect rgb(236,253,245)
- Note over R,K: 2. Un responsable decide aplicabilidad
- R->>C: F02 · solicitar decisión
- C->>K: F03 · asignar controles y dueños
- C-->>L: F06 · decisión con justificación
+ Note over n_R,n_K: 2. Un responsable decide aplicabilidad
+ n_R->>n_C: F02 · solicitar decisión
+ n_C->>n_K: F03 · asignar controles y dueños
+ n_C-->>n_L: F06 · decisión con justificación
  end
  rect rgb(255,244,229)
- Note over L,E: 3. Se reúne evidencia referenciada
- K->>E: F04 · reunir evidencia con fecha y dueño 🔒
- E-->>L: F05 · referencia de evidencia
+ Note over n_L,n_E: 3. Se reúne evidencia referenciada
+ n_K->>n_E: F04 · reunir evidencia con fecha y dueño 🔒
+ n_E-->>n_L: F05 · referencia de evidencia
  end
 ```
 <!-- /atlas:secuencia -->

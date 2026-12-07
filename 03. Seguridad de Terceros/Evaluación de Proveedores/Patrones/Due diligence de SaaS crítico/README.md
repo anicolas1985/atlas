@@ -138,28 +138,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Solicitante y proveedor<br/>aportan evidencia
- participant B as 🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia
- participant TIE as 🏷️ Nivel por criticidad
- participant EVI as 📎 Evidencia vigente e independiente
- participant C as ⚙️ Decisión de contratación<br/>condiciones antes de adjudicar
- participant L as 🗄️ Registro protegido
- participant SUB as 🔗 Subencargados declarados
+ participant n_A as 👤 Solicitante y proveedor<br/>aportan evidencia
+ participant n_B as 🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia
+ participant n_TIE as 🏷️ Nivel por criticidad
+ participant n_EVI as 📎 Evidencia vigente e independiente
+ participant n_C as ⚙️ Decisión de contratación<br/>condiciones antes de adjudicar
+ participant n_L as 🗄️ Registro protegido
+ participant n_SUB as 🔗 Subencargados declarados
  rect rgb(224,242,254)
- Note over A,SUB: 1. El proveedor aporta evidencia
- A->>SUB: F05 · declarar subencargados
- A->>B: F01 · evidencia del proveedor
- B->>A: F03 · resultado
+ Note over n_A,n_SUB: 1. El proveedor aporta evidencia
+ n_A->>n_SUB: F05 · declarar subencargados
+ n_A->>n_B: F01 · evidencia del proveedor
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,EVI: 2. Se evalúa según la criticidad
- B->>TIE: F06 · clasificar por criticidad
- B->>EVI: F07 · verificar vigencia de evidencia
+ Note over n_B,n_EVI: 2. Se evalúa según la criticidad
+ n_B->>n_TIE: F06 · clasificar por criticidad
+ n_B->>n_EVI: F07 · verificar vigencia de evidencia
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se condiciona la adjudicación
- B->>C: F02 · condiciones y adjudicación
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se condiciona la adjudicación
+ n_B->>n_C: F02 · condiciones y adjudicación
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

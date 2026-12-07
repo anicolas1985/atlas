@@ -131,25 +131,25 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Navegador y autenticador<br/>no confiable
- actor SEC as 🔒 Autenticador<br/>clave privada local
- participant B as 🛡️ Relying Party<br/>desafío, origen, firma
- participant CHA as 🎲 Desafío de un solo uso<br/>challenge
- participant CRE as 🗝️ Credenciales públicas<br/>por usuario y RP ID
- participant C as ⚙️ Sesión de aplicación<br/>sesión autenticada
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Navegador y autenticador<br/>no confiable
+ actor n_SEC as 🔒 Autenticador<br/>clave privada local
+ participant n_B as 🛡️ Relying Party<br/>desafío, origen, firma
+ participant n_CHA as 🎲 Desafío de un solo uso<br/>challenge
+ participant n_CRE as 🗝️ Credenciales públicas<br/>por usuario y RP ID
+ participant n_C as ⚙️ Sesión de aplicación<br/>sesión autenticada
+ participant n_L as 🗄️ Registro protegido
  rect rgb(236,253,245)
- Note over A,CRE: 2. Inicia sesión con un desafío
- B->>CHA: F05 · emitir challenge
- A->>SEC: F06 · solicitar firma
- A->>B: F01 · aserción WebAuthn
- B->>CRE: F07 · validar firma con clave pública
- B->>A: F03 · resultado
+ Note over n_A,n_CRE: 2. Inicia sesión con un desafío
+ n_B->>n_CHA: F05 · emitir challenge
+ n_A->>n_SEC: F06 · solicitar firma
+ n_A->>n_B: F01 · aserción WebAuthn
+ n_B->>n_CRE: F07 · validar firma con clave pública
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se abre la sesión de la aplicación
- B->>C: F02 · sesión autenticada 🔒
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se abre la sesión de la aplicación
+ n_B->>n_C: F02 · sesión autenticada 🔒
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

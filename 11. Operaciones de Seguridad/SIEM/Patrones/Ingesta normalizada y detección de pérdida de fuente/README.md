@@ -138,28 +138,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Agente de logs<br/>envía eventos
- participant B as 🛡️ Colector y normalizador<br/>origen, esquema, reloj
- participant ESQ as 📐 Esquema común<br/>campos normalizados
- participant LAT as 💓 Latido por fuente
- participant C as ⚙️ Motor SIEM<br/>cobertura y latencia
- participant SIL as 🔕 Alerta de fuente silenciosa
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Agente de logs<br/>envía eventos
+ participant n_B as 🛡️ Colector y normalizador<br/>origen, esquema, reloj
+ participant n_ESQ as 📐 Esquema común<br/>campos normalizados
+ participant n_LAT as 💓 Latido por fuente
+ participant n_C as ⚙️ Motor SIEM<br/>cobertura y latencia
+ participant n_SIL as 🔕 Alerta de fuente silenciosa
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Los agentes envían eventos
- A->>B: F01 · evento enviado
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Los agentes envían eventos
+ n_A->>n_B: F01 · evento enviado
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,C: 2. El colector normaliza
- B->>ESQ: F05 · normalizar al esquema
- B->>C: F02 · evento normalizado
+ Note over n_B,n_C: 2. El colector normaliza
+ n_B->>n_ESQ: F05 · normalizar al esquema
+ n_B->>n_C: F02 · evento normalizado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se detecta la pérdida de una fuente
- B->>LAT: F06 · registrar latido
- LAT->>SIL: F07 · alerta de fuente silenciosa
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se detecta la pérdida de una fuente
+ n_B->>n_LAT: F06 · registrar latido
+ n_LAT->>n_SIL: F07 · alerta de fuente silenciosa
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

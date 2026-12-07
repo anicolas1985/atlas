@@ -145,29 +145,29 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Usuario en cliente OIDC<br/>la respuesta no es confiable
- participant AUT as 🔑 Endpoint de autorización
- participant TOK as 🎟️ Endpoint de token
- participant JW as 📜 JWKS<br/>claves públicas
- participant B as 🛡️ Relying Party<br/>emisor, cliente, token
- participant C as ⚙️ Sesión local<br/>sesión del servidor
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Usuario en cliente OIDC<br/>la respuesta no es confiable
+ participant n_AUT as 🔑 Endpoint de autorización
+ participant n_TOK as 🎟️ Endpoint de token
+ participant n_JW as 📜 JWKS<br/>claves públicas
+ participant n_B as 🛡️ Relying Party<br/>emisor, cliente, token
+ participant n_C as ⚙️ Sesión local<br/>sesión del servidor
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,AUT: 1. El usuario se autentica en el proveedor
- A->>AUT: F05 · solicitud de autorización (código + PKCE)
- AUT->>A: F06 · código de autorización 🔒
+ Note over n_A,n_AUT: 1. El usuario se autentica en el proveedor
+ n_A->>n_AUT: F05 · solicitud de autorización (código + PKCE)
+ n_AUT->>n_A: F06 · código de autorización 🔒
  end
  rect rgb(236,253,245)
- Note over A,B: 2. La Relying Party canjea y valida el token
- A->>B: F01 · código de autorización con PKCE 🔒
- B->>TOK: F07 · canje de código + code_verifier 🔒
- B-->>JW: F08 · obtener claves de firma
+ Note over n_A,n_B: 2. La Relying Party canjea y valida el token
+ n_A->>n_B: F01 · código de autorización con PKCE 🔒
+ n_B->>n_TOK: F07 · canje de código + code_verifier 🔒
+ n_B-->>n_JW: F08 · obtener claves de firma
  end
  rect rgb(255,244,229)
- Note over A,L: 3. Se abre la sesión local
- B->>C: F02 · sesión local vinculada 🔒
- B->>A: F03 · resultado
- B-->>L: F04 · decisión y correlación
+ Note over n_A,n_L: 3. Se abre la sesión local
+ n_B->>n_C: F02 · sesión local vinculada 🔒
+ n_B->>n_A: F03 · resultado
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

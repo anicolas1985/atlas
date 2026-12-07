@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Pipeline de despliegue<br/>propone el pod
- participant B as 🛡️ Pod Security Admission<br/>perfil y versión
- participant PSA as 🛡️ Pod Security Admission<br/>perfil restricted
- participant NSL as 🏷️ Etiqueta de namespace
- participant C as ⚙️ Runtime Kubernetes<br/>aplica límites configurados
- participant EXC as 📝 Namespace exento
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Pipeline de despliegue<br/>propone el pod
+ participant n_B as 🛡️ Pod Security Admission<br/>perfil y versión
+ participant n_PSA as 🛡️ Pod Security Admission<br/>perfil restricted
+ participant n_NSL as 🏷️ Etiqueta de namespace
+ participant n_C as ⚙️ Runtime Kubernetes<br/>aplica límites configurados
+ participant n_EXC as 📝 Namespace exento
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. El pipeline envía el pod al servidor de API
- A->>B: F01 · manifiesto de pod
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. El pipeline envía el pod al servidor de API
+ n_A->>n_B: F01 · manifiesto de pod
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,NSL: 2. La admisión comprueba el perfil
- B->>PSA: F05 · evaluar el perfil del pod
- PSA->>NSL: F06 · leer el perfil del namespace
+ Note over n_B,n_NSL: 2. La admisión comprueba el perfil
+ n_B->>n_PSA: F05 · evaluar el perfil del pod
+ n_PSA->>n_NSL: F06 · leer el perfil del namespace
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Solo lo conforme llega al runtime
- B->>C: F02 · pod admitido
- C->>EXC: F07 · ¿namespace exento?
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Solo lo conforme llega al runtime
+ n_B->>n_C: F02 · pod admitido
+ n_C->>n_EXC: F07 · ¿namespace exento?
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

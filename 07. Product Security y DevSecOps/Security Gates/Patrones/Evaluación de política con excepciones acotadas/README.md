@@ -131,26 +131,26 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Herramientas de seguridad<br/>resultados a verificar
- participant B as 🛡️ Motor de políticas<br/>reglas versionadas y excepciones
- participant POL as 📜 Política como código<br/>versionada
- participant EXC as 📝 Excepción acotada<br/>dueño · alcance · vencimiento
- participant C as ⚙️ Control de promoción<br/>decisión por digest
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Herramientas de seguridad<br/>resultados a verificar
+ participant n_B as 🛡️ Motor de políticas<br/>reglas versionadas y excepciones
+ participant n_POL as 📜 Política como código<br/>versionada
+ participant n_EXC as 📝 Excepción acotada<br/>dueño · alcance · vencimiento
+ participant n_C as ⚙️ Control de promoción<br/>decisión por digest
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,B: 1. Las herramientas entregan hallazgos
- A->>B: F01 · hallazgos y resultados
- B->>A: F03 · resultado
+ Note over n_A,n_B: 1. Las herramientas entregan hallazgos
+ n_A->>n_B: F01 · hallazgos y resultados
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
- Note over B,EXC: 2. El motor evalúa política y excepciones
- B->>POL: F05 · cargar política versionada
- B->>EXC: F06 · buscar excepción vigente
+ Note over n_B,n_EXC: 2. El motor evalúa política y excepciones
+ n_B->>n_POL: F05 · cargar política versionada
+ n_B->>n_EXC: F06 · buscar excepción vigente
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se decide la promoción
- B->>C: F02 · decisión versionada
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se decide la promoción
+ n_B->>n_C: F02 · decisión versionada
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

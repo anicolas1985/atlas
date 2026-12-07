@@ -141,28 +141,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- participant A as 👤 Dispositivo personal<br/>no gestionado
- participant B as 🛡️ Broker y gestión de app<br/>app autorizada, postura mínima
- participant IDP as 🔑 Proveedor de identidad<br/>MFA
- participant POL as 📜 Política de contenedor<br/>copiar · guardar · cifrado
- participant C as ⚙️ Aplicación corporativa<br/>clasifica y limita exportación
- participant WIP as 🧹 Borrado selectivo
- participant L as 🗄️ Registro protegido
+ participant n_A as 👤 Dispositivo personal<br/>no gestionado
+ participant n_B as 🛡️ Broker y gestión de app<br/>app autorizada, postura mínima
+ participant n_IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant n_POL as 📜 Política de contenedor<br/>copiar · guardar · cifrado
+ participant n_C as ⚙️ Aplicación corporativa<br/>clasifica y limita exportación
+ participant n_WIP as 🧹 Borrado selectivo
+ participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over A,IDP: 1. Se autentica el usuario en la app administrada
- A-->>IDP: F05 · inicio de sesión con MFA
+ Note over n_A,n_IDP: 1. Se autentica el usuario en la app administrada
+ n_A-->>n_IDP: F05 · inicio de sesión con MFA
  end
  rect rgb(236,253,245)
- Note over A,POL: 2. El broker aplica la política del contenedor
- A->>B: F01 · acceso desde el dispositivo personal
- B->>POL: F06 · entregar política de contenedor
- B->>A: F03 · resultado
+ Note over n_A,n_POL: 2. El broker aplica la política del contenedor
+ n_A->>n_B: F01 · acceso desde el dispositivo personal
+ n_B->>n_POL: F06 · entregar política de contenedor
+ n_B->>n_A: F03 · resultado
  end
  rect rgb(255,244,229)
- Note over B,L: 3. Se accede y se borra selectivamente
- B->>C: F02 · acceso al recurso 🔒
- B->>WIP: F07 · ordenar borrado selectivo
- B-->>L: F04 · decisión y correlación
+ Note over n_B,n_L: 3. Se accede y se borra selectivamente
+ n_B->>n_C: F02 · acceso al recurso 🔒
+ n_B->>n_WIP: F07 · ordenar borrado selectivo
+ n_B-->>n_L: F04 · decisión y correlación
  end
 ```
 <!-- /atlas:secuencia -->

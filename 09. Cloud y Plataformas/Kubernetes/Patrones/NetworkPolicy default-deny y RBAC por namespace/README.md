@@ -135,28 +135,28 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
 sequenceDiagram
  autonumber
- actor A as 📦 Pod de origen<br/>otro namespace
- participant CNI as 🛡️ Aplicación de red (CNI)<br/>NetworkPolicy default-deny
- participant POL as 📜 Reglas permitidas explícitas
- participant B as ⚙️ Pod destino
- actor U as 🧑‍💻 Usuario o cuenta de servicio
- participant API as 🔑 API del clúster<br/>autenticación y RBAC
- participant RB as 📜 Roles por namespace
- participant L as 📈 Registro de auditoría
+ actor n_A as 📦 Pod de origen<br/>otro namespace
+ participant n_CNI as 🛡️ Aplicación de red (CNI)<br/>NetworkPolicy default-deny
+ participant n_POL as 📜 Reglas permitidas explícitas
+ participant n_B as ⚙️ Pod destino
+ actor n_U as 🧑‍💻 Usuario o cuenta de servicio
+ participant n_API as 🔑 API del clúster<br/>autenticación y RBAC
+ participant n_RB as 📜 Roles por namespace
+ participant n_L as 📈 Registro de auditoría
  rect rgb(224,242,254)
- Note over A,B: 1. Red: se niega por defecto
- A->>CNI: F01 · conexión hacia el pod destino
- CNI->>POL: F05 · consultar reglas permitidas
- CNI->>B: F02 · conexión permitida
+ Note over n_A,n_B: 1. Red: se niega por defecto
+ n_A->>n_CNI: F01 · conexión hacia el pod destino
+ n_CNI->>n_POL: F05 · consultar reglas permitidas
+ n_CNI->>n_B: F02 · conexión permitida
  end
  rect rgb(236,253,245)
- Note over U,RB: 2. Control: RBAC por namespace
- U->>API: F03 · petición de API 🔒
- API->>RB: F06 · evaluar permisos
+ Note over n_U,n_RB: 2. Control: RBAC por namespace
+ n_U->>n_API: F03 · petición de API 🔒
+ n_API->>n_RB: F06 · evaluar permisos
  end
  rect rgb(255,244,229)
- Note over API,L: 3. Se audita
- API-->>L: F04 · evento de auditoría
+ Note over n_API,n_L: 3. Se audita
+ n_API-->>n_L: F04 · evento de auditoría
  end
 ```
 <!-- /atlas:secuencia -->
