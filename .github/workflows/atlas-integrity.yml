@@ -24,9 +24,11 @@ jobs:
       - name: Clone exact revision
         env:
           GH_TOKEN: ${{ github.token }}
+          # En un PR, GITHUB_SHA es un merge temporal que el clon no trae: se usa el commit de la rama.
+          REVISION: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           gh repo clone "$GITHUB_REPOSITORY" . -- --no-checkout
-          git checkout --detach "$GITHUB_SHA"
+          git checkout --detach "$REVISION"
       - name: Run maintenance unit tests
         run: |
           python3 .atlas/feature-02/test_maintain.py
