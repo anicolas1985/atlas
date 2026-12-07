@@ -23,13 +23,160 @@
 
 **No lo uses (o adáptalo) cuando:** el servicio no tiene impacto sobre datos ni procesos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un proveedor SaaS sufre una brecha. Avisa por correo a una persona que ya no trabaja en la organización. El mismo aviso llega tres veces por distintos canales y nadie lo asocia. Pasan cinco días hasta que alguien nota el impacto.
 
 **La idea.** El proveedor notifica por un webhook autenticado o por el canal del contrato. El gestor comprueba el proveedor, la integridad, los duplicados y el SLA. Se escala al SOC y al dueño de negocio, con el plazo que fija el contrato; si el canal primario no responde, se usa un contacto alternativo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El proveedor notifica**
+
+La notificación llega por el canal del contrato y se autentica; si el canal primario falla se usa el alternativo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PRV["Proveedor SaaS (tercero)<br/>&nbsp;"]
+  A["👤 Proveedor SaaS<br/>notifica el evento"]
+ end
+ subgraph GES["Gestor del servicio<br/>&nbsp;"]
+  B["🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"]
+  AUT{{"🔐 Canal contractual autenticado"}}
+ end
+ subgraph RES["Respuesta<br/>&nbsp;"]
+  ALT[/"☎️ Contacto alternativo"/]
+ end
+ A -->|"F05 · webhook o canal contractual 🔒"| AUT
+ ALT -.->|"F07 · aviso por contacto alternativo"| B
+ style PRV fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style RES fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Proveedor SaaS → Canal contractual autenticado | Notificación autenticada | event_id, vendor_id, firma | 🔒 confidencial | Se rechaza una firma inválida |
+| F07 | Contacto alternativo → Gestor del servicio | Canal alternativo | contacto, evento | 🔒 interno | Se usa solo si el canal primario no responde |
+
+**2. El gestor valida y deduplica**
+
+Comprueba proveedor, integridad y SLA, y asocia avisos repetidos al mismo evento.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PRV["Proveedor SaaS (tercero)<br/>&nbsp;"]
+  A["👤 Proveedor SaaS<br/>notifica el evento"]
+ end
+ subgraph GES["Gestor del servicio<br/>&nbsp;"]
+  B["🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"]
+  AUT{{"🔐 Canal contractual autenticado"}}
+  DED{{"🔁 Deduplicación por event_id"}}
+ end
+ AUT -->|"F01 · notificación del proveedor 🔒"| B
+ B -->|"F06 · asociar avisos repetidos"| DED
+ B -->|"F03 · resultado"| A
+ style PRV fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Canal contractual autenticado → Gestor del servicio | Webhook HTTPS autenticado o canal contractual | event_id, vendor_id, service_id, severity, occurred_at | 🔒 confidencial | El gestor comprueba proveedor, integridad, duplicado y SLA. |
+| F06 | Gestor del servicio → Deduplicación por event_id | Proceso interno | event_id | 🔒 interno | El mismo evento no genera incidentes nuevos |
+| F03 | Gestor del servicio → Proveedor SaaS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se escala con plazo contractual**
+
+El SOC correlaciona y el dueño de negocio valida el impacto; el plazo lo fija el contrato.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GES["Gestor del servicio<br/>&nbsp;"]
+  B["🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"]
+ end
+ subgraph RES["Respuesta<br/>&nbsp;"]
+  C[("⚙️ SOC y dueño de negocio<br/>correlación y plazo")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · escalamiento"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style RES fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Gestor del servicio → SOC y dueño de negocio | Ticket de escalamiento | incident_id, event_ref, owner, due_at | 🔒 interno | El SOC correlaciona y el dueño valida el impacto; el plazo depende del contrato. |
+| F04 | Gestor del servicio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟫 Terceros · 🟧 Borde · 🟨 Gobierno y decisión · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Proveedor SaaS<br/>notifica el evento
+ participant B as 🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA
+ participant AUT as 🔐 Canal contractual autenticado
+ participant DED as 🔁 Deduplicación por event_id
+ participant C as ⚙️ SOC y dueño de negocio<br/>correlación y plazo
+ participant ALT as ☎️ Contacto alternativo
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,ALT: 1. El proveedor notifica
+ A->>AUT: F05 · webhook o canal contractual 🔒
+ ALT-->>B: F07 · aviso por contacto alternativo
+ end
+ rect rgb(236,253,245)
+ Note over A,DED: 2. El gestor valida y deduplica
+ AUT->>B: F01 · notificación del proveedor 🔒
+ B->>DED: F06 · asociar avisos repetidos
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se escala con plazo contractual
+ B->>C: F02 · escalamiento
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +276,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El proveedor notifica (F01) y el gestor escala al SOC y al negocio (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Proveedor<br/>&nbsp;"]
-  A["👤 Proveedor SaaS<br/>notifica el evento"]
- end
- subgraph DEC["Gestor<br/>&nbsp;"]
-  B["🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"]
- end
- subgraph DST["SOC y dueño<br/>&nbsp;"]
-  C[("⚙️ SOC y dueño de negocio<br/>correlación y plazo")]
- end
- A -->|"F01 · notificación del proveedor 🔒"| B
- B -->|"F02 · escalamiento"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Proveedor SaaS → Gestor del servicio | Webhook HTTPS autenticado o canal contractual | event_id, vendor_id, service_id, severity, occurred_at | 🔒 confidencial | El gestor comprueba proveedor, integridad, duplicado y SLA. |
-| F02 | Gestor del servicio → SOC y dueño de negocio | Ticket de escalamiento | incident_id, event_ref, owner, due_at | 🔒 interno | El SOC correlaciona y el dueño valida el impacto; el plazo depende del contrato. |
-| F03 | Gestor del servicio → Proveedor SaaS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Gestor<br/>&nbsp;"]
-  B["🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Gestor del servicio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Proveedor SaaS
- participant B as Gestor del servicio
- participant C as SOC y dueño de negocio
- participant L as Registro protegido
- A->>B: F01 webhook HTTPS autenticado o canal contractual
- B->>B: Comprobar proveedor, integridad, duplicado y SLA
- alt Autorizado
- B->>C: F02 ticket de escalamiento
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,7 +299,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Proveedor SaaS → Gestor del servicio | Webhook HTTPS autenticado o canal contractual | event_id, vendor_id, service_id, severity, occurred_at | 🔒 confidencial | El gestor comprueba proveedor, integridad, duplicado y SLA. |
+| F05 | Proveedor SaaS → Canal contractual autenticado | Notificación autenticada | event_id, vendor_id, firma | 🔒 confidencial | Se rechaza una firma inválida |
+| F01 | Canal contractual autenticado → Gestor del servicio | Webhook HTTPS autenticado o canal contractual | event_id, vendor_id, service_id, severity, occurred_at | 🔒 confidencial | El gestor comprueba proveedor, integridad, duplicado y SLA. |
+| F06 | Gestor del servicio → Deduplicación por event_id | Proceso interno | event_id | 🔒 interno | El mismo evento no genera incidentes nuevos |
+| F07 | Contacto alternativo → Gestor del servicio | Canal alternativo | contacto, evento | 🔒 interno | Se usa solo si el canal primario no responde |
 | F02 | Gestor del servicio → SOC y dueño de negocio | Ticket de escalamiento | incident_id, event_ref, owner, due_at | 🔒 interno | El SOC correlaciona y el dueño valida el impacto; el plazo depende del contrato. |
 | F03 | Gestor del servicio → Proveedor SaaS | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Gestor del servicio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

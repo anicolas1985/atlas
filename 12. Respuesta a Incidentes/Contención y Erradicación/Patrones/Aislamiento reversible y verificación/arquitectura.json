@@ -2,7 +2,7 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Coordinador",
+      "nombre": "Coordinación del incidente",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Operador",
+      "id": "OPE",
+      "nombre": "Operador de contención",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Operador de contención<br/>identidad, impacto, alcance"
+          "nombre": "🛡️ Operador de contención"
+        },
+        {
+          "id": "IMP",
+          "nombre": "📏 Evaluación de impacto y alcance",
+          "forma": "decision"
+        },
+        {
+          "id": "REV",
+          "nombre": "↩️ Plan de reversión",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "ACT",
       "nombre": "Activo afectado",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Activo afectado<br/>aislado con gestión preservada",
+          "nombre": "💻 Activo aislado<br/>con gestión preservada",
           "forma": "datos"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +63,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "orden de contención",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Orden autorizada",
       "campos": "incident_id, asset_id, action, approval_ref, rollback_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El operador verifica la identidad del activo, el impacto, el alcance y la autorización.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +87,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "IMP",
+      "etiqueta": "evaluar impacto y alcance",
+      "vista": "aut",
+      "interfaz": "Evaluación",
+      "campos": "activo, dependencias",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se documenta qué se interrumpe",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "aislamiento y verificación",
-      "vista": "principal",
+      "vista": "ais",
       "interfaz": "API de control y verificación",
       "campos": "asset_id, isolation_state, action_id",
       "clasificacion": "🔒 interno",
       "validacion": "El equipo verifica que la propagación cesó y que el canal de gestión funciona.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +131,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "REV",
+      "etiqueta": "registrar plan de reversión",
+      "vista": "rev",
+      "interfaz": "Plan",
+      "campos": "pasos, responsable",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda contención se puede revertir",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rev",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +166,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ais",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +199,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El coordinador ordena (F01) y el operador aísla y verifica (F02)."
+      "id": "aut",
+      "titulo": "1. El coordinador autoriza la acción",
+      "texto": "La orden indica activo, alcance y plan de reversión."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ais",
+      "titulo": "2. Se aísla y se verifica",
+      "texto": "El operador aísla la red, preserva la gestión y confirma que el aislamiento es efectivo."
+    },
+    {
+      "id": "rev",
+      "titulo": "3. Se revierte con control",
+      "texto": "El aislamiento se retira solo con orden expresa y verificación posterior."
     }
   ]
 }

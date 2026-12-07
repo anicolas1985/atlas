@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no hay comunicación entre cargas de trabajo o es trivial.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servidor web comprometido explora la red interna y descubre una base de datos que acepta conexiones de cualquier servidor de la misma red. En pocos minutos descarga datos que el servidor web jamás necesitó leer.
 
 **La idea.** Cada carga de trabajo tiene una identidad confiable; la política permite solo la comunicación necesaria (por ejemplo, frontend a backend en un puerto) y deniega el resto. Se despliega primero en modo observar para ver qué se rompería y luego se impone.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Cada workload recibe una identidad**
+
+Un certificado de vida corta ligado al workload, no a la dirección IP.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FRO["Workload frontend<br/>&nbsp;"]
+  A["👤 Workload frontend<br/>identidad por carga"]
+  SVD["🪪 Identidad del workload<br/>certificado corto"]
+ end
+ SVD -->|"F05 · certificado corto del workload 🔒"| A
+ style FRO fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Identidad del workload → Workload frontend | Emisión de identidad | workload_id, certificado, vigencia | 🔒 confidencial | La identidad se renueva antes de vencer |
+
+**2. El enforcement decide por identidad**
+
+El punto de aplicación valida la identidad del origen y consulta la política origen → destino.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FRO["Workload frontend<br/>&nbsp;"]
+  A["👤 Workload frontend<br/>identidad por carga"]
+ end
+ subgraph ENF["Enforcement distribuido<br/>&nbsp;"]
+  B["🛡️ Enforcement distribuido<br/>política por identidad"]
+  POL{{"⚖️ Política por identidad<br/>origen → destino"}}
+ end
+ A -->|"F01 · conexión entre cargas"| B
+ B -->|"F06 · ¿origen puede hablar con destino?"| POL
+ B -->|"F03 · resultado"| A
+ style FRO fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ENF fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Workload frontend → Enforcement distribuido | TLS desde una carga con identidad | src_identity, dst_identity, port, environment | 🔒 interno | El agente o la red obtiene una identidad confiable y la política efectiva; no acepta etiquetas del cliente. |
+| F06 | Enforcement distribuido → Política por identidad | Consulta de política | origen, destino, puerto | 🔒 interno | Denegar por defecto |
+| F03 | Enforcement distribuido → Workload frontend | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Solo pasa lo permitido**
+
+El tráfico permitido llega al backend; lo demás se descarta y se registra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ENF["Enforcement distribuido<br/>&nbsp;"]
+  B["🛡️ Enforcement distribuido<br/>política por identidad"]
+ end
+ subgraph BAC["Workload backend<br/>&nbsp;"]
+  C[("⚙️ Workload backend<br/>autentica al servicio")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · conexión permitida"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style ENF fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Enforcement distribuido → Workload backend | Conexión permitida con telemetría | policy_id, src, dst, port, decision | 🔒 interno | El backend autentica al servicio y autoriza la operación. |
+| F04 | Enforcement distribuido → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Workload frontend<br/>identidad por carga
+ participant SVD as 🪪 Identidad del workload<br/>certificado corto
+ participant B as 🛡️ Enforcement distribuido<br/>política por identidad
+ participant POL as ⚖️ Política por identidad<br/>origen → destino
+ participant C as ⚙️ Workload backend<br/>autentica al servicio
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,SVD: 1. Cada workload recibe una identidad
+ SVD->>A: F05 · certificado corto del workload 🔒
+ end
+ rect rgb(236,253,245)
+ Note over A,POL: 2. El enforcement decide por identidad
+ A->>B: F01 · conexión entre cargas
+ B->>POL: F06 · ¿origen puede hablar con destino?
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Solo pasa lo permitido
+ B->>C: F02 · conexión permitida
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El frontend intenta conectar (F01); si la política lo permite, se establece y se registra (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Frontend<br/>&nbsp;"]
-  A["👤 Workload frontend<br/>identidad por carga"]
- end
- subgraph DEC["Enforcement<br/>&nbsp;"]
-  B["🛡️ Enforcement distribuido<br/>política por identidad"]
- end
- subgraph DST["Backend<br/>&nbsp;"]
-  C[("⚙️ Workload backend<br/>autentica al servicio")]
- end
- A -->|"F01 · conexión entre cargas"| B
- B -->|"F02 · conexión permitida"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Workload frontend → Enforcement distribuido | TLS desde una carga con identidad | src_identity, dst_identity, port, environment | 🔒 interno | El agente o la red obtiene una identidad confiable y la política efectiva; no acepta etiquetas del cliente. |
-| F02 | Enforcement distribuido → Workload backend | Conexión permitida con telemetría | policy_id, src, dst, port, decision | 🔒 interno | El backend autentica al servicio y autoriza la operación. |
-| F03 | Enforcement distribuido → Workload frontend | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Enforcement<br/>&nbsp;"]
-  B["🛡️ Enforcement distribuido<br/>política por identidad"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Enforcement distribuido → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Workload frontend
- participant B as Enforcement distribuido
- participant C as Workload backend
- participant L as Registro protegido
- A->>B: F01 conexión desde una carga etiquetada
- B->>B: Obtener identidad confiable y política efectiva
- alt Autorizado
- B->>C: F02 conexión permitida con telemetría
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,7 +285,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Identidad del workload → Workload frontend | Emisión de identidad | workload_id, certificado, vigencia | 🔒 confidencial | La identidad se renueva antes de vencer |
 | F01 | Workload frontend → Enforcement distribuido | TLS desde una carga con identidad | src_identity, dst_identity, port, environment | 🔒 interno | El agente o la red obtiene una identidad confiable y la política efectiva; no acepta etiquetas del cliente. |
+| F06 | Enforcement distribuido → Política por identidad | Consulta de política | origen, destino, puerto | 🔒 interno | Denegar por defecto |
 | F02 | Enforcement distribuido → Workload backend | Conexión permitida con telemetría | policy_id, src, dst, port, decision | 🔒 interno | El backend autentica al servicio y autoriza la operación. |
 | F03 | Enforcement distribuido → Workload frontend | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Enforcement distribuido → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

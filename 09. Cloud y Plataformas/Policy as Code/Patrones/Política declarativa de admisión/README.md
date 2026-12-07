@@ -23,13 +23,147 @@
 
 **No lo uses (o adáptalo) cuando:** hay muy pocas reglas y una revisión manual con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una regla dice «los almacenamientos no deben ser públicos», pero solo está en un documento. Un cambio de laboratorio la incumple y se despliega porque nadie lo revisa. Al implementarla como código, una regla mal escrita deja pasar casi todo y nadie lo nota porque no tiene pruebas.
 
 **La idea.** La regla se expresa como política versionada y con pruebas. El punto de aplicación consulta al motor para cada cambio: si la regla deniega, bloquea y registra con una correlación. Si el motor no responde, el comportamiento es explícito (fallar cerrado para esta regla).
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se solicita crear o cambiar un recurso**
+
+El solicitante envía la definición del recurso al punto de aplicación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOL["Solicitante de recurso<br/>&nbsp;"]
+  A["👤 Solicitante de recurso<br/>propone un recurso"]
+ end
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>regla versionada y probada"]
+ end
+ A -->|"F01 · objeto y contexto"| B
+ style SOL fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Solicitante de recurso → Motor de políticas | JSON del objeto y su contexto | kind, public_access, namespace, policy_version | 🔒 interno | El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad. |
+
+**2. El motor evalúa la política**
+
+Compara la definición con la política versionada y las excepciones vigentes.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>regla versionada y probada"]
+  POL[/"📜 Política declarativa versionada"/]
+  EXC[/"📝 Excepción acotada"/]
+ end
+ B -->|"F05 · leer política versionada"| POL
+ B -->|"F06 · buscar excepción vigente"| EXC
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Motor de políticas → Política declarativa versionada | Lectura de política | policy_version | 🔒 interno | Solo políticas aprobadas |
+| F06 | Motor de políticas → Excepción acotada | Consulta de excepción | recurso, alcance | 🔒 interno | Excepción vencida: no aplica |
+
+**3. El punto de aplicación obedece**
+
+Admite o rechaza y devuelve el motivo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOL["Solicitante de recurso<br/>&nbsp;"]
+  A["👤 Solicitante de recurso<br/>propone un recurso"]
+ end
+ subgraph MOT["Motor de políticas<br/>&nbsp;"]
+  B["🛡️ Motor de políticas<br/>regla versionada y probada"]
+ end
+ subgraph PUN["Punto de aplicación<br/>&nbsp;"]
+  C[("⚙️ Punto de aplicación<br/>bloquea o admite")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · decisión"| C
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style SOL fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MOT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style PUN fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor de políticas → Punto de aplicación | Respuesta de decisión | allow, reason, policy_version | 🔒 interno | El punto de aplicación bloquea el cambio y registra la correlación. |
+| F03 | Motor de políticas → Solicitante de recurso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Solicitante de recurso<br/>propone un recurso
+ participant B as 🛡️ Motor de políticas<br/>regla versionada y probada
+ participant POL as 📜 Política declarativa versionada
+ participant EXC as 📝 Excepción acotada
+ participant C as ⚙️ Punto de aplicación<br/>bloquea o admite
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se solicita crear o cambiar un recurso
+ A->>B: F01 · objeto y contexto
+ end
+ rect rgb(236,253,245)
+ Note over B,EXC: 2. El motor evalúa la política
+ B->>POL: F05 · leer política versionada
+ B->>EXC: F06 · buscar excepción vigente
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. El punto de aplicación obedece
+ B->>C: F02 · decisión
+ B->>A: F03 · resultado
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El solicitante propone (F01) y el punto de aplicación obedece la decisión (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Solicitante<br/>&nbsp;"]
-  A["👤 Solicitante de recurso<br/>propone un recurso"]
- end
- subgraph DEC["Motor de políticas<br/>&nbsp;"]
-  B["🛡️ Motor de políticas<br/>regla versionada y probada"]
- end
- subgraph DST["Punto de aplicación<br/>&nbsp;"]
-  C[("⚙️ Punto de aplicación<br/>bloquea o admite")]
- end
- A -->|"F01 · objeto y contexto"| B
- B -->|"F02 · decisión"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Solicitante de recurso → Motor de políticas | JSON del objeto y su contexto | kind, public_access, namespace, policy_version | 🔒 interno | El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad. |
-| F02 | Motor de políticas → Punto de aplicación | Respuesta de decisión | allow, reason, policy_version | 🔒 interno | El punto de aplicación bloquea el cambio y registra la correlación. |
-| F03 | Motor de políticas → Solicitante de recurso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Motor de políticas<br/>&nbsp;"]
-  B["🛡️ Motor de políticas<br/>regla versionada y probada"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Solicitante de recurso
- participant B as Motor de políticas
- participant C as Punto de aplicación
- participant L as Registro protegido
- A->>B: F01 objeto y contexto
- B->>B: Validar la entrada y la regla versionada, manejar la indisponibilidad
- alt Autorizado
- B->>C: F02 respuesta de decisión y aplicación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,6 +287,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Solicitante de recurso → Motor de políticas | JSON del objeto y su contexto | kind, public_access, namespace, policy_version | 🔒 interno | El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad. |
+| F05 | Motor de políticas → Política declarativa versionada | Lectura de política | policy_version | 🔒 interno | Solo políticas aprobadas |
+| F06 | Motor de políticas → Excepción acotada | Consulta de excepción | recurso, alcance | 🔒 interno | Excepción vencida: no aplica |
 | F02 | Motor de políticas → Punto de aplicación | Respuesta de decisión | allow, reason, policy_version | 🔒 interno | El punto de aplicación bloquea el cambio y registra la correlación. |
 | F03 | Motor de políticas → Solicitante de recurso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor de políticas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

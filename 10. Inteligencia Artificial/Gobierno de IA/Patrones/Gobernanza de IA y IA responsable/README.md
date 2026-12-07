@@ -23,13 +23,151 @@
 
 **No lo uses (o adáptalo) cuando:** el uso es de bajo impacto y personal (asistente de redacción sin datos sensibles), o ya existe un sistema de gestión de IA certificado que cubre estos puntos (adaptar en lugar de duplicar).
 
-## El recorrido de un sistema de IA
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo entrena un modelo que prioriza solicitudes de clientes y lo despliega un viernes. Nadie evaluó el sesgo, la procedencia de los datos no está documentada y no hay quien pueda detenerlo si falla. Meses después las decisiones empiezan a discriminar a un grupo y nadie lo detecta, porque tampoco se vigila la deriva. Cuando llega la pregunta de un auditor, no existe un expediente.
 
 **La idea.** El sistema recorre cinco etapas con una pregunta cada una: clasificar el riesgo, gobernar los datos, validar antes de salir, aprobar con evidencia y monitorear después. La aprobación es una puerta registrada, no una conversación, y siempre hay una persona que puede detener la decisión automatizada.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se solicita y se clasifica**
+
+El dueño plantea el caso de uso; el riesgo determina los requisitos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph NEG["Negocio<br/>&nbsp;"]
+  D(["🧑‍💼 Dueño del caso de uso"])
+ end
+ subgraph GOB["Gobierno<br/>&nbsp;"]
+  R["⚖️ Evaluación de riesgo<br/>nivel y requisitos"]
+ end
+ D -->|"F01 · solicitud con caso de uso"| R
+ style NEG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Dueño del caso de uso → Evaluación de riesgo | Solicitud | propósito, datos, impacto | 🔒 interno | Sin caso de uso no hay evaluación |
+
+**2. Se construye el expediente**
+
+Pruebas, evidencia y documentación según el nivel de riesgo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GOB["Gobierno<br/>&nbsp;"]
+  R["⚖️ Evaluación de riesgo<br/>nivel y requisitos"]
+  G{{"✅ Puerta de aprobación"}}
+ end
+ subgraph DEV["Datos y desarrollo<br/>&nbsp;"]
+  T["🧪 Equipo de datos y desarrollo"]
+ end
+ R -->|"F02 · requisitos según el nivel"| T
+ T -->|"F03 · expediente de evidencia 🔒"| G
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DEV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Evaluación de riesgo → Equipo de datos y desarrollo | Requisitos | nivel, pruebas | 🔒 interno | Más riesgo, más requisitos |
+| F03 | Equipo de datos y desarrollo → Puerta de aprobación | Expediente | evidencia, pruebas | 🔒 interno | Incompleto no avanza |
+
+**3. Se aprueba, se opera y se supervisa**
+
+Producción se autoriza con puerta formal; la deriva activa revisión humana.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GOB["Gobierno<br/>&nbsp;"]
+  G{{"✅ Puerta de aprobación"}}
+ end
+ subgraph PRO["Producción<br/>&nbsp;"]
+  P["🤖 Sistema de IA en producción"]
+ end
+ subgraph OPS["Monitoreo y supervisión<br/>&nbsp;"]
+  M[("📈 Monitoreo de deriva y equidad")]
+  H(["🧑‍⚖️ Revisión humana"])
+ end
+ G -->|"F04 · autorización de despliegue"| P
+ P -.->|"F05 · métricas de deriva y equidad"| M
+ M -.->|"F06 · alerta de revisión"| H
+ style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style PRO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Puerta de aprobación → Sistema de IA en producción | Autorización | versión, condiciones | ✅ integridad crítica | Solo con aprobación formal |
+| F05 | Sistema de IA en producción → Monitoreo de deriva y equidad | Telemetría | métricas | 🔒 interno | Umbrales definidos |
+| F06 | Monitoreo de deriva y equidad → Revisión humana | Alerta | métrica, umbral | 🔒 interno | Decide una persona |
+
+_Zonas: 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor D as 🧑‍💼 Dueño del caso de uso
+ participant R as ⚖️ Evaluación de riesgo<br/>nivel y requisitos
+ participant G as ✅ Puerta de aprobación
+ participant T as 🧪 Equipo de datos y desarrollo
+ participant P as 🤖 Sistema de IA en producción
+ participant M as 📈 Monitoreo de deriva y equidad
+ actor H as 🧑‍⚖️ Revisión humana
+ rect rgb(224,242,254)
+ Note over D,R: 1. Se solicita y se clasifica
+ D->>R: F01 · solicitud con caso de uso
+ end
+ rect rgb(236,253,245)
+ Note over R,T: 2. Se construye el expediente
+ R->>T: F02 · requisitos según el nivel
+ T->>G: F03 · expediente de evidencia 🔒
+ end
+ rect rgb(255,244,229)
+ Note over G,H: 3. Se aprueba, se opera y se supervisa
+ G->>P: F04 · autorización de despliegue
+ P-->>M: F05 · métricas de deriva y equidad
+ M-->>H: F06 · alerta de revisión
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -152,113 +290,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido, visto por zonas de responsabilidad. Aquí los «flujos» son traspasos de información y decisión entre equipos y sistemas.
-
-<!-- atlas:arquitectura -->
-**1. De la idea a la aprobación**
-
-El dueño registra el caso de uso (F01); se asigna un nivel de riesgo y se fijan los requisitos (F02); el equipo reúne el expediente (F03) y la puerta decide y registra (F04).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph NEG["Negocio<br/>&nbsp;"]
-  D(["🧑‍💼 Dueño del caso de uso"])
- end
- subgraph GOB["Gobierno<br/>&nbsp;"]
-  R["⚖️ Evaluación de riesgo"]
-  G{{"✅ Puerta de aprobación"}}
- end
- subgraph DEV["Datos y desarrollo<br/>&nbsp;"]
-  T["🧪 Equipo de datos y desarrollo"]
- end
- subgraph PRO["Producción<br/>&nbsp;"]
-  P["🤖 Sistema de IA en producción"]
- end
- D -->|"F01 · solicitud con caso de uso"| R
- R -->|"F02 · requisitos según el nivel"| T
- T -->|"F03 · expediente de evidencia 🔒"| G
- G -->|"F04 · autorización de despliegue"| P
- style NEG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style GOB fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DEV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style PRO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
- linkStyle 3 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño del caso de uso → Evaluación de riesgo | Registro de caso de uso | system_id, use_case, datos previstos, responsable | 🔒 interno | Sin dueño, caso de uso y datos identificados, no se evalúa. |
-| F02 | Evaluación de riesgo → Equipo de datos y desarrollo | Expediente de requisitos | risk_tier, evaluación de impacto, pruebas exigidas | 🔒 interno | El nivel de riesgo se asigna antes de desarrollar y decide la evidencia exigida. |
-| F03 | Equipo de datos y desarrollo → Puerta de aprobación | Expediente de aprobación | procedencia de datos, consentimiento, pruebas de sesgo y robustez | 🔒 interno | Evidencia completa y verificable; no se aprueba con promesas. |
-| F04 | Puerta de aprobación → Sistema de IA en producción | Aprobación registrada | system_id, decisión, aprobador (rol), evidencia, versión | ✅ integridad crítica | Solo se despliega con aprobación registrada; riesgo alto exige doble aprobación. |
-
-**2. Después del despliegue**
-
-En producción, el monitoreo mide deriva y equidad (F05) y alerta a una persona que puede suspender la decisión (F06).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph PRO["Producción<br/>&nbsp;"]
-  P["🤖 Sistema de IA en producción"]
- end
- subgraph OPS["Monitoreo y supervisión<br/>&nbsp;"]
-  M[("📈 Monitoreo de deriva y equidad")]
-  H(["🧑‍⚖️ Revisión humana"])
- end
- P -.->|"F05 · métricas de deriva y equidad"| M
- M -.->|"F06 · alerta de revisión"| H
- style PRO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F05 | Sistema de IA en producción → Monitoreo de deriva y equidad | Métricas y eventos de modelo | system_id, drift_score, fairness_metric | 🔒 interno | Medición continua con umbral definido por el dueño. |
-| F06 | Monitoreo de deriva y equidad → Revisión humana | Alerta a persona responsable | system_id, métrica, umbral superado | 🔒 interno | Una persona recibe la alerta y puede suspender la decisión automatizada. |
-
-_Zonas: 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant D as Dueño del caso de uso
- participant R as Evaluación de riesgo
- participant T as Equipo de datos y desarrollo
- participant G as Puerta de aprobación
- participant P as Producción
- participant M as Monitoreo
- participant H as Revisión humana
- D->>R: F01 solicitud con caso de uso y datos
- R->>R: Asignar nivel de riesgo y evaluar impacto
- R->>T: F02 requisitos según el nivel
- T->>G: F03 expediente con procedencia, pruebas de sesgo y robustez
- alt Evidencia incompleta
- G-->>T: Rechazo, falta evidencia
- else Aprobado y registrado
- G->>P: F04 autorización de despliegue
- end
- P->>M: F05 métricas de deriva y equidad
- alt Deriva o degradación sobre el umbral
- M->>H: F06 alerta de revisión
- H-->>P: Suspender o ajustar
- end
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -283,12 +314,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Dueño del caso de uso → Evaluación de riesgo | Registro de caso de uso | system_id, use_case, datos previstos, responsable | 🔒 interno | Sin dueño, caso de uso y datos identificados, no se evalúa. |
-| F02 | Evaluación de riesgo → Equipo de datos y desarrollo | Expediente de requisitos | risk_tier, evaluación de impacto, pruebas exigidas | 🔒 interno | El nivel de riesgo se asigna antes de desarrollar y decide la evidencia exigida. |
-| F03 | Equipo de datos y desarrollo → Puerta de aprobación | Expediente de aprobación | procedencia de datos, consentimiento, pruebas de sesgo y robustez | 🔒 interno | Evidencia completa y verificable; no se aprueba con promesas. |
-| F04 | Puerta de aprobación → Sistema de IA en producción | Aprobación registrada | system_id, decisión, aprobador (rol), evidencia, versión | ✅ integridad crítica | Solo se despliega con aprobación registrada; riesgo alto exige doble aprobación. |
-| F05 | Sistema de IA en producción → Monitoreo de deriva y equidad | Métricas y eventos de modelo | system_id, drift_score, fairness_metric | 🔒 interno | Medición continua con umbral definido por el dueño. |
-| F06 | Monitoreo de deriva y equidad → Revisión humana | Alerta a persona responsable | system_id, métrica, umbral superado | 🔒 interno | Una persona recibe la alerta y puede suspender la decisión automatizada. |
+| F01 | Dueño del caso de uso → Evaluación de riesgo | Solicitud | propósito, datos, impacto | 🔒 interno | Sin caso de uso no hay evaluación |
+| F02 | Evaluación de riesgo → Equipo de datos y desarrollo | Requisitos | nivel, pruebas | 🔒 interno | Más riesgo, más requisitos |
+| F03 | Equipo de datos y desarrollo → Puerta de aprobación | Expediente | evidencia, pruebas | 🔒 interno | Incompleto no avanza |
+| F04 | Puerta de aprobación → Sistema de IA en producción | Autorización | versión, condiciones | ✅ integridad crítica | Solo con aprobación formal |
+| F05 | Sistema de IA en producción → Monitoreo de deriva y equidad | Telemetría | métricas | 🔒 interno | Umbrales definidos |
+| F06 | Monitoreo de deriva y equidad → Revisión humana | Alerta | métrica, umbral | 🔒 interno | Decide una persona |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético del expediente que viaja a la puerta de aprobación (los valores son ficticios):

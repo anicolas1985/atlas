@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** hay una cuenta pequeña con revisión manual evidenciada.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Se corrige un almacenamiento público y el hallazgo se marca como cerrado. Pero la fuente de inventario dejó de reportar esa cuenta: nadie nota que ya no se evalúa. Tres meses después el recurso vuelve a estar público y el panel sigue verde.
 
 **La idea.** El evaluador revisa todas las cuentas autorizadas contra una línea base, identifica el dueño de cada hallazgo y, cuando los datos faltan, marca «desconocido» en lugar de «correcto». Un hallazgo se cierra solo después de volver a consultar la configuración y confirmar el cambio.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se lee el estado real**
+
+El inventario entrega la configuración actual de los recursos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph INV["Inventario cloud<br/>&nbsp;"]
+  A["👤 Inventario cloud<br/>reporta el estado"]
+ end
+ subgraph EVA["Evaluador de postura<br/>&nbsp;"]
+  B["🛡️ Evaluador de postura<br/>línea base, cobertura"]
+ end
+ A -->|"F01 · estado de los recursos"| B
+ B -->|"F03 · resultado"| A
+ style INV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style EVA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Inventario cloud → Evaluador de postura | API de lectura autenticada | resource_id, setting, observed, observed_at | 🔒 interno | El evaluador verifica cuenta, cobertura y línea base aplicable, e identifica al dueño. |
+| F03 | Evaluador de postura → Inventario cloud | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se compara con la línea base**
+
+El evaluador marca desviaciones y distingue excepciones vigentes de drift.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EVA["Evaluador de postura<br/>&nbsp;"]
+  B["🛡️ Evaluador de postura<br/>línea base, cobertura"]
+  BAS[/"📐 Línea base de configuración"/]
+  EXC[/"📝 Excepciones vigentes"/]
+ end
+ B -->|"F05 · comparar con la línea base"| BAS
+ B -->|"F06 · ¿excepción vigente?"| EXC
+ style EVA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Evaluador de postura → Línea base de configuración | Comparación | recurso, control | 🔒 interno | Cada diferencia se clasifica |
+| F06 | Evaluador de postura → Excepciones vigentes | Consulta de excepción | control, vencimiento | 🔒 interno | Una excepción vencida es drift |
+
+**3. Se cierra solo con reevaluación**
+
+Una desviación se remedia y el cierre exige una reevaluación que pase.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EVA["Evaluador de postura<br/>&nbsp;"]
+  B["🛡️ Evaluador de postura<br/>línea base, cobertura"]
+ end
+ subgraph BAC["Backlog de remediación<br/>&nbsp;"]
+  C[("⚙️ Backlog de remediación<br/>dueño y cierre verificado")]
+  RET{{"🔁 Reevaluación de cierre"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · hallazgo y cierre"| C
+ C -->|"F07 · solicitar reevaluación"| RET
+ B -.->|"F04 · decisión y correlación"| L
+ style EVA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Evaluador de postura → Backlog de remediación | Hallazgo versionado | finding_id, resource_id, expected, observed, status | 🔒 interno | El dueño corrige mediante un cambio autorizado; el evaluador vuelve a consultar la configuración. |
+| F07 | Backlog de remediación → Reevaluación de cierre | Evaluación | recurso, control | 🔒 interno | El cierre exige que la reevaluación pase |
+| F04 | Evaluador de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Inventario cloud<br/>reporta el estado
+ participant B as 🛡️ Evaluador de postura<br/>línea base, cobertura
+ participant BAS as 📐 Línea base de configuración
+ participant EXC as 📝 Excepciones vigentes
+ participant C as ⚙️ Backlog de remediación<br/>dueño y cierre verificado
+ participant RET as 🔁 Reevaluación de cierre
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se lee el estado real
+ A->>B: F01 · estado de los recursos
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,EXC: 2. Se compara con la línea base
+ B->>BAS: F05 · comparar con la línea base
+ B->>EXC: F06 · ¿excepción vigente?
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se cierra solo con reevaluación
+ B->>C: F02 · hallazgo y cierre
+ C->>RET: F07 · solicitar reevaluación
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El inventario reporta (F01) y el evaluador abre o cierra hallazgos (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Inventario cloud<br/>&nbsp;"]
-  A["👤 Inventario cloud<br/>reporta el estado"]
- end
- subgraph DEC["Evaluador<br/>&nbsp;"]
-  B["🛡️ Evaluador de postura<br/>línea base, cobertura"]
- end
- subgraph DST["Backlog<br/>&nbsp;"]
-  C[("⚙️ Backlog de remediación<br/>dueño y cierre verificado")]
- end
- A -->|"F01 · estado de los recursos"| B
- B -->|"F02 · hallazgo y cierre"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario cloud → Evaluador de postura | API de lectura autenticada | resource_id, setting, observed, observed_at | 🔒 interno | El evaluador verifica cuenta, cobertura y línea base aplicable, e identifica al dueño. |
-| F02 | Evaluador de postura → Backlog de remediación | Hallazgo versionado | finding_id, resource_id, expected, observed, status | 🔒 interno | El dueño corrige mediante un cambio autorizado; el evaluador vuelve a consultar la configuración. |
-| F03 | Evaluador de postura → Inventario cloud | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Evaluador<br/>&nbsp;"]
-  B["🛡️ Evaluador de postura<br/>línea base, cobertura"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Evaluador de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Inventario cloud
- participant B as Evaluador de postura
- participant C as Backlog de remediación
- participant L as Registro protegido
- A->>B: F01 estado de recursos
- B->>B: Verificar cuenta, cobertura y línea base aplicable, identificar el dueño
- alt Autorizado
- B->>C: F02 hallazgo versionado y reevaluación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +289,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Inventario cloud → Evaluador de postura | API de lectura autenticada | resource_id, setting, observed, observed_at | 🔒 interno | El evaluador verifica cuenta, cobertura y línea base aplicable, e identifica al dueño. |
+| F05 | Evaluador de postura → Línea base de configuración | Comparación | recurso, control | 🔒 interno | Cada diferencia se clasifica |
+| F06 | Evaluador de postura → Excepciones vigentes | Consulta de excepción | control, vencimiento | 🔒 interno | Una excepción vencida es drift |
 | F02 | Evaluador de postura → Backlog de remediación | Hallazgo versionado | finding_id, resource_id, expected, observed, status | 🔒 interno | El dueño corrige mediante un cambio autorizado; el evaluador vuelve a consultar la configuración. |
+| F07 | Backlog de remediación → Reevaluación de cierre | Evaluación | recurso, control | 🔒 interno | El cierre exige que la reevaluación pase |
 | F03 | Evaluador de postura → Inventario cloud | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Evaluador de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

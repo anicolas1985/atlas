@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Pipeline",
+      "id": "PIP",
+      "nombre": "Pipeline de despliegue",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Admisión",
-      "tipo": "identidad",
+      "id": "API",
+      "nombre": "Plano de control Kubernetes",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Pod Security Admission<br/>perfil y versión"
+        },
+        {
+          "id": "PSA",
+          "nombre": "🛡️ Pod Security Admission<br/>perfil restricted",
+          "forma": "decision"
+        },
+        {
+          "id": "NSL",
+          "nombre": "🏷️ Etiqueta de namespace",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Runtime",
+      "id": "RUN",
+      "nombre": "Runtime Kubernetes",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Runtime Kubernetes<br/>aplica límites configurados",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Namespace exento",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "manifiesto de pod",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "API de Kubernetes con manifiesto de pod",
       "campos": "namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile",
       "clasificacion": "🔒 interno",
       "validacion": "La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +85,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "PSA",
+      "etiqueta": "evaluar el perfil del pod",
+      "vista": "adm",
+      "interfaz": "Admisión",
+      "campos": "securityContext, capacidades",
+      "validacion": "Se rechaza privilegiado o hostPath",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "PSA",
+      "a": "NSL",
+      "etiqueta": "leer el perfil del namespace",
+      "vista": "adm",
+      "interfaz": "Lectura de etiqueta",
+      "campos": "namespace, perfil",
+      "validacion": "La etiqueta la controla la plataforma",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "pod admitido",
-      "vista": "principal",
+      "vista": "run",
       "interfaz": "Pod admitido y evento",
       "campos": "pod, namespace, policy, decision",
       "clasificacion": "🔒 interno",
       "validacion": "El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "EXC",
+      "etiqueta": "¿namespace exento?",
+      "vista": "run",
+      "interfaz": "Consulta de exención",
+      "campos": "namespace",
+      "validacion": "Toda exención está documentada",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "run",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El despliegue propone el pod (F01) y la admisión lo admite o lo rechaza (F02)."
+      "id": "sol",
+      "titulo": "1. El pipeline envía el pod al servidor de API",
+      "texto": "El pod se autentica y autoriza antes de pasar por admisión."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "adm",
+      "titulo": "2. La admisión comprueba el perfil",
+      "texto": "Pod Security Admission verifica que cumpla el perfil restringido definido por la etiqueta del namespace."
+    },
+    {
+      "id": "run",
+      "titulo": "3. Solo lo conforme llega al runtime",
+      "texto": "Un pod no conforme se rechaza; los namespaces exentos están documentados."
     }
   ]
 }

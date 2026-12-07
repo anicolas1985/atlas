@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** no hay acceso móvil a datos corporativos.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un teléfono con root y un sistema operativo sin actualizar accede a la aplicación corporativa con credenciales válidas. El backend solo comprueba la sesión; malware con permisos elevados lee los datos de clientes.
 
 **La idea.** El dispositivo reporta su postura (versión, cumplimiento, atestación cuando existe) a un servicio que valida origen y frescura. El backend decide combinando token, postura confiable y permiso por objeto; una señal ausente, vieja o alterada degrada o niega el acceso.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El dispositivo prueba su integridad**
+
+La app obtiene una atestación firmada de la plataforma y el MDM reporta la postura.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOV["App y dispositivo móvil<br/>&nbsp;"]
+  A["👤 App y dispositivo<br/>reporta su estado"]
+  ATE[("🛡️ Atestación de integridad<br/>del dispositivo y de la app")]
+ end
+ subgraph MDM["MDM y servicio de postura<br/>&nbsp;"]
+  B["🛡️ MDM y servicio de postura<br/>atestación, frescura"]
+ end
+ A -->|"F05 · solicitar atestación 🔒"| ATE
+ A -->|"F01 · reporte de postura"| B
+ style MOV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MDM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | App y dispositivo → Atestación de integridad | Atestación de plataforma | nonce, integridad, versión | 🔒 confidencial | El nonce evita la reutilización |
+| F01 | App y dispositivo → MDM y servicio de postura | HTTPS con reporte autenticado | device_ref, os_version, compliance, observed_at | 🔒 interno | El servicio valida la atestación cuando existe, el origen y la frescura; las señales no equivalen a una prueba de integridad. |
+
+**2. Se decide según la sensibilidad**
+
+El servicio cruza la atestación, la postura y el riesgo con la sensibilidad del recurso.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MOV["App y dispositivo móvil<br/>&nbsp;"]
+  A["👤 App y dispositivo<br/>reporta su estado"]
+ end
+ subgraph MDM["MDM y servicio de postura<br/>&nbsp;"]
+  B["🛡️ MDM y servicio de postura<br/>atestación, frescura"]
+  RIE[("📊 Señal de riesgo")]
+ end
+ subgraph BAC["Backend de negocio<br/>&nbsp;"]
+  POL{{"⚖️ Política de acceso<br/>sensibilidad × postura"}}
+ end
+ B -.->|"F06 · consultar riesgo del dispositivo"| RIE
+ B -->|"F07 · evaluar sensibilidad × postura"| POL
+ B -->|"F03 · resultado"| A
+ style MOV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style MDM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | MDM y servicio de postura → Señal de riesgo | Consulta de riesgo | device_id, señales | 🔒 interno | La ausencia de señal se trata como riesgo |
+| F07 | MDM y servicio de postura → Política de acceso | Evaluación de política | recurso, postura | 🔒 interno | Denegar por defecto |
+| F03 | MDM y servicio de postura → App y dispositivo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. El backend aplica la decisión**
+
+El backend acepta solo decisiones vigentes y autoriza por objeto.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph MDM["MDM y servicio de postura<br/>&nbsp;"]
+  B["🛡️ MDM y servicio de postura<br/>atestación, frescura"]
+ end
+ subgraph BAC["Backend de negocio<br/>&nbsp;"]
+  C[("⚙️ Backend de negocio<br/>token, postura, permiso")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · API con token y postura 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style MDM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | MDM y servicio de postura → Backend de negocio | HTTPS con token y decisión | subject, device_ref, posture_decision, decision_ref | 🔒 confidencial | El backend valida el token, la postura confiable y el permiso sobre el objeto. |
+| F04 | MDM y servicio de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 App y dispositivo<br/>reporta su estado
+ participant ATE as 🛡️ Atestación de integridad<br/>del dispositivo y de la app
+ participant B as 🛡️ MDM y servicio de postura<br/>atestación, frescura
+ participant RIE as 📊 Señal de riesgo
+ participant C as ⚙️ Backend de negocio<br/>token, postura, permiso
+ participant POL as ⚖️ Política de acceso<br/>sensibilidad × postura
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El dispositivo prueba su integridad
+ A->>ATE: F05 · solicitar atestación 🔒
+ A->>B: F01 · reporte de postura
+ end
+ rect rgb(236,253,245)
+ Note over A,POL: 2. Se decide según la sensibilidad
+ B-->>RIE: F06 · consultar riesgo del dispositivo
+ B->>POL: F07 · evaluar sensibilidad × postura
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. El backend aplica la decisión
+ B->>C: F02 · API con token y postura 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -136,94 +282,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dispositivo reporta su postura (F01) y el backend decide con ella (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dispositivo<br/>&nbsp;"]
-  A["👤 App y dispositivo<br/>reporta su estado"]
- end
- subgraph DEC["Servicio de postura<br/>&nbsp;"]
-  B["🛡️ MDM y servicio de postura<br/>atestación, frescura"]
- end
- subgraph DST["Backend<br/>&nbsp;"]
-  C[("⚙️ Backend de negocio<br/>token, postura, permiso")]
- end
- A -->|"F01 · reporte de postura"| B
- B -->|"F02 · API con token y postura 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | App y dispositivo → MDM y servicio de postura | HTTPS con reporte autenticado | device_ref, os_version, compliance, observed_at | 🔒 interno | El servicio valida la atestación cuando existe, el origen y la frescura; las señales no equivalen a una prueba de integridad. |
-| F02 | MDM y servicio de postura → Backend de negocio | HTTPS con token y decisión | subject, device_ref, posture_decision, decision_ref | 🔒 confidencial | El backend valida el token, la postura confiable y el permiso sobre el objeto. |
-| F03 | MDM y servicio de postura → App y dispositivo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Servicio de postura<br/>&nbsp;"]
-  B["🛡️ MDM y servicio de postura<br/>atestación, frescura"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | MDM y servicio de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as App y dispositivo
- participant B as MDM y servicio de postura
- participant C as Backend de negocio
- participant L as Registro protegido
- A->>B: F01 reporte de postura
- B->>B: Validar atestación cuando exista, origen y frescura
- alt Autorizado
- B->>C: F02 API con token y decisión de postura
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -247,7 +305,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | App y dispositivo → Atestación de integridad | Atestación de plataforma | nonce, integridad, versión | 🔒 confidencial | El nonce evita la reutilización |
 | F01 | App y dispositivo → MDM y servicio de postura | HTTPS con reporte autenticado | device_ref, os_version, compliance, observed_at | 🔒 interno | El servicio valida la atestación cuando existe, el origen y la frescura; las señales no equivalen a una prueba de integridad. |
+| F06 | MDM y servicio de postura → Señal de riesgo | Consulta de riesgo | device_id, señales | 🔒 interno | La ausencia de señal se trata como riesgo |
+| F07 | MDM y servicio de postura → Política de acceso | Evaluación de política | recurso, postura | 🔒 interno | Denegar por defecto |
 | F02 | MDM y servicio de postura → Backend de negocio | HTTPS con token y decisión | subject, device_ref, posture_decision, decision_ref | 🔒 confidencial | El backend valida el token, la postura confiable y el permiso sobre el objeto. |
 | F03 | MDM y servicio de postura → App y dispositivo | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | MDM y servicio de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

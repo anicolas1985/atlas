@@ -23,13 +23,164 @@
 
 **No lo uses (o adáptalo) cuando:** el destino soporta identidad directa de carga de trabajo, que es preferible a emitir credenciales.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una contraseña de base de datos se guardó en la configuración de una aplicación y se copió a otros entornos. Un desarrollador la compartió en un chat. Cuando se filtró, nadie sabía cuántas copias existían, y rotarla implicaba detener todos los servicios.
 
 **La idea.** La aplicación prueba su identidad ante el proveedor de identidad y presenta ese token al gestor de secretos. El gestor valida emisor, audiencia y vigencia, crea una credencial en la base con el rol mínimo y la entrega con un lease. Al vencer, la revoca y verifica que no queden sesiones abiertas.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. La aplicación prueba su identidad**
+
+La carga de trabajo obtiene un token firmado y lo presenta al gestor de secretos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APZ["Aplicación (workload)<br/>&nbsp;"]
+  A["👤 Aplicación (workload)<br/>pide una credencial"]
+  IDP["🔑 Proveedor de identidad<br/>token de la carga de trabajo"]
+ end
+ subgraph SEC["Gestor de secretos<br/>&nbsp;"]
+  B["🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"]
+ end
+ IDP -->|"F05 · token firmado de la carga 🔒"| A
+ A -->|"F01 · solicitud de credencial 🔒"| B
+ style APZ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style SEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Proveedor de identidad → Aplicación (workload) | Emisión de token | sub, aud, exp | 🔒 confidencial | El gestor valida emisor, audiencia y vigencia |
+| F01 | Aplicación (workload) → Gestor de secretos | Token firmado de la carga de trabajo | assertion, role, audience, lease_request | 🔒 confidencial | El gestor valida emisor, audiencia, vigencia y rol; no acepta identidades no declaradas. |
+
+**2. El gestor emite una credencial temporal**
+
+Valida emisor, audiencia y rol y crea en la base una credencial de mínimo privilegio con lease.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APZ["Aplicación (workload)<br/>&nbsp;"]
+  A["👤 Aplicación (workload)<br/>pide una credencial"]
+ end
+ subgraph SEC["Gestor de secretos<br/>&nbsp;"]
+  B["🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"]
+  POL[/"📜 Rol de base de datos<br/>mínimo privilegio"/]
+ end
+ subgraph DAT["Base de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>recibe la credencial temporal")]
+ end
+ B -->|"F06 · elegir el rol de la aplicación"| POL
+ B -->|"F02 · emisión y revocación 🔒"| C
+ B -->|"F03 · resultado"| A
+ style APZ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style SEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Gestor de secretos → Rol de base de datos | Consulta de rol | rol solicitado, aplicación | 🔒 interno | El rol no puede exceder el mínimo definido |
+| F02 | Gestor de secretos → Base de datos | Creación y revocación de credencial en la base | lease_id, db_role, duration, revocation | 🔒 confidencial | El gestor crea la credencial con permisos mínimos, la entrega con lease y la revoca al vencer. |
+| F03 | Gestor de secretos → Aplicación (workload) | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se usa y se revoca al vencer**
+
+La aplicación se conecta por TLS; al vencer el lease el gestor revoca y cierra sesiones.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEC["Gestor de secretos<br/>&nbsp;"]
+  B["🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"]
+  LEA{{"⏱️ Lease y revocación"}}
+ end
+ subgraph DAT["Base de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>recibe la credencial temporal")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F07 · registrar lease"| LEA
+ LEA -->|"F08 · revocar al vencer"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style SEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style DAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Gestor de secretos → Lease y revocación | Evento programado | lease_id, duración | 🔒 interno | El lease tiene duración máxima |
+| F08 | Lease y revocación → Base de datos | Revocación | db_user, sesiones | 🔒 interno | Se cierran las sesiones abiertas |
+| F04 | Gestor de secretos → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Aplicación (workload)<br/>pide una credencial
+ participant IDP as 🔑 Proveedor de identidad<br/>token de la carga de trabajo
+ participant B as 🛡️ Gestor de secretos<br/>valida identidad, emite, revoca
+ participant POL as 📜 Rol de base de datos<br/>mínimo privilegio
+ participant LEA as ⏱️ Lease y revocación
+ participant C as ⚙️ Base de datos<br/>recibe la credencial temporal
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. La aplicación prueba su identidad
+ IDP->>A: F05 · token firmado de la carga 🔒
+ A->>B: F01 · solicitud de credencial 🔒
+ end
+ rect rgb(236,253,245)
+ Note over A,C: 2. El gestor emite una credencial temporal
+ B->>POL: F06 · elegir el rol de la aplicación
+ B->>C: F02 · emisión y revocación 🔒
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se usa y se revoca al vencer
+ B->>LEA: F07 · registrar lease
+ LEA->>C: F08 · revocar al vencer
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -140,94 +291,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La aplicación se autentica y solicita (F01) y el gestor emite y revoca la credencial en la base (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Aplicación<br/>&nbsp;"]
-  A["👤 Aplicación (workload)<br/>pide una credencial"]
- end
- subgraph DEC["Gestor de secretos<br/>&nbsp;"]
-  B["🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"]
- end
- subgraph DST["Base de datos<br/>&nbsp;"]
-  C[("⚙️ Base de datos<br/>recibe la credencial temporal")]
- end
- A -->|"F01 · solicitud de credencial 🔒"| B
- B -->|"F02 · emisión y revocación 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Aplicación (workload) → Gestor de secretos | Token firmado de la carga de trabajo | assertion, role, audience, lease_request | 🔒 confidencial | El gestor valida emisor, audiencia, vigencia y rol; no acepta identidades no declaradas. |
-| F02 | Gestor de secretos → Base de datos | Creación y revocación de credencial en la base | lease_id, db_role, duration, revocation | 🔒 confidencial | El gestor crea la credencial con permisos mínimos, la entrega con lease y la revoca al vencer. |
-| F03 | Gestor de secretos → Aplicación (workload) | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Gestor de secretos<br/>&nbsp;"]
-  B["🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Gestor de secretos → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Aplicación (workload)
- participant B as Gestor de secretos
- participant C as Base de datos
- participant L as Registro protegido
- A->>B: F01 identidad firmada de la carga de trabajo
- B->>B: Validar emisor, audiencia, vigencia y rol solicitado
- alt Autorizado
- B->>C: F02 credencial temporal con lease
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -251,8 +314,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Proveedor de identidad → Aplicación (workload) | Emisión de token | sub, aud, exp | 🔒 confidencial | El gestor valida emisor, audiencia y vigencia |
 | F01 | Aplicación (workload) → Gestor de secretos | Token firmado de la carga de trabajo | assertion, role, audience, lease_request | 🔒 confidencial | El gestor valida emisor, audiencia, vigencia y rol; no acepta identidades no declaradas. |
+| F06 | Gestor de secretos → Rol de base de datos | Consulta de rol | rol solicitado, aplicación | 🔒 interno | El rol no puede exceder el mínimo definido |
 | F02 | Gestor de secretos → Base de datos | Creación y revocación de credencial en la base | lease_id, db_role, duration, revocation | 🔒 confidencial | El gestor crea la credencial con permisos mínimos, la entrega con lease y la revoca al vencer. |
+| F07 | Gestor de secretos → Lease y revocación | Evento programado | lease_id, duración | 🔒 interno | El lease tiene duración máxima |
+| F08 | Lease y revocación → Base de datos | Revocación | db_user, sesiones | 🔒 interno | Se cierran las sesiones abiertas |
 | F03 | Gestor de secretos → Aplicación (workload) | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Gestor de secretos → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

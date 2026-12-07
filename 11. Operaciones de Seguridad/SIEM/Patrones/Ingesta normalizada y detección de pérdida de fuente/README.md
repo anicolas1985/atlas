@@ -23,13 +23,152 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocas fuentes y supervisión manual con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servidor crítico deja de enviar registros por un cambio de configuración. Durante un mes, el SIEM no muestra eventos de ese servidor y nadie lo interpreta como un problema: no hay alertas porque no hay datos. Cuando ocurre un incidente, no hay registros.
 
 **La idea.** El colector autentica el origen, valida el esquema y el reloj y conserva la referencia al registro original. El SIEM comprueba la cobertura, la latencia y los duplicados, y genera una alerta cuando una fuente esperada no reporta dentro de su intervalo; los campos con credenciales se excluyen.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Los agentes envían eventos**
+
+Cada agente firma o autentica su envío.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph AGE["Agente de logs<br/>&nbsp;"]
+  A["👤 Agente de logs<br/>envía eventos"]
+ end
+ subgraph COL["Colector y normalizador<br/>&nbsp;"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
+ end
+ A -->|"F01 · evento enviado"| B
+ B -->|"F03 · resultado"| A
+ style AGE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Agente de logs → Colector y normalizador | Syslog TLS o HTTPS según la fuente | event_id, source_id, event_time, action, src_ref | 🔒 interno | El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original. |
+| F03 | Colector y normalizador → Agente de logs | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El colector normaliza**
+
+Convierte al esquema común; lo que no cumple se aísla.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COL["Colector y normalizador<br/>&nbsp;"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
+  ESQ[/"📐 Esquema común<br/>campos normalizados"/]
+ end
+ subgraph SIE["Motor SIEM<br/>&nbsp;"]
+  C[("⚙️ Motor SIEM<br/>cobertura y latencia")]
+ end
+ B -->|"F05 · normalizar al esquema"| ESQ
+ B -->|"F02 · evento normalizado"| C
+ style COL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SIE fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Colector y normalizador → Esquema común | Transformación | campos, tipos, hora | 🔒 interno | Evento inválido va a cuarentena |
+| F02 | Colector y normalizador → Motor SIEM | Evento normalizado | event_id, event_type, ingest_time, source_id | 🔒 interno | El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente. |
+
+**3. Se detecta la pérdida de una fuente**
+
+Si una fuente deja de enviar su latido, se alerta; el silencio no se confunde con normalidad.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COL["Colector y normalizador<br/>&nbsp;"]
+  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
+  LAT{{"💓 Latido por fuente"}}
+ end
+ subgraph SIE["Motor SIEM<br/>&nbsp;"]
+  SIL{{"🔕 Alerta de fuente silenciosa"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F06 · registrar latido"| LAT
+ LAT -->|"F07 · alerta de fuente silenciosa"| SIL
+ B -.->|"F04 · decisión y correlación"| L
+ style COL fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SIE fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Colector y normalizador → Latido por fuente | Seguimiento de fuente | source, último evento | 🔒 interno | Sin latido en el plazo, alerta |
+| F07 | Latido por fuente → Alerta de fuente silenciosa | Alerta | source, tiempo sin datos | 🔒 interno | El silencio se trata como incidente |
+| F04 | Colector y normalizador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Agente de logs<br/>envía eventos
+ participant B as 🛡️ Colector y normalizador<br/>origen, esquema, reloj
+ participant ESQ as 📐 Esquema común<br/>campos normalizados
+ participant LAT as 💓 Latido por fuente
+ participant C as ⚙️ Motor SIEM<br/>cobertura y latencia
+ participant SIL as 🔕 Alerta de fuente silenciosa
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Los agentes envían eventos
+ A->>B: F01 · evento enviado
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,C: 2. El colector normaliza
+ B->>ESQ: F05 · normalizar al esquema
+ B->>C: F02 · evento normalizado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se detecta la pérdida de una fuente
+ B->>LAT: F06 · registrar latido
+ LAT->>SIL: F07 · alerta de fuente silenciosa
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +268,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El agente envía eventos (F01) y el SIEM los recibe y vigila la cobertura (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Agente<br/>&nbsp;"]
-  A["👤 Agente de logs<br/>envía eventos"]
- end
- subgraph DEC["Colector<br/>&nbsp;"]
-  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
- end
- subgraph DST["SIEM<br/>&nbsp;"]
-  C[("⚙️ Motor SIEM<br/>cobertura y latencia")]
- end
- A -->|"F01 · evento enviado"| B
- B -->|"F02 · evento normalizado"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Agente de logs → Colector y normalizador | Syslog TLS o HTTPS según la fuente | event_id, source_id, event_time, action, src_ref | 🔒 interno | El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original. |
-| F02 | Colector y normalizador → Motor SIEM | Evento normalizado | event_id, event_type, ingest_time, source_id | 🔒 interno | El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente. |
-| F03 | Colector y normalizador → Agente de logs | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Colector<br/>&nbsp;"]
-  B["🛡️ Colector y normalizador<br/>origen, esquema, reloj"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Colector y normalizador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Agente de logs
- participant B as Colector y normalizador
- participant C as Motor SIEM
- participant L as Registro protegido
- A->>B: F01 eventos por Syslog TLS o HTTPS
- B->>B: Autenticar el origen, validar esquema y reloj, conservar la referencia
- alt Autorizado
- B->>C: F02 evento normalizado y control de cobertura
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +292,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Agente de logs → Colector y normalizador | Syslog TLS o HTTPS según la fuente | event_id, source_id, event_time, action, src_ref | 🔒 interno | El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original. |
+| F05 | Colector y normalizador → Esquema común | Transformación | campos, tipos, hora | 🔒 interno | Evento inválido va a cuarentena |
+| F06 | Colector y normalizador → Latido por fuente | Seguimiento de fuente | source, último evento | 🔒 interno | Sin latido en el plazo, alerta |
 | F02 | Colector y normalizador → Motor SIEM | Evento normalizado | event_id, event_type, ingest_time, source_id | 🔒 interno | El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente. |
+| F07 | Latido por fuente → Alerta de fuente silenciosa | Alerta | source, tiempo sin datos | 🔒 interno | El silencio se trata como incidente |
 | F03 | Colector y normalizador → Agente de logs | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Colector y normalizador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -1,9 +1,9 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Servicio",
-      "tipo": "no_confiable",
+      "id": "SRV",
+      "nombre": "Servicio de lectura",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "A",
@@ -12,20 +12,30 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Control de roles",
+      "id": "ROL",
+      "nombre": "Control de roles SQL",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Control de roles SQL<br/>rol, esquema, parámetros"
+        },
+        {
+          "id": "RLE",
+          "nombre": "👁️ Rol de lectura<br/>solo SELECT",
+          "forma": "decision"
+        },
+        {
+          "id": "RDM",
+          "nombre": "🧑‍🔧 Rol de administración<br/>DDL",
+          "forma": "actor"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "BAS",
       "nombre": "Base de datos",
-      "tipo": "aplicacion",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
@@ -36,7 +46,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +63,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "conexión y consulta",
-      "vista": "principal",
+      "vista": "con",
       "interfaz": "Conexión TLS autenticada y sentencia preparada",
       "campos": "db_role, operation, tenant_id, resource_id",
       "clasificacion": "🔒 interno",
       "validacion": "La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +87,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "RLE",
+      "etiqueta": "autenticar con el rol de lectura",
+      "vista": "con",
+      "interfaz": "Autenticación de base",
+      "campos": "usuario, rol",
+      "validacion": "El rol no puede alterar datos ni esquema",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "resultado y auditoría",
-      "vista": "principal",
+      "vista": "con2",
       "interfaz": "Resultado y auditoría",
       "campos": "query_ref, row_count, decision, session_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación filtra la respuesta; la auditoría excluye datos sensibles innecesarios.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -110,19 +131,31 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "RDM",
+      "a": "C",
+      "etiqueta": "cambios de esquema (DDL)",
+      "vista": "adm",
+      "interfaz": "Cambio de esquema",
+      "campos": "migración, aprobación",
+      "validacion": "Solo el rol de administración con aprobación",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "con",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +166,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "adm",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +199,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El servicio consulta (F01) y la base responde con auditoría (F02)."
+      "id": "con",
+      "titulo": "1. El servicio se conecta con su rol",
+      "texto": "El servicio de lectura usa una cuenta de solo lectura; nunca la de administración."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "con2",
+      "titulo": "2. Cada consulta va parametrizada",
+      "texto": "La base ejecuta plantillas con parámetros y no acepta SQL construido por concatenación."
+    },
+    {
+      "id": "adm",
+      "titulo": "3. La administración queda aparte",
+      "texto": "Los cambios de esquema los hace otro rol, con otro ciclo de aprobación."
     }
   ]
 }

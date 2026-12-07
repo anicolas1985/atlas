@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Navegador del usuario",
+      "id": "USU",
+      "nombre": "Usuario y cliente",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,39 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Validación federada",
+      "id": "IDP",
+      "nombre": "Proveedor OIDC",
       "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AUT",
+          "nombre": "🔑 Endpoint de autorización"
+        },
+        {
+          "id": "TOK",
+          "nombre": "🎟️ Endpoint de token"
+        },
+        {
+          "id": "JW",
+          "nombre": "📜 JWKS<br/>claves públicas",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "RPZ",
+      "nombre": "Relying Party",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Relying Party<br/>emisor, cliente, token"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Aplicación",
-      "tipo": "aplicacion",
-      "nodos": [
+        },
         {
           "id": "C",
           "nombre": "⚙️ Sesión local<br/>sesión del servidor",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +55,39 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "AUT",
+      "etiqueta": "solicitud de autorización (código + PKCE)",
+      "vista": "aut",
+      "interfaz": "Authorization request",
+      "campos": "client_id, redirect_uri, state, nonce, code_challenge",
+      "clasificacion": "🔒 interno",
+      "validacion": "El redirect URI debe coincidir exactamente",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "AUT",
+      "a": "A",
+      "etiqueta": "código de autorización",
+      "vista": "aut",
+      "interfaz": "Redirección",
+      "campos": "code, state",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La RP rechaza un state que no es el suyo",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "código de autorización con PKCE",
-      "vista": "principal",
+      "vista": "tok",
       "interfaz": "HTTPS, flujo de código con PKCE",
       "campos": "code, state, nonce, code_verifier",
       "clasificacion": "🔒 interno; el código es de un solo uso",
       "validacion": "La aplicación verifica el state, canjea el código con el verificador PKCE y valida firma, emisor, audiencia, expiración y nonce del token de identidad.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -87,19 +116,44 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "TOK",
+      "etiqueta": "canje de código + code_verifier",
+      "vista": "tok",
+      "interfaz": "Token request",
+      "campos": "code, code_verifier, client_id",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El código es de un solo uso y expira",
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "JW",
+      "etiqueta": "obtener claves de firma",
+      "vista": "tok",
+      "tipo": "identidad",
+      "interfaz": "Descubrimiento",
+      "campos": "kid, JWKS",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se acepta solo el emisor configurado",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "sesión local vinculada",
-      "vista": "principal",
+      "vista": "ses",
       "interfaz": "Sesión del lado del servidor",
       "campos": "subject, issuer, session_ref",
       "clasificacion": "🔒 confidencial (sesión)",
       "validacion": "La aplicación vincula la cuenta por emisor y sujeto; no usa el correo mutable como única identidad.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +164,19 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ses",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +187,20 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ses",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +220,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El usuario regresa del emisor con un código (F01); la aplicación valida y abre la sesión local (F02) y responde (F03)."
+      "id": "aut",
+      "titulo": "1. El usuario se autentica en el proveedor",
+      "texto": "Flujo de código con PKCE: state y nonce ligan la solicitud a esta sesión."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "tok",
+      "titulo": "2. La Relying Party canjea y valida el token",
+      "texto": "Canjea el código por el token y valida firma, emisor, audiencia, nonce y expiración."
+    },
+    {
+      "id": "ses",
+      "titulo": "3. Se abre la sesión local",
+      "texto": "Con los claims validados se crea una sesión local corta."
     }
   ]
 }

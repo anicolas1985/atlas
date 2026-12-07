@@ -23,13 +23,143 @@
 
 **No lo uses (o adáptalo) cuando:** la protección de ramas ya impone revisión independiente con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona con acceso de escritura sube directamente a `main` un cambio que desactiva una validación «mientras prueba». Nadie lo ve hasta que el defecto llega a producción. Aunque el proceso decía «revisión obligatoria», la persona era administradora y lo omitió.
 
 **La idea.** La rama principal acepta cambios solo mediante pull request, con una revisión de alguien distinto del autor y con las pruebas hechas sobre el commit que se fusiona. Si el cambio cambia de forma relevante después de la revisión, esta se descarta; los administradores no tienen una vía de evasión silenciosa.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El desarrollador abre un pull request**
+
+El cambio llega por pull request; no se escribe directo en la rama protegida.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DEV["Desarrollador<br/>&nbsp;"]
+  A["👤 Desarrollador<br/>propone cambios"]
+ end
+ subgraph GIT["Servicio Git<br/>&nbsp;"]
+  B["🛡️ Servicio Git<br/>reglas de la rama"]
+ end
+ A -->|"F01 · push o pull request"| B
+ B -->|"F03 · resultado"| A
+ style DEV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style GIT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Desarrollador → Servicio Git | HTTPS o SSH autenticado | actor, branch, commit, pr_id | 🔒 interno | El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto. |
+| F03 | Servicio Git → Desarrollador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Verificaciones y revisión independiente**
+
+Las verificaciones deben pasar y la revisión la hace alguien distinto al autor.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GIT["Servicio Git<br/>&nbsp;"]
+  B["🛡️ Servicio Git<br/>reglas de la rama"]
+  CHK{{"🤖 Verificaciones requeridas"}}
+  OWN["👥 CODEOWNERS<br/>revisión independiente"]
+ end
+ B -->|"F05 · verificaciones requeridas"| CHK
+ B -->|"F06 · solicitar revisión del dueño"| OWN
+ style GIT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Servicio Git → Verificaciones requeridas | Estado de verificación | checks, resultado | 🔒 interno | Todas deben pasar |
+| F06 | Servicio Git → CODEOWNERS | Solicitud de revisión | rutas, revisores | 🔒 interno | El autor no puede aprobar su cambio |
+
+**3. Se integra con trazabilidad**
+
+Solo se integra si todo está en verde; el historial no se reescribe.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GIT["Servicio Git<br/>&nbsp;"]
+  B["🛡️ Servicio Git<br/>reglas de la rama"]
+ end
+ subgraph RAM["Rama protegida<br/>&nbsp;"]
+  C[("⚙️ Rama protegida<br/>solo cambios revisados")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · fusión autorizada"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style GIT fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style RAM fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
+| F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Desarrollador<br/>propone cambios
+ participant B as 🛡️ Servicio Git<br/>reglas de la rama
+ participant CHK as 🤖 Verificaciones requeridas
+ participant OWN as 👥 CODEOWNERS<br/>revisión independiente
+ participant C as ⚙️ Rama protegida<br/>solo cambios revisados
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El desarrollador abre un pull request
+ A->>B: F01 · push o pull request
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,OWN: 2. Verificaciones y revisión independiente
+ B->>CHK: F05 · verificaciones requeridas
+ B->>OWN: F06 · solicitar revisión del dueño
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se integra con trazabilidad
+ B->>C: F02 · fusión autorizada
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -130,94 +260,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El desarrollador propone el cambio (F01) y el servicio fusiona solo si cumple las reglas (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Desarrollador<br/>&nbsp;"]
-  A["👤 Desarrollador<br/>propone cambios"]
- end
- subgraph DEC["Servicio Git<br/>&nbsp;"]
-  B["🛡️ Servicio Git<br/>reglas de la rama"]
- end
- subgraph DST["Rama protegida<br/>&nbsp;"]
-  C[("⚙️ Rama protegida<br/>solo cambios revisados")]
- end
- A -->|"F01 · push o pull request"| B
- B -->|"F02 · fusión autorizada"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Desarrollador → Servicio Git | HTTPS o SSH autenticado | actor, branch, commit, pr_id | 🔒 interno | El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto. |
-| F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
-| F03 | Servicio Git → Desarrollador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Servicio Git<br/>&nbsp;"]
-  B["🛡️ Servicio Git<br/>reglas de la rama"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Desarrollador
- participant B as Servicio Git
- participant C as Rama protegida
- participant L as Registro protegido
- A->>B: F01 push o pull request autenticado
- B->>B: Verificar permisos y reglas, y vincular pruebas al commit exacto
- alt Autorizado
- B->>C: F02 fusión autorizada
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,6 +284,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Desarrollador → Servicio Git | HTTPS o SSH autenticado | actor, branch, commit, pr_id | 🔒 interno | El servicio verifica permisos y reglas; las pruebas se vinculan al commit exacto. |
+| F05 | Servicio Git → Verificaciones requeridas | Estado de verificación | checks, resultado | 🔒 interno | Todas deben pasar |
+| F06 | Servicio Git → CODEOWNERS | Solicitud de revisión | rutas, revisores | 🔒 interno | El autor no puede aprobar su cambio |
 | F02 | Servicio Git → Rama protegida | Fusión autorizada | target_branch, commit, review_ref, checks | 🔒 interno | El repositorio verifica una revisión válida y que no haya evasión no autorizada. |
 | F03 | Servicio Git → Desarrollador | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Servicio Git → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

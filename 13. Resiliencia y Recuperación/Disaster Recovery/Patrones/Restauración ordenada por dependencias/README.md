@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** el servicio es de una sola pieza sin dependencias, o ya existe una plataforma de recuperación que impone y prueba el orden con evidencia equivalente.
 
-## El recorrido de una restauración
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Se pierde el centro de datos principal. El equipo restaura primero la base de datos porque es lo más urgente. La base queda «sana», pero la aplicación no arranca: el servicio de identidad todavía no existe en el sitio alterno y nadie puede iniciar sesión. Se declara el servicio recuperado a las dos horas; los usuarios siguen sin acceso seis horas más. El objetivo de recuperación se incumplió sin que ningún indicador lo mostrara.
 
 **La idea.** El plan de recuperación declara un grafo de dependencias versionado. El orquestador restaura por capas (identidad y red primero, datos después, aplicación al final), verifica cada copia antes de usarla y restaura en un entorno aislado. «Recuperado» significa que el servicio completo pasó su verificación funcional, medida contra el RTO y el RPO aprobados; el regreso a producción es una decisión controlada, no automática.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se carga el plan versionado**
+
+El plan define el orden de las capas y verifica copias antes de restaurar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph INV["Origen de copias<br/>&nbsp;"]
+  I[("🗄️ Inventario y copias<br/>verificar antes de confiar")]
+ end
+ subgraph DR["Control de recuperación<br/>&nbsp;"]
+  O["🎛️ Orquestador DR<br/>orden, integridad, salud"]
+  PLA[/"🗺️ Plan por dependencias"/]
+ end
+ I -->|"F01 · plan versionado y copias 🔒"| O
+ O -->|"F05 · leer orden de dependencias"| PLA
+ style INV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style DR fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Inventario y copias → Orquestador DR | Plan de recuperación versionado | service_id, backup_ref, huella de integridad, dependencia, target_env | 🔒 interno; copias según su clasificación | El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar. |
+| F05 | Orquestador DR → Plan por dependencias | Lectura de plan | capas, orden | 🔒 interno | El orden se respeta |
+
+**2. Se restaura capa por capa**
+
+Identidad, red, datos y aplicación, en ese orden; no se avanza sin salud.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DR["Control de recuperación<br/>&nbsp;"]
+  O["🎛️ Orquestador DR<br/>orden, integridad, salud"]
+  SAL{{"💓 Verificación de salud por capa"}}
+ end
+ subgraph ALT["Entorno alterno aislado<br/>&nbsp;"]
+  E["🏗️ Entorno alterno<br/>identidad, red, datos, aplicación"]
+ end
+ O -->|"F02 · restaurar capa y verificar salud 🔒"| E
+ E -->|"F06 · comprobar salud de la capa"| SAL
+ E -->|"F03 · resultado de la capa"| O
+ style DR fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style ALT fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Orquestador DR → Entorno alterno | Operaciones de restauración y healthcheck | service_id, tier, restore_ref, data_cutoff | 🔒 interno | El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla. |
+| F06 | Entorno alterno → Verificación de salud por capa | Verificación de salud | capa, resultado | 🔒 interno | No se avanza sin salud verde |
+| F03 | Entorno alterno → Orquestador DR | Estado de la restauración | service_id, tier, health, elapsed_minutes | 🔒 interno | El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado». |
+
+**3. Se cierra con evidencia**
+
+Cada capa deja tiempos y resultado; lo aprendido vuelve al plan.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DR["Control de recuperación<br/>&nbsp;"]
+  O["🎛️ Orquestador DR<br/>orden, integridad, salud"]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ O -.->|"F04 · decisión y tiempos"| L
+ style DR fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Orquestador DR → Registro protegido | Canal de auditoría aprobado | service_id, tier, decisión, tiempo transcurrido, integridad, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant I as 🗄️ Inventario y copias<br/>verificar antes de confiar
+ participant O as 🎛️ Orquestador DR<br/>orden, integridad, salud
+ participant PLA as 🗺️ Plan por dependencias
+ participant SAL as 💓 Verificación de salud por capa
+ participant E as 🏗️ Entorno alterno<br/>identidad, red, datos, aplicación
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over I,PLA: 1. Se carga el plan versionado
+ I->>O: F01 · plan versionado y copias 🔒
+ O->>PLA: F05 · leer orden de dependencias
+ end
+ rect rgb(236,253,245)
+ Note over O,E: 2. Se restaura capa por capa
+ O->>E: F02 · restaurar capa y verificar salud 🔒
+ E->>SAL: F06 · comprobar salud de la capa
+ E->>O: F03 · resultado de la capa
+ end
+ rect rgb(255,244,229)
+ Note over O,L: 3. Se cierra con evidencia
+ O-->>L: F04 · decisión y tiempos
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -141,96 +274,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Las copias son datos que se verifican antes de confiar en ellos; el entorno alternativo es un destino aislado, no una extensión de producción.
-
-<!-- atlas:arquitectura -->
-**1. Del plan a la restauración**
-
-El orquestador recibe el plan y las copias (F01), restaura capa por capa en el entorno aislado (F02) y recibe el resultado de cada una (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph INV["Origen de copias<br/>&nbsp;"]
-  I[("🗄️ Inventario y copias<br/>verificar antes de confiar")]
- end
- subgraph ORQ["Control de recuperación<br/>&nbsp;"]
-  O["🎛️ Orquestador DR<br/>orden, integridad, salud"]
- end
- subgraph ALT["Entorno alterno aislado<br/>&nbsp;"]
-  E["🏗️ Entorno alternativo<br/>identidad, red, datos, aplicación"]
- end
- I -->|"F01 · plan versionado y copias 🔒"| O
- O -->|"F02 · restaurar capa y verificar salud 🔒"| E
- E -->|"F03 · resultado de la capa"| O
- style INV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style ORQ fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style ALT fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario y copias → Orquestador DR | Plan de recuperación versionado | service_id, backup_ref, huella de integridad, dependencia, target_env | 🔒 interno; copias según su clasificación | El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar. |
-| F02 | Orquestador DR → Entorno alternativo | Operaciones de restauración y healthcheck | service_id, tier, restore_ref, data_cutoff | 🔒 interno | El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla. |
-| F03 | Entorno alternativo → Orquestador DR | Estado de la restauración | service_id, tier, health, elapsed_minutes | 🔒 interno | El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado». |
-
-**2. Qué queda registrado**
-
-Cada capa y la decisión final dejan un evento con tiempos medidos (F04), la base para demostrar RTO y RPO.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORQ["Control de recuperación<br/>&nbsp;"]
-  O["🎛️ Orquestador DR<br/>orden, integridad, salud"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- O -.->|"F04 · decisión y tiempos"| L
- style ORQ fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Orquestador DR → Registro protegido | Canal de auditoría aprobado | service_id, tier, decisión, tiempo transcurrido, integridad, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant I as Inventario y copias
- participant O as Orquestador DR
- participant E as Entorno alternativo
- participant L as Registro protegido
- I->>O: F01 plan versionado y copias con su huella
- O->>O: Verificar integridad, grafo sin ciclos y capacidad
- loop Por capa: identidad, red, datos, aplicación
- O->>E: F02 restaurar la capa y verificar salud
- E-->>O: F03 resultado de la capa
- O->>L: F04 decisión y tiempos
- end
- alt Servicio completo verificado
- O->>L: F04 servicio recuperado con RTO y RPO medidos
- else Falla una capa
- O->>L: F04 no recuperado y motivo
- end
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -256,8 +299,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Inventario y copias → Orquestador DR | Plan de recuperación versionado | service_id, backup_ref, huella de integridad, dependencia, target_env | 🔒 interno; copias según su clasificación | El orquestador verifica la huella de integridad, que el grafo no tenga ciclos y que haya capacidad antes de actuar. |
-| F02 | Orquestador DR → Entorno alternativo | Operaciones de restauración y healthcheck | service_id, tier, restore_ref, data_cutoff | 🔒 interno | El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla. |
-| F03 | Entorno alternativo → Orquestador DR | Estado de la restauración | service_id, tier, health, elapsed_minutes | 🔒 interno | El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado». |
+| F05 | Orquestador DR → Plan por dependencias | Lectura de plan | capas, orden | 🔒 interno | El orden se respeta |
+| F02 | Orquestador DR → Entorno alterno | Operaciones de restauración y healthcheck | service_id, tier, restore_ref, data_cutoff | 🔒 interno | El entorno alterno valida su capa; el orquestador no avanza a la siguiente si falla. |
+| F06 | Entorno alterno → Verificación de salud por capa | Verificación de salud | capa, resultado | 🔒 interno | No se avanza sin salud verde |
+| F03 | Entorno alterno → Orquestador DR | Estado de la restauración | service_id, tier, health, elapsed_minutes | 🔒 interno | El orquestador solo toma como recuperada una capa con verificación funcional, no por «proceso terminado». |
 | F04 | Orquestador DR → Registro protegido | Canal de auditoría aprobado | service_id, tier, decisión, tiempo transcurrido, integridad, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación. |
 <!-- /atlas:interfaces -->
 

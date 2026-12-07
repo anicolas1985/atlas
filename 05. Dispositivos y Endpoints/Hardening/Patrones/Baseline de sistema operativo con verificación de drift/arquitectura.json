@@ -1,29 +1,38 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Repositorio",
+      "id": "REP",
+      "nombre": "Repositorio de configuración",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Repositorio de configuración<br/>línea base versionada"
+        },
+        {
+          "id": "REV",
+          "nombre": "👥 Revisión de cambios"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Gestor",
-      "tipo": "identidad",
+      "id": "GES",
+      "nombre": "Gestor de configuración",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"
+        },
+        {
+          "id": "BAS",
+          "nombre": "📐 Baseline versionado",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "HOS",
       "nombre": "Host",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +40,17 @@
           "id": "C",
           "nombre": "⚙️ Host y verificador<br/>configuración efectiva",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "DRI",
+          "nombre": "🔎 Verificador de drift",
+          "forma": "decision"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepción aprobada con vencimiento",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +61,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "REV",
+      "etiqueta": "cambio de baseline",
+      "vista": "def",
+      "interfaz": "Pull request",
+      "campos": "cambios, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se exige revisión independiente",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "línea base versionada",
-      "vista": "principal",
+      "vista": "def",
       "interfaz": "Obtención de configuración firmada y versionada",
       "campos": "baseline_id, host_id, setting, value",
       "clasificacion": "🔒 interno",
       "validacion": "El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +101,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "BAS",
+      "etiqueta": "leer baseline de la versión",
+      "vista": "apl",
+      "interfaz": "Lectura de baseline",
+      "campos": "baseline_version",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se aplica solo una versión aprobada",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "aplicación y verificación",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "Configuración y comprobación local",
       "campos": "host_id, setting, observed, result",
       "clasificacion": "🔒 interno",
       "validacion": "El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +145,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "DRI",
+      "etiqueta": "medir contra el baseline",
+      "vista": "dri",
+      "interfaz": "Verificación de configuración",
+      "campos": "host, controles",
+      "clasificacion": "🔒 interno",
+      "validacion": "Cada diferencia se clasifica",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "DRI",
+      "a": "EXC",
+      "etiqueta": "¿hay excepción vigente?",
+      "vista": "dri",
+      "interfaz": "Consulta de excepción",
+      "campos": "control, vencimiento",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una excepción vencida cuenta como drift",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +192,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dri",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +225,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El gestor obtiene la línea base (F01) y la aplica y verifica en el host (F02)."
+      "id": "def",
+      "titulo": "1. Se define el baseline con revisión",
+      "texto": "El baseline vive en el repositorio con versión y se cambia por revisión."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "apl",
+      "titulo": "2. Se aplica al host",
+      "texto": "El gestor de configuración aplica el baseline y reporta su versión."
+    },
+    {
+      "id": "dri",
+      "titulo": "3. Se verifica la desviación",
+      "texto": "El verificador compara el host con el baseline y distingue excepciones aprobadas de drift."
     }
   ]
 }

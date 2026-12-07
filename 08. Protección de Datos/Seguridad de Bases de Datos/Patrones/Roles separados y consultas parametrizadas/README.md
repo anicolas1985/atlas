@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** la base es de solo lectura pública sin datos sensibles.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El servicio de reportes usa la misma cuenta que el de escritura y puede modificar cualquier tabla. Una falla en una consulta permite ejecutar un `UPDATE` que nadie esperaba: un lector se convierte en escritor. La conexión además no verifica el certificado del servidor.
 
 **La idea.** Cada función tiene su rol: el de lectura no puede escribir. La aplicación valida tenant y objeto antes de consultar y usa sentencias preparadas. La conexión usa TLS con verificación del servidor, y la auditoría registra lo necesario sin datos sensibles.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El servicio se conecta con su rol**
+
+El servicio de lectura usa una cuenta de solo lectura; nunca la de administración.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SRV["Servicio de lectura<br/>&nbsp;"]
+  A["👤 Servicio de lectura<br/>consulta"]
+ end
+ subgraph ROL["Control de roles SQL<br/>&nbsp;"]
+  B["🛡️ Control de roles SQL<br/>rol, esquema, parámetros"]
+  RLE{{"👁️ Rol de lectura<br/>solo SELECT"}}
+ end
+ A -->|"F01 · conexión y consulta"| B
+ B -->|"F05 · autenticar con el rol de lectura 🔒"| RLE
+ B -->|"F03 · resultado"| A
+ style SRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style ROL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Servicio de lectura → Control de roles SQL | Conexión TLS autenticada y sentencia preparada | db_role, operation, tenant_id, resource_id | 🔒 interno | La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar. |
+| F05 | Control de roles SQL → Rol de lectura | Autenticación de base | usuario, rol | 🔒 confidencial | El rol no puede alterar datos ni esquema |
+| F03 | Control de roles SQL → Servicio de lectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Cada consulta va parametrizada**
+
+La base ejecuta plantillas con parámetros y no acepta SQL construido por concatenación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ROL["Control de roles SQL<br/>&nbsp;"]
+  B["🛡️ Control de roles SQL<br/>rol, esquema, parámetros"]
+ end
+ subgraph BAS["Base de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>limita lo que ve")]
+ end
+ B -->|"F02 · resultado y auditoría 🔒"| C
+ style ROL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style BAS fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Control de roles SQL → Base de datos | Resultado y auditoría | query_ref, row_count, decision, session_ref | 🔒 confidencial | La aplicación filtra la respuesta; la auditoría excluye datos sensibles innecesarios. |
+
+**3. La administración queda aparte**
+
+Los cambios de esquema los hace otro rol, con otro ciclo de aprobación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ROL["Control de roles SQL<br/>&nbsp;"]
+  B["🛡️ Control de roles SQL<br/>rol, esquema, parámetros"]
+  RDM(["🧑‍🔧 Rol de administración<br/>DDL"])
+ end
+ subgraph BAS["Base de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>limita lo que ve")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ RDM -->|"F06 · cambios de esquema (DDL)"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style ROL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style BAS fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Rol de administración → Base de datos | Cambio de esquema | migración, aprobación | 🔒 interno | Solo el rol de administración con aprobación |
+| F04 | Control de roles SQL → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟩 Aplicación · 🟦 Identidad · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Servicio de lectura<br/>consulta
+ participant B as 🛡️ Control de roles SQL<br/>rol, esquema, parámetros
+ participant RLE as 👁️ Rol de lectura<br/>solo SELECT
+ actor RDM as 🧑‍🔧 Rol de administración<br/>DDL
+ participant C as ⚙️ Base de datos<br/>limita lo que ve
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,RLE: 1. El servicio se conecta con su rol
+ A->>B: F01 · conexión y consulta
+ B->>RLE: F05 · autenticar con el rol de lectura 🔒
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,C: 2. Cada consulta va parametrizada
+ B->>C: F02 · resultado y auditoría 🔒
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. La administración queda aparte
+ RDM->>C: F06 · cambios de esquema (DDL)
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +268,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El servicio consulta (F01) y la base responde con auditoría (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Servicio<br/>&nbsp;"]
-  A["👤 Servicio de lectura<br/>consulta"]
- end
- subgraph DEC["Control de roles<br/>&nbsp;"]
-  B["🛡️ Control de roles SQL<br/>rol, esquema, parámetros"]
- end
- subgraph DST["Base de datos<br/>&nbsp;"]
-  C[("⚙️ Base de datos<br/>limita lo que ve")]
- end
- A -->|"F01 · conexión y consulta"| B
- B -->|"F02 · resultado y auditoría 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Servicio de lectura → Control de roles SQL | Conexión TLS autenticada y sentencia preparada | db_role, operation, tenant_id, resource_id | 🔒 interno | La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar. |
-| F02 | Control de roles SQL → Base de datos | Resultado y auditoría | query_ref, row_count, decision, session_ref | 🔒 confidencial | La aplicación filtra la respuesta; la auditoría excluye datos sensibles innecesarios. |
-| F03 | Control de roles SQL → Servicio de lectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Control de roles<br/>&nbsp;"]
-  B["🛡️ Control de roles SQL<br/>rol, esquema, parámetros"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Control de roles SQL → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Servicio de lectura
- participant B as Control de roles SQL
- participant C as Base de datos
- participant L as Registro protegido
- A->>B: F01 conexión TLS y sentencia preparada
- B->>B: Validar rol y esquema, aplicar tenant y objeto antes de consultar
- alt Autorizado
- B->>C: F02 resultado y auditoría
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -243,7 +292,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Servicio de lectura → Control de roles SQL | Conexión TLS autenticada y sentencia preparada | db_role, operation, tenant_id, resource_id | 🔒 interno | La base valida rol y esquema; la aplicación valida tenant y objeto antes de consultar. |
+| F05 | Control de roles SQL → Rol de lectura | Autenticación de base | usuario, rol | 🔒 confidencial | El rol no puede alterar datos ni esquema |
 | F02 | Control de roles SQL → Base de datos | Resultado y auditoría | query_ref, row_count, decision, session_ref | 🔒 confidencial | La aplicación filtra la respuesta; la auditoría excluye datos sensibles innecesarios. |
+| F06 | Rol de administración → Base de datos | Cambio de esquema | migración, aprobación | 🔒 interno | Solo el rol de administración con aprobación |
 | F03 | Control de roles SQL → Servicio de lectura | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Control de roles SQL → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

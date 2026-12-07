@@ -1,30 +1,39 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Frontend",
+      "id": "FRO",
+      "nombre": "Workload frontend",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Workload frontend<br/>identidad por carga"
+        },
+        {
+          "id": "SVD",
+          "nombre": "🪪 Identidad del workload<br/>certificado corto"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Enforcement",
-      "tipo": "identidad",
+      "id": "ENF",
+      "nombre": "Enforcement distribuido",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Enforcement distribuido<br/>política por identidad"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política por identidad<br/>origen → destino",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backend",
+      "id": "BAC",
+      "nombre": "Workload backend",
       "tipo": "aplicacion",
       "nodos": [
         {
@@ -36,7 +45,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +58,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "SVD",
+      "a": "A",
+      "etiqueta": "certificado corto del workload",
+      "vista": "ide",
+      "interfaz": "Emisión de identidad",
+      "campos": "workload_id, certificado, vigencia",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La identidad se renueva antes de vencer",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "conexión entre cargas",
-      "vista": "principal",
+      "vista": "pol",
       "interfaz": "TLS desde una carga con identidad",
       "campos": "src_identity, dst_identity, port, environment",
       "clasificacion": "🔒 interno",
       "validacion": "El agente o la red obtiene una identidad confiable y la política efectiva; no acepta etiquetas del cliente.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +98,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "¿origen puede hablar con destino?",
+      "vista": "pol",
+      "interfaz": "Consulta de política",
+      "campos": "origen, destino, puerto",
+      "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "conexión permitida",
-      "vista": "principal",
+      "vista": "flu",
       "interfaz": "Conexión permitida con telemetría",
       "campos": "policy_id, src, dst, port, decision",
       "clasificacion": "🔒 interno",
       "validacion": "El backend autentica al servicio y autoriza la operación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +142,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "pol",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "flu",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El frontend intenta conectar (F01); si la política lo permite, se establece y se registra (F02)."
+      "id": "ide",
+      "titulo": "1. Cada workload recibe una identidad",
+      "texto": "Un certificado de vida corta ligado al workload, no a la dirección IP."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pol",
+      "titulo": "2. El enforcement decide por identidad",
+      "texto": "El punto de aplicación valida la identidad del origen y consulta la política origen → destino."
+    },
+    {
+      "id": "flu",
+      "titulo": "3. Solo pasa lo permitido",
+      "texto": "El tráfico permitido llega al backend; lo demás se descarta y se registra."
     }
   ]
 }

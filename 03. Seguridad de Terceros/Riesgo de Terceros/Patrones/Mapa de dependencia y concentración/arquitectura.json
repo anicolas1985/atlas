@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Inventario",
+      "id": "INV",
+      "nombre": "Inventario contractual",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Motor",
-      "tipo": "identidad",
+      "id": "MOT",
+      "nombre": "Motor de relaciones",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Motor de relaciones<br/>identificadores, relaciones"
+        },
+        {
+          "id": "SUB",
+          "nombre": "🔗 Subencargados y plataformas",
+          "forma": "datos"
+        },
+        {
+          "id": "CON",
+          "nombre": "⚠️ Detección de concentración",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "RIE",
       "nombre": "Gestión de riesgos",
-      "tipo": "aplicacion",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Gestión de riesgos<br/>dependencias y alternativas",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "ALT",
+          "nombre": "🛟 Alternativa con evidencia de prueba",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "importación de servicios",
-      "vista": "principal",
+      "vista": "imp",
       "interfaz": "Importación estructurada de servicios",
       "campos": "vendor_id, service_id, depends_on, criticality",
       "clasificacion": "🔒 interno",
       "validacion": "El motor verifica identificadores, relaciones y propietario; no asume independencia.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +85,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "SUB",
+      "etiqueta": "resolver subencargados",
+      "vista": "gra",
+      "interfaz": "Resolución de relaciones",
+      "campos": "vendor_id, depends_on",
+      "clasificacion": "🔒 interno",
+      "validacion": "No se asume independencia entre proveedores",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "SUB",
+      "a": "CON",
+      "etiqueta": "relaciones y plataformas comunes",
+      "vista": "gra",
+      "interfaz": "Cálculo de grafo",
+      "campos": "dependency_id, affected_services",
+      "clasificacion": "🔒 interno",
+      "validacion": "Dos proveedores sobre la misma plataforma se marcan como concentración",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "grafo y riesgo",
-      "vista": "principal",
+      "vista": "rie",
       "interfaz": "Grafo de dependencias y riesgo",
       "campos": "dependency_id, affected_services, alternative_status",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño confirma la dependencia y la recuperabilidad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "ALT",
+      "etiqueta": "exigir alternativa probada",
+      "vista": "rie",
+      "interfaz": "Consulta de alternativa",
+      "campos": "alternative_status, evidencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una alternativa sin prueba no cuenta",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "imp",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "rie",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El inventario alimenta el motor (F01) y el grafo llega a la gestión de riesgos (F02)."
+      "id": "imp",
+      "titulo": "1. Se importa el inventario contractual",
+      "texto": "Servicios, proveedores y relaciones, con identificador y propietario."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "gra",
+      "titulo": "2. Se construye el grafo",
+      "texto": "El motor une subencargados y plataformas y detecta quién cae junto."
+    },
+    {
+      "id": "rie",
+      "titulo": "3. Se evalúa la recuperabilidad",
+      "texto": "El dueño confirma cada dependencia y si existe alternativa con evidencia de prueba."
     }
   ]
 }

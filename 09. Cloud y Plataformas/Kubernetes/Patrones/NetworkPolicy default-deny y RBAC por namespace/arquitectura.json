@@ -7,7 +7,7 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "📦 Pod origen<br/>otro namespace",
+          "nombre": "📦 Pod de origen<br/>otro namespace",
           "forma": "actor"
         }
       ]
@@ -19,7 +19,12 @@
       "nodos": [
         {
           "id": "CNI",
-          "nombre": "🛡️ Aplicación de red (CNI)<br/>NetworkPolicy"
+          "nombre": "🛡️ Aplicación de red (CNI)<br/>NetworkPolicy default-deny"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Reglas permitidas explícitas",
+          "forma": "doc"
         }
       ]
     },
@@ -47,6 +52,11 @@
         {
           "id": "API",
           "nombre": "🔑 API del clúster<br/>autenticación y RBAC"
+        },
+        {
+          "id": "RB",
+          "nombre": "📜 Roles por namespace",
+          "forma": "doc"
         }
       ]
     },
@@ -70,11 +80,10 @@
       "a": "CNI",
       "etiqueta": "conexión hacia el pod destino",
       "vista": "red",
-      "interfaz": "Tráfico de red entre pods",
-      "campos": "origen, destino, puerto, protocolo",
+      "interfaz": "Conexión de red",
+      "campos": "origen, destino, puerto",
       "clasificacion": "🔒 dato de aplicación",
-      "validacion": "El CNI evalúa las políticas del namespace de destino; sin regla, descarta.",
-      "confidencial": false,
+      "validacion": "Se deniega lo no declarado",
       "stride": [
         {
           "categoria": "E",
@@ -95,7 +104,20 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "CNI",
+      "a": "POL",
+      "etiqueta": "consultar reglas permitidas",
+      "vista": "red",
+      "interfaz": "Evaluación de política",
+      "campos": "selectores, puertos",
+      "validacion": "Denegar por defecto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
@@ -103,11 +125,10 @@
       "a": "B",
       "etiqueta": "conexión permitida",
       "vista": "red",
-      "interfaz": "Tráfico de red entre pods",
-      "campos": "solo las conexiones con una regla explícita y con nombre",
+      "interfaz": "Conexión permitida",
+      "campos": "origen, puerto",
       "clasificacion": "🔒 dato de aplicación",
-      "validacion": "Reglas con nombre, mínimo puerto y origen; revisadas periódicamente.",
-      "confidencial": false,
+      "validacion": "Solo si hay una regla",
       "stride": [
         {
           "categoria": "E",
@@ -127,19 +148,19 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "U",
       "a": "API",
       "etiqueta": "petición de API",
-      "vista": "control",
-      "interfaz": "HTTPS · API de Kubernetes",
-      "campos": "verbo, recurso, namespace, identidad",
+      "vista": "ctl",
+      "interfaz": "Petición autenticada",
+      "campos": "identidad, verbo, recurso",
       "clasificacion": "🔒 identidad",
-      "validacion": "La API autentica y evalúa RBAC por namespace y verbo.",
-      "confidencial": true,
+      "validacion": "RBAC por namespace",
       "stride": [
         {
           "categoria": "E",
@@ -169,20 +190,32 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "API",
+      "a": "RB",
+      "etiqueta": "evaluar permisos",
+      "vista": "ctl",
+      "interfaz": "Evaluación RBAC",
+      "campos": "rol, namespace",
+      "validacion": "Sin rol no hay acceso",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "API",
       "a": "L",
       "etiqueta": "evento de auditoría",
-      "vista": "control",
-      "interfaz": "Canal de auditoría autorizado",
-      "campos": "timestamp (UTC), request_id, usuario, namespace, verbo, recurso, decisión, reason_code",
-      "clasificacion": "evento sin secretos",
-      "validacion": "Nunca valores de secretos ni tokens; verificar cobertura.",
-      "confidencial": false,
+      "vista": "aud",
       "tipo": "telemetria",
+      "interfaz": "Evento",
+      "campos": "identidad, verbo, resultado",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Se registra también la denegación",
       "stride": [
         {
           "categoria": "R",
@@ -194,19 +227,25 @@
           ],
           "caso": "V08"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
       "id": "red",
-      "titulo": "1. El plano de red",
-      "texto": "Un pod de otro namespace intenta conectar (F01). Sin una regla explícita, el CNI descarta la conexión; solo con una regla con nombre llega al destino (F02)."
+      "titulo": "1. Red: se niega por defecto",
+      "texto": "El pod de origen intenta conectarse; el CNI solo permite lo declarado."
     },
     {
-      "id": "control",
-      "titulo": "2. El plano de control",
-      "texto": "Un usuario o cuenta de servicio llama a la API (F03). RBAC decide por namespace y verbo, y la decisión se audita (F04)."
+      "id": "ctl",
+      "titulo": "2. Control: RBAC por namespace",
+      "texto": "El usuario o servicio llama a la API; los permisos valen solo en su namespace."
+    },
+    {
+      "id": "aud",
+      "titulo": "3. Se audita",
+      "texto": "Toda decisión de la API deja un evento de auditoría."
     }
   ]
 }

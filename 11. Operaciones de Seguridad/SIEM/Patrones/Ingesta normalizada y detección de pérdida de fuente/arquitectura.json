@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Agente",
+      "id": "AGE",
+      "nombre": "Agente de logs",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Colector",
-      "tipo": "identidad",
+      "id": "COL",
+      "nombre": "Colector y normalizador",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Colector y normalizador<br/>origen, esquema, reloj"
+        },
+        {
+          "id": "ESQ",
+          "nombre": "📐 Esquema común<br/>campos normalizados",
+          "forma": "doc"
+        },
+        {
+          "id": "LAT",
+          "nombre": "💓 Latido por fuente",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "SIEM",
+      "id": "SIE",
+      "nombre": "Motor SIEM",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Motor SIEM<br/>cobertura y latencia",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "SIL",
+          "nombre": "🔕 Alerta de fuente silenciosa",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "evento enviado",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Syslog TLS o HTTPS según la fuente",
       "campos": "event_id, source_id, event_time, action, src_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El colector autentica el origen, valida esquema y reloj; el normalizador conserva la referencia al evento original.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +85,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "ESQ",
+      "etiqueta": "normalizar al esquema",
+      "vista": "nor",
+      "interfaz": "Transformación",
+      "campos": "campos, tipos, hora",
+      "validacion": "Evento inválido va a cuarentena",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "LAT",
+      "etiqueta": "registrar latido",
+      "vista": "det",
+      "interfaz": "Seguimiento de fuente",
+      "campos": "source, último evento",
+      "validacion": "Sin latido en el plazo, alerta",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "evento normalizado",
-      "vista": "principal",
+      "vista": "nor",
       "interfaz": "Evento normalizado",
       "campos": "event_id, event_type, ingest_time, source_id",
       "clasificacion": "🔒 interno",
       "validacion": "El SIEM comprueba cobertura, latencia y duplicados, y alerta cuando falta una fuente.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +141,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "LAT",
+      "a": "SIL",
+      "etiqueta": "alerta de fuente silenciosa",
+      "vista": "det",
+      "interfaz": "Alerta",
+      "campos": "source, tiempo sin datos",
+      "validacion": "El silencio se trata como incidente",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "det",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El agente envía eventos (F01) y el SIEM los recibe y vigila la cobertura (F02)."
+      "id": "ing",
+      "titulo": "1. Los agentes envían eventos",
+      "texto": "Cada agente firma o autentica su envío."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "nor",
+      "titulo": "2. El colector normaliza",
+      "texto": "Convierte al esquema común; lo que no cumple se aísla."
+    },
+    {
+      "id": "det",
+      "titulo": "3. Se detecta la pérdida de una fuente",
+      "texto": "Si una fuente deja de enviar su latido, se alerta; el silencio no se confunde con normalidad."
     }
   ]
 }

@@ -1,31 +1,45 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Aplicación",
+      "id": "APZ",
+      "nombre": "Aplicación (workload)",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Aplicación (workload)<br/>pide una credencial"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Proveedor de identidad<br/>token de la carga de trabajo"
         }
       ]
     },
     {
-      "id": "DEC",
+      "id": "SEC",
       "nombre": "Gestor de secretos",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Gestor de secretos<br/>valida identidad, emite, revoca"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Rol de base de datos<br/>mínimo privilegio",
+          "forma": "doc"
+        },
+        {
+          "id": "LEA",
+          "nombre": "⏱️ Lease y revocación",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "DAT",
       "nombre": "Base de datos",
-      "tipo": "aplicacion",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
@@ -36,7 +50,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +63,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "IDP",
+      "a": "A",
+      "etiqueta": "token firmado de la carga",
+      "vista": "ide",
+      "interfaz": "Emisión de token",
+      "campos": "sub, aud, exp",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El gestor valida emisor, audiencia y vigencia",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de credencial",
-      "vista": "principal",
+      "vista": "ide",
       "interfaz": "Token firmado de la carga de trabajo",
       "campos": "assertion, role, audience, lease_request",
       "clasificacion": "🔒 confidencial",
       "validacion": "El gestor valida emisor, audiencia, vigencia y rol; no acepta identidades no declaradas.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +103,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "elegir el rol de la aplicación",
+      "vista": "emi",
+      "interfaz": "Consulta de rol",
+      "campos": "rol solicitado, aplicación",
+      "clasificacion": "🔒 interno",
+      "validacion": "El rol no puede exceder el mínimo definido",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "emisión y revocación",
-      "vista": "principal",
+      "vista": "emi",
       "interfaz": "Creación y revocación de credencial en la base",
       "campos": "lease_id, db_role, duration, revocation",
       "clasificacion": "🔒 confidencial",
       "validacion": "El gestor crea la credencial con permisos mínimos, la entrega con lease y la revoca al vencer.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +147,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "LEA",
+      "etiqueta": "registrar lease",
+      "vista": "rev",
+      "interfaz": "Evento programado",
+      "campos": "lease_id, duración",
+      "clasificacion": "🔒 interno",
+      "validacion": "El lease tiene duración máxima",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "LEA",
+      "a": "C",
+      "etiqueta": "revocar al vencer",
+      "vista": "rev",
+      "interfaz": "Revocación",
+      "campos": "db_user, sesiones",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se cierran las sesiones abiertas",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "emi",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +194,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "rev",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +227,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La aplicación se autentica y solicita (F01) y el gestor emite y revoca la credencial en la base (F02)."
+      "id": "ide",
+      "titulo": "1. La aplicación prueba su identidad",
+      "texto": "La carga de trabajo obtiene un token firmado y lo presenta al gestor de secretos."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "emi",
+      "titulo": "2. El gestor emite una credencial temporal",
+      "texto": "Valida emisor, audiencia y rol y crea en la base una credencial de mínimo privilegio con lease."
+    },
+    {
+      "id": "rev",
+      "titulo": "3. Se usa y se revoca al vencer",
+      "texto": "La aplicación se conecta por TLS; al vencer el lease el gestor revoca y cierra sesiones."
     }
   ]
 }

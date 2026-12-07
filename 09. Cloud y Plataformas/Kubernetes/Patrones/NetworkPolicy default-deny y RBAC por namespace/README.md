@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** el clúster es de un único equipo y aplicación sin datos sensibles (aun así conviene un mínimo), o el CNI instalado no aplica NetworkPolicy (la política se ignora en silencio).
 
-## El recorrido de una conexión y de una orden en el clúster
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** En un clúster compartido, un pod del equipo de marketing es comprometido. Por defecto, todos los pods se hablan entre sí: el atacante llega a la base de datos de pagos. Además, la cuenta de servicio con la que corría tenía permisos de administrador del clúster, y desde ahí lee los secretos de todos los namespaces.
 
 **La idea.** Cada namespace parte de «nada habla con nada» y se abren solo las conexiones necesarias, con nombre. Los permisos de API se dan por namespace y por verbo concreto, sin comodines ni administrador de clúster para cargas de trabajo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Red: se niega por defecto**
+
+El pod de origen intenta conectarse; el CNI solo permite lo declarado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph NSA["Namespace de origen<br/>&nbsp;"]
+  A(["📦 Pod de origen<br/>otro namespace"])
+ end
+ subgraph RED["Plano de red<br/>&nbsp;"]
+  CNI["🛡️ Aplicación de red (CNI)<br/>NetworkPolicy default-deny"]
+  POL[/"📜 Reglas permitidas explícitas"/]
+ end
+ subgraph NSB["Namespace protegido<br/>&nbsp;"]
+  B["⚙️ Pod destino"]
+ end
+ A -->|"F01 · conexión hacia el pod destino"| CNI
+ CNI -->|"F05 · consultar reglas permitidas"| POL
+ CNI -->|"F02 · conexión permitida"| B
+ style NSA fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RED fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style NSB fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Pod de origen → Aplicación de red (CNI) | Conexión de red | origen, destino, puerto | 🔒 dato de aplicación | Se deniega lo no declarado |
+| F05 | Aplicación de red (CNI) → Reglas permitidas explícitas | Evaluación de política | selectores, puertos | 🔒 interno | Denegar por defecto |
+| F02 | Aplicación de red (CNI) → Pod destino | Conexión permitida | origen, puerto | 🔒 dato de aplicación | Solo si hay una regla |
+
+**2. Control: RBAC por namespace**
+
+El usuario o servicio llama a la API; los permisos valen solo en su namespace.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CTL["Plano de control<br/>&nbsp;"]
+  U(["🧑‍💻 Usuario o cuenta de servicio"])
+  API["🔑 API del clúster<br/>autenticación y RBAC"]
+  RB[/"📜 Roles por namespace"/]
+ end
+ U -->|"F03 · petición de API 🔒"| API
+ API -->|"F06 · evaluar permisos"| RB
+ style CTL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F03 | Usuario o cuenta de servicio → API del clúster | Petición autenticada | identidad, verbo, recurso | 🔒 identidad | RBAC por namespace |
+| F06 | API del clúster → Roles por namespace | Evaluación RBAC | rol, namespace | 🔒 interno | Sin rol no hay acceso |
+
+**3. Se audita**
+
+Toda decisión de la API deja un evento de auditoría.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CTL["Plano de control<br/>&nbsp;"]
+  API["🔑 API del clúster<br/>autenticación y RBAC"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Registro de auditoría")]
+ end
+ API -.->|"F04 · evento de auditoría"| L
+ style CTL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | API del clúster → Registro de auditoría | Evento | identidad, verbo, resultado | evento sin secretos | Se registra también la denegación |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor A as 📦 Pod de origen<br/>otro namespace
+ participant CNI as 🛡️ Aplicación de red (CNI)<br/>NetworkPolicy default-deny
+ participant POL as 📜 Reglas permitidas explícitas
+ participant B as ⚙️ Pod destino
+ actor U as 🧑‍💻 Usuario o cuenta de servicio
+ participant API as 🔑 API del clúster<br/>autenticación y RBAC
+ participant RB as 📜 Roles por namespace
+ participant L as 📈 Registro de auditoría
+ rect rgb(224,242,254)
+ Note over A,B: 1. Red: se niega por defecto
+ A->>CNI: F01 · conexión hacia el pod destino
+ CNI->>POL: F05 · consultar reglas permitidas
+ CNI->>B: F02 · conexión permitida
+ end
+ rect rgb(236,253,245)
+ Note over U,RB: 2. Control: RBAC por namespace
+ U->>API: F03 · petición de API 🔒
+ API->>RB: F06 · evaluar permisos
+ end
+ rect rgb(255,244,229)
+ Note over API,L: 3. Se audita
+ API-->>L: F04 · evento de auditoría
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -149,102 +285,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. El plano de red (qué pod habla con cuál) y el plano de control (quién puede hacer qué en la API) se tratan por separado.
-
-<!-- atlas:arquitectura -->
-**1. El plano de red**
-
-Un pod de otro namespace intenta conectar (F01). Sin una regla explícita, el CNI descarta la conexión; solo con una regla con nombre llega al destino (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph NSA["Namespace de origen<br/>&nbsp;"]
-  A(["📦 Pod origen<br/>otro namespace"])
- end
- subgraph RED["Plano de red<br/>&nbsp;"]
-  CNI["🛡️ Aplicación de red (CNI)<br/>NetworkPolicy"]
- end
- subgraph NSB["Namespace protegido<br/>&nbsp;"]
-  B["⚙️ Pod destino"]
- end
- A -->|"F01 · conexión hacia el pod destino"| CNI
- CNI -->|"F02 · conexión permitida"| B
- style NSA fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style RED fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
- style NSB fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Pod origen → Aplicación de red (CNI) | Tráfico de red entre pods | origen, destino, puerto, protocolo | 🔒 dato de aplicación | El CNI evalúa las políticas del namespace de destino; sin regla, descarta. |
-| F02 | Aplicación de red (CNI) → Pod destino | Tráfico de red entre pods | solo las conexiones con una regla explícita y con nombre | 🔒 dato de aplicación | Reglas con nombre, mínimo puerto y origen; revisadas periódicamente. |
-
-**2. El plano de control**
-
-Un usuario o cuenta de servicio llama a la API (F03). RBAC decide por namespace y verbo, y la decisión se audita (F04).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph CTL["Plano de control<br/>&nbsp;"]
-  U(["🧑‍💻 Usuario o cuenta de servicio"])
-  API["🔑 API del clúster<br/>autenticación y RBAC"]
- end
- subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
-  L[("📈 Registro de auditoría")]
- end
- U -->|"F03 · petición de API 🔒"| API
- API -.->|"F04 · evento de auditoría"| L
- style CTL fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F03 | Usuario o cuenta de servicio → API del clúster | HTTPS · API de Kubernetes | verbo, recurso, namespace, identidad | 🔒 identidad | La API autentica y evalúa RBAC por namespace y verbo. |
-| F04 | API del clúster → Registro de auditoría | Canal de auditoría autorizado | timestamp (UTC), request_id, usuario, namespace, verbo, recurso, decisión, reason_code | evento sin secretos | Nunca valores de secretos ni tokens; verificar cobertura. |
-
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Pod origen (otro namespace)
- participant CNI as Aplicación de red (CNI)
- participant B as Pod destino
- participant U as Usuario o cuenta de servicio
- participant API as API del clúster
- participant L as Registro de auditoría
- A->>CNI: F01 conexión hacia el pod destino
- CNI->>CNI: Evaluar NetworkPolicy del namespace
- alt Sin regla que permita
- CNI-->>A: Conexión descartada
- else Regla explícita
- CNI->>B: F02 conexión permitida
- end
- U->>API: F03 petición de API
- API->>API: Autenticar y evaluar RBAC del namespace
- alt Verbo o recurso no permitido
- API-->>U: 403
- else Permitido
- API-->>U: Resultado
- end
- API->>L: F04 evento de auditoría
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -269,10 +309,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Pod origen → Aplicación de red (CNI) | Tráfico de red entre pods | origen, destino, puerto, protocolo | 🔒 dato de aplicación | El CNI evalúa las políticas del namespace de destino; sin regla, descarta. |
-| F02 | Aplicación de red (CNI) → Pod destino | Tráfico de red entre pods | solo las conexiones con una regla explícita y con nombre | 🔒 dato de aplicación | Reglas con nombre, mínimo puerto y origen; revisadas periódicamente. |
-| F03 | Usuario o cuenta de servicio → API del clúster | HTTPS · API de Kubernetes | verbo, recurso, namespace, identidad | 🔒 identidad | La API autentica y evalúa RBAC por namespace y verbo. |
-| F04 | API del clúster → Registro de auditoría | Canal de auditoría autorizado | timestamp (UTC), request_id, usuario, namespace, verbo, recurso, decisión, reason_code | evento sin secretos | Nunca valores de secretos ni tokens; verificar cobertura. |
+| F01 | Pod de origen → Aplicación de red (CNI) | Conexión de red | origen, destino, puerto | 🔒 dato de aplicación | Se deniega lo no declarado |
+| F05 | Aplicación de red (CNI) → Reglas permitidas explícitas | Evaluación de política | selectores, puertos | 🔒 interno | Denegar por defecto |
+| F02 | Aplicación de red (CNI) → Pod destino | Conexión permitida | origen, puerto | 🔒 dato de aplicación | Solo si hay una regla |
+| F03 | Usuario o cuenta de servicio → API del clúster | Petición autenticada | identidad, verbo, recurso | 🔒 identidad | RBAC por namespace |
+| F06 | API del clúster → Roles por namespace | Evaluación RBAC | rol, namespace | 🔒 interno | Sin rol no hay acceso |
+| F04 | API del clúster → Registro de auditoría | Evento | identidad, verbo, resultado | evento sin secretos | Se registra también la denegación |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de política de red de denegación por defecto (los valores son ficticios):

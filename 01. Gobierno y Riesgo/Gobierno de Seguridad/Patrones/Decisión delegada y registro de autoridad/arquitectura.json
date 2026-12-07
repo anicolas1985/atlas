@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Secretaría",
+      "id": "SEC",
+      "nombre": "Secretaría de gobierno",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,53 +12,72 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Comité",
-      "tipo": "identidad",
+      "id": "COM",
+      "nombre": "Comité con mandato",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Comité con mandato<br/>mandato, vigencia, quórum"
+        },
+        {
+          "id": "MAN",
+          "nombre": "📜 Mandato y delegaciones<br/>vigencia y quórum",
+          "forma": "doc"
+        },
+        {
+          "id": "CI",
+          "nombre": "⚠️ Declaración de conflicto de interés",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Registro",
-      "tipo": "aplicacion",
+      "id": "REG",
+      "nombre": "Registro de decisiones",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Registro de decisiones<br/>acta versionada",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "REV",
+          "nombre": "⏱️ Agenda de revisión",
+          "forma": "decision"
         }
       ]
     }
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "MAN",
+      "etiqueta": "cotejar mandato y vigencia",
+      "vista": "exp",
+      "interfaz": "Consulta de mandato",
+      "campos": "authority_ref, vigencia, quórum",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una delegación vencida o sin quórum",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "expediente",
-      "vista": "principal",
+      "vista": "exp",
       "interfaz": "Expediente y flujo de aprobación",
       "campos": "decision_id, scope, authority_ref, risk_ref",
       "clasificacion": "🔒 interno",
       "validacion": "La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +97,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CI",
+      "etiqueta": "declarar conflictos",
+      "vista": "dec",
+      "interfaz": "Declaración",
+      "campos": "miembro, conflicto, abstención",
+      "clasificacion": "🔒 interno",
+      "validacion": "El miembro conflictuado no vota",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "acta",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Acta versionada con control de acceso",
       "campos": "decision_id, status, owner, review_date",
       "clasificacion": "🔒 interno",
       "validacion": "El custodio comprueba que los aprobadores estén autorizados y preserva la versión.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "REV",
+      "etiqueta": "fijar fecha de revisión",
+      "vista": "acta",
+      "interfaz": "Evento programado",
+      "campos": "decision_id, review_date",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una decisión sin fecha de revisión se rechaza",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "acta",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La secretaría presenta el expediente (F01) y el comité decide y registra (F02)."
+      "id": "exp",
+      "titulo": "1. El expediente llega al comité",
+      "texto": "La secretaría arma el expediente con el alcance y el riesgo; coteja mandato, delegación, vigencia y quórum."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. El comité decide con mandato",
+      "texto": "Cada miembro declara conflictos y la decisión la toma el rol que el mandato define."
+    },
+    {
+      "id": "acta",
+      "titulo": "3. El acta queda versionada y revisable",
+      "texto": "La decisión se registra con responsable y fecha de revisión."
     }
   ]
 }

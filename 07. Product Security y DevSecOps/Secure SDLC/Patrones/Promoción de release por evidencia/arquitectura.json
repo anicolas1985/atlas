@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Código y build",
+      "id": "COD",
+      "nombre": "Repositorio de código",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,40 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Política",
-      "tipo": "identidad",
+      "id": "PIP",
+      "nombre": "Pipeline y motor de política",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Pipeline y motor de política<br/>digest, resultados, excepciones"
+        },
+        {
+          "id": "EVI",
+          "nombre": "📎 Evidencia de la release<br/>pruebas · SBOM · firma",
+          "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política de promoción",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Despliegue",
+      "id": "DES",
+      "nombre": "Entornos de despliegue",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Entorno de despliegue<br/>solo el digest decidido",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobación por riesgo"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +60,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "evidencia de build y pruebas",
-      "vista": "principal",
+      "vista": "con",
       "interfaz": "Evento Git y artefactos de prueba",
       "campos": "commit, build_id, test_ref, artifact_digest",
       "clasificacion": "🔒 interno",
       "validacion": "El pipeline verifica identidad, digest, resultados requeridos y excepciones vigentes.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +84,55 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "EVI",
+      "etiqueta": "adjuntar evidencia",
+      "vista": "con",
+      "interfaz": "Publicación de evidencia",
+      "campos": "pruebas, sbom, firma",
+      "validacion": "La evidencia se asocia al digest del artefacto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "evaluar con política",
+      "vista": "eva",
+      "interfaz": "Evaluación de política",
+      "campos": "evidencia, destino",
+      "validacion": "Denegar por defecto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "POL",
+      "a": "APR",
+      "etiqueta": "solicitar aprobación si el riesgo lo exige",
+      "vista": "pro",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "release, riesgo",
+      "validacion": "Un rol distinto al del autor",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "despliegue por digest",
-      "vista": "principal",
+      "vista": "pro",
       "interfaz": "API de despliegue por digest",
       "campos": "release_id, digest, decision, policy_version",
       "clasificacion": "🔒 confidencial",
       "validacion": "El desplegador verifica que el digest promovido coincide con el evaluado.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +152,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eva",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +175,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "pro",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +208,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El pipeline reúne la evidencia del build (F01) y decide la promoción (F02) por el digest exacto."
+      "id": "con",
+      "titulo": "1. Se construye y se reúne la evidencia",
+      "texto": "El pipeline produce el artefacto y adjunta pruebas, SBOM y firma."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. Se evalúa la política",
+      "texto": "El motor compara la evidencia con la política del entorno de destino."
+    },
+    {
+      "id": "pro",
+      "titulo": "3. Se promueve o se bloquea",
+      "texto": "Si cumple, se promueve; si el riesgo lo exige, se pide aprobación."
     }
   ]
 }

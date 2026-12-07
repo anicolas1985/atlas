@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** el proceso puede interrumpirse sin consecuencias.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Falla el sistema de cobro y el área de ventas no sabe cuánto puede esperar el negocio ni qué hacer mientras tanto. Improvisan cobros manuales sin registro. Al restaurar el sistema, hay miles de transacciones imposibles de conciliar.
 
 **La idea.** El dueño del proceso documenta, con un análisis de impacto, cuánto tolera una interrupción, de qué depende y cuál es el procedimiento alternativo. Al declarar la interrupción, el coordinador activa el modo degradado con límites y registra el tiempo y el impacto. El procedimiento se ejercita antes de necesitarlo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se declara la interrupción**
+
+El dueño del proceso indica el impacto y el plazo tolerable.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Dueño de proceso<br/>&nbsp;"]
+  A["🧑‍💼 Dueño de proceso<br/>conoce el impacto"]
+ end
+ subgraph COO["Coordinación de continuidad<br/>&nbsp;"]
+  B["🛡️ Coordinador de continuidad"]
+ end
+ A -->|"F01 · declaración de interrupción"| B
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Dueño de proceso → Coordinador de continuidad | Análisis de impacto y declaración | process_id, dependency, impact, outage_ref | 🔒 interno | El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado. |
+| F03 | Coordinador de continuidad → Dueño de proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se activa el modo degradado**
+
+El coordinador consulta el BIA y activa el procedimiento correspondiente.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COO["Coordinación de continuidad<br/>&nbsp;"]
+  B["🛡️ Coordinador de continuidad"]
+  BIA[("📊 BIA: tolerancia y dependencias")]
+  PRO[/"📘 Procedimiento degradado"/]
+ end
+ B -->|"F05 · consultar tolerancia y dependencias"| BIA
+ B -->|"F06 · seleccionar procedimiento"| PRO
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Coordinador de continuidad → BIA: tolerancia y dependencias | Consulta de BIA | proceso, RTO | 🔒 interno | La decisión usa el BIA vigente |
+| F06 | Coordinador de continuidad → Procedimiento degradado | Selección | procedimiento | 🔒 interno | Se ensaya antes de necesitarlo |
+
+**3. Se opera y se retorna**
+
+El equipo opera con funciones reducidas y el retorno a normal se registra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COO["Coordinación de continuidad<br/>&nbsp;"]
+  B["🛡️ Coordinador de continuidad"]
+ end
+ subgraph EQU["Operación<br/>&nbsp;"]
+  C["🧑‍🔧 Equipo en modo degradado"]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · activación del modo degradado"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQU fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Coordinador de continuidad → Equipo en modo degradado | Activación del modo degradado | process_id, plan_ref, mode, start_at | 🔒 interno | El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto. |
+| F04 | Coordinador de continuidad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 🧑‍💼 Dueño de proceso<br/>conoce el impacto
+ participant B as 🛡️ Coordinador de continuidad
+ participant BIA as 📊 BIA: tolerancia y dependencias
+ participant PRO as 📘 Procedimiento degradado
+ participant C as 🧑‍🔧 Equipo en modo degradado
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se declara la interrupción
+ A->>B: F01 · declaración de interrupción
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,PRO: 2. Se activa el modo degradado
+ B->>BIA: F05 · consultar tolerancia y dependencias
+ B->>PRO: F06 · seleccionar procedimiento
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se opera y se retorna
+ B->>C: F02 · activación del modo degradado
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dueño declara la interrupción (F01) y el equipo opera en modo degradado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dueño de proceso<br/>&nbsp;"]
-  A["👤 Dueño de proceso<br/>conoce el impacto"]
- end
- subgraph DEC["Coordinador<br/>&nbsp;"]
-  B["🛡️ Coordinador de continuidad<br/>tolerancia, dependencia, procedimiento"]
- end
- subgraph DST["Equipo<br/>&nbsp;"]
-  C[("⚙️ Equipo de operación<br/>opera en modo degradado")]
- end
- A -->|"F01 · declaración de interrupción"| B
- B -->|"F02 · activación del modo degradado"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño de proceso → Coordinador de continuidad | Análisis de impacto y declaración | process_id, dependency, impact, outage_ref | 🔒 interno | El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado. |
-| F02 | Coordinador de continuidad → Equipo de operación | Activación del modo degradado | process_id, plan_ref, mode, start_at | 🔒 interno | El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto. |
-| F03 | Coordinador de continuidad → Dueño de proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Coordinador<br/>&nbsp;"]
-  B["🛡️ Coordinador de continuidad<br/>tolerancia, dependencia, procedimiento"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Coordinador de continuidad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dueño de proceso
- participant B as Coordinador de continuidad
- participant C as Equipo de operación
- participant L as Registro protegido
- A->>B: F01 análisis de impacto y declaración de interrupción
- B->>B: Verificar tolerancia, dependencia y procedimiento alternativo autorizado
- alt Autorizado
- B->>C: F02 activación del modo degradado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +286,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Dueño de proceso → Coordinador de continuidad | Análisis de impacto y declaración | process_id, dependency, impact, outage_ref | 🔒 interno | El coordinador verifica la tolerancia, la dependencia y el procedimiento alternativo autorizado. |
-| F02 | Coordinador de continuidad → Equipo de operación | Activación del modo degradado | process_id, plan_ref, mode, start_at | 🔒 interno | El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto. |
+| F05 | Coordinador de continuidad → BIA: tolerancia y dependencias | Consulta de BIA | proceso, RTO | 🔒 interno | La decisión usa el BIA vigente |
+| F06 | Coordinador de continuidad → Procedimiento degradado | Selección | procedimiento | 🔒 interno | Se ensaya antes de necesitarlo |
+| F02 | Coordinador de continuidad → Equipo en modo degradado | Activación del modo degradado | process_id, plan_ref, mode, start_at | 🔒 interno | El equipo valida la operación mínima y sus límites; registra el tiempo y el impacto. |
 | F03 | Coordinador de continuidad → Dueño de proceso | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Coordinador de continuidad → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

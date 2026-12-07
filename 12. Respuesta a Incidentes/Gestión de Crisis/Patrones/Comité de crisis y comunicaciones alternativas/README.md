@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** la organización es muy pequeña y las decisiones las toma una sola persona.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un ataque inutiliza el correo corporativo. El comité intenta coordinarse por el mismo correo, no puede, y cada área comunica por su cuenta: un mensaje a clientes contradice el de otra área, y un portavoz declara un dato que Legal no había validado.
 
 **La idea.** El comité se activa con criterios aprobados, con roles y autoridad definidos. Decide con un informe de situación controlado y comunica por un canal alternativo previamente acordado. Todo mensaje externo lo autoriza la función responsable y se registra su versión.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se activa el comité**
+
+El coordinador informa la situación y el comité asume roles.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Coordinación del incidente<br/>&nbsp;"]
+  A["👤 Coordinador de incidente<br/>informa la situación"]
+ end
+ subgraph COM["Comité de crisis<br/>&nbsp;"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
+ end
+ A -->|"F01 · informe de situación"| B
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Coordinador de incidente → Comité de crisis | Informe de situación controlado | crisis_id, incident_ref, impact, decision_needed | 🔒 interno | El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje. |
+| F03 | Comité de crisis → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se valida el mensaje**
+
+Un solo mensaje validado por quien tiene autoridad, por un canal que no depende de lo comprometido.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COM["Comité de crisis<br/>&nbsp;"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
+  MSG[/"📝 Mensaje validado"/]
+  CAN{{"📡 Canal alterno fuera de banda"}}
+ end
+ B -->|"F05 · redactar y validar mensaje"| MSG
+ B -->|"F06 · usar canal alterno"| CAN
+ style COM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Comité de crisis → Mensaje validado | Aprobación | mensaje, aprobador | 🔒 interno | Nada sale sin validación |
+| F06 | Comité de crisis → Canal alterno fuera de banda | Selección de canal | canal, destinatarios | 🔒 interno | El canal no depende de la infraestructura afectada |
+
+**3. Se comunica y se registra**
+
+Solo reciben información las partes autorizadas; cada comunicación queda registrada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COM["Comité de crisis<br/>&nbsp;"]
+  B["🛡️ Comité de crisis<br/>activación y roles"]
+ end
+ subgraph PAR["Partes interesadas<br/>&nbsp;"]
+  C["📣 Partes interesadas autorizadas"]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · comunicaciones y decisiones"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style COM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style PAR fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Comité de crisis → Partes interesadas autorizadas | Comunicaciones y decisiones | crisis_id, decision, message_ref, recipient_group | 🔒 interno | El canal confirma destinatarios y recepción; se registra la versión del mensaje. |
+| F04 | Comité de crisis → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟫 Terceros · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Coordinador de incidente<br/>informa la situación
+ participant B as 🛡️ Comité de crisis<br/>activación y roles
+ participant MSG as 📝 Mensaje validado
+ participant CAN as 📡 Canal alterno fuera de banda
+ participant C as 📣 Partes interesadas autorizadas
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se activa el comité
+ A->>B: F01 · informe de situación
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,CAN: 2. Se valida el mensaje
+ B->>MSG: F05 · redactar y validar mensaje
+ B->>CAN: F06 · usar canal alterno
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se comunica y se registra
+ B->>C: F02 · comunicaciones y decisiones
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +264,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El coordinador informa (F01) y el comité comunica y decide (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Coordinador<br/>&nbsp;"]
-  A["👤 Coordinador de incidente<br/>informa la situación"]
- end
- subgraph DEC["Comité<br/>&nbsp;"]
-  B["🛡️ Comité de crisis<br/>activación, roles, mensaje validado"]
- end
- subgraph DST["Partes interesadas<br/>&nbsp;"]
-  C[("⚙️ Partes interesadas autorizadas<br/>reciben mensajes autorizados")]
- end
- A -->|"F01 · informe de situación"| B
- B -->|"F02 · comunicaciones y decisiones"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Coordinador de incidente → Comité de crisis | Informe de situación controlado | crisis_id, incident_ref, impact, decision_needed | 🔒 interno | El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje. |
-| F02 | Comité de crisis → Partes interesadas autorizadas | Comunicaciones y decisiones | crisis_id, decision, message_ref, recipient_group | 🔒 interno | El canal confirma destinatarios y recepción; se registra la versión del mensaje. |
-| F03 | Comité de crisis → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Comité<br/>&nbsp;"]
-  B["🛡️ Comité de crisis<br/>activación, roles, mensaje validado"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Comité de crisis → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Coordinador de incidente
- participant B as Comité de crisis
- participant C as Partes interesadas autorizadas
- participant L as Registro protegido
- A->>B: F01 informe de situación controlado
- B->>B: Verificar criterios de activación, roles y autoridad, validar el mensaje
- alt Autorizado
- B->>C: F02 comunicación y decisiones
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -243,6 +288,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Coordinador de incidente → Comité de crisis | Informe de situación controlado | crisis_id, incident_ref, impact, decision_needed | 🔒 interno | El comité verifica los criterios de activación, los roles y la autoridad; Legal valida el mensaje. |
+| F05 | Comité de crisis → Mensaje validado | Aprobación | mensaje, aprobador | 🔒 interno | Nada sale sin validación |
+| F06 | Comité de crisis → Canal alterno fuera de banda | Selección de canal | canal, destinatarios | 🔒 interno | El canal no depende de la infraestructura afectada |
 | F02 | Comité de crisis → Partes interesadas autorizadas | Comunicaciones y decisiones | crisis_id, decision, message_ref, recipient_group | 🔒 interno | El canal confirma destinatarios y recepción; se registra la versión del mensaje. |
 | F03 | Comité de crisis → Coordinador de incidente | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Comité de crisis → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

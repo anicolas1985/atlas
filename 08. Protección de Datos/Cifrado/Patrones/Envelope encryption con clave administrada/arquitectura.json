@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "APL",
       "nombre": "Aplicación",
-      "tipo": "no_confiable",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Aplicación<br/>maneja datos en claro"
+        },
+        {
+          "id": "AEA",
+          "nombre": "🔐 Biblioteca AEAD<br/>AES-GCM",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "KMS y biblioteca",
+      "id": "KMS",
+      "nombre": "KMS y claves",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ KMS y biblioteca AEAD<br/>identidad, propósito, nonce"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Almacenamiento",
-      "tipo": "aplicacion",
-      "nodos": [
+        },
         {
-          "id": "C",
-          "nombre": "⚙️ Almacenamiento<br/>guarda solo cifrado",
+          "id": "KEK",
+          "nombre": "🗝️ Clave maestra KEK<br/>no sale del KMS",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "ALM",
+      "nombre": "Almacenamiento",
+      "tipo": "datos",
       "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Almacenamiento<br/>guarda solo cifrado",
+          "forma": "datos"
+        },
+        {
+          "id": "DEK",
+          "nombre": "📦 Clave de datos cifrada",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "operación criptográfica",
-      "vista": "principal",
+      "vista": "env",
       "interfaz": "API criptográfica autenticada",
       "campos": "key_ref, context, plaintext_ref, operation",
       "clasificacion": "🔒 interno",
       "validacion": "El servicio de claves valida identidad y propósito; la aplicación usa un nonce único y datos asociados coherentes.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +85,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "A",
+      "a": "AEA",
+      "etiqueta": "cifrar con la clave de datos",
+      "vista": "cif",
+      "interfaz": "Cifrado local",
+      "campos": "plaintext, DEK, nonce",
+      "validacion": "Nonce único por mensaje",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "KEK",
+      "etiqueta": "envolver con la clave maestra",
+      "vista": "env",
+      "interfaz": "Operación de KMS",
+      "campos": "DEK, contexto",
+      "validacion": "La clave maestra no se exporta",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "objeto cifrado",
-      "vista": "principal",
+      "vista": "alm",
       "interfaz": "Objeto cifrado",
       "campos": "ciphertext, encrypted_dek, nonce, aad_ref, key_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El consumidor verifica la autenticidad antes de usar el dato en claro y no persiste la clave de datos en claro.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +141,31 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "DEK",
+      "etiqueta": "guardar la clave envuelta",
+      "vista": "alm",
+      "interfaz": "Almacenamiento",
+      "campos": "dek_cifrada, ciphertext",
+      "validacion": "Nunca se guarda la clave en claro",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "env",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "alm",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La aplicación pide cifrar (F01) y el objeto cifrado se almacena (F02)."
+      "id": "cif",
+      "titulo": "1. La aplicación cifra con una clave de datos",
+      "texto": "Pide una clave de datos al KMS y cifra localmente con AEAD."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "env",
+      "titulo": "2. La clave de datos se envuelve",
+      "texto": "El KMS cifra la clave de datos con la clave maestra; la clave maestra nunca sale."
+    },
+    {
+      "id": "alm",
+      "titulo": "3. Se guarda el dato cifrado y su clave envuelta",
+      "texto": "Al leer, se pide al KMS descifrar la clave de datos con autorización y registro."
     }
   ]
 }

@@ -1,9 +1,9 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Fuente",
-      "tipo": "no_confiable",
+      "id": "FUE",
+      "nombre": "Fuente de inteligencia autorizada",
+      "tipo": "terceros",
       "nodos": [
         {
           "id": "A",
@@ -12,33 +12,41 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Curación",
-      "tipo": "identidad",
+      "id": "CTI",
+      "nombre": "Curación CTI",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Curación CTI<br/>origen, vigencia, licencia"
+        },
+        {
+          "id": "PRO",
+          "nombre": "🧾 Procedencia y confianza",
+          "forma": "doc"
+        },
+        {
+          "id": "EXP",
+          "nombre": "⏳ Expiración del indicador",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Herramienta defensiva",
+      "id": "DEF",
+      "nombre": "SIEM o herramienta defensiva",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ SIEM o herramienta defensiva<br/>respeta el TTL",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "FAL",
+          "nombre": "🧯 Retroalimentación de falsos positivos",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "indicadores de la fuente",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "STIX 2.1 o TAXII según la fuente",
       "campos": "type, pattern, valid_from, confidence",
       "clasificacion": "🔒 interno",
       "validacion": "El analista comprueba origen, vigencia, contexto, autorización de redistribución y confianza.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +85,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "PRO",
+      "etiqueta": "registrar procedencia",
+      "vista": "cur",
+      "interfaz": "Registro",
+      "campos": "fuente, confianza",
+      "validacion": "Sin procedencia no se publica",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "EXP",
+      "etiqueta": "fijar expiración",
+      "vista": "cur",
+      "interfaz": "Evento programado",
+      "campos": "ioc, vencimiento",
+      "validacion": "Todo indicador expira",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "indicador curado",
-      "vista": "principal",
+      "vista": "apl",
       "interfaz": "Indicador curado",
       "campos": "indicator_ref, action, valid_until, source_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El consumidor respeta la vigencia y la política; no convierte confianza en certeza.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "FAL",
+      "etiqueta": "reportar falso positivo",
+      "vista": "apl",
+      "interfaz": "Retroalimentación",
+      "campos": "ioc, caso",
+      "validacion": "El indicador se revisa o se retira",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "apl",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La fuente entrega indicadores (F01) y la herramienta recibe los curados (F02)."
+      "id": "rec",
+      "titulo": "1. Se recibe el indicador de una fuente autorizada",
+      "texto": "Con su procedencia y un nivel de confianza."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cur",
+      "titulo": "2. Se cura y se le pone fecha de expiración",
+      "texto": "El analista contrasta, asigna confianza y expiración."
+    },
+    {
+      "id": "apl",
+      "titulo": "3. Se aplica y se retira",
+      "texto": "La herramienta defensiva lo usa mientras sea válido; los falsos positivos vuelven a la curación."
     }
   ]
 }

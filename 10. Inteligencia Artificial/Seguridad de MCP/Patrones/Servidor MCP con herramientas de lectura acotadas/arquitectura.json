@@ -2,44 +2,50 @@
   "zonas": [
     {
       "id": "CLI",
-      "nombre": "Cliente",
-      "tipo": "borde",
+      "nombre": "Cliente MCP",
+      "tipo": "no_confiable",
       "nodos": [
         {
-          "id": "C",
-          "nombre": "🤖 Cliente MCP<br/>asistente de IA",
-          "forma": "actor"
+          "id": "A",
+          "nombre": "🤖 Cliente MCP<br/>asistente de IA"
         }
       ]
     },
     {
       "id": "SRV",
       "nombre": "Servidor MCP",
-      "tipo": "aplicacion",
+      "tipo": "borde",
       "nodos": [
         {
-          "id": "S",
+          "id": "B",
           "nombre": "🧰 Servidor MCP<br/>solo lectura, recurso acotado"
+        },
+        {
+          "id": "CAT",
+          "nombre": "🧰 Catálogo de herramientas<br/>solo lectura",
+          "forma": "doc"
+        },
+        {
+          "id": "VAL",
+          "nombre": "📐 Validación de argumentos",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "REP",
-      "nombre": "Repositorio",
-      "tipo": "no_confiable",
+      "id": "REC",
+      "nombre": "Recursos permitidos",
+      "tipo": "datos",
       "nodos": [
         {
-          "id": "R",
-          "nombre": "📁 Repositorio permitido<br/>su contenido es dato no confiable",
-          "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Observabilidad segregada",
-      "tipo": "observabilidad",
-      "nodos": [
+          "id": "C",
+          "nombre": "📁 Repositorio permitido<br/>contenido no confiable"
+        },
+        {
+          "id": "LIS",
+          "nombre": "📋 Lista de rutas permitidas",
+          "forma": "doc"
+        },
         {
           "id": "L",
           "nombre": "📈 Registro protegido",
@@ -50,16 +56,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "CAT",
+      "etiqueta": "listar herramientas",
+      "vista": "des",
+      "interfaz": "Descubrimiento",
+      "campos": "nombre, esquema",
+      "validacion": "Solo herramientas de lectura",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
-      "de": "C",
-      "a": "S",
+      "de": "A",
+      "a": "B",
       "etiqueta": "tools/call",
-      "vista": "llamada",
+      "vista": "inv",
       "interfaz": "JSON-RPC tools/call sobre transporte autenticado",
       "campos": "name, arguments.resource_id, request_id",
       "clasificacion": "🔒 identidad",
       "validacion": "El cliente verifica que el servidor esté en la lista; el servidor valida esquema, identidad y recurso.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -88,19 +105,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "VAL",
+      "etiqueta": "validar argumentos",
+      "vista": "inv",
+      "interfaz": "Validación",
+      "campos": "ruta, parámetros",
+      "validacion": "Se rechaza una ruta fuera de la lista",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "LIS",
+      "etiqueta": "consultar rutas permitidas",
+      "vista": "inv",
+      "interfaz": "Consulta de lista",
+      "campos": "ruta",
+      "validacion": "Denegar por defecto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
-      "de": "S",
-      "a": "R",
+      "de": "B",
+      "a": "C",
       "etiqueta": "lectura del recurso",
-      "vista": "llamada",
+      "vista": "lec",
       "interfaz": "API de lectura del recurso con identidad delegada",
       "campos": "resource_id, acción de lectura, identidad delegada del servidor",
       "clasificacion": "🔒 identidad",
       "validacion": "El repositorio aplica su propia ACL; el servidor no reenvía el token del cliente.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -112,19 +153,19 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
-      "de": "S",
-      "a": "C",
+      "de": "B",
+      "a": "A",
       "etiqueta": "contenido o rechazo",
-      "vista": "llamada",
+      "vista": "inv",
       "interfaz": "Respuesta del mismo proceso autorizado",
       "campos": "contenido acotado marcado como dato, correlation_id, decisión",
       "clasificacion": "🔒 dato no confiable",
       "validacion": "El contenido no se interpreta como instrucción; tamaño acotado; un error no se toma como autorización.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -145,20 +186,20 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F04",
-      "de": "S",
+      "de": "B",
       "a": "L",
       "etiqueta": "evento sin contenido",
-      "vista": "telemetria",
+      "vista": "lec",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría autorizado",
       "campos": "timestamp (UTC), request_id, client_id, herramienta, referencia del recurso, decisión, reason_code, policy_version",
       "clasificacion": "evento sin secretos",
       "validacion": "Nunca el contenido del documento ni tokens; verificar cobertura e integridad.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -169,19 +210,25 @@
           ],
           "caso": "V08"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "llamada",
-      "titulo": "1. La llamada a la herramienta",
-      "texto": "El cliente solo habla con servidores de la lista (F01). El servidor valida la llamada y lee con su propia identidad (F02); la respuesta vuelve acotada y marcada como dato (F03)."
+      "id": "des",
+      "titulo": "1. El cliente descubre las herramientas",
+      "texto": "El servidor expone solo herramientas de lectura con esquema."
     },
     {
-      "id": "telemetria",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento con la herramienta y la referencia al recurso, sin el contenido (F04)."
+      "id": "inv",
+      "titulo": "2. El cliente invoca una herramienta",
+      "texto": "Los argumentos se validan contra el esquema y la lista de rutas permitidas."
+    },
+    {
+      "id": "lec",
+      "titulo": "3. Se lee solo lo permitido",
+      "texto": "El servidor accede únicamente al repositorio autorizado y devuelve contenido limitado."
     }
   ]
 }

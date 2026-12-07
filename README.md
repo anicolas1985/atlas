@@ -19,7 +19,7 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 - Marcos: NIST SP 800-53 Rev. 5 (contrastado con el catálogo OSCAL 5.2.0) y OWASP API Security 2023 donde aplica. OWASP LLM Top 10 no está contrastado.
 - Todo es **propuesto, con datos sintéticos y sin pruebas ejecutadas** en entornos reales; los valores recomendados son criterio de ingeniería, no medición.
 - Los diagramas Mermaid se generan desde JSON (`.atlas/visual/`) y se verificaron con un renderizador local; el render en GitHub no se ha comprobado.
-- En revisión: el estilo de los diagramas de arquitectura (81 patrones comparten el mismo esqueleto) para que cada uno refleje su propia arquitectura. Ver `.atlas/visual/Estandar-de-diagramas.md`.
+- Diagramas de arquitectura: cada uno de los 94 patrones tiene sus propias zonas, componentes, tres vistas y un diagrama de secuencia derivado, con el detalle de cada flujo (estilo arquitectura real). Ver `.atlas/visual/Estandar-de-diagramas.md`.
 
 ## Explorar por dominio
 

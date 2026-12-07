@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** los datos son efímeros y reproducibles sin copia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un ataque de cifrado destruye la base de datos de producción y también las copias, porque estaban en el mismo almacenamiento con las mismas credenciales de administración. Al fin se encuentra una copia fuera, pero al restaurar descubre que está corrupta: nadie había probado jamás restaurar.
 
 **La idea.** El gestor de copias aislado recibe los datos por un canal autenticado, verifica integridad y retención, y se administra con credenciales separadas de producción. Periódicamente se restaura a un entorno aislado y no solo se verifica el checksum: se prueba el funcionamiento de la aplicación.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se copia a un dominio separado**
+
+La copia sale del dominio del servicio y se guarda de forma inmutable.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Servicio de datos<br/>&nbsp;"]
+  A["🗄️ Servicio de datos<br/>origen de la copia"]
+ end
+ subgraph BAK["Gestor de backup aislado<br/>&nbsp;"]
+  B["🛡️ Gestor de backup aislado<br/>integridad y retención"]
+  INM[("🔒 Copia inmutable<br/>administración separada")]
+ end
+ A -->|"F01 · copia de datos 🔒"| B
+ B -->|"F05 · guardar copia inmutable"| INM
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BAK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Servicio de datos → Gestor de backup aislado | Canal autenticado de copia | dataset_id, backup_id, cutoff, checksum_ref | 🔒 confidencial | El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción. |
+| F05 | Gestor de backup aislado → Copia inmutable | Escritura única | copia, retención | 🔒 interno | Los administradores del origen no pueden borrarla |
+| F03 | Gestor de backup aislado → Servicio de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se verifica la integridad**
+
+Cada copia tiene hash y retención definidos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BAK["Gestor de backup aislado<br/>&nbsp;"]
+  B["🛡️ Gestor de backup aislado<br/>integridad y retención"]
+  INT{{"#️⃣ Verificación de integridad"}}
+ end
+ B -->|"F06 · verificar integridad"| INT
+ style BAK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Gestor de backup aislado → Verificación de integridad | Verificación | hash, fecha | 🔒 interno | Una copia sin verificar no cuenta |
+
+**3. Se prueba la restauración**
+
+Una restauración periódica comprueba que el dato es utilizable, no solo que la copia existe.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BAK["Gestor de backup aislado<br/>&nbsp;"]
+  B["🛡️ Gestor de backup aislado<br/>integridad y retención"]
+ end
+ subgraph RES["Entorno de restauración<br/>&nbsp;"]
+  C["🧪 Restauración de prueba<br/>con prueba funcional"]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · restauración de prueba 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style BAK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style RES fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Gestor de backup aislado → Restauración de prueba | Restauración autorizada a un entorno aislado | backup_id, restore_ref, checksum_verified, functional_test | 🔒 confidencial | El operador comprueba la consistencia de la aplicación, no solo el checksum. |
+| F04 | Gestor de backup aislado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 🗄️ Servicio de datos<br/>origen de la copia
+ participant B as 🛡️ Gestor de backup aislado<br/>integridad y retención
+ participant INM as 🔒 Copia inmutable<br/>administración separada
+ participant INT as #️⃣ Verificación de integridad
+ participant C as 🧪 Restauración de prueba<br/>con prueba funcional
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,INM: 1. Se copia a un dominio separado
+ A->>B: F01 · copia de datos 🔒
+ B->>INM: F05 · guardar copia inmutable
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,INT: 2. Se verifica la integridad
+ B->>INT: F06 · verificar integridad
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se prueba la restauración
+ B->>C: F02 · restauración de prueba 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El servicio envía la copia (F01) y se restaura de prueba en un entorno aislado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Servicio de datos<br/>&nbsp;"]
-  A["👤 Servicio de datos<br/>origen de la copia"]
- end
- subgraph DEC["Gestor aislado<br/>&nbsp;"]
-  B["🛡️ Gestor de backup aislado<br/>integridad, retención, administración separada"]
- end
- subgraph DST["Entorno de restauración<br/>&nbsp;"]
-  C[("⚙️ Entorno de restauración<br/>prueba funcional")]
- end
- A -->|"F01 · copia de datos 🔒"| B
- B -->|"F02 · restauración de prueba 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Servicio de datos → Gestor de backup aislado | Canal autenticado de copia | dataset_id, backup_id, cutoff, checksum_ref | 🔒 confidencial | El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción. |
-| F02 | Gestor de backup aislado → Entorno de restauración | Restauración autorizada a un entorno aislado | backup_id, restore_ref, checksum_verified, functional_test | 🔒 confidencial | El operador comprueba la consistencia de la aplicación, no solo el checksum. |
-| F03 | Gestor de backup aislado → Servicio de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Gestor aislado<br/>&nbsp;"]
-  B["🛡️ Gestor de backup aislado<br/>integridad, retención, administración separada"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Gestor de backup aislado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Servicio de datos
- participant B as Gestor de backup aislado
- participant C as Entorno de restauración
- participant L as Registro protegido
- A->>B: F01 copia por un canal autenticado
- B->>B: Verificar alcance, permisos, integridad y retención, administración separada
- alt Autorizado
- B->>C: F02 restauración autorizada a un entorno aislado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +286,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Servicio de datos → Gestor de backup aislado | Canal autenticado de copia | dataset_id, backup_id, cutoff, checksum_ref | 🔒 confidencial | El gestor verifica alcance, permisos, integridad y retención; la administración está separada de producción. |
-| F02 | Gestor de backup aislado → Entorno de restauración | Restauración autorizada a un entorno aislado | backup_id, restore_ref, checksum_verified, functional_test | 🔒 confidencial | El operador comprueba la consistencia de la aplicación, no solo el checksum. |
+| F05 | Gestor de backup aislado → Copia inmutable | Escritura única | copia, retención | 🔒 interno | Los administradores del origen no pueden borrarla |
+| F06 | Gestor de backup aislado → Verificación de integridad | Verificación | hash, fecha | 🔒 interno | Una copia sin verificar no cuenta |
+| F02 | Gestor de backup aislado → Restauración de prueba | Restauración autorizada a un entorno aislado | backup_id, restore_ref, checksum_verified, functional_test | 🔒 confidencial | El operador comprueba la consistencia de la aplicación, no solo el checksum. |
 | F03 | Gestor de backup aislado → Servicio de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Gestor de backup aislado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

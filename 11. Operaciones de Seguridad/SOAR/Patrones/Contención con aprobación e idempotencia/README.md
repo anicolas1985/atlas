@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** las acciones son siempre manuales y poco frecuentes.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un webhook se reenvía por una falla de red y la automatización aísla dos veces el mismo equipo; la segunda orden revierte el estado. En otro caso, una alerta falsa bloquea la cuenta de la directora general porque no hubo aprobación según su impacto.
 
 **La idea.** El orquestador verifica el activo, las precondiciones, la aprobación según impacto, los duplicados y el alcance antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo): repetirla no tiene efecto. Tras ejecutar, confirma el estado en la herramienta y prevé reversión.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se confirma la alerta**
+
+Un analista confirma la detección antes de actuar.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ALE["Alerta confirmada<br/>&nbsp;"]
+  A["👤 Alerta confirmada<br/>origen de la acción"]
+ end
+ subgraph SOA["Orquestador SOAR<br/>&nbsp;"]
+  B["🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"]
+ end
+ A -->|"F01 · caso y acción solicitada"| B
+ B -->|"F03 · resultado"| A
+ style ALE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style SOA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Alerta confirmada → Orquestador SOAR | Webhook autenticado del caso | case_id, asset_id, action, approval_ref | 🔒 interno | El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance. |
+| F03 | Orquestador SOAR → Alerta confirmada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se aprueba y se evita duplicar**
+
+Las acciones destructivas piden aprobación; la clave de idempotencia evita ejecutarlas dos veces.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOA["Orquestador SOAR<br/>&nbsp;"]
+  B["🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"]
+  APR["✅ Aprobación humana"]
+  IDM{{"🔁 Clave de idempotencia"}}
+ end
+ B -->|"F05 · pedir aprobación"| APR
+ B -->|"F06 · registrar clave de idempotencia"| IDM
+ style SOA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Orquestador SOAR → Aprobación humana | Solicitud de aprobación | acción, activo, impacto | 🔒 interno | Solo aprueba un humano autorizado |
+| F06 | Orquestador SOAR → Clave de idempotencia | Registro | action_id | 🔒 interno | Una acción repetida no se ejecuta otra vez |
+
+**3. Se ejecuta y se puede revertir**
+
+La consola EDR ejecuta; toda contención tiene una reversión probada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOA["Orquestador SOAR<br/>&nbsp;"]
+  B["🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"]
+ end
+ subgraph EDR["Consola EDR<br/>&nbsp;"]
+  C[("⚙️ Consola EDR<br/>aplica y confirma")]
+  REV{{"↩️ Reversión de la contención"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · acción en el EDR 🔒"| C
+ C -->|"F07 · reversión disponible"| REV
+ B -.->|"F04 · decisión y correlación"| L
+ style SOA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style EDR fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Orquestador SOAR → Consola EDR | API autenticada del EDR | action_id, device_id, action | 🔒 confidencial | El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión. |
+| F07 | Consola EDR → Reversión de la contención | Orden de reversión | action_id, activo | 🔒 interno | La reversión se prueba |
+| F04 | Orquestador SOAR → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Alerta confirmada<br/>origen de la acción
+ participant B as 🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados
+ participant APR as ✅ Aprobación humana
+ participant IDM as 🔁 Clave de idempotencia
+ participant C as ⚙️ Consola EDR<br/>aplica y confirma
+ participant REV as ↩️ Reversión de la contención
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se confirma la alerta
+ A->>B: F01 · caso y acción solicitada
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,IDM: 2. Se aprueba y se evita duplicar
+ B->>APR: F05 · pedir aprobación
+ B->>IDM: F06 · registrar clave de idempotencia
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se ejecuta y se puede revertir
+ B->>C: F02 · acción en el EDR 🔒
+ C->>REV: F07 · reversión disponible
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La alerta llega al orquestador (F01) y este ejecuta la acción en el EDR (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Alerta<br/>&nbsp;"]
-  A["👤 Alerta confirmada<br/>origen de la acción"]
- end
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"]
- end
- subgraph DST["EDR<br/>&nbsp;"]
-  C[("⚙️ Consola EDR<br/>aplica y confirma")]
- end
- A -->|"F01 · caso y acción solicitada"| B
- B -->|"F02 · acción en el EDR 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Alerta confirmada → Orquestador SOAR | Webhook autenticado del caso | case_id, asset_id, action, approval_ref | 🔒 interno | El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance. |
-| F02 | Orquestador SOAR → Consola EDR | API autenticada del EDR | action_id, device_id, action | 🔒 confidencial | El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión. |
-| F03 | Orquestador SOAR → Alerta confirmada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Orquestador<br/>&nbsp;"]
-  B["🛡️ Orquestador SOAR<br/>precondiciones, aprobación, duplicados"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Orquestador SOAR → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Alerta confirmada
- participant B as Orquestador SOAR
- participant C as Consola EDR
- participant L as Registro protegido
- A->>B: F01 webhook autenticado de caso
- B->>B: Verificar activo, precondiciones, aprobación, duplicados y alcance
- alt Autorizado
- B->>C: F02 acción en el EDR y confirmación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,7 +287,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Alerta confirmada → Orquestador SOAR | Webhook autenticado del caso | case_id, asset_id, action, approval_ref | 🔒 interno | El orquestador verifica el activo, las precondiciones, la aprobación, los duplicados y el alcance. |
+| F05 | Orquestador SOAR → Aprobación humana | Solicitud de aprobación | acción, activo, impacto | 🔒 interno | Solo aprueba un humano autorizado |
+| F06 | Orquestador SOAR → Clave de idempotencia | Registro | action_id | 🔒 interno | Una acción repetida no se ejecuta otra vez |
 | F02 | Orquestador SOAR → Consola EDR | API autenticada del EDR | action_id, device_id, action | 🔒 confidencial | El EDR aplica el control y confirma el estado; el orquestador verifica el resultado y la reversión. |
+| F07 | Consola EDR → Reversión de la contención | Orden de reversión | action_id, activo | 🔒 interno | La reversión se prueba |
 | F03 | Orquestador SOAR → Alerta confirmada | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador SOAR → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

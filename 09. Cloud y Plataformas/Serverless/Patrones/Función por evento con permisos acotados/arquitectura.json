@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Productor",
+      "id": "PRO",
+      "nombre": "Productor de eventos",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,35 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Función",
-      "tipo": "identidad",
+      "id": "FUN",
+      "nombre": "Disparador y función",
+      "tipo": "aplicacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Disparador y función<br/>origen, esquema, idempotencia"
+        },
+        {
+          "id": "ROL",
+          "nombre": "🔐 Rol de ejecución<br/>mínimo privilegio"
+        },
+        {
+          "id": "DLQ",
+          "nombre": "📥 Cola de fallidos",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Destino",
+      "id": "DES",
+      "nombre": "Servicio de destino",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Servicio de destino<br/>autoriza el rol de la función",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +55,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "evento",
-      "vista": "principal",
+      "vista": "eve",
       "interfaz": "Evento JSON por un bus autenticado",
       "campos": "event_id, source, type, resource_id",
       "clasificacion": "🔒 interno",
       "validacion": "El disparador comprueba el origen; la función valida esquema, duplicados y permiso de la operación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +79,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "ROL",
+      "etiqueta": "asumir el rol de ejecución",
+      "vista": "eje",
+      "interfaz": "Credencial corta",
+      "campos": "rol, vigencia",
+      "validacion": "El rol solo permite lo necesario",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "llamada al destino",
-      "vista": "principal",
+      "vista": "des",
       "interfaz": "API autenticada con la identidad de la función",
       "campos": "event_id, resource_id, action",
       "clasificacion": "🔒 confidencial",
       "validacion": "El destino autoriza el rol de la función solo para el recurso permitido y registra el resultado.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +123,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "DLQ",
+      "etiqueta": "eventos fallidos",
+      "vista": "des",
+      "interfaz": "Cola de reintentos",
+      "campos": "evento, error",
+      "validacion": "Nada se pierde en silencio",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eve",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +158,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "des",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +191,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El productor emite el evento (F01) y la función actúa sobre el destino con permisos mínimos (F02)."
+      "id": "eve",
+      "titulo": "1. El evento llega al disparador",
+      "texto": "El productor envía un evento; el disparador verifica origen y esquema."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eje",
+      "titulo": "2. La función corre con permisos acotados",
+      "texto": "Con un rol propio limitado a lo necesario y tiempo y memoria acotados."
+    },
+    {
+      "id": "des",
+      "titulo": "3. El resultado llega al destino",
+      "texto": "La función actúa sobre el destino; los eventos fallidos van a una cola para revisar."
     }
   ]
 }

@@ -1,44 +1,57 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Escáner",
+      "id": "ESC",
+      "nombre": "Escáner e inventario",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Escáner e inventario<br/>datos de hallazgos"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Motor de riesgo",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Backlog",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Backlog de remediación<br/>dueño, plazo y retest",
+          "id": "EPS",
+          "nombre": "📈 Probabilidad de explotación<br/>EPSS · KEV",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "RIE",
+      "nombre": "Motor de riesgo contextual",
+      "tipo": "borde",
       "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"
+        },
+        {
+          "id": "EXP",
+          "nombre": "🌐 Exposición a internet",
+          "forma": "datos"
+        },
+        {
+          "id": "CRI",
+          "nombre": "🏷️ Criticidad del activo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "BAC",
+      "nombre": "Backlog de remediación",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Backlog de remediación<br/>dueño, plazo y retest",
+          "forma": "datos"
+        },
+        {
+          "id": "SLA",
+          "nombre": "⏱️ SLA por prioridad",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +66,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "hallazgos del escáner",
-      "vista": "principal",
+      "vista": "hal",
       "interfaz": "Exportación autenticada de hallazgos",
       "campos": "asset_id, cve, exposure, exploit_status, criticality",
       "clasificacion": "🔒 interno",
       "validacion": "El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -78,19 +90,56 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "EPS",
+      "a": "B",
+      "etiqueta": "explotación conocida",
+      "vista": "con",
+      "tipo": "identidad",
+      "interfaz": "Consulta de inteligencia",
+      "campos": "cve, EPSS, KEV",
+      "validacion": "Una vulnerabilidad explotada sube de prioridad",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "EXP",
+      "etiqueta": "¿expuesto a internet?",
+      "vista": "con",
+      "interfaz": "Consulta de exposición",
+      "campos": "asset_id, puertos",
+      "validacion": "La exposición eleva la prioridad",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "CRI",
+      "etiqueta": "criticidad del activo",
+      "vista": "con",
+      "interfaz": "Consulta de criticidad",
+      "campos": "asset_id",
+      "validacion": "Sin dueño ni criticidad, se asigna la máxima",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "ticket y retest",
-      "vista": "principal",
+      "vista": "pri",
       "interfaz": "Ticket y retest",
       "campos": "finding_id, priority, owner, retest_status",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño corrige y el verificador confirma la versión y la exposición.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +159,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "SLA",
+      "etiqueta": "plazo según prioridad",
+      "vista": "pri",
+      "interfaz": "Evento programado",
+      "campos": "prioridad, vencimiento",
+      "validacion": "El plazo es obligatorio",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "hal",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +194,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "pri",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +227,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El escáner entrega hallazgos (F01) y el motor genera tickets y verifica el cierre (F02)."
+      "id": "hal",
+      "titulo": "1. Llegan los hallazgos",
+      "texto": "Vulnerabilidades por activo, con severidad base."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "con",
+      "titulo": "2. Se enriquecen con contexto",
+      "texto": "Exposición a internet, criticidad del activo y probabilidad de explotación."
+    },
+    {
+      "id": "pri",
+      "titulo": "3. Se prioriza y se asigna",
+      "texto": "Cada hallazgo recibe prioridad y plazo; el backlog sigue el SLA."
     }
   ]
 }

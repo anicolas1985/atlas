@@ -2,41 +2,50 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Coordinador",
+      "nombre": "Coordinación del ejercicio",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Coordinador de ejercicio<br/>define el ejercicio"
+          "nombre": "🧑‍💼 Coordinador de ejercicio<br/>define el ejercicio"
         }
       ]
     },
     {
-      "id": "DEC",
+      "id": "ENT",
       "nombre": "Entorno y observador",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Entorno autorizado y observador<br/>alcance, parada, medición"
+          "nombre": "🛡️ Entorno autorizado y observador"
+        },
+        {
+          "id": "CRI",
+          "nombre": "🎯 Criterios medibles",
+          "forma": "doc"
+        },
+        {
+          "id": "PAR",
+          "nombre": "🛑 Condición de parada",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "BKL",
       "nombre": "Backlog",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Backlog de mejoras<br/>mejoras y retest",
-          "forma": "datos"
+          "nombre": "📋 Backlog de mejoras y retest"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +62,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "plan de ejercicio",
-      "vista": "principal",
+      "vista": "dis",
       "interfaz": "Plan de prueba y autorización",
       "campos": "exercise_id, scenario, target, objective_ref, stop_condition",
       "clasificacion": "🔒 interno",
       "validacion": "El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +86,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "CRI",
+      "etiqueta": "definir criterios",
+      "vista": "dis",
+      "interfaz": "Definición",
+      "campos": "métrica, umbral",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin criterio medible no hay ejercicio",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "PAR",
+      "etiqueta": "evaluar condición de parada",
+      "vista": "eje",
+      "interfaz": "Evaluación",
+      "campos": "impacto, tiempo",
+      "clasificacion": "🔒 interno",
+      "validacion": "La parada tiene precedencia",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "resultado medido",
-      "vista": "principal",
+      "vista": "mej",
       "interfaz": "Resultado medido",
       "campos": "exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status",
       "clasificacion": "🔒 interno",
       "validacion": "El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +142,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dis",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +165,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "eje",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +198,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El coordinador lanza el ejercicio (F01) y el resultado medido genera mejoras (F02)."
+      "id": "dis",
+      "titulo": "1. Se diseña con criterios medibles",
+      "texto": "El ejercicio define la dependencia, el criterio de éxito y la condición de parada."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eje",
+      "titulo": "2. Se ejecuta en entorno autorizado",
+      "texto": "Un observador mide tiempos y resultados; ante la condición de parada se detiene."
+    },
+    {
+      "id": "mej",
+      "titulo": "3. Se registran mejoras y retest",
+      "texto": "Los hallazgos van a un backlog con dueño y fecha de nueva prueba."
     }
   ]
 }

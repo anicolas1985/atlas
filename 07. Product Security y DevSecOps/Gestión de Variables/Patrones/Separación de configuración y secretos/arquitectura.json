@@ -1,7 +1,7 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "REP",
       "nombre": "Repositorio",
       "tipo": "no_confiable",
       "nodos": [
@@ -12,33 +12,36 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Validación",
-      "tipo": "identidad",
+      "id": "PIP",
+      "nombre": "Pipeline de configuración",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Pipeline de configuración<br/>esquema, clasificación, scope"
+        },
+        {
+          "id": "ESC",
+          "nombre": "🔎 Escáner de secretos",
+          "forma": "decision"
+        },
+        {
+          "id": "SEC",
+          "nombre": "🗝️ Gestor de secretos<br/>referencias, no valores",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Aplicación",
+      "id": "WRK",
+      "nombre": "Entorno de ejecución",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Workload<br/>recupera el secreto aparte",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +56,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "variable de configuración",
-      "vista": "principal",
+      "vista": "rep",
       "interfaz": "YAML versionado y validación de esquema",
       "campos": "environment, key, value, classification",
       "clasificacion": "🔒 interno",
       "validacion": "El pipeline verifica clasificación, esquema y ámbito, y bloquea material que parezca secreto.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +80,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "A",
+      "a": "ESC",
+      "etiqueta": "escaneo antes de integrar",
+      "vista": "rep",
+      "interfaz": "Verificación de commit",
+      "campos": "diff, reglas",
+      "validacion": "Un valor secreto bloquea el cambio",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "SEC",
+      "etiqueta": "resolver referencia",
+      "vista": "pip",
+      "interfaz": "Consulta de referencia",
+      "campos": "secret_ref",
+      "validacion": "El pipeline no recibe el valor",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "inyección en tiempo de ejecución",
-      "vista": "principal",
+      "vista": "wrk",
       "interfaz": "Configuración de runtime",
       "campos": "config_version, FEATURE_FLAG, secret_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación valida tipo y presencia y recupera el secreto por un canal independiente.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "I",
@@ -101,19 +127,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "SEC",
+      "etiqueta": "leer el secreto al usar",
+      "vista": "wrk",
+      "interfaz": "Lectura de secreto",
+      "campos": "secret_ref, identidad",
+      "validacion": "Solo con identidad del workload",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rep",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -124,20 +162,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "wrk",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -157,19 +195,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La variable pasa por el pipeline (F01); el pipeline la inyecta con la referencia del secreto (F02) y la aplicación recupera el valor aparte."
+      "id": "rep",
+      "titulo": "1. El repositorio solo tiene lo no sensible",
+      "texto": "Variables no sensibles y referencias a secretos; el escáner bloquea valores secretos."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pip",
+      "titulo": "2. El pipeline resuelve referencias",
+      "texto": "El pipeline arma la configuración con referencias; no ve los valores."
+    },
+    {
+      "id": "wrk",
+      "titulo": "3. El workload obtiene el valor en ejecución",
+      "texto": "El workload se autentica y trae el secreto desde el gestor en el momento de usarlo."
     }
   ]
 }

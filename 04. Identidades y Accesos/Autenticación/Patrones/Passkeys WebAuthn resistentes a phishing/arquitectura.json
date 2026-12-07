@@ -1,29 +1,44 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "CLI",
       "nombre": "Dispositivo del usuario",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Navegador y autenticador<br/>no confiable"
+        },
+        {
+          "id": "SEC",
+          "nombre": "🔒 Autenticador<br/>clave privada local",
+          "forma": "actor"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Validación",
+      "id": "RP",
+      "nombre": "Relying Party",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Relying Party<br/>desafío, origen, firma"
+        },
+        {
+          "id": "CHA",
+          "nombre": "🎲 Desafío de un solo uso<br/>challenge",
+          "forma": "decision"
+        },
+        {
+          "id": "CRE",
+          "nombre": "🗝️ Credenciales públicas<br/>por usuario y RP ID",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "APP",
       "nombre": "Aplicación",
       "tipo": "aplicacion",
       "nodos": [
@@ -31,14 +46,7 @@
           "id": "C",
           "nombre": "⚙️ Sesión de aplicación<br/>sesión autenticada",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,39 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "B",
+      "a": "CHA",
+      "etiqueta": "emitir challenge",
+      "vista": "aut",
+      "interfaz": "Generación de desafío",
+      "campos": "challenge aleatorio, vigencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "El challenge es de un solo uso y expira",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "A",
+      "a": "SEC",
+      "etiqueta": "solicitar firma",
+      "vista": "aut",
+      "interfaz": "API WebAuthn",
+      "campos": "challenge, rp_id, origen",
+      "clasificacion": "🔒 interno",
+      "validacion": "El navegador solo firma para el RP ID correcto",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "aserción WebAuthn",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "HTTPS, aserción WebAuthn",
       "campos": "credentialId, clientDataJSON, authenticatorData, signature",
       "clasificacion": "🔒 interno; la clave privada nunca viaja",
       "validacion": "El servidor valida desafío de un solo uso, origen, hash del rpId, firma y banderas de presencia y verificación de usuario según política.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +109,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "CRE",
+      "etiqueta": "validar firma con clave pública",
+      "vista": "aut",
+      "interfaz": "Verificación",
+      "campos": "credential_id, firma, contador",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza un contador no creciente",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "sesión autenticada",
-      "vista": "principal",
+      "vista": "ses",
       "interfaz": "Cookie de sesión segura",
       "campos": "session_id, auth_method, assurance",
       "clasificacion": "🔒 confidencial (sesión)",
       "validacion": "La aplicación verifica la sesión y la autorización; nunca recibe la clave privada.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -110,19 +153,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "aut",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ses",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El navegador envía la aserción (F01); el servidor valida y abre la sesión (F02) y responde sin detalles (F03)."
+      "id": "reg",
+      "titulo": "1. El usuario registra una passkey",
+      "texto": "El autenticador crea un par de claves ligado al RP ID; el servidor guarda solo la clave pública."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "aut",
+      "titulo": "2. Inicia sesión con un desafío",
+      "texto": "El servidor emite un challenge de un solo uso; el autenticador firma con el origen verificado."
+    },
+    {
+      "id": "ses",
+      "titulo": "3. Se abre la sesión de la aplicación",
+      "texto": "Verificada la firma, el origen y el contador, se emite una sesión corta."
     }
   ]
 }

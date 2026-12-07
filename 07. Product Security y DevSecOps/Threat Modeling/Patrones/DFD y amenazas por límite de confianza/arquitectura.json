@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Equipo",
+      "id": "EQ",
+      "nombre": "Equipo de diseño",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Equipo de diseño<br/>describe el sistema"
+        },
+        {
+          "id": "DFD",
+          "nombre": "🧭 DFD con límites de confianza",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Revisión",
-      "tipo": "identidad",
+      "id": "REV",
+      "nombre": "Revisión de amenazas",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Revisión de amenazas<br/>método, supuestos"
+        },
+        {
+          "id": "STR",
+          "nombre": "🧱 Análisis STRIDE por flujo",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Mitigaciones",
-      "tipo": "aplicacion",
+      "id": "MIT",
+      "nombre": "Registro de mitigaciones",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Registro de mitigaciones<br/>control y prueba",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "BAK",
+          "nombre": "📋 Backlog de controles",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
-      "id": "F01",
+      "id": "F05",
       "de": "A",
+      "a": "DFD",
+      "etiqueta": "dibujar el DFD",
+      "vista": "dfd",
+      "interfaz": "Entrega de diseño",
+      "campos": "procesos, almacenes, flujos",
+      "validacion": "Todo flujo que cruza un límite se identifica",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F01",
+      "de": "DFD",
       "a": "B",
       "etiqueta": "modelo de flujos",
-      "vista": "principal",
+      "vista": "dfd",
       "interfaz": "Modelo versionado de activos y flujos",
       "campos": "flow_id, source, target, data, boundary",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor comprueba emisor, datos, protocolo, destino y abuso, y registra supuestos.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -78,19 +97,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "STR",
+      "etiqueta": "amenazas por flujo",
+      "vista": "ame",
+      "interfaz": "Análisis",
+      "campos": "flujo, categoría STRIDE",
+      "validacion": "Cada flujo cruzando un límite se analiza",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "amenaza y control",
-      "vista": "principal",
+      "vista": "mit",
       "interfaz": "Registro de amenaza y prueba",
       "campos": "threat_id, flow_ref, control, test_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño vincula el control con una prueba y el riesgo residual.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "BAK",
+      "etiqueta": "crear tareas de mitigación",
+      "vista": "mit",
+      "interfaz": "Alta de tarea",
+      "campos": "amenaza, dueño, plazo",
+      "validacion": "Cada mitigación tiene dueño",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ame",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "mit",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El equipo entrega el modelo (F01) y las amenazas quedan ligadas a controles y pruebas (F02)."
+      "id": "dfd",
+      "titulo": "1. Se dibuja el DFD",
+      "texto": "El equipo identifica procesos, datos y límites de confianza."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ame",
+      "titulo": "2. Se analizan las amenazas por flujo",
+      "texto": "La revisión aplica STRIDE a cada flujo que cruza un límite."
+    },
+    {
+      "id": "mit",
+      "titulo": "3. Las mitigaciones se registran",
+      "texto": "Cada amenaza tiene mitigación, dueño y entrada en el backlog."
     }
   ]
 }

@@ -1,64 +1,83 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Seguridad y Legal",
-      "tipo": "no_confiable",
+      "id": "SEG",
+      "nombre": "Seguridad y legal",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Seguridad y legal<br/>fijan requisitos"
+        },
+        {
+          "id": "CAT",
+          "nombre": "📚 Catálogo de cláusulas",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Revisión",
-      "tipo": "identidad",
+      "id": "REV",
+      "nombre": "Revisión de cláusulas",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"
+        },
+        {
+          "id": "COB",
+          "nombre": "🧾 Cobertura de requisitos",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Expediente",
-      "tipo": "aplicacion",
+      "id": "EXP",
+      "nombre": "Expediente de contrato",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Expediente de contrato<br/>matriz y versión final",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "FIN",
+          "nombre": "🔎 Verificación de versión final",
+          "forma": "decision"
         }
       ]
     }
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "CAT",
+      "etiqueta": "tomar cláusulas del catálogo",
+      "vista": "red",
+      "interfaz": "Lectura de catálogo",
+      "campos": "requirement_id, cláusula tipo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se parte de cláusulas aprobadas",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "redacción de cláusulas",
-      "vista": "principal",
+      "vista": "red",
       "interfaz": "Documento con cambios controlados",
       "campos": "contract_id, requirement_id, topic, service_scope",
       "clasificacion": "🔒 interno",
       "validacion": "Legal valida la exigibilidad; seguridad valida cobertura y evidencia técnica.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -78,19 +97,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "COB",
+      "etiqueta": "contrastar con requisitos",
+      "vista": "rev",
+      "interfaz": "Matriz de cobertura",
+      "campos": "requirement_id, clause_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un requisito sin cláusula se señala",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "matriz y versión final",
-      "vista": "principal",
+      "vista": "rev",
       "interfaz": "Matriz cláusula-requisito",
       "campos": "contract_id, clause_ref, owner, status",
       "clasificacion": "🔒 interno",
       "validacion": "Compras comprueba la versión final y la aprobación.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +141,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "FIN",
+      "etiqueta": "comparar versión final con la matriz",
+      "vista": "cie",
+      "interfaz": "Verificación",
+      "campos": "contract_id, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una cláusula eliminada bloquea la firma",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "rev",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "cie",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "Seguridad y Legal redactan (F01) y la matriz llega al expediente (F02)."
+      "id": "red",
+      "titulo": "1. Se redactan las cláusulas",
+      "texto": "Seguridad y Legal parten del catálogo y definen plazos, auditoría y salida."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "rev",
+      "titulo": "2. Se revisa exigibilidad y cobertura",
+      "texto": "Legal valida que sea exigible; seguridad, que cubra el requisito."
+    },
+    {
+      "id": "cie",
+      "titulo": "3. Se verifica la versión final",
+      "texto": "Compras comprueba que la versión firmada conserve cada cláusula de la matriz."
     }
   ]
 }

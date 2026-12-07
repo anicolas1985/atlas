@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Equipo",
+      "id": "PLA",
+      "nombre": "Equipo de plataforma",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,18 +12,28 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Organización",
-      "tipo": "identidad",
+      "id": "ORG",
+      "nombre": "Organización y control de cuenta",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"
+        },
+        {
+          "id": "SCP",
+          "nombre": "🚧 Política preventiva<br/>guardrail",
+          "forma": "doc"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepción con vencimiento",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "WRK",
       "nombre": "Cuenta de workload",
       "tipo": "aplicacion",
       "nodos": [
@@ -36,7 +46,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +59,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "B",
+      "a": "SCP",
+      "etiqueta": "aplicar política preventiva",
+      "vista": "pol",
+      "interfaz": "Política de organización",
+      "campos": "regla, alcance",
+      "validacion": "Heredada por todas las cuentas",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "política y asignación",
-      "vista": "principal",
+      "vista": "cre",
       "interfaz": "API cloud autenticada",
       "campos": "account_ref, action, region, principal",
       "clasificacion": "🔒 interno",
       "validacion": "La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +99,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "acción y evento de auditoría",
-      "vista": "principal",
+      "vista": "cre",
       "interfaz": "API cloud y evento de auditoría",
       "campos": "action, decision, policy_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El servicio de auditoría registra el evento; la plataforma verifica que el rechazo ocurra de verdad.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +131,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "A",
+      "a": "EXC",
+      "etiqueta": "solicitar excepción",
+      "vista": "exc",
+      "interfaz": "Solicitud de excepción",
+      "campos": "recurso, alcance, motivo",
+      "validacion": "La excepción vence y tiene dueño",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "cre",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +166,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "exc",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +199,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "La plataforma define el límite (F01) y una acción de la cuenta se permite o se deniega (F02)."
+      "id": "pol",
+      "titulo": "1. La organización define guardrails",
+      "texto": "Políticas preventivas heredadas por todas las cuentas: regiones, servicios y configuraciones prohibidas."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cre",
+      "titulo": "2. El equipo crea recursos",
+      "texto": "Una solicitud que viola el guardrail se deniega antes de crearse."
+    },
+    {
+      "id": "exc",
+      "titulo": "3. Las excepciones son acotadas",
+      "texto": "Una excepción tiene alcance, dueño y vencimiento y queda registrada."
     }
   ]
 }

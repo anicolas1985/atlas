@@ -1,42 +1,62 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "INS",
       "nombre": "Instructor",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Instructor<br/>prepara el ejercicio"
+        },
+        {
+          "id": "IMG",
+          "nombre": "📦 Imagen sintética verificada<br/>digest conocido",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Laboratorio aislado",
-      "tipo": "identidad",
+      "id": "LAB",
+      "nombre": "Laboratorio aislado (sin red a producción)",
+      "tipo": "recuperacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Laboratorio aislado<br/>sin red a producción, datos sintéticos"
+        },
+        {
+          "id": "APR",
+          "nombre": "🧑‍🎓 Aprendiz<br/>aplica cambios",
+          "forma": "actor"
+        },
+        {
+          "id": "SEG",
+          "nombre": "🧱 Aislamiento de red",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Evaluador",
-      "tipo": "aplicacion",
+      "id": "EVA",
+      "nombre": "Evaluación",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Evaluador de competencia<br/>reproduce y califica",
           "forma": "datos"
+        },
+        {
+          "id": "RUB",
+          "nombre": "📐 Rúbrica versionada",
+          "forma": "doc"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +69,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "IMG",
+      "etiqueta": "publicar imagen sintética",
+      "vista": "prep",
+      "interfaz": "Publicación de imagen",
+      "campos": "image_digest, origen",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se verifica el digest y la ausencia de datos reales",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "preparación del laboratorio",
-      "vista": "principal",
+      "vista": "prep",
       "interfaz": "Repositorio de ejercicio sintético",
       "campos": "lab_id, image_digest, goal",
       "clasificacion": "🔒 interno",
       "validacion": "El instructor verifica aislamiento, origen de la imagen e inexistencia de datos reales.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +109,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "SEG",
+      "a": "B",
+      "etiqueta": "red aislada hacia producción: ninguna",
+      "vista": "prac",
+      "interfaz": "Regla de red",
+      "campos": "destino bloqueado, registro",
+      "clasificacion": "🔒 interno",
+      "validacion": "Todo intento de salida se bloquea y se registra",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "cambios de hardening",
+      "vista": "prac",
+      "interfaz": "Entrega de cambios",
+      "campos": "lab_id, cambios",
+      "clasificacion": "🔒 interno",
+      "validacion": "Los cambios se aplican solo en el laboratorio",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "entrega y evaluación",
-      "vista": "principal",
+      "vista": "eval",
       "interfaz": "Entrega de cambios y resultado",
       "campos": "lab_id, test_id, result, evidence_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El evaluador reproduce la prueba en la misma versión antes de aceptar.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +165,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "RUB",
+      "etiqueta": "aplicar rúbrica",
+      "vista": "eval",
+      "interfaz": "Lectura de rúbrica",
+      "campos": "rubric_version, criterios",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza un resultado sin versión de rúbrica",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "prac",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +200,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "eval",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +233,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El instructor prepara el laboratorio (F01) y el evaluador verifica los cambios (F02)."
+      "id": "prep",
+      "titulo": "1. Se prepara el laboratorio sintético",
+      "texto": "El instructor publica una imagen de origen conocido, con datos sintéticos, en una red aislada."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "prac",
+      "titulo": "2. El aprendiz aplica los cambios",
+      "texto": "El aprendiz endurece el sistema dentro del laboratorio; no hay conectividad hacia producción."
+    },
+    {
+      "id": "eval",
+      "titulo": "3. Se evalúa con rúbrica y se reproduce",
+      "texto": "El evaluador reproduce las pruebas en la misma versión y califica con una rúbrica versionada."
     }
   ]
 }

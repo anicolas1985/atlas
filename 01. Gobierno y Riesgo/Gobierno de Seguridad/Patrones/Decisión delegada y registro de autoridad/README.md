@@ -23,13 +23,157 @@
 
 **No lo uses (o adáptalo) cuando:** la organización es muy pequeña y una persona decide todo.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una excepción de seguridad la aprobó un gerente que había cambiado de puesto tres meses atrás. Nadie revisó su vigencia. Cuando hay un incidente, se descubre que la decisión no estaba bajo su mandato y no se puede defender ante el regulador.
 
 **La idea.** La secretaría arma el expediente con la decisión, el alcance y el riesgo. Cotejó el mandato, la delegación, la vigencia y el quórum; los miembros declaran conflictos. La decisión queda en un acta versionada con responsable y fecha de revisión.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El expediente llega al comité**
+
+La secretaría arma el expediente con el alcance y el riesgo; coteja mandato, delegación, vigencia y quórum.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEC["Secretaría de gobierno<br/>&nbsp;"]
+  A["👤 Secretaría de gobierno<br/>arma el expediente"]
+ end
+ subgraph COM["Comité con mandato<br/>&nbsp;"]
+  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
+  MAN[/"📜 Mandato y delegaciones<br/>vigencia y quórum"/]
+ end
+ A -->|"F05 · cotejar mandato y vigencia"| MAN
+ A -->|"F01 · expediente"| B
+ style SEC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COM fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Secretaría de gobierno → Mandato y delegaciones | Consulta de mandato | authority_ref, vigencia, quórum | 🔒 interno | Se rechaza una delegación vencida o sin quórum |
+| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | 🔒 interno | La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos. |
+
+**2. El comité decide con mandato**
+
+Cada miembro declara conflictos y la decisión la toma el rol que el mandato define.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SEC["Secretaría de gobierno<br/>&nbsp;"]
+  A["👤 Secretaría de gobierno<br/>arma el expediente"]
+ end
+ subgraph COM["Comité con mandato<br/>&nbsp;"]
+  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
+  CI{{"⚠️ Declaración de conflicto de interés"}}
+ end
+ subgraph REG["Registro de decisiones<br/>&nbsp;"]
+  C[("⚙️ Registro de decisiones<br/>acta versionada")]
+ end
+ B -->|"F06 · declarar conflictos"| CI
+ B -->|"F02 · acta"| C
+ B -->|"F03 · resultado"| A
+ style SEC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COM fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Comité con mandato → Declaración de conflicto de interés | Declaración | miembro, conflicto, abstención | 🔒 interno | El miembro conflictuado no vota |
+| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | 🔒 interno | El custodio comprueba que los aprobadores estén autorizados y preserva la versión. |
+| F03 | Comité con mandato → Secretaría de gobierno | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. El acta queda versionada y revisable**
+
+La decisión se registra con responsable y fecha de revisión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COM["Comité con mandato<br/>&nbsp;"]
+  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
+ end
+ subgraph REG["Registro de decisiones<br/>&nbsp;"]
+  C[("⚙️ Registro de decisiones<br/>acta versionada")]
+  L[("🗄️ Registro protegido")]
+  REV{{"⏱️ Agenda de revisión"}}
+ end
+ C -->|"F07 · fijar fecha de revisión"| REV
+ B -.->|"F04 · decisión y correlación"| L
+ style COM fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style REG fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Registro de decisiones → Agenda de revisión | Evento programado | decision_id, review_date | 🔒 interno | Una decisión sin fecha de revisión se rechaza |
+| F04 | Comité con mandato → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Secretaría de gobierno<br/>arma el expediente
+ participant B as 🛡️ Comité con mandato<br/>mandato, vigencia, quórum
+ participant MAN as 📜 Mandato y delegaciones<br/>vigencia y quórum
+ participant CI as ⚠️ Declaración de conflicto de interés
+ participant C as ⚙️ Registro de decisiones<br/>acta versionada
+ participant L as 🗄️ Registro protegido
+ participant REV as ⏱️ Agenda de revisión
+ rect rgb(224,242,254)
+ Note over A,MAN: 1. El expediente llega al comité
+ A->>MAN: F05 · cotejar mandato y vigencia
+ A->>B: F01 · expediente
+ end
+ rect rgb(236,253,245)
+ Note over A,C: 2. El comité decide con mandato
+ B->>CI: F06 · declarar conflictos
+ B->>C: F02 · acta
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,REV: 3. El acta queda versionada y revisable
+ C->>REV: F07 · fijar fecha de revisión
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +273,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La secretaría presenta el expediente (F01) y el comité decide y registra (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Secretaría<br/>&nbsp;"]
-  A["👤 Secretaría de gobierno<br/>arma el expediente"]
- end
- subgraph DEC["Comité<br/>&nbsp;"]
-  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
- end
- subgraph DST["Registro<br/>&nbsp;"]
-  C[("⚙️ Registro de decisiones<br/>acta versionada")]
- end
- A -->|"F01 · expediente"| B
- B -->|"F02 · acta"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | 🔒 interno | La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos. |
-| F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | 🔒 interno | El custodio comprueba que los aprobadores estén autorizados y preserva la versión. |
-| F03 | Comité con mandato → Secretaría de gobierno | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Comité<br/>&nbsp;"]
-  B["🛡️ Comité con mandato<br/>mandato, vigencia, quórum"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Comité con mandato → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Secretaría de gobierno
- participant B as Comité con mandato
- participant C as Registro de decisiones
- participant L as Registro protegido
- A->>B: F01 expediente y flujo de aprobación
- B->>B: Cotejar mandato, delegación, vigencia y quórum, declarar conflictos
- alt Autorizado
- B->>C: F02 acta versionada con control de acceso
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,8 +296,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Secretaría de gobierno → Mandato y delegaciones | Consulta de mandato | authority_ref, vigencia, quórum | 🔒 interno | Se rechaza una delegación vencida o sin quórum |
 | F01 | Secretaría de gobierno → Comité con mandato | Expediente y flujo de aprobación | decision_id, scope, authority_ref, risk_ref | 🔒 interno | La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos. |
+| F06 | Comité con mandato → Declaración de conflicto de interés | Declaración | miembro, conflicto, abstención | 🔒 interno | El miembro conflictuado no vota |
 | F02 | Comité con mandato → Registro de decisiones | Acta versionada con control de acceso | decision_id, status, owner, review_date | 🔒 interno | El custodio comprueba que los aprobadores estén autorizados y preserva la versión. |
+| F07 | Registro de decisiones → Agenda de revisión | Evento programado | decision_id, review_date | 🔒 interno | Una decisión sin fecha de revisión se rechaza |
 | F03 | Comité con mandato → Secretaría de gobierno | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Comité con mandato → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

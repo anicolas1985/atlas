@@ -23,13 +23,152 @@
 
 **No lo uses (o adáptalo) cuando:** hay una capa que ya impone esquema, parámetros y codificación con evidencia equivalente.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un formulario de búsqueda arma la consulta SQL concatenando el texto escrito. Un atacante escribe `' OR '1'='1` y obtiene todos los registros. Las validaciones de formato estaban en el navegador, que él evitó llamando directamente a la API.
 
 **La idea.** El backend valida cada petición contra un esquema de lo permitido (tipos, longitudes, formatos), usa sentencias preparadas con parámetros y ejecuta con un rol de base de datos mínimo. La salida se codifica según dónde se inserta, de modo que un dato nunca se interprete como código.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. La entrada llega al servidor**
+
+El cliente envía datos que se tratan como no confiables.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLI["Cliente web<br/>&nbsp;"]
+  A["👤 Cliente web<br/>no confiable"]
+ end
+ subgraph APP["Backend de aplicación<br/>&nbsp;"]
+  B["🛡️ Backend de aplicación<br/>esquema, autorización, codificación"]
+ end
+ A -->|"F01 · petición con datos del usuario"| B
+ B -->|"F03 · resultado"| A
+ style CLI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Cliente web → Backend de aplicación | HTTPS con JSON | request_id, resource_id, display_name | 🔒 interno | El backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida. |
+| F03 | Backend de aplicación → Cliente web | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El servidor valida y parametriza**
+
+Valida contra un esquema y arma la consulta con parámetros, nunca por concatenación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APP["Backend de aplicación<br/>&nbsp;"]
+  B["🛡️ Backend de aplicación<br/>esquema, autorización, codificación"]
+  ESQ[/"📐 Esquema de entrada"/]
+  ORM{{"🔧 Consulta parametrizada"}}
+ end
+ B -->|"F05 · validar contra el esquema"| ESQ
+ B -->|"F06 · construir consulta parametrizada"| ORM
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Backend de aplicación → Esquema de entrada | Validación | campos, tipos, longitudes | 🔒 interno | Se rechaza lo que no cumple el esquema |
+| F06 | Backend de aplicación → Consulta parametrizada | Construcción de consulta | plantilla, parámetros | 🔒 interno | Los valores nunca se concatenan |
+
+**3. La base ejecuta con mínimo privilegio**
+
+La consulta corre con un rol limitado; el error no revela la estructura.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APP["Backend de aplicación<br/>&nbsp;"]
+  B["🛡️ Backend de aplicación<br/>esquema, autorización, codificación"]
+ end
+ subgraph DAT["Base de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>sentencia preparada y rol mínimo")]
+  ROL["🛡️ Rol con mínimo privilegio"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · consulta a la base de datos 🔒"| C
+ C -->|"F07 · ejecutar con el rol limitado"| ROL
+ B -.->|"F04 · decisión y correlación"| L
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style DAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Backend de aplicación → Base de datos | Controlador SQL con parámetros | statement, param_resource_id, tenant_id | 🔒 confidencial | La base ejecuta una sentencia preparada con rol mínimo; no concatena entrada. |
+| F07 | Base de datos → Rol con mínimo privilegio | Autorización de base | rol, operación | 🔒 interno | El rol no puede alterar el esquema |
+| F04 | Backend de aplicación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Cliente web<br/>no confiable
+ participant B as 🛡️ Backend de aplicación<br/>esquema, autorización, codificación
+ participant ESQ as 📐 Esquema de entrada
+ participant ORM as 🔧 Consulta parametrizada
+ participant C as ⚙️ Base de datos<br/>sentencia preparada y rol mínimo
+ participant ROL as 🛡️ Rol con mínimo privilegio
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. La entrada llega al servidor
+ A->>B: F01 · petición con datos del usuario
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,ORM: 2. El servidor valida y parametriza
+ B->>ESQ: F05 · validar contra el esquema
+ B->>ORM: F06 · construir consulta parametrizada
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. La base ejecuta con mínimo privilegio
+ B->>C: F02 · consulta a la base de datos 🔒
+ C->>ROL: F07 · ejecutar con el rol limitado
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -128,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El cliente envía datos (F01); el backend valida y consulta con parámetros (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Cliente<br/>&nbsp;"]
-  A["👤 Cliente web<br/>no confiable"]
- end
- subgraph DEC["Backend<br/>&nbsp;"]
-  B["🛡️ Backend de aplicación<br/>esquema, autorización, codificación"]
- end
- subgraph DST["Datos<br/>&nbsp;"]
-  C[("⚙️ Base de datos<br/>sentencia preparada y rol mínimo")]
- end
- A -->|"F01 · petición con datos del usuario"| B
- B -->|"F02 · consulta a la base de datos 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Cliente web → Backend de aplicación | HTTPS con JSON | request_id, resource_id, display_name | 🔒 interno | El backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida. |
-| F02 | Backend de aplicación → Base de datos | Controlador SQL con parámetros | statement, param_resource_id, tenant_id | 🔒 confidencial | La base ejecuta una sentencia preparada con rol mínimo; no concatena entrada. |
-| F03 | Backend de aplicación → Cliente web | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Backend<br/>&nbsp;"]
-  B["🛡️ Backend de aplicación<br/>esquema, autorización, codificación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Backend de aplicación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Cliente web
- participant B as Backend de aplicación
- participant C as Base de datos
- participant L as Registro protegido
- A->>B: F01 petición con datos del usuario
- B->>B: Validar esquema y longitud, autenticar y autorizar el objeto, codificar la salida
- alt Autorizado
- B->>C: F02 sentencia preparada con parámetros
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,7 +291,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Cliente web → Backend de aplicación | HTTPS con JSON | request_id, resource_id, display_name | 🔒 interno | El backend valida esquema, longitud, autenticación, autorización de objeto y codificación de salida. |
+| F05 | Backend de aplicación → Esquema de entrada | Validación | campos, tipos, longitudes | 🔒 interno | Se rechaza lo que no cumple el esquema |
+| F06 | Backend de aplicación → Consulta parametrizada | Construcción de consulta | plantilla, parámetros | 🔒 interno | Los valores nunca se concatenan |
 | F02 | Backend de aplicación → Base de datos | Controlador SQL con parámetros | statement, param_resource_id, tenant_id | 🔒 confidencial | La base ejecuta una sentencia preparada con rol mínimo; no concatena entrada. |
+| F07 | Base de datos → Rol con mínimo privilegio | Autorización de base | rol, operación | 🔒 interno | El rol no puede alterar el esquema |
 | F03 | Backend de aplicación → Cliente web | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Backend de aplicación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** el volumen es muy bajo y lo gestiona una sola persona con un registro simple, o el proceso ya está cubierto por un servicio gestionado con acuerdos de servicio propios.
 
-## El recorrido de una alerta
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Llega una alerta de inicio de sesión desde un país inusual un viernes por la tarde. El analista de turno la deja «para después» porque hay otras cincuenta; no hay un plazo ni a quién subirla. El lunes se descubre que era una cuenta de administración comprometida y que el atacante estuvo tres días dentro.
 
 **La idea.** Cada alerta se enriquece con contexto, se clasifica por impacto y confianza y recibe un plazo de atención según su prioridad. Si el plazo vence o la prioridad es alta, escala a una persona concreta, y toda decisión (incluido «falso positivo») queda registrada con su motivo.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Llega la alerta**
+
+La alerta se trata como dato no confiable y entra a la cola con plazo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DET["Detección<br/>&nbsp;"]
+  D[("🚨 Fuente de detección<br/>las alertas son datos no confiables")]
+ end
+ subgraph TRI["Triage<br/>&nbsp;"]
+  T["📥 Cola de triage<br/>prioridad y plazo"]
+ end
+ D -->|"F01 · alerta"| T
+ style DET fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style TRI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Fuente de detección → Cola de triage | Alerta | regla, activo, hora | 🔒 dato no confiable | Es dato no confiable |
+
+**2. Se enriquece y se prioriza**
+
+Contexto del activo y del usuario; prioridad según criticidad.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph TRI["Triage<br/>&nbsp;"]
+  T["📥 Cola de triage<br/>prioridad y plazo"]
+  E[("🔎 Enriquecimiento<br/>activo y usuario")]
+ end
+ subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
+  A(["🧑‍💻 Analista"])
+ end
+ T -->|"F02 · contexto del activo y del usuario"| E
+ T -->|"F03 · alerta enriquecida con prioridad y plazo"| A
+ style TRI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Cola de triage → Enriquecimiento | Consulta de contexto | activo, usuario | 🔒 interno | Sin contexto sube la prioridad |
+| F03 | Cola de triage → Analista | Asignación | caso, prioridad, plazo | 🔒 interno | El plazo es obligatorio |
+
+**3. Se analiza, se escala o se cierra**
+
+El analista decide; el escalamiento lleva evidencia; todo cierre tiene motivo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
+  A(["🧑‍💻 Analista"])
+  X["📟 Escalamiento y guardia"]
+ end
+ subgraph OPS["Registro<br/>&nbsp;"]
+  L[("🗄️ Registro de casos")]
+ end
+ A -->|"F04 · escalamiento con evidencia"| X
+ X -.->|"F05 · decisión y responsable"| L
+ A -.->|"F06 · cierre con motivo"| L
+ style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Analista → Escalamiento y guardia | Escalamiento | caso, evidencia | 🔒 interno | La evidencia acompaña al caso |
+| F05 | Escalamiento y guardia → Registro de casos | Registro | decisión, responsable | 🔒 interno | Todo escalamiento queda trazado |
+| F06 | Analista → Registro de casos | Registro | motivo de cierre | 🔒 interno | Sin motivo no se cierra |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant D as 🚨 Fuente de detección<br/>las alertas son datos no confiables
+ participant T as 📥 Cola de triage<br/>prioridad y plazo
+ participant E as 🔎 Enriquecimiento<br/>activo y usuario
+ actor A as 🧑‍💻 Analista
+ participant X as 📟 Escalamiento y guardia
+ participant L as 🗄️ Registro de casos
+ rect rgb(224,242,254)
+ Note over D,T: 1. Llega la alerta
+ D->>T: F01 · alerta
+ end
+ rect rgb(236,253,245)
+ Note over T,A: 2. Se enriquece y se prioriza
+ T->>E: F02 · contexto del activo y del usuario
+ T->>A: F03 · alerta enriquecida con prioridad y plazo
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. Se analiza, se escala o se cierra
+ A->>X: F04 · escalamiento con evidencia
+ X-->>L: F05 · decisión y responsable
+ A-->>L: F06 · cierre con motivo
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -141,104 +274,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Las alertas son datos no confiables hasta enriquecerse y clasificarse.
-
-<!-- atlas:arquitectura -->
-**1. De la alerta a la prioridad**
-
-La alerta entra a la cola (F01), se enriquece con contexto del activo y del usuario (F02) y llega al analista con prioridad y plazo (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DET["Detección<br/>&nbsp;"]
-  D[("🚨 Fuente de detección<br/>las alertas son datos no confiables")]
- end
- subgraph TRI["Triage<br/>&nbsp;"]
-  T["📥 Cola de triage<br/>prioridad y plazo"]
-  E[("🔎 Enriquecimiento<br/>activo y usuario")]
- end
- subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
-  A(["🧑‍💻 Analista"])
- end
- D -->|"F01 · alerta"| T
- T -->|"F02 · contexto del activo y del usuario"| E
- T -->|"F03 · alerta enriquecida con prioridad y plazo"| A
- style DET fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style TRI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Fuente de detección → Cola de triage | Canal de ingestión | alert_id, regla, activo, usuario, momento | 🔒 dato no confiable | Toda alerta entra a la cola; no hay alertas sin dueño. |
-| F02 | Cola de triage → Enriquecimiento | Consultas internas | criticidad del activo, rol del usuario, historial reciente | 🔒 interno | El contexto decide la prioridad; si falta, se marca y no se descarta. |
-| F03 | Cola de triage → Analista | Cola de trabajo | alerta, contexto, prioridad, plazo, responsable | 🔒 interno | La prioridad sale de impacto y confianza; el plazo, de la prioridad. |
-
-**2. Decidir y escalar**
-
-El analista cierra con un motivo (F06) o escala con evidencia (F04). El escalamiento deja una decisión con responsable (F05).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ANA["Análisis y escalamiento<br/>&nbsp;"]
-  A(["🧑‍💻 Analista"])
-  X["📟 Escalamiento y guardia"]
- end
- subgraph OPS["Registro<br/>&nbsp;"]
-  L[("🗄️ Registro de casos")]
- end
- A -->|"F04 · escalamiento con evidencia"| X
- X -.->|"F05 · decisión y responsable"| L
- A -.->|"F06 · cierre con motivo"| L
- style ANA fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#d97706,stroke-width:1.6px
- linkStyle 2 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Analista → Escalamiento y guardia | Canal de escalamiento | alerta, evidencia mínima, motivo del escalamiento | 🔒 interno | El escalamiento nombra a una persona; no basta un canal general. |
-| F05 | Escalamiento y guardia → Registro de casos | Registro de casos | decisión, responsable, hora, evidencia referenciada | 🔒 interno | Toda decisión queda registrada con su responsable. |
-| F06 | Analista → Registro de casos | Registro de casos | alert_id, decisión, motivo, retroalimentación a detección | 🔒 interno | El falso positivo también se cierra con motivo para mejorar la detección. |
-
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant D as Fuente de detección
- participant T as Cola de triage
- participant E as Enriquecimiento
- participant A as Analista
- participant X as Escalamiento
- participant L as Registro de casos
- D->>T: F01 alerta
- T->>E: F02 pedir contexto del activo y del usuario
- E-->>T: Contexto
- T->>A: F03 alerta enriquecida con prioridad y plazo
- alt Falso positivo
- A->>L: F06 cierre con motivo
- else Requiere escalamiento o plazo vencido
- A->>X: F04 escalar con evidencia
- X->>L: F05 decisión y responsable
- end
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -262,12 +297,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Fuente de detección → Cola de triage | Canal de ingestión | alert_id, regla, activo, usuario, momento | 🔒 dato no confiable | Toda alerta entra a la cola; no hay alertas sin dueño. |
-| F02 | Cola de triage → Enriquecimiento | Consultas internas | criticidad del activo, rol del usuario, historial reciente | 🔒 interno | El contexto decide la prioridad; si falta, se marca y no se descarta. |
-| F03 | Cola de triage → Analista | Cola de trabajo | alerta, contexto, prioridad, plazo, responsable | 🔒 interno | La prioridad sale de impacto y confianza; el plazo, de la prioridad. |
-| F04 | Analista → Escalamiento y guardia | Canal de escalamiento | alerta, evidencia mínima, motivo del escalamiento | 🔒 interno | El escalamiento nombra a una persona; no basta un canal general. |
-| F05 | Escalamiento y guardia → Registro de casos | Registro de casos | decisión, responsable, hora, evidencia referenciada | 🔒 interno | Toda decisión queda registrada con su responsable. |
-| F06 | Analista → Registro de casos | Registro de casos | alert_id, decisión, motivo, retroalimentación a detección | 🔒 interno | El falso positivo también se cierra con motivo para mejorar la detección. |
+| F01 | Fuente de detección → Cola de triage | Alerta | regla, activo, hora | 🔒 dato no confiable | Es dato no confiable |
+| F02 | Cola de triage → Enriquecimiento | Consulta de contexto | activo, usuario | 🔒 interno | Sin contexto sube la prioridad |
+| F03 | Cola de triage → Analista | Asignación | caso, prioridad, plazo | 🔒 interno | El plazo es obligatorio |
+| F04 | Analista → Escalamiento y guardia | Escalamiento | caso, evidencia | 🔒 interno | La evidencia acompaña al caso |
+| F05 | Escalamiento y guardia → Registro de casos | Registro | decisión, responsable | 🔒 interno | Todo escalamiento queda trazado |
+| F06 | Analista → Registro de casos | Registro | motivo de cierre | 🔒 interno | Sin motivo no se cierra |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de una alerta enriquecida (los valores son ficticios):

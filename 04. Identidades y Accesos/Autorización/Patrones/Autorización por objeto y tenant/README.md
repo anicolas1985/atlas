@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** el sistema es de un solo tenant y los objetos no se exponen por identificador, o ya existe un control equivalente aplicado en el repositorio con evidencia.
 
-## El recorrido de una consulta a un objeto
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona de la empresa A consulta `/facturas/1042` y recibe su factura. Cambia el número a `/facturas/1043`: es de la empresa B y la API se la muestra, porque solo verificó que había una sesión válida. Repite con mil números y descarga las facturas de otros clientes.
 
 **La idea.** El tenant sale del contexto autenticado y verificado, nunca del cuerpo de la petición. Antes de tocar un objeto, el backend consulta la pertenencia real del usuario y evalúa la acción; el repositorio además filtra por tenant, de modo que un olvido en una capa no abre todo. Si un permiso se revoca, la caché se invalida.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El servicio presenta su identidad**
+
+La solicitud trae un token con sujeto y tenant firmados por el emisor de identidad.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SRV["Servicio autenticado<br/>&nbsp;"]
+  A["👤 Servicio autenticado<br/>el identificador no es confiable"]
+  IDP["🔑 Emisor de identidad"]
+ end
+ subgraph BAC["Backend<br/>&nbsp;"]
+  B["🛡️ Backend con PDP<br/>tenant verificado, acción"]
+ end
+ IDP -->|"F05 · token con sujeto y tenant 🔒"| A
+ A -->|"F01 · acción sobre un objeto"| B
+ style SRV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Emisor de identidad → Servicio autenticado | Emisión de token | sub, tenant, scope, exp | 🔒 confidencial | El backend valida firma, emisor, audiencia y expiración |
+| F01 | Servicio autenticado → Backend con PDP | Llamada interna o local autenticada | subject, tenant, action, object_id | 🔒 interno | El backend extrae el tenant de un contexto confiable, consulta la pertenencia real y evalúa la acción antes de tocar el objeto. |
+
+**2. El backend decide por objeto**
+
+Antes de leer, el backend pregunta a la política si ese sujeto puede acceder a ese objeto de ese tenant.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BAC["Backend<br/>&nbsp;"]
+  B["🛡️ Backend con PDP<br/>tenant verificado, acción"]
+  PDP{{"⚖️ Política de acceso<br/>sujeto · objeto · tenant"}}
+ end
+ B -->|"F06 · ¿puede este sujeto con este objeto?"| PDP
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Backend con PDP → Política de acceso | Consulta de política | sujeto, acción, object_id, tenant | 🔒 interno | Denegar por defecto ante duda |
+
+**3. Solo se devuelve lo autorizado**
+
+La consulta se limita al tenant y la respuesta no revela la existencia de objetos ajenos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SRV["Servicio autenticado<br/>&nbsp;"]
+  A["👤 Servicio autenticado<br/>el identificador no es confiable"]
+ end
+ subgraph BAC["Backend<br/>&nbsp;"]
+  B["🛡️ Backend con PDP<br/>tenant verificado, acción"]
+ end
+ subgraph DAT["Datos por tenant<br/>&nbsp;"]
+  C[("⚙️ Repositorio de objetos<br/>filtro por tenant")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · consulta con filtro por tenant 🔒"| C
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style SRV fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BAC fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style DAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Backend con PDP → Repositorio de objetos | Consulta parametrizada | tenant_id, resource_id, decisión | 🔒 confidencial (datos del tenant) | El repositorio limita rol y filtro por tenant; la respuesta excluye lo no autorizado. |
+| F03 | Backend con PDP → Servicio autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Backend con PDP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Servicio autenticado<br/>el identificador no es confiable
+ participant IDP as 🔑 Emisor de identidad
+ participant B as 🛡️ Backend con PDP<br/>tenant verificado, acción
+ participant PDP as ⚖️ Política de acceso<br/>sujeto · objeto · tenant
+ participant C as ⚙️ Repositorio de objetos<br/>filtro por tenant
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El servicio presenta su identidad
+ IDP->>A: F05 · token con sujeto y tenant 🔒
+ A->>B: F01 · acción sobre un objeto
+ end
+ rect rgb(236,253,245)
+ Note over B,PDP: 2. El backend decide por objeto
+ B->>PDP: F06 · ¿puede este sujeto con este objeto?
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. Solo se devuelve lo autorizado
+ B->>C: F02 · consulta con filtro por tenant 🔒
+ B->>A: F03 · resultado
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -126,94 +263,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. El identificador del objeto llega del cliente y no es confiable; el tenant se toma del contexto verificado.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El servicio pide un objeto (F01); el backend decide con el tenant verificado y consulta con filtro (F02) y responde (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Cliente<br/>&nbsp;"]
-  A["👤 Servicio autenticado<br/>el identificador no es confiable"]
- end
- subgraph DEC["Decisión de acceso<br/>&nbsp;"]
-  B["🛡️ Backend con PDP<br/>tenant verificado, acción"]
- end
- subgraph DST["Datos<br/>&nbsp;"]
-  C[("⚙️ Repositorio de objetos<br/>filtro por tenant")]
- end
- A -->|"F01 · acción sobre un objeto"| B
- B -->|"F02 · consulta con filtro por tenant 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Servicio autenticado → Backend con PDP | Llamada interna o local autenticada | subject, tenant, action, object_id | 🔒 interno | El backend extrae el tenant de un contexto confiable, consulta la pertenencia real y evalúa la acción antes de tocar el objeto. |
-| F02 | Backend con PDP → Repositorio de objetos | Consulta parametrizada | tenant_id, resource_id, decisión | 🔒 confidencial (datos del tenant) | El repositorio limita rol y filtro por tenant; la respuesta excluye lo no autorizado. |
-| F03 | Backend con PDP → Servicio autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Decisión de acceso<br/>&nbsp;"]
-  B["🛡️ Backend con PDP<br/>tenant verificado, acción"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Backend con PDP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Servicio autenticado
- participant B as Backend con PDP
- participant C as Repositorio de objetos
- participant L as Registro protegido
- A->>B: F01 subject, tenant del contexto, acción y object_id
- B->>B: Extraer el tenant del contexto, comprobar pertenencia y evaluar la acción
- alt Autorizado
- B->>C: F02 consulta parametrizada con el filtro por tenant
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -237,7 +286,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Emisor de identidad → Servicio autenticado | Emisión de token | sub, tenant, scope, exp | 🔒 confidencial | El backend valida firma, emisor, audiencia y expiración |
 | F01 | Servicio autenticado → Backend con PDP | Llamada interna o local autenticada | subject, tenant, action, object_id | 🔒 interno | El backend extrae el tenant de un contexto confiable, consulta la pertenencia real y evalúa la acción antes de tocar el objeto. |
+| F06 | Backend con PDP → Política de acceso | Consulta de política | sujeto, acción, object_id, tenant | 🔒 interno | Denegar por defecto ante duda |
 | F02 | Backend con PDP → Repositorio de objetos | Consulta parametrizada | tenant_id, resource_id, decisión | 🔒 confidencial (datos del tenant) | El repositorio limita rol y filtro por tenant; la respuesta excluye lo no autorizado. |
 | F03 | Backend con PDP → Servicio autenticado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Backend con PDP → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

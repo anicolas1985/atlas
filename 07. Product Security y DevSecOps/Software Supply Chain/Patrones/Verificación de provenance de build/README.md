@@ -23,13 +23,143 @@
 
 **No lo uses (o adáptalo) cuando:** la procedencia ya se verifica automáticamente en cada despliegue.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un desarrollador construye en su portátil una imagen con una corrección urgente y la sube al registro con el nombre de producción. Funciona, pero incluye una dependencia sin revisar y nadie puede reconstruir de dónde salió.
 
 **La idea.** El constructor aislado genera una declaración firmada de procedencia con el digest, el código fuente y su identidad. Un verificador la valida contra una lista de constructores permitidos y comprueba que el digest coincide con el artefacto; el desplegador usa ese digest, no una etiqueta.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El constructor aislado produce el artefacto**
+
+Construye desde un commit conocido y emite un registro de procedencia (SLSA).
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BLD["Constructor aislado<br/>&nbsp;"]
+  A["👤 Constructor aislado<br/>produce la declaración"]
+ end
+ subgraph VER["Registro y verificador de provenance<br/>&nbsp;"]
+  B["🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto"]
+ end
+ A -->|"F01 · declaración de procedencia"| B
+ B -->|"F03 · resultado"| A
+ style BLD fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ style VER fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Constructor aislado → Registro y verificador de provenance | Declaración firmada y digest | subject_digest, builder_id, source_commit, build_type | 🔒 interno | El verificador comprueba firma, identidad del constructor, sujeto y procedencia esperada. |
+| F03 | Registro y verificador de provenance → Constructor aislado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se firma la procedencia**
+
+El registro lo firma la identidad del builder, no el desarrollador.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BLD["Constructor aislado<br/>&nbsp;"]
+  A["👤 Constructor aislado<br/>produce la declaración"]
+  FIR[("✍️ Firma de provenance<br/>identidad del builder")]
+ end
+ A -->|"F05 · firmar la procedencia 🔒"| FIR
+ style BLD fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Constructor aislado → Firma de provenance | Firma de provenance | digest, commit, builder | 🔒 confidencial | La firma es del builder |
+
+**3. El control verifica antes de desplegar**
+
+Compara el registro con la política esperada y bloquea cualquier diferencia.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph VER["Registro y verificador de provenance<br/>&nbsp;"]
+  B["🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto"]
+  POL[/"📜 Política esperada<br/>repositorio · builder · parámetros"/]
+ end
+ subgraph CTR["Control de despliegue<br/>&nbsp;"]
+  C[("⚙️ Control de despliegue<br/>solo digest comprobado")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F06 · contrastar con lo esperado"| POL
+ B -->|"F02 · decisión de promoción"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style VER fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style CTR fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Registro y verificador de provenance → Política esperada | Comprobación de política | repositorio, builder, parámetros | 🔒 interno | Cualquier diferencia bloquea |
+| F02 | Registro y verificador de provenance → Control de despliegue | Decisión de promoción por digest | artifact_digest, provenance_ref, decision | 🔒 interno | El desplegador solo usa un digest comprobado y no confía en etiquetas mutables. |
+| F04 | Registro y verificador de provenance → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🧪 Aislado / recuperación · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Constructor aislado<br/>produce la declaración
+ participant FIR as ✍️ Firma de provenance<br/>identidad del builder
+ participant B as 🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto
+ participant POL as 📜 Política esperada<br/>repositorio · builder · parámetros
+ participant C as ⚙️ Control de despliegue<br/>solo digest comprobado
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El constructor aislado produce el artefacto
+ A->>B: F01 · declaración de procedencia
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over A,FIR: 2. Se firma la procedencia
+ A->>FIR: F05 · firmar la procedencia 🔒
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. El control verifica antes de desplegar
+ B->>POL: F06 · contrastar con lo esperado
+ B->>C: F02 · decisión de promoción
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -125,94 +255,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El constructor entrega la declaración (F01) y el verificador decide la promoción por digest (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Constructor<br/>&nbsp;"]
-  A["👤 Constructor aislado<br/>produce la declaración"]
- end
- subgraph DEC["Verificador<br/>&nbsp;"]
-  B["🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto"]
- end
- subgraph DST["Despliegue<br/>&nbsp;"]
-  C[("⚙️ Control de despliegue<br/>solo digest comprobado")]
- end
- A -->|"F01 · declaración de procedencia"| B
- B -->|"F02 · decisión de promoción"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Constructor aislado → Registro y verificador de provenance | Declaración firmada y digest | subject_digest, builder_id, source_commit, build_type | 🔒 interno | El verificador comprueba firma, identidad del constructor, sujeto y procedencia esperada. |
-| F02 | Registro y verificador de provenance → Control de despliegue | Decisión de promoción por digest | artifact_digest, provenance_ref, decision | 🔒 interno | El desplegador solo usa un digest comprobado y no confía en etiquetas mutables. |
-| F03 | Registro y verificador de provenance → Constructor aislado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Verificador<br/>&nbsp;"]
-  B["🛡️ Registro y verificador de provenance<br/>firma, constructor, sujeto"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Registro y verificador de provenance → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Constructor aislado
- participant B as Registro y verificador de provenance
- participant C as Control de despliegue
- participant L as Registro protegido
- A->>B: F01 declaración de procedencia firmada y digest
- B->>B: Verificar firma, identidad del constructor, sujeto y procedencia esperada
- alt Autorizado
- B->>C: F02 decisión de promoción por digest
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -236,7 +278,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Constructor aislado → Firma de provenance | Firma de provenance | digest, commit, builder | 🔒 confidencial | La firma es del builder |
 | F01 | Constructor aislado → Registro y verificador de provenance | Declaración firmada y digest | subject_digest, builder_id, source_commit, build_type | 🔒 interno | El verificador comprueba firma, identidad del constructor, sujeto y procedencia esperada. |
+| F06 | Registro y verificador de provenance → Política esperada | Comprobación de política | repositorio, builder, parámetros | 🔒 interno | Cualquier diferencia bloquea |
 | F02 | Registro y verificador de provenance → Control de despliegue | Decisión de promoción por digest | artifact_digest, provenance_ref, decision | 🔒 interno | El desplegador solo usa un digest comprobado y no confía en etiquetas mutables. |
 | F03 | Registro y verificador de provenance → Constructor aislado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Registro y verificador de provenance → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

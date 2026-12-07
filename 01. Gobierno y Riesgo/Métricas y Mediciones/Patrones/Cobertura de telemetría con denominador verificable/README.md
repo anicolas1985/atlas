@@ -23,13 +23,156 @@
 
 **No lo uses (o adáptalo) cuando:** no existe un inventario ni una fuente de telemetría.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El tablero dice que el noventa y ocho por ciento de los servidores tiene el agente instalado. Pero el denominador son solo los servidores que reportaron; los que nunca se registraron no aparecen. La cobertura real era sesenta por ciento.
 
 **La idea.** El inventario y los colectores envían activos y señales de vida. El agregador deduplica por identificador de activo y contrasta la población con la ventana aprobada. El tablero muestra numerador, denominador, fecha de corte y faltantes; lo desconocido no se reemplaza por cero.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se recolecta el inventario y la señal de vida**
+
+Las fuentes y el inventario envían activos con su último contacto.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FUE["Fuentes<br/>&nbsp;"]
+  A["👤 Inventario y colector<br/>activos y heartbeat"]
+  INV[("🗂️ Inventario autoritativo<br/>fuente del denominador")]
+ end
+ subgraph AGR["Agregación de métricas<br/>&nbsp;"]
+  B["🛡️ Agregador de métricas<br/>población, ventana, deduplicación"]
+ end
+ INV -->|"F05 · población esperada"| B
+ A -->|"F01 · recolección"| B
+ style FUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style AGR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Inventario autoritativo → Agregador de métricas | Exportación de inventario | asset_id, criticidad, dueño | 🔒 interno | El inventario es la única fuente del denominador |
+| F01 | Inventario y colector → Agregador de métricas | Exportación de inventario y heartbeat | asset_id, critical, last_seen, source | 🔒 interno | El agregador deduplica asset_id y contrasta población y ventana. |
+
+**2. Se calcula la cobertura**
+
+El agregador deduplica, contrasta la población con la ventana aprobada y marca los activos obsoletos.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FUE["Fuentes<br/>&nbsp;"]
+  A["👤 Inventario y colector<br/>activos y heartbeat"]
+ end
+ subgraph AGR["Agregación de métricas<br/>&nbsp;"]
+  B["🛡️ Agregador de métricas<br/>población, ventana, deduplicación"]
+  DED{{"🔁 Deduplicación por asset_id"}}
+  VEN[/"📅 Ventana y umbral de obsolescencia"/]
+ end
+ B -->|"F06 · deduplicar registros"| DED
+ B -->|"F07 · aplicar ventana y umbral"| VEN
+ B -->|"F03 · resultado"| A
+ style FUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style AGR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Agregador de métricas → Deduplicación por asset_id | Proceso interno | asset_id, source | 🔒 interno | Un activo con varios registros se cuenta una vez |
+| F07 | Agregador de métricas → Ventana y umbral de obsolescencia | Lectura de parámetros | window, stale_threshold | 🔒 interno | Un activo vencido se marca obsoleto y no cubierto |
+| F03 | Agregador de métricas → Inventario y colector | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se publica sin ocultar lo desconocido**
+
+El tablero muestra numerador, denominador, fecha de corte y faltantes.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph AGR["Agregación de métricas<br/>&nbsp;"]
+  B["🛡️ Agregador de métricas<br/>población, ventana, deduplicación"]
+ end
+ subgraph PUB["Publicación<br/>&nbsp;"]
+  C[("⚙️ Tablero ejecutivo<br/>cobertura con faltantes")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · tablero"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style AGR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style PUB fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Agregador de métricas → Tablero ejecutivo | Dataset agregado | metric_id, numerator, denominator, coverage, cutoff | 🔒 interno | El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero. |
+| F04 | Agregador de métricas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Inventario y colector<br/>activos y heartbeat
+ participant INV as 🗂️ Inventario autoritativo<br/>fuente del denominador
+ participant B as 🛡️ Agregador de métricas<br/>población, ventana, deduplicación
+ participant DED as 🔁 Deduplicación por asset_id
+ participant VEN as 📅 Ventana y umbral de obsolescencia
+ participant C as ⚙️ Tablero ejecutivo<br/>cobertura con faltantes
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se recolecta el inventario y la señal de vida
+ INV->>B: F05 · población esperada
+ A->>B: F01 · recolección
+ end
+ rect rgb(236,253,245)
+ Note over A,VEN: 2. Se calcula la cobertura
+ B->>DED: F06 · deduplicar registros
+ B->>VEN: F07 · aplicar ventana y umbral
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se publica sin ocultar lo desconocido
+ B->>C: F02 · tablero
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +274,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El inventario y los colectores envían datos (F01) y el agregador publica la cobertura (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Inventario y colector<br/>&nbsp;"]
-  A["👤 Inventario y colector<br/>activos y heartbeat"]
- end
- subgraph DEC["Agregador<br/>&nbsp;"]
-  B["🛡️ Agregador de métricas<br/>población, ventana, deduplicación"]
- end
- subgraph DST["Tablero<br/>&nbsp;"]
-  C[("⚙️ Tablero ejecutivo<br/>cobertura con faltantes")]
- end
- A -->|"F01 · recolección"| B
- B -->|"F02 · tablero"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario y colector → Agregador de métricas | Exportación de inventario y heartbeat | asset_id, critical, last_seen, source | 🔒 interno | El agregador deduplica asset_id y contrasta población y ventana. |
-| F02 | Agregador de métricas → Tablero ejecutivo | Dataset agregado | metric_id, numerator, denominator, coverage, cutoff | 🔒 interno | El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero. |
-| F03 | Agregador de métricas → Inventario y colector | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Agregador<br/>&nbsp;"]
-  B["🛡️ Agregador de métricas<br/>población, ventana, deduplicación"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Agregador de métricas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Inventario y colector
- participant B as Agregador de métricas
- participant C as Tablero ejecutivo
- participant L as Registro protegido
- A->>B: F01 exportación de inventario y heartbeat
- B->>B: Deduplicar asset_id y contrastar población y ventana
- alt Autorizado
- B->>C: F02 dataset agregado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,7 +297,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Inventario autoritativo → Agregador de métricas | Exportación de inventario | asset_id, criticidad, dueño | 🔒 interno | El inventario es la única fuente del denominador |
 | F01 | Inventario y colector → Agregador de métricas | Exportación de inventario y heartbeat | asset_id, critical, last_seen, source | 🔒 interno | El agregador deduplica asset_id y contrasta población y ventana. |
+| F06 | Agregador de métricas → Deduplicación por asset_id | Proceso interno | asset_id, source | 🔒 interno | Un activo con varios registros se cuenta una vez |
+| F07 | Agregador de métricas → Ventana y umbral de obsolescencia | Lectura de parámetros | window, stale_threshold | 🔒 interno | Un activo vencido se marca obsoleto y no cubierto |
 | F02 | Agregador de métricas → Tablero ejecutivo | Dataset agregado | metric_id, numerator, denominator, coverage, cutoff | 🔒 interno | El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero. |
 | F03 | Agregador de métricas → Inventario y colector | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Agregador de métricas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

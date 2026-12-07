@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** el inventario ya es completo y se mantiene con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo despliega un portal de pruebas en la nube con un dominio propio y lo olvida. Meses después aparece en una lista pública con una versión vulnerable. Nadie sabía que existía, y cuando se encuentra, nadie sabe a quién pertenece.
 
 **La idea.** El correlador reúne datos de fuentes pasivas autorizadas (registros de DNS, certificados) y propone activos expuestos. Un analista verifica que el activo es de la organización y está en el alcance; solo entonces se asigna a un dueño, que confirma y remedia por el proceso autorizado. No se hacen pruebas activas sobre terceros.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se descubren activos de forma pasiva**
+
+Registros DNS, certificados y otras fuentes sin escanear de manera intrusiva.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FUE["Inventario DNS y certificados<br/>&nbsp;"]
+  A["👤 Inventario DNS y certificados<br/>datos externos"]
+ end
+ subgraph COR["Correlador de exposición<br/>&nbsp;"]
+  B["🛡️ Correlador de exposición<br/>propiedad y alcance"]
+ end
+ A -->|"F01 · observaciones de fuentes pasivas"| B
+ B -->|"F03 · resultado"| A
+ style FUE fill:#f5f5f4,stroke:#78716c,stroke-width:1.5px,color:#1f2937
+ style COR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Inventario DNS y certificados → Correlador de exposición | Fuentes pasivas autorizadas | hostname, cert_ref, asset_ref, observed_at | 🔒 interno | El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros. |
+| F03 | Correlador de exposición → Inventario DNS y certificados | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se correlaciona con la CMDB**
+
+El correlador resuelve el activo y su propietario.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COR["Correlador de exposición<br/>&nbsp;"]
+  B["🛡️ Correlador de exposición<br/>propiedad y alcance"]
+  CMD[("🗂️ CMDB y propiedad")]
+  RES{{"🔗 Resolución de activo"}}
+ end
+ B -->|"F05 · resolver activo"| RES
+ RES -->|"F06 · buscar propietario"| CMD
+ style COR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Correlador de exposición → Resolución de activo | Resolución | dominio, certificado | 🔒 interno | Un activo sin identificar se marca |
+| F06 | Resolución de activo → CMDB y propiedad | Consulta de CMDB | asset_id, dueño | 🔒 interno | Sin dueño: escala |
+
+**3. El dueño confirma o rechaza**
+
+Sin respuesta en el plazo, el caso escala; el activo sin dueño queda marcado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COR["Correlador de exposición<br/>&nbsp;"]
+  B["🛡️ Correlador de exposición<br/>propiedad y alcance"]
+ end
+ subgraph DUE["Dueño del activo<br/>&nbsp;"]
+  C[("⚙️ Dueño de activo<br/>confirma y remedia")]
+  SLA{{"⏱️ Plazo de confirmación"}}
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · hallazgo de activo"| C
+ C -->|"F07 · plazo de confirmación"| SLA
+ B -.->|"F04 · decisión y correlación"| L
+ style COR fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DUE fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Correlador de exposición → Dueño de activo | Hallazgo de activo | exposure_id, hostname, owner_status, verification | 🔒 interno | El dueño confirma el activo y la remediación por un proceso autorizado. |
+| F07 | Dueño de activo → Plazo de confirmación | Evento programado | caso, vencimiento | 🔒 interno | El silencio escala |
+| F04 | Correlador de exposición → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟫 Terceros · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Inventario DNS y certificados<br/>datos externos
+ participant B as 🛡️ Correlador de exposición<br/>propiedad y alcance
+ participant CMD as 🗂️ CMDB y propiedad
+ participant RES as 🔗 Resolución de activo
+ participant C as ⚙️ Dueño de activo<br/>confirma y remedia
+ participant SLA as ⏱️ Plazo de confirmación
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se descubren activos de forma pasiva
+ A->>B: F01 · observaciones de fuentes pasivas
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,RES: 2. Se correlaciona con la CMDB
+ B->>RES: F05 · resolver activo
+ RES->>CMD: F06 · buscar propietario
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. El dueño confirma o rechaza
+ B->>C: F02 · hallazgo de activo
+ C->>SLA: F07 · plazo de confirmación
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-Las fuentes pasivas alimentan el correlador (F01) y el hallazgo llega al dueño (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Fuentes pasivas<br/>&nbsp;"]
-  A["👤 Inventario DNS y certificados<br/>datos externos"]
- end
- subgraph DEC["Correlador<br/>&nbsp;"]
-  B["🛡️ Correlador de exposición<br/>propiedad y alcance"]
- end
- subgraph DST["Dueño<br/>&nbsp;"]
-  C[("⚙️ Dueño de activo<br/>confirma y remedia")]
- end
- A -->|"F01 · observaciones de fuentes pasivas"| B
- B -->|"F02 · hallazgo de activo"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Inventario DNS y certificados → Correlador de exposición | Fuentes pasivas autorizadas | hostname, cert_ref, asset_ref, observed_at | 🔒 interno | El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros. |
-| F02 | Correlador de exposición → Dueño de activo | Hallazgo de activo | exposure_id, hostname, owner_status, verification | 🔒 interno | El dueño confirma el activo y la remediación por un proceso autorizado. |
-| F03 | Correlador de exposición → Inventario DNS y certificados | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Correlador<br/>&nbsp;"]
-  B["🛡️ Correlador de exposición<br/>propiedad y alcance"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Correlador de exposición → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Inventario DNS y certificados
- participant B as Correlador de exposición
- participant C as Dueño de activo
- participant L as Registro protegido
- A->>B: F01 observaciones pasivas
- B->>B: Verificar propiedad y alcance sin pruebas activas sobre terceros
- alt Autorizado
- B->>C: F02 hallazgo al dueño del activo
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,7 +289,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Inventario DNS y certificados → Correlador de exposición | Fuentes pasivas autorizadas | hostname, cert_ref, asset_ref, observed_at | 🔒 interno | El analista verifica propiedad y alcance; no ejecuta pruebas activas sobre terceros. |
+| F05 | Correlador de exposición → Resolución de activo | Resolución | dominio, certificado | 🔒 interno | Un activo sin identificar se marca |
+| F06 | Resolución de activo → CMDB y propiedad | Consulta de CMDB | asset_id, dueño | 🔒 interno | Sin dueño: escala |
 | F02 | Correlador de exposición → Dueño de activo | Hallazgo de activo | exposure_id, hostname, owner_status, verification | 🔒 interno | El dueño confirma el activo y la remediación por un proceso autorizado. |
+| F07 | Dueño de activo → Plazo de confirmación | Evento programado | caso, vencimiento | 🔒 interno | El silencio escala |
 | F03 | Correlador de exposición → Inventario DNS y certificados | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Correlador de exposición → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

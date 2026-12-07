@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Propuesta",
+      "id": "PO",
+      "nombre": "Product owner",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Product owner<br/>cambio aún no revisado"
+        },
+        {
+          "id": "DFD",
+          "nombre": "🧭 Diagrama de flujo de datos",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Revisión",
-      "tipo": "identidad",
+      "id": "SEG",
+      "nombre": "Arquitectura de seguridad",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Arquitecto de seguridad<br/>destino, propósito, minimización"
+        },
+        {
+          "id": "CLA",
+          "nombre": "🏷️ Clasificación de los datos",
+          "forma": "datos"
+        },
+        {
+          "id": "AUT",
+          "nombre": "✅ Autoridad de aceptación",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backlog",
-      "tipo": "aplicacion",
+      "id": "BAC",
+      "nombre": "Backlog y decisión",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Backlog y decisión<br/>criterios de aceptación",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "DFD",
+      "etiqueta": "adjuntar DFD",
+      "vista": "sol",
+      "interfaz": "Entrega de diseño",
+      "campos": "dfd_ref, límites",
+      "validacion": "Se exige el DFD con límites de confianza",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "propuesta de cambio con diagrama",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Diagrama de flujo y propuesta versionados",
       "campos": "change_id, asset, boundary, classification",
       "clasificacion": "🔒 interno",
       "validacion": "El arquitecto valida destinatario, propósito, flujo, autenticación y minimización antes de aprobar.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +97,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "CLA",
+      "etiqueta": "confirmar la clasificación",
+      "vista": "rev",
+      "interfaz": "Consulta de clasificación",
+      "campos": "data_class",
+      "validacion": "La clasificación la define el dueño de los datos",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "riesgo residual a aceptar",
+      "vista": "dec",
+      "interfaz": "Solicitud de decisión",
+      "campos": "riesgo, tratamiento",
+      "validacion": "Solo la autoridad acepta",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "decisión y criterios",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Decisión de arquitectura y criterios de aceptación",
       "campos": "adr_id, control_ref, test_ref, owner",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño comprueba que los criterios entran al backlog con pruebas asociadas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +153,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "sol",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dec",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El equipo presenta el cambio (F01); el arquitecto decide y deja los criterios en el backlog (F02)."
+      "id": "sol",
+      "titulo": "1. Se solicita la revisión del flujo",
+      "texto": "El product owner describe el flujo con un DFD y la clasificación de los datos."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "rev",
+      "titulo": "2. Seguridad revisa límites y controles",
+      "texto": "Se revisan límites de confianza, cifrado, acceso y retención del nuevo flujo."
+    },
+    {
+      "id": "dec",
+      "titulo": "3. Se decide y se registra en el backlog",
+      "texto": "Los controles exigidos pasan al backlog; la aceptación de riesgo la hace la autoridad."
     }
   ]
 }

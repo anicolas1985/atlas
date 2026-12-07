@@ -19,7 +19,7 @@
       "nodos": [
         {
           "id": "R",
-          "nombre": "⚖️ Evaluación de riesgo"
+          "nombre": "⚖️ Evaluación de riesgo<br/>nivel y requisitos"
         },
         {
           "id": "G",
@@ -74,12 +74,11 @@
       "de": "D",
       "a": "R",
       "etiqueta": "solicitud con caso de uso",
-      "vista": "aprobacion",
-      "interfaz": "Registro de caso de uso",
-      "campos": "system_id, use_case, datos previstos, responsable",
+      "vista": "sol",
+      "interfaz": "Solicitud",
+      "campos": "propósito, datos, impacto",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin dueño, caso de uso y datos identificados, no se evalúa.",
-      "confidencial": false,
+      "validacion": "Sin caso de uso no hay evaluación",
       "stride": [
         {
           "categoria": "R",
@@ -90,19 +89,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "R",
       "a": "T",
       "etiqueta": "requisitos según el nivel",
-      "vista": "aprobacion",
-      "interfaz": "Expediente de requisitos",
-      "campos": "risk_tier, evaluación de impacto, pruebas exigidas",
+      "vista": "ev",
+      "interfaz": "Requisitos",
+      "campos": "nivel, pruebas",
       "clasificacion": "🔒 interno",
-      "validacion": "El nivel de riesgo se asigna antes de desarrollar y decide la evidencia exigida.",
-      "confidencial": false,
+      "validacion": "Más riesgo, más requisitos",
       "stride": [
         {
           "categoria": "E",
@@ -113,19 +112,19 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "T",
       "a": "G",
       "etiqueta": "expediente de evidencia",
-      "vista": "aprobacion",
-      "interfaz": "Expediente de aprobación",
-      "campos": "procedencia de datos, consentimiento, pruebas de sesgo y robustez",
+      "vista": "ev",
+      "interfaz": "Expediente",
+      "campos": "evidencia, pruebas",
       "clasificacion": "🔒 interno",
-      "validacion": "Evidencia completa y verificable; no se aprueba con promesas.",
-      "confidencial": true,
+      "validacion": "Incompleto no avanza",
       "stride": [
         {
           "categoria": "T",
@@ -146,19 +145,19 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F04",
       "de": "G",
       "a": "P",
       "etiqueta": "autorización de despliegue",
-      "vista": "aprobacion",
-      "interfaz": "Aprobación registrada",
-      "campos": "system_id, decisión, aprobador (rol), evidencia, versión",
+      "vista": "op",
+      "interfaz": "Autorización",
+      "campos": "versión, condiciones",
       "clasificacion": "✅ integridad crítica",
-      "validacion": "Solo se despliega con aprobación registrada; riesgo alto exige doble aprobación.",
-      "confidencial": false,
+      "validacion": "Solo con aprobación formal",
       "stride": [
         {
           "categoria": "E",
@@ -178,20 +177,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "P",
       "a": "M",
       "etiqueta": "métricas de deriva y equidad",
-      "vista": "operacion",
-      "interfaz": "Métricas y eventos de modelo",
-      "campos": "system_id, drift_score, fairness_metric",
-      "clasificacion": "🔒 interno",
-      "validacion": "Medición continua con umbral definido por el dueño.",
-      "confidencial": false,
+      "vista": "op",
       "tipo": "telemetria",
+      "interfaz": "Telemetría",
+      "campos": "métricas",
+      "clasificacion": "🔒 interno",
+      "validacion": "Umbrales definidos",
       "stride": [
         {
           "categoria": "T",
@@ -202,20 +201,20 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F06",
       "de": "M",
       "a": "H",
       "etiqueta": "alerta de revisión",
-      "vista": "operacion",
-      "interfaz": "Alerta a persona responsable",
-      "campos": "system_id, métrica, umbral superado",
-      "clasificacion": "🔒 interno",
-      "validacion": "Una persona recibe la alerta y puede suspender la decisión automatizada.",
-      "confidencial": false,
+      "vista": "op",
       "tipo": "telemetria",
+      "interfaz": "Alerta",
+      "campos": "métrica, umbral",
+      "clasificacion": "🔒 interno",
+      "validacion": "Decide una persona",
       "stride": [
         {
           "categoria": "D",
@@ -226,19 +225,25 @@
           ],
           "caso": "V08"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "aprobacion",
-      "titulo": "1. De la idea a la aprobación",
-      "texto": "El dueño registra el caso de uso (F01); se asigna un nivel de riesgo y se fijan los requisitos (F02); el equipo reúne el expediente (F03) y la puerta decide y registra (F04)."
+      "id": "sol",
+      "titulo": "1. Se solicita y se clasifica",
+      "texto": "El dueño plantea el caso de uso; el riesgo determina los requisitos."
     },
     {
-      "id": "operacion",
-      "titulo": "2. Después del despliegue",
-      "texto": "En producción, el monitoreo mide deriva y equidad (F05) y alerta a una persona que puede suspender la decisión (F06)."
+      "id": "ev",
+      "titulo": "2. Se construye el expediente",
+      "texto": "Pruebas, evidencia y documentación según el nivel de riesgo."
+    },
+    {
+      "id": "op",
+      "titulo": "3. Se aprueba, se opera y se supervisa",
+      "texto": "Producción se autoriza con puerta formal; la deriva activa revisión humana."
     }
   ]
 }

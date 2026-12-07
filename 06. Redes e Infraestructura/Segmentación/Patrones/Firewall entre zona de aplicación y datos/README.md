@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no hay separación entre zonas ni datos sensibles.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo de usuario infectado explora la red y encuentra el puerto de la base de datos abierto. Aunque requiere credenciales, puede intentar fuerza bruta durante semanas porque nadie bloquea ni registra esas conexiones.
 
 **La idea.** El firewall entre zonas permite solo origen, destino y puerto necesarios para la aplicación, con regla vigente y justificada, y deniega el resto, registrando los intentos. Permitir la red no concede datos: la base autentica y limita roles por su cuenta.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se definen reglas explícitas**
+
+Solo los orígenes, destinos y puertos necesarios; el resto se deniega.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FW["Firewall de zona<br/>&nbsp;"]
+  B["🛡️ Firewall de zona<br/>reglas explícitas"]
+  REG[/"📜 Reglas explícitas<br/>origen · destino · puerto"/]
+ end
+ REG -->|"F05 · reglas vigentes"| B
+ style FW fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Reglas explícitas → Firewall de zona | Política de red | reglas, versión | 🔒 interno | Se aplican solo reglas revisadas |
+
+**2. El firewall decide cada conexión**
+
+Compara la conexión con las reglas y registra lo permitido y lo negado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph APZ["Zona de aplicación<br/>&nbsp;"]
+  A["👤 Aplicación origen<br/>origen permitido"]
+ end
+ subgraph FW["Firewall de zona<br/>&nbsp;"]
+  B["🛡️ Firewall de zona<br/>reglas explícitas"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ A -->|"F01 · conexión entre zonas"| B
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style APZ fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style FW fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | 🔒 interno | El firewall evalúa una regla explícita por origen, destino, dirección y vigencia. |
+| F03 | Firewall de zona → Aplicación origen | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Firewall de zona → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+**3. La base autentica igualmente**
+
+Aunque el firewall permita la conexión, la base exige credenciales propias.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph FW["Firewall de zona<br/>&nbsp;"]
+  B["🛡️ Firewall de zona<br/>reglas explícitas"]
+ end
+ subgraph DAT["Zona de datos<br/>&nbsp;"]
+  C[("⚙️ Base de datos<br/>autentica y limita rol")]
+  BAS["🛡️ Autenticación de la base"]
+ end
+ B -->|"F02 · conexión permitida 🔒"| C
+ C -->|"F06 · autenticar la conexión"| BAS
+ style FW fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DAT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
+| F06 | Base de datos → Autenticación de la base | Autenticación de base | usuario, método | 🔒 interno | Sin credenciales, se rechaza |
+
+_Zonas: 🟩 Aplicación · 🟧 Borde · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Aplicación origen<br/>origen permitido
+ participant B as 🛡️ Firewall de zona<br/>reglas explícitas
+ participant REG as 📜 Reglas explícitas<br/>origen · destino · puerto
+ participant C as ⚙️ Base de datos<br/>autentica y limita rol
+ participant BAS as 🛡️ Autenticación de la base
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over B,REG: 1. Se definen reglas explícitas
+ REG->>B: F05 · reglas vigentes
+ end
+ rect rgb(236,253,245)
+ Note over A,L: 2. El firewall decide cada conexión
+ A->>B: F01 · conexión entre zonas
+ B->>A: F03 · resultado
+ B-->>L: F04 · decisión y correlación
+ end
+ rect rgb(255,244,229)
+ Note over B,BAS: 3. La base autentica igualmente
+ B->>C: F02 · conexión permitida 🔒
+ C->>BAS: F06 · autenticar la conexión
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -134,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La aplicación intenta conectar (F01); el firewall permite solo lo declarado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Zona de aplicación<br/>&nbsp;"]
-  A["👤 Aplicación origen<br/>origen permitido"]
- end
- subgraph DEC["Firewall<br/>&nbsp;"]
-  B["🛡️ Firewall de zona<br/>reglas explícitas"]
- end
- subgraph DST["Zona de datos<br/>&nbsp;"]
-  C[("⚙️ Base de datos<br/>autentica y limita rol")]
- end
- A -->|"F01 · conexión entre zonas"| B
- B -->|"F02 · conexión permitida 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | 🔒 interno | El firewall evalúa una regla explícita por origen, destino, dirección y vigencia. |
-| F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
-| F03 | Firewall de zona → Aplicación origen | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Firewall<br/>&nbsp;"]
-  B["🛡️ Firewall de zona<br/>reglas explícitas"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Firewall de zona → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Aplicación origen
- participant B as Firewall de zona
- participant C as Base de datos
- participant L as Registro protegido
- A->>B: F01 conexión entre zonas
- B->>B: Evaluar regla explícita por origen, destino, dirección y vigencia
- alt Autorizado
- B->>C: F02 conexión permitida con TLS
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -245,8 +290,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Reglas explícitas → Firewall de zona | Política de red | reglas, versión | 🔒 interno | Se aplican solo reglas revisadas |
 | F01 | Aplicación origen → Firewall de zona | TCP sobre red controlada | src_zone, dst_zone, dst_port, protocol, flow_ref | 🔒 interno | El firewall evalúa una regla explícita por origen, destino, dirección y vigencia. |
 | F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
+| F06 | Base de datos → Autenticación de la base | Autenticación de base | usuario, método | 🔒 interno | Sin credenciales, se rechaza |
 | F03 | Firewall de zona → Aplicación origen | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Firewall de zona → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

@@ -2,43 +2,50 @@
   "zonas": [
     {
       "id": "ORI",
-      "nombre": "Origen",
+      "nombre": "Usuario o proceso",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Usuario o proceso<br/>intenta enviar"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Punto de control",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Punto de control DLP<br/>etiqueta, destino, regla"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Destino externo",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Destino externo<br/>solo recibe lo permitido",
+          "id": "ETI",
+          "nombre": "🏷️ Etiqueta del dato",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "DLP",
+      "nombre": "Punto de control DLP",
+      "tipo": "borde",
       "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Punto de control DLP<br/>etiqueta, destino, regla"
+        },
+        {
+          "id": "INS",
+          "nombre": "🔎 Inspección de contenido<br/>y etiqueta",
+          "forma": "decision"
+        },
+        {
+          "id": "APR",
+          "nombre": "✅ Excepción con motivo"
+        }
+      ]
+    },
+    {
+      "id": "DES",
+      "nombre": "Destino externo",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Destino externo<br/>solo recibe lo permitido",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +56,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "ETI",
+      "etiqueta": "leer etiqueta del dato",
+      "vista": "sal",
+      "interfaz": "Metadato",
+      "campos": "clasificación",
+      "validacion": "La etiqueta viaja con el dato",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "intento de envío",
-      "vista": "principal",
+      "vista": "sal",
       "interfaz": "Carga autorizada de laboratorio",
       "campos": "object_ref, label, destination, actor",
       "clasificacion": "🔒 interno",
       "validacion": "El control comprueba etiqueta, destino, regla y excepción, con inspección mínima según el propósito.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -78,19 +96,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "INS",
+      "etiqueta": "inspeccionar contenido",
+      "vista": "ins",
+      "interfaz": "Inspección",
+      "campos": "patrones, clasificación",
+      "validacion": "Un hallazgo sin etiqueta también bloquea",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "decisión de transferencia",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Decisión de transferencia",
       "campos": "event_id, decision, rule_ref, object_hash",
       "clasificacion": "🔒 interno",
       "validacion": "El canal aplica el bloqueo y genera evidencia sin el contenido completo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +140,31 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "excepción con motivo",
+      "vista": "dec",
+      "interfaz": "Solicitud de excepción",
+      "campos": "usuario, destino, motivo",
+      "validacion": "La excepción vence",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +175,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "dec",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +208,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El usuario intenta la carga (F01) y el control permite o bloquea (F02)."
+      "id": "sal",
+      "titulo": "1. Un usuario o proceso envía datos hacia afuera",
+      "texto": "El tráfico sale por un canal inspeccionado."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ins",
+      "titulo": "2. El control inspecciona etiqueta y contenido",
+      "texto": "Combina la etiqueta con la inspección de contenido y la política por destino."
+    },
+    {
+      "id": "dec",
+      "titulo": "3. Permite, bloquea o escala",
+      "texto": "Un bloqueo informa al usuario y una excepción exige aprobación y vencimiento."
     }
   ]
 }

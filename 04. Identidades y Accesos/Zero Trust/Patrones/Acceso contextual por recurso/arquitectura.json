@@ -2,51 +2,82 @@
   "zonas": [
     {
       "id": "USR",
-      "nombre": "Usuario y dispositivo",
+      "nombre": "Zona no confiable (cualquier red)",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "U",
-          "nombre": "👤 Usuario y dispositivo",
+          "nombre": "👤 Persona<br/>sesión y navegador",
           "forma": "actor"
-        }
-      ]
-    },
-    {
-      "id": "APL",
-      "nombre": "Aplicación",
-      "tipo": "borde",
-      "nodos": [
+        },
         {
-          "id": "PEP",
-          "nombre": "🚪 Punto de aplicación<br/>permite o niega"
+          "id": "DV",
+          "nombre": "💻 Dispositivo<br/>agente de postura"
         }
       ]
     },
     {
-      "id": "DCS",
-      "nombre": "Decisión",
+      "id": "IAM",
+      "nombre": "Identidad",
       "tipo": "identidad",
       "nodos": [
         {
-          "id": "PDP",
-          "nombre": "⚖️ Punto de decisión<br/>identidad, contexto, sensibilidad"
+          "id": "IDP",
+          "nombre": "🔑 Proveedor de identidad<br/>OIDC · PKCE · MFA"
+        },
+        {
+          "id": "JW",
+          "nombre": "📜 JWKS<br/>claves públicas",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "SIG",
+      "nombre": "Señales de confianza",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "MDM",
+          "nombre": "🧰 MDM / EDR<br/>estado del dispositivo",
+          "forma": "datos"
         },
         {
           "id": "S",
-          "nombre": "📡 Señales de contexto",
+          "nombre": "📊 Motor de riesgo<br/>comportamiento · geografía",
           "forma": "datos"
         }
       ]
     },
     {
+      "id": "APL",
+      "nombre": "Plano de control de acceso",
+      "tipo": "borde",
+      "nodos": [
+        {
+          "id": "PEP",
+          "nombre": "🚪 Punto de aplicación (PEP)<br/>proxy de acceso"
+        },
+        {
+          "id": "PDP",
+          "nombre": "⚖️ Punto de decisión (PDP)<br/>política por recurso",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
       "id": "REC",
-      "nombre": "Recurso",
+      "nombre": "Recursos protegidos",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "R",
-          "nombre": "🗄️ Recurso protegido"
+          "nombre": "⚙️ Aplicación de nóminas<br/>sensibilidad alta"
+        },
+        {
+          "id": "DB",
+          "nombre": "🗄️ Datos",
+          "forma": "datos"
         }
       ]
     },
@@ -57,13 +88,50 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "📈 Registro protegido",
+          "nombre": "📈 SIEM · registro de decisiones",
           "forma": "datos"
         }
       ]
     }
   ],
   "flujos": [
+    {
+      "id": "F06",
+      "de": "U",
+      "a": "IDP",
+      "etiqueta": "login OIDC + PKCE + MFA",
+      "vista": "ident",
+      "interfaz": "Autorización OIDC (código + PKCE)",
+      "campos": "client_id, code_challenge, state, nonce",
+      "clasificacion": "🔒 interno",
+      "validacion": "El proveedor valida credenciales, MFA y redirect URI exacto",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "IDP",
+      "a": "U",
+      "etiqueta": "token de acceso corto (JWT)",
+      "vista": "ident",
+      "interfaz": "Respuesta de token",
+      "campos": "access_token (vida corta), id_token",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El PEP validará firma, emisor, audiencia y expiración",
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "DV",
+      "a": "MDM",
+      "etiqueta": "postura: parche, cifrado, EDR",
+      "vista": "ident",
+      "tipo": "identidad",
+      "interfaz": "Atestación de dispositivo",
+      "campos": "device_id, parche, cifrado, EDR activo",
+      "clasificacion": "🔒 interno",
+      "validacion": "El MDM firma la atestación y fija su vigencia",
+      "confidencial": false
+    },
     {
       "id": "F01",
       "de": "U",
@@ -74,7 +142,6 @@
       "campos": "identidad, recurso, acción",
       "clasificacion": "🔒 identidad",
       "validacion": "Ninguna solicitud es de confianza por su origen de red.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "S",
@@ -86,7 +153,21 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "PEP",
+      "a": "JW",
+      "etiqueta": "validar firma del token",
+      "vista": "decision",
+      "tipo": "identidad",
+      "interfaz": "Obtención de claves públicas",
+      "campos": "kid, JWKS",
+      "clasificacion": "🔒 interno",
+      "validacion": "El PEP guarda en caché con expiración y rechaza kid desconocido",
+      "confidencial": false
     },
     {
       "id": "F02",
@@ -98,7 +179,6 @@
       "campos": "sujeto, recurso, acción, antigüedad de autenticación, señales",
       "clasificacion": "🔒 identidad",
       "validacion": "El punto de decisión no confía en lo que declara el cliente; verifica las señales.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -109,19 +189,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "PDP",
-      "a": "S",
-      "etiqueta": "estado del dispositivo y riesgo",
+      "a": "MDM",
+      "etiqueta": "consultar postura vigente",
       "vista": "decision",
-      "interfaz": "Consulta a fuentes de contexto",
-      "campos": "postura del dispositivo, nivel de riesgo",
+      "tipo": "identidad",
+      "interfaz": "Consulta a fuente de contexto",
+      "campos": "device_id, postura, antigüedad",
       "clasificacion": "🔒 interno",
-      "validacion": "Una señal ausente no se asume como «cumple».",
-      "confidencial": false,
+      "validacion": "El PDP descarta atestaciones vencidas",
       "stride": [
         {
           "categoria": "D",
@@ -133,7 +214,33 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "PDP",
+      "a": "S",
+      "etiqueta": "consultar riesgo de sesión",
+      "vista": "decision",
+      "tipo": "identidad",
+      "interfaz": "Consulta de riesgo",
+      "campos": "subject, ip, geografía, nivel de riesgo",
+      "clasificacion": "🔒 interno",
+      "validacion": "El PDP trata la ausencia de señal como riesgo, no como permiso",
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "PDP",
+      "a": "PEP",
+      "etiqueta": "permitir · denegar · exigir MFA",
+      "vista": "decision",
+      "interfaz": "Decisión firmada",
+      "campos": "decision, reason_code, vigencia, policy_version",
+      "clasificacion": "🔒 interno",
+      "validacion": "El PEP aplica solo decisiones vigentes y no cacheadas más allá de su vigencia",
+      "confidencial": false
     },
     {
       "id": "F04",
@@ -145,7 +252,6 @@
       "campos": "solicitud ya decidida y vigencia corta",
       "clasificacion": "🔒 identidad",
       "validacion": "El recurso solo es alcanzable a través del punto de aplicación.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -165,20 +271,32 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F12",
+      "de": "R",
+      "a": "DB",
+      "etiqueta": "consulta con identidad delegada",
+      "vista": "acceso",
+      "interfaz": "Consulta autenticada",
+      "campos": "identidad delegada, consulta parametrizada",
+      "clasificacion": "🔒 interno",
+      "validacion": "El backend aplica mínimo privilegio sobre la identidad recibida",
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "PDP",
       "a": "L",
       "etiqueta": "decisión y motivo",
-      "vista": "acceso",
+      "vista": "registro",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría autorizado",
       "campos": "timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version",
       "clasificacion": "evento sin secretos",
       "validacion": "Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -189,19 +307,43 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F13",
+      "de": "PEP",
+      "a": "L",
+      "etiqueta": "acceso permitido o negado",
+      "vista": "registro",
+      "tipo": "telemetria",
+      "interfaz": "Evento de acceso",
+      "campos": "request_id, sujeto, recurso, resultado",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin tokens ni datos de negocio",
+      "confidencial": false
     }
   ],
   "vistas": [
     {
+      "id": "ident",
+      "titulo": "1. Quién es y con qué dispositivo",
+      "texto": "La persona se autentica con OIDC, PKCE y MFA; el dispositivo reporta su postura por un canal propio."
+    },
+    {
       "id": "decision",
-      "titulo": "1. Cómo se decide",
-      "texto": "La solicitud llega al punto de aplicación (F01), que consulta al punto de decisión (F02). Este reúne las señales de contexto (F03) y decide por recurso."
+      "titulo": "2. Cada solicitud se decide: PEP, PDP y señales",
+      "texto": "El punto de aplicación valida el token y pregunta al punto de decisión, que cruza identidad, postura del dispositivo y riesgo antes de responder."
     },
     {
       "id": "acceso",
-      "titulo": "2. Acceso y registro",
-      "texto": "Solo si se permite, el punto de aplicación abre el acceso al recurso (F04). Toda decisión queda registrada con su motivo (F05)."
+      "titulo": "3. Acceso mínimo y de corta vida",
+      "texto": "Solo se abre el recurso pedido, con sesión corta, y el backend recibe una identidad delegada."
+    },
+    {
+      "id": "registro",
+      "titulo": "4. Qué queda registrado",
+      "texto": "Toda decisión y su motivo van a una zona de observabilidad separada."
     }
   ]
 }

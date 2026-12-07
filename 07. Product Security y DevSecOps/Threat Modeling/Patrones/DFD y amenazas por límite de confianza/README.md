@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** el sistema es trivial y no cruza límites de confianza.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El equipo hizo un modelo de amenazas hace dos años. Después se quitó una mitigación pero la amenaza correspondiente sigue marcada como «cubierta». En un incidente se descubre que el modelo mentía: nadie lo había revisado desde entonces.
 
 **La idea.** El equipo mantiene un diagrama de flujos versionado con los límites de confianza. Cada flujo se analiza con un método (STRIDE u otro razonado), y cada amenaza se vincula a un control y a una prueba. Cuando cambia un límite o se retira un control, el modelo se revisa.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se dibuja el DFD**
+
+El equipo identifica procesos, datos y límites de confianza.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EQ["Equipo de diseño<br/>&nbsp;"]
+  A["👤 Equipo de diseño<br/>describe el sistema"]
+  DFD[/"🧭 DFD con límites de confianza"/]
+ end
+ subgraph REV["Revisión de amenazas<br/>&nbsp;"]
+  B["🛡️ Revisión de amenazas<br/>método, supuestos"]
+ end
+ A -->|"F05 · dibujar el DFD"| DFD
+ DFD -->|"F01 · modelo de flujos"| B
+ style EQ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Equipo de diseño → DFD con límites de confianza | Entrega de diseño | procesos, almacenes, flujos | 🔒 interno | Todo flujo que cruza un límite se identifica |
+| F01 | DFD con límites de confianza → Revisión de amenazas | Modelo versionado de activos y flujos | flow_id, source, target, data, boundary | 🔒 interno | El revisor comprueba emisor, datos, protocolo, destino y abuso, y registra supuestos. |
+
+**2. Se analizan las amenazas por flujo**
+
+La revisión aplica STRIDE a cada flujo que cruza un límite.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph EQ["Equipo de diseño<br/>&nbsp;"]
+  A["👤 Equipo de diseño<br/>describe el sistema"]
+ end
+ subgraph REV["Revisión de amenazas<br/>&nbsp;"]
+  B["🛡️ Revisión de amenazas<br/>método, supuestos"]
+  STR[/"🧱 Análisis STRIDE por flujo"/]
+ end
+ B -->|"F06 · amenazas por flujo"| STR
+ B -->|"F03 · resultado"| A
+ style EQ fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Revisión de amenazas → Análisis STRIDE por flujo | Análisis | flujo, categoría STRIDE | 🔒 interno | Cada flujo cruzando un límite se analiza |
+| F03 | Revisión de amenazas → Equipo de diseño | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Las mitigaciones se registran**
+
+Cada amenaza tiene mitigación, dueño y entrada en el backlog.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REV["Revisión de amenazas<br/>&nbsp;"]
+  B["🛡️ Revisión de amenazas<br/>método, supuestos"]
+ end
+ subgraph MIT["Registro de mitigaciones<br/>&nbsp;"]
+  C[("⚙️ Registro de mitigaciones<br/>control y prueba")]
+  BAK[("📋 Backlog de controles")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · amenaza y control"| C
+ C -->|"F07 · crear tareas de mitigación"| BAK
+ B -.->|"F04 · decisión y correlación"| L
+ style REV fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style MIT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Revisión de amenazas → Registro de mitigaciones | Registro de amenaza y prueba | threat_id, flow_ref, control, test_ref | 🔒 interno | El dueño vincula el control con una prueba y el riesgo residual. |
+| F07 | Registro de mitigaciones → Backlog de controles | Alta de tarea | amenaza, dueño, plazo | 🔒 interno | Cada mitigación tiene dueño |
+| F04 | Revisión de amenazas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Equipo de diseño<br/>describe el sistema
+ participant DFD as 🧭 DFD con límites de confianza
+ participant B as 🛡️ Revisión de amenazas<br/>método, supuestos
+ participant STR as 🧱 Análisis STRIDE por flujo
+ participant C as ⚙️ Registro de mitigaciones<br/>control y prueba
+ participant BAK as 📋 Backlog de controles
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se dibuja el DFD
+ A->>DFD: F05 · dibujar el DFD
+ DFD->>B: F01 · modelo de flujos
+ end
+ rect rgb(236,253,245)
+ Note over A,STR: 2. Se analizan las amenazas por flujo
+ B->>STR: F06 · amenazas por flujo
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Las mitigaciones se registran
+ B->>C: F02 · amenaza y control
+ C->>BAK: F07 · crear tareas de mitigación
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El equipo entrega el modelo (F01) y las amenazas quedan ligadas a controles y pruebas (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Equipo<br/>&nbsp;"]
-  A["👤 Equipo de diseño<br/>describe el sistema"]
- end
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de amenazas<br/>método, supuestos"]
- end
- subgraph DST["Mitigaciones<br/>&nbsp;"]
-  C[("⚙️ Registro de mitigaciones<br/>control y prueba")]
- end
- A -->|"F01 · modelo de flujos"| B
- B -->|"F02 · amenaza y control"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Equipo de diseño → Revisión de amenazas | Modelo versionado de activos y flujos | flow_id, source, target, data, boundary | 🔒 interno | El revisor comprueba emisor, datos, protocolo, destino y abuso, y registra supuestos. |
-| F02 | Revisión de amenazas → Registro de mitigaciones | Registro de amenaza y prueba | threat_id, flow_ref, control, test_ref | 🔒 interno | El dueño vincula el control con una prueba y el riesgo residual. |
-| F03 | Revisión de amenazas → Equipo de diseño | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Revisión<br/>&nbsp;"]
-  B["🛡️ Revisión de amenazas<br/>método, supuestos"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Revisión de amenazas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Equipo de diseño
- participant B as Revisión de amenazas
- participant C as Registro de mitigaciones
- participant L as Registro protegido
- A->>B: F01 modelo de activos y flujos versionado
- B->>B: Comprobar emisor, datos, protocolo, destino y abuso, y registrar supuestos
- alt Autorizado
- B->>C: F02 amenaza vinculada a control y prueba
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +290,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Equipo de diseño → Revisión de amenazas | Modelo versionado de activos y flujos | flow_id, source, target, data, boundary | 🔒 interno | El revisor comprueba emisor, datos, protocolo, destino y abuso, y registra supuestos. |
+| F05 | Equipo de diseño → DFD con límites de confianza | Entrega de diseño | procesos, almacenes, flujos | 🔒 interno | Todo flujo que cruza un límite se identifica |
+| F01 | DFD con límites de confianza → Revisión de amenazas | Modelo versionado de activos y flujos | flow_id, source, target, data, boundary | 🔒 interno | El revisor comprueba emisor, datos, protocolo, destino y abuso, y registra supuestos. |
+| F06 | Revisión de amenazas → Análisis STRIDE por flujo | Análisis | flujo, categoría STRIDE | 🔒 interno | Cada flujo cruzando un límite se analiza |
 | F02 | Revisión de amenazas → Registro de mitigaciones | Registro de amenaza y prueba | threat_id, flow_ref, control, test_ref | 🔒 interno | El dueño vincula el control con una prueba y el riesgo residual. |
+| F07 | Registro de mitigaciones → Backlog de controles | Alta de tarea | amenaza, dueño, plazo | 🔒 interno | Cada mitigación tiene dueño |
 | F03 | Revisión de amenazas → Equipo de diseño | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Revisión de amenazas → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

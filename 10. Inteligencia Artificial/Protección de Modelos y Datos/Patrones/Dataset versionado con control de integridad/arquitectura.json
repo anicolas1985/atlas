@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "DUE",
       "nombre": "Dueño de datos",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Dueño de datos<br/>origen y propósito"
+        },
+        {
+          "id": "VER",
+          "nombre": "🏷️ Versión y hash del dataset",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Pipeline",
-      "tipo": "identidad",
+      "id": "PIP",
+      "nombre": "Pipeline de preparación",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"
+        },
+        {
+          "id": "PRO",
+          "nombre": "🧬 Procedencia y linaje",
+          "forma": "doc"
+        },
+        {
+          "id": "CAL",
+          "nombre": "📊 Controles de calidad<br/>y anomalías",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Entrenamiento",
+      "id": "USO",
+      "nombre": "Entrenamiento o inferencia",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Entrenamiento o inferencia<br/>versión exacta",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "VER",
+      "etiqueta": "versionar y calcular hash",
+      "vista": "ing",
+      "interfaz": "Registro de versión",
+      "campos": "dataset_id, versión, sha256",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin hash no se acepta",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "manifiesto del dataset",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Manifiesto de dataset y lectura autorizada",
       "campos": "dataset_id, version, digest, purpose, classification",
       "clasificacion": "🔒 confidencial",
       "validacion": "El pipeline comprueba autorización, integridad, procedencia, minimización y esquema.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +97,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "PRO",
+      "etiqueta": "registrar linaje",
+      "vista": "pre",
+      "interfaz": "Registro de linaje",
+      "campos": "origen, transformaciones",
+      "clasificacion": "🔒 interno",
+      "validacion": "Cada transformación deja traza",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "CAL",
+      "etiqueta": "controles de calidad",
+      "vista": "pre",
+      "interfaz": "Validación",
+      "campos": "distribución, valores atípicos",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una anomalía detiene la versión",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "dataset aprobado",
-      "vista": "principal",
+      "vista": "uso",
       "interfaz": "Dataset aprobado y versión de ejecución",
       "campos": "dataset_ref, run_id, model_ref, digest",
       "clasificacion": "🔒 confidencial",
       "validacion": "El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +153,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ing",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "uso",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El pipeline prepara el dataset (F01) y el entrenamiento usa la versión aprobada (F02)."
+      "id": "ing",
+      "titulo": "1. El dueño entrega una versión del dataset",
+      "texto": "Cada versión tiene hash, procedencia y dueño."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "pre",
+      "titulo": "2. El pipeline prepara y valida",
+      "texto": "Controla calidad y anomalías, y conserva el linaje de cada transformación."
+    },
+    {
+      "id": "uso",
+      "titulo": "3. Solo se usan versiones aprobadas",
+      "texto": "El entrenamiento registra qué versión usó para poder reproducirlo o retirarlo."
     }
   ]
 }

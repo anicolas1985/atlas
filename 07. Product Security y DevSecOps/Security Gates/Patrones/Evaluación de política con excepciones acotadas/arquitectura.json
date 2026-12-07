@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Herramientas",
+      "id": "HER",
+      "nombre": "Herramientas de seguridad",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,33 +12,36 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Política",
-      "tipo": "identidad",
+      "id": "MOT",
+      "nombre": "Motor de políticas",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Motor de políticas<br/>reglas versionadas y excepciones"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política como código<br/>versionada",
+          "forma": "doc"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Excepción acotada<br/>dueño · alcance · vencimiento",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Promoción",
+      "id": "PRO",
+      "nombre": "Control de promoción",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Control de promoción<br/>decisión por digest",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -53,12 +56,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "hallazgos y resultados",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "JSON de hallazgos y resultados",
       "campos": "finding_id, severity, exploitable, artifact_digest, test_status",
       "clasificacion": "🔒 interno",
       "validacion": "El motor valida la integridad del resultado, la política, el riesgo y la excepción por digest.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +80,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "cargar política versionada",
+      "vista": "eva",
+      "interfaz": "Lectura de política",
+      "campos": "policy_version",
+      "validacion": "Solo políticas aprobadas",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "EXC",
+      "etiqueta": "buscar excepción vigente",
+      "vista": "eva",
+      "interfaz": "Consulta de excepciones",
+      "campos": "control, alcance, vencimiento",
+      "validacion": "La excepción vencida no aplica",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "decisión versionada",
-      "vista": "principal",
+      "vista": "pro",
       "interfaz": "Decisión versionada",
       "campos": "decision_id, result, rule_id, exception_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El desplegador comprueba la decisión para el digest exacto y no acepta resultados de otro build.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +136,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +159,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "pro",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +192,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "Los resultados llegan al motor (F01) y la decisión va al control de promoción (F02)."
+      "id": "ent",
+      "titulo": "1. Las herramientas entregan hallazgos",
+      "texto": "Escáneres y pruebas envían hallazgos con severidad y artefacto."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eva",
+      "titulo": "2. El motor evalúa política y excepciones",
+      "texto": "Compara con la política versionada; una excepción aplica solo si está vigente y dentro de su alcance."
+    },
+    {
+      "id": "pro",
+      "titulo": "3. Se decide la promoción",
+      "texto": "Bloquea, advierte o permite, y deja la regla y la excepción usadas."
     }
   ]
 }

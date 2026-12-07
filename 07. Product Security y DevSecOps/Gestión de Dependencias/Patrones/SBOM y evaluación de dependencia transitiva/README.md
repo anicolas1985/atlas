@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocas dependencias y un inventario mantenido y verificado de otra forma.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Se publica una vulnerabilidad grave en una librería de registro. El equipo asegura que no la usa porque no está en su lista de dependencias. Estaba incluida de forma indirecta, tres niveles más abajo, y nadie lo supo hasta que fue explotada.
 
 **La idea.** El build fija las versiones en un archivo de bloqueo, solo toma paquetes de fuentes permitidas y genera un inventario (SBOM) del árbol completo, transitivo incluido. El análisis cruza ese inventario con los avisos y con el contexto (si el código vulnerable se alcanza); «desconocido» no se trata como «no explotable».
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se resuelven y listan las dependencias**
+
+El lockfile fija versiones exactas, incluidas las transitivas, y el generador produce el SBOM.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COD["Código y dependencias<br/>&nbsp;"]
+  A["👤 Repositorio y lockfile<br/>declara dependencias"]
+  REG["📦 Registro de paquetes"]
+ end
+ subgraph CI["Pipeline de CI<br/>&nbsp;"]
+  B["🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"]
+  SBM[/"📋 SBOM firmado<br/>CycloneDX · SPDX"/]
+ end
+ REG -->|"F05 · paquetes con versión exacta"| A
+ A -->|"F01 · manifiesto y archivo de bloqueo"| B
+ B -->|"F06 · emitir SBOM firmado"| SBM
+ style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CI fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Registro de paquetes → Repositorio y lockfile | Resolución de dependencias | nombre, versión, hash | 🔒 interno | Se verifica el hash contra el lockfile |
+| F01 | Repositorio y lockfile → Generador SBOM y SCA | Manifiesto y archivo de bloqueo del build | component, dependency_scope, lock_digest | 🔒 interno | El generador relaciona la versión resuelta con el árbol transitivo; el análisis correlaciona avisos y contexto. |
+| F06 | Generador SBOM y SCA → SBOM firmado | Publicación de SBOM | componentes, versiones, firma | 🔒 interno | El SBOM se firma y se asocia al artefacto |
+
+**2. Se evalúan contra vulnerabilidades**
+
+El SCA cruza cada componente con la base de vulnerabilidades y las marcadas como explotadas.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CI["Pipeline de CI<br/>&nbsp;"]
+  B["🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"]
+  VUL[("🗃️ Base de vulnerabilidades<br/>y explotación conocida")]
+ end
+ B -.->|"F07 · consultar vulnerabilidades"| VUL
+ style CI fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Generador SBOM y SCA → Base de vulnerabilidades | Consulta de base | cve, explotación conocida | 🔒 interno | Se usa la versión vigente de la base |
+
+**3. El gate decide**
+
+El gate bloquea lo crítico explotable; una excepción tiene dueño y vencimiento.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COD["Código y dependencias<br/>&nbsp;"]
+  A["👤 Repositorio y lockfile<br/>declara dependencias"]
+ end
+ subgraph CI["Pipeline de CI<br/>&nbsp;"]
+  B["🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"]
+ end
+ subgraph GAT["Control de entrega<br/>&nbsp;"]
+  C[("⚙️ Backlog y gate<br/>decisión contextual")]
+  EXC[/"📝 Excepción con vencimiento"/]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · SBOM y hallazgos"| C
+ C -->|"F08 · ¿hay excepción vigente?"| EXC
+ B -->|"F03 · resultado"| A
+ B -.->|"F04 · decisión y correlación"| L
+ style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CI fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style GAT fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Generador SBOM y SCA → Backlog y gate | SBOM CycloneDX y hallazgo | bom_ref, purl, finding_ref, reachability | 🔒 interno | El gate evalúa política contextual y excepción; «desconocido» no equivale a «no explotable». |
+| F08 | Backlog y gate → Excepción con vencimiento | Consulta de excepción | cve, componente, vencimiento | 🔒 interno | Una excepción vencida bloquea |
+| F03 | Generador SBOM y SCA → Repositorio y lockfile | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Generador SBOM y SCA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Repositorio y lockfile<br/>declara dependencias
+ participant REG as 📦 Registro de paquetes
+ participant B as 🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos
+ participant SBM as 📋 SBOM firmado<br/>CycloneDX · SPDX
+ participant VUL as 🗃️ Base de vulnerabilidades<br/>y explotación conocida
+ participant C as ⚙️ Backlog y gate<br/>decisión contextual
+ participant EXC as 📝 Excepción con vencimiento
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,SBM: 1. Se resuelven y listan las dependencias
+ REG->>A: F05 · paquetes con versión exacta
+ A->>B: F01 · manifiesto y archivo de bloqueo
+ B->>SBM: F06 · emitir SBOM firmado
+ end
+ rect rgb(236,253,245)
+ Note over B,VUL: 2. Se evalúan contra vulnerabilidades
+ B-->>VUL: F07 · consultar vulnerabilidades
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. El gate decide
+ B->>C: F02 · SBOM y hallazgos
+ C->>EXC: F08 · ¿hay excepción vigente?
+ B->>A: F03 · resultado
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +273,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El repositorio entrega manifiesto y bloqueo (F01) y el análisis genera el inventario y los hallazgos para el gate (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Repositorio<br/>&nbsp;"]
-  A["👤 Repositorio y lockfile<br/>declara dependencias"]
- end
- subgraph DEC["Generación y análisis<br/>&nbsp;"]
-  B["🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"]
- end
- subgraph DST["Gate<br/>&nbsp;"]
-  C[("⚙️ Backlog y gate<br/>decisión contextual")]
- end
- A -->|"F01 · manifiesto y archivo de bloqueo"| B
- B -->|"F02 · SBOM y hallazgos"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Repositorio y lockfile → Generador SBOM y SCA | Manifiesto y archivo de bloqueo del build | component, dependency_scope, lock_digest | 🔒 interno | El generador relaciona la versión resuelta con el árbol transitivo; el análisis correlaciona avisos y contexto. |
-| F02 | Generador SBOM y SCA → Backlog y gate | SBOM CycloneDX y hallazgo | bom_ref, purl, finding_ref, reachability | 🔒 interno | El gate evalúa política contextual y excepción; «desconocido» no equivale a «no explotable». |
-| F03 | Generador SBOM y SCA → Repositorio y lockfile | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Generación y análisis<br/>&nbsp;"]
-  B["🛡️ Generador SBOM y SCA<br/>árbol transitivo, avisos"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Generador SBOM y SCA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Repositorio y lockfile
- participant B as Generador SBOM y SCA
- participant C as Backlog y gate
- participant L as Registro protegido
- A->>B: F01 manifiesto y archivo de bloqueo
- B->>B: Relacionar la versión resuelta con el árbol transitivo y correlacionar avisos y contexto
- alt Autorizado
- B->>C: F02 SBOM y hallazgos al gate
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +296,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Registro de paquetes → Repositorio y lockfile | Resolución de dependencias | nombre, versión, hash | 🔒 interno | Se verifica el hash contra el lockfile |
 | F01 | Repositorio y lockfile → Generador SBOM y SCA | Manifiesto y archivo de bloqueo del build | component, dependency_scope, lock_digest | 🔒 interno | El generador relaciona la versión resuelta con el árbol transitivo; el análisis correlaciona avisos y contexto. |
+| F06 | Generador SBOM y SCA → SBOM firmado | Publicación de SBOM | componentes, versiones, firma | 🔒 interno | El SBOM se firma y se asocia al artefacto |
+| F07 | Generador SBOM y SCA → Base de vulnerabilidades | Consulta de base | cve, explotación conocida | 🔒 interno | Se usa la versión vigente de la base |
 | F02 | Generador SBOM y SCA → Backlog y gate | SBOM CycloneDX y hallazgo | bom_ref, purl, finding_ref, reachability | 🔒 interno | El gate evalúa política contextual y excepción; «desconocido» no equivale a «no explotable». |
+| F08 | Backlog y gate → Excepción con vencimiento | Consulta de excepción | cve, componente, vencimiento | 🔒 interno | Una excepción vencida bloquea |
 | F03 | Generador SBOM y SCA → Repositorio y lockfile | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Generador SBOM y SCA → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

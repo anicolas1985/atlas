@@ -23,13 +23,162 @@
 
 **No lo uses (o adáptalo) cuando:** el acceso es de bajo riesgo y de uso diario, o ya existe un mecanismo que retira rol y sesiones con evidencia equivalente.
 
-## El recorrido de una concesión
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Una persona de soporte recibe el rol de administrador de base de datos «por una hora» para corregir un problema. La concesión vence en el sistema de acceso, pero la sesión que abrió sigue activa y el rol sigue asignado en la base. Tres semanas después, esa sesión olvidada o ese rol aún asignado permite acceder a datos que ya no le correspondían.
 
 **La idea.** La concesión nace con un vencimiento y un motivo. Al vencer (o al terminar la tarea), el motor retira el rol en el sistema de destino, confirma que el retiro ocurrió y cierra las sesiones activas. Hasta tener esa confirmación, la concesión no se da por revocada.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se solicita y se aprueba**
+
+El solicitante pide un rol elegible con justificación; la política limita rol y duración y el dueño del recurso aprueba.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph SOL["Solicitante<br/>&nbsp;"]
+  A["👤 Solicitante<br/>no confiable hasta validar"]
+ end
+ subgraph IGA["Plano de gobierno de acceso<br/>&nbsp;"]
+  B["🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"]
+  APR(["✅ Aprobador del dueño<br/>del recurso"])
+  POL[/"📜 Política de roles elegibles<br/>duración máxima"/]
+ end
+ A -->|"F01 · solicitud de rol"| B
+ B -->|"F05 · validar rol elegible y duración"| POL
+ B -->|"F06 · pedir aprobación"| APR
+ B -->|"F03 · resultado"| A
+ style SOL fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style IGA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Solicitante → Motor JIT | Solicitud autenticada | request_id, subject, role, resource, duration_seconds, task_ref | 🔒 interno | El motor verifica la tarea, el rol pedido, la aprobación, el límite de duración y los conflictos de permisos. |
+| F05 | Motor JIT → Política de roles elegibles | Consulta de política | role, duración, justificación | 🔒 interno | Se rechaza un rol no elegible o una duración mayor al máximo |
+| F06 | Motor JIT → Aprobador del dueño | Solicitud de aprobación | request_id, rol, recurso | 🔒 interno | El aprobador no puede ser el solicitante |
+| F03 | Motor JIT → Solicitante | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se concede por tiempo limitado**
+
+El motor crea la asignación con fecha de fin y la entrega al sistema de destino.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IGA["Plano de gobierno de acceso<br/>&nbsp;"]
+  B["🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"]
+ end
+ subgraph DST["Sistema de destino<br/>&nbsp;"]
+  C[("⚙️ Sistema de destino<br/>rol y sesiones")]
+ end
+ B -->|"F02 · concesión con vencimiento 🔒"| C
+ style IGA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor JIT → Sistema de destino | API de administración autenticada | grant_id, subject, role, expires_at | 🔒 interno | El destino confirma la creación y el retiro; las sesiones activas se verifican por separado. |
+
+**3. Vence y se revoca de forma efectiva**
+
+Al vencer, además de quitar el rol se cierran sesiones y tokens ya emitidos y se verifica.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IGA["Plano de gobierno de acceso<br/>&nbsp;"]
+  B["🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"]
+ end
+ subgraph DST["Sistema de destino<br/>&nbsp;"]
+  C[("⚙️ Sistema de destino<br/>rol y sesiones")]
+  REV{{"⏱️ Temporizador de revocación"}}
+  SES[("🔌 Sesiones y tokens activos")]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · programar fin de la asignación"| REV
+ REV -->|"F08 · cerrar sesiones y tokens"| SES
+ B -.->|"F04 · decisión y concesión"| L
+ style IGA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Sistema de destino → Temporizador de revocación | Evento programado | assignment_id, fin | 🔒 interno | Toda asignación tiene fecha de fin |
+| F08 | Temporizador de revocación → Sesiones y tokens activos | Revocación | subject, sesiones, tokens | 🔒 interno | Se verifica que no queden sesiones activas con el rol |
+| F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Solicitante<br/>no confiable hasta validar
+ participant B as 🛡️ Motor JIT<br/>tarea, aprobación, vencimiento
+ actor APR as ✅ Aprobador del dueño<br/>del recurso
+ participant POL as 📜 Política de roles elegibles<br/>duración máxima
+ participant C as ⚙️ Sistema de destino<br/>rol y sesiones
+ participant REV as ⏱️ Temporizador de revocación
+ participant SES as 🔌 Sesiones y tokens activos
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,POL: 1. Se solicita y se aprueba
+ A->>B: F01 · solicitud de rol
+ B->>POL: F05 · validar rol elegible y duración
+ B->>APR: F06 · pedir aprobación
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,C: 2. Se concede por tiempo limitado
+ B->>C: F02 · concesión con vencimiento 🔒
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Vence y se revoca de forma efectiva
+ C->>REV: F07 · programar fin de la asignación
+ REV->>SES: F08 · cerrar sesiones y tokens
+ B-->>L: F04 · decisión y concesión
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -124,94 +273,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. La solicitud es no confiable hasta verificarse; el sistema de destino es quien confirma que el rol dejó de existir.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El solicitante pide el rol (F01); el motor valida y concede con vencimiento (F02) y responde sin detalles internos (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Solicitud<br/>&nbsp;"]
-  A["👤 Solicitante<br/>no confiable hasta validar"]
- end
- subgraph DEC["Decisión y concesión<br/>&nbsp;"]
-  B["🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"]
- end
- subgraph DST["Recurso protegido<br/>&nbsp;"]
-  C[("⚙️ Sistema de destino<br/>rol y sesiones")]
- end
- A -->|"F01 · solicitud de rol"| B
- B -->|"F02 · concesión con vencimiento 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Solicitante → Motor JIT | Solicitud autenticada | request_id, subject, role, resource, duration_seconds, task_ref | 🔒 interno | El motor verifica la tarea, el rol pedido, la aprobación, el límite de duración y los conflictos de permisos. |
-| F02 | Motor JIT → Sistema de destino | API de administración autenticada | grant_id, subject, role, expires_at | 🔒 interno | El destino confirma la creación y el retiro; las sesiones activas se verifican por separado. |
-| F03 | Motor JIT → Solicitante | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Decisión y concesión<br/>&nbsp;"]
-  B["🛡️ Motor JIT<br/>tarea, aprobación, vencimiento"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y concesión"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Solicitante
- participant B as Motor JIT
- participant C as Sistema de destino
- participant L as Registro protegido
- A->>B: F01 solicitud con tarea, rol y duración
- B->>B: Verificar tarea, aprobación, límite y conflicto de permisos
- alt Autorizado
- B->>C: F02 crear la concesión con vencimiento
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -236,7 +297,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Solicitante → Motor JIT | Solicitud autenticada | request_id, subject, role, resource, duration_seconds, task_ref | 🔒 interno | El motor verifica la tarea, el rol pedido, la aprobación, el límite de duración y los conflictos de permisos. |
+| F05 | Motor JIT → Política de roles elegibles | Consulta de política | role, duración, justificación | 🔒 interno | Se rechaza un rol no elegible o una duración mayor al máximo |
+| F06 | Motor JIT → Aprobador del dueño | Solicitud de aprobación | request_id, rol, recurso | 🔒 interno | El aprobador no puede ser el solicitante |
 | F02 | Motor JIT → Sistema de destino | API de administración autenticada | grant_id, subject, role, expires_at | 🔒 interno | El destino confirma la creación y el retiro; las sesiones activas se verifican por separado. |
+| F07 | Sistema de destino → Temporizador de revocación | Evento programado | assignment_id, fin | 🔒 interno | Toda asignación tiene fecha de fin |
+| F08 | Temporizador de revocación → Sesiones y tokens activos | Revocación | subject, sesiones, tokens | 🔒 interno | Se verifica que no queden sesiones activas con el rol |
 | F03 | Motor JIT → Solicitante | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

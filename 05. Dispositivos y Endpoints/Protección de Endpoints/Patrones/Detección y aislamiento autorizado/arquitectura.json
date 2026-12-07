@@ -1,10 +1,15 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Endpoint",
-      "tipo": "no_confiable",
+      "id": "END",
+      "nombre": "Endpoint administrado",
+      "tipo": "aplicacion",
       "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Endpoint administrado<br/>aislamiento con canal de gestión",
+          "forma": "datos"
+        },
         {
           "id": "A",
           "nombre": "👤 Agente EDR<br/>emite telemetría"
@@ -12,31 +17,28 @@
       ]
     },
     {
-      "id": "DEC",
+      "id": "CON",
       "nombre": "Consola y SOC",
-      "tipo": "identidad",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Consola y SOC<br/>salud del sensor, aprobación"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Endpoint",
-      "tipo": "aplicacion",
-      "nodos": [
+        },
         {
-          "id": "C",
-          "nombre": "⚙️ Endpoint administrado<br/>aislamiento con canal de gestión",
-          "forma": "datos"
+          "id": "APR",
+          "nombre": "✅ Autorización de aislamiento"
+        },
+        {
+          "id": "SOC",
+          "nombre": "🧑‍💻 Analista SOC",
+          "forma": "actor"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -53,12 +55,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "telemetría del agente",
-      "vista": "principal",
+      "vista": "det",
       "interfaz": "Canal autenticado de telemetría",
       "campos": "device_id, event_id, event_type, process_hash",
       "clasificacion": "🔒 interno",
       "validacion": "La consola verifica identidad, frescura y salud del sensor; el SOC confirma el alcance.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -78,19 +79,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "SOC",
+      "etiqueta": "alerta para triage",
+      "vista": "tri",
+      "interfaz": "Alerta",
+      "campos": "alert_id, host, evidencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "El analista valida antes de actuar",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "SOC",
+      "a": "APR",
+      "etiqueta": "pedir autorización de aislamiento",
+      "vista": "tri",
+      "interfaz": "Solicitud de autorización",
+      "campos": "host, motivo",
+      "clasificacion": "🔒 interno",
+      "validacion": "El alcance se limita al host del caso",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "acción de aislamiento",
-      "vista": "principal",
+      "vista": "ais",
       "interfaz": "API de acción de la consola",
       "campos": "device_id, action, case_id, approval_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El agente aplica el aislamiento permitido y confirma el canal de gestión; el SOC verifica el alcance.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +135,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "det",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +158,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ais",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +191,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El agente reporta (F01) y la consola ordena el aislamiento aprobado (F02)."
+      "id": "det",
+      "titulo": "1. El agente detecta y envía telemetría",
+      "texto": "El agente EDR envía eventos con la identidad del host a la consola."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "tri",
+      "titulo": "2. El SOC valida y autoriza",
+      "texto": "El analista confirma la detección y, si corresponde, el aislamiento se autoriza."
+    },
+    {
+      "id": "ais",
+      "titulo": "3. Se aísla y se verifica",
+      "texto": "El comando de aislamiento llega firmado, se aplica conservando el canal de gestión y se verifica."
     }
   ]
 }

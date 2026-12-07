@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Build",
+      "id": "BLD",
+      "nombre": "Build autorizado",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Build autorizado<br/>produce y firma"
+        },
+        {
+          "id": "KMS",
+          "nombre": "🗝️ Clave de firma<br/>KMS o firma sin clave",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Registro y verificación",
-      "tipo": "identidad",
+      "id": "REG",
+      "nombre": "Registro y verificador de firma",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"
+        },
+        {
+          "id": "TRA",
+          "nombre": "📜 Transparencia de firmas",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Admisión",
+      "id": "ADM",
+      "nombre": "Admisión de despliegue",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Admisión de despliegue<br/>solo lo verificado",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política de firmantes aceptados",
+          "forma": "decision"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "KMS",
+      "etiqueta": "firmar digest",
+      "vista": "fir",
+      "interfaz": "Operación de firma",
+      "campos": "digest, identidad del build",
+      "validacion": "Solo el build autorizado puede firmar",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "artefacto firmado",
-      "vista": "principal",
+      "vista": "fir",
       "interfaz": "Publicación OCI con firma",
       "campos": "image, digest, signer",
       "clasificacion": "🔒 interno",
       "validacion": "El registro restringe quién publica; el verificador valida firma y digest contra la identidad permitida.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +97,44 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "TRA",
+      "etiqueta": "registrar la firma",
+      "vista": "ver",
+      "tipo": "telemetria",
+      "interfaz": "Registro de transparencia",
+      "campos": "digest, firma",
+      "validacion": "La firma queda en un registro público o inmutable",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "POL",
+      "etiqueta": "¿firmante aceptado?",
+      "vista": "adm",
+      "interfaz": "Consulta de política",
+      "campos": "firmante, repositorio",
+      "validacion": "Denegar por defecto",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "solicitud de despliegue",
-      "vista": "principal",
+      "vista": "adm",
       "interfaz": "Solicitud de despliegue por digest",
       "campos": "image_ref, signature_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "La admisión verifica digest y política de firma antes de admitir.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +154,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "fir",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +177,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "adm",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +210,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El build publica el artefacto firmado (F01) y la admisión verifica antes de desplegar (F02)."
+      "id": "fir",
+      "titulo": "1. El build firma el artefacto",
+      "texto": "Firma el digest del artefacto con una clave controlada; el registro guarda artefacto y firma."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ver",
+      "titulo": "2. El verificador comprueba",
+      "texto": "Verifica firma, firmante y digest contra la política de firmantes aceptados."
+    },
+    {
+      "id": "adm",
+      "titulo": "3. La admisión decide",
+      "texto": "El despliegue solo admite artefactos con firma válida de un firmante permitido, por digest y no por etiqueta."
     }
   ]
 }

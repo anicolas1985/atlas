@@ -23,13 +23,163 @@
 
 **No lo uses (o adáptalo) cuando:** hay un solo host o la configuración es efímera y siempre se reconstruye desde cero.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un administrador habilita el acceso directo de root por SSH «un momento» para resolver un incidente y lo olvida. Meses después, un atacante prueba contraseñas contra esa cuenta: el archivo de configuración fuente decía «no», pero la configuración efectiva del servicio no.
 
 **La idea.** Una línea base versionada se aplica desde un repositorio por un gestor de configuración que comprueba compatibilidad, autorización y excepciones, y prepara la reversión. El verificador consulta la configuración efectiva del servicio, no solo el archivo fuente, y detecta cuando algo se desvía.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se define el baseline con revisión**
+
+El baseline vive en el repositorio con versión y se cambia por revisión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REP["Repositorio de configuración<br/>&nbsp;"]
+  A["👤 Repositorio de configuración<br/>línea base versionada"]
+  REV["👥 Revisión de cambios"]
+ end
+ subgraph GES["Gestor de configuración<br/>&nbsp;"]
+  B["🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"]
+ end
+ A -->|"F05 · cambio de baseline"| REV
+ A -->|"F01 · línea base versionada"| B
+ style REP fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Repositorio de configuración → Revisión de cambios | Pull request | cambios, versión | 🔒 interno | Se exige revisión independiente |
+| F01 | Repositorio de configuración → Gestor de configuración | Obtención de configuración firmada y versionada | baseline_id, host_id, setting, value | 🔒 interno | El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión. |
+
+**2. Se aplica al host**
+
+El gestor de configuración aplica el baseline y reporta su versión.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REP["Repositorio de configuración<br/>&nbsp;"]
+  A["👤 Repositorio de configuración<br/>línea base versionada"]
+ end
+ subgraph GES["Gestor de configuración<br/>&nbsp;"]
+  B["🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"]
+  BAS[/"📐 Baseline versionado"/]
+ end
+ subgraph HOS["Host<br/>&nbsp;"]
+  C[("⚙️ Host y verificador<br/>configuración efectiva")]
+ end
+ B -->|"F06 · leer baseline de la versión"| BAS
+ B -->|"F02 · aplicación y verificación"| C
+ B -->|"F03 · resultado"| A
+ style REP fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style HOS fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Gestor de configuración → Baseline versionado | Lectura de baseline | baseline_version | 🔒 interno | Se aplica solo una versión aprobada |
+| F02 | Gestor de configuración → Host y verificador | Configuración y comprobación local | host_id, setting, observed, result | 🔒 interno | El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo. |
+| F03 | Gestor de configuración → Repositorio de configuración | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se verifica la desviación**
+
+El verificador compara el host con el baseline y distingue excepciones aprobadas de drift.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph GES["Gestor de configuración<br/>&nbsp;"]
+  B["🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"]
+ end
+ subgraph HOS["Host<br/>&nbsp;"]
+  C[("⚙️ Host y verificador<br/>configuración efectiva")]
+  DRI{{"🔎 Verificador de drift"}}
+  EXC[/"📝 Excepción aprobada con vencimiento"/]
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · medir contra el baseline"| DRI
+ DRI -->|"F08 · ¿hay excepción vigente?"| EXC
+ B -.->|"F04 · decisión y correlación"| L
+ style GES fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style HOS fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Host y verificador → Verificador de drift | Verificación de configuración | host, controles | 🔒 interno | Cada diferencia se clasifica |
+| F08 | Verificador de drift → Excepción aprobada con vencimiento | Consulta de excepción | control, vencimiento | 🔒 interno | Una excepción vencida cuenta como drift |
+| F04 | Gestor de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Repositorio de configuración<br/>línea base versionada
+ participant REV as 👥 Revisión de cambios
+ participant B as 🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión
+ participant BAS as 📐 Baseline versionado
+ participant C as ⚙️ Host y verificador<br/>configuración efectiva
+ participant DRI as 🔎 Verificador de drift
+ participant EXC as 📝 Excepción aprobada con vencimiento
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se define el baseline con revisión
+ A->>REV: F05 · cambio de baseline
+ A->>B: F01 · línea base versionada
+ end
+ rect rgb(236,253,245)
+ Note over A,C: 2. Se aplica al host
+ B->>BAS: F06 · leer baseline de la versión
+ B->>C: F02 · aplicación y verificación
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se verifica la desviación
+ C->>DRI: F07 · medir contra el baseline
+ DRI->>EXC: F08 · ¿hay excepción vigente?
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +277,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El gestor obtiene la línea base (F01) y la aplica y verifica en el host (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Repositorio<br/>&nbsp;"]
-  A["👤 Repositorio de configuración<br/>línea base versionada"]
- end
- subgraph DEC["Gestor<br/>&nbsp;"]
-  B["🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"]
- end
- subgraph DST["Host<br/>&nbsp;"]
-  C[("⚙️ Host y verificador<br/>configuración efectiva")]
- end
- A -->|"F01 · línea base versionada"| B
- B -->|"F02 · aplicación y verificación"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Repositorio de configuración → Gestor de configuración | Obtención de configuración firmada y versionada | baseline_id, host_id, setting, value | 🔒 interno | El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión. |
-| F02 | Gestor de configuración → Host y verificador | Configuración y comprobación local | host_id, setting, observed, result | 🔒 interno | El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo. |
-| F03 | Gestor de configuración → Repositorio de configuración | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Gestor<br/>&nbsp;"]
-  B["🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Gestor de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Repositorio de configuración
- participant B as Gestor de configuración
- participant C as Host y verificador
- participant L as Registro protegido
- A->>B: F01 configuración versionada
- B->>B: Comprobar compatibilidad, autorización y excepción, preparar reversión
- alt Autorizado
- B->>C: F02 aplicación y verificación local
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +300,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Repositorio de configuración → Revisión de cambios | Pull request | cambios, versión | 🔒 interno | Se exige revisión independiente |
 | F01 | Repositorio de configuración → Gestor de configuración | Obtención de configuración firmada y versionada | baseline_id, host_id, setting, value | 🔒 interno | El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión. |
+| F06 | Gestor de configuración → Baseline versionado | Lectura de baseline | baseline_version | 🔒 interno | Se aplica solo una versión aprobada |
 | F02 | Gestor de configuración → Host y verificador | Configuración y comprobación local | host_id, setting, observed, result | 🔒 interno | El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo. |
+| F07 | Host y verificador → Verificador de drift | Verificación de configuración | host, controles | 🔒 interno | Cada diferencia se clasifica |
+| F08 | Verificador de drift → Excepción aprobada con vencimiento | Consulta de excepción | control, vencimiento | 🔒 interno | Una excepción vencida cuenta como drift |
 | F03 | Gestor de configuración → Repositorio de configuración | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Gestor de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

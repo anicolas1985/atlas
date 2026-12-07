@@ -19,7 +19,8 @@
       "nodos": [
         {
           "id": "R",
-          "nombre": "🗂️ Registro de casos de uso"
+          "nombre": "🗂️ Registro de casos de uso",
+          "forma": "datos"
         },
         {
           "id": "L",
@@ -63,12 +64,11 @@
       "de": "S",
       "a": "R",
       "etiqueta": "declarar el caso de uso",
-      "vista": "autorizacion",
-      "interfaz": "Formulario de solicitud",
-      "campos": "tarea, herramienta, clases de datos, datos personales, dueño",
+      "vista": "dec",
+      "interfaz": "Declaración",
+      "campos": "propósito, datos, proveedor",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin campos mínimos y dueño no se evalúa.",
-      "confidencial": false,
+      "validacion": "Sin declaración no se usa",
       "stride": [
         {
           "categoria": "R",
@@ -79,19 +79,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "R",
       "a": "E",
       "etiqueta": "evaluar datos, impacto y proveedor",
-      "vista": "autorizacion",
-      "interfaz": "Expediente de evaluación",
-      "campos": "clases de datos, impacto, proveedor, condiciones del proveedor",
+      "vista": "eva",
+      "interfaz": "Evaluación",
+      "campos": "clasificación, riesgo",
       "clasificacion": "🔒 interno",
-      "validacion": "Los datos permitidos dependen de la clase y del nivel de riesgo.",
-      "confidencial": true,
+      "validacion": "Datos sensibles requieren control adicional",
       "stride": [
         {
           "categoria": "I",
@@ -112,19 +112,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "E",
       "a": "A",
       "etiqueta": "recomendación con condiciones",
-      "vista": "autorizacion",
-      "interfaz": "Recomendación formal",
-      "campos": "nivel de riesgo, condiciones propuestas, caducidad",
+      "vista": "eva",
+      "interfaz": "Recomendación",
+      "campos": "condiciones",
       "clasificacion": "🔒 interno",
-      "validacion": "La recomendación lleva condiciones y caducidad; la decisión es de la autoridad.",
-      "confidencial": false,
+      "validacion": "Las condiciones se verifican",
       "stride": [
         {
           "categoria": "R",
@@ -135,20 +135,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "A",
       "a": "L",
       "etiqueta": "autorización",
-      "vista": "autorizacion",
-      "interfaz": "Registro de decisiones",
-      "campos": "use_case_id, decisión, condiciones, responsable, caducidad",
-      "clasificacion": "✅ integridad crítica",
-      "validacion": "Autorización con condiciones y caducidad; sin renovación, vence.",
-      "confidencial": false,
+      "vista": "aut",
       "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "decisión",
+      "clasificacion": "✅ integridad crítica",
+      "validacion": "Queda trazable",
       "stride": [
         {
           "categoria": "E",
@@ -160,20 +160,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F05",
       "de": "A",
       "a": "L",
       "etiqueta": "decisión y motivo",
-      "vista": "autorizacion",
-      "interfaz": "Registro de decisiones",
-      "campos": "decisión, motivo, responsable",
-      "clasificacion": "🔒 interno",
-      "validacion": "Un rechazo también queda registrado con su motivo.",
-      "confidencial": false,
+      "vista": "aut",
       "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "motivo, vigencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "La vigencia es obligatoria",
       "stride": [
         {
           "categoria": "R",
@@ -184,20 +184,20 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F06",
       "de": "M",
       "a": "R",
       "etiqueta": "uso no declarado detectado",
-      "vista": "deteccion",
-      "interfaz": "Alerta de detección",
-      "campos": "herramienta detectada, equipo, momento; sin contenido",
-      "clasificacion": "🔒 interno",
-      "validacion": "La detección aporta indicios, no contenidos de usuarios.",
-      "confidencial": false,
+      "vista": "aut",
       "tipo": "telemetria",
+      "interfaz": "Alerta",
+      "campos": "herramienta, usuario",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se regulariza o se bloquea",
       "stride": [
         {
           "categoria": "R",
@@ -209,19 +209,25 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "autorizacion",
-      "titulo": "1. De la solicitud a la autorización",
-      "texto": "El solicitante declara el caso (F01). Se evalúan datos, impacto y proveedor (F02), se recomienda con condiciones (F03) y la autoridad decide (F04 o F05)."
+      "id": "dec",
+      "titulo": "1. Se declara el caso de uso",
+      "texto": "El solicitante declara propósito, datos, proveedor y usuarios."
     },
     {
-      "id": "deteccion",
-      "titulo": "2. Lo que nadie declaró",
-      "texto": "La detección de uso no declarado alimenta el registro (F06) para regularizar, restringir o prohibir."
+      "id": "eva",
+      "titulo": "2. Se evalúa y se recomienda",
+      "texto": "Evaluación de datos, impacto y proveedor; la recomendación incluye condiciones."
+    },
+    {
+      "id": "aut",
+      "titulo": "3. Se autoriza y se vigila",
+      "texto": "La autoridad decide con motivo; el uso no declarado se detecta y vuelve al registro."
     }
   ]
 }

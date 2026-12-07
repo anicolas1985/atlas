@@ -23,13 +23,155 @@
 
 **No lo uses (o adáptalo) cuando:** todos los dispositivos son corporativos y están gestionados.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un empleado accede al correo desde su teléfono personal con una aplicación sin control. Guarda adjuntos en la nube personal y, al dejar la empresa, los datos siguen en su dispositivo: la empresa no puede borrarlos sin borrar también sus fotos.
 
 **La idea.** El acceso se hace mediante una aplicación administrada que separa los datos laborales de los personales. El broker comprueba que la aplicación esté autorizada y que el dispositivo cumpla una postura mínima, sin recolectar datos personales. Al revocar el acceso se borran solo los datos laborales.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se autentica el usuario en la app administrada**
+
+La aplicación del contenedor obtiene un token del proveedor de identidad con MFA.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DIS["Dispositivo personal (no administrado)<br/>&nbsp;"]
+  A["👤 Dispositivo personal<br/>no gestionado"]
+ end
+ subgraph BRO["Broker y gestión de aplicaciones<br/>&nbsp;"]
+  IDP["🔑 Proveedor de identidad<br/>MFA"]
+ end
+ A -.->|"F05 · inicio de sesión con MFA"| IDP
+ style DIS fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BRO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#0891b2,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Dispositivo personal → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | La app administrada exige MFA |
+
+**2. El broker aplica la política del contenedor**
+
+El broker entrega la política que limita copiar, guardar y compartir; los datos viven cifrados dentro del contenedor.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DIS["Dispositivo personal (no administrado)<br/>&nbsp;"]
+  A["👤 Dispositivo personal<br/>no gestionado"]
+ end
+ subgraph BRO["Broker y gestión de aplicaciones<br/>&nbsp;"]
+  B["🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"]
+  POL[/"📜 Política de contenedor<br/>copiar · guardar · cifrado"/]
+ end
+ A -->|"F01 · acceso desde el dispositivo personal"| B
+ B -->|"F06 · entregar política de contenedor"| POL
+ B -->|"F03 · resultado"| A
+ style DIS fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style BRO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Dispositivo personal → Broker y gestión de app | HTTPS autenticado | subject, app_id, device_ref, data_class | 🔒 interno | El broker verifica la aplicación autorizada y la postura mínima; no recolecta datos personales innecesarios. |
+| F06 | Broker y gestión de app → Política de contenedor | Política de aplicación | restricciones, cifrado | 🔒 interno | La política se aplica antes de abrir datos |
+| F03 | Broker y gestión de app → Dispositivo personal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Se accede y se borra selectivamente**
+
+El acceso a la aplicación usa el token del contenedor; ante baja o pérdida se borra solo el contenedor.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BRO["Broker y gestión de aplicaciones<br/>&nbsp;"]
+  B["🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"]
+ end
+ subgraph APP["Aplicación corporativa<br/>&nbsp;"]
+  C[("⚙️ Aplicación corporativa<br/>clasifica y limita exportación")]
+  WIP{{"🧹 Borrado selectivo"}}
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · acceso al recurso 🔒"| C
+ B -->|"F07 · ordenar borrado selectivo"| WIP
+ B -.->|"F04 · decisión y correlación"| L
+ style BRO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style APP fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Broker y gestión de app → Aplicación corporativa | HTTPS por recurso | session_ref, resource, export_policy | 🔒 confidencial | La aplicación aplica la clasificación y restringe la exportación según la política. |
+| F07 | Broker y gestión de app → Borrado selectivo | Comando de gestión | device_id, contenedor | 🔒 interno | Solo se borra el contenedor corporativo |
+| F04 | Broker y gestión de app → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea punteada azul = consulta de identidad · línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Dispositivo personal<br/>no gestionado
+ participant B as 🛡️ Broker y gestión de app<br/>app autorizada, postura mínima
+ participant IDP as 🔑 Proveedor de identidad<br/>MFA
+ participant POL as 📜 Política de contenedor<br/>copiar · guardar · cifrado
+ participant C as ⚙️ Aplicación corporativa<br/>clasifica y limita exportación
+ participant WIP as 🧹 Borrado selectivo
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,IDP: 1. Se autentica el usuario en la app administrada
+ A-->>IDP: F05 · inicio de sesión con MFA
+ end
+ rect rgb(236,253,245)
+ Note over A,POL: 2. El broker aplica la política del contenedor
+ A->>B: F01 · acceso desde el dispositivo personal
+ B->>POL: F06 · entregar política de contenedor
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se accede y se borra selectivamente
+ B->>C: F02 · acceso al recurso 🔒
+ B->>WIP: F07 · ordenar borrado selectivo
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -134,94 +276,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dispositivo accede por la aplicación administrada (F01) y el broker abre el recurso con límites (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dispositivo personal<br/>&nbsp;"]
-  A["👤 Dispositivo personal<br/>no gestionado"]
- end
- subgraph DEC["Broker<br/>&nbsp;"]
-  B["🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"]
- end
- subgraph DST["Aplicación<br/>&nbsp;"]
-  C[("⚙️ Aplicación corporativa<br/>clasifica y limita exportación")]
- end
- A -->|"F01 · acceso desde el dispositivo personal"| B
- B -->|"F02 · acceso al recurso 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dispositivo personal → Broker y gestión de app | HTTPS autenticado | subject, app_id, device_ref, data_class | 🔒 interno | El broker verifica la aplicación autorizada y la postura mínima; no recolecta datos personales innecesarios. |
-| F02 | Broker y gestión de app → Aplicación corporativa | HTTPS por recurso | session_ref, resource, export_policy | 🔒 confidencial | La aplicación aplica la clasificación y restringe la exportación según la política. |
-| F03 | Broker y gestión de app → Dispositivo personal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Broker<br/>&nbsp;"]
-  B["🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Broker y gestión de app → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dispositivo personal
- participant B as Broker y gestión de app
- participant C as Aplicación corporativa
- participant L as Registro protegido
- A->>B: F01 solicitud desde la aplicación administrada
- B->>B: Verificar app autorizada y postura mínima sin recolectar datos personales
- alt Autorizado
- B->>C: F02 acceso por recurso con política de exportación
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -245,8 +299,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Dispositivo personal → Proveedor de identidad | Autenticación fuerte | identidad, MFA | 🔒 interno | La app administrada exige MFA |
 | F01 | Dispositivo personal → Broker y gestión de app | HTTPS autenticado | subject, app_id, device_ref, data_class | 🔒 interno | El broker verifica la aplicación autorizada y la postura mínima; no recolecta datos personales innecesarios. |
+| F06 | Broker y gestión de app → Política de contenedor | Política de aplicación | restricciones, cifrado | 🔒 interno | La política se aplica antes de abrir datos |
 | F02 | Broker y gestión de app → Aplicación corporativa | HTTPS por recurso | session_ref, resource, export_policy | 🔒 confidencial | La aplicación aplica la clasificación y restringe la exportación según la política. |
+| F07 | Broker y gestión de app → Borrado selectivo | Comando de gestión | device_id, contenedor | 🔒 interno | Solo se borra el contenedor corporativo |
 | F03 | Broker y gestión de app → Dispositivo personal | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Broker y gestión de app → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

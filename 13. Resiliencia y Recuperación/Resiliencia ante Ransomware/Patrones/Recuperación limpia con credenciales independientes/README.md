@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no hay riesgo de compromiso de la identidad de producción.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Tras un ataque de cifrado, el equipo restaura desde la copia usando las mismas cuentas de administración de producción. El atacante, que aún las controlaba, vuelve a cifrar todo en cuanto se reconecta la red. Se pierden dos días más.
 
 **La idea.** El equipo de crisis recupera en un entorno aislado y limpio, con identidades administrativas independientes de producción. Verifica la integridad de la copia y la ausencia de señales de compromiso; el servicio restaurado solo se reconecta tras pruebas funcionales y de seguridad aprobadas por el dueño, y se monitorea la reaparición.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se autoriza la recuperación**
+
+El equipo de crisis aprueba restaurar fuera del entorno comprometido.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Equipo de crisis<br/>&nbsp;"]
+  A["👤 Equipo de crisis<br/>autoriza la recuperación"]
+ end
+ subgraph ADM["Recuperación aislada<br/>&nbsp;"]
+  B["🛡️ Administración de recuperación aislada"]
+ end
+ A -->|"F01 · autorización y copia 🔒"| B
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ADM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Equipo de crisis → Administración de recuperación aislada | Manifiesto de copia y autorización de recuperación | incident_id, backup_ref, clean_env, credential_domain | 🔒 confidencial | El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso. |
+| F03 | Administración de recuperación aislada → Equipo de crisis | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se prepara con identidad independiente**
+
+Credenciales nuevas y una copia verificada como limpia.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Recuperación aislada<br/>&nbsp;"]
+  B["🛡️ Administración de recuperación aislada"]
+  CRD[("🔑 Credenciales independientes<br/>del entorno comprometido")]
+  COP{{"✔️ Copia verificada limpia"}}
+ end
+ B -->|"F05 · emitir credenciales independientes"| CRD
+ B -->|"F06 · verificar copia limpia"| COP
+ style ADM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Administración de recuperación aislada → Credenciales independientes | Emisión | cuentas nuevas | 🔒 interno | No se reutiliza nada del entorno comprometido |
+| F06 | Administración de recuperación aislada → Copia verificada limpia | Verificación | copia, fecha, análisis | 🔒 interno | La copia debe preceder al compromiso |
+
+**3. Se restaura y se reconecta con aprobación**
+
+El servicio vuelve solo con reconexión aprobada y monitoreo reforzado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ADM["Recuperación aislada<br/>&nbsp;"]
+  B["🛡️ Administración de recuperación aislada"]
+ end
+ subgraph SER["Servicio restaurado<br/>&nbsp;"]
+  C[("⚙️ Servicio restaurado<br/>reconexión aprobada")]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · restauración y reconexión 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style ADM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style SER fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Administración de recuperación aislada → Servicio restaurado | Restauración y habilitación controlada | restore_ref, scan_ref, functional_test, reconnect_approval | 🔒 confidencial | El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición. |
+| F04 | Administración de recuperación aislada → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Equipo de crisis<br/>autoriza la recuperación
+ participant B as 🛡️ Administración de recuperación aislada
+ participant CRD as 🔑 Credenciales independientes<br/>del entorno comprometido
+ participant COP as ✔️ Copia verificada limpia
+ participant C as ⚙️ Servicio restaurado<br/>reconexión aprobada
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. Se autoriza la recuperación
+ A->>B: F01 · autorización y copia 🔒
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,COP: 2. Se prepara con identidad independiente
+ B->>CRD: F05 · emitir credenciales independientes
+ B->>COP: F06 · verificar copia limpia
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se restaura y se reconecta con aprobación
+ B->>C: F02 · restauración y reconexión 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -133,94 +266,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El equipo autoriza (F01) y el administrador restaura y habilita de forma controlada (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Equipo de crisis<br/>&nbsp;"]
-  A["👤 Equipo de crisis<br/>autoriza la recuperación"]
- end
- subgraph DEC["Recuperación aislada<br/>&nbsp;"]
-  B["🛡️ Administrador de recuperación aislada<br/>identidad independiente, copia verificada"]
- end
- subgraph DST["Servicio restaurado<br/>&nbsp;"]
-  C[("⚙️ Servicio restaurado<br/>reconexión aprobada")]
- end
- A -->|"F01 · autorización y copia 🔒"| B
- B -->|"F02 · restauración y reconexión 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Equipo de crisis → Administrador de recuperación aislada | Manifiesto de copia y autorización de recuperación | incident_id, backup_ref, clean_env, credential_domain | 🔒 confidencial | El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso. |
-| F02 | Administrador de recuperación aislada → Servicio restaurado | Restauración y habilitación controlada | restore_ref, scan_ref, functional_test, reconnect_approval | 🔒 confidencial | El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición. |
-| F03 | Administrador de recuperación aislada → Equipo de crisis | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Recuperación aislada<br/>&nbsp;"]
-  B["🛡️ Administrador de recuperación aislada<br/>identidad independiente, copia verificada"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Administrador de recuperación aislada → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Equipo de crisis
- participant B as Administrador de recuperación aislada
- participant C as Servicio restaurado
- participant L as Registro protegido
- A->>B: F01 manifiesto de copia y autorización de recuperación
- B->>B: Verificar independencia administrativa, integridad y ausencia de señales de compromiso
- alt Autorizado
- B->>C: F02 restauración y habilitación controlada
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -244,10 +289,12 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Equipo de crisis → Administrador de recuperación aislada | Manifiesto de copia y autorización de recuperación | incident_id, backup_ref, clean_env, credential_domain | 🔒 confidencial | El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso. |
-| F02 | Administrador de recuperación aislada → Servicio restaurado | Restauración y habilitación controlada | restore_ref, scan_ref, functional_test, reconnect_approval | 🔒 confidencial | El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición. |
-| F03 | Administrador de recuperación aislada → Equipo de crisis | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-| F04 | Administrador de recuperación aislada → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F01 | Equipo de crisis → Administración de recuperación aislada | Manifiesto de copia y autorización de recuperación | incident_id, backup_ref, clean_env, credential_domain | 🔒 confidencial | El equipo verifica la independencia administrativa, la integridad y la ausencia de señales de compromiso. |
+| F05 | Administración de recuperación aislada → Credenciales independientes | Emisión | cuentas nuevas | 🔒 interno | No se reutiliza nada del entorno comprometido |
+| F06 | Administración de recuperación aislada → Copia verificada limpia | Verificación | copia, fecha, análisis | 🔒 interno | La copia debe preceder al compromiso |
+| F02 | Administración de recuperación aislada → Servicio restaurado | Restauración y habilitación controlada | restore_ref, scan_ref, functional_test, reconnect_approval | 🔒 confidencial | El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición. |
+| F03 | Administración de recuperación aislada → Equipo de crisis | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+| F04 | Administración de recuperación aislada → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

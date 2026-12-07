@@ -23,13 +23,159 @@
 
 **No lo uses (o adáptalo) cuando:** la infraestructura no se gestiona como código.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un cambio de código parece inocuo, pero el plan resultante expone un almacenamiento al público. Nadie leyó el plan: se aprobó la revisión del texto. Además, la identidad que aplica el cambio tiene permisos de administrador completo, y el archivo de estado, con secretos, está en un lugar sin cifrar.
 
 **La idea.** Un pipeline genera el plan, lo evalúa con políticas y lo presenta para revisión. Solo se aplica el plan aprobado, comprobado por digest, con una identidad distinta de la de quien lo propuso y con permisos acotados. El estado se guarda cifrado y con bloqueo, y tras aplicar se verifica el resultado y el drift.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se genera el plan con identidad de solo lectura**
+
+El runner calcula el plan con permisos de lectura y lo guarda versionado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IAC["Repositorio IaC<br/>&nbsp;"]
+  A["👤 Repositorio IaC<br/>propone cambios"]
+ end
+ subgraph RUN["Runner de plan y gate<br/>&nbsp;"]
+  B["🛡️ Runner de plan y gate<br/>plan, política, identidad"]
+  PLA[/"📄 Plan versionado"/]
+ end
+ A -->|"F01 · plan y solicitud de cambio"| B
+ B -->|"F05 · guardar plan versionado"| PLA
+ B -->|"F03 · resultado"| A
+ style IAC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Repositorio IaC → Runner de plan y gate | Pull request y plan JSON | commit, plan_digest, resource, public_access | 🔒 interno | El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido. |
+| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 interno | Se aplica solo el plan aprobado |
+| F03 | Runner de plan y gate → Repositorio IaC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El plan se evalúa y se revisa**
+
+La política analiza el plan y una persona independiente lo aprueba.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph IAC["Repositorio IaC<br/>&nbsp;"]
+  REV["👥 Revisión del plan"]
+ end
+ subgraph RUN["Runner de plan y gate<br/>&nbsp;"]
+  B["🛡️ Runner de plan y gate<br/>plan, política, identidad"]
+  POL{{"⚖️ Política sobre el plan"}}
+  PLA[/"📄 Plan versionado"/]
+ end
+ B -->|"F06 · evaluar el plan"| POL
+ PLA -->|"F07 · aprobación independiente"| REV
+ style IAC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 interno | Un plan que viola la política se bloquea |
+| F07 | Plan versionado → Revisión del plan | Solicitud de revisión | plan, cambios | 🔒 interno | El autor no aprueba |
+
+**3. Se aplica con otra identidad**
+
+La aplicación usa una identidad distinta y aplica exactamente el plan aprobado.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RUN["Runner de plan y gate<br/>&nbsp;"]
+  B["🛡️ Runner de plan y gate<br/>plan, política, identidad"]
+ end
+ subgraph NUB["Proveedor cloud<br/>&nbsp;"]
+  C[("⚙️ Proveedor cloud<br/>recibe solo lo aprobado")]
+  IDE["🔑 Identidad de aplicación<br/>distinta a la de planificación"]
+  L[("🗄️ Registro protegido")]
+ end
+ IDE -->|"F08 · credenciales de aplicación 🔒"| B
+ B -->|"F02 · aplicación del plan 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style NUB fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F08 | Identidad de aplicación → Runner de plan y gate | Credencial corta | rol de aplicación | 🔒 confidencial | Distinta a la identidad de planificación |
+| F02 | Runner de plan y gate → Proveedor cloud | API de aplicación con identidad acotada | plan_digest, change_ref, environment | 🔒 confidencial | El runner aplica el plan aprobado, verifica los cambios y el drift posterior. |
+| F04 | Runner de plan y gate → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Repositorio IaC<br/>propone cambios
+ participant REV as 👥 Revisión del plan
+ participant B as 🛡️ Runner de plan y gate<br/>plan, política, identidad
+ participant POL as ⚖️ Política sobre el plan
+ participant PLA as 📄 Plan versionado
+ participant C as ⚙️ Proveedor cloud<br/>recibe solo lo aprobado
+ participant IDE as 🔑 Identidad de aplicación<br/>distinta a la de planificación
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,PLA: 1. Se genera el plan con identidad de solo lectura
+ A->>B: F01 · plan y solicitud de cambio
+ B->>PLA: F05 · guardar plan versionado
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over REV,PLA: 2. El plan se evalúa y se revisa
+ B->>POL: F06 · evaluar el plan
+ PLA->>REV: F07 · aprobación independiente
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se aplica con otra identidad
+ IDE->>B: F08 · credenciales de aplicación 🔒
+ B->>C: F02 · aplicación del plan 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -140,94 +286,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El plan se evalúa y revisa (F01) y se aplica el mismo plan aprobado (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Repositorio<br/>&nbsp;"]
-  A["👤 Repositorio IaC<br/>propone cambios"]
- end
- subgraph DEC["Runner y gate<br/>&nbsp;"]
-  B["🛡️ Runner de plan y gate<br/>plan, política, identidad"]
- end
- subgraph DST["Proveedor cloud<br/>&nbsp;"]
-  C[("⚙️ Proveedor cloud<br/>recibe solo lo aprobado")]
- end
- A -->|"F01 · plan y solicitud de cambio"| B
- B -->|"F02 · aplicación del plan 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Repositorio IaC → Runner de plan y gate | Pull request y plan JSON | commit, plan_digest, resource, public_access | 🔒 interno | El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido. |
-| F02 | Runner de plan y gate → Proveedor cloud | API de aplicación con identidad acotada | plan_digest, change_ref, environment | 🔒 confidencial | El runner aplica el plan aprobado, verifica los cambios y el drift posterior. |
-| F03 | Runner de plan y gate → Repositorio IaC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Runner y gate<br/>&nbsp;"]
-  B["🛡️ Runner de plan y gate<br/>plan, política, identidad"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Runner de plan y gate → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Repositorio IaC
- participant B as Runner de plan y gate
- participant C as Proveedor cloud
- participant L as Registro protegido
- A->>B: F01 pull request y plan JSON
- B->>B: Evaluar plan y política, revisar versión y alcance, proteger el estado
- alt Autorizado
- B->>C: F02 aplicación del plan aprobado con identidad acotada
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -252,6 +310,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Repositorio IaC → Runner de plan y gate | Pull request y plan JSON | commit, plan_digest, resource, public_access | 🔒 interno | El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido. |
+| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 interno | Se aplica solo el plan aprobado |
+| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 interno | Un plan que viola la política se bloquea |
+| F07 | Plan versionado → Revisión del plan | Solicitud de revisión | plan, cambios | 🔒 interno | El autor no aprueba |
+| F08 | Identidad de aplicación → Runner de plan y gate | Credencial corta | rol de aplicación | 🔒 confidencial | Distinta a la identidad de planificación |
 | F02 | Runner de plan y gate → Proveedor cloud | API de aplicación con identidad acotada | plan_digest, change_ref, environment | 🔒 confidencial | El runner aplica el plan aprobado, verifica los cambios y el drift posterior. |
 | F03 | Runner de plan y gate → Repositorio IaC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Runner de plan y gate → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

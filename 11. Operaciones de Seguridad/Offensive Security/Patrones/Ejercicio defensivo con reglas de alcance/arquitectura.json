@@ -24,7 +24,7 @@
       "nodos": [
         {
           "id": "E",
-          "nombre": "🧑‍💻 Equipo del ejercicio"
+          "nombre": "🧑‍💻 Equipo del ejercicio<br/>reglas de actuación"
         }
       ]
     },
@@ -70,12 +70,11 @@
       "de": "P",
       "a": "A",
       "etiqueta": "solicitud del ejercicio",
-      "vista": "autorizacion",
-      "interfaz": "Solicitud formal",
-      "campos": "objetivo, alcance, ventana, riesgos previstos",
+      "vista": "aut",
+      "interfaz": "Solicitud",
+      "campos": "objetivo, alcance, ventana",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin solicitud completa no hay revisión.",
-      "confidencial": false,
+      "validacion": "Sin alcance escrito no hay ejercicio",
       "stride": [
         {
           "categoria": "E",
@@ -86,19 +85,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "A",
       "a": "E",
       "etiqueta": "autorización y reglas de actuación",
-      "vista": "autorizacion",
-      "interfaz": "Documento firmado",
-      "campos": "alcance explícito, ventana, acciones prohibidas, contactos, parada",
+      "vista": "aut",
+      "interfaz": "Autorización",
+      "campos": "reglas, límites",
       "clasificacion": "🔒 interno",
-      "validacion": "El alcance es una lista; lo que no está en la lista está fuera.",
-      "confidencial": true,
+      "validacion": "Se firma antes de actuar",
       "stride": [
         {
           "categoria": "E",
@@ -118,19 +117,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "E",
       "a": "D",
       "etiqueta": "aviso de inicio y parada",
-      "vista": "ejecucion",
-      "interfaz": "Canal de comunicación acordado",
-      "campos": "ventana, contacto de parada, orígenes esperados",
+      "vista": "eje",
+      "interfaz": "Aviso",
+      "campos": "ventana, contactos",
       "clasificacion": "🔒 interno",
-      "validacion": "La defensa sabe que existe el ejercicio, sin revelar más de lo necesario.",
-      "confidencial": false,
+      "validacion": "La parada tiene precedencia",
       "stride": [
         {
           "categoria": "D",
@@ -142,19 +141,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "E",
       "a": "S",
       "etiqueta": "actividad dentro del alcance",
-      "vista": "ejecucion",
-      "interfaz": "Actividad de prueba",
-      "campos": "acciones del ejercicio dentro del alcance y la ventana",
+      "vista": "eje",
+      "interfaz": "Actividad",
+      "campos": "objetivo, acciones",
       "clasificacion": "🔒 sistemas de negocio",
-      "validacion": "Acciones prohibidas excluidas; todo queda registrado.",
-      "confidencial": true,
+      "validacion": "Fuera de alcance, se detiene",
       "stride": [
         {
           "categoria": "D",
@@ -166,19 +165,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F05",
       "de": "E",
       "a": "L",
       "etiqueta": "evidencia protegida",
-      "vista": "ejecucion",
-      "interfaz": "Canal protegido",
-      "campos": "capturas, registros de actividad, hallazgos",
+      "vista": "cie",
+      "tipo": "telemetria",
+      "interfaz": "Registro",
+      "campos": "acciones, resultados",
       "clasificacion": "🔒 evidencia sensible",
-      "validacion": "Cifrada, con acceso restringido y retención definida.",
-      "confidencial": true,
+      "validacion": "Evidencia con hash",
       "stride": [
         {
           "categoria": "I",
@@ -190,19 +190,19 @@
           ],
           "caso": "V06"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F06",
       "de": "E",
       "a": "P",
       "etiqueta": "informe y lecciones",
-      "vista": "ejecucion",
-      "interfaz": "Informe formal",
-      "campos": "hallazgos, impacto, recomendaciones, limpieza realizada",
+      "vista": "cie",
+      "interfaz": "Informe",
+      "campos": "hallazgos, lecciones",
       "clasificacion": "🔒 interno",
-      "validacion": "Cierre con verificación de limpieza y lecciones para la defensa.",
-      "confidencial": false,
+      "validacion": "Sin datos sensibles innecesarios",
       "stride": [
         {
           "categoria": "R",
@@ -213,19 +213,25 @@
           ],
           "caso": "V07"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "autorizacion",
-      "titulo": "1. Antes de empezar",
-      "texto": "El patrocinador pide el ejercicio con objetivo, alcance y ventana (F01). Una autoridad independiente lo aprueba y emite las reglas de actuación (F02)."
+      "id": "aut",
+      "titulo": "1. Se solicita y se autoriza",
+      "texto": "El patrocinador pide; la autoridad aprueba alcance, ventana y reglas."
     },
     {
-      "id": "ejecucion",
-      "titulo": "2. Durante y después",
-      "texto": "Se avisa a la defensa (F03), el equipo actúa dentro del alcance (F04), la evidencia se protege (F05) y se cierra con limpieza e informe (F06)."
+      "id": "eje",
+      "titulo": "2. Se ejecuta dentro del alcance",
+      "texto": "Se avisa a la defensa y se actúa solo sobre sistemas en alcance, con parada disponible."
+    },
+    {
+      "id": "cie",
+      "titulo": "3. Se registra y se aprende",
+      "texto": "Toda evidencia se protege; el informe vuelve al patrocinador."
     }
   ]
 }

@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** la organización es pequeña y un solo equipo atiende todo con registro propio.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un incidente grave se atiende por el chat. No hay una severidad acordada, tres personas dan órdenes contradictorias y nadie registra qué se decidió. Dos días después, Legal descubre que debía notificarse a un regulador en un plazo que ya venció.
 
 **La idea.** El SOC escala con evidencia; el coordinador confirma el alcance, la severidad según una matriz aprobada y la autoridad para actuar. Las tareas se asignan por equipo, cada decisión se registra y las notificaciones legales las hacen los responsables de cada jurisdicción.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El SOC escala con evidencia**
+
+Incluye alerta, evidencia inicial y activos afectados.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["SOC<br/>&nbsp;"]
+  A["🔭 SOC<br/>escala con evidencia"]
+ end
+ subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
+  B["🛡️ Coordinador de incidentes"]
+ end
+ A -->|"F01 · escalamiento del SOC"| B
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | SOC → Coordinador de incidentes | Ticket de escalamiento autenticado | case_id, asset_id, severity, evidence_ref, impact | 🔒 interno | El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia. |
+| F03 | Coordinador de incidentes → SOC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se declara y se clasifica**
+
+El coordinador asigna severidad y autoridad; la declaración queda registrada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
+  B["🛡️ Coordinador de incidentes"]
+  SEV{{"🌡️ Clasificación de severidad"}}
+  AUT[/"📜 Autoridad y roles"/]
+ end
+ B -->|"F05 · clasificar severidad"| SEV
+ B -->|"F06 · asignar autoridad y roles"| AUT
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Coordinador de incidentes → Clasificación de severidad | Clasificación | impacto, alcance | 🔒 interno | La severidad se documenta |
+| F06 | Coordinador de incidentes → Autoridad y roles | Asignación | rol, persona | 🔒 interno | Un solo mando por incidente |
+
+**3. Se coordinan equipos y notificaciones**
+
+Las tareas se asignan con responsable y plazo; gobierno decide las notificaciones.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COO["Coordinador de incidentes<br/>&nbsp;"]
+  B["🛡️ Coordinador de incidentes"]
+ end
+ subgraph EQU["Equipos y gobierno<br/>&nbsp;"]
+  C["🧑‍💻 Equipos técnicos<br/>y gobierno"]
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L["🗄️ Registro del incidente"]
+ end
+ B -->|"F02 · registro y tareas"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style COO fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style EQU fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Coordinador de incidentes → Equipos técnicos | Registro de incidente y tarea | incident_id, owner, action, decision_ref | 🔒 interno | El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente. |
+| F04 | Coordinador de incidentes → Registro del incidente | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 🔭 SOC<br/>escala con evidencia
+ participant B as 🛡️ Coordinador de incidentes
+ participant SEV as 🌡️ Clasificación de severidad
+ participant AUT as 📜 Autoridad y roles
+ participant C as 🧑‍💻 Equipos técnicos<br/>y gobierno
+ participant L as 🗄️ Registro del incidente
+ rect rgb(224,242,254)
+ Note over A,B: 1. El SOC escala con evidencia
+ A->>B: F01 · escalamiento del SOC
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,AUT: 2. Se declara y se clasifica
+ B->>SEV: F05 · clasificar severidad
+ B->>AUT: F06 · asignar autoridad y roles
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Se coordinan equipos y notificaciones
+ B->>C: F02 · registro y tareas
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +262,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El SOC escala (F01) y el coordinador asigna y registra (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["SOC<br/>&nbsp;"]
-  A["👤 SOC<br/>escala con evidencia"]
- end
- subgraph DEC["Coordinador<br/>&nbsp;"]
-  B["🛡️ Coordinador de incidentes<br/>severidad, autoridad, registro"]
- end
- subgraph DST["Equipos y gobierno<br/>&nbsp;"]
-  C[("⚙️ Equipos técnicos y gobierno<br/>ejecutan y notifican")]
- end
- A -->|"F01 · escalamiento del SOC"| B
- B -->|"F02 · registro y tareas"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | SOC → Coordinador de incidentes | Ticket de escalamiento autenticado | case_id, asset_id, severity, evidence_ref, impact | 🔒 interno | El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia. |
-| F02 | Coordinador de incidentes → Equipos técnicos y gobierno | Registro de incidente y tarea | incident_id, owner, action, decision_ref | 🔒 interno | El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente. |
-| F03 | Coordinador de incidentes → SOC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Coordinador<br/>&nbsp;"]
-  B["🛡️ Coordinador de incidentes<br/>severidad, autoridad, registro"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Coordinador de incidentes → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as SOC
- participant B as Coordinador de incidentes
- participant C as Equipos técnicos y gobierno
- participant L as Registro protegido
- A->>B: F01 ticket de escalamiento autenticado
- B->>B: Confirmar alcance, severidad y autoridad de acciones, preservar evidencia
- alt Autorizado
- B->>C: F02 registro de incidente y tarea
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -241,9 +286,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | SOC → Coordinador de incidentes | Ticket de escalamiento autenticado | case_id, asset_id, severity, evidence_ref, impact | 🔒 interno | El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia. |
-| F02 | Coordinador de incidentes → Equipos técnicos y gobierno | Registro de incidente y tarea | incident_id, owner, action, decision_ref | 🔒 interno | El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente. |
+| F05 | Coordinador de incidentes → Clasificación de severidad | Clasificación | impacto, alcance | 🔒 interno | La severidad se documenta |
+| F06 | Coordinador de incidentes → Autoridad y roles | Asignación | rol, persona | 🔒 interno | Un solo mando por incidente |
+| F02 | Coordinador de incidentes → Equipos técnicos | Registro de incidente y tarea | incident_id, owner, action, decision_ref | 🔒 interno | El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente. |
 | F03 | Coordinador de incidentes → SOC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-| F04 | Coordinador de incidentes → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+| F04 | Coordinador de incidentes → Registro del incidente | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):

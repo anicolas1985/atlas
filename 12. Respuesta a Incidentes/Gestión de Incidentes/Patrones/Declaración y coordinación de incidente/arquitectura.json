@@ -7,42 +7,50 @@
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 SOC<br/>escala con evidencia"
+          "nombre": "🔭 SOC<br/>escala con evidencia"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Coordinador",
+      "id": "COO",
+      "nombre": "Coordinador de incidentes",
       "tipo": "identidad",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Coordinador de incidentes<br/>severidad, autoridad, registro"
+          "nombre": "🛡️ Coordinador de incidentes"
+        },
+        {
+          "id": "SEV",
+          "nombre": "🌡️ Clasificación de severidad",
+          "forma": "decision"
+        },
+        {
+          "id": "AUT",
+          "nombre": "📜 Autoridad y roles",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DST",
+      "id": "EQU",
       "nombre": "Equipos y gobierno",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Equipos técnicos y gobierno<br/>ejecutan y notifican",
-          "forma": "datos"
+          "nombre": "🧑‍💻 Equipos técnicos<br/>y gobierno"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Evidencia protegida",
       "tipo": "observabilidad",
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
-          "forma": "datos"
+          "nombre": "🗄️ Registro del incidente"
         }
       ]
     }
@@ -53,12 +61,11 @@
       "de": "A",
       "a": "B",
       "etiqueta": "escalamiento del SOC",
-      "vista": "principal",
+      "vista": "esc",
       "interfaz": "Ticket de escalamiento autenticado",
       "campos": "case_id, asset_id, severity, evidence_ref, impact",
       "clasificacion": "🔒 interno",
       "validacion": "El coordinador confirma alcance, severidad y autoridad de acciones, y preserva la evidencia.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "D",
@@ -78,19 +85,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "B",
+      "a": "SEV",
+      "etiqueta": "clasificar severidad",
+      "vista": "dec",
+      "interfaz": "Clasificación",
+      "campos": "impacto, alcance",
+      "clasificacion": "🔒 interno",
+      "validacion": "La severidad se documenta",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "asignar autoridad y roles",
+      "vista": "dec",
+      "interfaz": "Asignación",
+      "campos": "rol, persona",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un solo mando por incidente",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "registro y tareas",
-      "vista": "principal",
+      "vista": "coo",
       "interfaz": "Registro de incidente y tarea",
       "campos": "incident_id, owner, action, decision_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El equipo acepta la tarea y confirma el resultado; las notificaciones legales las hace el rol competente.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,19 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "esc",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +164,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "coo",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +197,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El SOC escala (F01) y el coordinador asigna y registra (F02)."
+      "id": "esc",
+      "titulo": "1. El SOC escala con evidencia",
+      "texto": "Incluye alerta, evidencia inicial y activos afectados."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. Se declara y se clasifica",
+      "texto": "El coordinador asigna severidad y autoridad; la declaración queda registrada."
+    },
+    {
+      "id": "coo",
+      "titulo": "3. Se coordinan equipos y notificaciones",
+      "texto": "Las tareas se asignan con responsable y plazo; gobierno decide las notificaciones."
     }
   ]
 }

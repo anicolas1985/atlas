@@ -23,13 +23,147 @@
 
 **No lo uses (o adáptalo) cuando:** el dato no es sensible o puede eliminarse por completo.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un sistema de reportes necesita agrupar clientes por su documento pero no verlo en claro. Guarda el documento original por «comodidad». Un desarrollador con acceso de lectura lo descarga completo: el sistema de reportes se volvió otro lugar con datos sensibles.
 
 **La idea.** La aplicación pide un token a un servicio que verifica identidad, propósito y alcance, guarda la asociación cifrada en una bóveda y devuelve solo el token. El consumidor trabaja con tokens; recuperar el original requiere otro permiso, para un propósito acotado, y deja evidencia.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se tokeniza el dato sensible**
+
+El originador envía el dato y recibe un token sin valor intrínseco; el original queda en la bóveda.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Aplicación originadora<br/>&nbsp;"]
+  A["👤 Aplicación originadora<br/>tiene el valor original"]
+ end
+ subgraph TOK["Servicio de tokenización<br/>&nbsp;"]
+  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
+  BOV[("🗄️ Bóveda de valores originales")]
+ end
+ A -->|"F01 · solicitud de tokenización 🔒"| B
+ B -->|"F05 · guardar el valor original 🔒"| BOV
+ B -->|"F03 · resultado"| A
+ style ORI fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style TOK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Aplicación originadora → Servicio de tokenización | API autenticada | value, context, request_id | 🔒 confidencial | La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada. |
+| F05 | Servicio de tokenización → Bóveda de valores originales | Almacenamiento seguro | valor cifrado, token | 🔒 confidencial | La bóveda está aislada y cifrada |
+| F03 | Servicio de tokenización → Aplicación originadora | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El consumidor trabaja con el token**
+
+Los sistemas posteriores usan solo el token y no ven el dato original.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph TOK["Servicio de tokenización<br/>&nbsp;"]
+  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
+ end
+ subgraph CON["Consumidor del token<br/>&nbsp;"]
+  C[("⚙️ Consumidor de token<br/>solo recibe tokens")]
+ end
+ B -->|"F02 · entrega del token"| C
+ style TOK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style CON fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Servicio de tokenización → Consumidor de token | Respuesta de token | token, context, reversible | 🔒 interno | El consumidor solo recibe el token; destokenizar requiere otra autorización. |
+
+**3. Destokenizar exige permiso**
+
+Un permiso explícito por finalidad y un registro de cada recuperación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph TOK["Servicio de tokenización<br/>&nbsp;"]
+  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
+  PER{{"🔐 Permiso de destokenización<br/>por finalidad"}}
+ end
+ subgraph CON["Consumidor del token<br/>&nbsp;"]
+  C[("⚙️ Consumidor de token<br/>solo recibe tokens")]
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F06 · solicitar destokenización"| PER
+ B -.->|"F04 · decisión y correlación"| L
+ style TOK fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style CON fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Consumidor de token → Permiso de destokenización | Solicitud de destokenización | token, finalidad | 🔒 interno | Solo roles con permiso y finalidad |
+| F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟩 Aplicación · 🟦 Identidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Aplicación originadora<br/>tiene el valor original
+ participant B as 🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda
+ participant PER as 🔐 Permiso de destokenización<br/>por finalidad
+ participant BOV as 🗄️ Bóveda de valores originales
+ participant C as ⚙️ Consumidor de token<br/>solo recibe tokens
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,BOV: 1. Se tokeniza el dato sensible
+ A->>B: F01 · solicitud de tokenización 🔒
+ B->>BOV: F05 · guardar el valor original 🔒
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,C: 2. El consumidor trabaja con el token
+ B->>C: F02 · entrega del token
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Destokenizar exige permiso
+ C->>PER: F06 · solicitar destokenización
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La aplicación tokeniza (F01) y el consumidor recibe solo el token (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Aplicación<br/>&nbsp;"]
-  A["👤 Aplicación originadora<br/>tiene el valor original"]
- end
- subgraph DEC["Servicio de tokenización<br/>&nbsp;"]
-  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
- end
- subgraph DST["Consumidor<br/>&nbsp;"]
-  C[("⚙️ Consumidor de token<br/>solo recibe tokens")]
- end
- A -->|"F01 · solicitud de tokenización 🔒"| B
- B -->|"F02 · entrega del token"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Aplicación originadora → Servicio de tokenización | API autenticada | value, context, request_id | 🔒 confidencial | La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada. |
-| F02 | Servicio de tokenización → Consumidor de token | Respuesta de token | token, context, reversible | 🔒 interno | El consumidor solo recibe el token; destokenizar requiere otra autorización. |
-| F03 | Servicio de tokenización → Aplicación originadora | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Servicio de tokenización<br/>&nbsp;"]
-  B["🛡️ Servicio de tokenización<br/>identidad, propósito, bóveda"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Aplicación originadora
- participant B as Servicio de tokenización
- participant C as Consumidor de token
- participant L as Registro protegido
- A->>B: F01 valor y contexto
- B->>B: Verificar identidad, propósito y alcance, cifrar la asociación
- alt Autorizado
- B->>C: F02 token al consumidor
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -243,7 +289,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Aplicación originadora → Servicio de tokenización | API autenticada | value, context, request_id | 🔒 confidencial | La bóveda verifica identidad, propósito y alcance, y cifra la asociación bajo una clave controlada. |
+| F05 | Servicio de tokenización → Bóveda de valores originales | Almacenamiento seguro | valor cifrado, token | 🔒 confidencial | La bóveda está aislada y cifrada |
 | F02 | Servicio de tokenización → Consumidor de token | Respuesta de token | token, context, reversible | 🔒 interno | El consumidor solo recibe el token; destokenizar requiere otra autorización. |
+| F06 | Consumidor de token → Permiso de destokenización | Solicitud de destokenización | token, finalidad | 🔒 interno | Solo roles con permiso y finalidad |
 | F03 | Servicio de tokenización → Aplicación originadora | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

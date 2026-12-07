@@ -1,8 +1,8 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Internet",
+      "id": "EXT",
+      "nombre": "Cliente externo",
       "tipo": "no_confiable",
       "nodos": [
         {
@@ -12,31 +12,45 @@
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Borde",
-      "tipo": "identidad",
+      "id": "BOR",
+      "nombre": "Borde (DMZ)",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Proxy inverso y firewall<br/>host, ruta, TLS, reglas"
+        },
+        {
+          "id": "WAF",
+          "nombre": "🛡️ Reglas WAF",
+          "forma": "decision"
+        },
+        {
+          "id": "TLS",
+          "nombre": "🔒 Terminación TLS"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Backend",
+      "id": "APP",
+      "nombre": "Servicio de aplicación",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Servicio de aplicación<br/>solo acepta al proxy",
           "forma": "datos"
+        },
+        {
+          "id": "SAL",
+          "nombre": "🩺 Verificación de salud",
+          "forma": "decision"
         }
       ]
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -51,14 +65,13 @@
     {
       "id": "F01",
       "de": "A",
-      "a": "B",
+      "a": "TLS",
       "etiqueta": "solicitud pública",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "HTTPS público",
       "campos": "host, method, path, source_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "S",
@@ -78,19 +91,43 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "TLS",
+      "a": "B",
+      "etiqueta": "tráfico descifrado",
+      "vista": "fil",
+      "interfaz": "Tráfico interno",
+      "campos": "petición",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se descifra solo en el borde",
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "WAF",
+      "etiqueta": "inspección de reglas",
+      "vista": "fil",
+      "interfaz": "Inspección",
+      "campos": "petición, reglas",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se bloquea lo que viola la política",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "solicitud al backend",
-      "vista": "principal",
+      "vista": "ser",
       "interfaz": "HTTPS restringido hacia el backend",
       "campos": "route, request_id, upstream",
       "clasificacion": "🔒 confidencial",
       "validacion": "El backend valida la identidad del proxy y el acceso del usuario si aplica.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +147,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "SAL",
+      "etiqueta": "estado del servicio",
+      "vista": "ser",
+      "interfaz": "Chequeo de salud",
+      "campos": "estado",
+      "clasificacion": "🔒 interno",
+      "validacion": "El borde saca del balanceo un servicio no sano",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "ent",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +182,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "ser",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +215,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El cliente llega al proxy (F01) y este reenvía al backend (F02)."
+      "id": "ent",
+      "titulo": "1. El cliente llega al proxy de borde",
+      "texto": "El proxy termina TLS y presenta el servicio; el origen no se expone."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "fil",
+      "titulo": "2. El borde filtra",
+      "texto": "Reglas de firewall y WAF antes de reenviar al servicio."
+    },
+    {
+      "id": "ser",
+      "titulo": "3. El servicio responde solo al proxy",
+      "texto": "El servicio acepta tráfico únicamente del proxy y reporta su estado."
     }
   ]
 }

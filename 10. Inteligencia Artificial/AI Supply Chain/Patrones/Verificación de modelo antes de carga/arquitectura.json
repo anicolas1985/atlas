@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
+      "id": "REG",
       "nombre": "Registro de modelos",
-      "tipo": "no_confiable",
+      "tipo": "terceros",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Registro de modelos<br/>origen del artefacto"
+        },
+        {
+          "id": "FIR",
+          "nombre": "✍️ Firma y hash del modelo",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Verificador",
-      "tipo": "identidad",
+      "id": "VER",
+      "nombre": "Verificador y sandbox",
+      "tipo": "recuperacion",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Verificador y sandbox<br/>digest, formato, licencia"
+        },
+        {
+          "id": "FMT",
+          "nombre": "📄 Formato seguro<br/>safetensors, sin código",
+          "forma": "doc"
+        },
+        {
+          "id": "SBX",
+          "nombre": "🧪 Sandbox de análisis",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Runtime",
+      "id": "RUN",
+      "nombre": "Runtime de inferencia",
       "tipo": "aplicacion",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Runtime de inferencia<br/>solo artefacto aprobado",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "FIR",
+      "etiqueta": "descargar con hash y firma",
+      "vista": "des",
+      "interfaz": "Descarga",
+      "campos": "modelo, sha256, firma",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se verifica el publicador y el hash",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "descarga del artefacto",
-      "vista": "principal",
+      "vista": "des",
       "interfaz": "Descarga autenticada de artefacto",
       "campos": "model_id, version, digest, format, license_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +97,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "FMT",
+      "etiqueta": "validar formato sin código",
+      "vista": "ver",
+      "interfaz": "Análisis de formato",
+      "campos": "extensión, contenido",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza pickle y formatos ejecutables",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "SBX",
+      "etiqueta": "probar en aislamiento",
+      "vista": "ver",
+      "interfaz": "Ejecución en sandbox",
+      "campos": "modelo, entradas de prueba",
+      "clasificacion": "🔒 interno",
+      "validacion": "El sandbox no tiene red ni secretos",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "promoción del artefacto",
-      "vista": "principal",
+      "vista": "car",
       "interfaz": "Promoción de artefacto identificado",
       "campos": "model_ref, verified_digest, approval_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El runtime carga solo el artefacto permitido en un entorno acotado; un formato seguro no garantiza un modelo benigno.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -110,19 +153,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "des",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "car",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El verificador descarga y examina el modelo (F01) y el runtime solo carga el aprobado (F02)."
+      "id": "des",
+      "titulo": "1. Se descarga el modelo con su firma",
+      "texto": "El registro entrega el modelo con hash y firma del publicador."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "ver",
+      "titulo": "2. Se verifica antes de cargarlo",
+      "texto": "El verificador comprueba firma y hash, exige un formato sin ejecución de código y lo analiza en un sandbox."
+    },
+    {
+      "id": "car",
+      "titulo": "3. Solo se carga lo verificado",
+      "texto": "El runtime carga únicamente modelos aprobados y su procedencia queda registrada."
     }
   ]
 }

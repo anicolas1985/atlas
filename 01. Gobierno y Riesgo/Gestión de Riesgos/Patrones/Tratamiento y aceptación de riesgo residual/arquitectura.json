@@ -1,64 +1,87 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Dueño",
+      "id": "SV",
+      "nombre": "Dueño del servicio",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Dueño de servicio<br/>describe el escenario"
+        },
+        {
+          "id": "AS",
+          "nombre": "🗂️ Inventario de activos<br/>criticidad y dueño",
+          "forma": "datos"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Evaluación",
-      "tipo": "identidad",
+      "id": "RIE",
+      "nombre": "Gestión de riesgos",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Evaluación de riesgo<br/>escala, activo, controles"
+        },
+        {
+          "id": "ESC",
+          "nombre": "📏 Escala de riesgo aprobada",
+          "forma": "doc"
+        },
+        {
+          "id": "AU",
+          "nombre": "✅ Autoridad de aceptación<br/>delegada por severidad"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Registro",
-      "tipo": "aplicacion",
+      "id": "REG",
+      "nombre": "Registro y seguimiento",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Registro y tratamiento<br/>tratamiento y aceptación",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "EXP",
+          "nombre": "⏱️ Alerta de expiración",
+          "forma": "decision"
         }
       ]
     }
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "AS",
+      "etiqueta": "identificar activo y dueño",
+      "vista": "eval",
+      "interfaz": "Consulta de inventario",
+      "campos": "asset_id, criticidad, dueño",
+      "clasificacion": "🔒 interno",
+      "validacion": "El evaluador comprueba que el activo exista y tenga dueño",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "evaluación",
-      "vista": "principal",
+      "vista": "eval",
       "interfaz": "Formulario estructurado",
       "campos": "asset_id, scenario, impact, exposure",
       "clasificacion": "🔒 interno",
       "validacion": "El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +101,43 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "ESC",
+      "etiqueta": "medir con la escala aprobada",
+      "vista": "eval",
+      "interfaz": "Lectura de escala",
+      "campos": "impacto, probabilidad, versión de escala",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una escala no aprobada",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "AU",
+      "etiqueta": "solicitar aceptación",
+      "vista": "trata",
+      "interfaz": "Solicitud de aceptación",
+      "campos": "risk_id, riesgo residual, tratamiento",
+      "clasificacion": "🔒 interno",
+      "validacion": "La autoridad verifica que su delegación cubra esa severidad",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "tratamiento y aceptación",
-      "vista": "principal",
+      "vista": "trata",
       "interfaz": "Flujo de tratamiento",
       "campos": "risk_id, residual_rating, treatment, acceptance_expiry",
       "clasificacion": "🔒 interno",
       "validacion": "El dueño y la autoridad verifican el riesgo residual y la fecha de expiración.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +157,31 @@
           ],
           "caso": "V03"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "EXP",
+      "etiqueta": "programar expiración",
+      "vista": "seguim",
+      "interfaz": "Evento programado",
+      "campos": "risk_id, acceptance_expiry",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda aceptación tiene fecha; sin fecha, el registro la rechaza",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "trata",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +192,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "seguim",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +225,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dueño describe el riesgo (F01) y se trata o se acepta con expiración (F02)."
+      "id": "eval",
+      "titulo": "1. Se evalúa el riesgo con una escala única",
+      "texto": "El dueño describe el escenario sobre un activo del inventario y el evaluador lo mide con la escala aprobada, considerando los controles existentes."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "trata",
+      "titulo": "2. Se trata o se acepta con autoridad",
+      "texto": "El riesgo residual se acepta solo por la autoridad que corresponde a su severidad y siempre con fecha de expiración."
+    },
+    {
+      "id": "seguim",
+      "titulo": "3. Seguimiento y expiración",
+      "texto": "El registro conserva decisión y fecha; al acercarse la expiración se vuelve a evaluar."
     }
   ]
 }

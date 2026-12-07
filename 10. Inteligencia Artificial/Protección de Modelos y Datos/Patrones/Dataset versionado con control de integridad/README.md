@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** los modelos no se entrenan ni se ajustan con datos propios.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Alguien con acceso de escritura al almacenamiento modifica silenciosamente una parte del dataset de entrenamiento para introducir un sesgo. El siguiente entrenamiento usa el dataset «actual» sin comprobar nada y produce un modelo manipulado. Nadie sabe qué versión de los datos produjo qué modelo.
 
 **La idea.** Cada dataset tiene un manifiesto con propósito, clasificación y digest, y una versión inmutable. El pipeline verifica autorización, integridad, procedencia y esquema antes de usarlo; el entrenamiento fija la versión exacta y el acceso queda limitado por propósito y registrado.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El dueño entrega una versión del dataset**
+
+Cada versión tiene hash, procedencia y dueño.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DUE["Dueño de datos<br/>&nbsp;"]
+  A["👤 Dueño de datos<br/>origen y propósito"]
+  VER[("🏷️ Versión y hash del dataset")]
+ end
+ subgraph PIP["Pipeline de preparación<br/>&nbsp;"]
+  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
+ end
+ A -->|"F05 · versionar y calcular hash"| VER
+ A -->|"F01 · manifiesto del dataset 🔒"| B
+ B -->|"F03 · resultado"| A
+ style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Dueño de datos → Versión y hash del dataset | Registro de versión | dataset_id, versión, sha256 | 🔒 interno | Sin hash no se acepta |
+| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
+| F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El pipeline prepara y valida**
+
+Controla calidad y anomalías, y conserva el linaje de cada transformación.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline de preparación<br/>&nbsp;"]
+  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
+  PRO[/"🧬 Procedencia y linaje"/]
+  CAL{{"📊 Controles de calidad<br/>y anomalías"}}
+ end
+ B -->|"F06 · registrar linaje"| PRO
+ B -->|"F07 · controles de calidad"| CAL
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Pipeline de preparación → Procedencia y linaje | Registro de linaje | origen, transformaciones | 🔒 interno | Cada transformación deja traza |
+| F07 | Pipeline de preparación → Controles de calidad | Validación | distribución, valores atípicos | 🔒 interno | Una anomalía detiene la versión |
+
+**3. Solo se usan versiones aprobadas**
+
+El entrenamiento registra qué versión usó para poder reproducirlo o retirarlo.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PIP["Pipeline de preparación<br/>&nbsp;"]
+  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
+ end
+ subgraph USO["Entrenamiento o inferencia<br/>&nbsp;"]
+  C[("⚙️ Entrenamiento o inferencia<br/>versión exacta")]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · dataset aprobado 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style PIP fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style USO fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
+| F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Dueño de datos<br/>origen y propósito
+ participant VER as 🏷️ Versión y hash del dataset
+ participant B as 🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia
+ participant PRO as 🧬 Procedencia y linaje
+ participant CAL as 📊 Controles de calidad<br/>y anomalías
+ participant C as ⚙️ Entrenamiento o inferencia<br/>versión exacta
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El dueño entrega una versión del dataset
+ A->>VER: F05 · versionar y calcular hash
+ A->>B: F01 · manifiesto del dataset 🔒
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,CAL: 2. El pipeline prepara y valida
+ B->>PRO: F06 · registrar linaje
+ B->>CAL: F07 · controles de calidad
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. Solo se usan versiones aprobadas
+ B->>C: F02 · dataset aprobado 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +267,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El pipeline prepara el dataset (F01) y el entrenamiento usa la versión aprobada (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dueño de datos<br/>&nbsp;"]
-  A["👤 Dueño de datos<br/>origen y propósito"]
- end
- subgraph DEC["Pipeline<br/>&nbsp;"]
-  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
- end
- subgraph DST["Entrenamiento<br/>&nbsp;"]
-  C[("⚙️ Entrenamiento o inferencia<br/>versión exacta")]
- end
- A -->|"F01 · manifiesto del dataset 🔒"| B
- B -->|"F02 · dataset aprobado 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
-| F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
-| F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Pipeline<br/>&nbsp;"]
-  B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dueño de datos
- participant B as Pipeline de preparación
- participant C as Entrenamiento o inferencia
- participant L as Registro protegido
- A->>B: F01 manifiesto y lectura autorizada
- B->>B: Comprobar autorización, integridad, procedencia, minimización y esquema
- alt Autorizado
- B->>C: F02 dataset aprobado y versión de ejecución
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,7 +290,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Dueño de datos → Versión y hash del dataset | Registro de versión | dataset_id, versión, sha256 | 🔒 interno | Sin hash no se acepta |
 | F01 | Dueño de datos → Pipeline de preparación | Manifiesto de dataset y lectura autorizada | dataset_id, version, digest, purpose, classification | 🔒 confidencial | El pipeline comprueba autorización, integridad, procedencia, minimización y esquema. |
+| F06 | Pipeline de preparación → Procedencia y linaje | Registro de linaje | origen, transformaciones | 🔒 interno | Cada transformación deja traza |
+| F07 | Pipeline de preparación → Controles de calidad | Validación | distribución, valores atípicos | 🔒 interno | Una anomalía detiene la versión |
 | F02 | Pipeline de preparación → Entrenamiento o inferencia | Dataset aprobado y versión de ejecución | dataset_ref, run_id, model_ref, digest | 🔒 confidencial | El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos. |
 | F03 | Pipeline de preparación → Dueño de datos | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Pipeline de preparación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

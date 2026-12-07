@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Responsable",
-      "tipo": "no_confiable",
+      "id": "RES",
+      "nombre": "Responsable de datos",
+      "tipo": "gobierno",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Responsable de datos<br/>autoriza la solicitud"
+        },
+        {
+          "id": "POL",
+          "nombre": "📜 Política de retención<br/>por propósito y ley",
+          "forma": "doc"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Orquestador",
-      "tipo": "identidad",
+      "id": "ORQ",
+      "nombre": "Orquestador de retención",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"
+        },
+        {
+          "id": "BLO",
+          "nombre": "⚖️ Bloqueo legal",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Sistemas",
-      "tipo": "aplicacion",
+      "id": "SIS",
+      "nombre": "Sistemas y registro de evidencia",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "C",
           "nombre": "⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman",
           "forma": "datos"
-        }
-      ]
-    },
-    {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
-      "nodos": [
+        },
+        {
+          "id": "BCK",
+          "nombre": "💾 Copias y respaldos",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "POL",
+      "etiqueta": "asignar propósito y plazo",
+      "vista": "pol",
+      "interfaz": "Registro de política",
+      "campos": "dataset, propósito, plazo",
+      "validacion": "Sin propósito no se conserva",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de eliminación",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Solicitud autorizada",
       "campos": "request_id, subject_ref, purpose, legal_hold",
       "clasificacion": "🔒 confidencial",
       "validacion": "El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "T",
@@ -78,19 +97,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "BLO",
+      "etiqueta": "¿hay bloqueo legal?",
+      "vista": "eje",
+      "interfaz": "Consulta de bloqueo",
+      "campos": "dataset, caso",
+      "validacion": "Con bloqueo no se elimina",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "tarea por repositorio",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Tarea de eliminación por repositorio",
       "campos": "dataset_id, subject_ref, action, request_id",
       "clasificacion": "🔒 confidencial",
       "validacion": "Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "R",
@@ -110,19 +141,31 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "BCK",
+      "etiqueta": "eliminar en copias",
+      "vista": "evi",
+      "interfaz": "Orden de borrado",
+      "campos": "dataset, respaldo",
+      "validacion": "Las copias también cumplen la retención",
+      "clasificacion": "🔒 interno",
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "eje",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "evi",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El responsable autoriza la eliminación (F01) y cada sistema la ejecuta y confirma (F02)."
+      "id": "pol",
+      "titulo": "1. Se define cuánto y por qué se conserva",
+      "texto": "El responsable asocia cada dato a un propósito, un plazo y una base legal."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "eje",
+      "titulo": "2. El orquestador ejecuta la eliminación",
+      "texto": "Al vencer, consulta si hay bloqueo legal y ordena el borrado en cada sistema."
+    },
+    {
+      "id": "evi",
+      "titulo": "3. Se deja evidencia, también de las copias",
+      "texto": "Cada sistema confirma, incluidos los respaldos, y se guarda evidencia de la eliminación."
     }
   ]
 }

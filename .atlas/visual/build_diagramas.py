@@ -192,8 +192,20 @@ ZONAS = {  # tipo de zona -> (relleno, borde, leyenda)
     "identidad": ("#e0f2fe", "#007EA7", "🟦 Identidad"),
     "aplicacion": ("#ecfdf5", "#22c55e", "🟩 Aplicación"),
     "observabilidad": ("#f1f5f9", "#64748b", "⬜ Observabilidad"),
+    "datos": ("#f5f3ff", "#7c3aed", "🟪 Datos"),
+    "gobierno": ("#fefce8", "#ca8a04", "🟨 Gobierno y decisión"),
+    "terceros": ("#f5f5f4", "#78716c", "🟫 Terceros"),
+    "recuperacion": ("#f0fdfa", "#0d9488", "🧪 Aislado / recuperación"),
 }
 FORMAS = {"": '["{}"]', "actor": '(["{}"])', "datos": '[("{}")]', "decision": '{{{{"{}"}}}}', "doc": '[/"{}"/]'}
+INIT_ARQ = ('%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", '
+            '"primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", '
+            '"clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, '
+            '"flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%')
+INIT_SEQ = ('%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", '
+            '"primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", '
+            '"signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", '
+            '"noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%')
 TRAZOS = {  # tipo de flujo -> (estilo de línea Mermaid, color, leyenda)
     "": ("-->", "#2563eb", "flujo de la petición"),
     "identidad": ("-.->", "#0891b2", "consulta de identidad"),
@@ -208,7 +220,8 @@ def construir_arquitectura(datos, vista=None):
     """
     flujos = [(i, f) for i, f in enumerate(datos["flujos"]) if vista is None or f.get("vista") == vista]
     usados = {f["de"] for _, f in flujos} | {f["a"] for _, f in flujos}
-    lineas = [INIT, "flowchart LR"]
+    direccion = next((v.get("dir", "LR") for v in datos.get("vistas", []) if v.get("id") == vista), "LR")
+    lineas = [INIT_ARQ, f"flowchart {direccion}"]
     zonas = []
     for z in datos["zonas"]:
         nodos = [n for n in z["nodos"] if n["id"] in usados]
@@ -286,6 +299,36 @@ def vistas_arquitectura(datos):
     return "\n\n".join(out)
 
 
+def construir_secuencia(datos):
+    """Diagrama de secuencia derivado de los flujos: un bloque por vista, en el orden de las vistas y de los flujos."""
+    nodos = {n["id"]: n for z in datos["zonas"] for n in z["nodos"]}
+    orden = [n["id"] for z in datos["zonas"] for n in z["nodos"]]
+    usados = {f["de"] for f in datos["flujos"]} | {f["a"] for f in datos["flujos"]}
+    lineas = [INIT_SEQ, "sequenceDiagram", " autonumber"]
+    for i in orden:
+        if i in usados:
+            n = nodos[i]
+            clase = "actor" if n.get("forma") == "actor" else "participant"
+            lineas.append(f" {clase} {i} as {_etiqueta(n['nombre']).replace(';', ',')}")
+    fondos = ["rgb(224,242,254)", "rgb(236,253,245)", "rgb(255,244,229)", "rgb(245,243,255)", "rgb(241,245,249)"]
+    vistas = datos.get("vistas") or [{"id": None, "titulo": ""}]
+    for k, v in enumerate(vistas):
+        fl = [f for f in datos["flujos"] if v["id"] is None or f.get("vista") == v["id"]]
+        if not fl:
+            continue
+        ids = [orden.index(x) for f in fl for x in (f["de"], f["a"])]
+        izq, der = orden[min(ids)], orden[max(ids)]
+        lineas.append(f" rect {fondos[k % len(fondos)]}")
+        if v.get("titulo"):
+            lineas.append(f" Note over {izq},{der}: {_etiqueta(v['titulo']).replace(';', ',')}")
+        for f in fl:
+            flecha = "-->>" if f.get("tipo") in ("identidad", "telemetria") else "->>"
+            texto = f"{f['id']} · {_etiqueta(f['etiqueta'])}{' 🔒' if f.get('confidencial') else ''}".replace(";", ",")
+            lineas.append(f" {f['de']}{flecha}{f['a']}: {texto}")
+        lineas.append(" end")
+    return "\n".join(lineas)
+
+
 def leyenda_arquitectura(datos):
     zonas = " · ".join(ZONAS[t][2] for t in dict.fromkeys(z["tipo"] for z in datos["zonas"]))
     trazos = " · ".join(("línea continua" if t == "" else "línea punteada azul" if t == "identidad" else "línea punteada naranja")
@@ -293,7 +336,7 @@ def leyenda_arquitectura(datos):
     return f"_Zonas: {zonas}. Flechas: {trazos}; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._"
 
 
-def construir_vista(datos, carpeta=""):
+def construir_vista(datos, carpeta="", con_relato=True):
     """Contenido del bloque `atlas:diagrama`: relato, diagrama, grupos, paso a paso y enlaces."""
     leyenda = ("_Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia"
                + (f"; después de la última etapa se vuelve a la primera («{_etiqueta(datos['ciclo'])}»)" if datos.get("ciclo") else "")
@@ -301,7 +344,7 @@ def construir_vista(datos, carpeta=""):
     grupos = construir_grupos(datos, carpeta)
     enlaces = ("<details>\n<summary>Los mismos enlaces como tabla (por si el visor no admite clics en el diagrama)</summary>\n\n"
                + tabla_etapas(datos) + ("\n\n" + listas_grupos(datos) if datos.get("grupos") else "") + "\n\n</details>")
-    partes = [relato(datos),
+    partes = [relato(datos) if con_relato else "",
               f"```mermaid\n{construir(datos, carpeta)}\n```", leyenda,
               f"```mermaid\n{grupos}\n```" if grupos else "",
               paso_a_paso(datos), enlaces]
@@ -379,11 +422,17 @@ def main(raiz, solo_comprobar):
         original = texto = readme.read_text(encoding="utf8")
         if (carpeta / "diagrama.json").exists():
             datos = json.loads((carpeta / "diagrama.json").read_text(encoding="utf8"))
-            texto = _reemplazar(texto, construir_vista(datos, rel), INICIO, FIN, "diagrama")
+            sep = "<!-- atlas:relato -->" in texto
+            texto = _reemplazar(texto, construir_vista(datos, rel, con_relato=not sep), INICIO, FIN, "diagrama")
+            if sep:
+                texto = _reemplazar(texto, relato(datos), "<!-- atlas:relato -->", "<!-- /atlas:relato -->", "relato")
         if (carpeta / "arquitectura.json").exists():
             datos = json.loads((carpeta / "arquitectura.json").read_text(encoding="utf8"))
             texto = _reemplazar(texto, vistas_arquitectura(datos),
                                 "<!-- atlas:arquitectura -->", "<!-- /atlas:arquitectura -->", "arquitectura")
+            if "<!-- atlas:secuencia -->" in texto:
+                texto = _reemplazar(texto, f"```mermaid\n{construir_secuencia(datos)}\n```", "<!-- atlas:secuencia -->",
+                                    "<!-- /atlas:secuencia -->", "secuencia")
             if "<!-- atlas:interfaces -->" in texto:
                 texto = _reemplazar(texto, tabla_flujos(datos), "<!-- atlas:interfaces -->",
                                     "<!-- /atlas:interfaces -->", "interfaces")

@@ -1,44 +1,52 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Dueño",
+      "id": "DUE",
+      "nombre": "Dueño de la capacidad",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Dueño de capacidad<br/>afirma y aporta evidencia"
-        }
-      ]
-    },
-    {
-      "id": "DEC",
-      "nombre": "Evaluador",
-      "tipo": "identidad",
-      "nodos": [
+        },
         {
-          "id": "B",
-          "nombre": "🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"
-        }
-      ]
-    },
-    {
-      "id": "DST",
-      "nombre": "Registro de brechas",
-      "tipo": "aplicacion",
-      "nodos": [
-        {
-          "id": "C",
-          "nombre": "⚙️ Registro de brechas<br/>brechas con dueño",
+          "id": "EV",
+          "nombre": "📎 Evidencias protegidas<br/>diseño · implantación · operación",
           "forma": "datos"
         }
       ]
     },
     {
-      "id": "OPS",
-      "nombre": "Evidencia",
-      "tipo": "observabilidad",
+      "id": "EVA",
+      "nombre": "Evaluación independiente",
+      "tipo": "gobierno",
       "nodos": [
+        {
+          "id": "B",
+          "nombre": "🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"
+        },
+        {
+          "id": "RUB",
+          "nombre": "📐 Rúbrica versionada",
+          "forma": "doc"
+        },
+        {
+          "id": "MUE",
+          "nombre": "🎯 Muestra y período declarados",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Resultados",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "C",
+          "nombre": "⚙️ Registro de brechas<br/>brechas con dueño",
+          "forma": "datos"
+        },
         {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
@@ -49,16 +57,27 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "EV",
+      "etiqueta": "subir evidencias",
+      "vista": "decl",
+      "interfaz": "Carga de evidencia",
+      "campos": "evidence_ref, capa, período",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se separan diseño, implantación y resultado",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "autoevaluación",
-      "vista": "principal",
+      "vista": "decl",
       "interfaz": "Cuestionario y evidencias protegidas",
       "campos": "capability_id, claim, evidence_ref, period",
       "clasificacion": "🔒 interno",
       "validacion": "El evaluador distingue diseño, implantación y resultado operativo.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "R",
@@ -78,19 +97,43 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "RUB",
+      "etiqueta": "aplicar rúbrica de la versión",
+      "vista": "cal",
+      "interfaz": "Lectura de rúbrica",
+      "campos": "rubric_version, criterios",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una evaluación sin versión",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "MUE",
+      "etiqueta": "fijar muestra y período",
+      "vista": "cal",
+      "interfaz": "Definición de muestra",
+      "campos": "alcance, período, criterio",
+      "clasificacion": "🔒 interno",
+      "validacion": "La muestra se declara antes de evaluar",
+      "confidencial": false
     },
     {
       "id": "F02",
       "de": "B",
       "a": "C",
       "etiqueta": "calificación",
-      "vista": "principal",
+      "vista": "brec",
       "interfaz": "Ficha de madurez",
       "campos": "assessment_id, level, gap_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor confirma la evidencia y la rúbrica versionada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "T",
@@ -110,19 +153,19 @@
           ],
           "caso": "V01"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "cal",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +176,20 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "brec",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +209,25 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El dueño presenta evidencias (F01) y el evaluador califica y registra brechas (F02)."
+      "id": "decl",
+      "titulo": "1. El dueño declara y aporta evidencia",
+      "texto": "El dueño afirma un nivel y entrega evidencia separada en diseño, implantación y resultado operativo."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "cal",
+      "titulo": "2. El evaluador independiente califica",
+      "texto": "Con una rúbrica versionada y una muestra declarada, el evaluador distingue lo demostrado de lo afirmado."
+    },
+    {
+      "id": "brec",
+      "titulo": "3. Las brechas quedan registradas",
+      "texto": "Lo no demostrado se registra como brecha con dueño; no se asume cumplido."
     }
   ]
 }

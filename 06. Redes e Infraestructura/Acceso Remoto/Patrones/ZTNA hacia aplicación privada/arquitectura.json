@@ -1,32 +1,50 @@
 {
   "zonas": [
     {
-      "id": "ORI",
-      "nombre": "Internet",
+      "id": "USR",
+      "nombre": "Usuario remoto",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Usuario remoto<br/>usuario y dispositivo no confiables"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Proveedor de identidad<br/>MFA"
         }
       ]
     },
     {
-      "id": "DEC",
-      "nombre": "Broker",
-      "tipo": "identidad",
+      "id": "ZT",
+      "nombre": "Broker de acceso (ZTNA)",
+      "tipo": "borde",
       "nodos": [
         {
           "id": "B",
           "nombre": "🛡️ Broker de acceso<br/>identidad, postura, asignación"
+        },
+        {
+          "id": "POS",
+          "nombre": "📊 Postura del dispositivo",
+          "forma": "datos"
+        },
+        {
+          "id": "POL",
+          "nombre": "⚖️ Política por aplicación",
+          "forma": "decision"
         }
       ]
     },
     {
-      "id": "DST",
-      "nombre": "Aplicación privada",
+      "id": "PRI",
+      "nombre": "Red privada",
       "tipo": "aplicacion",
       "nodos": [
+        {
+          "id": "CON",
+          "nombre": "🔌 Conector saliente"
+        },
         {
           "id": "C",
           "nombre": "⚙️ Aplicación privada<br/>visible solo por el túnel",
@@ -36,7 +54,7 @@
     },
     {
       "id": "OPS",
-      "nombre": "Evidencia",
+      "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
@@ -49,16 +67,28 @@
   ],
   "flujos": [
     {
+      "id": "F05",
+      "de": "A",
+      "a": "IDP",
+      "etiqueta": "autenticación con MFA",
+      "vista": "aut",
+      "tipo": "identidad",
+      "interfaz": "Autenticación fuerte",
+      "campos": "identidad, MFA",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sesión con MFA reciente",
+      "confidencial": false
+    },
+    {
       "id": "F01",
       "de": "A",
       "a": "B",
       "etiqueta": "solicitud de acceso",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "HTTPS con factor fuerte y postura",
       "campos": "subject, device_ref, requested_resource, auth_context",
       "clasificacion": "🔒 interno",
       "validacion": "El broker valida autenticación, postura, asignación y ventana.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "E",
@@ -78,19 +108,56 @@
           ],
           "caso": "V02"
         }
-      ]
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "B",
+      "a": "POS",
+      "etiqueta": "postura del dispositivo",
+      "vista": "dec",
+      "tipo": "identidad",
+      "interfaz": "Atestación",
+      "campos": "device_id, postura",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se descarta postura vencida",
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "B",
+      "a": "POL",
+      "etiqueta": "evaluar acceso a la aplicación",
+      "vista": "dec",
+      "interfaz": "Evaluación de política",
+      "campos": "usuario, aplicación",
+      "clasificacion": "🔒 interno",
+      "validacion": "Denegar por defecto",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "CON",
+      "etiqueta": "autorizar túnel a una aplicación",
+      "vista": "acc",
+      "interfaz": "Instrucción de enlace",
+      "campos": "aplicación, vigencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "El túnel sirve a una sola aplicación",
+      "confidencial": false
     },
     {
       "id": "F02",
-      "de": "B",
+      "de": "CON",
       "a": "C",
       "etiqueta": "túnel por aplicación",
-      "vista": "principal",
+      "vista": "acc",
       "interfaz": "Túnel o proxy por aplicación",
       "campos": "session_ref, resource, subject",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación verifica identidad y permiso; no expone la red completa.",
-      "confidencial": true,
       "stride": [
         {
           "categoria": "E",
@@ -110,19 +177,19 @@
           ],
           "caso": "V04"
         }
-      ]
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "principal",
+      "vista": "dec",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
-      "confidencial": false,
       "stride": [
         {
           "categoria": "I",
@@ -133,20 +200,20 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     },
     {
       "id": "F04",
       "de": "B",
       "a": "L",
       "etiqueta": "decisión y correlación",
-      "vista": "evidencia",
+      "vista": "acc",
+      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
-      "confidencial": false,
-      "tipo": "telemetria",
       "stride": [
         {
           "categoria": "R",
@@ -166,19 +233,25 @@
           ],
           "caso": "V05"
         }
-      ]
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
-      "id": "principal",
-      "titulo": "1. El recorrido",
-      "texto": "El usuario solicita la aplicación (F01); el broker abre un túnel acotado (F02)."
+      "id": "aut",
+      "titulo": "1. Se autentica la persona",
+      "texto": "El usuario se autentica con MFA y el dispositivo reporta su postura; ninguna conexión entra a la red."
     },
     {
-      "id": "evidencia",
-      "titulo": "2. Qué queda registrado",
-      "texto": "Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles."
+      "id": "dec",
+      "titulo": "2. El broker decide por aplicación",
+      "texto": "Evalúa identidad, postura y política para esa aplicación y no da acceso a la red completa."
+    },
+    {
+      "id": "acc",
+      "titulo": "3. Se enlaza con la aplicación privada",
+      "texto": "El conector saliente abre un túnel hacia la aplicación pedida y solo hacia ella."
     }
   ]
 }

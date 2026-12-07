@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** hay una sola cuenta y un equipo, con controles equivalentes a nivel de cuenta.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un equipo crea un recurso de almacenamiento público en una región no autorizada. Nada lo impedía: el rol del equipo tenía permiso de crear almacenamiento y no existía ningún límite superior. El hallazgo llegó semanas después, en una revisión.
 
 **La idea.** Una política a nivel de organización fija el máximo de lo que cualquier cuenta miembro puede hacer (por ejemplo, regiones permitidas y servicios prohibidos). El permiso individual sigue siendo necesario, pero no basta: si la política deniega, la acción falla. La plataforma verifica que el rechazo ocurra de verdad.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. La organización define guardrails**
+
+Políticas preventivas heredadas por todas las cuentas: regiones, servicios y configuraciones prohibidas.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORG["Organización y control de cuenta<br/>&nbsp;"]
+  B["🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"]
+  SCP[/"🚧 Política preventiva<br/>guardrail"/]
+ end
+ B -->|"F05 · aplicar política preventiva"| SCP
+ style ORG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Organización y control de cuenta → Política preventiva | Política de organización | regla, alcance | 🔒 interno | Heredada por todas las cuentas |
+
+**2. El equipo crea recursos**
+
+Una solicitud que viola el guardrail se deniega antes de crearse.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PLA["Equipo de plataforma<br/>&nbsp;"]
+  A["👤 Equipo de plataforma<br/>define límites"]
+ end
+ subgraph ORG["Organización y control de cuenta<br/>&nbsp;"]
+  B["🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"]
+ end
+ subgraph WRK["Cuenta de workload<br/>&nbsp;"]
+  C[("⚙️ Cuenta de workload<br/>sujeta al límite")]
+ end
+ A -->|"F01 · política y asignación"| B
+ B -->|"F02 · acción y evento de auditoría"| C
+ B -->|"F03 · resultado"| A
+ style PLA fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ORG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style WRK fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Equipo de plataforma → Organización y control de cuenta | API cloud autenticada | account_ref, action, region, principal | 🔒 interno | La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización. |
+| F02 | Organización y control de cuenta → Cuenta de workload | API cloud y evento de auditoría | action, decision, policy_ref | 🔒 interno | El servicio de auditoría registra el evento; la plataforma verifica que el rechazo ocurra de verdad. |
+| F03 | Organización y control de cuenta → Equipo de plataforma | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Las excepciones son acotadas**
+
+Una excepción tiene alcance, dueño y vencimiento y queda registrada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph PLA["Equipo de plataforma<br/>&nbsp;"]
+  A["👤 Equipo de plataforma<br/>define límites"]
+ end
+ subgraph ORG["Organización y control de cuenta<br/>&nbsp;"]
+  B["🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"]
+  EXC[/"📝 Excepción con vencimiento"/]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ A -->|"F06 · solicitar excepción"| EXC
+ B -.->|"F04 · decisión y correlación"| L
+ style PLA fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ORG fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Equipo de plataforma → Excepción con vencimiento | Solicitud de excepción | recurso, alcance, motivo | 🔒 interno | La excepción vence y tiene dueño |
+| F04 | Organización y control de cuenta → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Equipo de plataforma<br/>define límites
+ participant B as 🛡️ Organización y control de cuenta<br/>política máxima y denegaciones
+ participant SCP as 🚧 Política preventiva<br/>guardrail
+ participant EXC as 📝 Excepción con vencimiento
+ participant C as ⚙️ Cuenta de workload<br/>sujeta al límite
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over B,SCP: 1. La organización define guardrails
+ B->>SCP: F05 · aplicar política preventiva
+ end
+ rect rgb(236,253,245)
+ Note over A,C: 2. El equipo crea recursos
+ A->>B: F01 · política y asignación
+ B->>C: F02 · acción y evento de auditoría
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. Las excepciones son acotadas
+ A->>EXC: F06 · solicitar excepción
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +264,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La plataforma define el límite (F01) y una acción de la cuenta se permite o se deniega (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Equipo<br/>&nbsp;"]
-  A["👤 Equipo de plataforma<br/>define límites"]
- end
- subgraph DEC["Organización<br/>&nbsp;"]
-  B["🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"]
- end
- subgraph DST["Cuenta de workload<br/>&nbsp;"]
-  C[("⚙️ Cuenta de workload<br/>sujeta al límite")]
- end
- A -->|"F01 · política y asignación"| B
- B -->|"F02 · acción y evento de auditoría"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Equipo de plataforma → Organización y control de cuenta | API cloud autenticada | account_ref, action, region, principal | 🔒 interno | La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización. |
-| F02 | Organización y control de cuenta → Cuenta de workload | API cloud y evento de auditoría | action, decision, policy_ref | 🔒 interno | El servicio de auditoría registra el evento; la plataforma verifica que el rechazo ocurra de verdad. |
-| F03 | Organización y control de cuenta → Equipo de plataforma | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Organización<br/>&nbsp;"]
-  B["🛡️ Organización y control de cuenta<br/>política máxima y denegaciones"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Organización y control de cuenta → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Equipo de plataforma
- participant B as Organización y control de cuenta
- participant C as Cuenta de workload
- participant L as Registro protegido
- A->>B: F01 política de límites y asignación
- B->>B: Limitar los permisos máximos de las cuentas miembro, el permiso IAM sigue siendo necesario
- alt Autorizado
- B->>C: F02 acción en la cuenta y evento de auditoría
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -238,8 +287,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Organización y control de cuenta → Política preventiva | Política de organización | regla, alcance | 🔒 interno | Heredada por todas las cuentas |
 | F01 | Equipo de plataforma → Organización y control de cuenta | API cloud autenticada | account_ref, action, region, principal | 🔒 interno | La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización. |
 | F02 | Organización y control de cuenta → Cuenta de workload | API cloud y evento de auditoría | action, decision, policy_ref | 🔒 interno | El servicio de auditoría registra el evento; la plataforma verifica que el rechazo ocurra de verdad. |
+| F06 | Equipo de plataforma → Excepción con vencimiento | Solicitud de excepción | recurso, alcance, motivo | 🔒 interno | La excepción vence y tiene dueño |
 | F03 | Organización y control de cuenta → Equipo de plataforma | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Organización y control de cuenta → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

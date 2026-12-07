@@ -23,13 +23,146 @@
 
 **No lo uses (o adáptalo) cuando:** no existe un entorno autorizado ni objetivos medibles.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** El equipo asegura que el servicio sobrevive a la caída de la base de datos secundaria. Nunca lo probaron. Cuando ocurre, tarda cuarenta minutos en recuperar y un cliente pierde datos de media hora: el objetivo era cinco minutos.
 
 **La idea.** El coordinador define un escenario, un alcance autorizado y condiciones de parada. Un observador mide los tiempos reales de recuperación y de pérdida de datos. El evaluador los compara con los objetivos aprobados y confirma la evidencia; las mejoras entran al backlog y se repite la prueba tras corregir.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se diseña con criterios medibles**
+
+El ejercicio define la dependencia, el criterio de éxito y la condición de parada.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ORI["Coordinación del ejercicio<br/>&nbsp;"]
+  A["🧑‍💼 Coordinador de ejercicio<br/>define el ejercicio"]
+ end
+ subgraph ENT["Entorno y observador<br/>&nbsp;"]
+  B["🛡️ Entorno autorizado y observador"]
+  CRI[/"🎯 Criterios medibles"/]
+ end
+ A -->|"F01 · plan de ejercicio"| B
+ B -->|"F05 · definir criterios"| CRI
+ B -->|"F03 · resultado"| A
+ style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ENT fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Coordinador de ejercicio → Entorno autorizado y observador | Plan de prueba y autorización | exercise_id, scenario, target, objective_ref, stop_condition | 🔒 interno | El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos. |
+| F05 | Entorno autorizado y observador → Criterios medibles | Definición | métrica, umbral | 🔒 interno | Sin criterio medible no hay ejercicio |
+| F03 | Entorno autorizado y observador → Coordinador de ejercicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. Se ejecuta en entorno autorizado**
+
+Un observador mide tiempos y resultados; ante la condición de parada se detiene.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ENT["Entorno y observador<br/>&nbsp;"]
+  B["🛡️ Entorno autorizado y observador"]
+  PAR{{"🛑 Condición de parada"}}
+ end
+ subgraph OPS["Evidencia protegida<br/>&nbsp;"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F06 · evaluar condición de parada"| PAR
+ B -.->|"F04 · decisión y correlación"| L
+ style ENT fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Entorno autorizado y observador → Condición de parada | Evaluación | impacto, tiempo | 🔒 interno | La parada tiene precedencia |
+| F04 | Entorno autorizado y observador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+**3. Se registran mejoras y retest**
+
+Los hallazgos van a un backlog con dueño y fecha de nueva prueba.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ENT["Entorno y observador<br/>&nbsp;"]
+  B["🛡️ Entorno autorizado y observador"]
+ end
+ subgraph BKL["Backlog<br/>&nbsp;"]
+  C["📋 Backlog de mejoras y retest"]
+ end
+ B -->|"F02 · resultado medido"| C
+ style ENT fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ style BKL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Entorno autorizado y observador → Backlog de mejoras y retest | Resultado medido | exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status | 🔒 interno | El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados. |
+
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 🧑‍💼 Coordinador de ejercicio<br/>define el ejercicio
+ participant B as 🛡️ Entorno autorizado y observador
+ participant CRI as 🎯 Criterios medibles
+ participant PAR as 🛑 Condición de parada
+ participant C as 📋 Backlog de mejoras y retest
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,CRI: 1. Se diseña con criterios medibles
+ A->>B: F01 · plan de ejercicio
+ B->>CRI: F05 · definir criterios
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,L: 2. Se ejecuta en entorno autorizado
+ B->>PAR: F06 · evaluar condición de parada
+ B-->>L: F04 · decisión y correlación
+ end
+ rect rgb(255,244,229)
+ Note over B,C: 3. Se registran mejoras y retest
+ B->>C: F02 · resultado medido
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -127,94 +260,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El coordinador lanza el ejercicio (F01) y el resultado medido genera mejoras (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Coordinador<br/>&nbsp;"]
-  A["👤 Coordinador de ejercicio<br/>define el ejercicio"]
- end
- subgraph DEC["Entorno y observador<br/>&nbsp;"]
-  B["🛡️ Entorno autorizado y observador<br/>alcance, parada, medición"]
- end
- subgraph DST["Backlog<br/>&nbsp;"]
-  C[("⚙️ Backlog de mejoras<br/>mejoras y retest")]
- end
- A -->|"F01 · plan de ejercicio"| B
- B -->|"F02 · resultado medido"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Coordinador de ejercicio → Entorno autorizado y observador | Plan de prueba y autorización | exercise_id, scenario, target, objective_ref, stop_condition | 🔒 interno | El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos. |
-| F02 | Entorno autorizado y observador → Backlog de mejoras | Resultado medido | exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status | 🔒 interno | El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados. |
-| F03 | Entorno autorizado y observador → Coordinador de ejercicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Entorno y observador<br/>&nbsp;"]
-  B["🛡️ Entorno autorizado y observador<br/>alcance, parada, medición"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Entorno autorizado y observador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Coordinador de ejercicio
- participant B as Entorno autorizado y observador
- participant C as Backlog de mejoras
- participant L as Registro protegido
- A->>B: F01 plan de prueba y autorización
- B->>B: Verificar alcance y condiciones de parada, registrar tiempos
- alt Autorizado
- B->>C: F02 resultado medido y mejoras
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -239,7 +284,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Coordinador de ejercicio → Entorno autorizado y observador | Plan de prueba y autorización | exercise_id, scenario, target, objective_ref, stop_condition | 🔒 interno | El coordinador verifica alcance y condiciones de parada; el observador registra los tiempos. |
-| F02 | Entorno autorizado y observador → Backlog de mejoras | Resultado medido | exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status | 🔒 interno | El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados. |
+| F05 | Entorno autorizado y observador → Criterios medibles | Definición | métrica, umbral | 🔒 interno | Sin criterio medible no hay ejercicio |
+| F06 | Entorno autorizado y observador → Condición de parada | Evaluación | impacto, tiempo | 🔒 interno | La parada tiene precedencia |
+| F02 | Entorno autorizado y observador → Backlog de mejoras y retest | Resultado medido | exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status | 🔒 interno | El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados. |
 | F03 | Entorno autorizado y observador → Coordinador de ejercicio | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Entorno autorizado y observador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

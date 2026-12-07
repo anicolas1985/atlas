@@ -23,13 +23,158 @@
 
 **No lo uses (o adáptalo) cuando:** hay pocos servicios estables y una identidad gestionada por la plataforma ya cubre el caso, o no se puede ejecutar un agente de identidad junto a los workloads.
 
-## El recorrido de la identidad de un workload
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un servicio de pagos llama al de inventario con una clave API que vive en una variable de entorno desde hace dos años. Nadie sabe quién más la tiene; rotarla rompería diez servicios, así que no se rota. Quien la obtenga se hace pasar por el servicio de pagos sin que nada lo distinga.
 
 **La idea.** El workload no guarda ningún secreto: un agente local comprueba qué es (atestación) y le entrega un certificado de vida corta con un nombre verificable. Los servicios se hablan por mTLS y autorizan por ese nombre, y la rotación es continua y automática.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se atesta y se emite el SVID**
+
+El agente atesta el nodo y el proceso; el emisor firma un SVID de vida corta.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph WL["Nodo del workload<br/>&nbsp;"]
+  W(["📦 Workload"])
+  A["🛂 Agente local<br/>atesta y entrega la identidad"]
+  ATT{{"🔍 Atestación del nodo y del proceso"}}
+ end
+ subgraph IAM["Emisión de identidad<br/>&nbsp;"]
+  E["🏛️ Emisor de identidad<br/>firma los SVID"]
+  CA[("🗝️ Autoridad raíz<br/>clave protegida")]
+ end
+ W -->|"F01 · pedir identidad"| A
+ A -->|"F06 · atestar nodo y proceso"| ATT
+ A -.->|"F02 · solicitud de firma"| E
+ E -.->|"F07 · firmar con la autoridad"| CA
+ A -->|"F03 · SVID y bundle 🔒"| W
+ style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 3 stroke:#0891b2,stroke-width:1.6px
+ linkStyle 4 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Workload → Agente local | Solicitud de identidad | pid, selector | ✅ canal local | El agente verifica el proceso |
+| F06 | Agente local → Atestación del nodo y del proceso | Atestación | nodo, selectores | 🔒 interno | Sin atestación no hay identidad |
+| F02 | Agente local → Emisor de identidad | Solicitud de firma | CSR, identidad | 🔒 interno | Se emite solo a lo atestado |
+| F07 | Emisor de identidad → Autoridad raíz | Firma | certificado | 🔒 interno | La clave raíz no sale de su límite |
+| F03 | Agente local → Workload | Entrega | SVID, bundle | 🔒 secreto | Vida corta, rotación automática |
+
+**2. mTLS entre workloads**
+
+El workload presenta su SVID y el receptor lo valida contra el bundle de confianza.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph WL["Nodo del workload<br/>&nbsp;"]
+  W(["📦 Workload"])
+ end
+ subgraph RCV["Servicio receptor<br/>&nbsp;"]
+  R["⚙️ Servicio receptor<br/>mTLS y autorización"]
+  BUN[/"📚 Bundle de confianza"/]
+ end
+ W -->|"F04 · mTLS con SVID 🔒"| R
+ R -->|"F08 · validar contra el bundle"| BUN
+ style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style RCV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F04 | Workload → Servicio receptor | mTLS | SVID, ID de servicio | 🔒 identidad | El receptor autoriza por identidad |
+| F08 | Servicio receptor → Bundle de confianza | Validación | cadena, vigencia | 🔒 interno | Un certificado fuera del bundle se rechaza |
+
+**3. Rotación y registro**
+
+El SVID se rota antes de vencer; los eventos no incluyen material criptográfico.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph WL["Nodo del workload<br/>&nbsp;"]
+  A["🛂 Agente local<br/>atesta y entrega la identidad"]
+ end
+ subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
+  L[("📈 Registro protegido")]
+ end
+ A -.->|"F05 · evento sin material criptográfico"| L
+ style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Agente local → Registro protegido | Evento | identidad, resultado | evento sin secretos | Nunca se registra la clave |
+
+_Zonas: 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ actor W as 📦 Workload
+ participant A as 🛂 Agente local<br/>atesta y entrega la identidad
+ participant ATT as 🔍 Atestación del nodo y del proceso
+ participant E as 🏛️ Emisor de identidad<br/>firma los SVID
+ participant CA as 🗝️ Autoridad raíz<br/>clave protegida
+ participant R as ⚙️ Servicio receptor<br/>mTLS y autorización
+ participant BUN as 📚 Bundle de confianza
+ participant L as 📈 Registro protegido
+ rect rgb(224,242,254)
+ Note over W,CA: 1. Se atesta y se emite el SVID
+ W->>A: F01 · pedir identidad
+ A->>ATT: F06 · atestar nodo y proceso
+ A-->>E: F02 · solicitud de firma
+ E-->>CA: F07 · firmar con la autoridad
+ A->>W: F03 · SVID y bundle 🔒
+ end
+ rect rgb(236,253,245)
+ Note over W,BUN: 2. mTLS entre workloads
+ W->>R: F04 · mTLS con SVID 🔒
+ R->>BUN: F08 · validar contra el bundle
+ end
+ rect rgb(255,244,229)
+ Note over A,L: 3. Rotación y registro
+ A-->>L: F05 · evento sin material criptográfico
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -146,124 +291,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas de confianza. El workload solo habla con el agente local; el emisor central nunca se expone a los workloads.
-
-<!-- atlas:arquitectura -->
-**1. Cómo el workload obtiene su identidad**
-
-El workload pide su identidad al agente local (F01). El agente lo atesta, pide la firma al emisor (F02) y entrega un SVID de vida corta (F03).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph WL["Zona del workload<br/>&nbsp;"]
-  W(["📦 Workload"])
-  A["🛂 Agente local<br/>atesta y entrega la identidad"]
- end
- subgraph IAM["Emisión de identidad<br/>&nbsp;"]
-  E["🏛️ Emisor de identidad<br/>firma los SVID"]
- end
- W -->|"F01 · pedir identidad"| A
- A -->|"F02 · solicitud de firma"| E
- A -->|"F03 · SVID y bundle 🔒"| W
- style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style IAM fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Workload → Agente local | Workload API local (socket local) | solicitud de identidad; sin credenciales | ✅ canal local | El socket local solo es accesible por el workload; no hay secreto compartido. |
-| F02 | Agente local → Emisor de identidad | Canal autenticado agente-emisor | clave pública, selectores atestados | 🔒 interno | El emisor solo firma identidades registradas para esos selectores. |
-| F03 | Agente local → Workload | Workload API local | X.509-SVID, clave privada, bundle de confianza | 🔒 secreto | La clave privada vive en memoria del workload; no se guarda en disco. |
-
-**2. Cómo se usa la identidad**
-
-Dos servicios se hablan por mTLS con sus SVID (F04). El receptor verifica la cadena y autoriza por el nombre de la identidad.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph WL["Zona del workload<br/>&nbsp;"]
-  W(["📦 Workload"])
- end
- subgraph RCV["Servicio receptor<br/>&nbsp;"]
-  R["⚙️ Servicio receptor<br/>mTLS y autorización"]
- end
- W -->|"F04 · mTLS con SVID 🔒"| R
- style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style RCV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Workload → Servicio receptor | mTLS entre servicios | certificado de cliente (SVID), solicitud de aplicación | 🔒 identidad | El receptor verifica cadena, dominio de confianza y autoriza por el nombre de la identidad. |
-
-**3. Qué queda registrado**
-
-Emisión, rotación y decisiones dejan eventos sin material criptográfico (F05).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph WL["Zona del workload<br/>&nbsp;"]
-  A["🛂 Agente local<br/>atesta y entrega la identidad"]
- end
- subgraph OPS["Observabilidad segregada<br/>&nbsp;"]
-  L[("📈 Registro protegido")]
- end
- A -.->|"F05 · evento sin material criptográfico"| L
- style WL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F05 | Agente local → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, spiffe_id, decisión, reason_code, policy_version | evento sin secretos | Nunca claves privadas ni cabeceras de autorización; verificar cobertura. |
-
-_Zonas: 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant W as Workload
- participant A as Agente local
- participant E as Emisor de identidad
- participant R as Servicio receptor
- participant L as Registro
- W->>A: F01 pedir identidad (Workload API local)
- A->>A: Atestar el workload (qué es y dónde corre)
- alt Atestación fallida
- A-->>W: Sin identidad
- else Atestación válida
- A->>E: F02 solicitud de firma
- E-->>A: SVID firmado, vida corta
- A-->>W: F03 SVID y bundle de confianza
- end
- W->>R: F04 mTLS con SVID
- R->>R: Verificar cadena, dominio de confianza y autorizar por identidad
- alt No autorizado
- R-->>W: Rechazo
- else Autorizado
- R-->>W: Respuesta
- end
- A->>L: F05 evento de emisión y rotación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -287,11 +314,14 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F01 | Workload → Agente local | Workload API local (socket local) | solicitud de identidad; sin credenciales | ✅ canal local | El socket local solo es accesible por el workload; no hay secreto compartido. |
-| F02 | Agente local → Emisor de identidad | Canal autenticado agente-emisor | clave pública, selectores atestados | 🔒 interno | El emisor solo firma identidades registradas para esos selectores. |
-| F03 | Agente local → Workload | Workload API local | X.509-SVID, clave privada, bundle de confianza | 🔒 secreto | La clave privada vive en memoria del workload; no se guarda en disco. |
-| F04 | Workload → Servicio receptor | mTLS entre servicios | certificado de cliente (SVID), solicitud de aplicación | 🔒 identidad | El receptor verifica cadena, dominio de confianza y autoriza por el nombre de la identidad. |
-| F05 | Agente local → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, spiffe_id, decisión, reason_code, policy_version | evento sin secretos | Nunca claves privadas ni cabeceras de autorización; verificar cobertura. |
+| F01 | Workload → Agente local | Solicitud de identidad | pid, selector | ✅ canal local | El agente verifica el proceso |
+| F06 | Agente local → Atestación del nodo y del proceso | Atestación | nodo, selectores | 🔒 interno | Sin atestación no hay identidad |
+| F02 | Agente local → Emisor de identidad | Solicitud de firma | CSR, identidad | 🔒 interno | Se emite solo a lo atestado |
+| F07 | Emisor de identidad → Autoridad raíz | Firma | certificado | 🔒 interno | La clave raíz no sale de su límite |
+| F03 | Agente local → Workload | Entrega | SVID, bundle | 🔒 secreto | Vida corta, rotación automática |
+| F04 | Workload → Servicio receptor | mTLS | SVID, ID de servicio | 🔒 identidad | El receptor autoriza por identidad |
+| F08 | Servicio receptor → Bundle de confianza | Validación | cadena, vigencia | 🔒 interno | Un certificado fuera del bundle se rechaza |
+| F05 | Agente local → Registro protegido | Evento | identidad, resultado | evento sin secretos | Nunca se registra la clave |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético de identidad (los valores son ficticios): el SVID es un certificado X.509 cuyo nombre alternativo (URI SAN) es el identificador del workload.

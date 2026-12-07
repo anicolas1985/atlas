@@ -23,13 +23,150 @@
 
 **No lo uses (o adáptalo) cuando:** el pipeline ya usa identidades efímeras con claims restringidos y aislamiento comprobado.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un contribuyente externo abre un pull request que modifica el pipeline para imprimir las variables de entorno. El runner ejecuta el cambio con las credenciales de despliegue guardadas como secretos y el atacante obtiene una clave de producción de larga vida.
 
 **La idea.** El código no confiable (por ejemplo de un fork) corre en un runner sin acceso a secretos. El despliegue no usa claves guardadas: el runner obtiene un token de vida corta del proveedor de identidad, y el destino acepta solo ciertos emisor, repositorio y rama, con permisos mínimos.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se dispara el job desde código confiable**
+
+Solo ramas protegidas pueden desplegar; un fork no recibe identidad.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph COD["Pull request o commit confiable<br/>&nbsp;"]
+  A["👤 Pull request o commit confiable<br/>puede no ser confiable"]
+ end
+ subgraph RUN["Runner y proveedor OIDC<br/>&nbsp;"]
+  B["🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"]
+  EFI["⏱️ Runner efímero aislado"]
+ end
+ A -->|"F01 · evento Git y token del trabajo"| B
+ B -->|"F05 · lanzar runner efímero"| EFI
+ B -->|"F03 · resultado"| A
+ style COD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Pull request o commit confiable → Runner y proveedor OIDC | Evento Git autenticado | repo, ref, workflow, run_id | 🔒 interno | El runner separa los pull requests no confiables; el emisor y el receptor restringen los claims de repositorio, rama y flujo. |
+| F05 | Runner y proveedor OIDC → Runner efímero aislado | Aprovisionamiento | imagen, aislamiento | 🔒 interno | El runner se destruye al terminar |
+| F03 | Runner y proveedor OIDC → Pull request o commit confiable | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El job obtiene una identidad efímera**
+
+El runner pide un token OIDC firmado con el sujeto del repositorio y de la rama.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RUN["Runner y proveedor OIDC<br/>&nbsp;"]
+  B["🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"]
+  OID["🔑 Token OIDC del job<br/>subject, rama, workflow"]
+ end
+ B -->|"F06 · solicitar token del job 🔒"| OID
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Runner y proveedor OIDC → Token OIDC del job | Token OIDC | sub, ref, workflow, aud | 🔒 confidencial | La audiencia es la del servicio de destino |
+
+**3. El servicio autoriza por condiciones**
+
+El servicio cambia el token por credenciales cortas solo si repositorio y rama coinciden.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph RUN["Runner y proveedor OIDC<br/>&nbsp;"]
+  B["🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"]
+  OID["🔑 Token OIDC del job<br/>subject, rama, workflow"]
+ end
+ subgraph DES["Servicio de despliegue<br/>&nbsp;"]
+  C[("⚙️ Servicio de despliegue<br/>rol mínimo")]
+  ROL["🛡️ Rol de despliegue<br/>condiciones sobre el token"]
+  L[("🗄️ Registro protegido")]
+ end
+ OID -->|"F07 · intercambiar por credenciales cortas 🔒"| ROL
+ B -->|"F02 · intercambio de identidad y despliegue 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style RUN fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style DES fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Token OIDC del job → Rol de despliegue | Federación | token, rol solicitado | 🔒 confidencial | Se validan sub, rama y workflow |
+| F02 | Runner y proveedor OIDC → Servicio de despliegue | Intercambio de identidad federada | sub, aud, artifact_digest | 🔒 confidencial | El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado. |
+| F04 | Runner y proveedor OIDC → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Pull request o commit confiable<br/>puede no ser confiable
+ participant B as 🛡️ Runner y proveedor OIDC<br/>aislamiento, claims
+ participant OID as 🔑 Token OIDC del job<br/>subject, rama, workflow
+ participant EFI as ⏱️ Runner efímero aislado
+ participant C as ⚙️ Servicio de despliegue<br/>rol mínimo
+ participant ROL as 🛡️ Rol de despliegue<br/>condiciones sobre el token
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,EFI: 1. Se dispara el job desde código confiable
+ A->>B: F01 · evento Git y token del trabajo
+ B->>EFI: F05 · lanzar runner efímero
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,OID: 2. El job obtiene una identidad efímera
+ B->>OID: F06 · solicitar token del job 🔒
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. El servicio autoriza por condiciones
+ OID->>ROL: F07 · intercambiar por credenciales cortas 🔒
+ B->>C: F02 · intercambio de identidad y despliegue 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -132,94 +269,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El evento llega al runner (F01) y el runner obtiene una identidad efímera para desplegar (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Código<br/>&nbsp;"]
-  A["👤 Pull request o commit confiable<br/>puede no ser confiable"]
- end
- subgraph DEC["Runner e identidad<br/>&nbsp;"]
-  B["🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"]
- end
- subgraph DST["Despliegue<br/>&nbsp;"]
-  C[("⚙️ Servicio de despliegue<br/>rol mínimo")]
- end
- A -->|"F01 · evento Git y token del trabajo"| B
- B -->|"F02 · intercambio de identidad y despliegue 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Pull request o commit confiable → Runner y proveedor OIDC | Evento Git autenticado | repo, ref, workflow, run_id | 🔒 interno | El runner separa los pull requests no confiables; el emisor y el receptor restringen los claims de repositorio, rama y flujo. |
-| F02 | Runner y proveedor OIDC → Servicio de despliegue | Intercambio de identidad federada | sub, aud, artifact_digest | 🔒 confidencial | El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado. |
-| F03 | Runner y proveedor OIDC → Pull request o commit confiable | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Runner e identidad<br/>&nbsp;"]
-  B["🛡️ Runner y proveedor OIDC<br/>aislamiento, claims"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Runner y proveedor OIDC → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Pull request o commit confiable
- participant B as Runner y proveedor OIDC
- participant C as Servicio de despliegue
- participant L as Registro protegido
- A->>B: F01 evento Git y token del trabajo
- B->>B: Separar pull request no confiable y restringir claims de repositorio y rama
- alt Autorizado
- B->>C: F02 intercambio de identidad y despliegue acotado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -244,6 +293,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Pull request o commit confiable → Runner y proveedor OIDC | Evento Git autenticado | repo, ref, workflow, run_id | 🔒 interno | El runner separa los pull requests no confiables; el emisor y el receptor restringen los claims de repositorio, rama y flujo. |
+| F05 | Runner y proveedor OIDC → Runner efímero aislado | Aprovisionamiento | imagen, aislamiento | 🔒 interno | El runner se destruye al terminar |
+| F06 | Runner y proveedor OIDC → Token OIDC del job | Token OIDC | sub, ref, workflow, aud | 🔒 confidencial | La audiencia es la del servicio de destino |
+| F07 | Token OIDC del job → Rol de despliegue | Federación | token, rol solicitado | 🔒 confidencial | Se validan sub, rama y workflow |
 | F02 | Runner y proveedor OIDC → Servicio de despliegue | Intercambio de identidad federada | sub, aud, artifact_digest | 🔒 confidencial | El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado. |
 | F03 | Runner y proveedor OIDC → Pull request o commit confiable | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Runner y proveedor OIDC → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |

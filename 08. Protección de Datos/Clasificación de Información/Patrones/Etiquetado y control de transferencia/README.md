@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** hay un solo tipo de dato sin distinciones de sensibilidad.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un analista exporta una tabla con datos de clientes para compartirla con un proveedor. La tabla nunca fue clasificada; el sistema la trata como «interna» por omisión y la transferencia se permite. Meses después se descubre que incluía datos que exigían autorización.
 
 **La idea.** El dueño del conjunto de datos le asigna una etiqueta de una taxonomía aprobada y su finalidad. Una etiqueta ausente se trata como pendiente de revisión, no como permitida. En el punto de salida, la decisión de transferir se toma con la etiqueta, el destino y una excepción vigente.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Se etiqueta el dataset**
+
+El dueño asigna la clasificación y el catálogo la conserva con el dataset.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DUE["Dueño del dataset<br/>&nbsp;"]
+  A["👤 Dueño de dataset<br/>asigna la etiqueta"]
+  CAT[("📚 Catálogo de datos")]
+ end
+ A -->|"F05 · registrar dataset y etiqueta"| CAT
+ style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Dueño de dataset → Catálogo de datos | Alta en catálogo | dataset_id, clasificación | 🔒 interno | El dueño del dato define la etiqueta |
+
+**2. Se evalúa cada transferencia**
+
+El motor cruza la etiqueta del dato con el destino y la política.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph DUE["Dueño del dataset<br/>&nbsp;"]
+  A["👤 Dueño de dataset<br/>asigna la etiqueta"]
+ end
+ subgraph CLA["Motor de clasificación<br/>&nbsp;"]
+  B["🛡️ Motor de clasificación<br/>taxonomía, finalidad"]
+  POL{{"⚖️ Política de transferencia<br/>por etiqueta y destino"}}
+ end
+ A -->|"F01 · etiqueta del dataset"| B
+ B -->|"F06 · cruzar etiqueta, destino y política"| POL
+ B -->|"F03 · resultado"| A
+ style DUE fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style CLA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F01 | Dueño de dataset → Motor de clasificación | Metadatos de catálogo | dataset_id, owner, classification, purpose | 🔒 interno | El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada. |
+| F06 | Motor de clasificación → Política de transferencia | Evaluación de política | etiqueta, destino | 🔒 interno | Denegar por defecto |
+| F03 | Motor de clasificación → Dueño de dataset | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. El punto de salida aplica la decisión**
+
+Permite, bloquea o exige una excepción aprobada; todo se registra.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CLA["Motor de clasificación<br/>&nbsp;"]
+  B["🛡️ Motor de clasificación<br/>taxonomía, finalidad"]
+ end
+ subgraph SAL["Punto de salida<br/>&nbsp;"]
+  C[("⚙️ Punto de salida<br/>decide la transferencia")]
+  APR["✅ Excepción aprobada"]
+  L[("🗄️ Registro protegido")]
+ end
+ B -->|"F02 · decisión de transferencia"| C
+ C -->|"F07 · excepción para transferir"| APR
+ B -.->|"F04 · decisión y correlación"| L
+ style CLA fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style SAL fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Motor de clasificación → Punto de salida | Etiqueta y decisión | dataset_id, label, destination, decision | 🔒 interno | El punto de salida valida destino, etiqueta y excepción vigente. |
+| F07 | Punto de salida → Excepción aprobada | Solicitud de excepción | dataset, destino, motivo | 🔒 interno | Excepción con vencimiento |
+| F04 | Motor de clasificación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Dueño de dataset<br/>asigna la etiqueta
+ participant CAT as 📚 Catálogo de datos
+ participant B as 🛡️ Motor de clasificación<br/>taxonomía, finalidad
+ participant POL as ⚖️ Política de transferencia<br/>por etiqueta y destino
+ participant C as ⚙️ Punto de salida<br/>decide la transferencia
+ participant APR as ✅ Excepción aprobada
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,CAT: 1. Se etiqueta el dataset
+ A->>CAT: F05 · registrar dataset y etiqueta
+ end
+ rect rgb(236,253,245)
+ Note over A,POL: 2. Se evalúa cada transferencia
+ A->>B: F01 · etiqueta del dataset
+ B->>POL: F06 · cruzar etiqueta, destino y política
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. El punto de salida aplica la decisión
+ B->>C: F02 · decisión de transferencia
+ C->>APR: F07 · excepción para transferir
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -129,94 +265,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El dueño etiqueta (F01) y el punto de salida decide la transferencia (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Dueño<br/>&nbsp;"]
-  A["👤 Dueño de dataset<br/>asigna la etiqueta"]
- end
- subgraph DEC["Motor de clasificación<br/>&nbsp;"]
-  B["🛡️ Motor de clasificación<br/>taxonomía, finalidad"]
- end
- subgraph DST["Punto de salida<br/>&nbsp;"]
-  C[("⚙️ Punto de salida<br/>decide la transferencia")]
- end
- A -->|"F01 · etiqueta del dataset"| B
- B -->|"F02 · decisión de transferencia"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Dueño de dataset → Motor de clasificación | Metadatos de catálogo | dataset_id, owner, classification, purpose | 🔒 interno | El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada. |
-| F02 | Motor de clasificación → Punto de salida | Etiqueta y decisión | dataset_id, label, destination, decision | 🔒 interno | El punto de salida valida destino, etiqueta y excepción vigente. |
-| F03 | Motor de clasificación → Dueño de dataset | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Motor de clasificación<br/>&nbsp;"]
-  B["🛡️ Motor de clasificación<br/>taxonomía, finalidad"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Motor de clasificación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Dueño de dataset
- participant B as Motor de clasificación
- participant C as Punto de salida
- participant L as Registro protegido
- A->>B: F01 metadatos y etiqueta del dataset
- B->>B: Verificar impacto y finalidad, comprobar la taxonomía aprobada
- alt Autorizado
- B->>C: F02 decisión de transferencia por destino
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -240,8 +288,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Dueño de dataset → Catálogo de datos | Alta en catálogo | dataset_id, clasificación | 🔒 interno | El dueño del dato define la etiqueta |
 | F01 | Dueño de dataset → Motor de clasificación | Metadatos de catálogo | dataset_id, owner, classification, purpose | 🔒 interno | El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada. |
+| F06 | Motor de clasificación → Política de transferencia | Evaluación de política | etiqueta, destino | 🔒 interno | Denegar por defecto |
 | F02 | Motor de clasificación → Punto de salida | Etiqueta y decisión | dataset_id, label, destination, decision | 🔒 interno | El punto de salida valida destino, etiqueta y excepción vigente. |
+| F07 | Punto de salida → Excepción aprobada | Solicitud de excepción | dataset, destino, motivo | 🔒 interno | Excepción con vencimiento |
 | F03 | Motor de clasificación → Dueño de dataset | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Motor de clasificación → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

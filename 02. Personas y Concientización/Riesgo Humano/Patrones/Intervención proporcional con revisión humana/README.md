@@ -23,13 +23,153 @@
 
 **No lo uses (o adáptalo) cuando:** no hay un marco legal o un acuerdo que autorice el tratamiento de esas señales.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un sistema marca automáticamente como sospechosa a una empleada porque descargó muchos archivos antes de irse de vacaciones, y bloquea su cuenta. Era su trabajo normal. Su reputación queda afectada y la organización enfrenta un reclamo por tratamiento indebido de datos.
 
 **La idea.** Una señal llega por un canal restringido con su finalidad y contexto. Un analista autorizado la corrobora sin inferencias sin sustento y abre un expediente. Un responsable verifica autoridad y proporcionalidad; la respuesta puede ser conversar, capacitar o nada, nunca una sanción automática.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. Llega una señal con su finalidad**
+
+La señal entra por un formulario restringido con finalidad y contexto; el analista no infiere intenciones sin sustento.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CAN["Canal de reporte<br/>&nbsp;"]
+  A["👤 Canal de reporte<br/>llega la señal"]
+ end
+ subgraph ANA["Análisis restringido<br/>&nbsp;"]
+  B["🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"]
+  FIN[/"🎯 Finalidad y contexto declarados"/]
+ end
+ A -->|"F05 · declarar finalidad y contexto"| FIN
+ A -->|"F01 · recepción de la señal"| B
+ style CAN fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ANA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Canal de reporte → Finalidad y contexto declarados | Formulario restringido | purpose, contexto | 🔒 interno | Se rechaza una señal sin finalidad |
+| F01 | Canal de reporte → Analista autorizado | Formulario restringido | signal_id, subject_ref, context, purpose | 🔒 interno | El analista verifica finalidad y contexto y evita inferencias no sustentadas. |
+
+**2. Un analista autorizado la corrobora**
+
+Antes de abrir un expediente, una persona corrobora; ninguna sanción es automática.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph CAN["Canal de reporte<br/>&nbsp;"]
+  A["👤 Canal de reporte<br/>llega la señal"]
+ end
+ subgraph ANA["Análisis restringido<br/>&nbsp;"]
+  B["🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"]
+  COR{{"🔍 Corroboración humana"}}
+ end
+ B -->|"F06 · corroborar sin inferencias"| COR
+ B -->|"F03 · resultado"| A
+ style CAN fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style ANA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Analista autorizado → Corroboración humana | Revisión humana | signal_id, evidencias | 🔒 interno | Una señal ambigua se archiva o pide más contexto |
+| F03 | Analista autorizado → Canal de reporte | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**3. Una autoridad decide una respuesta proporcional**
+
+El responsable verifica autoridad y proporcionalidad; el expediente se conserva solo lo necesario.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph ANA["Análisis restringido<br/>&nbsp;"]
+  B["🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"]
+ end
+ subgraph INT["Intervención<br/>&nbsp;"]
+  C[("⚙️ Responsable de intervención<br/>intervención proporcional")]
+  L[("🗄️ Registro protegido")]
+  RET{{"⏳ Retención por finalidad"}}
+ end
+ B -->|"F02 · intervención"| C
+ C -->|"F07 · fijar retención"| RET
+ B -.->|"F04 · decisión y correlación"| L
+ style ANA fill:#fefce8,stroke:#ca8a04,stroke-width:1.5px,color:#1f2937
+ style INT fill:#f5f3ff,stroke:#7c3aed,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F02 | Analista autorizado → Responsable de intervención | Expediente de intervención | signal_id, action, reviewer, retention_class | 🔒 interno | El responsable verifica autoridad y proporcionalidad de la acción. |
+| F07 | Responsable de intervención → Retención por finalidad | Evento programado | retention_class | 🔒 interno | El expediente se elimina al vencer su finalidad |
+| F04 | Analista autorizado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Canal de reporte<br/>llega la señal
+ participant B as 🛡️ Analista autorizado<br/>finalidad, contexto, corroboración
+ participant FIN as 🎯 Finalidad y contexto declarados
+ participant COR as 🔍 Corroboración humana
+ participant C as ⚙️ Responsable de intervención<br/>intervención proporcional
+ participant L as 🗄️ Registro protegido
+ participant RET as ⏳ Retención por finalidad
+ rect rgb(224,242,254)
+ Note over A,FIN: 1. Llega una señal con su finalidad
+ A->>FIN: F05 · declarar finalidad y contexto
+ A->>B: F01 · recepción de la señal
+ end
+ rect rgb(236,253,245)
+ Note over A,COR: 2. Un analista autorizado la corrobora
+ B->>COR: F06 · corroborar sin inferencias
+ B->>A: F03 · resultado
+ end
+ rect rgb(255,244,229)
+ Note over B,RET: 3. Una autoridad decide una respuesta proporcional
+ B->>C: F02 · intervención
+ C->>RET: F07 · fijar retención
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -131,94 +271,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-La señal llega al analista (F01) y el responsable decide la intervención (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Canal<br/>&nbsp;"]
-  A["👤 Canal de reporte<br/>llega la señal"]
- end
- subgraph DEC["Analista<br/>&nbsp;"]
-  B["🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"]
- end
- subgraph DST["Responsable<br/>&nbsp;"]
-  C[("⚙️ Responsable de intervención<br/>intervención proporcional")]
- end
- A -->|"F01 · recepción de la señal"| B
- B -->|"F02 · intervención"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Canal de reporte → Analista autorizado | Formulario restringido | signal_id, subject_ref, context, purpose | 🔒 interno | El analista verifica finalidad y contexto y evita inferencias no sustentadas. |
-| F02 | Analista autorizado → Responsable de intervención | Expediente de intervención | signal_id, action, reviewer, retention_class | 🔒 interno | El responsable verifica autoridad y proporcionalidad de la acción. |
-| F03 | Analista autorizado → Canal de reporte | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Analista<br/>&nbsp;"]
-  B["🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Analista autorizado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Canal de reporte
- participant B as Analista autorizado
- participant C as Responsable de intervención
- participant L as Registro protegido
- A->>B: F01 formulario restringido
- B->>B: Verificar finalidad y contexto, evitar inferencias no sustentadas
- alt Autorizado
- B->>C: F02 expediente de intervención
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -242,8 +294,11 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Canal de reporte → Finalidad y contexto declarados | Formulario restringido | purpose, contexto | 🔒 interno | Se rechaza una señal sin finalidad |
 | F01 | Canal de reporte → Analista autorizado | Formulario restringido | signal_id, subject_ref, context, purpose | 🔒 interno | El analista verifica finalidad y contexto y evita inferencias no sustentadas. |
+| F06 | Analista autorizado → Corroboración humana | Revisión humana | signal_id, evidencias | 🔒 interno | Una señal ambigua se archiva o pide más contexto |
 | F02 | Analista autorizado → Responsable de intervención | Expediente de intervención | signal_id, action, reviewer, retention_class | 🔒 interno | El responsable verifica autoridad y proporcionalidad de la acción. |
+| F07 | Responsable de intervención → Retención por finalidad | Evento programado | retention_class | 🔒 interno | El expediente se elimina al vencer su finalidad |
 | F03 | Analista autorizado → Canal de reporte | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Analista autorizado → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->

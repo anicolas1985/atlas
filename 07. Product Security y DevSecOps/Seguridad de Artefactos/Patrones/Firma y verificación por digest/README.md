@@ -23,13 +23,149 @@
 
 **No lo uses (o adáptalo) cuando:** ya se verifica firma y digest en la admisión con evidencia.
 
-## El recorrido de una petición
+## El problema y la idea
 
-<!-- atlas:diagrama -->
+<!-- atlas:relato -->
 **El problema.** Un atacante con acceso de escritura al registro sube una imagen manipulada con la misma etiqueta `app:stable`. El siguiente despliegue la descarga sin ninguna verificación: la etiqueta es solo un nombre, no una garantía.
 
 **La idea.** El build firma el artefacto con una identidad autorizada y publica por digest. El registro restringe quién puede escribir y, antes de admitir un despliegue, un verificador comprueba firma y digest contra una lista de firmantes permitidos. Las etiquetas mutables no bastan.
+<!-- /atlas:relato -->
 
+## Arquitectura
+
+Cada vista cuenta una idea y muestra los componentes reales del patrón, agrupados por zona de confianza. Los códigos F01, F02… se detallan en «Detalle de interfaces y datos» y en el modelo de amenazas.
+
+<!-- atlas:arquitectura -->
+**1. El build firma el artefacto**
+
+Firma el digest del artefacto con una clave controlada; el registro guarda artefacto y firma.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph BLD["Build autorizado<br/>&nbsp;"]
+  A["👤 Build autorizado<br/>produce y firma"]
+  KMS[("🗝️ Clave de firma<br/>KMS o firma sin clave")]
+ end
+ subgraph REG["Registro y verificador de firma<br/>&nbsp;"]
+  B["🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"]
+ end
+ A -->|"F05 · firmar digest 🔒"| KMS
+ A -->|"F01 · artefacto firmado"| B
+ B -->|"F03 · resultado"| A
+ style BLD fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
+ style REG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F05 | Build autorizado → Clave de firma | Operación de firma | digest, identidad del build | 🔒 confidencial | Solo el build autorizado puede firmar |
+| F01 | Build autorizado → Registro y verificador de firma | Publicación OCI con firma | image, digest, signer | 🔒 interno | El registro restringe quién publica; el verificador valida firma y digest contra la identidad permitida. |
+| F03 | Registro y verificador de firma → Build autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
+
+**2. El verificador comprueba**
+
+Verifica firma, firmante y digest contra la política de firmantes aceptados.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro y verificador de firma<br/>&nbsp;"]
+  B["🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"]
+  TRA[/"📜 Transparencia de firmas"/]
+ end
+ B -.->|"F06 · registrar la firma"| TRA
+ style REG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F06 | Registro y verificador de firma → Transparencia de firmas | Registro de transparencia | digest, firma | 🔒 interno | La firma queda en un registro público o inmutable |
+
+**3. La admisión decide**
+
+El despliegue solo admite artefactos con firma válida de un firmante permitido, por digest y no por etiqueta.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
+flowchart LR
+ subgraph REG["Registro y verificador de firma<br/>&nbsp;"]
+  B["🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"]
+ end
+ subgraph ADM["Admisión de despliegue<br/>&nbsp;"]
+  C[("⚙️ Admisión de despliegue<br/>solo lo verificado")]
+  POL{{"⚖️ Política de firmantes aceptados"}}
+  L[("🗄️ Registro protegido")]
+ end
+ C -->|"F07 · ¿firmante aceptado?"| POL
+ B -->|"F02 · solicitud de despliegue 🔒"| C
+ B -.->|"F04 · decisión y correlación"| L
+ style REG fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
+ style ADM fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
+ linkStyle 0 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 1 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#d97706,stroke-width:1.6px
+```
+
+**Qué viaja en estos flujos**
+
+| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
+|---|---|---|---|---|---|
+| F07 | Admisión de despliegue → Política de firmantes aceptados | Consulta de política | firmante, repositorio | 🔒 interno | Denegar por defecto |
+| F02 | Registro y verificador de firma → Admisión de despliegue | Solicitud de despliegue por digest | image_ref, signature_ref | 🔒 confidencial | La admisión verifica digest y política de firma antes de admitir. |
+| F04 | Registro y verificador de firma → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
+
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+<!-- /atlas:arquitectura -->
+
+## Secuencia de extremo a extremo
+
+La misma arquitectura como secuencia, agrupada por vista y generada desde los flujos.
+
+<!-- atlas:secuencia -->
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "actorBkg": "#ffffff", "actorBorder": "#007EA7", "actorTextColor": "#1f2937", "signalColor": "#475569", "signalTextColor": "#1f2937", "noteBkgColor": "#fff7d6", "noteTextColor": "#1f2937", "noteBorderColor": "#ca8a04", "lineColor": "#64748b", "fontSize": "14px"}}}%%
+sequenceDiagram
+ autonumber
+ participant A as 👤 Build autorizado<br/>produce y firma
+ participant KMS as 🗝️ Clave de firma<br/>KMS o firma sin clave
+ participant B as 🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest
+ participant TRA as 📜 Transparencia de firmas
+ participant C as ⚙️ Admisión de despliegue<br/>solo lo verificado
+ participant POL as ⚖️ Política de firmantes aceptados
+ participant L as 🗄️ Registro protegido
+ rect rgb(224,242,254)
+ Note over A,B: 1. El build firma el artefacto
+ A->>KMS: F05 · firmar digest 🔒
+ A->>B: F01 · artefacto firmado
+ B->>A: F03 · resultado
+ end
+ rect rgb(236,253,245)
+ Note over B,TRA: 2. El verificador comprueba
+ B-->>TRA: F06 · registrar la firma
+ end
+ rect rgb(255,244,229)
+ Note over B,L: 3. La admisión decide
+ C->>POL: F07 · ¿firmante aceptado?
+ B->>C: F02 · solicitud de despliegue 🔒
+ B-->>L: F04 · decisión y correlación
+ end
+```
+<!-- /atlas:secuencia -->
+
+## Controles por etapa
+
+Apoyo a la arquitectura: los controles del patrón, en el orden en que actúan.
+
+<!-- atlas:diagrama -->
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
@@ -125,94 +261,6 @@ flowchart LR
 </details>
 <!-- /atlas:diagrama -->
 
-## Arquitectura
-
-El mismo recorrido por zonas. Lo que llega del origen no es confiable hasta que el punto de decisión lo valida.
-
-<!-- atlas:arquitectura -->
-**1. El recorrido**
-
-El build publica el artefacto firmado (F01) y la admisión verifica antes de desplegar (F02).
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph ORI["Build<br/>&nbsp;"]
-  A["👤 Build autorizado<br/>produce y firma"]
- end
- subgraph DEC["Registro y verificación<br/>&nbsp;"]
-  B["🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"]
- end
- subgraph DST["Admisión<br/>&nbsp;"]
-  C[("⚙️ Admisión de despliegue<br/>solo lo verificado")]
- end
- A -->|"F01 · artefacto firmado"| B
- B -->|"F02 · solicitud de despliegue 🔒"| C
- B -->|"F03 · resultado"| A
- style ORI fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style DST fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#2563eb,stroke-width:1.6px
- linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F01 | Build autorizado → Registro y verificador de firma | Publicación OCI con firma | image, digest, signer | 🔒 interno | El registro restringe quién publica; el verificador valida firma y digest contra la identidad permitida. |
-| F02 | Registro y verificador de firma → Admisión de despliegue | Solicitud de despliegue por digest | image_ref, signature_ref | 🔒 confidencial | La admisión verifica digest y política de firma antes de admitir. |
-| F03 | Registro y verificador de firma → Build autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-
-**2. Qué queda registrado**
-
-Cada decisión deja un evento correlacionado (F04), sin credenciales ni datos sensibles.
-
-```mermaid
-%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
-flowchart LR
- subgraph DEC["Registro y verificación<br/>&nbsp;"]
-  B["🛡️ Registro y verificador de firma<br/>firmantes permitidos, digest"]
- end
- subgraph OPS["Evidencia<br/>&nbsp;"]
-  L[("🗄️ Registro protegido")]
- end
- B -.->|"F04 · decisión y correlación"| L
- style DEC fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
- style OPS fill:#f1f5f9,stroke:#64748b,stroke-width:1.5px,color:#1f2937
- linkStyle 0 stroke:#d97706,stroke-width:1.6px
-```
-
-**Qué viaja en estos flujos**
-
-| Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
-|---|---|---|---|---|---|
-| F04 | Registro y verificador de firma → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
-
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
-<!-- /atlas:arquitectura -->
-
-## Secuencia de extremo a extremo
-
-```mermaid
-sequenceDiagram
- participant A as Build autorizado
- participant B as Registro y verificador de firma
- participant C as Admisión de despliegue
- participant L as Registro protegido
- A->>B: F01 artefacto, digest y firma
- B->>B: Verificar firma y digest contra la identidad permitida
- alt Autorizado
- B->>C: F02 despliegue por digest verificado
- C-->>B: Confirmación verificable
- B-->>A: F03 resultado
- else Rechazado
- B-->>A: F03 rechazo genérico
- end
- B->>L: F04 decisión y correlación
-```
-
 ## Modelo de amenazas y trazabilidad
 
 Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila une la amenaza con su mitigación, los parámetros que la sostienen y el caso que la prueba; las filas sin caso son brechas visibles. Las referencias se validan al generar.
@@ -236,7 +284,10 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
+| F05 | Build autorizado → Clave de firma | Operación de firma | digest, identidad del build | 🔒 confidencial | Solo el build autorizado puede firmar |
 | F01 | Build autorizado → Registro y verificador de firma | Publicación OCI con firma | image, digest, signer | 🔒 interno | El registro restringe quién publica; el verificador valida firma y digest contra la identidad permitida. |
+| F06 | Registro y verificador de firma → Transparencia de firmas | Registro de transparencia | digest, firma | 🔒 interno | La firma queda en un registro público o inmutable |
+| F07 | Admisión de despliegue → Política de firmantes aceptados | Consulta de política | firmante, repositorio | 🔒 interno | Denegar por defecto |
 | F02 | Registro y verificador de firma → Admisión de despliegue | Solicitud de despliegue por digest | image_ref, signature_ref | 🔒 confidencial | La admisión verifica digest y política de firma antes de admitir. |
 | F03 | Registro y verificador de firma → Build autorizado | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Registro y verificador de firma → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
