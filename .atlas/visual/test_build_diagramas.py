@@ -153,7 +153,7 @@ class PruebasSecuencia(unittest.TestCase):
         self.assertIn("n_X->>n_Z: F01 · pide", s)
         self.assertIn("n_Y-->>n_Z: F02 · avisa", s)  # telemetría: línea punteada
         self.assertEqual(s.count(" rect "), 2)  # un bloque por vista
-        self.assertIn("Note over X,Z: Uno", s)
+        self.assertIn("Note over n_X,n_Z: Uno", s)
 
     def test_punto_y_coma_no_rompe_la_secuencia(self):
         datos = {**ARQ, "flujos": [dict(ARQ["flujos"][0], etiqueta="a; b")], "vistas": [ARQ["vistas"][0]]}
