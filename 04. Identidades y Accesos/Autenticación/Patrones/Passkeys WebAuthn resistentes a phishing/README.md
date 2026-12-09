@@ -119,7 +119,7 @@ flowchart LR
 | F02 | Relying Party → Sesión de aplicación | Cookie de sesión segura | session_id, auth_method, assurance | 🔒 confidencial (sesión) | La aplicación verifica la sesión y la autorización; nunca recibe la clave privada. |
 | F04 | Relying Party → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

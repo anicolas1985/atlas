@@ -180,7 +180,7 @@ flowchart LR
 | F05 | Punto de decisión (PDP) → SIEM · registro de decisiones | Canal de auditoría autorizado | timestamp (UTC), request_id, sujeto, recurso, acción, decisión, reason_code, policy_version | evento sin secretos | Nunca tokens ni identificadores de dispositivo en claro; verificar cobertura. |
 | F13 | Punto de aplicación (PEP) → SIEM · registro de decisiones | Evento de acceso | request_id, sujeto, recurso, resultado | 🔒 interno | Sin tokens ni datos de negocio |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · ⬜ Observabilidad · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · ⬜ Observabilidad · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F13 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

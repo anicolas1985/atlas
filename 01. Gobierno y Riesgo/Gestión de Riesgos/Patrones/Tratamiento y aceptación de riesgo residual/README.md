@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Un riesgo se evalúa con una escala aprobada, se trata y, si se acepta, lo acepta una autoridad delegada con fecha de expiración.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Un riesgo se evalúa con una escala aprobada, se trata y, si se acepta, lo acepta una autoridad delegada con fecha de expiración.
 
 ## Ficha del patrón
 
@@ -135,7 +135,7 @@ flowchart LR
 | F08 | Registro y tratamiento → Alerta de expiración | Evento programado | risk_id, acceptance_expiry | 🔒 interno | Toda aceptación tiene fecha; sin fecha, el registro la rechaza |
 | F04 | Evaluación de riesgo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

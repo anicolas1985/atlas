@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los ejercicios de simulación de ataques se hacen con una cohorte aprobada, sin recolectar credenciales, y premian el reporte en lugar de castigar el clic.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Los ejercicios de simulación de ataques se hacen con una cohorte aprobada, sin recolectar credenciales, y premian el reporte en lugar de castigar el clic.
 
 ## Ficha del patrón
 
@@ -127,7 +127,7 @@ flowchart LR
 | F02 | Canal de reporte → Gestor de aprendizaje | Registro agregado de aprendizaje | exercise_id, reported, elapsed_seconds, cohort | 🔒 interno | El analista separa las identidades de los agregados y restringe el acceso. |
 | F04 | Canal de reporte → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

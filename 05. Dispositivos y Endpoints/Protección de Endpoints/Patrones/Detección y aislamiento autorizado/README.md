@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. El agente de detección reporta su estado y el aislamiento de un equipo exige aprobación proporcional al impacto, preservando siempre el canal de gestión.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. El agente de detección reporta su estado y el aislamiento de un equipo exige aprobación proporcional al impacto, preservando siempre el canal de gestión.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 | F02 | Consola y SOC → Endpoint administrado | API de acción de la consola | device_id, action, case_id, approval_ref | 🔒 confidencial | El agente aplica el aislamiento permitido y confirma el canal de gestión; el SOC verifica el alcance. |
 | F04 | Consola y SOC → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟩 Aplicación · 🟧 Borde · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟩 Aplicación · 🟧 Borde · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

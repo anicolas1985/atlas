@@ -333,7 +333,9 @@ def leyenda_arquitectura(datos):
     zonas = " · ".join(ZONAS[t][2] for t in dict.fromkeys(z["tipo"] for z in datos["zonas"]))
     trazos = " · ".join(("línea continua" if t == "" else "línea punteada azul" if t == "identidad" else "línea punteada naranja")
                         + f" = {TRAZOS[t][2]}" for t in dict.fromkeys(f.get("tipo", "") for f in datos["flujos"]))
-    return f"_Zonas: {zonas}. Flechas: {trazos}; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._"
+    ids = sorted(f["id"] for f in datos["flujos"])
+    rango = f"{ids[0]}–{ids[-1]}" if len(ids) > 1 else ids[0]
+    return f"_Zonas: {zonas}. Flechas: {trazos}; 🔒 = el flujo transporta algo confidencial. Los códigos {rango} se detallan en «Detalle de interfaces y datos»._"
 
 
 def construir_vista(datos, carpeta="", con_relato=True):

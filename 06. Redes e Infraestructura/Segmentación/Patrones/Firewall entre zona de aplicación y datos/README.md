@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Solo la aplicación puede llegar a la base de datos, por un puerto concreto, y el firewall deniega y registra todo lo demás.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Solo la aplicación puede llegar a la base de datos, por un puerto concreto, y el firewall deniega y registra todo lo demás.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 | F02 | Firewall de zona → Base de datos | TCP permitido y TLS de aplicación | src, dst, port, decision | 🔒 confidencial | La base autentica al cliente y limita el rol; permitir red no concede acceso a datos. |
 | F06 | Base de datos → Autenticación de la base | Autenticación de base | usuario, método | 🔒 interno | Sin credenciales, se rechaza |
 
-_Zonas: 🟩 Aplicación · 🟧 Borde · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟩 Aplicación · 🟧 Borde · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

@@ -129,7 +129,7 @@ flowchart LR
 | F02 | Servidor MCP → Repositorio permitido | API de lectura del recurso con identidad delegada | resource_id, acción de lectura, identidad delegada del servidor | 🔒 identidad | El repositorio aplica su propia ACL; el servidor no reenvía el token del cliente. |
 | F04 | Servidor MCP → Registro protegido | Canal de auditoría autorizado | timestamp (UTC), request_id, client_id, herramienta, referencia del recurso, decisión, reason_code, policy_version | evento sin secretos | Nunca el contenido del documento ni tokens; verificar cobertura e integridad. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

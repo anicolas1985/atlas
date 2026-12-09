@@ -122,7 +122,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F04 | Orquestador DR → Registro protegido | Canal de auditoría aprobado | service_id, tier, decisión, tiempo transcurrido, integridad, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización; sin evidencia no se declara la recuperación. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

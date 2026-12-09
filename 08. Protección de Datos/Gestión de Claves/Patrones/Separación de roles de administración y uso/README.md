@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Quien administra una clave no puede usarla para descifrar, y quien la usa no puede administrarla; los permisos se dan por clave y contexto.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Quien administra una clave no puede usarla para descifrar, y quien la usa no puede administrarla; los permisos se dan por clave y contexto.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F07 | Operación criptográfica → HSM | Operación en HSM | operación, key_id | 🔒 interno | La clave no se exporta |
 | F04 | KMS y HSM → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟩 Aplicación · 🟦 Identidad · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟩 Aplicación · 🟦 Identidad · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

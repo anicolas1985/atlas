@@ -129,7 +129,7 @@ flowchart LR
 | F05 | Equipo del ejercicio → Registro y evidencia | Registro | acciones, resultados | 🔒 evidencia sensible | Evidencia con hash |
 | F06 | Equipo del ejercicio → Patrocinador | Informe | hallazgos, lecciones | 🔒 interno | Sin datos sensibles innecesarios |
 
-_Zonas: 🟦 Identidad · 🟧 Borde · ⬜ Observabilidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟦 Identidad · 🟧 Borde · ⬜ Observabilidad · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
