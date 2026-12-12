@@ -74,6 +74,19 @@ Estas condiciones amplían las cláusulas POL anteriores. El dueño del servicio
 
 ## Decisión ante una transferencia de resultado incierto
 
+```mermaid
+flowchart TD
+    A([El canal pierde la confirmación]) --> B["Conservar el identificador y mostrar<br/>Pendiente de confirmación"]
+    B --> C["Operaciones consulta la fuente autorizada<br/>y concilia el movimiento"]
+    C --> D{"¿Qué confirma la conciliación?"}
+    D -->|"Débito registrado"| E["Confirmar el resultado al cliente<br/>sin generar otro débito"]
+    D -->|"Sin débito y reintento autorizado"| F["Reintentar con el mismo identificador<br/>y conciliar el resultado"]
+    D -->|"Diferencia o estado incierto"| G["Abrir incidente, asignar responsable y plazo,<br/>e informar el estado al cliente"]
+    G --> H["Conciliar hasta resolver. Si requiere corrección<br/>manual, obtener aprobación independiente."]
+    F --> C
+    H --> C
+```
+
 Si el canal pierde la respuesta luego del envío, conservar el identificador y mostrar un estado pendiente de confirmación. Evitar un segundo débito. Operaciones consulta la fuente de registro autorizada y concilia el movimiento antes de reintentar, confirmar o compensar. Si persiste una diferencia, abrir un incidente con dueño y plazo según criticidad, comunicar el estado al cliente y mantener trazabilidad hasta su resolución. Toda corrección manual requiere autorización independiente.
 
 Para aceptar BAN-03, simular en laboratorio una interrupción después del registro contable y antes de responder al canal. Verificar que el reintento represente la misma operación, que exista un único efecto financiero y que los registros y el estado comunicado coincidan. **Prueba pendiente.**
