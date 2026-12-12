@@ -4,6 +4,8 @@
 
 > Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. API de lectura de recursos por tenant; no prescribe proveedor ni exige WAF para toda API.
 
+[Política propuesta](../../../../01.%20Gobierno%20y%20Riesgo/Pol%C3%ADticas/POL-APP-001.md) · [Lineamiento](../../Lineamiento.md) · [Estándar](../../Estandar.md) · [Trazabilidad y brechas](../../Trazabilidad.md)
+
 ## Ficha del patrón
 
 | Campo | Valor |

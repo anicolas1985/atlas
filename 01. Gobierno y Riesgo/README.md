@@ -4,6 +4,8 @@
 
 # Gobierno y Riesgo
 
+[POL-APP-001 · Seguridad de aplicaciones y APIs (borrador)](Pol%C3%ADticas/POL-APP-001.md)
+
 Definir responsabilidades, apetito de riesgo, decisiones y mediciones sin confundir indicadores con cumplimiento.
 
 [**Architecture & Engineering Hub del dominio**](Ingenier%C3%ADa.md)
