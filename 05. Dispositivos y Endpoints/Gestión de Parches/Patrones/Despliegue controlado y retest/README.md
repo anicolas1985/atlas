@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los parches se despliegan por anillos, con prueba antes de producción, plan de reversión y verificación de que la versión efectiva quedó instalada.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Los parches se despliegan por anillos, con prueba antes de producción, plan de reversión y verificación de que la versión efectiva quedó instalada.
 
 ## Ficha del patrón
 
@@ -131,7 +131,7 @@ flowchart LR
 | F08 | Grupo de hosts → Retest de la vulnerabilidad | Escaneo de verificación | host, cve | 🔒 interno | El cierre exige que el retest pase |
 | F04 | Orquestador de parcheo → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

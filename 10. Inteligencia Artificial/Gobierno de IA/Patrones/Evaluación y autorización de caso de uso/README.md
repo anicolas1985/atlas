@@ -126,7 +126,7 @@ flowchart LR
 | F05 | Autoridad de aprobación → Registro de decisiones | Registro | motivo, vigencia | 🔒 interno | La vigencia es obligatoria |
 | F06 | Detección de uso no declarado → Registro de casos de uso | Alerta | herramienta, usuario | 🔒 interno | Se regulariza o se bloquea |
 
-_Zonas: 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟧 Borde · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

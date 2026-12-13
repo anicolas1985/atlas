@@ -6,5 +6,5 @@ OSCAL (Open Security Controls Assessment Language, NIST) es un formato JSON/YAML
 
 - Se genera con `python3 .atlas/oscal/build_oscal.py` y se comprueba con `--check` (también en CI).
 - Es un mapeo propuesto: no implica equivalencia ni cumplimiento. Contenido sintético, sin pruebas ejecutadas.
-- No está validado contra el esquema JSON oficial de OSCAL ni los `control-id` contra el catálogo en esta etapa; las pruebas solo comprueban forma, unicidad de UUID y determinismo.
+- Validado (2026-12-09) contra el esquema oficial OSCAL 1.1.2 (0 errores) y los 106 `control-id` usados existen en el catálogo NIST 800-53 Rev.5 (OSCAL 5.2.0). Se repite con `python3 -I .atlas/oscal/validar.py` (necesita red; no corre en CI). Las pruebas de CI comprueban forma, unicidad de UUID y determinismo.
 - Los 21 patrones sin controles NIST no tienen `control-implementations`.

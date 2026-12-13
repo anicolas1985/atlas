@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Un servicio obtiene una credencial de base de datos temporal, de mínimo privilegio, que se revoca al terminar su lease; no existe una credencial persistente que robar.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Un servicio obtiene una credencial de base de datos temporal, de mínimo privilegio, que se revoca al terminar su lease; no existe una credencial persistente que robar.
 
 ## Ficha del patrón
 
@@ -137,7 +137,7 @@ flowchart LR
 | F08 | Lease y revocación → Base de datos | Revocación | db_user, sesiones | 🔒 interno | Se cierran las sesiones abiertas |
 | F04 | Gestor de secretos → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟪 Datos · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

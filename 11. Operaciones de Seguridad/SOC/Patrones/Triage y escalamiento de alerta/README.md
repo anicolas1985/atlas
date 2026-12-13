@@ -122,7 +122,7 @@ flowchart LR
 | F05 | Escalamiento y guardia → Registro de casos | Registro | decisión, responsable | 🔒 interno | Todo escalamiento queda trazado |
 | F06 | Analista → Registro de casos | Registro | motivo de cierre | 🔒 interno | Sin motivo no se cierra |
 
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

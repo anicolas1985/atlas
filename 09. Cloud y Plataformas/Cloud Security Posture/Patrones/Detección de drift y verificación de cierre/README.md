@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Se compara de forma continua la configuración real con la esperada, y un hallazgo solo se cierra cuando una nueva consulta lo confirma.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Se compara de forma continua la configuración real con la esperada, y un hallazgo solo se cierra cuando una nueva consulta lo confirma.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F07 | Backlog de remediación → Reevaluación de cierre | Evaluación | recurso, control | 🔒 interno | El cierre exige que la reevaluación pase |
 | F04 | Evaluador de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟨 Gobierno y decisión. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

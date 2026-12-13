@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los dispositivos personales acceden a datos laborales solo mediante una aplicación administrada, sin que la empresa gestione ni vea el resto del dispositivo.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Los dispositivos personales acceden a datos laborales solo mediante una aplicación administrada, sin que la empresa gestione ni vea el resto del dispositivo.
 
 ## Ficha del patrón
 
@@ -129,7 +129,7 @@ flowchart LR
 | F07 | Broker y gestión de app → Borrado selectivo | Comando de gestión | device_id, contenedor | 🔒 interno | Solo se borra el contenedor corporativo |
 | F04 | Broker y gestión de app → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea punteada azul = consulta de identidad · línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea punteada azul = consulta de identidad · línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. En un sistema con recuperación de documentos, el texto recuperado se trata como dato y nunca como instrucción, se limita lo que se puede recuperar y se valida lo que sale.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. En un sistema con recuperación de documentos, el texto recuperado se trata como dato y nunca como instrucción, se limita lo que se puede recuperar y se valida lo que sale.
 
 ## Ficha del patrón
 
@@ -127,7 +127,7 @@ flowchart LR
 | F08 | Modelo y consumidor → Validación de salida | Validación de salida | respuesta, políticas | 🔒 interno | Se bloquea la fuga de datos sensibles |
 | F04 | Orquestador y validador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

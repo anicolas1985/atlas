@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Cada evidencia se carga con su hash, se accede solo por caso y cada transferencia queda registrada, con el original inmutable.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Cada evidencia se carga con su hash, se accede solo por caso y cada transferencia queda registrada, con el original inmutable.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F02 | Repositorio de evidencia → Custodio y revisor | Transferencia controlada y registro | evidence_id, from_role, to_role, transfer_ref | 🔒 confidencial | El receptor verifica hash, permiso y registro; el original queda inmutable según la política. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

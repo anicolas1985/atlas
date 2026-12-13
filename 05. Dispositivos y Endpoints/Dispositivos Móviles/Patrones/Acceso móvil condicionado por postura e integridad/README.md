@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. El backend solo atiende a un dispositivo móvil cuya postura reciente es confiable, y trata las señales alteradas o vencidas como riesgo, no como éxito.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. El backend solo atiende a un dispositivo móvil cuya postura reciente es confiable, y trata las señales alteradas o vencidas como riesgo, no como éxito.
 
 ## Ficha del patrón
 
@@ -133,7 +133,7 @@ flowchart LR
 | F02 | MDM y servicio de postura → Backend de negocio | HTTPS con token y decisión | subject, device_ref, posture_decision, decision_ref | 🔒 confidencial | El backend valida el token, la postura confiable y el permiso sobre el objeto. |
 | F04 | MDM y servicio de postura → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada azul = consulta de identidad · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

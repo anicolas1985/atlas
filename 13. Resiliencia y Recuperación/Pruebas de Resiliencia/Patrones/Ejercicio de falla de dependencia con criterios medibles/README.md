@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Un ejercicio de falla controlada mide tiempos reales contra objetivos aprobados, con alcance autorizado y condiciones de parada.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Un ejercicio de falla controlada mide tiempos reales contra objetivos aprobados, con alcance autorizado y condiciones de parada.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F02 | Entorno autorizado y observador → Backlog de mejoras y retest | Resultado medido | exercise_id, observed_rto_seconds, observed_rpo_seconds, target_ref, status | 🔒 interno | El evaluador compara con objetivos aprobados y confirma la evidencia; no usa números inventados. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

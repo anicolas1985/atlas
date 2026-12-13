@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. La recuperación tras un ataque de cifrado se hace en un entorno aislado, con identidades independientes de producción y reconexión solo con aprobación.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. La recuperación tras un ataque de cifrado se hace en un entorno aislado, con identidades independientes de producción y reconexión solo con aprobación.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 | F02 | Administración de recuperación aislada → Servicio restaurado | Restauración y habilitación controlada | restore_ref, scan_ref, functional_test, reconnect_approval | 🔒 confidencial | El dueño confirma funcionalidad y seguridad; se preserva la evidencia y se monitorea la reaparición. |
 | F04 | Administración de recuperación aislada → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

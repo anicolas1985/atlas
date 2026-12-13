@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. La configuración no sensible vive versionada y los secretos viajan por un canal aparte, de modo que un secreto nunca llega a un repositorio de configuración.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. La configuración no sensible vive versionada y los secretos viajan por un canal aparte, de modo que un secreto nunca llega a un repositorio de configuración.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F07 | Workload → Gestor de secretos | Lectura de secreto | secret_ref, identidad | 🔒 confidencial | Solo con identidad del workload |
 | F04 | Pipeline de configuración → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

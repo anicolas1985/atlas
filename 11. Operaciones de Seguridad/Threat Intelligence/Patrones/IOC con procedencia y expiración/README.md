@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Los indicadores de amenaza se usan solo con su origen, vigencia y contexto, y se retiran al expirar; la confianza no se convierte en certeza.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Los indicadores de amenaza se usan solo con su origen, vigencia y contexto, y se retiran al expirar; la confianza no se convierte en certeza.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F07 | SIEM o herramienta defensiva → Retroalimentación de falsos positivos | Retroalimentación | ioc, caso | 🔒 interno | El indicador se revisa o se retira |
 | F04 | Curación CTI → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟫 Terceros · 🟨 Gobierno y decisión · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟫 Terceros · 🟨 Gobierno y decisión · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

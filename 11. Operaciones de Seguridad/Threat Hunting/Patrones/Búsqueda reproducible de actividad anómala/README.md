@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Una búsqueda proactiva parte de una hipótesis, se ejecuta con consultas de solo lectura y deja sus resultados y limitaciones de forma reproducible.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Una búsqueda proactiva parte de una hipótesis, se ejecuta con consultas de solo lectura y deja sus resultados y limitaciones de forma reproducible.
 
 ## Ficha del patrón
 
@@ -127,7 +127,7 @@ flowchart LR
 | F08 | Registro de hallazgos → Propuesta de detección | Propuesta | regla, evidencia | 🔒 interno | Solo con evidencia reproducible |
 | F04 | Analista de hunting → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

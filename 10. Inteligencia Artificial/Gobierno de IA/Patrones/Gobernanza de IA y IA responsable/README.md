@@ -126,7 +126,7 @@ flowchart LR
 | F05 | Sistema de IA en producción → Monitoreo de deriva y equidad | Telemetría | métricas | 🔒 interno | Umbrales definidos |
 | F06 | Monitoreo de deriva y equidad → Revisión humana | Alerta | métrica, umbral | 🔒 interno | Decide una persona |
 
-_Zonas: 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

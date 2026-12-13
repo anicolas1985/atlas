@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Una prueba automática demuestra, en un laboratorio y con datos sintéticos, que un usuario no puede leer objetos de otro; es repetible y deja evidencia.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Una prueba automática demuestra, en un laboratorio y con datos sintéticos, que un usuario no puede leer objetos de otro; es repetible y deja evidencia.
 
 ## Ficha del patrón
 
@@ -122,7 +122,7 @@ flowchart LR
 | F02 | Aplicación de laboratorio → Registro de resultados | Resultado versionado | test_id, expected, actual, build_digest, evidence_ref | 🔒 interno | El revisor valida ambiente, datos, versión y ausencia de efecto no autorizado. |
 | F04 | Aplicación de laboratorio → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🧪 Aislado / recuperación · 🟪 Datos. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

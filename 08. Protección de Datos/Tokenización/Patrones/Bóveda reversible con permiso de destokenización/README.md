@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Un valor sensible se sustituye por un token y recuperar el original exige un permiso distinto y un propósito definido.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Un valor sensible se sustituye por un token y recuperar el original exige un permiso distinto y un propósito definido.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F06 | Consumidor de token → Permiso de destokenización | Solicitud de destokenización | token, finalidad | 🔒 interno | Solo roles con permiso y finalidad |
 | F04 | Servicio de tokenización → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟩 Aplicación · 🟦 Identidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟩 Aplicación · 🟦 Identidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

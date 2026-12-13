@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Se limita el volumen y el costo de lo que cada sujeto puede pedir, en el borde y en la aplicación, para que el abuso no agote la capacidad ni el presupuesto.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Se limita el volumen y el costo de lo que cada sujeto puede pedir, en el borde y en la aplicación, para que el abuso no agote la capacidad ni el presupuesto.
 
 ## Ficha del patrón
 
@@ -126,7 +126,7 @@ flowchart LR
 | F07 | Aplicación crítica → Cuota de costo | Control de costo | operación, unidades | 🔒 interno | La operación cara tiene su propio tope |
 | F04 | Servicio de mitigación y gateway → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

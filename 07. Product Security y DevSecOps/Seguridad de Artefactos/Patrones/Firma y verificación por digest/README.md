@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Solo se despliegan artefactos firmados por una identidad permitida y referidos por digest, de modo que nadie pueda sustituir lo que se construyó.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Solo se despliegan artefactos firmados por una identidad permitida y referidos por digest, de modo que nadie pueda sustituir lo que se construyó.
 
 ## Ficha del patrón
 
@@ -123,7 +123,7 @@ flowchart LR
 | F02 | Registro y verificador de firma → Admisión de despliegue | Solicitud de despliegue por digest | image_ref, signature_ref | 🔒 confidencial | La admisión verifica digest y política de firma antes de admitir. |
 | F04 | Registro y verificador de firma → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

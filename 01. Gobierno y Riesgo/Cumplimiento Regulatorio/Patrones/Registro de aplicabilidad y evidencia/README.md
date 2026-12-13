@@ -126,7 +126,7 @@ flowchart LR
 | F04 | Controles y dueños → Evidencia referenciada | Carga de evidencia | referencia, fecha | 🔒 evidencia sensible | La evidencia es referenciada, no copiada |
 | F05 | Evidencia referenciada → Registro de decisiones | Registro | evidencia_id | 🔒 interno | Queda trazable |
 
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación · 🟦 Identidad · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

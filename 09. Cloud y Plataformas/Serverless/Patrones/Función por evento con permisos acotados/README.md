@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. Una función se activa por eventos de orígenes verificados, valida lo que recibe, es idempotente y usa permisos mínimos sobre sus recursos.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Una función se activa por eventos de orígenes verificados, valida lo que recibe, es idempotente y usa permisos mínimos sobre sus recursos.
 
 ## Ficha del patrón
 
@@ -119,7 +119,7 @@ flowchart LR
 | F06 | Disparador y función → Cola de fallidos | Cola de reintentos | evento, error | 🔒 interno | Nada se pierde en silencio |
 | F04 | Disparador y función → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

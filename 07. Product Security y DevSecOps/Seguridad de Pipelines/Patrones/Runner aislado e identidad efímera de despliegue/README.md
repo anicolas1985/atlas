@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Patrón propuesto, ejemplo sintético, sin ejecución de pruebas. El pipeline separa el código no confiable de las credenciales de despliegue, y entrega identidades de vida corta y con permisos mínimos por trabajo.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. El pipeline separa el código no confiable de las credenciales de despliegue, y entrega identidades de vida corta y con permisos mínimos por trabajo.
 
 ## Ficha del patrón
 
@@ -124,7 +124,7 @@ flowchart LR
 | F02 | Runner y proveedor OIDC → Servicio de despliegue | Intercambio de identidad federada | sub, aud, artifact_digest | 🔒 confidencial | El destino verifica emisor, audiencia, expiración y política de confianza, y concede un rol acotado. |
 | F04 | Runner y proveedor OIDC → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F07 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

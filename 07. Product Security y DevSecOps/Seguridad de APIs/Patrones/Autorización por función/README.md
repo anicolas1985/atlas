@@ -241,7 +241,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F04 | Gateway → Colector y SIEM | Canal de telemetría autenticado | timestamp (UTC), request_id, sujeto, ruta, método, estado, decisión, reason_code, policy_version | evento sin secretos | Nunca token ni cuerpo; verificar cobertura e integridad. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟦 Identidad · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F06 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo

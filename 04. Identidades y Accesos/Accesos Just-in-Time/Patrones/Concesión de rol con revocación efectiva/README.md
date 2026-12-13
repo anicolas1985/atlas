@@ -134,7 +134,7 @@ flowchart LR
 | F08 | Temporizador de revocación → Sesiones y tokens activos | Revocación | subject, sesiones, tokens | 🔒 interno | Se verifica que no queden sesiones activas con el rol |
 | F04 | Motor JIT → Registro protegido | Canal de auditoría aprobado | correlation_id, grant_id, subject_ref, decisión, expires_at, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟨 Gobierno y decisión · 🟩 Aplicación · ⬜ Observabilidad. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F08 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
