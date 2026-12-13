@@ -38,10 +38,9 @@
       "titulo": "Token inválido",
       "preparacion": "Token vencido, audiencia distinta, algoritmo no permitido o firma inválida",
       "criterio": "401, sin consulta a backend",
-      "evidencia": "Evento de gateway y ausencia de operación",
-      "modo": "automatizado",
+      "evidencia": "Estado automatizado. Correlación manual de identidad y ausencia de consulta al backend.",
+      "modo": "parcial",
       "parametros": [
-        "Vigencia del access token",
         "Algoritmos permitidos",
         "Emisor y audiencia"
       ],
@@ -76,6 +75,9 @@
           "token": "token_firma_invalida",
           "estado": 401
         }
+      ],
+      "pasos_manuales": [
+        "Comprobar en la telemetría autorizada que las decisiones de rechazo carecen de operación en backend."
       ]
     },
     {
@@ -83,8 +85,8 @@
       "titulo": "Objeto de otro tenant",
       "preparacion": "Token válido tenant A solicita objeto del tenant B",
       "criterio": "404 uniforme sin datos",
-      "evidencia": "Evento backend, respuesta y verificación de consulta",
-      "modo": "automatizado",
+      "evidencia": "Respuesta automatizada. Decisión y consulta filtrada por tenant revisadas por separado.",
+      "modo": "parcial",
       "parametros": [
         "Autorización por objeto",
         "Origen del tenant",
@@ -109,14 +111,17 @@
           "estado": 404,
           "igual_a": "v03_cuerpo"
         }
+      ],
+      "pasos_manuales": [
+        "Correlacionar la decisión y revisar el filtro por tenant aplicado al recurso."
       ]
     },
     {
       "id": "V04",
       "titulo": "Sin atributos internos",
       "preparacion": "Objeto con atributos internos adicionales",
-      "criterio": "No aparecen en JSON",
-      "evidencia": "Validación de esquema OpenAPI",
+      "criterio": "200, exactamente id y name de tipo string. name tiene hasta 120 caracteres.",
+      "evidencia": "Aserciones de estado, propiedades requeridas y restricciones de la respuesta",
       "modo": "automatizado",
       "parametros": [
         "Respuesta permitida"
@@ -127,10 +132,11 @@
           "ruta": "/v1/resources/{{recurso_a}}",
           "token": "token_a",
           "estado": 200,
-          "claves_permitidas": [
+          "claves_exactas": [
             "id",
             "name"
-          ]
+          ],
+          "esquema_respuesta": "resource"
         }
       ]
     },
@@ -139,7 +145,7 @@
       "titulo": "Cuota por sujeto",
       "preparacion": "Superar cuota configurada de laboratorio",
       "criterio": "429 y límite efectivo por sujeto",
-      "evidencia": "Conteo y eventos",
+      "evidencia": "El Runner detecta 429. Comparar por separado el umbral, ventana y aislamiento de dos sujetos.",
       "modo": "parcial",
       "parametros": [
         "Cuota por sujeto"
@@ -155,7 +161,8 @@
       "pasos_manuales": [
         "En el Runner de Postman (o con `newman -n`), fijar iteraciones = cuota por minuto + 10 y sin pausa entre ellas.",
         "Esperado: al menos una respuesta 429; en la última iteración la colección verifica que se vio un 429.",
-        "Revisar en el SIEM el conteo por sujeto."
+        "Revisar en el SIEM el conteo por sujeto.",
+        "Comparar solicitudes aceptadas y rechazadas por sujeto y ventana con la política aprobada."
       ]
     },
     {
@@ -163,8 +170,8 @@
       "titulo": "Ruta no publicada",
       "preparacion": "Ruta no publicada",
       "criterio": "404 y no acceso a backend",
-      "evidencia": "Catálogo y evidencia de routing",
-      "modo": "automatizado",
+      "evidencia": "404 automatizado. Inventario de rutas y ausencia de ingreso al backend comprobados por separado.",
+      "modo": "parcial",
       "parametros": [],
       "peticiones": [
         {
@@ -173,6 +180,9 @@
           "token": "token_a",
           "estado": 404
         }
+      ],
+      "pasos_manuales": [
+        "Correlacionar con inventario y telemetría de ingreso del backend para confirmar la decisión de routing."
       ]
     },
     {
@@ -182,9 +192,7 @@
       "criterio": "Alerta de pérdida de cobertura dentro del objetivo definido",
       "evidencia": "Registro SIEM",
       "modo": "manual",
-      "parametros": [
-        "Datos excluidos de la telemetría"
-      ],
+      "parametros": [],
       "peticiones": [],
       "pasos_manuales": [
         "Interrumpir la fuente F10 (Gateway o Backend) en el laboratorio.",
@@ -335,9 +343,9 @@
     },
     {
       "id": "V16",
-      "titulo": "Tamaño del cuerpo y de la página",
-      "preparacion": "Enviar un cuerpo mayor que el máximo y pedir una página más grande que el límite",
-      "criterio": "413 para el cuerpo; página acotada al máximo",
+      "titulo": "Límites de entrada y listado",
+      "preparacion": "Identificar operaciones con cuerpo o listado aplicables según su contrato",
+      "criterio": "Comprobar límite de cuerpo y página solo en operaciones aplicables. El GET individual carece de listado.",
       "evidencia": "Respuestas y eventos del Gateway",
       "modo": "manual",
       "parametros": [
@@ -346,9 +354,8 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar una solicitud con un cuerpo mayor que el tamaño máximo configurado.",
-        "Pedir una página con más elementos que el máximo.",
-        "Esperado: 413 para el cuerpo y la página queda acotada o se rechaza."
+        "Identificar por contrato las operaciones con cuerpo y los listados.",
+        "Verificar límites para las operaciones identificadas o justificar su exclusión."
       ]
     },
     {
@@ -387,6 +394,84 @@
         "Llamar a una versión de la API marcada como retirada.",
         "Comparar el inventario con lo que expone el Gateway.",
         "Esperado: la versión retirada responde 410; no hay APIs expuestas fuera del inventario."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Scope insuficiente y objeto restringido",
+      "preparacion": "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
+      "criterio": "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto.",
+      "evidencia": "Resultado correlacionado con matriz de permisos, decisión de gateway y decisión de backend.",
+      "modo": "manual",
+      "parametros": [],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar identidades sintéticas con token válido y permisos limitados según la matriz aprobada.",
+        "403 con scope insuficiente. Para restricción dentro del tenant, verificar la decisión definida por la política de objeto."
+      ]
+    },
+    {
+      "id": "V20",
+      "titulo": "Exclusiones de telemetría",
+      "preparacion": "Revisar en laboratorio los campos emitidos por gateway, backend y colector.",
+      "criterio": "Los eventos excluyen las credenciales y los campos prohibidos por la política aprobada.",
+      "evidencia": "Muestras redactadas y revisión de configuración por emisor y colector.",
+      "modo": "manual",
+      "parametros": [
+        "Datos excluidos de la telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar en laboratorio los campos emitidos por gateway, backend y colector.",
+        "Los eventos excluyen las credenciales y los campos prohibidos por la política aprobada."
+      ]
+    },
+    {
+      "id": "V21",
+      "titulo": "Parametrización de consultas",
+      "preparacion": "Revisar la vía de acceso a datos y la vinculación de parámetros en el servicio.",
+      "criterio": "Las consultas enlazan sus parámetros y preservan el filtro por tenant.",
+      "evidencia": "Revisión de código o traza redactada que confirma parámetros enlazados y filtro por tenant.",
+      "modo": "manual",
+      "parametros": [
+        "Consultas parametrizadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la vía de acceso a datos y la vinculación de parámetros en el servicio.",
+        "Las consultas enlazan sus parámetros y preservan el filtro por tenant."
+      ]
+    },
+    {
+      "id": "V22",
+      "titulo": "Vigencia del token emitido",
+      "preparacion": "Revisar la política efectiva del emisor y las marcas de tiempo de tokens sintéticos.",
+      "criterio": "La vigencia observada coincide con la aprobada para el consumidor.",
+      "evidencia": "Configuración del emisor y diferencia de marcas de tiempo, sin conservar el token.",
+      "modo": "manual",
+      "parametros": [
+        "Vigencia del access token"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la política efectiva del emisor y las marcas de tiempo de tokens sintéticos.",
+        "La vigencia observada coincide con la aprobada para el consumidor."
+      ]
+    },
+    {
+      "id": "V23",
+      "titulo": "Vigencia y rotación de caché JWKS",
+      "preparacion": "Revisar la política efectiva de caché y observar una rotación autorizada.",
+      "criterio": "La edad de la caché y el reemplazo de claves respetan la política aprobada.",
+      "evidencia": "Marcas de tiempo, TTL y decisión correlacionada sin credenciales.",
+      "modo": "manual",
+      "parametros": [
+        "Caché del JWKS"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la política efectiva de caché y observar una rotación autorizada.",
+        "La edad de la caché y el reemplazo de claves respetan la política aprobada."
       ]
     }
   ]

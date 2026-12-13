@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS en 3D</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#080f22;color:#eff4ff}
+body{margin:0}main{max-width:1280px;margin:auto;padding:clamp(12px,3vw,36px)}
+h1{font-size:clamp(28px,4vw,44px);margin:0}p{color:#afbedb;margin:8px 0 18px}
+.controls,.legend{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;margin:12px 0}
+button,select{color:inherit;background:#142648;border:1px solid #556e99;border-radius:6px;padding:6px 10px;font:inherit}
+input{vertical-align:middle}svg{width:100%;display:block;background:radial-gradient(ellipse at center,#182e50,#090f22);border:1px solid #344a70;border-radius:12px;touch-action:none;cursor:grab}
+svg:active{cursor:grabbing}svg g[data-node]{cursor:pointer}label{display:flex;align-items:center;gap:9px}.legend span{display:flex;gap:8px;align-items:center;color:#cad6ee;font-size:.9rem}
+.dot{width:9px;height:9px;border-radius:50%;display:inline-block}#detail{min-height:1.4em}
+</style>
+</head>
+<body><main>
+<h1>ATLAS en 3D</h1>
+<p>Arrastrá para girar o usá las flechas con el gráfico enfocado. Elegí un nodo para ver sus conexiones.</p>
+<div class="controls">
+<label>Profundidad <input id="depth" type="range" min="0" max="160" value="100"></label>
+<label>Nodo <select id="focus"><option value="-1">Todos</option></select></label>
+<button id="less" type="button" aria-label="Alejar">−</button>
+<button id="more" type="button" aria-label="Acercar">+</button>
+<button id="reset" type="button">Restablecer vista</button>
+</div>
+<svg id="scene" viewBox="0 0 1200 780" tabindex="0" role="img" aria-label="Red de seguridad de APIs en perspectiva"></svg>
+<div id="legend" class="legend"></div>
+<p id="detail" aria-live="polite">Las líneas punteadas indican conexiones propuestas para ampliar el piloto.</p>
+</main>
+<script>
+const data={"nodes":[{"x":-436,"y":-236,"r":7,"c":"#a99aff","label":"Política · POL-APP-001","layer":0},{"x":-273,"y":-277,"r":7,"c":"#a99aff","label":"Lineamiento · LIN-03","layer":0},{"x":-235,"y":-153,"r":10,"c":"#a99aff","label":"Estándar · STD-API-012","layer":0},{"x":-474,"y":-98,"r":7,"c":"#a99aff","label":"Integridad · BAN-03","layer":0},{"x":-30,"y":-80,"r":22,"c":"#54e3e0","label":"API REST","layer":1},{"x":-18,"y":-225,"r":10,"c":"#54e3e0","label":"Gateway","layer":1},{"x":120,"y":45,"r":10,"c":"#54e3e0","label":"Backend","layer":1},{"x":249,"y":-156,"r":7,"c":"#54e3e0","label":"Servicio a servicio","layer":1},{"x":301,"y":-78,"r":7,"c":"#54e3e0","label":"Autorización por función","layer":1},{"x":347,"y":-4,"r":7,"c":"#54e3e0","label":"APIs externas","layer":1},{"x":-210,"y":19,"r":7,"c":"#54e3e0","label":"OAuth + JWT","layer":1},{"x":-71,"y":106,"r":7,"c":"#54e3e0","label":"Base de datos","layer":1},{"x":38,"y":223,"r":10,"c":"#ffc978","label":"V03 · Aislamiento","layer":3},{"x":257,"y":158,"r":7,"c":"#ffc978","label":"V02 · Token inválido","layer":3},{"x":425,"y":205,"r":7,"c":"#f38eae","label":"V03 · Evidencia pendiente","layer":4},{"x":-361,"y":141,"r":7,"c":"#ffc978","label":"Conciliación","layer":3},{"x":-300,"y":265,"r":7,"c":"#ffc978","label":"Transferencia sin confirmación","layer":3},{"x":238,"y":-287,"r":7,"c":"#db8dc9","label":"Resiliencia","layer":5},{"x":405,"y":-262,"r":7,"c":"#db8dc9","label":"Terceros","layer":5},{"x":488,"y":-158,"r":7,"c":"#db8dc9","label":"Otros dominios","layer":5},{"x":-466,"y":22,"r":7,"c":"#90c4ff","label":"Acceso a objeto ajeno","layer":2},{"x":-182,"y":205,"r":7,"c":"#90c4ff","label":"Autenticación rota","layer":2},{"x":210,"y":309,"r":7,"c":"#f38eae","label":"Transferencia · Evidencia pendiente","layer":4},{"x":490,"y":95,"r":7,"c":"#f38eae","label":"V02 · Evidencia pendiente","layer":4}],"edge":[[0,1,false],[0,3,false],[1,2,false],[2,4,false],[2,6,false],[3,15,false],[4,5,false],[4,6,false],[4,10,false],[4,7,false],[4,8,false],[4,9,false],[5,10,false],[5,13,false],[6,11,false],[6,12,false],[10,21,false],[11,12,false],[12,14,false],[15,16,false],[20,2,false],[20,12,false],[21,13,false],[17,18,true],[18,19,true],[7,19,true],[9,18,true],[5,17,true],[6,8,true],[16,22,false],[13,23,false]],"layers":[["#a99aff",145,"Gobierno"],["#54e3e0",45,"Patrones y componentes"],["#90c4ff",0,"Amenazas"],["#ffc978",-88,"Validación"],["#f38eae",-198,"Evidencia esperada"],["#db8dc9",230,"Proyección"]]};
+const render=function render(data,{yaw,pitch,depth,zoom=1,active=-1,all=true}) {
+  const {nodes,edge,layers}=data;
+  const project=(x,y,z)=>{
+    const sinY=Math.sin(yaw),cosY=Math.cos(yaw),sinX=Math.sin(pitch),cosX=Math.cos(pitch);
+    const horizontal=x*cosY+z*sinY;
+    const back=z*cosY-x*sinY;
+    const vertical=y*cosX-back*sinX;
+    const cameraDepth=back*cosX+y*sinX;
+    const scale=950/(950-cameraDepth);
+    return {x:600+horizontal*scale*zoom,y:390+vertical*scale*zoom,s:scale*zoom,z:cameraDepth};
+  };
+  const p=nodes.map(n=>project(n.x,n.y,layers[n.layer][1]*depth));
+  const safe=t=>t.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll('"',"&quot;");
+  const neighbors=new Set(active<0?[]:[active,...edge.filter(([a,b])=>a===active||b===active).map(([a,b])=>a===active?b:a)]);
+  const guides=depth===0?'':layers.map(([c,z])=>{
+    const coordinates=[[-435,-265],[435,-265],[435,265],[-435,265]].map(([x,y])=>project(x,y,z*depth));
+    return `<polygon points="${coordinates.map(q=>q.x.toFixed(1)+','+q.y.toFixed(1)).join(' ')}" fill="none" stroke="${c}" stroke-dasharray="2 8" stroke-opacity=".13"/>`;
+  }).join('');
+  const edges=edge.map(([a,b,planned])=>`<line x1="${p[a].x}" y1="${p[a].y}" x2="${p[b].x}" y2="${p[b].y}" stroke="${planned?'#db8dc9':nodes[a].c}" stroke-width="${active>=0&&(a===active||b===active)?2.8:1.35}" stroke-opacity="${active>=0?(a===active||b===active?.86:.11):.58}" ${planned?'stroke-dasharray="4 6"':''}/>`);
+  const points=nodes.map((n,i)=>({...n,...p[i],i})).sort((a,b)=>a.z-b.z);
+  const spheres=points.map(({x,y,s,r,c,label,i})=>{
+    const radius=Math.max(4,r*s), size=i===4?24:14;
+    const visible=active>=0?neighbors.has(i):all||[0,2,3,4,5,6,7,12,13,14,16,19,20,22,23].includes(i);
+    return `<g data-node="${i}" opacity="${active>=0&&!neighbors.has(i) ?.20:1}"><title>${safe(label)}</title><circle cx="${x}" cy="${y}" r="${radius+9}" fill="${c}" fill-opacity=".14"/><circle cx="${x}" cy="${y}" r="${radius+4}" fill="none" stroke="${c}" stroke-opacity=".46"/><circle cx="${x}" cy="${y}" r="${radius}" fill="${c}"/><circle cx="${x-radius*.24}" cy="${y-radius*.29}" r="${radius*.30}" fill="#fff" fill-opacity=".86"/>${visible?`<text x="${x}" y="${y+radius+20}" text-anchor="middle" fill="#f3f7ff" stroke="#0c172b" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-size="${size}" font-weight="600">${safe(label)}</text>`:""}</g>`;
+  });
+  return guides+edges.join('')+spheres.join('');
+};
+const initial={"yaw":-0.49,"pitch":0.26,"depth":1,"zoom":0.69,"all":false};
+let state={...initial,active:-1};
+const scene=document.querySelector('#scene');
+const depth=document.querySelector('#depth');
+const focus=document.querySelector('#focus');
+const detail=document.querySelector('#detail');
+const defaultDetail=detail.textContent;
+data.nodes.forEach(({label},i)=>focus.add(new Option(label,i)));
+document.querySelector('#legend').innerHTML=data.layers.map(([c,z,l])=>'<span><i class="dot" style="background:'+c+'"></i>'+l+'</span>').join('');
+const paint=()=>{scene.innerHTML=render(data,state);};
+const zoom=amount=>{ state.zoom=Math.max(.45,Math.min(2,state.zoom+amount));paint(); };
+const turn=(yaw,pitch)=>{state.yaw+=yaw;state.pitch=Math.max(-1.2,Math.min(1.2,state.pitch+pitch));paint();};
+const choose=i=>{
+  state.active=i;
+  focus.value=i;
+  const n=data.nodes[i];
+  const neighbors=data.edge.filter(([a,b])=>a===i||b===i).length;
+  detail.textContent=n?n.label+' · '+data.layers[n.layer][2]+' · '+neighbors+' conexiones'+(n.layer===4?' · Ejecución pendiente':''):defaultDetail;
+  paint();
+};
+let drag;
+scene.addEventListener('pointerdown',e=>{
+  if(e.button!==0||drag)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,node:e.target.closest('[data-node]'),moved:false};
+  scene.setPointerCapture(e.pointerId);
+});
+scene.addEventListener('pointermove',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<4)return;
+  drag.moved=true;
+  Object.assign(drag,{x:e.clientX,y:e.clientY});
+  turn(dx*.009,dy*.009);
+});
+scene.addEventListener('pointerup',e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  if(!drag.moved)choose(drag.node?Number(drag.node.dataset.node):-1);
+  drag=undefined;
+});
+scene.addEventListener('lostpointercapture',()=>{drag=undefined;});
+scene.addEventListener('keydown',e=>{
+  const angles={ArrowLeft:[-.12,0],ArrowRight:[.12,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};
+  if(angles[e.key]){e.preventDefault();turn(...angles[e.key]);}
+});
+depth.addEventListener('input',()=>{state.depth=Number(depth.value)/100;paint();});
+focus.addEventListener('change',()=>choose(Number(focus.value)));
+document.querySelector('#less').onclick=()=>zoom(-.12);
+document.querySelector('#more').onclick=()=>zoom(.12);
+document.querySelector('#reset').onclick=()=>{
+  state={...initial,active:-1};
+  depth.value=100;
+  choose(-1);
+};
+paint();
+</script>
+</body></html>

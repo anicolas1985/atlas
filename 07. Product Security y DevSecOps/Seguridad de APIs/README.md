@@ -6,6 +6,12 @@
 
 > **Arquitectura de referencia propuesta · no normativa · no probada.** No representa la arquitectura corporativa actual.
 
+## Gobierno y adopción del piloto
+
+[Política](../../01.%20Gobierno%20y%20Riesgo/Pol%C3%ADticas/POL-APP-001.md) · [Lineamiento](Lineamiento.md) · [Estándar](Estandar.md) · [Arquitectura](Arquitectura.md) · [Ingeniería](Ingenier%C3%ADa.md) · [Trazabilidad](Trazabilidad.md) · [Validación bancaria](Validacion-Bancaria.md) · [Excepciones](Excepciones.md)
+
+Los documentos de gobierno están en revisión. Para evaluar una API, seleccioná los patrones aplicables y registrá los resultados en la matriz de trazabilidad.
+
 ## Propósito y riesgo
 Reducir el riesgo de abuso de identidad, objetos y recursos. Aplicar cuando el proceso o recurso esté dentro del alcance de esta capacidad. Dimensionar controles por impacto, exposición, datos y dependencias; no asumir adopción universal.
 
