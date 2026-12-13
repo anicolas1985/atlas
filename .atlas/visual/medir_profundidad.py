@@ -12,6 +12,10 @@ RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 
 # Umbrales del nivel A. Se fijan por debajo de API REST a propósito: es un caso hecho a mano para un
 # protocolo rico, y el umbral debe ser alcanzable por patrones más simples sin inventar relleno.
+# Capa de gobierno y documentación (ADR-0002 de API REST): archivos exigidos en gobierno/ y secciones del README.
+GOBIERNO = ("Politica.md", "Proceso.md", "Excepciones.md", "Runbook.md", "Adopcion.md")
+SECCIONES = {"resumen": "## En una pantalla", "como_probarlo": "## Cómo probarlo", "ficha": "## Ficha del patrón"}
+
 UMBRAL = dict(zonas=4, nodos=8, flujos=9, vistas=3, parametros=12, casos=12, automatizado=0.20)
 
 
@@ -44,6 +48,11 @@ def medir(p):
         contrato=any(os.path.exists(os.path.join(p, n)) for n in ("openapi.yaml", "asyncapi.yaml")) or bool(glob.glob(os.path.join(p, "*.schema.json"))),
         laboratorio=os.path.isdir(os.path.join(p, "pruebas", "lab")) or os.path.isdir(os.path.join(p, "pruebas", "postman")),
         recorrido="## El recorrido" in readme,
+        resumen=SECCIONES["resumen"] in readme,
+        como_probarlo=SECCIONES["como_probarlo"] in readme,
+        # ADR: al menos uno (cada patrón registra sus decisiones); el resto de archivos son obligatorios.
+        gobierno_falta=[n for n in GOBIERNO if not os.path.exists(os.path.join(p, "gobierno", n))]
+        + ([] if glob.glob(os.path.join(p, "gobierno", "ADR-*.md")) else ["ADR-*.md"]),
     )
     falta = [k for k in ("zonas", "nodos", "flujos", "vistas", "parametros", "casos") if m[k] < UMBRAL[k]]
     if m["automatizado"] < UMBRAL["automatizado"]:
@@ -52,6 +61,12 @@ def medir(p):
         falta.append("param_completos")
     if not m["identidad"] and not m["telemetria"]:
         falta.append("flujos de identidad o telemetría")
+    if not m["resumen"]:
+        falta.append("resumen de una pantalla")
+    if not m["como_probarlo"]:
+        falta.append("cómo probarlo")
+    if m["gobierno_falta"]:
+        falta.append("gobierno (" + ", ".join(m["gobierno_falta"]) + ")" if len(m["gobierno_falta"]) < 3 else "gobierno")
     m["falta"], m["nivel"] = falta, ("A" if not falta else "B")
     return m
 
@@ -65,6 +80,7 @@ def main():
     print(f"Patrones: {n}; nivel A: {sum(m['nivel'] == 'A' for _, _, m in filas)}; nivel B: {sum(m['nivel'] == 'B' for _, _, m in filas)}")
     for k in ("zonas", "nodos", "flujos", "parametros", "casos"):
         print(f"  cumplen {k} >= {UMBRAL[k]}: {sum(m[k] >= UMBRAL[k] for _, _, m in filas)}/{n}")
+    print(f"  con capa de gobierno completa: {sum(not m['gobierno_falta'] for _, _, m in filas)}/{n}; con resumen: {sum(m['resumen'] for _, _, m in filas)}/{n}; con «cómo probarlo»: {sum(m['como_probarlo'] for _, _, m in filas)}/{n}")
     print(f"  cumplen automatizado >= {UMBRAL['automatizado']:.0%}: {sum(m['automatizado'] >= UMBRAL['automatizado'] for _, _, m in filas)}/{n}")
     if "--md" in sys.argv:
         ruta = sys.argv[sys.argv.index("--md") + 1]

@@ -12,14 +12,34 @@
 | Implementación | [Interfaces y datos](#detalle-de-interfaces-y-datos), [contrato](openapi.yaml) y [configuración](config.yaml) |
 | Evidencia | [Controles y pruebas](Validacion.md) y [trazabilidad normativa](../../Trazabilidad.md) |
 
+## En una pantalla
+
+**Qué es.** Una arquitectura de referencia para una API REST de solo lectura, con varios tenants, que usa OAuth 2.0 (authorization code con PKCE) y tokens JWT.
+
+**Cuándo usarla.** Clientes interactivos con un access token de un Authorization Server y datos de más de un tenant que no deben mezclarse. Otros casos, en [Aplicabilidad](#aplicabilidad).
+
+**Los cinco controles que no se negocian.**
+1. Flujo authorization code con PKCE S256 y redirect URI exacta.
+2. El gateway valida firma, emisor, audiencia, algoritmo y expiración.
+3. El backend autoriza por objeto con el tenant del contexto verificado y deniega por defecto.
+4. El backend no es alcanzable desde internet.
+5. Cuotas, tamaños y errores genéricos, con telemetría sin tokens ni contenido.
+
+**Qué trae.** Diagramas ([recorrido](#el-recorrido-de-una-petición), [arquitectura](#arquitectura), [secuencia](#secuencia-de-extremo-a-extremo)), [31 parámetros](#parametría-fundamentada-según-marcos), 23 casos en [Validacion.md](Validacion.md), contrato [OpenAPI](openapi.yaml), [política como código](config.yaml) y la [capa de gobierno](#gobierno-política-procesos-y-documentación).
+
+**Primer resultado en cinco minutos.** Sin laboratorio, se verifica la política como código: [Cómo probarlo](#cómo-probarlo).
+
+**Límite.** Propuesta sintética sin pruebas ejecutadas. Los valores son hipótesis de laboratorio; la revocación de un JWT depende de su vigencia corta ([Riesgo residual y límites](#riesgo-residual-y-límites)).
+
 ## Ficha del patrón
 
 | Campo | Valor |
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.3 (borrador) |
-| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Versión | 0.4 (borrador) |
+| Última revisión | 2026-12-13, propuesta generada sin revisión humana |
+| Política de dominio | [POL-APP-001](../../../../01.%20Gobierno%20y%20Riesgo/Pol%C3%ADticas/POL-APP-001.md) (marco). La [política del patrón](gobierno/Politica.md) la aplica a esta arquitectura y no la reemplaza ([ADR-0002](gobierno/ADR-0002.md)) |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | API REST de lectura de recursos por tenant, con OAuth 2.0 (authorization code + PKCE) y JWT |
@@ -30,6 +50,18 @@
 **Úsalo cuando:** la API la consumen clientes interactivos con un token de acceso JWT emitido por un Authorization Server, y hay más de un tenant cuyos datos no deben mezclarse.
 
 **No lo uses (o adáptalo) cuando:** el consumidor es otro servicio sin usuario (requiere otro flujo OAuth), la API es GraphQL o gRPC, o la API es interna sin identidad de usuario. El WAF es opcional: se justifica por el riesgo de exposición de cada API, no por defecto.
+
+## Cómo probarlo
+
+Desde la carpeta de este patrón y con Python 3 y `pytest` instalados:
+
+```bash
+python3 -m pytest pruebas -q
+```
+
+Resultado esperado sin laboratorio: la política como código pasa y los casos de laboratorio quedan **omitidos** (no fallan) porque faltan las variables `LAB_*`. Eso verifica que `config.yaml` cumple la regla de cada parámetro y que cada parámetro tiene un caso en [Validacion.md](Validacion.md); no verifica ningún sistema real.
+
+Para ejercitar V01–V06 contra un endpoint de **laboratorio autorizado**, definir `LAB_BASE_URL`, `LAB_RESOURCE_A`, `LAB_RESOURCE_B`, `LAB_TOKEN_A`, `LAB_TOKEN_EXPIRED`, `LAB_TOKEN_BAD_AUD`, `LAB_TOKEN_BAD_ALG` y, si difiere de 60, `LAB_RATE_LIMIT`. Detalle y colección Postman en [Scripts de pruebas](#scripts-de-pruebas). No guardar tokens reales en el repositorio.
 
 ## El recorrido de una petición
 
@@ -577,6 +609,7 @@ Capa de gobierno del patrón, **propuesta y no vinculante**. Deriva de la parame
 | [Excepciones](gobierno/Excepciones.md) | Reglas, plazo, control compensatorio y plantilla de registro |
 | [Runbook](gobierno/Runbook.md) | Qué hacer ante JWKS, PDP, base de datos, cuota, telemetría, versiones retiradas y exposición de token |
 | [ADR-0001](gobierno/ADR-0001.md) | Decisión: validar el JWT en el gateway y autorizar por objeto en el backend |
+| [ADR-0002](gobierno/ADR-0002.md) | Decisión: este patrón es la plantilla de la biblioteca (capa técnica y de gobierno) |
 | [Adopción](gobierno/Adopcion.md) | Plantilla Reference, Current, Target y GAP por requisito |
 
 ## Adopción
