@@ -47,6 +47,11 @@ def _tests(c, p):
     if p.get("claves_permitidas"):
         k = json.dumps(p["claves_permitidas"])
         js.append(f'pm.test("{c["id"]}: no aparecen atributos internos", function () {{ Object.keys(pm.response.json()).forEach(function (x) {{ pm.expect({k}).to.include(x); }}); }});')
+    if p.get("esquema_respuesta") == "resource":
+        js.append('pm.test("Resource: id y name son cadenas y name tiene hasta 120 caracteres", function () {'
+                  ' const body = pm.response.json(); pm.expect(body.id).to.be.a("string");'
+                  ' pm.expect(body.name).to.be.a("string");'
+                  ' pm.expect(Array.from(body.name).length).to.be.at.most(120); });')
     if p.get("sin_claves"):
         k = ", ".join(json.dumps(x) for x in p["sin_claves"])
         js.append(f'pm.test("{c["id"]}: el cuerpo no revela datos", function () {{ pm.expect(pm.response.json()).to.not.have.any.keys({k}); }});')

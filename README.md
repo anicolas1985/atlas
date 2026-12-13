@@ -13,6 +13,8 @@ SAE · En Construcción · Biblioteca privada de referencia
 
 ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de seguridad en una biblioteca navegable, versionada y trazable. Su contenido orienta el diseño; no constituye normativa autónoma.
 
+[Consultar ATLAS con un agente o una skill](.atlas/feature-02/retrieval/README.md)
+
 ## Estado de la biblioteca
 
 - **94 patrones** en 13 dominios y 90 capacidades; todos con análisis propio (relato, STRIDE, parametría con riesgo laxo/estricto, casos de prueba con pasos y política como código). Ninguno queda en borrador estructural.

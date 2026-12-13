@@ -75,8 +75,11 @@ def test_v03_objeto_de_otro_tenant_da_404_uniforme_sin_datos():
 
 def test_v04_no_aparecen_atributos_internos():
     _necesita("LAB_BASE_URL", "LAB_RESOURCE_A", "LAB_TOKEN_A")
-    _, cuerpo = get(f"/v1/resources/{os.environ['LAB_RESOURCE_A']}", os.environ["LAB_TOKEN_A"])
-    assert set(cuerpo) <= {"id", "name"}
+    estado, cuerpo = get(f"/v1/resources/{os.environ['LAB_RESOURCE_A']}", os.environ["LAB_TOKEN_A"])
+    assert estado == 200
+    assert isinstance(cuerpo, dict) and set(cuerpo) == {"id", "name"}
+    assert isinstance(cuerpo["id"], str) and isinstance(cuerpo["name"], str)
+    assert len(cuerpo["name"]) <= 120
 
 
 def test_v05_superar_la_cuota_da_429():

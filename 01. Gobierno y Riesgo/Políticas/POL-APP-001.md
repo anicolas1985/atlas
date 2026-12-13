@@ -72,6 +72,8 @@ Estas condiciones amplían las cláusulas POL anteriores. El dueño del servicio
 | BAN-10 · POL-10 | Evaluar concentración, subcontratación, ubicación de datos y continuidad de terceros. Acordar derechos de auditoría, avisos de incidentes, devolución o eliminación de datos y salida probada. | Evaluación previa, contrato revisado, prueba de salida y baja de accesos. |
 | BAN-11 · POL-07/09 | Revisar cambios, dependencias, hallazgos y plan de reversión antes de liberar. Retirar accesos, rutas y secretos al dar de baja una versión sin perder la evidencia exigible. | Aprobaciones independientes, resultados de pruebas, ensayo de reversión e inventario conciliado. |
 
+El [plan de validación bancaria](../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Validacion-Bancaria.md) identifica casos y responsables propuestos para estas condiciones.
+
 ## Decisión ante una transferencia de resultado incierto
 
 ```mermaid
