@@ -566,6 +566,19 @@ flowchart LR
 - **404 uniforme:** evita revelar la existencia de objetos, pero dificulta el diagnóstico de soporte.
 - **Valores:** los números son hipótesis de laboratorio; las cláusulas de OWASP API y NIST SP 800-53 están contrastadas con su fuente y las demás referencias no; ninguna prueba se ejecutó contra un entorno real.
 
+## Gobierno: política, procesos y documentación
+
+Capa de gobierno del patrón, **propuesta y no vinculante**. Deriva de la parametría y de los casos de validación; las personas, plazos y valores finales los fija cada organización (campos "por asignar").
+
+| Documento | Para qué sirve |
+|---|---|
+| [Política](gobierno/Politica.md) | 12 requisitos (R1–R12) con el parámetro que los fija y el caso que los verifica; R1, R3, R7 y R9 no admiten excepción |
+| [Proceso y RACI](gobierno/Proceso.md) | Alta o cambio de API, revisión periódica, rotación de claves y retiro de versiones, con responsables y evidencia |
+| [Excepciones](gobierno/Excepciones.md) | Reglas, plazo, control compensatorio y plantilla de registro |
+| [Runbook](gobierno/Runbook.md) | Qué hacer ante JWKS, PDP, base de datos, cuota, telemetría, versiones retiradas y exposición de token |
+| [ADR-0001](gobierno/ADR-0001.md) | Decisión: validar el JWT en el gateway y autorizar por objeto en el backend |
+| [Adopción](gobierno/Adopcion.md) | Plantilla Reference, Current, Target y GAP por requisito |
+
 ## Adopción
 
 1. Inventariar la API, sus datos y sus consumidores; asignar dueño.
