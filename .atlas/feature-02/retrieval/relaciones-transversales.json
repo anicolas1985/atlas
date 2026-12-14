@@ -1,0 +1,274 @@
+[
+  {
+    "source": "PAT-07-API-REST-OAUTH-JWT",
+    "target": "PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La validación OAuth y JWT de API REST establece la identidad de entrada. El patrón de autorización por objeto y tenant desarrolla la decisión sobre el recurso.",
+    "sources": [
+      {
+        "id": "PAT-07-API-REST-OAUTH-JWT",
+        "quote": "| Alcance | API REST de lectura de recursos por tenant, con OAuth 2.0 (authorization code + PKCE) y JWT |"
+      },
+      {
+        "id": "PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+        "quote": "| Alcance | Extracción confiable del tenant, decisión por objeto y acción, filtro en el repositorio, invalidación de caché y registro |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-07-API-REST-OAUTH-JWT",
+    "target": "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La API propone consultas parametrizadas con filtro de tenant. El patrón de datos desarrolla la separación de roles y el acceso parametrizado en la capa de persistencia.",
+    "sources": [
+      {
+        "id": "PAT-07-API-REST-OAUTH-JWT",
+        "quote": "| Consultas parametrizadas | `sí` | Base de datos | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/) · API1:2023 Broken Object Level Authorization; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V21 |"
+      },
+      {
+        "id": "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS",
+        "quote": "| Alcance | Roles separados de lectura y escritura, consultas parametrizadas, TLS verificado y auditoría sin datos sensibles |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+    "target": "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La autorización por objeto decide el alcance de acceso. La capa de datos aplica roles separados y consultas parametrizadas como defensa adicional.",
+    "sources": [
+      {
+        "id": "PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+        "quote": "| Alcance | Extracción confiable del tenant, decisión por objeto y acción, filtro en el repositorio, invalidación de caché y registro |"
+      },
+      {
+        "id": "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS",
+        "quote": "| Alcance | Roles separados de lectura y escritura, consultas parametrizadas, TLS verificado y auditoría sin datos sensibles |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-07-API-SERVICIO-A-SERVICIO",
+    "target": "PAT-04-IDENTIDAD-DE-WORKLOAD-CON-SVID",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Ambos patrones tratan identidad de servicios. El segundo documenta SVID como opción cuando la plataforma usa SPIFFE.",
+    "sources": [
+      {
+        "id": "PAT-07-API-SERVICIO-A-SERVICIO",
+        "quote": "| Alcance | Llamadas entre servicios con identidad propia (flujo `client_credentials`), tokens JWT y, cuando hay mTLS, tokens ligados al certificado |"
+      },
+      {
+        "id": "PAT-04-IDENTIDAD-DE-WORKLOAD-CON-SVID",
+        "quote": "| Alcance | Emisión, uso y rotación de identidades de workload (X.509-SVID) con atestación, mTLS entre servicios y autorización por identidad |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-07-API-REST-OAUTH-JWT",
+    "target": "PAT-06-TLS-1-3-CON-VALIDACION-DE-NOMBRE",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "El patrón de transporte desarrolla la protección del canal y la identificación del par para una API que requiere comunicación segura.",
+    "sources": [
+      {
+        "id": "PAT-07-API-REST-OAUTH-JWT",
+        "quote": "| TLS preferido y verificación de pares | `1.3 con verify_peer activo` | Transporte | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-8 Transmission Confidentiality and Integrity (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-52 Rev.2](https://csrc.nist.gov/pubs/sp/800/52/r2/final) · soporte de TLS 1.3 exigido desde 2024-01-01 a sistemas federales de EE. UU. (verificado solo por resúmenes de búsqueda; contrastar con el texto) | sugerido | identificada, sin contrastar con la cláusula | V14 |"
+      },
+      {
+        "id": "PAT-06-TLS-1-3-CON-VALIDACION-DE-NOMBRE",
+        "quote": "| Alcance | Versión de TLS, validación de cadena y nombre, política de confianza y excepciones para sistemas heredados |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-06-POLITICA-ESTE-OESTE-POR-IDENTIDAD-DE-WORKLOAD",
+    "target": "PAT-09-NETWORKPOLICY-DEFAULT-DENY-Y-RBAC-POR-NAMESPACE",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La política este-oeste aborda flujos autorizados por identidad. NetworkPolicy y RBAC agregan límites por namespace cuando se despliega en Kubernetes.",
+    "sources": [
+      {
+        "id": "PAT-06-POLITICA-ESTE-OESTE-POR-IDENTIDAD-DE-WORKLOAD",
+        "quote": "| Alcance | Política por identidad, denegación por defecto, enforcement distribuido y despliegue de observar a imponer |"
+      },
+      {
+        "id": "PAT-09-NETWORKPOLICY-DEFAULT-DENY-Y-RBAC-POR-NAMESPACE",
+        "quote": "| Alcance | Aislamiento de red entre namespaces con NetworkPolicy de denegación por defecto y permisos de API acotados con RBAC por namespace |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-05-ACCESO-MOVIL-CONDICIONADO-POR-POSTURA-E-INTEGRIDAD",
+    "target": "PAT-04-ACCESO-CONTEXTUAL-POR-RECURSO",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La postura del dispositivo móvil aporta una señal para decidir el acceso contextual a un recurso.",
+    "sources": [
+      {
+        "id": "PAT-05-ACCESO-MOVIL-CONDICIONADO-POR-POSTURA-E-INTEGRIDAD",
+        "quote": "| Alcance | Reporte de postura, validación de atestación y frescura, decisión por postura y autorización por objeto |"
+      },
+      {
+        "id": "PAT-04-ACCESO-CONTEXTUAL-POR-RECURSO",
+        "quote": "| Alcance | Punto de decisión y de aplicación de acceso por recurso, con identidad, estado del dispositivo y contexto; decisión por solicitud y registro |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-11-TRIAGE-Y-ESCALAMIENTO-DE-ALERTA",
+    "target": "PAT-12-DECLARACION-Y-COORDINACION-DE-INCIDENTE",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "El triage clasifica y escala alertas. La declaración y coordinación cubre el caso en que se alcanzan los criterios de incidente.",
+    "sources": [
+      {
+        "id": "PAT-11-TRIAGE-Y-ESCALAMIENTO-DE-ALERTA",
+        "quote": "| Alcance | Recepción, enriquecimiento, clasificación, plazos de atención, escalamiento y cierre de alertas de seguridad en un SOC |"
+      },
+      {
+        "id": "PAT-12-DECLARACION-Y-COORDINACION-DE-INCIDENTE",
+        "quote": "| Alcance | Matriz de severidad, autoridad de acciones, registro de decisiones, coordinación entre equipos y notificaciones por jurisdicción |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-03-GESTION-DE-INCIDENTE-DE-PROVEEDOR",
+    "target": "PAT-12-DECLARACION-Y-COORDINACION-DE-INCIDENTE",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Un incidente con proveedor requiere coordinar la respuesta con el proceso interno de declaración y escalamiento.",
+    "sources": [
+      {
+        "id": "PAT-03-GESTION-DE-INCIDENTE-DE-PROVEEDOR",
+        "quote": "| Alcance | Canal contractual autenticado, deduplicación por evento, plazos de SLA, contacto alternativo y correlación con el SOC |"
+      },
+      {
+        "id": "PAT-12-DECLARACION-Y-COORDINACION-DE-INCIDENTE",
+        "quote": "| Alcance | Matriz de severidad, autoridad de acciones, registro de decisiones, coordinación entre equipos y notificaciones por jurisdicción |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-03-MAPA-DE-DEPENDENCIA-Y-CONCENTRACION",
+    "target": "PAT-13-EJERCICIO-DE-FALLA-DE-DEPENDENCIA-CON-CRITERIOS-MEDIBLES",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "El mapa identifica dependencias relevantes. Esas dependencias son entradas para diseñar ejercicios de resiliencia.",
+    "sources": [
+      {
+        "id": "PAT-03-MAPA-DE-DEPENDENCIA-Y-CONCENTRACION",
+        "quote": "| Alcance | Inventario contractual, relaciones con subencargados, concentración de proveedores, alternativas con evidencia y revisión ante cambios |"
+      },
+      {
+        "id": "PAT-13-EJERCICIO-DE-FALLA-DE-DEPENDENCIA-CON-CRITERIOS-MEDIBLES",
+        "quote": "| Alcance | Plan autorizado, condiciones de parada, medición de RTO y RPO, comparación con objetivos y repetición tras corregir |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-13-RECUPERACION-LIMPIA-CON-CREDENCIALES-INDEPENDIENTES",
+    "target": "PAT-12-AISLAMIENTO-REVERSIBLE-Y-VERIFICACION",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "El aislamiento limita la propagación durante la respuesta. La recuperación limpia aborda el retorno controlado con credenciales independientes.",
+    "sources": [
+      {
+        "id": "PAT-13-RECUPERACION-LIMPIA-CON-CREDENCIALES-INDEPENDIENTES",
+        "quote": "| Alcance | Dominio administrativo independiente, entorno limpio, verificación de la copia y reconexión aprobada |"
+      },
+      {
+        "id": "PAT-12-AISLAMIENTO-REVERSIBLE-Y-VERIFICACION",
+        "quote": "| Alcance | Orden autorizada, alcance por caso, reversión predefinida y verificación de que la propagación cesa y la gestión sigue disponible |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-02-ESCALAMIENTO-DE-HALLAZGO-DE-PRODUCTO",
+    "target": "PAT-11-TRIAGE-Y-ESCALAMIENTO-DE-ALERTA",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Ambos documentan clasificación, responsables y escalamiento. En una alerta operativa, la recepción del hallazgo puede continuar con triage.",
+    "sources": [
+      {
+        "id": "PAT-02-ESCALAMIENTO-DE-HALLAZGO-DE-PRODUCTO",
+        "quote": "| Alcance | Ruta de escalamiento, validación de evidencia, autoridad de aceptación, backlog con responsable y cierre con retest |"
+      },
+      {
+        "id": "PAT-11-TRIAGE-Y-ESCALAMIENTO-DE-ALERTA",
+        "quote": "| Alcance | Recepción, enriquecimiento, clasificación, plazos de atención, escalamiento y cierre de alertas de seguridad en un SOC |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-10-EVALUACION-Y-AUTORIZACION-DE-CASO-DE-USO",
+    "target": "PAT-01-REGISTRO-DE-APLICABILIDAD-Y-EVIDENCIA",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "La autorización de un caso de uso documenta su decisión. El registro de aplicabilidad permite conservar la obligación y la evidencia que sustenta esa decisión cuando corresponde.",
+    "sources": [
+      {
+        "id": "PAT-10-EVALUACION-Y-AUTORIZACION-DE-CASO-DE-USO",
+        "quote": "| Alcance | Intake, clasificación, evaluación de datos e impacto, autorización con condiciones y revisión de casos de uso de IA, incluido el uso no declarado |"
+      },
+      {
+        "id": "PAT-01-REGISTRO-DE-APLICABILIDAD-Y-EVIDENCIA",
+        "quote": "| Alcance | Registro de requisitos regulatorios y contractuales, decisión de aplicabilidad con responsable, vínculo con controles y evidencia, y revisión periódica |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-10-SERVIDOR-MCP-CON-HERRAMIENTAS-DE-LECTURA-ACOTADAS",
+    "target": "PAT-04-ACCESO-CONTEXTUAL-POR-RECURSO",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Las herramientas MCP limitan los recursos accesibles. El patrón de acceso contextual desarrolla decisiones de autorización por recurso.",
+    "sources": [
+      {
+        "id": "PAT-10-SERVIDOR-MCP-CON-HERRAMIENTAS-DE-LECTURA-ACOTADAS",
+        "quote": "| Alcance | Servidor MCP que expone herramientas de solo lectura sobre una carpeta aprobada, identidad delegada y tratamiento de lo leído como datos no confiables |"
+      },
+      {
+        "id": "PAT-04-ACCESO-CONTEXTUAL-POR-RECURSO",
+        "quote": "| Alcance | Punto de decisión y de aplicación de acceso por recurso, con identidad, estado del dispositivo y contexto; decisión por solicitud y registro |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-07-API-CONSUMO-SEGURO-Y-SSRF",
+    "target": "PAT-03-DUE-DILIGENCE-DE-SAAS-CRITICO",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Cuando la API externa pertenece a un proveedor SaaS crítico, la evaluación del proveedor complementa los controles técnicos de consumo.",
+    "sources": [
+      {
+        "id": "PAT-07-API-CONSUMO-SEGURO-Y-SSRF",
+        "quote": "| Alcance | Peticiones salientes iniciadas por el servidor hacia destinos indicados por el usuario o por terceros, y consumo de sus respuestas |"
+      },
+      {
+        "id": "PAT-03-DUE-DILIGENCE-DE-SAAS-CRITICO",
+        "quote": "| Alcance | Clasificación por criticidad, evidencia vigente, independencia de la evidencia, aprobación delegada y condiciones antes de la adjudicación |"
+      }
+    ]
+  },
+  {
+    "source": "PAT-13-RECUPERACION-LIMPIA-CON-CREDENCIALES-INDEPENDIENTES",
+    "target": "PAT-09-PLANO-DE-ADMINISTRACION-SEGREGADO",
+    "relation": "complementa",
+    "state": "propuesta_documentada",
+    "reason": "Si la recuperación ocurre en cloud, un plano administrativo segregado ayuda a sostener la separación del entorno de recuperación.",
+    "sources": [
+      {
+        "id": "PAT-13-RECUPERACION-LIMPIA-CON-CREDENCIALES-INDEPENDIENTES",
+        "quote": "| Alcance | Dominio administrativo independiente, entorno limpio, verificación de la copia y reconexión aprobada |"
+      },
+      {
+        "id": "PAT-09-PLANO-DE-ADMINISTRACION-SEGREGADO",
+        "quote": "| Alcance | Red de gestión separada, firewall de zona, control de acceso por rol, doble aprobación en cambios sensibles y aislamiento de los invitados |"
+      }
+    ]
+  }
+]

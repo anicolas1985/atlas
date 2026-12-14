@@ -32,9 +32,11 @@ def export(graph, destination):
         for number, node in enumerate(graph["nodes"])
     ]
     degrees = Counter(endpoint for source, _, target in graph["edges"] for endpoint in (source, target))
+    context = {tuple(entry["edge"]): entry["reason"] for entry in graph.get("cross_links", [])}
     relationships = [
         dict(id=f"atlas-rel-{number}", human_readable_id=number, source=source, target=target,
-             description=relation, weight=1.0, combined_degree=degrees[source]+degrees[target],
+             description=relation + (f" · {context[(source, relation, target)]}"
+                         if (source, relation, target) in context else ""), weight=1.0, combined_degree=degrees[source]+degrees[target],
              text_unit_ids=[])
         for number, (source, relation, target) in enumerate(graph["edges"])
     ]

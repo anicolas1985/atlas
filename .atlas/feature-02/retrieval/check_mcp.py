@@ -26,6 +26,15 @@ async def check():
             related = {x["fragment"]["id"]: x["fragment"] for x in path.structuredContent["relaciones"]}
             assert related["VB-03"]["state"] == "no_ejecutada"
             assert related["VB-03::EVIDENCIA"]["state"] == "pendiente"
+            cross = await client.call_tool("atlas_recorrer", {
+                "identificador": "PAT-07-API-REST-OAUTH-JWT", "saltos": 1, "limite": 24,
+            })
+            assert not cross.isError, cross.content
+            related = {item["fragment"]["id"]: item for item in cross.structuredContent["relaciones"]}
+            for target in ("PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+                           "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS"):
+                trace = related[target]["traceability"]
+                assert trace["state"] == "propuesta_documentada" and len(trace["sources"]) == 2
             for tool, args in [
                 ("atlas_recorrer", {"identificador": "../README.md"}),
                 ("atlas_recorrer", {"identificador": "BAN-03", "saltos": 4}),
@@ -33,7 +42,7 @@ async def check():
                 ("atlas_buscar", {"consulta": "   "}),
             ]:
                 assert (await client.call_tool(tool, args)).isError
-            print("MCP OK · BAN-03 → VB-03 → evidencia pendiente")
+            print("MCP OK · BAN-03 → VB-03 → evidencia pendiente · cruces de API con fuentes")
 
 
 if __name__ == "__main__":

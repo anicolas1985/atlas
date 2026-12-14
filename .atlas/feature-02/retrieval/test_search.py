@@ -50,6 +50,45 @@ class SearchTest(unittest.TestCase):
         ]:
             self.assertIn(edge,graph)
 
+    def test_cross_domain_coverage_and_provenance(self):
+        graph = self.corpus
+        connected = {}
+        for source, _, target in graph.cross_links:
+            a, b = (graph.nodes[key].path[:2] for key in (source, target))
+            connected.setdefault(a, set()).add(b)
+            connected.setdefault(b, set()).add(a)
+        self.assertEqual(set(connected), {n.path[:2] for n in self.nodes if n.type == "domain"})
+        reached = {"07"}
+        while True:
+            expanded = reached.union(*(connected[key] for key in reached))
+            if expanded == reached:
+                break
+            reached = expanded
+        self.assertEqual(reached, set(connected))
+        relevant = {item["fragment"]["id"]: item for item in graph.neighbors([REST], 1, 24)}
+        for target in ("PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+                       "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS"):
+            trace = relevant[target]["traceability"]
+            self.assertEqual(trace["state"], "propuesta_documentada")
+            self.assertEqual(len(trace["sources"]), 2)
+
+    def test_banking_layers(self):
+        expected = {
+            ("BAN-03", "se_concreta_en", "LIN-BAN-03"),
+            ("LIN-BAN-03", "orienta_proceso", "PROCESO-BAN-03"),
+            ("LIN-BAN-03", "define_control", "CONTROL-BAN-03"),
+            ("PROCESO-BAN-03", "tiene_procedimiento", "PROCEDIMIENTO-BAN-03"),
+            ("PROCEDIMIENTO-BAN-03", "aplica_control", "CONTROL-BAN-03"),
+            ("CONTROL-BAN-03", "define_parametro", "PARAM-BAN-03-IDEMPOTENCIA"),
+            ("CONTROL-BAN-03", "define_parametro", "PARAM-BAN-03-CONCILIACION"),
+            ("CONTROL-BAN-03", "propone_prueba", "VB-03"),
+            ("VB-03", "requiere_evidencia", "VB-03::EVIDENCIA"),
+        }
+        self.assertLessEqual(expected, self.corpus.edges)
+        for key in ("PARAM-BAN-03-IDEMPOTENCIA", "PARAM-BAN-03-CONCILIACION"):
+            self.assertEqual(self.corpus.nodes[key].state, "pendiente")
+        self.assertEqual(self.corpus.nodes["VB-03"].state, "no_ejecutada")
+
     def test_query_examples(self):
         for query, scope, expected in QUERIES:
             with self.subTest(query=query):

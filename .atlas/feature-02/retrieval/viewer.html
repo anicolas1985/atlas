@@ -25,7 +25,7 @@ footer{border-top:1px solid #25354a}
 @media(max-width:800px){main{display:block;height:auto}section{height:58dvh}aside{border:0}header,footer{padding:12px}nav{gap:6px}button{font-size:13px}#stats{font-size:11px}}
 </style>
 <header><div class="row"><strong>ATLAS</strong><small>Explorador de conocimiento</small></div>
-<nav><button id="pilot" class="on">5 dominios</button><button id="full">Todos los dominios</button><button id="dim">Ver en 2D</button></nav></header>
+<nav><button id="dim">Ver en 2D</button></nav></header>
 <main><section><canvas aria-label="Grafo de ATLAS"></canvas><div id="stats" class="meta"></div>
 <div id="controls" class="row"><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="home">Centrar</button></div><div id="tip" hidden></div></section>
 <aside><input type="search" id="q" aria-label="Buscar" placeholder="Buscar tema o ID · BAN-03">
@@ -38,28 +38,29 @@ const $=id=>document.getElementById(id)
 const data=JSON.parse($('graph').textContent)
 const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
 const palette=['#b09aff','#ffab83','#eb91c7','#4de1ca','#95c5ff','#ffcd70','#73b4ff','#e29bfd','#f58499','#a5d97c','#5de0f6','#ffc66d','#bbbefb']
-const names={domain:'Dominio',capability:'Capacidad',pattern:'Patrón',amenaza:'Amenaza',flujo:'Flujo',parametro:'Parámetro',prueba:'Prueba',evidencia_esperada:'Evidencia esperada',requisito:'Requisito',lineamiento:'Lineamiento',criterio:'Criterio',politica:'Política'}
-const pilot=new Set(['01','04','07','08','12'])
+const names={domain:'Dominio',capability:'Capacidad',pattern:'Patrón',amenaza:'Amenaza',flujo:'Flujo',parametro:'Parámetro',prueba:'Prueba',evidencia_esperada:'Evidencia esperada',requisito:'Requisito',lineamiento:'Lineamiento',criterio:'Criterio',politica:'Política',proceso:'Proceso',procedimiento:'Procedimiento',control:'Control'}
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const nodes=data.nodes.map(n=>({...n,domain:n.path.slice(0,2),adj:[],search:normalize(n.id+' '+n.text)}))
 const byId=new Map(nodes.map(n=>[n.id,n]))
+const traceability=new Map((data.cross_links||[]).map(entry=>[JSON.stringify(entry.edge),entry]))
 const edges=data.edges.map(([a,r,b])=>{
   let u=byId.get(a),v=byId.get(b)
-  u.adj.push([v,r,'→']);v.adj.push([u,r,'←'])
-  return [u,v]
+  const trace=traceability.get(JSON.stringify([a,r,b]))
+  u.adj.push([v,r,'→',trace]);v.adj.push([u,r,'←',trace])
+  return [u,v,trace]
 })
 for(let t of new Set(nodes.map(n=>n.type))) $('type').add(new Option(names[t]||t,t))
 $('revision').textContent='Fuente · '+data.revision.slice(0,8)
-let full=true,three=true,visible,links,domains,selected,zoom,panX,panY,yaw,pitch,w,h,scale,drag,focusSet
+let three=true,visible,links,domains,selected,zoom,panX,panY,yaw,pitch,w,h,scale,drag,focusSet
 const tau=2*Math.PI
 function arrange(){
-  visible=nodes.filter(n=>full||pilot.has(n.domain))
+  visible=[...nodes]
   const set=new Set(visible)
   links=edges.filter(([a,b])=>set.has(a)&&set.has(b))
   domains=visible.filter(n=>n.type==='domain').sort((a,b)=>a.domain.localeCompare(b.domain))
-  const rows=full?[4,5,4]:[2,3]
+  const rows=[4,5,4]
   while(rows.reduce((a,b)=>a+b,0)<domains.length)rows.push(4)
-  const gap=full?255:380
+  const gap=255
   let index=0
   rows.forEach((count,row)=>{
     for(let col=0;col<count;col++){
@@ -97,8 +98,6 @@ function arrange(){
     n.radius=({domain:9,capability:4.5,pattern:3.8})[n.type]||1.65
   }
   $('stats').textContent=domains.length+' dominios · '+visible.length.toLocaleString('es-AR')+' nodos · '+links.length.toLocaleString('es-AR')+' relaciones'
-  $('full').textContent='Todos ('+nodes.filter(n=>n.type==='domain').length+')'
-  $('full').classList.toggle('on',full);$('pilot').classList.toggle('on',!full)
   reset()
 }
 function reset(){
@@ -122,16 +121,18 @@ function project(n){
   n.size=Math.max(1,n.radius*Math.min(2.5,Math.sqrt(k)))
 }
 function draw(){
-  scale=zoom*Math.min(w/(full?1350:1180),(h-82)/(full?790:740))
+  scale=zoom*Math.min(w/1350,(h-82)/790)
   ctx.clearRect(0,0,w,h)
   for(const n of visible)project(n)
   ctx.lineWidth=.75
-  for(const [a,b] of links){
+  for(const [a,b,trace] of links){
     const hot=selected===a||selected===b
     ctx.strokeStyle=hot?'#e1fbff':a.color
     ctx.globalAlpha=hot?.85:selected?.035:a.domain===b.domain?.23:.4
+    ctx.setLineDash(trace?[3,3]:[])
     ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(b.px,b.py);ctx.stroke()
   }
+  ctx.setLineDash([])
   if(three)visible.sort((a,b)=>a.depth-b.depth)
   for(const n of visible){
     const lit=focusSet?focusSet.has(n):true
@@ -177,7 +178,20 @@ function panel(){
     add('div',n.locator,'meta')
     const list=n.adj.filter(([a])=>focusSet.has(a))
     add('h3','Conexiones · '+list.length)
-    list.forEach(([a,r,d])=>jump(a,d+' '+r.replaceAll('_',' ')))
+    const related=list.filter(([, , , trace])=>trace)
+    if(related.length)add('h3','Entre dominios · Propuestas documentadas')
+    for(const [other,relation,direction,trace] of related){
+      jump(other,direction+' '+relation)
+      add('p',trace.reason,'meta')
+      for(const ref of trace.sources){
+        const link=add('a',ref.id+' · '+ref.locator)
+        link.href='https://github.com/anicolas1985/atlas/blob/'+data.revision+'/'+ref.path.split('/').map(encodeURIComponent).join('/')+'#'+ref.locator
+        link.target='_blank';link.rel='noopener';link.style.display='block'
+      }
+    }
+    const internal=list.filter(([, , , trace])=>!trace)
+    if(internal.length&&related.length)add('h3','Otras conexiones')
+    internal.forEach(([a,r,d])=>jump(a,d+' '+r.replaceAll('_',' ')))
   }else{
     const query=normalize($('q').value.trim()),type=$('type').value
     if(query||type){
@@ -198,7 +212,7 @@ function panel(){
   $('info').parentElement.scrollTop=0
 }
 function choose(n){
-  selected=n;focusSet=new Set([n,...n.adj.map(([a])=>a).filter(a=>full||pilot.has(a.domain))])
+  selected=n;focusSet=new Set([n,...n.adj.map(([a])=>a)])
   project(n);panX+=w/2-n.px;panY+=h/2-n.py
   panel();draw()
 }
@@ -238,7 +252,6 @@ canvas.onpointercancel=()=>drag=null
 canvas.onpointerleave=()=>$('tip').hidden=true
 $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(1/1.4)
 $('home').onclick=reset
-$('pilot').onclick=()=>{full=false;arrange()};$('full').onclick=()=>{full=true;arrange()}
 function hint(){$('hint').textContent=three?'Arrastrá para girar · Mayús + arrastre para mover · Elegí un nodo':'Arrastrá para mover · Rueda para acercar · Elegí un nodo'}
 $('dim').onclick=()=>{three=!three
   $('dim').textContent=three?'Ver en 2D':'Ver en 3D'

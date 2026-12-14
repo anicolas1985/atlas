@@ -19,7 +19,7 @@ python3 -m venv .venv-mcp
 .venv-mcp/bin/python .atlas/feature-02/retrieval/check_mcp.py
 ```
 
-El resultado esperado es `MCP OK · BAN-03 → VB-03 → evidencia pendiente`. Esta prueba inicia el servidor, descubre las herramientas y recorre el grafo con un cliente MCP local.
+El resultado esperado empieza con `MCP OK · BAN-03 → VB-03 → evidencia pendiente` e incluye la comprobación de relaciones entre dominios. Esta prueba inicia el servidor, descubre las herramientas y recorre el grafo con un cliente MCP local.
 
 ## 2. Registrá el servidor
 

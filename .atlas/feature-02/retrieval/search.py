@@ -40,6 +40,7 @@ class Corpus:
         self.root = root
         self.nodes = {}
         self.edges = set()
+        self.cross_links = {}
         self.contents = {}
 
     def source(self, path):
@@ -82,7 +83,10 @@ class Corpus:
                     continue
                 visited.add(neighbor)
                 frontier.append((neighbor, distance + 1))
-                hits.append({"relation": relation, "fragment": asdict(self.nodes[neighbor])})
+                hit = {"relation": relation, "fragment": asdict(self.nodes[neighbor])}
+                if relation in self.cross_links:
+                    hit["traceability"] = self.cross_links[relation]
+                hits.append(hit)
                 if len(hits) >= limit:
                     break
         return hits
@@ -194,6 +198,58 @@ def add_governance(c):
         c.link(case, "requiere_evidencia", case+"::EVIDENCIA")
 
 
+def add_banking_layers(c):
+    path = API + "Capas-BAN-03.md"
+    for number, line in enumerate(c.source(path)[0].splitlines(), start=1):
+        if not line.startswith("| "):
+            continue
+        columns = [text.strip() for text in line.strip("|").split("|")]
+        if not re.fullmatch(r"[A-Z][A-Z0-9-]+", columns[0]):
+            continue
+        if len(columns) == 5:
+            key, kind, title, description, state = columns
+            c.add(key, kind, label_text(title, description), path, f"L{number}", state)
+        elif len(columns) == 3:
+            c.link(*columns)
+        else:
+            raise ValueError(f"Fila inválida en {path}:{number}")
+
+
+def add_cross_links(c):
+    path = ".atlas/feature-02/retrieval/relaciones-transversales.json"
+    for row in c.read(path):
+        source, target = (c.nodes[row[key]] for key in ("source", "target"))
+        relation = row["relation"]
+        edge = source.id, relation, target.id
+        if (relation != "complementa" or row["state"] != "propuesta_documentada"
+                or not row["reason"].strip() or edge in c.edges
+                or source.type != "pattern" or target.type != "pattern"
+                or source.path[:2] == target.path[:2]):
+            raise ValueError(f"Relación transversal inválida: {edge}")
+        references = []
+        if sorted(ref["id"] for ref in row["sources"]) != sorted([source.id, target.id]):
+            raise ValueError(f"Faltan fuentes de ambos patrones: {edge}")
+        for ref in row["sources"]:
+            fragment = c.nodes[ref["id"]]
+            excerpt = ref["quote"]
+            lines = c.source(fragment.path)[0].splitlines()
+            if not excerpt or lines.count(excerpt) != 1:
+                raise ValueError(f"Extracto sin coincidencia única: {fragment.id}")
+            references.append({"id": fragment.id, "path": fragment.path, "quote": excerpt,
+                               "locator": f"L{lines.index(excerpt)+1}",
+                               "source_sha256": fragment.source_sha256})
+        c.link(*edge)
+        c.cross_links[edge] = {"state": row["state"], "reason": row["reason"], "sources": references}
+
+
+def graph_data(c):
+    return {
+        "nodes": [asdict(n) for n in c.nodes.values()],
+        "edges": sorted(c.edges),
+        "cross_links": [{"edge": edge, **meta} for edge, meta in sorted(c.cross_links.items())],
+    }
+
+
 def build(root=ROOT):
     c = Corpus(root)
     entities = maintain.discover(root)
@@ -208,6 +264,8 @@ def build(root=ROOT):
         if entity["type"] == "pattern":
             add_pattern(c, key, entity["path"].removesuffix("README.md"))
     add_governance(c)
+    add_banking_layers(c)
+    add_cross_links(c)
     c.check()
     return c
 
@@ -307,7 +365,7 @@ def main():
         if args.stats:
             result.update(types=dict(Counter(n.type for n in c.nodes.values())), relations=len(c.edges))
         if args.graph:
-            result.update(nodes=[asdict(n) for n in c.nodes.values()], edges=sorted(c.edges))
+            result.update(graph_data(c))
         nodes=list(c.nodes.values())
         if args.semantic or args.map2d:
             model, matrix=embeddings(nodes,args.cache)
