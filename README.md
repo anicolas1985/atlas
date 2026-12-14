@@ -1,5 +1,7 @@
 ![ATLAS — Advanced Technical Library for Architecture and Security](.atlas/visual/hero.svg)
 
+[Cómo usar ATLAS como servidor MCP en Codex](Explorar/MCP.md)
+
 <div align="center">
 
 **SECURITY ARCHITECTURE · SECURITY ENGINEERING · KNOWLEDGE AS CODE**
