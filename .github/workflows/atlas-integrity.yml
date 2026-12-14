@@ -8,6 +8,7 @@ on:
       - '**/*.md'
       - '**/*.json'
       - '**/*.yaml'
+      - 'Explorar/ATLAS.html'
       - '.atlas/feature-02/**'
       - '.github/workflows/atlas-integrity.yml'
   pull_request:
@@ -34,6 +35,7 @@ jobs:
           python3 .atlas/feature-02/test_maintain.py
           python3 .atlas/feature-02/test_f02.py
           python3 .atlas/feature-02/retrieval/test_search.py
+          python3 .atlas/feature-02/retrieval/test_viewer.py
       - name: Check OSCAL export
         run: |
           python3 .atlas/oscal/build_oscal.py --check
@@ -49,6 +51,9 @@ jobs:
           cp Explorar/Por-ID.md dist/f02-reports/
           python3 .atlas/feature-02/retrieval/search.py --graph > dist/f02-reports/conocimiento.json
           python3 .atlas/feature-02/retrieval/viewer.py < dist/f02-reports/conocimiento.json > dist/f02-reports/ATLAS.html
+          cd dist/f02-reports
+          sha256sum *.json *.md ATLAS.html > SHA256SUMS
+          sha256sum -c SHA256SUMS
       - name: Upload review reports
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
         with:
