@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ATLAS · Explorador de conocimiento</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#081221;color:#eaf4ff;font:15px system-ui,sans-serif}
+header,nav,.row,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer{padding:16px 24px;justify-content:space-between}header{border-bottom:1px solid #25354a}
+strong{letter-spacing:3px;font-size:21px}small,footer,.meta{color:#a2bad1;font-size:13px}
+button,input,select{font:inherit;color:inherit;background:#101f33;border:1px solid #344864;padding:9px 12px;border-radius:8px}
+button,select{cursor:pointer}button:hover,button.on{background:#1a4250;border-color:#61dacc;color:white}
+main{display:grid;grid-template-columns:minmax(0,1fr) 335px;height:calc(100dvh - 124px);min-height:520px}
+section{position:relative;overflow:hidden;background:radial-gradient(ellipse,#10243b,#060e1d 78%)}
+canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+aside{padding:18px;border-left:1px solid #25354a;overflow:auto}
+input,select,.jump{width:100%;margin-bottom:9px}
+.jump{text-align:left;display:block;overflow-wrap:anywhere;background:#0c192a}
+.jump small{display:block;margin-top:4px}h2{font-size:20px;margin:8px 0 16px}
+h3{font-size:14px;color:#acbfd7;margin:22px 0 10px}
+#info{overflow-wrap:anywhere;line-height:1.5}#info a{color:#66dfd1}
+#controls{position:absolute;bottom:15px;left:16px}#stats{position:absolute;top:16px;left:18px;pointer-events:none}
+#tip{position:absolute;background:#15263c;padding:8px 11px;border:1px solid #526581;border-radius:6px;pointer-events:none;max-width:265px;font-size:13px}
+footer{border-top:1px solid #25354a}
+@media(max-width:800px){main{display:block;height:auto}section{height:58dvh}aside{border:0}header,footer{padding:12px}nav{gap:6px}button{font-size:13px}#stats{font-size:11px}}
+</style>
+<header><div class="row"><strong>ATLAS</strong><small>Explorador de conocimiento</small></div>
+<nav><button id="pilot" class="on">5 dominios</button><button id="full">Todos los dominios</button><button id="dim">Ver en 3D</button></nav></header>
+<main><section><canvas aria-label="Grafo de ATLAS"></canvas><div id="stats" class="meta"></div>
+<div id="controls" class="row"><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="home">Centrar</button></div><div id="tip" hidden></div></section>
+<aside><input type="search" id="q" aria-label="Buscar" placeholder="Buscar tema o ID · BAN-03">
+<select id="type" aria-label="Filtrar por tipo"><option value="">Todos los tipos</option></select>
+<div id="info"></div></aside></main>
+<footer><span id="hint"></span><span id="revision"></span></footer>
+<script type="application/json" id="graph">/*GRAPH*/</script>
+<script>
+const $=id=>document.getElementById(id)
+const data=JSON.parse($('graph').textContent)
+const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d')
+const palette=['#b09aff','#ffab83','#eb91c7','#4de1ca','#95c5ff','#ffcd70','#73b4ff','#e29bfd','#f58499','#a5d97c','#5de0f6','#ffc66d','#bbbefb']
+const names={domain:'Dominio',capability:'Capacidad',pattern:'Patrón',amenaza:'Amenaza',flujo:'Flujo',parametro:'Parámetro',prueba:'Prueba',evidencia_esperada:'Evidencia esperada',requisito:'Requisito',lineamiento:'Lineamiento',criterio:'Criterio',politica:'Política'}
+const pilot=new Set(['01','04','07','08','12'])
+const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+const nodes=data.nodes.map(n=>({...n,domain:n.path.slice(0,2),adj:[],search:normalize(n.id+' '+n.text)}))
+const byId=new Map(nodes.map(n=>[n.id,n]))
+const edges=data.edges.map(([a,r,b])=>{
+  let u=byId.get(a),v=byId.get(b)
+  u.adj.push([v,r,'→']);v.adj.push([u,r,'←'])
+  return [u,v]
+})
+for(let t of new Set(nodes.map(n=>n.type))) $('type').add(new Option(names[t]||t,t))
+$('revision').textContent='Fuente · '+data.revision.slice(0,8)
+let full=false,three=false,visible,links,domains,selected,zoom,panX,panY,yaw,pitch,w,h,scale,drag,focusSet
+const tau=2*Math.PI
+function arrange(){
+  visible=nodes.filter(n=>full||pilot.has(n.domain))
+  const set=new Set(visible)
+  links=edges.filter(([a,b])=>set.has(a)&&set.has(b))
+  domains=visible.filter(n=>n.type==='domain').sort((a,b)=>a.domain.localeCompare(b.domain))
+  const rows=full?[4,5,4]:[2,3]
+  const gap=full?255:380
+  let index=0
+  rows.forEach((count,row)=>{
+    for(let col=0;col<count;col++){
+      const dom=domains[index++]
+      if(!dom)continue
+      dom.x=(col-(count-1)/2)*gap
+      dom.y=(row-(rows.length-1)/2)*gap*.89
+      dom.z=0
+      const group=visible.filter(n=>n.domain===dom.domain&&n!==dom)
+      const caps=group.filter(n=>n.type==='capability')
+      const buckets=new Map(caps.map(c=>[c.path.split('/')[1],[]]))
+      for(let n of group){
+        if(n.type==='capability')continue
+        const branch=n.path.split('/')[1]
+        if(!buckets.has(branch))buckets.set(branch,[])
+        buckets.get(branch).push(n)
+      }
+      let i=0
+      for(let [branch,children] of buckets){
+        const angle=tau*i++/buckets.size+Number(dom.domain)*.63
+        const radius=gap*.255
+        const x=dom.x+Math.cos(angle)*radius,y=dom.y+Math.sin(angle)*radius
+        const cap=caps.find(c=>c.path.split('/')[1]===branch)
+        if(cap)Object.assign(cap,{x,y,z:Math.cos(angle)*55})
+        children.sort((a,b)=>Number(b.type==='pattern')-Number(a.type==='pattern'))
+        children.forEach((n,j)=>{
+          const a=j*2.39996+angle,r=gap*.168*Math.sqrt((j+1)/children.length)
+          Object.assign(n,{x:x+r*Math.cos(a),y:y+r*Math.sin(a),z:Math.cos(angle)*55+Math.sin(j*9.15)*48})
+        })
+      }
+    }
+  })
+  for(let n of visible){
+    n.color=palette[Number(n.domain)-1]
+    n.radius=({domain:9,capability:4.5,pattern:3.8})[n.type]||1.65
+  }
+  $('stats').textContent=domains.length+' dominios · '+visible.length.toLocaleString('es-AR')+' nodos · '+links.length.toLocaleString('es-AR')+' relaciones'
+  $('full').textContent='Todos ('+nodes.filter(n=>n.type==='domain').length+')'
+  $('full').classList.toggle('on',full);$('pilot').classList.toggle('on',!full)
+  reset()
+}
+function reset(){
+  zoom=1;panX=panY=0;yaw=three?.25:0;pitch=three?.5:0
+  selected=null;focusSet=null;$('q').value='';$('type').value=''
+  panel();draw()
+}
+function resize(){
+  w=canvas.clientWidth;h=canvas.clientHeight
+  const ratio=Math.min(2,devicePixelRatio)
+  canvas.width=w*ratio;canvas.height=h*ratio;ctx.setTransform(ratio,0,0,ratio,0,0)
+  draw()
+}
+function project(n){
+  const x=n.x*Math.cos(yaw)+n.z*Math.sin(yaw)
+  const z=n.z*Math.cos(yaw)-n.x*Math.sin(yaw)
+  const y=n.y*Math.cos(pitch)-z*Math.sin(pitch)
+  const depth=z*Math.cos(pitch)+n.y*Math.sin(pitch)
+  const k=scale*(three?1500/(1500-depth):1)
+  n.px=w/2+x*k+panX;n.py=h/2+y*k+panY;n.depth=depth
+  n.size=Math.max(1,n.radius*Math.min(2.5,Math.sqrt(k)))
+}
+function draw(){
+  scale=zoom*Math.min(w/(full?1350:1180),(h-82)/(full?790:740))
+  ctx.clearRect(0,0,w,h)
+  for(const n of visible)project(n)
+  ctx.lineWidth=.75
+  for(const [a,b] of links){
+    const hot=selected===a||selected===b
+    ctx.strokeStyle=hot?'#e1fbff':a.color
+    ctx.globalAlpha=hot?.85:selected?.035:a.domain===b.domain?.23:.4
+    ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(b.px,b.py);ctx.stroke()
+  }
+  if(three)visible.sort((a,b)=>a.depth-b.depth)
+  for(const n of visible){
+    const lit=focusSet?focusSet.has(n):true
+    ctx.globalAlpha=lit?1:.13
+    ctx.fillStyle=n===selected?'white':n.color
+    if(n.radius>3||n===selected){
+      ctx.shadowColor=n.color;ctx.shadowBlur=n===selected?22:10
+    }
+    ctx.beginPath();ctx.arc(n.px,n.py,n.size+(n===selected?4:0),0,tau);ctx.fill()
+    ctx.shadowBlur=0
+  }
+  ctx.globalAlpha=1
+  const labels=selected?[selected]:domains
+  ctx.font='600 '+(w<600?10:13)+'px system-ui';ctx.textAlign='center'
+  for(let n of labels){
+    let label=n===selected?n.text.slice(0,45):w<600?n.domain:n.text
+    const y=n.py-n.size-11
+    ctx.strokeStyle='#07121f';ctx.lineWidth=5;ctx.strokeText(label,n.px,y)
+    ctx.fillStyle='#f5faff';ctx.fillText(label,n.px,y)
+  }
+}
+function add(tag,text,cls){
+  const el=document.createElement(tag);el.textContent=text
+  if(cls)el.className=cls
+  $('info').append(el);return el
+}
+function jump(n,extra=''){
+  const b=add('button',n.text.slice(0,95)+(n.text.length>95?'…':''),'jump')
+  b.style.borderLeft='3px solid '+n.color
+  const sub=document.createElement('small');sub.textContent=extra||names[n.type]+' · '+n.domain
+  b.append(sub);b.onclick=()=>choose(n)
+}
+function panel(){
+  $('info').replaceChildren()
+  if(selected){
+    const n=selected
+    add('button','← Volver a la lista').onclick=()=>{selected=null;focusSet=null;panX=panY=0;panel();draw()}
+    add('h3',names[n.type]+' · '+n.state.replaceAll('_',' '))
+    add('div',n.id,'meta');add('p',n.text)
+    const source=add('a','Abrir fuente ↗')
+    source.href='https://github.com/anicolas1985/atlas/blob/'+data.revision+'/'+n.path.split('/').map(encodeURIComponent).join('/')+(n.locator.startsWith('L')?'#'+n.locator:'')
+    source.target='_blank';source.rel='noopener'
+    add('div',n.locator,'meta')
+    const list=n.adj.filter(([a])=>focusSet.has(a))
+    add('h3','Conexiones · '+list.length)
+    list.forEach(([a,r,d])=>jump(a,d+' '+r.replaceAll('_',' ')))
+  }else{
+    const query=normalize($('q').value.trim()),type=$('type').value
+    if(query||type){
+      const found=visible.filter(n=>(!type||n.type===type)&&query.split(/\s+/).every(t=>n.search.includes(t)))
+      found.sort((a,b)=>Number(normalize(b.id)===query)-Number(normalize(a.id)===query))
+      focusSet=new Set(found)
+      add('h3',found.length+' resultados')
+      found.forEach(n=>jump(n))
+    }else{
+      focusSet=null
+      add('h2','Dominios')
+      domains.forEach(d=>{
+        const group=visible.filter(n=>n.domain===d.domain)
+        jump(d,group.filter(n=>n.type==='capability').length+' capacidades · '+group.filter(n=>n.type==='pattern').length+' patrones')
+      })
+    }
+  }
+  $('info').parentElement.scrollTop=0
+}
+function choose(n){
+  selected=n;focusSet=new Set([n,...n.adj.map(([a])=>a).filter(a=>full||pilot.has(a.domain))])
+  panX+=w/2-n.px;panY+=h/2-n.py
+  panel();draw()
+}
+function hit(e){
+  let best=12,found
+  for(const n of visible){
+    const dist=Math.hypot(n.px-e.offsetX,n.py-e.offsetY)
+    if(dist<best){best=dist;found=n}
+  }
+  return found
+}
+function magnify(factor,x=w/2,y=h/2){
+  const next=Math.max(.4,Math.min(30,zoom*factor))
+  panX=x-w/2-(x-w/2-panX)*next/zoom;panY=y-h/2-(y-h/2-panY)*next/zoom
+  zoom=next;draw()
+}
+canvas.onwheel=e=>{e.preventDefault();magnify(Math.exp(-e.deltaY*.001),e.offsetX,e.offsetY)}
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,d:0};$('tip').hidden=true}
+canvas.onpointermove=e=>{
+  if(drag){
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+    drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
+    if(three&&!e.shiftKey){yaw+=dx*.008;pitch+=dy*.008}else{panX+=dx;panY+=dy}
+    draw();return
+  }
+  const n=hit(e),tip=$('tip');tip.hidden=!n
+  if(n){tip.textContent=n.text.slice(0,120);tip.style.left=Math.max(0,Math.min(w-275,e.offsetX+10))+'px';tip.style.top=Math.max(0,Math.min(h-150,e.offsetY+12))+'px'}
+}
+canvas.onpointerup=e=>{if(drag&&drag.d<5){const n=hit(e);if(n)choose(n)}drag=null}
+canvas.onpointercancel=()=>drag=null
+canvas.onpointerleave=()=>$('tip').hidden=true
+$('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(1/1.4)
+$('home').onclick=reset
+$('pilot').onclick=()=>{full=false;arrange()};$('full').onclick=()=>{full=true;arrange()}
+function hint(){$('hint').textContent=three?'Arrastrá para girar · Mayús + arrastre para mover · Elegí un nodo':'Arrastrá para mover · Rueda para acercar · Elegí un nodo'}
+$('dim').onclick=()=>{three=!three;$('dim').textContent=three?'Ver en 2D':'Ver en 3D';hint();reset()}
+$('q').oninput=$('type').onchange=()=>{selected=null;panel();draw()}
+w=canvas.clientWidth;h=canvas.clientHeight;arrange();resize();hint()
+new ResizeObserver(resize).observe(canvas)
+</script>
+</html>

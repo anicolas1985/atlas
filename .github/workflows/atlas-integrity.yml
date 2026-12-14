@@ -47,6 +47,8 @@ jobs:
           mkdir -p dist/f02-reports
           cp .atlas/feature-02/derived/graph.json .atlas/feature-02/derived/coverage.json .atlas/feature-02/derived/Dashboard.md .atlas/feature-02/derived/source-index.json dist/f02-reports/
           cp Explorar/Por-ID.md dist/f02-reports/
+          python3 .atlas/feature-02/retrieval/search.py --graph > dist/f02-reports/conocimiento.json
+          python3 .atlas/feature-02/retrieval/viewer.py < dist/f02-reports/conocimiento.json > dist/f02-reports/ATLAS.html
       - name: Upload review reports
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
         with:
