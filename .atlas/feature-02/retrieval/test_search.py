@@ -72,6 +72,23 @@ class SearchTest(unittest.TestCase):
             self.assertEqual(trace["state"], "propuesta_documentada")
             self.assertEqual(len(trace["sources"]), 2)
 
+    def test_banking_layers(self):
+        expected = {
+            ("BAN-03", "se_concreta_en", "LIN-BAN-03"),
+            ("LIN-BAN-03", "orienta_proceso", "PROCESO-BAN-03"),
+            ("LIN-BAN-03", "define_control", "CONTROL-BAN-03"),
+            ("PROCESO-BAN-03", "tiene_procedimiento", "PROCEDIMIENTO-BAN-03"),
+            ("PROCEDIMIENTO-BAN-03", "aplica_control", "CONTROL-BAN-03"),
+            ("CONTROL-BAN-03", "define_parametro", "PARAM-BAN-03-IDEMPOTENCIA"),
+            ("CONTROL-BAN-03", "define_parametro", "PARAM-BAN-03-CONCILIACION"),
+            ("CONTROL-BAN-03", "propone_prueba", "VB-03"),
+            ("VB-03", "requiere_evidencia", "VB-03::EVIDENCIA"),
+        }
+        self.assertLessEqual(expected, self.corpus.edges)
+        for key in ("PARAM-BAN-03-IDEMPOTENCIA", "PARAM-BAN-03-CONCILIACION"):
+            self.assertEqual(self.corpus.nodes[key].state, "pendiente")
+        self.assertEqual(self.corpus.nodes["VB-03"].state, "no_ejecutada")
+
     def test_query_examples(self):
         for query, scope, expected in QUERIES:
             with self.subTest(query=query):
