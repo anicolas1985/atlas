@@ -36,9 +36,9 @@ La indexación generaliza la recuperación documental. Los vínculos de gobierno
 
 ## Explorador interactivo
 
-[Vista previa](../../../Explorar/ATLAS.png) · [Descargar la muestra con el catálogo completo](../../../Explorar/ATLAS.html)
+[Vista previa](../../../Explorar/ATLAS.png) · [Descargar el catálogo interactivo](../../../Explorar/ATLAS.html)
 
-Descargá el archivo HTML desde GitHub y abrilo localmente. La muestra inicial reúne Gobierno y Riesgo, Identidades y Accesos, Product Security y DevSecOps, Protección de Datos y Respuesta a Incidentes. Seleccioná **Todos** para incluir los demás dominios. Los colores representan dominios y la ubicación agrupa los elementos por capacidad. El modo 3D suma profundidad a esa distribución. Las líneas corresponden a relaciones del índice. El plano semántico PCA se exporta por separado.
+Descargá el archivo HTML desde GitHub y abrilo localmente. El visor abre los 13 dominios en 3D. El botón **5 dominios** reúne Gobierno y Riesgo, Identidades y Accesos, Product Security y DevSecOps, Protección de Datos y Respuesta a Incidentes. Seleccioná **Todos** para incluir los demás dominios. Los colores representan dominios y la ubicación agrupa los elementos por capacidad. El modo 3D suma profundidad a esa distribución. Las líneas corresponden a relaciones del índice. El plano semántico PCA se exporta por separado.
 
 Buscá por texto o ID, elegí un resultado y seguí las conexiones en el panel. Las flechas muestran el sentido de la relación. Cada fuente apunta a la revisión indicada al pie. Para una demostración, buscá BAN-03, seguí la prueba VB-03 y abrí su evidencia esperada.
 
@@ -48,3 +48,10 @@ El HTML de Explorar es una captura autónoma. Cada ejecución de integridad gene
 set -o pipefail
 python3 .atlas/feature-02/retrieval/search.py --graph | python3 .atlas/feature-02/retrieval/viewer.py > Explorar/ATLAS.html
 ```
+
+
+### Integridad del visor
+
+El empaquetador comprueba las huellas SHA-256 de las fuentes locales, sus líneas o punteros JSON, las relaciones y los estados de las propuestas. Las pruebas verifican que el archivo distribuido refleje los datos y la plantilla actuales. Al modificar el catálogo, confirmá primero los cambios de las fuentes en Git para obtener una revisión citable y regenerá el HTML con el comando anterior. Revisá la captura al cambiar la presentación.
+
+En los artefactos de la ejecución de GitHub, verificá los archivos descargados desde la carpeta del informe con `sha256sum -c SHA256SUMS`. El manifiesto permite detectar cambios en los archivos desde su generación.

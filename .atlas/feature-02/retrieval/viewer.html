@@ -25,7 +25,7 @@ footer{border-top:1px solid #25354a}
 @media(max-width:800px){main{display:block;height:auto}section{height:58dvh}aside{border:0}header,footer{padding:12px}nav{gap:6px}button{font-size:13px}#stats{font-size:11px}}
 </style>
 <header><div class="row"><strong>ATLAS</strong><small>Explorador de conocimiento</small></div>
-<nav><button id="pilot" class="on">5 dominios</button><button id="full">Todos los dominios</button><button id="dim">Ver en 3D</button></nav></header>
+<nav><button id="pilot" class="on">5 dominios</button><button id="full">Todos los dominios</button><button id="dim">Ver en 2D</button></nav></header>
 <main><section><canvas aria-label="Grafo de ATLAS"></canvas><div id="stats" class="meta"></div>
 <div id="controls" class="row"><button id="minus" aria-label="Alejar">−</button><button id="plus" aria-label="Acercar">+</button><button id="home">Centrar</button></div><div id="tip" hidden></div></section>
 <aside><input type="search" id="q" aria-label="Buscar" placeholder="Buscar tema o ID · BAN-03">
@@ -50,7 +50,7 @@ const edges=data.edges.map(([a,r,b])=>{
 })
 for(let t of new Set(nodes.map(n=>n.type))) $('type').add(new Option(names[t]||t,t))
 $('revision').textContent='Fuente · '+data.revision.slice(0,8)
-let full=false,three=false,visible,links,domains,selected,zoom,panX,panY,yaw,pitch,w,h,scale,drag,focusSet
+let full=true,three=true,visible,links,domains,selected,zoom,panX,panY,yaw,pitch,w,h,scale,drag,focusSet
 const tau=2*Math.PI
 function arrange(){
   visible=nodes.filter(n=>full||pilot.has(n.domain))
@@ -58,6 +58,7 @@ function arrange(){
   links=edges.filter(([a,b])=>set.has(a)&&set.has(b))
   domains=visible.filter(n=>n.type==='domain').sort((a,b)=>a.domain.localeCompare(b.domain))
   const rows=full?[4,5,4]:[2,3]
+  while(rows.reduce((a,b)=>a+b,0)<domains.length)rows.push(4)
   const gap=full?255:380
   let index=0
   rows.forEach((count,row)=>{
@@ -66,7 +67,7 @@ function arrange(){
       if(!dom)continue
       dom.x=(col-(count-1)/2)*gap
       dom.y=(row-(rows.length-1)/2)*gap*.89
-      dom.z=0
+      dom.z=75*Math.sin(index*2.3)
       const group=visible.filter(n=>n.domain===dom.domain&&n!==dom)
       const caps=group.filter(n=>n.type==='capability')
       const buckets=new Map(caps.map(c=>[c.path.split('/')[1],[]]))
@@ -82,17 +83,17 @@ function arrange(){
         const radius=gap*.255
         const x=dom.x+Math.cos(angle)*radius,y=dom.y+Math.sin(angle)*radius
         const cap=caps.find(c=>c.path.split('/')[1]===branch)
-        if(cap)Object.assign(cap,{x,y,z:Math.cos(angle)*55})
+        if(cap)Object.assign(cap,{x,y,z:dom.z+Math.cos(angle)*55})
         children.sort((a,b)=>Number(b.type==='pattern')-Number(a.type==='pattern'))
         children.forEach((n,j)=>{
           const a=j*2.39996+angle,r=gap*.168*Math.sqrt((j+1)/children.length)
-          Object.assign(n,{x:x+r*Math.cos(a),y:y+r*Math.sin(a),z:Math.cos(angle)*55+Math.sin(j*9.15)*48})
+          Object.assign(n,{x:x+r*Math.cos(a),y:y+r*Math.sin(a),z:dom.z+Math.cos(angle)*55+Math.sin(j*9.15)*48})
         })
       }
     }
   })
   for(let n of visible){
-    n.color=palette[Number(n.domain)-1]
+    n.color=palette[(Number(n.domain)-1)%palette.length]
     n.radius=({domain:9,capability:4.5,pattern:3.8})[n.type]||1.65
   }
   $('stats').textContent=domains.length+' dominios · '+visible.length.toLocaleString('es-AR')+' nodos · '+links.length.toLocaleString('es-AR')+' relaciones'
@@ -101,7 +102,7 @@ function arrange(){
   reset()
 }
 function reset(){
-  zoom=1;panX=panY=0;yaw=three?.25:0;pitch=three?.5:0
+  zoom=1;panX=panY=0;yaw=three?.16:0;pitch=three?.33:0
   selected=null;focusSet=null;$('q').value='';$('type').value=''
   panel();draw()
 }
@@ -146,7 +147,7 @@ function draw(){
   const labels=selected?[selected]:domains
   ctx.font='600 '+(w<600?10:13)+'px system-ui';ctx.textAlign='center'
   for(let n of labels){
-    let label=n===selected?n.text.slice(0,45):w<600?n.domain:n.text
+    let label=n===selected?n.text.slice(0,45):w<700?n.domain:n.text
     const y=n.py-n.size-11
     ctx.strokeStyle='#07121f';ctx.lineWidth=5;ctx.strokeText(label,n.px,y)
     ctx.fillStyle='#f5faff';ctx.fillText(label,n.px,y)
@@ -198,14 +199,14 @@ function panel(){
 }
 function choose(n){
   selected=n;focusSet=new Set([n,...n.adj.map(([a])=>a).filter(a=>full||pilot.has(a.domain))])
-  panX+=w/2-n.px;panY+=h/2-n.py
+  project(n);panX+=w/2-n.px;panY+=h/2-n.py
   panel();draw()
 }
 function hit(e){
   let best=12,found
   for(const n of visible){
     const dist=Math.hypot(n.px-e.offsetX,n.py-e.offsetY)
-    if(dist<best){best=dist;found=n}
+    if(dist<best&&(!focusSet||focusSet.has(n))){best=dist;found=n}
   }
   return found
 }
@@ -220,7 +221,13 @@ canvas.onpointermove=e=>{
   if(drag){
     const dx=e.clientX-drag.x,dy=e.clientY-drag.y
     drag.x=e.clientX;drag.y=e.clientY;drag.d+=Math.abs(dx)+Math.abs(dy)
-    if(three&&!e.shiftKey){yaw+=dx*.008;pitch+=dy*.008}else{panX+=dx;panY+=dy}
+    if(three&&!e.shiftKey){
+      yaw+=dx*.008;pitch+=dy*.008
+      if(selected){
+        project(selected)
+        panX+=w/2-selected.px;panY+=h/2-selected.py
+      }
+    }else{panX+=dx;panY+=dy}
     draw();return
   }
   const n=hit(e),tip=$('tip');tip.hidden=!n
@@ -233,7 +240,12 @@ $('plus').onclick=()=>magnify(1.4);$('minus').onclick=()=>magnify(1/1.4)
 $('home').onclick=reset
 $('pilot').onclick=()=>{full=false;arrange()};$('full').onclick=()=>{full=true;arrange()}
 function hint(){$('hint').textContent=three?'Arrastrá para girar · Mayús + arrastre para mover · Elegí un nodo':'Arrastrá para mover · Rueda para acercar · Elegí un nodo'}
-$('dim').onclick=()=>{three=!three;$('dim').textContent=three?'Ver en 2D':'Ver en 3D';hint();reset()}
+$('dim').onclick=()=>{three=!three
+  $('dim').textContent=three?'Ver en 2D':'Ver en 3D'
+  yaw=three?.16:0;pitch=three?.33:0
+  panX=panY=0
+  hint();draw()
+  if(selected)choose(selected)}
 $('q').oninput=$('type').onchange=()=>{selected=null;panel();draw()}
 w=canvas.clientWidth;h=canvas.clientHeight;arrange();resize();hint()
 new ResizeObserver(resize).observe(canvas)
