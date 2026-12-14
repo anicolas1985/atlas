@@ -55,3 +55,12 @@ python3 .atlas/feature-02/retrieval/search.py --graph | python3 .atlas/feature-0
 El empaquetador comprueba las huellas SHA-256 de las fuentes locales, sus líneas o punteros JSON, las relaciones y los estados de las propuestas. Las pruebas verifican que el archivo distribuido refleje los datos y la plantilla actuales. Al modificar el catálogo, confirmá primero los cambios de las fuentes en Git para obtener una revisión citable y regenerá el HTML con el comando anterior. Revisá la captura al cambiar la presentación.
 
 En los artefactos de la ejecución de GitHub, verificá los archivos descargados desde la carpeta del informe con `sha256sum -c SHA256SUMS`. El manifiesto permite detectar cambios en los archivos desde su generación.
+
+
+## Relaciones entre dominios
+
+El [registro de relaciones](relaciones-transversales.json) documenta cómo se complementan patrones de distintos dominios. Cada propuesta guarda el motivo y un extracto de alcance o control por patrón. La construcción exige una coincidencia única de cada extracto y resuelve archivo, línea y huella. Si cambia un extracto, revisá la propuesta antes de actualizarla.
+
+En el visor, los enlaces transversales propuestos aparecen punteados. Al seleccionar un extremo, el panel muestra la justificación y las dos fuentes. MCP devuelve esos mismos datos como `traceability` al recorrer una conexión. Para probarlo, partí de `PAT-07-API-REST-OAUTH-JWT` y buscá sus conexiones con autorización por objeto en Identidades y acceso a datos parametrizado en Protección de Datos.
+
+[Guía de exportación y ADR](../../../Explorar/GraphRAG/README.md).

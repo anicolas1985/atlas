@@ -1,6 +1,5 @@
 """Genera una nube 3D autónoma a partir de los embeddings locales de ATLAS."""
 import argparse
-from dataclasses import asdict
 import json
 from pathlib import Path
 import subprocess
@@ -25,8 +24,7 @@ def render_cloud(cache_dir):
     variance = float(np.square(centered @ basis.T).sum() / np.square(centered).sum())
     graph = {
         "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=search.ROOT, text=True).strip(),
-        "nodes": [asdict(node) for node in nodes],
-        "edges": sorted(corpus.edges),
+        **search.graph_data(corpus),
         "points": {node.id: point.round(4).tolist() for node, point in zip(nodes, coordinates, strict=True)},
     }
     html = viewer.render(graph)

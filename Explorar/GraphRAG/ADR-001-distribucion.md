@@ -16,7 +16,7 @@ Distribuir también un [HTML autónomo](../ATLAS-multivista.html) con los datos 
 
 GitHub Actions genera y empaqueta los Parquet. GraphRAG Visualizer los dibuja después de que el usuario los carga. El HTML de ATLAS incorpora los datos y dibuja las vistas directamente en el navegador. Su vista semántica proyecta los embeddings existentes en tres dimensiones mediante PCA. Los colores indican dominios y las líneas representan las relaciones del catálogo.
 
-La captura del HTML se actualiza regenerándola cuando cambian las fuentes o los embeddings. Desde la raíz de ATLAS, con las dependencias del modo semántico instaladas y la caché del modelo disponible:
+En el repositorio privado, cada ejecución exitosa publica el HTML, su ZIP y el manifiesto SHA-256 en el artefacto **ATLAS-Visor-Multivista**. Se usa la misma revisión que para los Parquet. La captura del repositorio se puede regenerar cuando cambian las fuentes. Desde la raíz de ATLAS, con las dependencias del modo semántico instaladas y la caché del modelo disponible:
 
 ```bash
 python3 .atlas/feature-02/retrieval/semantic_cloud.py --cache /ruta/a/cache-atlas > Explorar/ATLAS-multivista.html

@@ -1,5 +1,4 @@
 """Controles de integridad del explorador distribuido."""
-from dataclasses import asdict
 import json
 import re
 import unittest
@@ -13,8 +12,7 @@ class ViewerTest(unittest.TestCase):
         corpus = search.build()
         self.graph = {
             "revision": "0" * 40,
-            "nodes": [asdict(n) for n in corpus.nodes.values()],
-            "edges": sorted(corpus.edges),
+            **search.graph_data(corpus),
         }
 
     def test_snapshot_matches_sources_and_template(self):

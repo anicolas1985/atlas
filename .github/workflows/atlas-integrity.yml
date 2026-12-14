@@ -78,6 +78,27 @@ jobs:
           path: dist/atlas-graphrag/
           retention-days: 7
           if-no-files-found: error
+      - name: Build private multiview HTML
+        if: github.event.repository.private == true
+        env:
+          OPENBLAS_NUM_THREADS: '2'
+        run: |
+          python3 -m venv /tmp/atlas-semantic-env
+          /tmp/atlas-semantic-env/bin/pip install --disable-pip-version-check -r .atlas/feature-02/retrieval/requirements.txt
+          mkdir -p dist/atlas-multivista
+          /tmp/atlas-semantic-env/bin/python .atlas/feature-02/retrieval/semantic_cloud.py --cache /tmp/atlas-embeddings > dist/atlas-multivista/ATLAS-multivista.html
+          cd dist/atlas-multivista
+          zip ATLAS-multivista.zip ATLAS-multivista.html
+          sha256sum ATLAS-multivista.html ATLAS-multivista.zip > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Upload private multiview HTML
+        if: github.event.repository.private == true
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
+        with:
+          name: ATLAS-Visor-Multivista
+          path: dist/atlas-multivista/
+          retention-days: 7
+          if-no-files-found: error
       - name: Build HTML review export
         run: |
           python3 -m venv /tmp/atlas-export-env

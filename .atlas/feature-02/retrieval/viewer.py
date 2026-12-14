@@ -8,6 +8,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 RELATIONS = {
+    "complementa": ({"pattern"}, "pattern"),
     "contains": ({"domain"}, "capability"),
     "realizes": ({"capability"}, "pattern"),
     "documenta_flujo": ({"pattern"}, "flujo"),
@@ -62,6 +63,7 @@ def validate(graph):
 
     seen = set()
     incoming = Counter()
+    hierarchy = Counter()
     outgoing = defaultdict(set)
     for a, relation, b in graph["edges"]:
         edge = a, relation, b
@@ -72,11 +74,13 @@ def validate(graph):
         if nodes[a]["type"] not in origin or nodes[b]["type"] != target:
             raise ValueError(f"Tipos incompatibles: {edge}")
         incoming[b] += 1
+        if relation in ("contains", "realizes"):
+            hierarchy[b] += 1
         outgoing[a].add(relation)
     for key, node in nodes.items():
         if node["type"] not in ("domain", "politica") and not incoming[key]:
             raise ValueError(f"Nodo huérfano: {key}")
-        if node["type"] in ("capability", "pattern") and incoming[key] != 1:
+        if node["type"] in ("capability", "pattern") and hierarchy[key] != 1:
             raise ValueError(f"Jerarquía ambigua: {key}")
         if node["type"] in ("criterio", "prueba") and "requiere_evidencia" not in outgoing[key]:
             raise ValueError(f"Falta evidencia esperada para {key}")

@@ -50,6 +50,28 @@ class SearchTest(unittest.TestCase):
         ]:
             self.assertIn(edge,graph)
 
+    def test_cross_domain_coverage_and_provenance(self):
+        graph = self.corpus
+        connected = {}
+        for source, _, target in graph.cross_links:
+            a, b = (graph.nodes[key].path[:2] for key in (source, target))
+            connected.setdefault(a, set()).add(b)
+            connected.setdefault(b, set()).add(a)
+        self.assertEqual(set(connected), {n.path[:2] for n in self.nodes if n.type == "domain"})
+        reached = {"07"}
+        while True:
+            expanded = reached.union(*(connected[key] for key in reached))
+            if expanded == reached:
+                break
+            reached = expanded
+        self.assertEqual(reached, set(connected))
+        relevant = {item["fragment"]["id"]: item for item in graph.neighbors([REST], 1, 24)}
+        for target in ("PAT-04-AUTORIZACION-POR-OBJETO-Y-TENANT",
+                       "PAT-08-ROLES-SEPARADOS-Y-CONSULTAS-PARAMETRIZADAS"):
+            trace = relevant[target]["traceability"]
+            self.assertEqual(trace["state"], "propuesta_documentada")
+            self.assertEqual(len(trace["sources"]), 2)
+
     def test_query_examples(self):
         for query, scope, expected in QUERIES:
             with self.subTest(query=query):

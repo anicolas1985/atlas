@@ -43,10 +43,12 @@ const pilot=new Set(['01','04','07','08','12'])
 const normalize=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
 const nodes=data.nodes.map(n=>({...n,domain:n.path.slice(0,2),adj:[],search:normalize(n.id+' '+n.text)}))
 const byId=new Map(nodes.map(n=>[n.id,n]))
+const traceability=new Map((data.cross_links||[]).map(entry=>[JSON.stringify(entry.edge),entry]))
 const edges=data.edges.map(([a,r,b])=>{
   let u=byId.get(a),v=byId.get(b)
-  u.adj.push([v,r,'→']);v.adj.push([u,r,'←'])
-  return [u,v]
+  const trace=traceability.get(JSON.stringify([a,r,b]))
+  u.adj.push([v,r,'→',trace]);v.adj.push([u,r,'←',trace])
+  return [u,v,trace]
 })
 for(let t of new Set(nodes.map(n=>n.type))) $('type').add(new Option(names[t]||t,t))
 $('revision').textContent='Fuente · '+data.revision.slice(0,8)
@@ -126,12 +128,14 @@ function draw(){
   ctx.clearRect(0,0,w,h)
   for(const n of visible)project(n)
   ctx.lineWidth=.75
-  for(const [a,b] of links){
+  for(const [a,b,trace] of links){
     const hot=selected===a||selected===b
     ctx.strokeStyle=hot?'#e1fbff':a.color
     ctx.globalAlpha=hot?.85:selected?.035:a.domain===b.domain?.23:.4
+    ctx.setLineDash(trace?[3,3]:[])
     ctx.beginPath();ctx.moveTo(a.px,a.py);ctx.lineTo(b.px,b.py);ctx.stroke()
   }
+  ctx.setLineDash([])
   if(three)visible.sort((a,b)=>a.depth-b.depth)
   for(const n of visible){
     const lit=focusSet?focusSet.has(n):true
@@ -177,7 +181,20 @@ function panel(){
     add('div',n.locator,'meta')
     const list=n.adj.filter(([a])=>focusSet.has(a))
     add('h3','Conexiones · '+list.length)
-    list.forEach(([a,r,d])=>jump(a,d+' '+r.replaceAll('_',' ')))
+    const related=list.filter(([, , , trace])=>trace)
+    if(related.length)add('h3','Entre dominios · Propuestas documentadas')
+    for(const [other,relation,direction,trace] of related){
+      jump(other,direction+' '+relation)
+      add('p',trace.reason,'meta')
+      for(const ref of trace.sources){
+        const link=add('a',ref.id+' · '+ref.locator)
+        link.href='https://github.com/anicolas1985/atlas/blob/'+data.revision+'/'+ref.path.split('/').map(encodeURIComponent).join('/')+'#'+ref.locator
+        link.target='_blank';link.rel='noopener';link.style.display='block'
+      }
+    }
+    const internal=list.filter(([, , , trace])=>!trace)
+    if(internal.length&&related.length)add('h3','Otras conexiones')
+    internal.forEach(([a,r,d])=>jump(a,d+' '+r.replaceAll('_',' ')))
   }else{
     const query=normalize($('q').value.trim()),type=$('type').value
     if(query||type){
