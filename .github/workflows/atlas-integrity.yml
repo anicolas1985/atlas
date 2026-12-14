@@ -9,6 +9,7 @@ on:
       - '**/*.json'
       - '**/*.yaml'
       - 'Explorar/ATLAS.html'
+      - 'Explorar/GraphRAG/**'
       - '.atlas/feature-02/**'
       - '.github/workflows/atlas-integrity.yml'
   pull_request:
@@ -59,6 +60,22 @@ jobs:
         with:
           name: ATLAS-F02-reports
           path: dist/f02-reports/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Export GraphRAG Parquet
+        if: github.event.repository.private == true
+        run: |
+          python3 -m venv /tmp/atlas-parquet-env
+          /tmp/atlas-parquet-env/bin/pip install --disable-pip-version-check -r .atlas/feature-02/retrieval/requirements-parquet.txt
+          /tmp/atlas-parquet-env/bin/python .atlas/feature-02/retrieval/export_parquet.py dist/atlas-graphrag < dist/f02-reports/conocimiento.json
+          cd dist/atlas-graphrag
+          sha256sum -c SHA256SUMS
+      - name: Upload private GraphRAG Parquet
+        if: github.event.repository.private == true
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0, Node 24
+        with:
+          name: ATLAS-GraphRAG-Parquet
+          path: dist/atlas-graphrag/
           retention-days: 7
           if-no-files-found: error
       - name: Build HTML review export

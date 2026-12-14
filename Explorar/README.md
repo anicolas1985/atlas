@@ -5,6 +5,8 @@
 [Inicio](../README.md)
 # Explorar ATLAS
 
+[Ver ATLAS en GraphRAG Visualizer](GraphRAG/README.md)
+
 | Perspectiva | Acceso disponible |
 |---|---|
 | Dominio | [13 dominios](../README.md#explorar-por-dominio) |
