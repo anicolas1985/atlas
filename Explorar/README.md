@@ -1,5 +1,7 @@
 ![ATLAS · Arquitectura de seguridad](../.atlas/visual/hero.svg)
 
+[Cómo usar ATLAS como servidor MCP en Codex](MCP.md)
+
 [Inicio](../README.md)
 # Explorar ATLAS
 
