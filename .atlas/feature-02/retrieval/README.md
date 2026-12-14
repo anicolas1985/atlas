@@ -33,3 +33,18 @@ python3 -m venv .venv
 ## Alcance
 
 La indexación generaliza la recuperación documental. Los vínculos de gobierno detallados corresponden al piloto de APIs. La similitud y los enlaces son pistas de recuperación. Revisar la fuente y distinguir expectativa de resultado observado. El registro empírico, la aprobación de la política y la validación regulatoria requieren evidencia y autoridades de la entidad. Los comandos no ejecutan pruebas contra servicios.
+
+## Explorador interactivo
+
+[Vista previa](../../../Explorar/ATLAS.png) · [Descargar la muestra con el catálogo completo](../../../Explorar/ATLAS.html)
+
+Descargá el archivo HTML desde GitHub y abrilo localmente. La muestra inicial reúne Gobierno y Riesgo, Identidades y Accesos, Product Security y DevSecOps, Protección de Datos y Respuesta a Incidentes. Seleccioná **Todos** para incluir los demás dominios. Los colores representan dominios y la ubicación agrupa los elementos por capacidad. El modo 3D suma profundidad a esa distribución. Las líneas corresponden a relaciones del índice. El plano semántico PCA se exporta por separado.
+
+Buscá por texto o ID, elegí un resultado y seguí las conexiones en el panel. Las flechas muestran el sentido de la relación. Cada fuente apunta a la revisión indicada al pie. Para una demostración, buscá BAN-03, seguí la prueba VB-03 y abrí su evidencia esperada.
+
+El HTML de Explorar es una captura autónoma. Cada ejecución de integridad genera una copia actualizada y su JSON en el artefacto ATLAS-F02-reports. El archivo contiene documentación del repositorio y debe conservar los mismos permisos de acceso. Para regenerar desde una revisión local limpia, ejecutá desde la raíz en Bash.
+
+```bash
+set -o pipefail
+python3 .atlas/feature-02/retrieval/search.py --graph | python3 .atlas/feature-02/retrieval/viewer.py > Explorar/ATLAS.html
+```

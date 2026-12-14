@@ -13,7 +13,7 @@ SAE · En Construcción · Biblioteca privada de referencia
 
 ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de seguridad en una biblioteca navegable, versionada y trazable. Su contenido orienta el diseño; no constituye normativa autónoma.
 
-[Consultar ATLAS con un agente o una skill](.atlas/feature-02/retrieval/README.md)
+[Explorar el grafo en 2D y 3D](Explorar/ATLAS.html) · [Vista previa](Explorar/ATLAS.png) · [Consultar ATLAS con un agente o una skill](.atlas/feature-02/retrieval/README.md)
 
 ## Estado de la biblioteca
 
