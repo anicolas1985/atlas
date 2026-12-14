@@ -1,5 +1,7 @@
 # ATLAS en GraphRAG Visualizer
 
+[Decisión de distribución privada](ADR-001-distribucion.md) · [HTML multivista para celular](../ATLAS-multivista.html)
+
 El repositorio privado conserva una captura del grafo con su [revisión fuente](revision.json) y su [manifiesto SHA-256](SHA256SUMS). Las ejecuciones del workflow **ATLAS F02 - Integrity** regeneran el artefacto privado **ATLAS-GraphRAG-Parquet** a partir de los datos de la revisión ejecutada. El artefacto se conserva siete días.
 
 Podés obtener los Parquet de dos formas.
