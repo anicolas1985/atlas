@@ -80,14 +80,18 @@ jobs:
           retention-days: 7
           if-no-files-found: error
       - name: Build private multiview HTML
+        timeout-minutes: 6
         if: github.event.repository.private == true
         env:
           OPENBLAS_NUM_THREADS: '2'
+          HF_HUB_DOWNLOAD_TIMEOUT: '30'
         run: |
-          python3 -m venv /tmp/atlas-semantic-env
-          /tmp/atlas-semantic-env/bin/pip install --disable-pip-version-check -r .atlas/feature-02/retrieval/requirements.txt
           mkdir -p dist/atlas-multivista
-          /tmp/atlas-semantic-env/bin/python .atlas/feature-02/retrieval/semantic_cloud.py --cache /tmp/atlas-embeddings > dist/atlas-multivista/ATLAS-multivista.html
+          if ! python3 .atlas/feature-02/retrieval/semantic_cloud.py --reuse Explorar/ATLAS-multivista.html > dist/atlas-multivista/ATLAS-multivista.html; then
+            python3 -m venv /tmp/atlas-semantic-env
+            /tmp/atlas-semantic-env/bin/pip install --disable-pip-version-check -r .atlas/feature-02/retrieval/requirements.txt
+            /tmp/atlas-semantic-env/bin/python .atlas/feature-02/retrieval/semantic_cloud.py --cache /tmp/atlas-embeddings > dist/atlas-multivista/ATLAS-multivista.html
+          fi
           cd dist/atlas-multivista
           zip ATLAS-multivista.zip ATLAS-multivista.html
           sha256sum ATLAS-multivista.html ATLAS-multivista.zip > SHA256SUMS

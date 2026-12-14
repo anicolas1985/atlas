@@ -1,19 +1,38 @@
 """Genera una nube 3D autónoma a partir de los embeddings locales de ATLAS."""
 import argparse
+import hashlib
 import json
+import math
+import re
 from pathlib import Path
 import subprocess
 import sys
-
-import numpy as np
 
 import search
 import viewer
 
 
-def render_cloud(cache_dir):
-    corpus = search.build()
-    nodes = list(corpus.nodes.values())
+def project(nodes, cache_dir, snapshot):
+    key = hashlib.sha256(json.dumps(
+        [search.MODEL, "pca-3-v1", [(node.id, node.text) for node in nodes]],
+        ensure_ascii=False,
+    ).encode()).hexdigest()
+    if snapshot:
+        match = re.search(r'id="graph">(.*?)</script>', snapshot.read_text(encoding="utf8"))
+        saved = json.loads(match[1]) if match else {}
+        projection = saved.get("semantic_projection", {})
+        points = saved.get("points", {})
+        variance = projection.get("variance", -1)
+        if (projection.get("input_sha256") == key and set(points) == {n.id for n in nodes}
+                and 0 <= variance <= 1
+                and all(len(coordinates) == 3 and all(math.isfinite(x) for x in coordinates)
+                        for coordinates in points.values())):
+            return points, projection
+    if cache_dir is None:
+        raise SystemExit("Los textos cambiaron. Regenerá la proyección con --cache.")
+
+    import numpy as np
+
     _, matrix = search.embeddings(nodes, cache_dir)
     centered = matrix - matrix.mean(axis=0)
     _, _, components = np.linalg.svd(centered, full_matrices=False)
@@ -22,10 +41,19 @@ def render_cloud(cache_dir):
     coordinates = centered @ basis.T
     coordinates *= 410 / np.max(np.abs(coordinates))
     variance = float(np.square(centered @ basis.T).sum() / np.square(centered).sum())
+    points = {node.id: point.round(4).tolist() for node, point in zip(nodes, coordinates, strict=True)}
+    return points, {"input_sha256": key, "variance": variance}
+
+
+def render_cloud(cache_dir, snapshot=None):
+    corpus = search.build()
+    points, projection = project(list(corpus.nodes.values()), cache_dir, snapshot)
+    variance = projection["variance"]
     graph = {
         "revision": subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=search.ROOT, text=True).strip(),
         **search.graph_data(corpus),
-        "points": {node.id: point.round(4).tolist() for node, point in zip(nodes, coordinates, strict=True)},
+        "points": points,
+        "semantic_projection": projection,
     }
     html = viewer.render(graph)
     html = html.replace('Explorador de conocimiento', 'Visor de conocimiento')
@@ -94,5 +122,7 @@ def render_cloud(cache_dir):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--cache", type=Path, required=True)
-    sys.stdout.buffer.write(render_cloud(parser.parse_args().cache).encode("utf8"))
+    parser.add_argument("--cache", type=Path)
+    parser.add_argument("--reuse", type=Path, help="Captura con coordenadas para el mismo corpus")
+    args = parser.parse_args()
+    sys.stdout.buffer.write(render_cloud(args.cache, args.reuse).encode("utf8"))
