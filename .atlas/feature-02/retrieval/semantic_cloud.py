@@ -61,7 +61,7 @@ def render_cloud(cache_dir, snapshot=None):
 <select id="layout"><option value="dominios">Dominios</option><option value="capas">Capas</option>
 <option value="semantica">Nube semántica</option><option value="radial">Radial por relaciones</option></select>
 """)
-    html = html.replace("<aside>", '<aside><p id="layout-help" class="meta"></p>')
+    html = html.replace("<aside>", '<aside><p id="layout-help" class="meta"></p><button id="bank-example" hidden>Ensayar BAN-03</button>')
     html = html.replace('w=canvas.clientWidth;h=canvas.clientHeight;arrange()',
                         Path(__file__).with_name("layouts.js").read_text(encoding="utf8")
                         + '\nw=canvas.clientWidth;h=canvas.clientHeight;arrange()')
@@ -97,7 +97,8 @@ def render_cloud(cache_dir, snapshot=None):
     if(node.px<0||node.py<0||node.px>w||node.py>h)continue
     const compactId=node.id.split('::').at(-1)
     const text=node.text.length>38?node.text.slice(0,37)+'…':node.text
-    const title=compactId.length<=16?compactId+' · '+text:text
+    const label=compactId.length<=16?compactId+' · '+text:text
+    const title=layout==='capas'?(layerNames[levels[node.type]]+' · '+label):label
     const width=Math.min(w-12,ctx.measureText(title).width+16),height=25
     const x=Math.min(w-width-6,Math.max(6,node.px-width/2))
     let y=Math.min(h-height-6,Math.max(42,node.py-node.size-height-8))

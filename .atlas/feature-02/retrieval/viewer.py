@@ -8,15 +8,19 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[3]
 RELATIONS = {
+    "orienta_proceso": ({"lineamiento"}, "proceso"),
+    "define_control": ({"lineamiento"}, "control"),
+    "tiene_procedimiento": ({"proceso"}, "procedimiento"),
+    "aplica_control": ({"procedimiento"}, "control"),
     "complementa": ({"pattern"}, "pattern"),
     "contains": ({"domain"}, "capability"),
     "realizes": ({"capability"}, "pattern"),
     "documenta_flujo": ({"pattern"}, "flujo"),
     "modela_amenaza": ({"flujo"}, "amenaza"),
-    "define_parametro": ({"pattern"}, "parametro"),
+    "define_parametro": ({"pattern", "control"}, "parametro"),
     "referencia_parametro": ({"amenaza"}, "parametro"),
     "referencia_caso": ({"amenaza", "parametro", "criterio"}, "prueba"),
-    "propone_prueba": ({"pattern", "requisito"}, "prueba"),
+    "propone_prueba": ({"pattern", "requisito", "control"}, "prueba"),
     "requiere_evidencia": ({"prueba", "criterio"}, "evidencia_esperada"),
     "declara": ({"politica"}, "requisito"),
     "se_amplia_con": ({"requisito"}, "requisito"),

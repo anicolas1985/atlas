@@ -8,6 +8,8 @@
 
 ## Gobierno y adopción del piloto
 
+[Capas de gobierno y ejecución de BAN-03](Capas-BAN-03.md)
+
 [Política](../../01.%20Gobierno%20y%20Riesgo/Pol%C3%ADticas/POL-APP-001.md) · [Lineamiento](Lineamiento.md) · [Estándar](Estandar.md) · [Arquitectura](Arquitectura.md) · [Ingeniería](Ingenier%C3%ADa.md) · [Trazabilidad](Trazabilidad.md) · [Validación bancaria](Validacion-Bancaria.md) · [Excepciones](Excepciones.md)
 
 Los documentos de gobierno están en revisión. Para evaluar una API, seleccioná los patrones aplicables y registrá los resultados en la matriz de trazabilidad.

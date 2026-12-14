@@ -198,6 +198,23 @@ def add_governance(c):
         c.link(case, "requiere_evidencia", case+"::EVIDENCIA")
 
 
+def add_banking_layers(c):
+    path = API + "Capas-BAN-03.md"
+    for number, line in enumerate(c.source(path)[0].splitlines(), start=1):
+        if not line.startswith("| "):
+            continue
+        columns = [text.strip() for text in line.strip("|").split("|")]
+        if not re.fullmatch(r"[A-Z][A-Z0-9-]+", columns[0]):
+            continue
+        if len(columns) == 5:
+            key, kind, title, description, state = columns
+            c.add(key, kind, label_text(title, description), path, f"L{number}", state)
+        elif len(columns) == 3:
+            c.link(*columns)
+        else:
+            raise ValueError(f"Fila inválida en {path}:{number}")
+
+
 def add_cross_links(c):
     path = ".atlas/feature-02/retrieval/relaciones-transversales.json"
     for row in c.read(path):
@@ -247,6 +264,7 @@ def build(root=ROOT):
         if entity["type"] == "pattern":
             add_pattern(c, key, entity["path"].removesuffix("README.md"))
     add_governance(c)
+    add_banking_layers(c)
     add_cross_links(c)
     c.check()
     return c

@@ -38,7 +38,7 @@ La indexación generaliza la recuperación documental. Los vínculos de gobierno
 
 [Vista previa](../../../Explorar/ATLAS.png) · [Descargar el catálogo interactivo](../../../Explorar/ATLAS.html)
 
-Descargá el archivo HTML desde GitHub y abrilo localmente. El visor abre los 13 dominios en 3D. El botón **5 dominios** reúne Gobierno y Riesgo, Identidades y Accesos, Product Security y DevSecOps, Protección de Datos y Respuesta a Incidentes. Seleccioná **Todos** para incluir los demás dominios. Los colores representan dominios y la ubicación agrupa los elementos por capacidad. El modo 3D suma profundidad a esa distribución. Las líneas corresponden a relaciones del índice. El plano semántico PCA se exporta por separado.
+Descargá el archivo HTML desde GitHub y abrilo localmente. El visor abre los 13 dominios en 3D. Los colores representan dominios y la ubicación agrupa los elementos por capacidad. El modo 3D suma profundidad a esa distribución. Las líneas corresponden a relaciones del índice. El plano semántico PCA se exporta por separado.
 
 Buscá por texto o ID, elegí un resultado y seguí las conexiones en el panel. Las flechas muestran el sentido de la relación. Cada fuente apunta a la revisión indicada al pie. Para una demostración, buscá BAN-03, seguí la prueba VB-03 y abrí su evidencia esperada.
 
@@ -64,3 +64,8 @@ El [registro de relaciones](relaciones-transversales.json) documenta cómo se co
 En el visor, los enlaces transversales propuestos aparecen punteados. Al seleccionar un extremo, el panel muestra la justificación y las dos fuentes. MCP devuelve esos mismos datos como `traceability` al recorrer una conexión. Para probarlo, partí de `PAT-07-API-REST-OAUTH-JWT` y buscá sus conexiones con autorización por objeto en Identidades y acceso a datos parametrizado en Protección de Datos.
 
 [Guía de exportación y ADR](../../../Explorar/GraphRAG/README.md).
+
+
+### Capas de gobierno y ejecución
+
+En **Capas**, elegí **Ensayar BAN-03** para recorrer política, lineamiento, proceso, procedimiento, control, parametría y verificación. El catálogo y los nodos de diseño conservan su referencia en una franja adicional. La [ficha del ensayo](../../../07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Capas-BAN-03.md) documenta los artefactos propuestos y deja pendientes los valores de parametría.
