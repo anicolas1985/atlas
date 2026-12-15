@@ -3,6 +3,8 @@
 [ATLAS](../../README.md) / [Identidades y Accesos](../README.md)
 # Gestión de Secretos
 
+[Matrices RACI del ciclo de vida y respuesta ante exposición](RACI.md)
+
 Reducir la persistencia, dispersión y exposición de credenciales mediante identidades verificables, autorización granular y un ciclo de vida administrado.
 
 ```mermaid
