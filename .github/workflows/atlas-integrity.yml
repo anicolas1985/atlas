@@ -3,11 +3,11 @@ on:
   push:
     branches:
       - main
-      - SAE-En-Construccion
     paths:
       - '**/*.md'
       - '**/*.json'
       - '**/*.yaml'
+      - '**/*.py'
       - 'Explorar/ATLAS.html'
       - 'Explorar/GraphRAG/**'
       - '.atlas/feature-02/**'
@@ -37,6 +37,12 @@ jobs:
           python3 .atlas/feature-02/test_f02.py
           python3 .atlas/feature-02/retrieval/test_search.py
           python3 .atlas/feature-02/retrieval/test_viewer.py
+      - name: Run pattern policy tests
+        run: |
+          find . -name test_politica.py -not -path './.git/*' -print0 | sort -z | while IFS= read -r -d '' f; do
+            echo "== $f"
+            (cd "$(dirname "$f")" && python3 "$(basename "$f")") || exit 1
+          done
       - name: Check OSCAL export
         run: |
           python3 .atlas/oscal/build_oscal.py --check

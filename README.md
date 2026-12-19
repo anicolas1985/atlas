@@ -82,7 +82,7 @@ ATLAS reúne arquitectura, capacidades, patrones y artefactos de ingeniería de 
 | Dominios | 13 dominios y 90 fichas de capacidades de referencia; no representan cobertura técnica completa. |
 | Ingeniería | 90 escenarios con fundamentos técnicos identificados; revisión detallada y validación empírica pendientes. |
 | Fuentes | Material OSA preservado; consolidación y revisión pendientes. |
-| Mantenimiento | Feature 02 incorporado parcialmente; ejecución de CI no confirmada. |
+| Mantenimiento | Feature 02 incorporado parcialmente; el CI de integridad pasa en `main` (auditoría F02, OSCAL y pruebas de política de los patrones). |
 | Publicación | SAE En Construcción; sin promoción a otras audiencias. |
 
 <details>
