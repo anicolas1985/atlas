@@ -14,12 +14,16 @@
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Metadatos y rangos privados",
+          "nombre": "Host fuera de la lista",
           "enlace": "Validacion.md#v03"
         },
         {
           "nombre": "DNS rebinding",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Dirección resuelta en rango bloqueado",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -33,12 +37,12 @@
       ],
       "pruebas": [
         {
-          "nombre": "Salida directa",
-          "enlace": "Validacion.md#v10"
+          "nombre": "Redirección hacia destino interno",
+          "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Redirecciones",
-          "enlace": "Validacion.md#v04"
+          "nombre": "Salida directa",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -56,7 +60,7 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Respuesta excesiva",
+          "nombre": "Respuesta excesiva o lenta",
           "enlace": "Validacion.md#v06"
         },
         {
@@ -92,6 +96,10 @@
         {
           "nombre": "Telemetría sin secretos",
           "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Evento de salida completo",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -104,70 +112,108 @@
       "fundamento": [
         {
           "marco": "OWASP API Security 2023",
-          "clausula": "API7:2023 Server Side Request Forgery; contrastada con el texto fuente de OWASP",
+          "clausula": "API7:2023 Server Side Request Forgery, «How To Prevent»: «Whenever possible, use allow lists of: … URL schemes and ports». La lista de esquemas es de esta cláusula; que solo se admita https sale de API10, «Ensure all API interactions happen over a secure communication channel (TLS)» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API10:2023 Unsafe Consumption of APIs: «Ensure all API interactions happen over a secure communication channel (TLS)» y la API es vulnerable si «Interacts with other APIs over an unencrypted channel» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
       "recomendado": "solo https; rechazar file, gopher, ftp y similares",
-      "riesgo_laxo": "Esquemas no web leen archivos locales o hablan con servicios internos.",
-      "riesgo_estricto": "Un tercero que solo ofrece http no se puede usar."
+      "riesgo_laxo": "El servidor lee archivos locales o habla otros protocolos con el destino, o envía datos sin cifrar.",
+      "riesgo_estricto": "Un tercero que solo ofrece http no se puede integrar; se resuelve con el proveedor, no relajando el valor."
     },
     {
       "nombre": "Hosts permitidos",
       "valor": "lista explícita",
       "componente": "Validador de destinos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API7:2023 Server Side Request Forgery, «How To Prevent»: «Whenever possible, use allow lists of: Remote origins users are expected to download resources from»; la cláusula pide lista de orígenes, no dice quién la mantiene ni cada cuánto se revisa (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, SSRF Prevention",
+          "clausula": "Caso 1 (la aplicación solo envía a aplicaciones identificadas y de confianza): construir una lista con los dominios de cada aplicación, normalizar a minúsculas ASCII y comparar por igualdad exacta, sin coincidencia por subcadena ni sufijo; «Domain allowlisting alone does not prevent DNS rebinding» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "lista de hosts con dueño y revisión; preferible a una lista de bloqueo",
-      "riesgo_laxo": "Una lista amplia o un dominio controlado por el atacante reabre el SSRF.",
-      "riesgo_estricto": "Cada tercero nuevo requiere una revisión."
+      "recomendado": "lista de hosts con dueño y revisión, comparación exacta; preferible a una lista de bloqueo",
+      "riesgo_laxo": "Un host fuera de lo previsto, incluido uno público, recibe peticiones del servidor.",
+      "riesgo_estricto": "Cada integración nueva exige un cambio revisado de la lista."
     },
     {
       "nombre": "Rangos bloqueados",
-      "valor": "privados, loopback y metadatos",
+      "valor": "privados, loopback, enlace local y metadatos",
       "componente": "Validador de destinos",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, SSRF Prevention",
+          "clausula": "«Deny-list (Last Resort)»: «Deny-lists are bypass-prone. Prefer allow-lists. When unavoidable, block these minimum ranges», con 127.0.0.0/8, 0.0.0.0/8, ::1/128, 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 169.254.0.0/16, fc00::/7, fe80::/10, 224.0.0.0/4, ff00::/8, ::ffff:0:0/96 y 64:ff9b::/96 entre otros; hay que normalizar las direcciones IPv4 mapeadas antes de comparar (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        },
+        {
           "marco": "IETF RFC 1918",
-          "clausula": "rangos de direcciones privadas (sin contrastar la sección)",
+          "clausula": "Sección 3: IANA reservó los bloques 10.0.0.0/8, 172.16.0.0/12 y 192.168.0.0/16 como espacio de direcciones privado. Solo respalda esos tres rangos (contrastada con el texto del RFC, leído el 2026-12-22)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc1918.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
-      "prueba": "V03",
-      "recomendado": "bloquear los rangos privados, loopback y 169.254.0.0/16 (metadatos de la nube)",
-      "riesgo_laxo": "Se alcanzan servicios internos y credenciales de la nube.",
-      "riesgo_estricto": "Un servicio interno legítimo requiere una excepción explícita."
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "bloquear la lista mínima de la hoja de SSRF, tanto en IPv4 como en IPv6, sobre las direcciones a las que resuelve el host",
+      "riesgo_laxo": "Un host permitido cuyo DNS apunta a una dirección interna da acceso a la red interna o a los metadatos de la nube.",
+      "riesgo_estricto": "Una integración legítima con un servicio en una dirección privada queda bloqueada y exige una excepción explícita y revisada."
     },
     {
       "nombre": "IP fijada",
       "valor": "activa",
       "componente": "Validador de destinos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, SSRF Prevention",
+          "clausula": "Caso 1: «Validate the resolved destination IP addresses against the application's permitted networks, then ensure the HTTP client connects only to validated addresses. A second, unchecked DNS lookup between validation and connection can bypass these checks»; y propone un cliente que conecta a la IP validada conservando el nombre original en Host, SNI y verificación del certificado (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "usar la IP validada para la petición, no volver a resolver",
-      "riesgo_laxo": "DNS rebinding cambia el destino entre la validación y el uso.",
-      "riesgo_estricto": "Interfiere con CDN y destinos con muchas IP; se comprueba por petición."
+      "recomendado": "conectar solo a la IP validada, conservando el nombre original para Host, SNI y certificado",
+      "riesgo_laxo": "Una segunda resolución devuelve una dirección interna y el servidor conecta a ella.",
+      "riesgo_estricto": "Conservar el nombre original en TLS exige un cliente que lo permita."
     },
     {
       "nombre": "Redirecciones",
       "valor": "no se siguen",
       "componente": "Proxy de salida",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API7:2023 Server Side Request Forgery, «How To Prevent»: «Disable HTTP redirections» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API10:2023 Unsafe Consumption of APIs: «Maintain an allowlist of well-known locations integrated APIs may redirect yours to: do not blindly follow redirects»; la API es vulnerable si «Blindly follows redirections». API10 admite redirecciones a ubicaciones de una lista; el valor del patrón (no seguir ninguna) es el de API7 y más estricto (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "no seguir redirecciones, o revalidar cada destino",
-      "riesgo_laxo": "Una redirección lleva a un destino interno ya validado como externo.",
-      "riesgo_estricto": "Rompe integraciones que dependen de redirecciones."
+      "recomendado": "no seguir redirecciones; si una integración las necesita, solo hacia una lista de ubicaciones y revalidando el destino completo",
+      "riesgo_laxo": "Un tercero comprometido redirige la petición, con sus datos, a un destino interno o del atacante.",
+      "riesgo_estricto": "Un tercero que redirige legítimamente (cambio de dominio) falla hasta actualizar la integración."
     },
     {
       "nombre": "Salida por proxy",
@@ -176,39 +222,56 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "SC-7 Boundary Protection: pide supervisar y controlar las comunicaciones en las interfaces externas gestionadas del sistema y conectarse a redes externas solo a través de interfaces gestionadas. SC-7(5) pide denegar por defecto y permitir por excepción el tráfico, entrante y saliente. Ninguno habla de proxies de salida: es una forma de interfaz gestionada elegida por el patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API7:2023 Server Side Request Forgery, «How To Prevent»: «Isolate the resource fetching mechanism in your network: usually these features are aimed to retrieve remote resources and not internal ones» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V10",
-      "recomendado": "toda salida pasa por un proxy; la red no permite salida directa",
-      "riesgo_laxo": "Una petición evita los controles y llega a cualquier destino.",
-      "riesgo_estricto": "El proxy es un punto único que hay que dimensionar."
+      "recomendado": "toda salida pasa por un proxy; la red deniega por defecto la salida directa",
+      "riesgo_laxo": "Un fallo del validador deja salir al servidor directamente a la red interna o a Internet.",
+      "riesgo_estricto": "Un proxy único es punto de falla y cuello de botella; se compensa con disponibilidad propia."
     },
     {
       "nombre": "Timeout de salida",
       "valor": "3000 ms",
       "componente": "Servicio de aplicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API10:2023 Unsafe Consumption of APIs: la API es vulnerable si «Does not implement timeouts for interactions with third-party services». OWASP no da ningún valor (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "corto; fijado por el tiempo esperado del tercero (criterio de ingeniería)",
-      "riesgo_laxo": "Un tercero lento retiene conexiones y agota la capacidad.",
-      "riesgo_estricto": "Un timeout muy corto corta respuestas legítimas."
+      "riesgo_laxo": "Un tercero lento retiene conexiones y agota los recursos del servidor.",
+      "riesgo_estricto": "Un tiempo demasiado corto rechaza respuestas legítimas de un tercero lento."
     },
     {
       "nombre": "Tamaño máximo de respuesta",
       "valor": "1 MiB",
       "componente": "Servicio de aplicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API10:2023 Unsafe Consumption of APIs: la API es vulnerable si «Does not limit the number of resources available to process third-party services responses». La cláusula habla de recursos para procesar respuestas, no de bytes; OWASP no da ningún valor (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "límite acorde con el tamaño esperado (criterio de ingeniería)",
-      "riesgo_laxo": "Una respuesta enorme agota memoria o disco.",
+      "riesgo_laxo": "Una respuesta enorme agota la memoria o el disco del servidor.",
       "riesgo_estricto": "Un límite bajo rechaza respuestas legítimas grandes."
     },
     {
@@ -218,40 +281,80 @@
       "fundamento": [
         {
           "marco": "OWASP API Security 2023",
-          "clausula": "API10:2023 Unsafe Consumption of APIs; contrastada con el texto fuente de OWASP",
+          "clausula": "API10:2023 Unsafe Consumption of APIs: «Always validate and properly sanitize data received from integrated APIs before using it», y la API es vulnerable si «Does not properly validate and sanitize data gathered from other APIs prior to processing it or passing it to downstream components» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xaa-unsafe-consumption-of-apis/"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API7:2023 Server Side Request Forgery, «How To Prevent»: «Do not send raw responses to clients» y «Validate and sanitize all client-supplied input data»; la segunda se refiere a lo que envía el cliente (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa7-server-side-request-forgery/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V07",
       "recomendado": "validar contra el esquema esperado y rechazar campos desconocidos",
-      "riesgo_laxo": "Datos manipulados del tercero llegan a la lógica y a la base.",
-      "riesgo_estricto": "Un cambio del tercero rompe la integración hasta actualizar el esquema."
+      "riesgo_laxo": "Datos manipulados por el tercero llegan a una base de datos o al usuario.",
+      "riesgo_estricto": "Un tercero que agrega campos legítimos rompe la integración hasta actualizar el esquema."
     },
     {
       "nombre": "Almacenamiento de credenciales",
       "valor": "almacén de secretos",
       "componente": "Almacén de secretos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5(7) No Embedded Unencrypted Static Authenticators: pide asegurar que los autenticadores estáticos sin cifrar no estén embebidos en aplicaciones ni en otras formas de almacenamiento estático (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "Introducción y 2.2 «Centralize and Standardize»: se necesita centralizar el almacenamiento, el suministro, la auditoría, la rotación y la gestión de secretos, y evitar los secretos incrustados en el código fuente y en archivos de configuración. 2.4 pide automatizar el suministro y la rotación. La hoja no fija ningún plazo de rotación (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V08",
       "recomendado": "credenciales de terceros en un almacén, con rotación; nunca en el código",
-      "riesgo_laxo": "Una credencial filtrada permite operar contra el tercero.",
-      "riesgo_estricto": "Dependencia del almacén para cada salida."
+      "riesgo_laxo": "Una credencial del tercero queda en el repositorio o en la configuración y se filtra.",
+      "riesgo_estricto": "El almacén pasa a ser dependencia crítica de cada llamada; se compensa con alta disponibilidad (la hoja también lo advierte)."
     },
     {
       "nombre": "Datos excluidos de la telemetría",
       "valor": "credenciales y cuerpo de respuesta",
       "componente": "Telemetría y SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados. La hoja no nombra el cuerpo de la respuesta de un tercero, dice «usually» y el patrón lo exige siempre (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V09",
       "recomendado": "nunca registrar credenciales ni el cuerpo de la respuesta del tercero",
-      "riesgo_laxo": "El SIEM guarda credenciales y datos del tercero.",
-      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y destino."
+      "riesgo_laxo": "La telemetría guarda secretos o contenido del tercero y se convierte en otra fuente de fuga.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con identificadores y referencias."
+    },
+    {
+      "nombre": "Campos del evento de salida",
+      "valor": "marca de tiempo, request_id, host de destino, estado, decisión, motivo y versión de política",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3 Content of Audit Records: el registro debe establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de sujetos u objetos asociados. Los campos del patrón cubren cuándo, destino, resultado y motivo; request_id y versión de política son criterio del patrón y AU-3 no los nombra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada salida, permitida o denegada, deja un evento con los siete campos",
+      "riesgo_laxo": "No se puede atribuir ni reconstruir una salida a un destino.",
+      "riesgo_estricto": "Más volumen de telemetría; se acota con retención."
     }
   ]
 }
