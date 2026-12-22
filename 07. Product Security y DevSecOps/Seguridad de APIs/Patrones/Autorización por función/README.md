@@ -11,7 +11,7 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 5 de la ola 1); revisión independiente: pendiente; sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 5 de la ola 1); revisión independiente aprobada (v3, 2026-12-22; [revisión](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-031103-review.md)); sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Autorización por ruta y método, separación de rutas administrativas, reautenticación para operaciones sensibles y límites a flujos de negocio |

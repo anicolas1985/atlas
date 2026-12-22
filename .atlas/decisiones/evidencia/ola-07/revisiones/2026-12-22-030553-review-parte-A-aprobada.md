@@ -1,6 +1,6 @@
 # Revisión independiente v2 de la tanda 4 (dominio 07): extracto aprobado
 
-Extracto de la revisión `2026-12-22-030553-review.md`. Se copia solo la parte A (v2 de la tanda 4: Pull request protegido, Prueba reproducible de autorización de objeto y Evaluación de política con excepciones acotadas, commits 15f4d76, 5cf89ca, 7ad1ed9 y b59c454). La parte B (tanda 5) tuvo veredicto NEEDS_CHANGES y no se incluye; el archivo completo se copiará cuando la revisión global quede APPROVED.
+Extracto de la revisión `2026-12-22-030553-review.md`. Se copia solo la parte A (v2 de la tanda 4: Pull request protegido, Prueba reproducible de autorización de objeto y Evaluación de política con excepciones acotadas, commits 15f4d76, 5cf89ca, 7ad1ed9 y b59c454). La parte B (tanda 5) tuvo veredicto NEEDS_CHANGES y no se incluye; el archivo completo, con la parte B y su veredicto NEEDS_CHANGES, está en `2026-12-22-030553-review.md` de esta carpeta; la v3 aprobada está en `2026-12-22-031103-review.md`.
 
 **Verdict (parte A, v2 de la tanda 4)**: APPROVED
 
