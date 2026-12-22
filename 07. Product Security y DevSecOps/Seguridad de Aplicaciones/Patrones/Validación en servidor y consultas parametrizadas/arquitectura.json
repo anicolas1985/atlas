@@ -90,6 +90,15 @@
             "Codificación según contexto"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un cuerpo enorme o muy anidado agota el analizador antes de que el esquema lo rechace",
+          "mitigacion": "Límites de tamaño y anidamiento antes de analizar",
+          "parametros": [
+            "Límites antes del análisis"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -104,7 +113,8 @@
       "campos": "campos, tipos, longitudes",
       "validacion": "Se rechaza lo que no cumple el esquema",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro del Backend de aplicación: no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. Que una entrada eluda el esquema se analiza en F01 (V01 y V08)."
     },
     {
       "id": "F06",
@@ -116,7 +126,8 @@
       "campos": "plantilla, parámetros",
       "validacion": "Los valores nunca se concatenan",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro del Backend de aplicación: no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. La inyección por concatenación se analiza en F02 (V02)."
     },
     {
       "id": "F02",
@@ -160,7 +171,18 @@
       "campos": "rol, operación",
       "validacion": "El rol no puede alterar el esquema",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El rol de la aplicación puede alterar el esquema y convierte una inyección en un cambio estructural",
+          "mitigacion": "Rol de base de datos mínimo, sin permisos de definición de datos",
+          "parametros": [
+            "Rol de base de datos mínimo"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -178,9 +200,10 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
+            "Detalle de errores",
             "Datos excluidos del registro"
           ],
-          "caso": "V05"
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -214,6 +237,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un valor del usuario con saltos de línea o delimitadores falsifica entradas del registro",
+          "mitigacion": "Formato estructurado y valores escapados y acotados",
+          "parametros": [
+            "Neutralización de datos del usuario en el registro"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false

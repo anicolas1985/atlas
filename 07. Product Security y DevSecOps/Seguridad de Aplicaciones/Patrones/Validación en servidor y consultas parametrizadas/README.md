@@ -11,11 +11,11 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente; sin revisión humana ni independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Validación de entrada, consultas parametrizadas, rol mínimo de base de datos y codificación de salida |
-| Fuera de alcance | Autenticación, gestión de sesión y validación de archivos |
+| Alcance | Validación de entrada, consultas parametrizadas, rol mínimo de base de datos, codificación de salida, errores genéricos y registro sin datos del usuario sin neutralizar |
+| Fuera de alcance | Autenticación, gestión de sesión, autorización por objeto o por tenant (ver [API REST](../../../Seguridad%20de%20APIs/Patrones/API%20REST/README.md)) y validación de archivos |
 
 ## Aplicabilidad
 
@@ -176,7 +176,8 @@ flowchart LR
   direction TB
   sp1[" "]:::sep
   c1_1["Esquema por lista permitida"]:::ctl
-  sp1 ~~~ c1_1
+  c1_2["Límites antes del análisis"]:::ctl
+  sp1 ~~~ c1_1 ~~~ c1_2
  end
  subgraph S2["2 · Consultar"]
   direction TB
@@ -189,13 +190,15 @@ flowchart LR
   direction TB
   sp3[" "]:::sep
   c3_1["Codificación según contexto"]:::ctl
-  sp3 ~~~ c3_1
+  c3_2["Detalle de errores"]:::ctl
+  sp3 ~~~ c3_1 ~~~ c3_2
  end
  subgraph S4["4 · Registrar"]
   direction TB
   sp4[" "]:::sep
   c4_1["Datos excluidos del registro"]:::ctl
-  sp4 ~~~ c4_1
+  c4_2["Neutralización de datos del usuario en el registro"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2
  end
  S1 --> S2 --> S3 --> S4
  style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
@@ -205,10 +208,13 @@ flowchart LR
  classDef ctl fill:#ffffff,stroke:#007EA7,color:#003459
  classDef sep fill:none,stroke:none,color:none
  click c1_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c1_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v08" "Abrir en el repositorio" _blank
  click c2_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v02" "Abrir en el repositorio" _blank
  click c2_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v03" "Abrir en el repositorio" _blank
  click c3_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click c3_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v06" "Abrir en el repositorio" _blank
  click c4_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click c4_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v07" "Abrir en el repositorio" _blank
 ```
 
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
@@ -223,14 +229,19 @@ flowchart LR
   g1_2["Respuesta que interpreta datos como código"]:::amen
   g1_3["Inyección SQL por concatenación"]:::amen
   g1_4["Rol de aplicación con más permisos de los necesarios"]:::amen
-  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+  g1_5["Un cuerpo enorme o muy anidado agota el analizador antes de que el esquema lo rechace"]:::amen
+  g1_6["La respuesta revela por qué falló la validación"]:::amen
+  g1_7["Un valor del usuario con saltos de línea o delimitadores falsifica entradas del registro"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6 ~~~ g1_7
  end
  subgraph G2["Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)"]
   direction TB
   gsp2[" "]:::sep
   g2_1["NIST SP 800-53 Rev.5 · SI-10"]:::fund
   g2_2["NIST SP 800-53 Rev.5 · AC-6"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2
+  g2_3["NIST SP 800-53 Rev.5 · SI-11 y AU-3"]:::fund
+  g2_4["OWASP Cheat Sheet Series · Input Validation, Query Parameterization, XSS Prevention, Error Handling y Logging"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -240,8 +251,13 @@ flowchart LR
  click g1_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v04" "Abrir en el repositorio" _blank
  click g1_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v02" "Abrir en el repositorio" _blank
  click g1_4 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v08" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g1_7 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/Validacion.md#v07" "Abrir en el repositorio" _blank
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20Aplicaciones/Patrones/Validaci%C3%B3n%20en%20servidor%20y%20consultas%20parametrizadas/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Validar** — _¿Solo entra lo esperado?_<br>Si falla: entradas que alteran la lógica.
@@ -255,14 +271,17 @@ flowchart LR
 | Etapa | Control | Dónde se define o se prueba |
 |---|---|---|
 | 1 · Validar | Esquema por lista permitida | [Validacion.md#v01](Validacion.md#v01) |
+|  | Límites antes del análisis | [Validacion.md#v08](Validacion.md#v08) |
 | 2 · Consultar | Consultas parametrizadas | [Validacion.md#v02](Validacion.md#v02) |
 |  | Rol de base de datos mínimo | [Validacion.md#v03](Validacion.md#v03) |
 | 3 · Responder | Codificación según contexto | [Validacion.md#v04](Validacion.md#v04) |
+|  | Detalle de errores | [Validacion.md#v06](Validacion.md#v06) |
 | 4 · Registrar | Datos excluidos del registro | [Validacion.md#v05](Validacion.md#v05) |
+|  | Neutralización de datos del usuario en el registro | [Validacion.md#v07](Validacion.md#v07) |
 
-**Riesgos cubiertos:** [Entrada con caracteres especiales que altera la consulta o la página](Validacion.md#v01) · [Respuesta que interpreta datos como código](Validacion.md#v04) · [Inyección SQL por concatenación](Validacion.md#v02) · [Rol de aplicación con más permisos de los necesarios](Validacion.md#v03)
+**Riesgos cubiertos:** [Entrada con caracteres especiales que altera la consulta o la página](Validacion.md#v01) · [Respuesta que interpreta datos como código](Validacion.md#v04) · [Inyección SQL por concatenación](Validacion.md#v02) · [Rol de aplicación con más permisos de los necesarios](Validacion.md#v03) · [Un cuerpo enorme o muy anidado agota el analizador antes de que el esquema lo rechace](Validacion.md#v08) · [La respuesta revela por qué falló la validación](Validacion.md#v06) · [Un valor del usuario con saltos de línea o delimitadores falsifica entradas del registro](Validacion.md#v07)
 
-**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · SI-10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto):** [NIST SP 800-53 Rev.5 · SI-10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-11 y AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP Cheat Sheet Series · Input Validation, Query Parameterization, XSS Prevention, Error Handling y Logging](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->
@@ -276,12 +295,26 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 |---|---|---|---|---|---|---|
 | F01 | T · Manipulación | Entrada con caracteres especiales que altera la consulta o la página | Validación por lista permitida y salida codificada | Esquema por lista permitida | [V01](Validacion.md#v01) | guía manual, no ejecutado |
 | F01 | T · Manipulación | Respuesta que interpreta datos como código | Codificación según el contexto de salida | Codificación según contexto | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F01 | D · Denegación de servicio | Un cuerpo enorme o muy anidado agota el analizador antes de que el esquema lo rechace | Límites de tamaño y anidamiento antes de analizar | Límites antes del análisis | [V08](Validacion.md#v08) | guía manual, no ejecutado |
 | F02 | T · Manipulación | Inyección SQL por concatenación | Consultas parametrizadas | Consultas parametrizadas | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F02 | E · Elevación de privilegios | Rol de aplicación con más permisos de los necesarios | Rol de base de datos mínimo | Rol de base de datos mínimo | [V03](Validacion.md#v03) | guía manual, no ejecutado |
-| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F07 | E · Elevación de privilegios | El rol de la aplicación puede alterar el esquema y convierte una inyección en un cambio estructural | Rol de base de datos mínimo, sin permisos de definición de datos | Rol de base de datos mínimo | [V03](Validacion.md#v03) | guía manual, no ejecutado |
+| F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Detalle de errores; Datos excluidos del registro | [V06](Validacion.md#v06) | guía manual, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V05](Validacion.md#v05) | guía manual, no ejecutado |
+| F04 | T · Manipulación | Un valor del usuario con saltos de línea o delimitadores falsifica entradas del registro | Formato estructurado y valores escapados y acotados | Neutralización de datos del usuario en el registro | [V07](Validacion.md#v07) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
+
+### Flujos sin análisis STRIDE
+
+Dos flujos no tienen fila STRIDE a propósito (decisión [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md)). Quedan como riesgo residual visible y `medir_profundidad.py` los sigue contando como brecha.
+
+| Flujo | Razón |
+|---|---|
+| F05 · validar contra el esquema | Ocurre dentro del Backend de aplicación: no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. Que una entrada eluda el esquema se analiza en F01 (V01 y V08). |
+| F06 · construir consulta parametrizada | Ocurre dentro del Backend de aplicación: no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. La inyección por concatenación se analiza en F02 (V02). |
+
+La misma razón consta en el campo `sin_stride` de cada flujo en [`arquitectura.json`](arquitectura.json).
 
 ## Detalle de interfaces y datos
 
@@ -314,11 +347,14 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Esquema por lista permitida | `lista permitida` | Backend de aplicación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10: Information Input Validation | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
-| Consultas parametrizadas | `siempre` | Backend de aplicación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10: Information Input Validation | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
-| Rol de base de datos mínimo | `solo lo necesario` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: Least Privilege | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
-| Codificación según contexto | `contextual` | Backend de aplicación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10: Information Input Validation | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
-| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: contenido de los registros de auditoría | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
+| Esquema por lista permitida | `lista permitida` | Backend de aplicación | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) · Input Validation Cheat Sheet, «Allowlist vs Denylist»: «Define what the application accepts and reject values outside those rules.»; «Common Pitfalls»: «Validate on the server even when the browser checks the same fields. Client-side validation is bypassable; use it for immediate feedback.»; las reglas por campo (tipo, formato, mínimos y máximos, longitud de cadenas, campos permitidos de un objeto) son las que lista la hoja; contrastada con el texto fuente de OWASP; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10 Information Input Validation (verificar la validez de las entradas; la guía menciona juego de caracteres, longitud, rango numérico y valores aceptables) y SI-10(5) (restringir las entradas a fuentes confiables y formatos aprobados) (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V01 |
+| Consultas parametrizadas | `siempre` | Backend de aplicación | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html) · Query Parameterization Cheat Sheet: «SQL Injection is best prevented through the use of parameterized queries» y «Please ensure that query parameterization is done server-side!»; contrastada con el texto fuente de OWASP; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10 Information Input Validation: la guía describe que construir mensajes estructurados (comandos o consultas) con entradas del atacante sin codificarlas permite inyectar comandos; cubre el objetivo, no fija la técnica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Rol de base de datos mínimo | `solo lo necesario` | Base de datos | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.»; aplicarlo a un rol de base de datos de la aplicación es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Codificación según contexto | `contextual` | Backend de aplicación | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html) · Cross Site Scripting Prevention Cheat Sheet, «XSS Defense Philosophy»: «When inserting data into a context that interprets syntax, use the appropriate context-specific output encoding.» y «Input validation can enforce expected formats, but it does not replace these protections.»; contrastada con el texto fuente de OWASP; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10 Information Input Validation: la guía atribuye a la validación de entrada la prevención de ataques como cross-site scripting, pero el control trata la entrada y no la codificación de la salida; cobertura parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · Logging Cheat Sheet, «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, session identification values, authentication passwords y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP; [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3 Content of Audit Records (el registro establece tipo de evento, cuándo, dónde, fuente, resultado e identidad); respalda los campos que sí se registran, no la exclusión de credenciales; la guía advierte que los registros pueden revelar datos personales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
+| Límites antes del análisis | `antes de analizar la petición` | Backend de aplicación | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html) · Input Validation Cheat Sheet, «Parse Safely, Then Validate»: «Apply request size limits before buffering or parsing input, and configure parser limits such as maximum nesting depth.»; la hoja no fija cifras y el patrón tampoco: las define el dueño según la interfaz; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V08 |
+| Detalle de errores | `genérico al origen` | Backend de aplicación | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-11 Error Handling: «Generate error messages that provide information necessary for corrective actions without revealing information that could be exploited»; la guía cita trazas de pila y detalles de implementación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html) · Error Handling Cheat Sheet, «Objective»: «a generic response is returned by the application but the error details are logged server side for investigation, and not returned to the user»; la hoja habla de errores inesperados y el patrón lo extiende a los fallos de validación; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
+| Neutralización de datos del usuario en el registro | `formato estructurado y valores escapados` | Registro protegido | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · Logging Cheat Sheet, «Event collection»: «Perform sanitization on all event data to prevent log injection attacks e.g. carriage return (CR), line feed (LF) and delimiter characters (and optionally to remove sensitive data)»; «Attacks on Logs»: «Do not use unstructured text log formats.», «Instead, use structured log formats, such as JSON.» y «Limit the size of the user input value used to create the log message.»; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
 <!-- /atlas:parametros -->
 
 ### Riesgos asociados a la parametría
@@ -333,6 +369,9 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Rol de base de datos mínimo | `solo lo necesario` | la aplicación usa un rol sin permisos de administración ni acceso a otras tablas | Una inyección con un rol amplio compromete toda la base. | Roles muy estrechos obligan a mantener permisos por funcionalidad. | V03 |
 | Codificación según contexto | `contextual` | codificar la salida según donde se inserta (HTML, atributo, JavaScript, URL) | Datos del usuario se ejecutan como código en el navegador de otros. | Doble codificación rompe la visualización; se codifica una vez, en el punto de salida. | V04 |
 | Datos excluidos del registro | `credenciales y tokens` | el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible | El registro se convierte en otra fuente de secretos. | Menos detalle para investigar; se compensa con referencias a la evidencia. | V05 |
+| Límites antes del análisis | `antes de analizar la petición` | el tamaño del cuerpo y la profundidad de anidamiento se acotan antes de analizar; las cifras las fija el dueño según la interfaz | Un cuerpo enorme o muy anidado agota memoria o CPU antes de que el esquema lo rechace. | Un límite bajo rechaza cargas legítimas grandes; se ajusta por ruta. | V08 |
+| Detalle de errores | `genérico al origen` | ante un fallo de validación o de base, el origen recibe un mensaje genérico con el correlation_id; el motivo detallado va solo al registro | La respuesta revela el esquema, la consulta o rutas internas y ayuda a afinar una inyección. | El cliente legítimo recibe menos pistas y soporte depende del correlation_id para buscar el detalle en el registro. | V06 |
+| Neutralización de datos del usuario en el registro | `formato estructurado y valores escapados` | el registro usa un formato estructurado como JSON; los valores que vienen del usuario se escapan y se acotan en tamaño antes de escribirse | Un valor con saltos de línea crea entradas falsas y confunde la investigación. | Escapar y truncar deforma el valor original; se conserva una referencia a la evidencia. | V07 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -340,16 +379,18 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Backend de aplicación | [Parámetros del componente](config.yaml) | [Esquema por lista permitida](Validacion.md#v01)<br>[Consultas parametrizadas](Validacion.md#v02)<br>[Codificación según contexto](Validacion.md#v04) |
+| Backend de aplicación | [Parámetros del componente](config.yaml) | [Esquema por lista permitida](Validacion.md#v01)<br>[Consultas parametrizadas](Validacion.md#v02)<br>[Codificación según contexto](Validacion.md#v04)<br>[Límites antes del análisis](Validacion.md#v08)<br>[Detalle de errores](Validacion.md#v06) |
 | Base de datos | [Parámetros del componente](config.yaml) | [Rol de base de datos mínimo](Validacion.md#v03) |
-| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v05) |
+| Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v05)<br>[Neutralización de datos del usuario en el registro](Validacion.md#v07) |
 <!-- /atlas:ingenieria -->
 
 ## Scripts de pruebas
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-22: 21 verificaciones pasan. En una copia con seis valores relajados (`schema`, `query`, `errors`, `format`, `limits_before_parse` y `exclude`), seis fallan. |
+
+Los ocho casos de [Validacion.md](Validacion.md) son guías manuales en un laboratorio autorizado. Ninguno se escribió como prueba automática: el patrón no define una interfaz concreta (ruta, esquema ni código de rechazo) contra la cual escribir una petición, y V02, V03, V06 y V08 necesitan observar la base, el registro o el consumo del backend. No se ejecutó nada contra un entorno real.
 
 
 ```bash
@@ -365,9 +406,15 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 
 ## Riesgo residual y límites
 
-- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y OWASP API 2023 con su texto; OWASP API Security no aplica a este patrón, que no es una API.
+- **Autenticación y autorización por objeto o tenant:** F01 dice que el backend las valida, pero este patrón no las trata ni tiene parámetro ni caso para ellas. Las cubre [API REST](../../../Seguridad%20de%20APIs/Patrones/API%20REST/README.md) (Autorización por objeto, Filtro por tenant). Una validación de esquema correcta no impide que un usuario pida el objeto de otro.
+- **Consultas dinámicas:** la hoja de parametrización de OWASP cubre valores. Los nombres de columna o de tabla y el orden no se pueden parametrizar y requieren una lista permitida (criterio de ingeniería, ver el riesgo de «Consultas parametrizadas»). El patrón no tiene caso para eso.
+- **Salida distinta de HTML:** V04 prueba un contexto HTML. Los contextos de atributo, JavaScript y URL de «Codificación según contexto» no tienen caso propio.
+- **Flujos sin análisis STRIDE:** F05 y F06 (ver «Flujos sin análisis STRIDE»).
+- **Cifras de los límites:** el patrón exige que existan límites de tamaño y anidamiento antes de analizar, y no fija números; los define el dueño según la interfaz.
+- **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Siete de los ocho parámetros citan hojas de esa serie. Si no se aprueba, cinco quedan apoyados solo en NIST (parcial en varios) y «Límites antes del análisis» y «Neutralización de datos del usuario en el registro» pasan a hipótesis.
+- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas sigue pendiente.
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
-- **Ejecución:** ninguna prueba se ejecutó.
+- **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
@@ -378,8 +425,11 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 
 ## Estándares y fundamentos técnicos
 
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-10: Information Input Validation. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6: Least Privilege. Existencia y tema contrastados con el catálogo OSCAL 5.2.0.
-- Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SI-10 (con SI-10(5)), AC-6, SI-11 y AU-3. Texto y guía contrastados con el catálogo OSCAL 5.2.0. AU-3 respalda los campos del registro, no la exclusión de credenciales.
+- [OWASP Cheat Sheet Series, Input Validation](https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html): lista permitida, validación en el servidor y límites antes de analizar.
+- [OWASP Cheat Sheet Series, Query Parameterization](https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html): consultas parametrizadas en el servidor.
+- [OWASP Cheat Sheet Series, Cross Site Scripting Prevention](https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html): codificación de salida según el contexto.
+- [OWASP Cheat Sheet Series, Error Handling](https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html) y [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): respuesta genérica, datos excluidos e inyección en el registro.
+- [OSA SP-041](../../../../osa/patterns/sp-041.md) (obsoleto, reemplazado por SP-028): amenaza T-41-005 (inyección SQL, de comandos y XSS por entrada sin validar), con SI-10 como control crítico y SI-15 e SC-08 como complemento. [OSA SP-008](../../../../osa/patterns/sp-008.md): T-WS-001 (inyección SQL y de comandos) y T-WS-002 (XSS). OSA coincide en las amenazas de inyección y XSS; no trata las de errores, registro ni límites de análisis de este patrón. SI-15 (filtrado de la salida) de OSA no se usa como parámetro.
 
-Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.
+Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.

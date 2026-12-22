@@ -20,6 +20,14 @@
         {
           "nombre": "Codificación según contexto",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Límites antes del análisis",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Detalle de errores",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -50,6 +58,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Neutralización de datos del usuario en el registro",
+          "enlace": "Validacion.md#v07"
         }
       ]
     }
@@ -61,8 +73,13 @@
       "componente": "Backend de aplicación",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Input Validation Cheat Sheet, «Allowlist vs Denylist»: «Define what the application accepts and reject values outside those rules.»; «Common Pitfalls»: «Validate on the server even when the browser checks the same fields. Client-side validation is bypassable; use it for immediate feedback.»; las reglas por campo (tipo, formato, mínimos y máximos, longitud de cadenas, campos permitidos de un objeto) son las que lista la hoja; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10 Information Input Validation (verificar la validez de las entradas; la guía menciona juego de caracteres, longitud, rango numérico y valores aceptables) y SI-10(5) (restringir las entradas a fuentes confiables y formatos aprobados) (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -79,8 +96,13 @@
       "componente": "Backend de aplicación",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Query Parameterization Cheat Sheet: «SQL Injection is best prevented through the use of parameterized queries» y «Please ensure that query parameterization is done server-side!»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Query_Parameterization_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10 Information Input Validation: la guía describe que construir mensajes estructurados (comandos o consultas) con entradas del atacante sin codificarlas permite inyectar comandos; cubre el objetivo, no fija la técnica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -98,7 +120,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.»; aplicarlo a un rol de base de datos de la aplicación es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -115,8 +137,13 @@
       "componente": "Backend de aplicación",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Cross Site Scripting Prevention Cheat Sheet, «XSS Defense Philosophy»: «When inserting data into a context that interprets syntax, use the appropriate context-specific output encoding.» y «Input validation can enforce expected formats, but it does not replace these protections.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Cross_Site_Scripting_Prevention_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10 Information Input Validation: la guía atribuye a la validación de entrada la prevención de ataques como cross-site scripting, pero el control trata la entrada y no la codificación de la salida; cobertura parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -133,8 +160,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Logging Cheat Sheet, «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, session identification values, authentication passwords y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records (el registro establece tipo de evento, cuándo, dónde, fuente, resultado e identidad); respalda los campos que sí se registran, no la exclusión de credenciales; la guía advierte que los registros pueden revelar datos personales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -144,6 +176,65 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Límites antes del análisis",
+      "valor": "antes de analizar la petición",
+      "componente": "Backend de aplicación",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Input Validation Cheat Sheet, «Parse Safely, Then Validate»: «Apply request size limits before buffering or parsing input, and configure parser limits such as maximum nesting depth.»; la hoja no fija cifras y el patrón tampoco: las define el dueño según la interfaz; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el tamaño del cuerpo y la profundidad de anidamiento se acotan antes de analizar; las cifras las fija el dueño según la interfaz",
+      "riesgo_laxo": "Un cuerpo enorme o muy anidado agota memoria o CPU antes de que el esquema lo rechace.",
+      "riesgo_estricto": "Un límite bajo rechaza cargas legítimas grandes; se ajusta por ruta."
+    },
+    {
+      "nombre": "Detalle de errores",
+      "valor": "genérico al origen",
+      "componente": "Backend de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11 Error Handling: «Generate error messages that provide information necessary for corrective actions without revealing information that could be exploited»; la guía cita trazas de pila y detalles de implementación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Error Handling Cheat Sheet, «Objective»: «a generic response is returned by the application but the error details are logged server side for investigation, and not returned to the user»; la hoja habla de errores inesperados y el patrón lo extiende a los fallos de validación; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "ante un fallo de validación o de base, el origen recibe un mensaje genérico con el correlation_id; el motivo detallado va solo al registro",
+      "riesgo_laxo": "La respuesta revela el esquema, la consulta o rutas internas y ayuda a afinar una inyección.",
+      "riesgo_estricto": "El cliente legítimo recibe menos pistas y soporte depende del correlation_id para buscar el detalle en el registro."
+    },
+    {
+      "nombre": "Neutralización de datos del usuario en el registro",
+      "valor": "formato estructurado y valores escapados",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Logging Cheat Sheet, «Event collection»: «Perform sanitization on all event data to prevent log injection attacks e.g. carriage return (CR), line feed (LF) and delimiter characters (and optionally to remove sensitive data)»; «Attacks on Logs»: «Do not use unstructured text log formats.», «Instead, use structured log formats, such as JSON.» y «Limit the size of the user input value used to create the log message.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el registro usa un formato estructurado como JSON; los valores que vienen del usuario se escapan y se acotan en tamaño antes de escribirse",
+      "riesgo_laxo": "Un valor con saltos de línea crea entradas falsas y confunde la investigación.",
+      "riesgo_estricto": "Escapar y truncar deforma el valor original; se conserva una referencia a la evidencia."
     }
   ]
 }
