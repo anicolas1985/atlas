@@ -105,7 +105,8 @@
       "campos": "client_id, code_challenge, state, nonce",
       "clasificacion": "🔒 interno",
       "validacion": "El proveedor valida credenciales, MFA y redirect URI exacto",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "La autenticación primaria (OIDC con PKCE y MFA) está fuera del alcance de este patrón y la cubre «Federación OIDC por emisor y cliente» del mismo dominio; este patrón solo parte del token que llega al PEP (F01, V08). Riesgo residual: un fallo en el login no tiene parámetro ni caso aquí."
     },
     {
       "id": "F07",
@@ -117,7 +118,8 @@
       "campos": "access_token (vida corta), id_token",
       "clasificacion": "🔒 confidencial",
       "validacion": "El PEP validará firma, emisor, audiencia y expiración",
-      "confidencial": true
+      "confidencial": true,
+      "sin_stride": "La emisión y la vida del token de acceso pertenecen al proveedor de identidad y al patrón de federación; este patrón no fija su vigencia (decisión abierta de ADR-009) y valida el token recibido en F01 y F09 (V08). Riesgo residual: robo del token en el navegador, que atiende la antigüedad de autenticación (V07) solo en parte."
     },
     {
       "id": "F08",
@@ -130,7 +132,18 @@
       "campos": "device_id, parche, cifrado, EDR activo",
       "clasificacion": "🔒 interno",
       "validacion": "El MDM firma la atestación y fija su vigencia",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un dispositivo se presenta como gestionado con datos que no se pueden autenticar",
+          "mitigacion": "La identidad del dispositivo sale de credenciales de la empresa y la atestación la firma el MDM; no se aceptan identificadores sin autenticar",
+          "parametros": [
+            "Señales de contexto de fuentes autenticadas"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -152,6 +165,15 @@
             "Dispositivo gestionado para recursos sensibles"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un token vencido, emitido para otro destinatario o firmado con otra clave se acepta en el PEP",
+          "mitigacion": "El PEP valida firma, emisor, audiencia y vencimiento antes de consultar al PDP",
+          "parametros": [
+            "Validación del token en el PEP"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -167,7 +189,18 @@
       "campos": "kid, JWKS",
       "clasificacion": "🔒 interno",
       "validacion": "El PEP guarda en caché con expiración y rechaza kid desconocido",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El PEP acepta una clave que no pertenece al emisor (kid desconocido o JWKS de otro origen)",
+          "mitigacion": "Solo se usan las claves publicadas por el emisor configurado; un kid desconocido se rechaza",
+          "parametros": [
+            "Validación del token en el PEP"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -183,11 +216,20 @@
         {
           "categoria": "T",
           "amenaza": "El cliente manipula las señales de contexto",
-          "mitigacion": "Señales obtenidas de fuentes confiables, no del cliente",
+          "mitigacion": "Las señales salen de fuentes autenticadas (MDM, motor de riesgo); lo que declara el cliente se ignora",
           "parametros": [
-            "Señal ausente: denegar"
+            "Señales de contexto de fuentes autenticadas"
           ],
-          "caso": "V04"
+          "caso": "V10"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una sesión robada y antigua accede a un recurso sensible sin volver a autenticarse",
+          "mitigacion": "Para recursos sensibles se exige una autenticación más reciente que el máximo",
+          "parametros": [
+            "Antigüedad máxima de la autenticación"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -213,6 +255,15 @@
             "Modo de fallo en recursos sensibles"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se acepta una atestación de postura vencida o reutilizada",
+          "mitigacion": "El PDP descarta atestaciones que superan la vigencia máxima",
+          "parametros": [
+            "Vigencia máxima de la atestación de postura"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -228,7 +279,18 @@
       "campos": "subject, ip, geografía, nivel de riesgo",
       "clasificacion": "🔒 interno",
       "validacion": "El PDP trata la ausencia de señal como riesgo, no como permiso",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una cuenta con credenciales robadas opera con un patrón anómalo y sigue accediendo",
+          "mitigacion": "Se bloquea el acceso cuando el motor de riesgo reporta riesgo alto",
+          "parametros": [
+            "Bloqueo por riesgo alto"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F11",
@@ -240,7 +302,8 @@
       "campos": "decision, reason_code, vigencia, policy_version",
       "clasificacion": "🔒 interno",
       "validacion": "El PEP aplica solo decisiones vigentes y no cacheadas más allá de su vigencia",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "PDP y PEP están en la misma zona «Plano de control de acceso», así que el flujo no cruza un límite de confianza; la reutilización de una decisión vencida se analiza en F04 (V05). Riesgo residual: la manipulación de la decisión entre PDP y PEP no tiene parámetro ni caso, y «Decisión firmada» queda como descripción de la interfaz sin prueba."
     },
     {
       "id": "F04",
@@ -284,7 +347,18 @@
       "campos": "identidad delegada, consulta parametrizada",
       "clasificacion": "🔒 interno",
       "validacion": "El backend aplica mínimo privilegio sobre la identidad recibida",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La aplicación consulta los datos con una identidad propia más amplia que la de la persona",
+          "mitigacion": "La consulta lleva la identidad delegada y el backend aplica mínimo privilegio",
+          "parametros": [
+            "Identidad delegada hasta los datos"
+          ],
+          "caso": "V13"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -300,8 +374,17 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Decisiones de acceso sin rastro",
-          "mitigacion": "Evento por decisión con motivo",
+          "amenaza": "Decisiones de acceso sin rastro o sin los campos para explicarlas",
+          "mitigacion": "Evento por decisión con los campos mínimos y el motivo",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Tokens o identificadores de dispositivo quedan en el registro",
+          "mitigacion": "Campos excluidos del evento",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -321,7 +404,18 @@
       "campos": "request_id, sujeto, recurso, resultado",
       "clasificacion": "🔒 interno",
       "validacion": "Sin tokens ni datos de negocio",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "El PEP aplica o niega un acceso sin un evento que se pueda correlacionar con la decisión del PDP",
+          "mitigacion": "El evento del PEP lleva el mismo request_id que el de la decisión",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V11"
+        }
+      ]
     }
   ],
   "vistas": [
