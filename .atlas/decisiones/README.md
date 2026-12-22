@@ -15,5 +15,6 @@ Esta carpeta no contiene `atlas-id.json`, así que no forma parte del grafo ni d
 | [ADR-007](ADR-007-estructura-de-entrega.md) | Estructura de entrega por olas | Aprobado (2026-12-22) |
 | [ADR-008](ADR-008-derivados-e-integridad.md) | Derivados e integridad | Aprobado (2026-12-22) |
 | [ADR-009](ADR-009-decisiones-abiertas.md) | Decisiones que siguen abiertas | Aprobado (2026-12-22) |
+| [ADR-010](ADR-010-lectura-de-flujos-sin-stride.md) | Cómo la medición lee un flujo «sin análisis STRIDE» | Aprobado (2026-12-22) |
 
 Evidencia: [ranking.md](evidencia/ranking.md) y [olas.md](evidencia/olas.md) son instantáneas del 2026-12-21 (rama `rigor-resto-ola-0`). Los datos crudos están en [brechas.json](evidencia/brechas.json).

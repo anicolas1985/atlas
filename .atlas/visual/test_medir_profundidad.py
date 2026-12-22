@@ -47,6 +47,21 @@ class Brechas(unittest.TestCase):
         self.assertEqual((b["stride_sin_caso"], b["flujos_sin_stride"]), (3, 1))
         self.assertEqual(b["casos_manuales"], 1)
 
+    def test_flujo_sin_stride_declarado_con_razon_sin_razon_y_sin_declaracion(self):
+        casos = [{"id": "V01", "modo": "manual"}]
+        con = self.medir([param("a", [OK])], casos, [{"id": "F01", "sin_stride": "Dentro de una zona; se analiza en F02."}])
+        self.assertEqual((con["stride_sin_caso"], con["flujos_sin_stride"], con["flujos_sin_stride_declarados"]), (0, 0, 1))
+        for razon in ("", "   ", None, ["x"]):
+            sin = self.medir([param("a", [OK])], casos, [{"id": "F01", "sin_stride": razon}])
+            self.assertEqual((sin["stride_sin_caso"], sin["flujos_sin_stride"], sin["flujos_sin_stride_declarados"]), (1, 1, 0), repr(razon))
+        nada = self.medir([param("a", [OK])], casos, [{"id": "F01"}])
+        self.assertEqual((nada["stride_sin_caso"], nada["flujos_sin_stride"], nada["flujos_sin_stride_declarados"]), (1, 1, 0))
+
+    def test_sin_stride_con_filas_es_incoherencia(self):
+        b = self.medir([param("a", [OK])], [{"id": "V01", "modo": "manual"}],
+                       [{"id": "F01", "sin_stride": "razón", "stride": [{"caso": "V01", "parametros": []}]}])
+        self.assertEqual((b["incoherencias"], b["flujos_sin_stride_declarados"]), (1, 0))
+
     def test_fundamento_hipotesis_y_contraste(self):
         flojo = {"marco": "X", "clausula": "«cita literal»", "enlace": "https://otro.example/x"}
         b = self.medir([param("a", []), param("b", [], "hipotesis"), param("c", [flojo])], [{"id": "V01", "modo": "manual"}], [])

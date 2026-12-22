@@ -21,6 +21,16 @@ Los 94 patrones comparten la misma estructura de página y la misma fuente (`arq
 
 Los umbrales se fijaron **por debajo** de API REST a propósito: es un caso hecho a mano para un protocolo rico, y el umbral debe poder alcanzarse en patrones más simples sin inventar relleno.
 
+### Flujos «sin análisis STRIDE» declarados
+
+Un flujo sin fila STRIDE cuenta como brecha (`flujos_sin_stride`, y suma a `stride_sin_caso`), salvo que el patrón lo declare de forma explícita. La declaración es el campo `sin_stride` del flujo en `arquitectura.json`: una cadena no vacía con la razón (criterio de [ADR-003](../decisiones/ADR-003-flujos-sin-stride.md)). El README del patrón repite la razón y el riesgo residual en una sección «Flujos sin análisis STRIDE».
+
+- Con razón no vacía: el flujo se cuenta en `flujos_sin_stride_declarados` y no es brecha. Sigue visible como riesgo residual.
+- Sin razón (ausente, vacía, solo espacios o que no sea cadena) o sin el campo: sigue siendo brecha.
+- Un flujo con filas STRIDE y a la vez `sin_stride` es una incoherencia.
+
+Formato y decisión: [ADR-010](../decisiones/ADR-010-lectura-de-flujos-sin-stride.md). La medición no juzga si la razón es válida: lo hace el revisor de cada ola.
+
 ## Regla contra el relleno
 
 Subir de nivel no es agregar filas. Cada parámetro y cada caso nuevo debe derivarse de una amenaza STRIDE o de un riesgo real del patrón. Si un patrón de verdad no necesita 12 casos, se declara una excepción justificada en lugar de inflar la lista. Los valores siguen siendo hipótesis de laboratorio, no política corporativa.
