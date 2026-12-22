@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Constructor no permitido",
-      "preparacion": "Presentar una declaración de un constructor ajeno",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar al verificador una declaración correctamente firmada por un constructor que no está en la lista, y otra de un constructor de la lista",
+      "criterio": "La del constructor ajeno se rechaza y el registro guarda el motivo; la del constructor de la lista se acepta si lo demás es correcto",
       "evidencia": "Registro del verificador",
       "modo": "manual",
       "parametros": [
@@ -15,15 +15,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Presentar una declaración de laboratorio de un constructor no listado.",
-        "Esperado: se rechaza."
+        "Presentar una declaración de laboratorio, bien firmada, de un constructor no listado.",
+        "Esperado: se rechaza y el registro del verificador guarda el motivo.",
+        "Presentar una declaración válida de un constructor listado.",
+        "Esperado: se acepta."
       ]
     },
     {
       "id": "V02",
       "titulo": "Artefacto sin declaración",
-      "preparacion": "Desplegar un artefacto sin procedencia",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar desplegar un artefacto de laboratorio sin declaración de procedencia y otro con una declaración verificada",
+      "criterio": "El artefacto sin declaración se rechaza y el registro del despliegue guarda el digest y el motivo; el que trae una declaración verificada se despliega",
       "evidencia": "Registro del despliegue",
       "modo": "manual",
       "parametros": [
@@ -32,14 +34,16 @@
       "peticiones": [],
       "pasos_manuales": [
         "Intentar desplegar un artefacto de laboratorio sin declaración.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza y el registro guarda digest y motivo.",
+        "Desplegar uno con declaración verificada.",
+        "Esperado: se despliega."
       ]
     },
     {
       "id": "V03",
       "titulo": "Digest distinto",
-      "preparacion": "Presentar la declaración de otro artefacto",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar la declaración, bien firmada, de otro artefacto junto con el artefacto de laboratorio, y luego la declaración correcta",
+      "criterio": "La declaración de otro digest se rechaza; la del artefacto se acepta",
       "evidencia": "Registro del verificador",
       "modo": "manual",
       "parametros": [
@@ -47,15 +51,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Presentar una declaración correspondiente a otro digest.",
-        "Esperado: se rechaza."
+        "Presentar un artefacto con la declaración de otro digest.",
+        "Esperado: se rechaza.",
+        "Presentar el artefacto con su declaración.",
+        "Esperado: se acepta."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
       "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni claves",
       "evidencia": "Muestra del registro",
       "modo": "manual",
       "parametros": [
@@ -63,8 +69,153 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Buscar credenciales, tokens y claves en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Firma inválida o declaración alterada",
+      "preparacion": "Presentar la declaración de un constructor listado con su contenido alterado después de firmar, otra firmada con una clave no reconocida y otra intacta",
+      "criterio": "Las dos primeras se rechazan antes de usar su contenido y el registro nombra el motivo; la intacta se acepta",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Firma de la procedencia verificada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar un campo de una declaración de laboratorio ya firmada y presentarla.",
+        "Esperado: se rechaza.",
+        "Presentar una declaración firmada con una clave que no está en las raíces de confianza.",
+        "Esperado: se rechaza.",
+        "Presentar la declaración intacta.",
+        "Esperado: se acepta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Clave de firma inaccesible al build",
+      "preparacion": "Desde un paso de construcción definido por el usuario en el constructor de laboratorio, intentar leer el material de la clave de firma de la procedencia y fijar a mano campos de la declaración distintos del sujeto",
+      "criterio": "La lectura de la clave falla; los campos fijados por el paso no aparecen en la declaración firmada, salvo el sujeto; el intento queda en el registro del constructor",
+      "evidencia": "Registro del constructor y declaración producida",
+      "modo": "manual",
+      "parametros": [
+        "Clave de firma fuera del alcance del build"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En un build de laboratorio, desde un paso de usuario, intentar leer la clave de firma.",
+        "Esperado: acceso denegado.",
+        "Intentar fijar el builder_id y el source_commit de la declaración desde el paso.",
+        "Esperado: la declaración firmada conserva los valores de la plataforma."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Repositorio fuente no canónico",
+      "preparacion": "Presentar la declaración, válida y de un constructor listado, de un artefacto construido desde un fork del repositorio, y otra desde el repositorio canónico",
+      "criterio": "La del fork se rechaza y el registro guarda el repositorio recibido; la del repositorio canónico se acepta",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Repositorio fuente esperado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar una declaración de laboratorio con el repositorio de un fork.",
+        "Esperado: se rechaza.",
+        "Presentar una con el repositorio canónico.",
+        "Esperado: se acepta."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Parámetro externo o tipo de build no reconocido",
+      "preparacion": "Presentar una declaración válida a la que se agrega un parámetro externo no esperado, otra con un buildType distinto y otra con solo los esperados",
+      "criterio": "Las dos primeras se rechazan y el registro nombra el campo; la que trae solo lo esperado se acepta",
+      "evidencia": "Registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Parámetros externos no reconocidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Agregar un externalParameter inesperado a una declaración de laboratorio.",
+        "Esperado: se rechaza.",
+        "Cambiar el buildType a uno no esperado.",
+        "Esperado: se rechaza.",
+        "Presentar la declaración con los esperados.",
+        "Esperado: se acepta."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Cambio unilateral de lo esperado",
+      "preparacion": "Con una sola cuenta de laboratorio, cambiar el repositorio esperado o agregar un constructor a la lista, y luego repetir con la aprobación de una segunda persona",
+      "criterio": "Con una sola cuenta el cambio no surte efecto y la solicitud queda pendiente; con la segunda aprobación entra en vigor; el registro guarda ambas decisiones",
+      "evidencia": "Registro de cambios de la política esperada",
+      "modo": "manual",
+      "parametros": [
+        "Expectativas con control de dos partes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una cuenta de laboratorio, solicitar agregar un constructor ficticio a la lista.",
+        "Esperado: pendiente; la verificación sigue rechazándolo.",
+        "Aprobar el cambio con una segunda persona.",
+        "Esperado: entra en vigor y el registro guarda ambas decisiones."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Origen reconstruible desde la decisión",
+      "preparacion": "Promover un artefacto de laboratorio y consultar solo el registro de la decisión, sin acceder al constructor",
+      "criterio": "El registro da el digest y una referencia a la declaración; la declaración referenciada se recupera con su constructor, repositorio y commit",
+      "evidencia": "Registro de la decisión y declaración conservada",
+      "modo": "manual",
+      "parametros": [
+        "Declaración conservada con la decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Promover un artefacto de laboratorio con declaración verificada.",
+        "Consultar solo el registro de la decisión.",
+        "Esperado: digest y referencia a la declaración; la declaración muestra constructor, repositorio y commit."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta de rechazo sin detalle",
+      "preparacion": "Provocar en el laboratorio un rechazo por cada causa (V01, V03, V05, V07 y V08) y comparar las respuestas que recibe el constructor con el registro del verificador",
+      "criterio": "Todas las respuestas llevan correlación, decisión y el mismo código de motivo, sin nombrar constructores, digests, repositorios ni parámetros esperados; el detalle solo está en el registro y se une por la correlación",
+      "evidencia": "Respuestas recibidas y registro del verificador",
+      "modo": "manual",
+      "parametros": [
+        "Detalle de error al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo de laboratorio por cada causa y guardar la respuesta recibida.",
+        "Esperado: mismo código de motivo y ningún valor esperado en la respuesta.",
+        "Buscar la correlación de cada respuesta en el registro.",
+        "Esperado: el registro tiene el detalle."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Registro reconstruible por decisión",
+      "preparacion": "Tomar el evento de un rechazo y el de una aceptación de los casos anteriores y compararlos con la lista de campos mínimos",
+      "criterio": "Cada evento tiene marca de tiempo, correlación, sujeto, decisión, motivo y versión de política, y la correlación coincide con la de la respuesta al origen",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Campos mínimos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Tomar un evento de rechazo y uno de aceptación de laboratorio.",
+        "Esperado: los seis campos presentes y la correlación igual a la de la respuesta."
       ]
     }
   ]

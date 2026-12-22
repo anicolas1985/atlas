@@ -59,9 +59,20 @@
       "vista": "fir",
       "interfaz": "Firma de provenance",
       "campos": "digest, commit, builder",
-      "validacion": "La firma es del builder",
+      "validacion": "La firma la produce la cuenta de servicio del constructor; los pasos definidos por el usuario no acceden a la clave.",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un paso de build comprometido firma procedencia falsa con la identidad del constructor",
+          "mitigacion": "Clave de firma inaccesible a los pasos del usuario",
+          "parametros": [
+            "Clave de firma fuera del alcance del build"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -70,9 +81,9 @@
       "etiqueta": "declaración de procedencia",
       "vista": "bui",
       "interfaz": "Declaración firmada y digest",
-      "campos": "subject_digest, builder_id, source_commit, build_type",
+      "campos": "subject_digest, builder_id, source_repo, source_commit, build_type, external_parameters",
       "clasificacion": "🔒 interno",
-      "validacion": "El verificador comprueba firma, identidad del constructor, sujeto y procedencia esperada.",
+      "validacion": "El verificador comprueba firma, identidad del constructor, sujeto, repositorio, tipo de build y parámetros externos contra lo esperado.",
       "stride": [
         {
           "categoria": "S",
@@ -91,6 +102,15 @@
             "Coincidencia de digest"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La declaración se altera tras la construcción o la firma otra identidad",
+          "mitigacion": "Verificación de la firma contra raíces de confianza",
+          "parametros": [
+            "Firma de la procedencia verificada"
+          ],
+          "caso": "V05"
         }
       ],
       "confidencial": false
@@ -103,9 +123,38 @@
       "vista": "ver",
       "interfaz": "Comprobación de política",
       "campos": "repositorio, builder, parámetros",
-      "validacion": "Cualquier diferencia bloquea",
+      "validacion": "Cualquier diferencia con el repositorio, el tipo de build o los parámetros esperados bloquea; lo no reconocido se rechaza.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se acepta un artefacto construido desde un fork u otra fuente no oficial",
+          "mitigacion": "Comparar con el repositorio fuente canónico",
+          "parametros": [
+            "Repositorio fuente esperado"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un parámetro externo inyectado o un tipo de build distinto cambia la construcción",
+          "mitigacion": "Rechazar lo no reconocido",
+          "parametros": [
+            "Parámetros externos no reconocidos"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una sola cuenta cambia lo esperado y legitima un artefacto malicioso",
+          "mitigacion": "Control de dos partes sobre los cambios de la política esperada",
+          "parametros": [
+            "Expectativas con control de dos partes"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -132,9 +181,9 @@
           "amenaza": "No se puede reconstruir el origen",
           "mitigacion": "Declaración conservada con la decisión",
           "parametros": [
-            "Procedencia obligatoria"
+            "Declaración conservada con la decisión"
           ],
-          "caso": "V02"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -153,11 +202,11 @@
         {
           "categoria": "I",
           "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "mitigacion": "Código de motivo genérico al origen; detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Detalle de error al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -177,11 +226,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos mínimos del registro"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
