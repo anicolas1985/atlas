@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Decide quién puede llamar a cada ruta y método, y protege los flujos de negocio sensibles; no prescribe un motor de políticas.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución contra entornos reales. Decide quién puede llamar a cada ruta y método, y protege los flujos de negocio sensibles; no prescribe un motor de políticas.
 
 ## Ficha del patrón
 
@@ -310,7 +310,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F06 | D · Denegación de servicio | Abuso automatizado de un flujo de negocio legítimo | Límite diario por usuario y flujo sensible | Límite del flujo sensible | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (usuario a gateway), F02 (gateway a servicio de autorización), F03 (gateway a aplicación) y F04 (gateway a telemetría) cruzan límites de zona. F05 (servicio de autorización a aprobación dual) tiene ambos extremos en la zona «Identidad» y se analiza por un criterio distinto del cruce: toca identidad y es administrativo (operaciones críticas y quién las aprueba). F06 (el gateway contra sí mismo, contador diario del flujo sensible) no cruza límite ni toca identidad o secretos: se mantiene como excepción declarada del patrón porque protege un flujo de negocio sensible (API6) y su amenaza ya tenía caso. Ningún flujo queda sin análisis STRIDE.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F01 (usuario a gateway), F02 (gateway a servicio de autorización), F03 (gateway a aplicación) y F04 (gateway a telemetría) cruzan límites de zona. F05 (servicio de autorización a aprobación dual) tiene ambos extremos en la zona «Autorización» y se analiza por un criterio distinto del cruce: toca identidad y es administrativo (operaciones críticas y quién las aprueba). F06 (el gateway contra sí mismo, contador diario del flujo sensible) no cruza límite ni toca identidad o secretos: se mantiene como excepción declarada del patrón porque protege un flujo de negocio sensible (API6). Ningún flujo queda sin análisis STRIDE.
 
 **Filas que comparten parámetro.** F01 tiene dos filas sobre «Catálogo de rutas» con casos distintos (V03 ruta, V04 método) porque cada entrada del catálogo es un par ruta y método; la tercera fila de F01 usa «Rutas administrativas separadas» (V13). F02 tiene tres filas con parámetros y casos distintos: rol del cuerpo (V02), denegación por defecto (V01) y caché (V10). Las dos filas de F05 usan parámetros distintos: autenticación reciente (V05, sesión robada) y aprobación dual (V06, un solo actor).
 
