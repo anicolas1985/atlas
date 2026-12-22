@@ -78,7 +78,18 @@
       "campos": "identidad, MFA",
       "clasificacion": "🔒 interno",
       "validacion": "El broker exige sesión con MFA reciente",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Credenciales robadas de un administrador se usan ante el proveedor de identidad sin segundo factor",
+          "mitigacion": "El broker solo acepta sesiones con factor fuerte",
+          "parametros": [
+            "Autenticación fuerte previa"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -108,6 +119,15 @@
             "Aprobación y ventana"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La misma persona pide y aprueba su propia sesión privilegiada",
+          "mitigacion": "El aprobador debe ser una persona distinta del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -122,7 +142,8 @@
       "campos": "motivo, ventana, sistema",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza una sesión sin motivo o fuera de ventana",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Bóveda y broker PAM»: el flujo no cruza un límite de confianza ni lleva secretos. El motivo se valida con la ventana en V02 sin parámetro propio. Riesgo residual: quien administra la política de sesión puede cambiar el motivo y la ventana exigidos; no hay parámetro ni caso sobre esa edición."
     },
     {
       "id": "F07",
@@ -134,7 +155,27 @@
       "campos": "secreto, lease",
       "clasificacion": "🔒 confidencial",
       "validacion": "La credencial no se muestra y se rota al terminar",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La credencial retirada de la bóveda llega a la persona, a la respuesta o al registro",
+          "mitigacion": "El broker conecta con la credencial y no la entrega ni la graba",
+          "parametros": [
+            "Credencial no entregada a la persona"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una credencial ya usada sigue sirviendo después de la sesión",
+          "mitigacion": "La bóveda rota la credencial al terminar la sesión",
+          "parametros": [
+            "Rotación de la credencial tras el uso"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -173,6 +214,15 @@
             "Registro de la sesión"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La sesión sigue abierta cuando termina la ventana aprobada",
+          "mitigacion": "El broker cierra la sesión al vencer la ventana y no admite ventanas mayores que el máximo",
+          "parametros": [
+            "Duración máxima de la sesión"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": true
@@ -188,7 +238,27 @@
       "campos": "sesión, comandos",
       "clasificacion": "🔒 interno",
       "validacion": "La grabación es inmutable y de acceso restringido",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La grabación no está disponible y la sesión privilegiada se abre sin registro",
+          "mitigacion": "Sin grabación disponible el broker no abre la sesión",
+          "parametros": [
+            "Sin grabación, no hay sesión"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un administrador modifica o borra la grabación de su propia sesión, o la lee sin ser auditor",
+          "mitigacion": "La grabación no se modifica ni se borra y solo la leen los auditores",
+          "parametros": [
+            "Grabación inmutable y de acceso restringido"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -206,9 +276,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V06"
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -228,11 +298,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar quién hizo qué en un sistema privilegiado",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V06"
+          "caso": "V13"
         },
         {
           "categoria": "I",
@@ -245,6 +315,30 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "A",
+      "a": "C",
+      "etiqueta": "acceso de emergencia con credencial sellada",
+      "vista": "ses",
+      "tipo": "identidad",
+      "interfaz": "Conexión directa con credencial de emergencia",
+      "campos": "credencial de emergencia, sistema, motivo",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El sistema administrado acepta la credencial de emergencia, genera una alerta inmediata y deja la revisión posterior pendiente.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La vía de emergencia se usa como vía habitual o sin que nadie se entere",
+          "mitigacion": "Alerta inmediata en cada uso y revisión posterior obligatoria",
+          "parametros": [
+            "Acceso de emergencia auditado"
+          ],
+          "caso": "V05"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
@@ -256,7 +350,7 @@
     {
       "id": "ses",
       "titulo": "2. El broker abre la sesión sin revelar la credencial",
-      "texto": "El broker toma la credencial de la bóveda y conecta; el administrador nunca la ve."
+      "texto": "El broker toma la credencial de la bóveda y conecta; el administrador nunca la ve. Si el broker no está, la vía de emergencia deja alerta y revisión."
     },
     {
       "id": "aud",

@@ -24,6 +24,30 @@
         {
           "nombre": "Acceso de emergencia auditado",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aprobador distinto",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Credencial no entregada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Rotación tras el uso",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Duración máxima",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Sin grabación, no hay sesión",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Error genérico",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -54,6 +78,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Grabación inmutable",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Campos del evento",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -66,7 +98,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-2(1): autenticación multifactor para cuentas privilegiadas",
+          "clausula": "IA-2(1) Multi-factor Authentication to Privileged Accounts: implementar autenticación multifactor para el acceso a cuentas privilegiadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -84,7 +116,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: privilegio mínimo",
+          "clausula": "AC-6 Least Privilege: permitir solo los accesos que las tareas necesitan; no habla de aprobaciones ni de ventanas horarias (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2 Account Management, guía: los usuarios que requieren privilegios administrativos reciben escrutinio adicional de quienes aprueban esas cuentas y el acceso privilegiado. Cobertura parcial: el control pide aprobaciones para crear cuentas, no para abrir cada sesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -102,7 +139,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-17: acceso remoto",
+          "clausula": "AC-17 Remote Access: documentar restricciones y autorizar cada tipo de acceso remoto antes de permitir la conexión; no dice que el sistema solo acepte al broker (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2 Account Management, guía: entre los tipos de cuenta que conviene prohibir por su riesgo figuran las compartidas y las de emergencia; también pide cambiar los autenticadores compartidos cuando alguien sale del grupo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -120,7 +162,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6(9): registro del uso de funciones privilegiadas",
+          "clausula": "AC-6(9) Log Use of Privileged Functions: registrar la ejecución de funciones privilegiadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-14 Session Audit: capacidad de registrar el contenido de una sesión, con desarrollo y uso «in consultation with legal counsel» y conforme a las normas aplicables; la guía menciona teclas y transferencias de archivos y advierte que puede revelar información sobre las personas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -135,9 +182,15 @@
       "nombre": "Acceso de emergencia auditado",
       "valor": "permitido con alerta",
       "componente": "Broker PAM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2 Account Management, guía: las cuentas de emergencia se crean ante una crisis, su activación «may bypass normal account authorization processes» y son de uso breve; AC-2(2) pide deshabilitarlas automáticamente tras un período. Cobertura parcial: ningún texto pide alerta inmediata ni revisión posterior, y el patrón no fija la vigencia de la vía de emergencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "una vía de emergencia solo con alerta inmediata y revisión posterior",
       "riesgo_laxo": "Una puerta trasera sin control se vuelve la vía habitual.",
@@ -149,9 +202,9 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "«Data to exclude»: lo que «usually» no debe registrarse directamente e incluye «Authentication passwords», «Access tokens» y «Encryption keys and other primary secrets». No nombra las credenciales prestadas por una bóveda (contrastada con el texto de la hoja, leído el 2026-12-22; uso sujeto a ADR-009)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -160,6 +213,144 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "obligatorio",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5 Separation of Duties: identificar y documentar los deberes que requieren separación y definir autorizaciones que la apoyen; la guía habla de dividir funciones entre personas o roles. Cobertura parcial: no menciona aprobar una sesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "quien aprueba una sesión es una persona distinta de quien la pide, con su propia identidad autenticada",
+      "riesgo_laxo": "Una sola persona se concede privilegios sin control, o una cuenta robada se aprueba a sí misma.",
+      "riesgo_estricto": "En equipos pequeños o de guardia puede no haber otra persona disponible; hace falta un delegado definido."
+    },
+    {
+      "nombre": "Credencial no entregada a la persona",
+      "valor": "no se entrega",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 Authenticator Management, punto g: proteger el contenido del autenticador contra divulgación y modificación no autorizadas. Cobertura parcial: no dice que el administrador no deba ver la credencial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el broker retira la credencial y conecta; ni la respuesta, ni la grabación ni el registro la contienen",
+      "riesgo_laxo": "La persona copia la credencial y la usa fuera del broker y de la ventana.",
+      "riesgo_estricto": "Las herramientas que necesitan la credencial en claro (clientes propios, transferencias) deben pasar por el broker."
+    },
+    {
+      "nombre": "Rotación de la credencial tras el uso",
+      "valor": "cada sesión",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 Authenticator Management, puntos f e i: cambiar o refrescar los autenticadores con el período o los eventos que se definan, y cambiar los de cuentas de grupo o rol cuando cambia la membresía. Cobertura parcial: no pide rotar tras cada uso (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "la bóveda cambia la credencial del sistema al terminar la sesión; la anterior deja de funcionar",
+      "riesgo_laxo": "Una credencial capturada durante la sesión sigue sirviendo después.",
+      "riesgo_estricto": "Cada sesión exige cambiar la credencial en el sistema administrado; falla si el sistema no admite el cambio."
+    },
+    {
+      "nombre": "Duración máxima de la sesión",
+      "valor": "60 minutos",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12 Session Termination: terminar automáticamente una sesión tras el período que se defina; no da un valor. 60 minutos es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la ventana pedida no supera el máximo y la sesión se cierra al vencer; una tarea más larga pide una nueva aprobación",
+      "riesgo_laxo": "Una sesión olvidada o robada sigue abierta con privilegio.",
+      "riesgo_estricto": "Las tareas largas se cortan a mitad; la persona pide ventanas nuevas y aumenta la carga de aprobación."
+    },
+    {
+      "nombre": "Sin grabación, no hay sesión",
+      "valor": "cerrado",
+      "componente": "Broker PAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-5 Response to Audit Logging Process Failures: alertar a los roles definidos ante un fallo del registro y tomar las acciones adicionales definidas; la guía cita detener el sistema como ejemplo y admite no tomar acciones adicionales. Cobertura parcial: no exige impedir la actividad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "si la grabación no está disponible el broker no abre sesiones privilegiadas (ver la excepción de emergencia)",
+      "riesgo_laxo": "Se administra sin rastro mientras el registro está caído.",
+      "riesgo_estricto": "Una caída del almacén de grabaciones detiene la administración; se cubre con la vía de emergencia."
+    },
+    {
+      "nombre": "Grabación inmutable y de acceso restringido",
+      "valor": "sin modificación ni borrado; solo auditores",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9 Protection of Audit Information: proteger la información de auditoría y las herramientas de registro contra acceso, modificación y borrado no autorizados, y alertar ante su detección. Cobertura parcial: no dice quién debe leer las grabaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "nadie modifica ni borra una grabación; solo los auditores la leen, y no quien administró esa sesión",
+      "riesgo_laxo": "Un administrador borra la evidencia de lo que hizo.",
+      "riesgo_estricto": "Una grabación con datos personales no se puede corregir ni borrar antes de su retención; hace falta una política de retención."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "seis campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3 Content of Audit Records: tipo de evento, cuándo, dónde, fuente, resultado e identidad de los sujetos asociados; no nombra «correlation_id», «reason_code» ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "timestamp, correlation_id, subject_ref, decision, reason_code y policy_version en cada decisión del broker",
+      "riesgo_laxo": "No se puede atribuir una sesión a una persona ni a una aprobación.",
+      "riesgo_estricto": "Más volumen y más datos del sujeto que proteger."
+    },
+    {
+      "nombre": "Respuesta de error genérica",
+      "valor": "sin detalle de la política",
+      "componente": "Broker PAM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "la persona recibe un mensaje único de solicitud rechazada; el motivo detallado va al registro y al aprobador",
+      "riesgo_laxo": "La respuesta le dice a un atacante con credenciales robadas qué falta (aprobación, ventana, motivo) para pasar.",
+      "riesgo_estricto": "Quien pide la sesión no sabe por qué se rechazó y consulta al aprobador o a soporte."
     }
   ]
 }

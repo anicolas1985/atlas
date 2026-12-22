@@ -74,6 +74,55 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El aprobador es distinto del solicitante",
+      "ruta": "pam.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5"
+    },
+    {
+      "descripcion": "Error genérico al usuario",
+      "ruta": "pam.generic_error_to_user",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La credencial se rota tras el uso",
+      "ruta": "vault.rotate_after_use",
+      "operador": "es_verdadero",
+      "fuente": "NIST IA-5"
+    },
+    {
+      "descripcion": "Sin grabación no se abre la sesión",
+      "ruta": "recording.fail_closed",
+      "operador": "es_verdadero",
+      "fuente": "NIST AU-5"
+    },
+    {
+      "descripcion": "La grabación es inmutable",
+      "ruta": "recording.immutable",
+      "operador": "es_verdadero",
+      "fuente": "NIST AU-9"
+    },
+    {
+      "descripcion": "La grabación es de acceso restringido",
+      "ruta": "recording.restricted_access",
+      "operador": "es_verdadero",
+      "fuente": "NIST AU-9"
+    },
+    {
+      "descripcion": "El registro conserva los campos mínimos de la decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "NIST AU-3"
     }
   ]
 }
