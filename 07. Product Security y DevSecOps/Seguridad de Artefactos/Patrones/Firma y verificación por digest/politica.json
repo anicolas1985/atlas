@@ -22,6 +22,34 @@
       "fuente": "SI-7"
     },
     {
+      "descripcion": "Solo el build autorizado puede firmar",
+      "ruta": "signing.allowed_callers",
+      "operador": "eq",
+      "valor": "authorized_build",
+      "fuente": "CM-14"
+    },
+    {
+      "descripcion": "La clave de firma no se exporta",
+      "ruta": "signing.key_export",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SI-7(6)"
+    },
+    {
+      "descripcion": "Un cambio de la lista de firmantes requiere segunda aprobación",
+      "ruta": "policy.signer_list_change_approval",
+      "operador": "eq",
+      "valor": "two_party",
+      "fuente": "SLSA Verifying artifacts"
+    },
+    {
+      "descripcion": "La admisión deniega por defecto",
+      "ruta": "policy.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "hipótesis de ingeniería"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
