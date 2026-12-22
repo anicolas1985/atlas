@@ -11,7 +11,7 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente: en corrección (veredicto NEEDS_CHANGES de la tanda 4, ajustes aplicados), sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Integridad de resultados, evaluación de política, excepciones acotadas y decisión por digest |
@@ -301,7 +301,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F01 | D · Denegación de servicio | Falta un resultado requerido | Un resultado requerido ausente bloquea | Resultado requerido ausente | [V03](Validacion.md#v03) | guía manual, no ejecutado |
 | F05 | T · Manipulación | El motor carga una versión de política no aprobada o modificada fuera del proceso de cambio | Cargar solo versiones aprobadas y conservar la anterior ante un rechazo | Política cargada solo si está aprobada | [V06](Validacion.md#v06) | guía manual, no ejecutado |
 | F06 | E · Elevación de privilegios | Una excepción sin dueño o aprobada por quien la solicitó se aplica | Exigir dueño y un aprobador distinto del solicitante | Excepción con dueño y aprobador distinto del solicitante | [V07](Validacion.md#v07) | guía manual, no ejecutado |
-| F06 | T · Manipulación | La excepción de un hallazgo o de un artefacto se aplica a otro hallazgo o a otro digest | Excepción por hallazgo, artefacto y fecha | Excepciones con alcance y vencimiento | [V02](Validacion.md#v02) | guía manual, no ejecutado |
+| F06 | T · Manipulación | La consulta devuelve la excepción de otro hallazgo o de otro digest porque empareja solo por control | Excepción por hallazgo, artefacto y fecha | Excepciones con alcance y vencimiento | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F02 | E · Elevación de privilegios | Excepción vencida o de alcance mayor al necesario | Excepción por hallazgo, artefacto y fecha | Excepciones con alcance y vencimiento | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F02 | R · Repudio | No se puede reconstruir por qué se aprobó | Decisión con regla y versión de política | Versión de política obligatoria | [V01](Validacion.md#v01) | guía manual, no ejecutado |
 | F02 | T · Manipulación | El control de promoción acepta una decisión que corresponde a otro digest | Comprobar la decisión contra el digest exacto que se promueve | Decisión ligada al digest | [V08](Validacion.md#v08) | guía manual, no ejecutado |
@@ -317,7 +317,7 @@ Todos los flujos tienen al menos una fila STRIDE. La fila de F03 («la respuesta
 | Flujo | Criterio | Razón |
 |---|---|---|
 | F05 · cargar política versionada | Excepción declarada del patrón: no cumple ninguno de los tres criterios de ADR-003 (ambos extremos están en la zona «Motor de políticas» y la clasificación es «interno», sin dato confidencial); se analiza porque la política cargada es lo que decide qué se bloquea | El flujo es una lectura. La amenaza real es el cambio de la política antes de cargarla; esa ruta de edición no está dibujada como flujo y queda como brecha abierta. |
-| F06 · buscar excepción vigente | Toca identidad | Ambos extremos están en la zona «Motor de políticas». Se analiza porque quién es dueño de una excepción y quién la aprueba decide si aplica; la fila T (alcance) es del mismo flujo. |
+| F06 · buscar excepción vigente | Excepción declarada del patrón: no cumple ninguno de los tres criterios de ADR-003 (ambos extremos están en la zona «Motor de políticas», la clasificación es «interno» y el flujo lleva `control, alcance, vencimiento`, sin identidad) | Se analiza porque la excepción que devuelve la consulta decide si un hallazgo se acepta. La fila E (dueño y aprobador) es una propiedad de la excepción guardada, no de lo que el flujo transporta. La fila T (emparejamiento por hallazgo y digest) se distingue de F02 E: F02 E es qué alcance y vencimiento tiene la excepción al decidir; F06 T es qué excepción devuelve la consulta. |
 | F02 · fila T de la decisión | Cruza un límite de confianza | Va del motor (zona «Motor de políticas») al control de promoción (zona «Control de promoción»). |
 
 Ningún flujo se declara «sin análisis STRIDE».
