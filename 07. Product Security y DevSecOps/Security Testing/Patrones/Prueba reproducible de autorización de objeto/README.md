@@ -2,7 +2,7 @@
 
 [Capacidad](../../README.md) · [Ingeniería de la capacidad](../../Ingenier%C3%ADa.md) · [Baseline original](Baseline.md) · [Contrato de flujos](contrato.json) · [Configuración](config.yaml) · [Pruebas](Validacion.md) · [Scripts de pruebas](pruebas/)
 
-> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución de pruebas. Una prueba automática demuestra, en un laboratorio y con datos sintéticos, que un usuario no puede leer objetos de otro; es repetible y deja evidencia.
+> Patrón propuesto, ejemplo sintético, sin configuración corporativa ni ejecución contra entornos reales. Una prueba automática demuestra, en un laboratorio y con datos sintéticos, que un usuario no puede leer objetos de otro; es repetible y deja evidencia.
 
 ## Ficha del patrón
 
@@ -11,7 +11,7 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente: en corrección (veredicto NEEDS_CHANGES de la tanda 4, ajustes aplicados), sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Prueba de autorización por objeto, ambiente de laboratorio, datos sintéticos y evidencia versionada |
@@ -297,7 +297,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 |---|---|---|---|---|---|---|
 | F05 | I · Divulgación de información | El cargador copia datos reales o personales al laboratorio | El cargador acepta solo datos generados | Datos sintéticos | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F06 | S · Suplantación | Un token de prueba válido se usa contra otro entorno o un token de otro emisor se acepta en el laboratorio | Tokens emitidos solo por el emisor del laboratorio, con su audiencia | Tokens de prueba acotados al laboratorio | [V05](Validacion.md#v05) | guía manual, no ejecutado |
-| F06 | I · Divulgación de información | El token de prueba queda en el registro o en la evidencia de la ejecución | Excluir tokens del registro y de la evidencia | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
+| F06 | I · Divulgación de información | El token de prueba queda en la salida o en los artefactos de la ejecución del ejecutor | Excluir tokens del registro y de la evidencia | Datos excluidos del registro | [V04](Validacion.md#v04) | guía manual, no ejecutado |
 | F01 | E · Elevación de privilegios | La prueba se ejecuta contra producción | Prueba solo en laboratorio | Ambiente solo de laboratorio | [V01](Validacion.md#v01) | guía manual, no ejecutado |
 | F01 | I · Divulgación de información | La prueba usa datos reales | Datos exclusivamente sintéticos | Datos sintéticos | [V02](Validacion.md#v02) | guía manual, no ejecutado |
 | F01 | T · Manipulación | La prueba de no acceso pasa porque la aplicación no responde o el objeto propio tampoco se obtiene | Control positivo con un objeto propio en la misma ejecución; sin él, el resultado es inconcluso | Control positivo del propio tenant | [V06](Validacion.md#v06) | guía manual, no ejecutado |
@@ -315,10 +315,10 @@ Todos los flujos tienen al menos una fila STRIDE. La fila de F03 («la respuesta
 
 | Flujo | Criterio | Razón |
 |---|---|---|
-| F05 · cargar datos sintéticos | Toca datos sensibles (si se cargaran datos reales) | Ambos extremos están en la zona «Ejecutor autorizado», así que el diagrama no muestra un límite. Se analiza porque es la única entrada de datos al laboratorio: si el cargador acepta datos reales, la fuga ocurre aquí. |
+| F05 · cargar datos sintéticos | Excepción declarada del patrón: no cumple ninguno de los tres criterios de ADR-003 (ambos extremos están en la zona «Ejecutor autorizado», los datos son sintéticos y la clasificación es «interno») | Se analiza porque es la única entrada de datos al laboratorio: si el cargador aceptara datos reales, la fuga ocurriría aquí. |
 | F06 · tokens de prueba por usuario | Cruza un límite de confianza y toca identidad y secretos | Va del emisor (zona «Aplicación de laboratorio») al ejecutor (zona «Ejecutor autorizado») y transporta tokens, que el modelo ya marca como confidencial. |
 | F01 · fila T del control positivo | Cruza un límite de confianza | Va del ejecutor a la aplicación de laboratorio. La amenaza es que la prueba concluya sin haber ejercido el acceso. |
-| F02 · fila E del bloqueo | Cruza un límite de confianza | Va de la aplicación (zona «Aplicación de laboratorio») al registro (zona «Registro de resultados»). El resultado solo protege si detiene el despliegue. |
+| F02 · fila E del bloqueo | Cruza un límite de confianza | Va de la aplicación (zona «Aplicación de laboratorio») al registro (zona «Resultados»). El resultado solo protege si detiene el despliegue. |
 
 Ningún flujo se declara «sin análisis STRIDE».
 
@@ -411,9 +411,9 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Script | Qué hace | Estado |
 |---|---|---|
 | [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-22: 21 verificaciones pasan. En copias con un valor relajado cada vez (`test.target`, `dataset`, `assertion`, `token_audience`, `positive_control`, `result_bound_to_build`, `block_on_failure`, `audit.exclude` y `audit.fields` con `credentials`), una regla falla por cada valor, nueve en total. |
-| [`pruebas/test_aislamiento_objeto.py`](pruebas/test_aislamiento_objeto.py) | Escrito a mano, no generado. Implementa la lógica de la prueba (destino permitido, control positivo, aserción de rechazo sin datos ajenos, resultado «pasa», «falla» o «inconcluso» y registro con digest y sin token) y la ejecuta contra servidores simulados en 127.0.0.1 que viven en el mismo archivo. Contra un laboratorio autorizado se activa con variables `LAB_*`; sin ellas, esa prueba se omite. | Ejecutado sin conexión el 2026-12-22 contra los servidores simulados: 9 pruebas pasan y 1 (laboratorio) se omite. El servidor conforme (rechazo 403 y rechazo 404) pasa; los cuatro defectuosos (objeto ajeno entregado, 200 sin datos, rechazo con datos ajenos y objeto propio no entregado) hacen que la prueba dé «falla» o «inconcluso». En copias con una comprobación retirada (cuerpo ajeno, control positivo, lista de destinos y código de rechazo), cada retiro hace fallar una prueba. **No se ejecutó contra ninguna aplicación real.** |
+| [`pruebas/test_aislamiento_objeto.py`](pruebas/test_aislamiento_objeto.py) | Escrito a mano, no generado. Implementa la lógica de la prueba (destino permitido, control positivo, aserción de rechazo sin datos ajenos, resultado «pasa», «falla» o «inconcluso» y registro con digest y sin token) y la ejecuta contra servidores simulados en 127.0.0.1 que viven en el mismo archivo. No sigue redirecciones (una respuesta 3xx es el resultado, no se reenvía el token). Contra un laboratorio autorizado se activa con las variables `LAB_*` (`LAB_BASE_URL`, `LAB_TOKEN_A`, `LAB_OBJETO_A`, `LAB_OBJETO_B`, `LAB_MARCAS_A`, `LAB_MARCAS_B`, `LAB_HOSTS`); si falta alguna, esa prueba se omite. | Ejecutado sin conexión el 2026-12-22 contra los servidores simulados: 10 pruebas pasan y 1 (laboratorio) se omite. El servidor conforme (rechazo 403 y rechazo 404) pasa; los cuatro defectuosos (objeto ajeno entregado, 200 sin datos, rechazo con datos ajenos y objeto propio no entregado) hacen que la prueba dé «falla» o «inconcluso»; un destino permitido que redirige a otro host no recibe el token. En copias con una comprobación retirada (cuerpo ajeno, control positivo, lista de destinos y código de rechazo), cada retiro hace fallar una prueba. **No se ejecutó contra ninguna aplicación real.** |
 
-Los ocho casos de [Validacion.md](Validacion.md) siguen marcados como manuales: la prueba escrita comprueba la lógica de la aserción sobre servidores simulados, no una aplicación de laboratorio real, y no cubre V02, V05 ni V08 (necesitan el cargador, el emisor de tokens y la compuerta de despliegue reales). Cubre en parte V01 (destino fuera de la lista), V03 (ambos sentidos), V06 (control positivo) y V07 (registro con digest) y V04 solo para el registro que arma la propia prueba.
+Los ocho casos de [Validacion.md](Validacion.md) siguen marcados como manuales: la prueba escrita comprueba la lógica de la aserción sobre servidores simulados, no una aplicación de laboratorio real, y no cubre V02, V05 ni V08 (necesitan el cargador, el emisor de tokens y la compuerta de despliegue reales). Cubre en parte V01 (destino fuera de la lista y redirección a otro host, que no se sigue), V03 (ambos sentidos), V06 (control positivo) y V07 (registro con digest) y V04 solo para el registro que arma la propia prueba.
 
 
 ```bash
@@ -434,7 +434,7 @@ python3 -m pytest pruebas/test_aislamiento_objeto.py -v   # offline, servidores 
 - **Qué aplicación se prueba:** el patrón supone una API con identificadores de objeto y dos tenants; no define el formato del token de prueba ni cómo la aplicación expone el tenant. La prueba escrita no prueba otras clases de acceso (por función, por propiedad), que son otros patrones.
 - **Resultado inconcluso y compuerta:** el patrón bloquea el despliegue ante «fallida o inconclusa»; API1 solo dice que no se desplieguen cambios que hagan fallar las pruebas. Tratar el inconcluso como bloqueo es criterio del patrón.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Lo usan «Control positivo del propio tenant» y «Resultado ligado al digest del build» (Authorization Testing Automation) y «Datos excluidos del registro» (Logging); sin su aprobación, el primero queda sin respaldo normativo y los otros dos conservan solo la cobertura parcial de SA-11, CA-2 y AU-3.
-- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0, y RFC 8725, las hojas de OWASP y API1:2023 con su texto, el 2026-12-22. Una cita de OWASP API Security se mantiene (ver arriba).
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0, y RFC 8725, las hojas de OWASP y API1:2023 con su texto, el 2026-12-22. Dos citas de OWASP API Security (parámetros «Aserción de no acceso entre tenants» y «Despliegue bloqueado ante prueba fallida») se mantienen marcadas (ver arriba).
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real; la prueba escrita se ejecutó solo contra servidores simulados.
 

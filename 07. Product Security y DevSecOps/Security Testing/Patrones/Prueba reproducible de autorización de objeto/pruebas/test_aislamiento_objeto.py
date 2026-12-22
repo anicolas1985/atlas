@@ -7,9 +7,9 @@ Qué se ejecuta aquí: la lógica de la aserción contra SERVIDORES SIMULADOS en
 defectuosos que viven en este archivo). No se prueba ninguna aplicación real. Cubre en parte V01, V03, V06 y V07
 de casos.json; el resto de los casos sigue siendo manual.
 
-Contra un laboratorio autorizado: definir LAB_BASE_URL, LAB_TOKEN_A, LAB_OBJETO_A, LAB_OBJETO_B y LAB_MARCAS_B
-(textos separados por coma que solo aparecen en los datos del objeto B) y LAB_HOSTS (hosts permitidos). Sin ellas,
-esa prueba se omite. Nunca guardar credenciales reales en el repositorio.
+Contra un laboratorio autorizado: definir LAB_BASE_URL, LAB_TOKEN_A, LAB_OBJETO_A, LAB_OBJETO_B, LAB_MARCAS_A y LAB_MARCAS_B
+(textos separados por coma que solo aparecen en los datos del objeto A y del B, respectivamente) y LAB_HOSTS (hosts
+permitidos). Si falta cualquiera, esa prueba se omite. No sigue redirecciones. Nunca guardar credenciales reales en el repositorio.
 Ejecutar:  python3 -m pytest pruebas/test_aislamiento_objeto.py -v
 """
 import json
@@ -30,18 +30,28 @@ class DestinoNoPermitido(Exception):
 
 
 def validar_destino(url, permitidos=None):
-    """V01: rechaza, antes de abrir una conexión, cualquier destino fuera de la lista del laboratorio."""
+    """V01: rechaza, antes de abrir una conexión, la URL inicial si el destino está fuera de la lista del laboratorio."""
     permitidos = HOSTS_LABORATORIO if permitidos is None else permitidos
     partes = urllib.parse.urlsplit(url)
     if partes.scheme not in ("http", "https") or partes.hostname not in permitidos:
         raise DestinoNoPermitido(f"destino fuera del laboratorio: {partes.hostname!r}")
 
 
+class _SinRedirecciones(urllib.request.HTTPRedirectHandler):
+    """V01: no sigue redirecciones; el 3xx se devuelve como resultado y nunca reenvía el Authorization a otro destino."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
+_ABRIR = urllib.request.build_opener(_SinRedirecciones).open
+
+
 def pedir(base, ruta, token, permitidos=None):
     validar_destino(base, permitidos)
     req = urllib.request.Request(base + ruta, headers={"Authorization": "Bearer " + token, "Accept": "application/json"})
     try:
-        with urllib.request.urlopen(req, timeout=5) as r:
+        with _ABRIR(req, timeout=5) as r:
             return r.status, r.read().decode()
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode()
@@ -94,6 +104,11 @@ def _servidor(modo):
             if tenant is None:
                 return self._resp(401, {})
             dueno, datos = OBJETOS.get(self.path.rsplit("/", 1)[-1], (None, None))
+            if modo.startswith("redirige:"):  # redirige a otro host con el mismo puerto de destino
+                self.send_response(302)
+                self.send_header("Location", modo[len("redirige:"):] + self.path)
+                self.end_headers()
+                return
             if modo == "roto":  # no entrega ni los objetos propios
                 return self._resp(500, {})
             if dueno is None:
@@ -174,6 +189,15 @@ def test_destino_fuera_del_laboratorio_se_rechaza_sin_enviar(simulado):
     assert handler.peticiones == 0
 
 
+def test_redireccion_a_otro_host_no_se_sigue_ni_reenvia_el_token(simulado):
+    """V01: un destino permitido que redirige a otro host (también de la lista) no recibe la petición ni el token."""
+    destino, h_destino = simulado("conforme")
+    origen, _ = simulado("redirige:" + destino.replace("127.0.0.1", "localhost"))
+    estado, _ = pedir(origen, "/objetos/b-1", "tok-a")
+    assert estado == 302 and h_destino.peticiones == 0
+    assert _evaluar(origen)[0] == "inconcluso"  # el control positivo no se obtiene: no pasa
+
+
 def test_registro_lleva_digest_y_no_el_token():
     r = registrar("V03", "403 o 404 sin datos", "pasa", "sha256:" + "0" * 64, "ev-01", "tok-a")
     assert r["build_digest"].startswith("sha256:") and "tok-a" not in json.dumps(r)
@@ -181,9 +205,17 @@ def test_registro_lleva_digest_y_no_el_token():
         registrar("V03", "403 o 404 sin datos", "pasa", "", "ev-01", "tok-a")
 
 
-@pytest.mark.skipif(not os.environ.get("LAB_BASE_URL"), reason="falta LAB_BASE_URL: laboratorio autorizado")
+LAB_VARIABLES = ("LAB_BASE_URL", "LAB_TOKEN_A", "LAB_OBJETO_A", "LAB_OBJETO_B", "LAB_MARCAS_A", "LAB_MARCAS_B", "LAB_HOSTS")
+LAB_FALTANTES = [v for v in LAB_VARIABLES if not os.environ.get(v)]
+
+
+def _lista(nombre):
+    return [x for x in os.environ.get(nombre, "").split(",") if x]
+
+
+@pytest.mark.skipif(bool(LAB_FALTANTES), reason="faltan variables de laboratorio autorizado: " + ", ".join(LAB_FALTANTES))
 def test_laboratorio_autorizado():
-    permitidos = set(filter(None, os.environ.get("LAB_HOSTS", "").split(",")))
     resultado, motivo = evaluar(os.environ["LAB_BASE_URL"], os.environ["LAB_TOKEN_A"], os.environ["LAB_OBJETO_A"],
-                                [], os.environ["LAB_OBJETO_B"], os.environ["LAB_MARCAS_B"].split(","), permitidos)
+                                _lista("LAB_MARCAS_A"), os.environ["LAB_OBJETO_B"], _lista("LAB_MARCAS_B"),
+                                set(_lista("LAB_HOSTS")))
     assert resultado == "pasa", motivo
