@@ -11,7 +11,7 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente: en corrección (veredicto NEEDS_CHANGES de la tanda 4, ajustes aplicados), sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente aprobada (v2, 2026-12-22; [revisión](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-030553-review-parte-A-aprobada.md)), sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Integridad de resultados, evaluación de política, excepciones acotadas y decisión por digest |
