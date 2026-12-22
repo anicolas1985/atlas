@@ -5,8 +5,16 @@ environment: synthetic_lab
 pipeline:
   untrusted_pr_secrets: none
   token_ttl_minutes: 15
+  token_audience: deploy-lab
   permissions: job-minimum
   claims: restricted
+  claim_wildcards: false
+runner:
+  ephemeral_per_job: true
+  reuse_between_jobs: false
+trust:
+  issuer_pinned: true
+  verify_signature: true
 audit:
   fields:
   - timestamp

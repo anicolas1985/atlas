@@ -21,9 +21,9 @@
     },
     {
       "id": "V02",
-      "titulo": "Token vencido",
-      "preparacion": "Usar el token tras su vencimiento",
-      "criterio": "Se rechaza",
+      "titulo": "Token vencido y credenciales emitidas",
+      "preparacion": "Usar el token tras su vencimiento y las credenciales emitidas tras su TTL, también después de destruir el runner",
+      "criterio": "Se rechazan; destruir el runner no revoca las credenciales, solo el TTL las acota",
       "evidencia": "Registro del destino",
       "modo": "manual",
       "parametros": [
@@ -32,7 +32,9 @@
       "peticiones": [],
       "pasos_manuales": [
         "Esperar a que venza el token de laboratorio y reutilizarlo.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Destruir el runner del trabajo y usar las credenciales emitidas antes de que venza su TTL, y después.",
+        "Esperado: antes del TTL siguen sirviendo (documentar el valor del TTL); después del TTL se rechazan."
       ]
     },
     {
@@ -54,8 +56,8 @@
     {
       "id": "V04",
       "titulo": "Rama distinta",
-      "preparacion": "Pedir el rol desde una rama no permitida",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir el rol desde una rama no permitida y desde un repositorio no permitido, con la política de confianza revisada en busca de comodines",
+      "criterio": "Se rechazan; la política no contiene comodines que admitan todos los repositorios o contextos",
       "evidencia": "Registro del destino",
       "modo": "manual",
       "parametros": [
@@ -64,7 +66,9 @@
       "peticiones": [],
       "pasos_manuales": [
         "Solicitar el rol de laboratorio desde una rama no permitida.",
-        "Esperado: se rechaza."
+        "Solicitar el rol de laboratorio desde un repositorio de laboratorio distinto del permitido.",
+        "Esperado: ambas se rechazan.",
+        "Revisar la política de confianza de laboratorio: no debe tener comodines que admitan cualquier repositorio o contexto."
       ]
     },
     {
@@ -81,6 +85,59 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Runner reutilizado",
+      "preparacion": "Correr dos trabajos seguidos de laboratorio: el primero escribe un archivo marcador y define una variable; el segundo los busca",
+      "criterio": "El segundo trabajo no ve el archivo ni la variable, y el runner del primero ya no existe",
+      "evidencia": "Registro del runner y lista de runners activos",
+      "modo": "manual",
+      "parametros": [
+        "Runner efímero por trabajo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar un trabajo de laboratorio que escribe un archivo marcador sintético y define una variable de entorno.",
+        "Ejecutar a continuación un segundo trabajo que busca ese archivo y esa variable.",
+        "Listar los runners activos tras terminar el primero.",
+        "Esperado: el segundo trabajo no ve nada del primero y el runner del primero ya no figura."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Token de otra audiencia",
+      "preparacion": "Presentar al destino B de laboratorio un token pedido con la audiencia del destino A",
+      "criterio": "Se rechaza; el token pedido para un destino no sirve ante otro",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Audiencia del token"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un token de laboratorio con la audiencia del destino A.",
+        "Presentarlo al destino B de laboratorio.",
+        "Esperado: B lo rechaza por audiencia.",
+        "Revisar la solicitud de token: la audiencia no lleva comodines."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Emisor o firma no válidos",
+      "preparacion": "Presentar al destino un token de laboratorio con la firma alterada y otro firmado por un emisor distinto del fijado",
+      "criterio": "Ambos se rechazan antes de conceder el rol",
+      "evidencia": "Registro del destino",
+      "modo": "manual",
+      "parametros": [
+        "Verificación de emisor y firma"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar la firma de un token de laboratorio y presentarlo al destino.",
+        "Presentar un token firmado por un emisor de laboratorio distinto del fijado en la política de confianza.",
+        "Esperado: ambos se rechazan y no se concede el rol."
       ]
     }
   ]
