@@ -12,14 +12,14 @@
       "ruta": "test.dataset",
       "operador": "eq",
       "valor": "synthetic",
-      "fuente": "SA-3"
+      "fuente": "SA-3(2)"
     },
     {
       "descripcion": "Aserción de no acceso entre tenants",
       "ruta": "test.assertion",
       "operador": "eq",
       "valor": "no-cross-tenant-data",
-      "fuente": "API1"
+      "fuente": "API1:2023, CA-2"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -35,6 +35,32 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Tokens de prueba acotados al laboratorio",
+      "ruta": "test.token_audience",
+      "operador": "eq",
+      "valor": "lab-only",
+      "fuente": "RFC 8725 §3.9"
+    },
+    {
+      "descripcion": "Control positivo del propio tenant",
+      "ruta": "test.positive_control",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "criterio del patrón (Authorization Testing Automation)"
+    },
+    {
+      "descripcion": "Resultado ligado al digest del build",
+      "ruta": "test.result_bound_to_build",
+      "operador": "es_verdadero",
+      "fuente": "SA-11, CA-2"
+    },
+    {
+      "descripcion": "Despliegue bloqueado ante prueba fallida",
+      "ruta": "test.block_on_failure",
+      "operador": "es_verdadero",
+      "fuente": "API1:2023"
     }
   ]
 }
