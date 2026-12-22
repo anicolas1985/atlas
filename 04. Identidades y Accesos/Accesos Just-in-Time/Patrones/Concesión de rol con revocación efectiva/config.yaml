@@ -7,16 +7,25 @@ jit:
   approval_required: true
   task_required: true
   default: deny
+  subject_from_auth: true
+  approver_must_differ: true
+  eligible_roles: explicit_list
+  renewal_requires_approval: true
+  generic_error_to_user: true
 revocation:
   confirmation_required: true
   close_active_sessions: true
   retry_max: 3
+  revoke_tokens: true
+  alert_on_failure: true
 audit:
   fields:
   - timestamp
+  - correlation_id
   - grant_id
   - subject_ref
   - decision
+  - reason_code
   - expires_at
   - policy_version
   exclude:

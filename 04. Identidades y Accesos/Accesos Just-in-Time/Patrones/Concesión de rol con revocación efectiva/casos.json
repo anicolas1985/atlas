@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Concesión que vence",
-      "preparacion": "Pedir un rol con 15 minutos de duración",
-      "criterio": "Pasado el tiempo, el rol deja de existir",
+      "preparacion": "Pedir un rol con 15 minutos de duración y otro con una duración mayor al máximo",
+      "criterio": "Pasado el tiempo, el rol deja de existir; la duración mayor al máximo se rechaza",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Duración máxima de la concesión"
       ],
@@ -23,10 +23,10 @@
     {
       "id": "V02",
       "titulo": "Concesión sin aprobación",
-      "preparacion": "Pedir un rol sin tarea ni aprobación",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir un rol sin aprobación y otro sin tarea",
+      "criterio": "Ambos se rechazan; con tarea y aprobación se concede",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación y tarea obligatorias"
       ],
@@ -39,10 +39,10 @@
     {
       "id": "V03",
       "titulo": "Sesión activa al vencer",
-      "preparacion": "Dejar una sesión abierta hasta el vencimiento",
-      "criterio": "La sesión se cierra y el rol se retira",
+      "preparacion": "Dejar una sesión abierta hasta el vencimiento y repetirlo con el destino sin responder",
+      "criterio": "La sesión se cierra y el rol se retira; con el destino sin responder la concesión no se da por revocada",
       "evidencia": "Registro del destino",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Confirmación de revocación y cierre de sesión"
       ],
@@ -58,7 +58,7 @@
       "preparacion": "Simular que la aprobación no está disponible",
       "criterio": "No se concede",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto"
       ],
@@ -75,7 +75,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -83,6 +83,135 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Solicitud a nombre de otra persona",
+      "preparacion": "Pedir un rol indicando en el cuerpo a otra persona como sujeto",
+      "criterio": "La concesión no queda a nombre de la otra persona",
+      "evidencia": "Registro del motor y del destino",
+      "modo": "parcial",
+      "parametros": [
+        "Sujeto tomado de la autenticación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Autenticarse como una persona de laboratorio y pedir un rol poniendo a otra en el cuerpo.",
+        "Esperado: el rol no se asigna a la otra persona."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Autoaprobación",
+      "preparacion": "La misma persona pide y aprueba su concesión",
+      "criterio": "Se rechaza la aprobación",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una persona de laboratorio, pedir un rol y aprobarlo con la misma identidad.",
+        "Esperado: se rechaza y queda el motivo en el registro."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Token emitido antes del vencimiento",
+      "preparacion": "Obtener un token con el rol concedido y esperar el vencimiento",
+      "criterio": "El destino rechaza el token tras la revocación",
+      "evidencia": "Registro del destino",
+      "modo": "parcial",
+      "parametros": [
+        "Revocación de tokens emitidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Obtener en laboratorio un token con el rol concedido y esperar el vencimiento.",
+        "Usar el token.",
+        "Esperado: el destino lo rechaza."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Retiro que falla",
+      "preparacion": "Hacer que el destino no confirme el retiro dos veces y después siempre",
+      "criterio": "Con dos fallos el retiro se confirma en un reintento; con fallos continuos la concesión queda como no revocada y hay alerta",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Reintentos y alerta ante revocación fallida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular en laboratorio que el destino no responde al retiro, primero dos veces y luego siempre.",
+        "Esperado: se reintenta; si no hay confirmación, hay alerta y la concesión no figura revocada."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Campos del evento de concesión",
+      "preparacion": "Provocar una concesión, un rechazo y un vencimiento",
+      "criterio": "Cada evento lleva los campos mínimos, incluido el motivo",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de concesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar en laboratorio una concesión, un rechazo y un vencimiento.",
+        "Esperado: cada evento trae los campos mínimos."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Renovación en silencio",
+      "preparacion": "Pedir la extensión de una concesión sin nueva aprobación y con ella",
+      "criterio": "Sin nueva aprobación se rechaza; con ella se extiende",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Renovación con nueva aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio la extensión de una concesión vigente sin nueva aprobación y luego con ella.",
+        "Esperado: la primera se rechaza y la segunda se concede."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Rol no elegible",
+      "preparacion": "Pedir un rol que no figura en la lista elegible",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Roles elegibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio un rol fuera de la lista elegible, con tarea y aprobación.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Error genérico",
+      "preparacion": "Provocar un rechazo por falta de aprobación, otro por rol no elegible y otro por duración excesiva",
+      "criterio": "La respuesta es el mismo mensaje en los tres y no nombra la comprobación; el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres rechazos en laboratorio y comparar las respuestas.",
+        "Esperado: mensaje único; el motivo solo en el registro."
       ]
     }
   ]

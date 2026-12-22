@@ -81,8 +81,8 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Pedir un rol mayor al necesario o por más tiempo",
-          "mitigacion": "Rol mínimo y duración máxima validados contra la tarea",
+          "amenaza": "Pedir una duración mayor a la necesaria para la tarea",
+          "mitigacion": "Duración máxima validada contra la política",
           "parametros": [
             "Duración máxima de la concesión"
           ],
@@ -91,7 +91,34 @@
         {
           "categoria": "S",
           "amenaza": "Solicitud a nombre de otra persona",
-          "mitigacion": "Sujeto tomado de la autenticación, no del cuerpo",
+          "mitigacion": "Sujeto tomado de la autenticación, no del cuerpo de la solicitud",
+          "parametros": [
+            "Sujeto tomado de la autenticación"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Pedir un rol que la política no prevé para ese sujeto",
+          "mitigacion": "Solo se conceden roles de la lista elegible",
+          "parametros": [
+            "Roles elegibles"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Prolongar la concesión pidiéndola de nuevo sin una nueva aprobación",
+          "mitigacion": "Toda renovación exige una aprobación nueva",
+          "parametros": [
+            "Renovación con nueva aprobación"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Pedir el rol sin tarea o sin aprobación",
+          "mitigacion": "Tarea y aprobación obligatorias; sin ellas, se rechaza",
           "parametros": [
             "Aprobación y tarea obligatorias"
           ],
@@ -110,7 +137,8 @@
       "campos": "role, duración, justificación",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza un rol no elegible o una duración mayor al máximo",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Plano de gobierno de acceso»: no cruza un límite de confianza ni lleva secretos. La comprobación del rol elegible y de la duración se analiza en F01 (V01 y V12). Riesgo residual: quien edita la política de roles elegibles cambia lo que se puede conceder; no hay parámetro ni caso sobre esa edición."
     },
     {
       "id": "F06",
@@ -122,7 +150,27 @@
       "campos": "request_id, rol, recurso",
       "clasificacion": "🔒 interno",
       "validacion": "El aprobador no puede ser el solicitante",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La misma persona pide y aprueba su propia concesión",
+          "mitigacion": "El aprobador debe ser una persona distinta del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El servicio de aprobación no responde y la concesión se da igual",
+          "mitigacion": "Ante duda, falla o dependencia caída, no se concede",
+          "parametros": [
+            "Denegación por defecto"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -138,7 +186,7 @@
         {
           "categoria": "E",
           "amenaza": "El rol sigue asignado o la sesión sigue abierta tras el vencimiento",
-          "mitigacion": "Revocar el rol, cerrar sesiones y confirmar con el destino",
+          "mitigacion": "Revocar el rol, cerrar sesiones y confirmar con el destino; no se da por revocada sin confirmación",
           "parametros": [
             "Confirmación de revocación y cierre de sesión"
           ],
@@ -149,9 +197,9 @@
           "amenaza": "El retiro falla y nadie se entera",
           "mitigacion": "Reintento acotado y alerta; no se da por revocada sin confirmación",
           "parametros": [
-            "Confirmación de revocación y cierre de sesión"
+            "Reintentos y alerta ante revocación fallida"
           ],
-          "caso": "V03"
+          "caso": "V09"
         }
       ],
       "confidencial": true
@@ -166,7 +214,8 @@
       "campos": "assignment_id, fin",
       "clasificacion": "🔒 interno",
       "validacion": "Toda asignación tiene fecha de fin",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Sistema de destino»: no cruza un límite de confianza ni lleva secretos; lleva el identificador de la asignación y su fin. La amenaza de que el vencimiento no dispare se analiza en F02 (V03 y V09). Riesgo residual: si el temporizador pierde su estado (reinicio, falla), la asignación puede quedar sin fin; el patrón no parametriza la persistencia del temporizador."
     },
     {
       "id": "F08",
@@ -178,7 +227,18 @@
       "campos": "subject, sesiones, tokens",
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica que no queden sesiones activas con el rol",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un token emitido antes del vencimiento sigue sirviendo después de retirar el rol",
+          "mitigacion": "Revocar también los tokens emitidos con la concesión",
+          "parametros": [
+            "Revocación de tokens emitidos"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -196,9 +256,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V05"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -218,16 +278,16 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar quién tuvo qué acceso y cuándo",
-          "mitigacion": "Evento por concesión, vencimiento y revocación",
+          "mitigacion": "Evento por concesión, vencimiento y revocación con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de concesión"
           ],
-          "caso": "V05"
+          "caso": "V10"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda tokens o credenciales",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens y contenido de sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],

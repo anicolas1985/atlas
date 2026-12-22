@@ -20,6 +20,30 @@
         {
           "nombre": "Denegación por defecto",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Sujeto de la solicitud",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Autoaprobación",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Retiro que falla",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Renovación en silencio",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Rol no elegible",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Error genérico",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -35,6 +59,10 @@
         {
           "nombre": "Confirmación de revocación y cierre de sesión",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Token emitido antes del vencimiento",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -50,6 +78,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de concesión",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -62,7 +94,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2(2): gestión automática de cuentas temporales y de emergencia",
+          "clausula": "AC-2(2): gestionar de forma automática las cuentas temporales y de emergencia, retirándolas o deshabilitándolas pasado un período definido. La guía de AC-2 dice que esas cuentas son de uso breve. Cobertura parcial: el control habla de cuentas, no de asignaciones de rol, y no da un valor; 900 s es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -80,7 +112,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: privilegio mínimo",
+          "clausula": "AC-6: permitir solo los accesos que los usuarios necesitan para cumplir las tareas asignadas; respalda la tarea asociada. No habla de aprobaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2 (d) y guía: exigir aprobaciones para las solicitudes de crear cuentas, con escrutinio adicional de quienes aprueban el acceso privilegiado. Cobertura parcial: el control habla de crear cuentas, no de cada concesión de rol (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -98,7 +135,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-12: terminación de sesión",
+          "clausula": "AC-2(6), guía: un ejemplo de gestión dinámica de privilegios es la revocación inmediata de privilegios en lugar de exigir que los usuarios cierren y reinicien sus sesiones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminar de forma automática una sesión de usuario tras un período definido. Cobertura parcial: ningún control pide confirmar con el destino el retiro del rol; es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -116,7 +158,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: cumplimiento de acceso",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico. Cobertura parcial: no dice qué hacer ante una falla o una dependencia caída; negar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -133,9 +175,9 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: no se registran directamente los tokens de acceso, los valores de identificación de sesión, las contraseñas de autenticación ni las claves de cifrado y otros secretos primarios, sino que se eliminan, enmascaran, aplican hash o cifran. Cobertura parcial: no nombra el contenido de una sesión administrativa (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -144,6 +186,132 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Sujeto tomado de la autenticación",
+      "valor": "el sujeto autenticado",
+      "componente": "Motor JIT",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios y asociar esa identidad con los procesos que actúan en su nombre. Cobertura parcial: no dice que el sujeto de una solicitud se tome de la autenticación y no del cuerpo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el sujeto de la concesión es el de la sesión autenticada; el sujeto que venga en el cuerpo se ignora o se rechaza",
+      "riesgo_laxo": "Una persona pide un rol a nombre de otra y deja la concesión y el rastro en una identidad ajena.",
+      "riesgo_estricto": "Quien pide en nombre de un equipo necesita un flujo propio de delegación."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "obligatorio",
+      "componente": "Motor JIT",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que apoyan la separación de funciones. Cobertura parcial: no menciona aprobar una concesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "quien aprueba es una persona distinta de quien solicita",
+      "riesgo_laxo": "Una persona se concede a sí misma un permiso elevado.",
+      "riesgo_estricto": "Equipos pequeños sin otro aprobador disponible retrasan la tarea; se define un delegado."
+    },
+    {
+      "nombre": "Roles elegibles",
+      "valor": "lista explícita por política",
+      "componente": "Motor JIT",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2 (c): especificar la pertenencia a grupos y roles y las autorizaciones de acceso de cada cuenta; AC-6: permitir solo los accesos necesarios para las tareas asignadas. Cobertura parcial: ninguno habla de una lista de roles elegibles para una concesión temporal (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "solo se conceden los roles de una lista elegible definida por la política",
+      "riesgo_laxo": "Se pide y se concede cualquier rol del destino, incluso uno que nunca se previó como temporal.",
+      "riesgo_estricto": "Un rol nuevo exige actualizar la política antes de poder concederse."
+    },
+    {
+      "nombre": "Renovación con nueva aprobación",
+      "valor": "obligatoria",
+      "componente": "Motor JIT",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "una concesión se extiende solo con una solicitud y una aprobación nuevas; no se prolonga en silencio",
+      "riesgo_laxo": "Una concesión de 15 minutos se renueva sin límite con la aprobación original y se vuelve permanente de hecho.",
+      "riesgo_estricto": "Una tarea larga se interrumpe mientras se espera la nueva aprobación."
+    },
+    {
+      "nombre": "Revocación de tokens emitidos",
+      "valor": "con la concesión",
+      "componente": "Sistema de destino",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2(6), guía: la revocación inmediata de privilegios, en lugar de exigir reiniciar las sesiones, es un ejemplo de gestión dinámica de privilegios. Cobertura parcial: no nombra los tokens emitidos; que se revoquen junto con el rol es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "al retirar el rol se revocan los tokens emitidos con él y el destino deja de aceptarlos",
+      "riesgo_laxo": "Un token obtenido antes del vencimiento sigue dando el acceso elevado.",
+      "riesgo_estricto": "Revocar tokens corta el trabajo en curso de las aplicaciones que los usan."
+    },
+    {
+      "nombre": "Reintentos y alerta ante revocación fallida",
+      "valor": "3 reintentos y alerta",
+      "componente": "Motor JIT",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "si el destino no confirma, se reintenta hasta 3 veces y, si sigue sin confirmar, se alerta y la concesión queda como no revocada",
+      "riesgo_laxo": "Un retiro que falla pasa inadvertido y el rol queda asignado.",
+      "riesgo_estricto": "Demasiados reintentos cargan al destino cuando ya está degradado."
+    },
+    {
+      "nombre": "Campos del evento de concesión",
+      "valor": "identificadores, decisión, motivo y vencimiento",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `correlation_id`, `grant_id`, `reason_code`, `expires_at` ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "cada concesión, vencimiento y revocación lleva timestamp, correlation_id, grant_id, subject_ref, decision, reason_code, expires_at y policy_version",
+      "riesgo_laxo": "No se puede reconstruir quién tuvo qué acceso ni cuándo se retiró.",
+      "riesgo_estricto": "Más volumen de registro; se acota con la exclusión de credenciales."
+    },
+    {
+      "nombre": "Respuesta de error genérica",
+      "valor": "sin detalle de la política",
+      "componente": "Motor JIT",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "la persona recibe un mensaje único de solicitud rechazada; el motivo detallado va al registro",
+      "riesgo_laxo": "La respuesta le dice a quien prueba qué falta (tarea, aprobación, rol elegible, duración) para pasar.",
+      "riesgo_estricto": "Quien pide la concesión no sabe por qué se rechazó y consulta al aprobador o a soporte."
     }
   ]
 }
