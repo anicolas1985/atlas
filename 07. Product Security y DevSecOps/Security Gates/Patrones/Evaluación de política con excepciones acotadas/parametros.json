@@ -20,6 +20,10 @@
         {
           "nombre": "Resultado requerido ausente",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Resultados ligados al digest",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
@@ -37,6 +41,51 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Política como código",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Política cargada solo si está aprobada",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Excepción acotada",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Excepción con dueño y aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Control de promoción",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Decisión ligada al digest",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -47,7 +96,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3 Configuration Change Control: pide documentar «configuration change decisions associated with the system» y conservar los registros de los cambios controlados. El control no dice que una decisión de evaluación indique la versión de la política aplicada: esa ligadura, que permite reproducir la decisión, es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -65,7 +114,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5 Plan of Action and Milestones: pide un plan que documente «the planned remediation actions» para corregir debilidades y que se actualice según los hallazgos; no trata excepciones a una política, su alcance ni su vencimiento, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -83,7 +132,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide al desarrollador «Produce evidence of the execution of the assessment plan and the results of the testing and evaluation»; la guía dice que el plan incluye «the types of analyses, testing, evaluation, and reviews». El control no dice qué hacer cuando falta un resultado: denegar ante la ausencia es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -100,8 +149,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,6 +165,83 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Resultados ligados al digest",
+      "valor": "digest del artefacto",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verify that statement’s subject matches the digest of the artifact in question.»; la página compara el sujeto de una declaración con el digest del artefacto; no trata resultados de escáneres ni de pruebas; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide producir «evidence of the execution of the assessment plan and the results of the testing and evaluation»; no dice que el resultado deba corresponder al digest evaluado: ligarlo es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada resultado trae el digest del artefacto evaluado y su integridad se verifica; un resultado alterado o de otro digest se rechaza y el registro nombra el motivo",
+      "riesgo_laxo": "Un resultado alterado o de otro build habilita la promoción de un artefacto que no se evaluó.",
+      "riesgo_estricto": "Verificar cada resultado añade una comprobación por herramienta; una herramienta que no entrega el digest queda fuera hasta que lo haga."
+    },
+    {
+      "nombre": "Política cargada solo si está aprobada",
+      "valor": "aprobada",
+      "componente": "Política como código",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3 Configuration Change Control: pide «Review proposed configuration-controlled changes to the system and approve or disapprove such changes with explicit consideration for security and privacy impact analyses», y la guía menciona «Configuration Control Boards or Change Advisory Boards that review and approve proposed changes». El control no habla de políticas como código ni de motores de decisión: que el motor cargue solo versiones aprobadas es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el motor carga solo una versión de política aprobada por el proceso de cambio; ante una versión no aprobada conserva la anterior y registra el rechazo",
+      "riesgo_laxo": "Una política modificada fuera del proceso cambia lo que se bloquea sin que nadie lo apruebe.",
+      "riesgo_estricto": "Cada cambio de política pasa por aprobación; un cambio urgente espera, o se tramita como excepción con vencimiento."
+    },
+    {
+      "nombre": "Excepción con dueño y aprobador distinto del solicitante",
+      "valor": "dueño y aprobador distinto",
+      "componente": "Excepción acotada",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5 Separation of Duties: pide «Define system access authorizations to support separation of duties», y la guía incluye «dividing mission or business functions and support functions among different individuals or roles»; CA-6 Authorization, guía: las autorizaciones son decisiones de «senior officials» que «explicitly accept the risk» según los controles acordados, y se refiere a la autorización de sistemas. Ninguno trata excepciones a un gate: que cada excepción tenga dueño y la apruebe alguien distinto de quien la pide es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada excepción tiene un dueño identificado y la aprueba una persona o rol distinto de quien la solicita; sin dueño o con autoaprobación no aplica",
+      "riesgo_laxo": "El solicitante se aprueba su propia excepción o queda una excepción sin responsable y se renueva sin revisión.",
+      "riesgo_estricto": "Un equipo pequeño no siempre tiene otro aprobador disponible; se define un suplente."
+    },
+    {
+      "nombre": "Decisión ligada al digest",
+      "valor": "digest exacto",
+      "componente": "Control de promoción",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verify that statement’s subject matches the digest of the artifact in question.»; la página compara el sujeto de una declaración con el digest del artefacto; no trata decisiones de promoción; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el control de promoción acepta una decisión solo para el digest exacto que se promueve; una decisión de otro digest se rechaza",
+      "riesgo_laxo": "Una decisión «permitir» de otro build habilita la promoción de un artefacto que no se evaluó.",
+      "riesgo_estricto": "Cada build nuevo requiere una decisión nueva, aunque el cambio parezca menor."
     }
   ]
 }
