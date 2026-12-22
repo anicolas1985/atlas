@@ -48,6 +48,51 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Evidencia de la release",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Evidencia inmutable por digest",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Política de promoción",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobación por riesgo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aprobación por un rol distinto al del autor",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -58,8 +103,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-14: Signed Components",
+          "clausula": "CM-14 Signed Components: pide impedir la instalación de componentes «without verification that the component has been digitally signed using a certificate that is recognized and approved by the organization»; el control no trata la promoción ni los digests: decidir y desplegar por digest es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verify that statement’s subject matches the digest of the artifact in question.»; la página liga la declaración al digest del artefacto y no habla de etiquetas ni de promoción entre entornos; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
@@ -76,7 +126,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide al desarrollador «Produce evidence of the execution of the assessment plan and the results of the testing and evaluation»; la guía dice que el plan incluye «the types of analyses, testing, evaluation, and reviews» y «the frequency of the ongoing testing and evaluation». El control no habla de contextos ni de entornos de destino ni de bloquear una promoción (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -94,7 +144,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5 Plan of Action and Milestones: pide un plan que documente «the planned remediation actions» para corregir debilidades y que se actualice según los hallazgos; no trata excepciones a una política ni su vencimiento, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,8 +161,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,6 +177,59 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Evidencia inmutable por digest",
+      "valor": "inmutable",
+      "componente": "Evidencia de la release",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11 Developer Testing and Evaluation, guía: «Methods for reviewing and protecting assessment plans, evidence, and documentation are commensurate with the security category or classification level of the system»; el control no dice cómo se protege la evidencia ni que sea inmutable (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verify that statement’s subject matches the digest of the artifact in question.»; es la comprobación de que la declaración aplica al artefacto, no una exigencia de inmutabilidad; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la evidencia se guarda ligada al digest del artefacto y no se puede modificar ni reasignar; una evidencia nueva es un registro nuevo",
+      "riesgo_laxo": "Quien tiene escritura en la evidencia cambia un resultado o la liga a otro digest y la promoción se aprueba con datos falsos.",
+      "riesgo_estricto": "Corregir un error de carga obliga a adjuntar una evidencia nueva y reevaluar."
+    },
+    {
+      "nombre": "Denegar por defecto",
+      "valor": "denegar",
+      "componente": "Política de promoción",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "si el motor no responde, no hay regla para el destino o la evaluación falla, la promoción se bloquea y se registra el motivo",
+      "riesgo_laxo": "Una caída del motor o un destino sin regla deja pasar una promoción sin evaluar.",
+      "riesgo_estricto": "Una caída del motor detiene todas las promociones; se cubre con alta disponibilidad y una vía de excepción con vencimiento."
+    },
+    {
+      "nombre": "Aprobación por un rol distinto al del autor",
+      "valor": "rol distinto",
+      "componente": "Aprobación por riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5 Separation of Duties: pide «Define system access authorizations to support separation of duties»; la guía incluye «dividing mission or business functions and support functions among different individuals or roles». El control no dice que el aprobador de una release deba ser distinto de su autor; esa regla concreta es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la aprobación por riesgo la da un rol distinto al del autor de la release; el sistema rechaza la autoaprobación",
+      "riesgo_laxo": "El autor aprueba su propia promoción y la revisión por riesgo no es independiente.",
+      "riesgo_estricto": "Un equipo pequeño no siempre tiene otro rol disponible y la promoción espera; se cubre con un suplente designado."
     }
   ]
 }
