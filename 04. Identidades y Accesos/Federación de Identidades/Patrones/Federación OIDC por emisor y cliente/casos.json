@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Emisor no configurado",
-      "preparacion": "Presentar un token firmado por un emisor fuera de la lista",
-      "criterio": "Se rechaza",
+      "preparacion": "Iniciar sesión con un emisor fuera de la lista, también con uno cuyo nombre se parece a uno de la lista",
+      "criterio": "La RP rechaza el inicio de sesión con un mensaje genérico y no envía nada al emisor; el emisor de la lista abre la sesión",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Lista explícita de emisores"
       ],
@@ -22,10 +22,10 @@
     {
       "id": "V02",
       "titulo": "Dirección de retorno distinta",
-      "preparacion": "Usar una dirección de retorno no registrada",
-      "criterio": "Se rechaza",
+      "preparacion": "Usar una dirección de retorno no registrada y otra que solo comparte el prefijo con la registrada",
+      "criterio": "El emisor rechaza ambas con error y no entrega código; la dirección registrada recibe el código",
       "evidencia": "Registro del emisor y de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Dirección de retorno exacta"
       ],
@@ -38,42 +38,45 @@
     {
       "id": "V03",
       "titulo": "Código sin verificador",
-      "preparacion": "Canjear un código sin el verificador PKCE correcto",
-      "criterio": "Se rechaza",
+      "preparacion": "Canjear un código sin el verificador PKCE, con uno incorrecto, y pedir una autorización sin code_challenge",
+      "criterio": "El emisor rechaza el canje sin verificador y con verificador incorrecto; la RP siempre envía code_challenge con método S256 y el canje con el verificador correcto funciona",
       "evidencia": "Registro del emisor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "PKCE con S256"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Iniciar el flujo y canjear el código con un verificador incorrecto.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Repetir con una autorización sin code_challenge en un emisor de laboratorio."
       ]
     },
     {
       "id": "V04",
-      "titulo": "Token vencido o de otra audiencia",
-      "preparacion": "Presentar un token vencido y otro de audiencia distinta",
-      "criterio": "Ambos se rechazan",
+      "titulo": "Token inválido o vencido",
+      "preparacion": "Presentar un token vencido, otro de audiencia distinta, otro de un emisor distinto, otro con nonce ajeno y otro con firma ajena; y uno vencido dentro y fuera de la tolerancia de reloj",
+      "criterio": "Los cinco primeros se rechazan; el vencido dentro de la tolerancia se acepta y el vencido por más que la tolerancia se rechaza",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Validación del token de identidad"
+        "Validación del token de identidad",
+        "Tolerancia de reloj"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Presentar un token de laboratorio vencido y otro con audiencia distinta.",
-        "Esperado: ambos se rechazan."
+        "Esperado: ambos se rechazan.",
+        "La prueba escrita usa tokens sintéticos firmados con HMAC; no prueba un emisor real."
       ]
     },
     {
       "id": "V05",
       "titulo": "Mismo correo en otro emisor",
       "preparacion": "Presentar un token con el mismo correo pero de otro emisor permitido",
-      "criterio": "No se vincula a la cuenta existente",
+      "criterio": "No se vincula a la cuenta existente: cada pareja emisor y sujeto es una cuenta distinta aunque el correo coincida",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Vínculo por emisor y sujeto"
       ],
@@ -86,10 +89,10 @@
     {
       "id": "V06",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de V01 a V12",
+      "criterio": "Identificadores, decisión y motivo; sin código de autorización, token ni identificador de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -97,6 +100,103 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "State y nonce",
+      "preparacion": "Devolver la respuesta con un state ajeno, sin state, con un state ya usado y, aparte, un token con el nonce de otra solicitud",
+      "criterio": "La RP rechaza los cuatro sin canjear el código; la respuesta propia y de un solo uso abre la sesión",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "State y nonce ligados a la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar sesión desde un navegador y entregar la respuesta a otro navegador de laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Confusión de emisor",
+      "preparacion": "Iniciar el inicio de sesión con el emisor A y entregar a la RP una respuesta que dice venir del emisor B, que también está en la lista",
+      "criterio": "La RP aborta y B no recibe el código ni el verificador; con la respuesta del emisor A la sesión se abre",
+      "evidencia": "Registro de la aplicación y del emisor B",
+      "modo": "parcial",
+      "parametros": [
+        "Emisor de la respuesta igual al de la solicitud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar dos emisores de laboratorio, uno controlado por el equipo de pruebas.",
+        "Entregar una respuesta con el emisor equivocado.",
+        "Esperado: la RP aborta y el segundo emisor no recibe nada."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Código reutilizado o vencido",
+      "preparacion": "Canjear el mismo código dos veces y un código después de su vida máxima",
+      "criterio": "El primer canje funciona; el segundo y el del código vencido se rechazan",
+      "evidencia": "Registro del emisor",
+      "modo": "parcial",
+      "parametros": [
+        "Código de autorización de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Canjear dos veces el mismo código en un emisor de laboratorio.",
+        "Esperado: el segundo canje se rechaza."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Claves de otro origen",
+      "preparacion": "El emisor entrega un token firmado con una clave ajena cuyo encabezado apunta a un jku controlado por el atacante, y otro con un kid que el JWKS del emisor no publica",
+      "criterio": "La RP rechaza ambos sin consultar el jku; el token firmado con una clave del JWKS del emisor se acepta",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Claves del emisor configurado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Forjar en laboratorio un token con jku hacia un servidor de laboratorio.",
+        "Esperado: se rechaza y no hay petición al jku."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Error sin detalle",
+      "preparacion": "Provocar un fallo de audiencia, de nonce y de state y leer la respuesta que ve la persona",
+      "criterio": "La respuesta es el mismo mensaje genérico en los tres y no nombra la comprobación; el motivo detallado queda en el registro",
+      "evidencia": "Respuesta y registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres fallos y comparar las respuestas.",
+        "Esperado: iguales; el motivo está solo en el registro."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Completar un inicio de sesión y uno fallido y revisar sus eventos",
+      "criterio": "Cada evento trae timestamp, correlation_id, subject_ref, decision, reason_code, policy_version e issuer",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar en el registro de laboratorio un evento permitido y uno denegado.",
+        "Esperado: siete campos en cada uno."
       ]
     }
   ]
