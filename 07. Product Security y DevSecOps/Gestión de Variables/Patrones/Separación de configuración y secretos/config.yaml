@@ -5,10 +5,20 @@ environment: synthetic_lab
 config:
   secrets_in_config: deny
   environment_scope: explicit
+  scan_before_merge: required
+  scan_secret_types:
+  - private_key
+  - api_key
+  - password
+  - connection_string
+  - token
 logging:
   values: allowlist
 secrets:
   delivery: reference
+  pipeline_read_value: false
+  workload_identity_required: true
+  on_unavailable: fail_closed
 audit:
   fields:
   - timestamp
