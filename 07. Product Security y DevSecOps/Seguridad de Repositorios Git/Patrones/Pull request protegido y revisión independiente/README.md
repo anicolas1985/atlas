@@ -11,7 +11,7 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 4 de la ola 1); revisión independiente: en corrección (veredicto NEEDS_CHANGES de la tanda 4, ajustes aplicados), sin revisión humana |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Protección de ramas, revisión independiente, pruebas vinculadas al commit y descarte de revisiones obsoletas |
@@ -313,7 +313,7 @@ Todos los flujos tienen al menos una fila STRIDE. La fila de F03 («la respuesta
 | Flujo | Criterio | Razón |
 |---|---|---|
 | F04 · decisión y correlación (fila R de la evasión) | Cruza un límite de confianza y es administrativo | Va del servicio Git (zona «Servicio Git») al registro (zona «Rama protegida»). Una evasión de emergencia es una acción administrativa; sin registro y aviso no se puede reconstruir quién la usó. |
-| F05 · verificaciones requeridas | Toca identidad | Ambos extremos están en la zona «Servicio Git», así que el diagrama no muestra un límite. Se analiza porque el estado de una verificación lo publica una identidad (el verificador requerido) y la decisión de fusionar depende de quién lo publica y de sobre qué commit. |
+| F05 · verificaciones requeridas | Excepción declarada del patrón: no cumple ninguno de los tres criterios de ADR-003 (ambos extremos están en la zona «Servicio Git», la clasificación es «interno» y el flujo lleva `checks, resultado`, sin identidad) | Se analiza porque la decisión de fusionar depende de quién publicó el estado de una verificación y de sobre qué commit; ese dato (el publicador y el commit) no viaja en el flujo tal como está modelado, y por eso la fila queda como excepción y no como «toca identidad». |
 | F06 · solicitar revisión del dueño | Toca identidad | Ambos extremos están en la zona «Servicio Git». Se analiza porque quién cuenta como dueño de la ruta, y quién puede cambiar esa lista, decide quién puede aprobar. |
 
 Ningún flujo de este patrón se declara «sin análisis STRIDE». Las filas nuevas no cubren lo que ninguna fuente leída ni el modelo respaldan: no hay amenazas inventadas para F03.
