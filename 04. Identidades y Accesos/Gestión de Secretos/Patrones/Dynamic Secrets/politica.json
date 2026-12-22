@@ -5,7 +5,7 @@
       "ruta": "dynsec.identity_validation",
       "operador": "eq",
       "valor": "issuer-audience-expiry-role",
-      "fuente": "IA-5"
+      "fuente": "RFC 8725 (emisor y audiencia) e IA-9, en parte; vigencia y rol son criterio del patrón"
     },
     {
       "descripcion": "Rol de base de datos de mínimo privilegio",
@@ -19,14 +19,14 @@
       "ruta": "dynsec.lease_seconds",
       "operador": "le",
       "valor": 900,
-      "fuente": "IA-5(1)"
+      "fuente": "criterio del patrón; OWASP Secrets Management 2.4 apoya un lease corto"
     },
     {
       "descripcion": "Revocación al expirar",
       "ruta": "dynsec.revocation",
       "operador": "eq",
       "valor": "on-expiry",
-      "fuente": "IA-4"
+      "fuente": "OWASP Secrets Management 2.7"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -42,6 +42,39 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "TLS en la entrega y la conexión",
+      "ruta": "dynsec.require_tls",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La renovación exige identidad válida",
+      "ruta": "dynsec.renew_requires_valid_identity",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Respuesta de error genérica",
+      "ruta": "dynsec.generic_error_to_user",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Alerta ante revocación fallida",
+      "ruta": "dynsec.alert_on_revocation_failure",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ]
     }
   ]
 }

@@ -72,7 +72,8 @@
       "campos": "sub, aud, exp",
       "clasificacion": "🔒 confidencial",
       "validacion": "El gestor valida emisor, audiencia y vigencia",
-      "confidencial": true
+      "confidencial": true,
+      "sin_stride": "Ambos extremos están en la zona «Aplicación (workload)»: el flujo no cruza un límite de confianza dentro de este patrón. La emisión del token es del proveedor de identidad, fuera del alcance (la identidad de workload se trata en «Identidad de workload con SVID»); su validación se analiza en F01 (V01). Riesgo residual: un token robado se puede presentar al gestor mientras sea válido; el patrón no fija su vigencia (decisión abierta de ADR-009)."
     },
     {
       "id": "F01",
@@ -87,8 +88,8 @@
       "stride": [
         {
           "categoria": "S",
-          "amenaza": "Una carga de trabajo suplanta a otra",
-          "mitigacion": "Validar emisor, audiencia, vigencia y rol",
+          "amenaza": "Una carga de trabajo suplanta a otra con un token ajeno, emitido para otro destinatario o por otro emisor",
+          "mitigacion": "Validar emisor, audiencia y vigencia antes de emitir",
           "parametros": [
             "Validación de identidad de la carga"
           ],
@@ -96,12 +97,21 @@
         },
         {
           "categoria": "E",
-          "amenaza": "Se solicita un rol con más privilegios",
+          "amenaza": "Se solicita un rol con más privilegios que el de la aplicación",
           "mitigacion": "Rol de mínimo privilegio por aplicación",
           "parametros": [
             "Rol de base de datos de mínimo privilegio"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un token vencido o revocado renueva un lease que ya no le corresponde",
+          "mitigacion": "Renovar el lease solo si la identidad sigue siendo válida",
+          "parametros": [
+            "Renovación del lease con identidad válida"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": true
@@ -116,7 +126,8 @@
       "campos": "rol solicitado, aplicación",
       "clasificacion": "🔒 interno",
       "validacion": "El rol no puede exceder el mínimo definido",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos. La amenaza de pedir más privilegios se analiza en F01 (V02) y en F02. Riesgo residual: quien edita la definición de los roles cambia lo que cada aplicación puede recibir; no hay parámetro ni caso sobre esa edición."
     },
     {
       "id": "F02",
@@ -130,22 +141,22 @@
       "validacion": "El gestor crea la credencial con permisos mínimos, la entrega con lease y la revoca al vencer.",
       "stride": [
         {
-          "categoria": "D",
-          "amenaza": "Una credencial vencida sigue válida",
-          "mitigacion": "Revocación al expirar y cierre de sesiones",
+          "categoria": "E",
+          "amenaza": "La credencial creada en la base tiene más permisos que el rol aprobado",
+          "mitigacion": "El gestor crea la credencial solo con los permisos del rol de la aplicación",
+          "parametros": [
+            "Rol de base de datos de mínimo privilegio"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una credencial vencida sigue válida en la base",
+          "mitigacion": "Revocación al expirar el lease y cierre de las sesiones abiertas",
           "parametros": [
             "Revocación al expirar"
           ],
           "caso": "V04"
-        },
-        {
-          "categoria": "I",
-          "amenaza": "La credencial se filtra en registros o almacenamiento",
-          "mitigacion": "TLS, sin registrar el secreto",
-          "parametros": [
-            "Duración máxima del lease"
-          ],
-          "caso": "V03"
         }
       ],
       "confidencial": true
@@ -160,7 +171,8 @@
       "campos": "lease_id, duración",
       "clasificacion": "🔒 interno",
       "validacion": "El lease tiene duración máxima",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Gestor de secretos»: no cruza un límite de confianza ni lleva secretos; lleva el identificador del lease y su duración. La amenaza de un lease que no se revoca se analiza en F02 y F08 (V04 y V10). Riesgo residual: si el registro de leases pierde su estado (reinicio, falla), una credencial puede quedar sin revocar; el patrón no parametriza su persistencia y la hoja de Secrets Management advierte que el TTL del gestor no vence la credencial si el gestor no la revoca."
     },
     {
       "id": "F08",
@@ -172,7 +184,27 @@
       "campos": "db_user, sesiones",
       "clasificacion": "🔒 interno",
       "validacion": "Se cierran las sesiones abiertas",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una sesión abierta con la credencial sigue activa tras la revocación",
+          "mitigacion": "Revocar la credencial y cerrar las sesiones abiertas al vencer el lease",
+          "parametros": [
+            "Revocación al expirar"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La revocación falla y nadie se entera",
+          "mitigacion": "Alerta ante una revocación que la base no confirma",
+          "parametros": [
+            "Alerta ante revocación fallida"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -190,9 +222,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V05"
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -211,17 +243,17 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, para quién y por qué",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V08"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens y contenido de sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -229,6 +261,71 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "credencial con lease",
+      "vista": "emi",
+      "interfaz": "Entrega de la credencial temporal",
+      "campos": "username, password, lease_id, duración",
+      "clasificacion": "🔒 secreto",
+      "validacion": "El gestor entrega la credencial solo por un canal cifrado y solo a la identidad validada.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La credencial se intercepta o se filtra durante la entrega",
+          "mitigacion": "Entrega solo por un canal cifrado con autenticación del servidor",
+          "parametros": [
+            "Canal cifrado en la entrega y la conexión"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F10",
+      "de": "A",
+      "a": "C",
+      "etiqueta": "conexión con la credencial temporal",
+      "vista": "rev",
+      "interfaz": "Autenticación en la base de datos",
+      "campos": "username, password",
+      "clasificacion": "🔒 secreto",
+      "validacion": "La base acepta la conexión solo por un canal cifrado, con los permisos del rol y mientras la credencial no esté vencida ni revocada.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La credencial viaja en claro en la conexión a la base",
+          "mitigacion": "La base exige un canal cifrado",
+          "parametros": [
+            "Canal cifrado en la entrega y la conexión"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Con la credencial temporal se ejecuta una operación fuera del rol",
+          "mitigacion": "Los permisos de la credencial son los del rol de la aplicación",
+          "parametros": [
+            "Rol de base de datos de mínimo privilegio"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una credencial con el lease vencido se sigue usando para conectar",
+          "mitigacion": "Lease corto y revocación al vencer",
+          "parametros": [
+            "Duración máxima del lease",
+            "Revocación al expirar"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [

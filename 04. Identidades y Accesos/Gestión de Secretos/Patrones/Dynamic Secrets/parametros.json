@@ -20,6 +20,22 @@
         {
           "nombre": "Revocación al expirar",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Canal cifrado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Renovación con identidad válida",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Error genérico",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Revocación que falla",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -50,6 +66,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v08"
         }
       ]
     }
@@ -61,13 +81,13 @@
       "componente": "Gestor de secretos",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5: Authenticator Management",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "IETF RFC 8725",
+          "clausula": "Sección 3.8: cuando el JWT trae «iss», la aplicación debe validar que las claves usadas pertenecen al emisor y rechazarlo si no; sección 3.9: si el emisor emite para varias aplicaciones, la aplicación debe validar la audiencia y rechazar el JWT cuando falta o no es la suya. Cobertura parcial: el RFC 8725 no trata el vencimiento («exp», RFC 7519, no registrada) ni el rol (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-9: Service Identification and Authentication",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios antes de establecer comunicaciones. Cobertura parcial: no habla de emisor, audiencia ni vigencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -85,13 +105,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: permitir solo los accesos que los usuarios y procesos necesitan para las tareas asignadas; AC-3: hacer cumplir las autorizaciones aprobadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "sección 2.3 (control de acceso): aplicar mínimo privilegio con políticas de acceso detalladas, acotadas a los secretos y operaciones que cada carga de trabajo o rol necesita. Cobertura parcial: no habla de roles de base de datos (contrastada con la hoja de Secrets Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -107,14 +127,9 @@
       "componente": "Gestor de secretos",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5(1): Password-based Authentication",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-12: Session Termination",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "sección 2.4 (secretos dinámicos): configurar duraciones de lease cortas y revocar de forma explícita las credenciales cuando ya no hagan falta; sección 2.7 (expiración): fijar límites de validez y TTL. Cobertura parcial: no da un valor; 15 minutos es hipótesis de laboratorio (contrastada con la hoja de Secrets Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -130,14 +145,9 @@
       "componente": "Gestor de secretos",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-4: Identifier Management",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2: Account Management",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "sección 2.7 (expiración): un TTL configurado en el gestor solo vence el lease en el gestor; la expiración de la credencial no se hace cumplir salvo que el servicio de destino valide las ventanas de validez o el gestor revoque explícitamente la credencial al vencer el lease; sección 2.7 (revocación): revocar de forma explícita e inmediata los secretos que ya no hacen falta. Cobertura parcial: no habla de cerrar las sesiones abiertas; eso es criterio del patrón (contrastada con la hoja de Secrets Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -153,9 +163,9 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: no se registran directamente los tokens de acceso, las cadenas de conexión a bases de datos, las contraseñas de autenticación ni las claves de cifrado y otros secretos primarios, sino que se eliminan, enmascaran, aplican hash o cifran. Cobertura parcial: no nombra el contenido de una sesión de base de datos (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -164,6 +174,83 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Canal cifrado en la entrega y la conexión",
+      "valor": "TLS obligatorio",
+      "componente": "Gestor de secretos",
+      "fundamento": [
+        {
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "secciones 2.7 (distribución) y 2.8: entregar los secretos a las cargas autorizadas por canales criptográficamente seguros con autenticación del servidor, integridad y confidencialidad (como TLS), y no transmitirlos nunca por canales sin cifrar. Cobertura parcial: no nombra la conexión a la base de datos (contrastada con la hoja de Secrets Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el gestor solo entrega la credencial por TLS y la base solo acepta conexiones por TLS",
+      "riesgo_laxo": "Un intermediario en la red lee la credencial en la entrega o en la conexión.",
+      "riesgo_estricto": "Gestionar certificados en el gestor y en la base y diagnosticar fallos de TLS."
+    },
+    {
+      "nombre": "Renovación del lease con identidad válida",
+      "valor": "identidad vigente",
+      "componente": "Gestor de secretos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el gestor renueva un lease solo si la carga vuelve a presentar una identidad válida; un token vencido o revocado no renueva",
+      "riesgo_laxo": "Una carga cuya identidad ya no es válida mantiene su credencial indefinidamente.",
+      "riesgo_estricto": "Una carga que pierde su identidad un momento pierde también su acceso a la base."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "identificadores, decisión, motivo y versión de la política",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `correlation_id`, `reason_code` ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "sección 2.6 (auditoría): los registros deben capturar las solicitudes de acceso a un secreto, sus aprobaciones y rechazos con la identidad solicitante, el secreto y el rol, y las creaciones, rotaciones y revocaciones. Cobertura parcial: no fija campos (contrastada con la hoja de Secrets Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "cada emisión, renovación, rechazo y revocación lleva timestamp, correlation_id, subject_ref, decision, reason_code y policy_version",
+      "riesgo_laxo": "No se puede reconstruir qué carga recibió qué credencial ni cuándo se revocó.",
+      "riesgo_estricto": "Más volumen de registro; se acota con la exclusión de credenciales."
+    },
+    {
+      "nombre": "Respuesta de error genérica",
+      "valor": "sin detalle de la validación",
+      "componente": "Gestor de secretos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la carga recibe un mensaje único de solicitud rechazada; el motivo detallado va al registro",
+      "riesgo_laxo": "La respuesta le dice a quien prueba tokens ajenos qué comprobación falló (emisor, audiencia, vigencia, rol).",
+      "riesgo_estricto": "Una carga mal configurada no sabe por qué se rechaza y depende del registro para diagnosticar."
+    },
+    {
+      "nombre": "Alerta ante revocación fallida",
+      "valor": "alerta inmediata",
+      "componente": "Gestor de secretos",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "si la base no confirma la revocación al vencer el lease, el gestor alerta y deja la credencial como no revocada",
+      "riesgo_laxo": "Una credencial vencida sigue viva en la base sin que nadie lo sepa.",
+      "riesgo_estricto": "Alertas por fallos transitorios de la base; se acotan con reintentos que este patrón no fija."
     }
   ]
 }
