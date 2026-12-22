@@ -23,7 +23,7 @@ ASIMETRICOS = {"RS256", "RS384", "RS512", "PS256", "PS384", "PS512", "ES256", "E
 PROHIBIDOS_EN_TELEMETRIA = {"authorization_header", "access_token", "code_verifier", "raw_payload"}
 
 
-def test_oauth_authorization_code_con_pkce_s256_y_redirect_exacta():  # RFC 9700 (identificada)
+def test_oauth_authorization_code_con_pkce_s256_y_redirect_exacta():  # RFC 9700 2.1, 2.1.1 y 4.1.3
     a = CFG["authorization_server"]
     assert a["flow"] == "authorization_code"
     assert a["pkce_method"] == "S256"
@@ -122,7 +122,7 @@ def test_cada_parametro_apunta_a_un_caso_que_existe(p):
 
 
 def test_cada_caso_automatizable_tiene_su_prueba_pytest_de_laboratorio():
-    lab = (RAIZ / "pruebas" / "lab" / "test_v01_v10.py").read_text(encoding="utf8").lower()
+    lab = (RAIZ / "pruebas" / "lab" / "test_casos.py").read_text(encoding="utf8").lower()
     faltan = [c["id"] for c in CASOS if c["modo"] != "manual" and f"test_{c['id'].lower()}_" not in lab]
     assert not faltan, f"sin prueba pytest: {faltan}"
 
@@ -144,6 +144,12 @@ def test_el_modelo_de_amenazas_solo_cita_parametros_y_casos_que_existen():
         for s in f.get("stride", []):
             assert set(s["parametros"]) <= nombres, f"{f['id']}: parámetro inexistente"
             assert s["caso"] is None or s["caso"] in IDS_CASOS, f"{f['id']}: caso inexistente"
+
+
+def test_toda_amenaza_stride_tiene_caso():
+    arq = json.loads((RAIZ / "arquitectura.json").read_text(encoding="utf8"))
+    sin = [f"{f['id']}: {s['amenaza']}" for f in arq["flujos"] for s in f.get("stride", []) if not s["caso"]]
+    assert not sin, f"amenazas sin caso: {sin}"
 
 
 def test_todo_parametro_tiene_caso_de_prueba():

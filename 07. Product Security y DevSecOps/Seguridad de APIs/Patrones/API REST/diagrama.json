@@ -1,6 +1,6 @@
 {
   "historia": {
-    "problema": "Un cliente pide `GET /v1/resources/r-123`. Para responder sin riesgo hay que resolver, en orden, cuatro preguntas: quién es, si su credencial vale, si puede ver *ese* objeto de *ese* tenant y si queda rastro de lo que pasó. Cuando una falla aparecen las amenazas de OWASP API Security 2023 que cubre este patrón: acceso a objetos ajenos, autenticación rota, exceso de datos, consumo sin límite, rutas olvidadas y pérdida de telemetría.",
+    "problema": "Un cliente pide `GET /v1/resources/r-123`. Para responder sin riesgo hay que resolver, en orden, cuatro preguntas: quién es, si su credencial vale, si puede ver *ese* objeto de *ese* tenant y si queda rastro de lo que pasó. Cuando una falla aparecen las amenazas de OWASP API Security 2023 que cubre este patrón: acceso a objetos ajenos, autenticación rota, exceso de datos, consumo sin límite, rutas olvidadas. Se suma la pérdida de telemetría, que OWASP 2023 ya no lista como categoría (era API10:2019).",
     "idea": "Ninguna capa decide sola. El WAF filtra tráfico pero no conoce permisos; el Gateway valida el token pero no sabe de quién es cada objeto; solo el backend puede decidirlo. Por eso el recorrido tiene cinco etapas y cada una responde una pregunta distinta."
   },
   "etapas": [
@@ -90,7 +90,7 @@
   ],
   "grupos": [
     {
-      "titulo": "Amenazas cubiertas (OWASP API Security 2023)",
+      "titulo": "Amenazas cubiertas (OWASP API Security 2023 y telemetría)",
       "items": [
         {
           "nombre": "Acceso a objetos ajenos (BOLA)",

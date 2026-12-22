@@ -55,6 +55,13 @@ def _tests(c, p):
     if p.get("sin_claves"):
         k = ", ".join(json.dumps(x) for x in p["sin_claves"])
         js.append(f'pm.test("{c["id"]}: el cuerpo no revela datos", function () {{ pm.expect(pm.response.json()).to.not.have.any.keys({k}); }});')
+    for h in p.get("cabeceras_respuesta", []):
+        js.append(f'pm.test({json.dumps(c["id"] + ": la respuesta incluye " + h)}, function () {{ pm.expect(pm.response.headers.has({json.dumps(h)})).to.be.true; }});')
+    for h in p.get("sin_cabeceras_respuesta", []):
+        js.append(f'pm.test({json.dumps(c["id"] + ": la respuesta no incluye " + h)}, function () {{ pm.expect(pm.response.headers.has({json.dumps(h)})).to.be.false; }});')
+    if p.get("cuerpo_sin_texto"):
+        k = json.dumps(p["cuerpo_sin_texto"], ensure_ascii=False)
+        js.append(f'pm.test("{c["id"]}: el cuerpo no revela detalles internos", function () {{ const t = pm.response.text(); {k}.forEach(function (x) {{ pm.expect(t).to.not.include(x); }}); }});')
     if p.get("guardar_cuerpo"):
         js.append(f'pm.collectionVariables.set("{p["guardar_cuerpo"]}", pm.response.text());')
     if p.get("igual_a"):

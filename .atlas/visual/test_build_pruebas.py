@@ -45,6 +45,18 @@ class Pruebas(unittest.TestCase):
         self.assertIn('["id", "name"]', js)  # claves ordenadas
         self.assertIn("pm.info.iterationCount > 1", js)  # el chequeo de ráfaga no rompe una ejecución única
 
+    def test_aserciones_de_cabeceras_y_cuerpo(self):
+        datos = {"casos": [{"id": "V13", "titulo": "t", "preparacion": "p", "criterio": "c", "evidencia": "e", "modo": "automatizado",
+                            "peticiones": [{"nombre": "n", "ruta": "/v1/r", "token": None, "metodo": "OPTIONS",
+                                            "cabeceras_respuesta": ["Cache-Control"], "sin_cabeceras_respuesta": ["Access-Control-Allow-Origin"],
+                                            "cuerpo_sin_texto": ["Traceback"]}]}]}
+        item = b.coleccion(datos, "N")["item"][0]["item"][0]
+        js = "\n".join(item["event"][0]["script"]["exec"])
+        self.assertEqual(item["request"]["method"], "OPTIONS")
+        self.assertIn('headers.has("Cache-Control")).to.be.true', js)
+        self.assertIn('headers.has("Access-Control-Allow-Origin")).to.be.false', js)
+        self.assertIn('["Traceback"]', js)
+
     def test_casos_manuales_van_en_la_descripcion_y_no_como_peticiones(self):
         c = b.coleccion(DATOS, "N")
         self.assertIn("V07 · Telemetría", c["info"]["description"])
