@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 2 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas por agente: aprobada el 2026-12-22 (tanda 2 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); revisión humana pendiente |
 | Alcance | Modelo de flujos, análisis por límite de confianza, vínculo de amenaza con control y prueba y revisión ante cambios |
 | Fuera de alcance | Ejecución de las pruebas y gestión de riesgos corporativos |
 
@@ -427,7 +427,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Otras técnicas:** el patrón admite STRIDE o un método razonado; no desarrolla árboles de ataque, casos de abuso, LINDDUN ni PASTA, que la hoja menciona para otros alcances.
 - **Aceptación de riesgo:** «Operación» dice que la acepta quien asume el riesgo, con fecha de revisión. El patrón no tiene un parámetro propio para eso; la hoja pide registrar por qué se acepta el riesgo restante.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Lo usan los seis parámetros. Sin su aprobación, «Método de análisis», «Revisión ante cambios», «Cobertura de flujos relevantes», «DFD con límites de confianza» y «Dueño y plazo de cada mitigación» quedan apoyados solo en SA-8, SA-11(2), CM-4, RA-3, PL-8 y CA-5, que cubren el objetivo de forma parcial; «Datos excluidos del registro» queda apoyado solo en AU-3, que no cubre la exclusión.
-- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. La revisión independiente de las citas de esta tanda está pendiente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); la revisión humana sigue pendiente.
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 

@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 2 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas por agente: aprobada el 2026-12-22 (tanda 2 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); revisión humana pendiente |
 | Alcance | Aislamiento del runner, identidad federada efímera, permisos mínimos por trabajo y restricción de claims |
 | Fuera de alcance | Seguridad del repositorio y del artefacto |
 
@@ -434,7 +434,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Cómo se destruye el runner:** el patrón exige un runner por trabajo y no define la tecnología (máquina virtual, contenedor, otro); la garantía de aislamiento depende de ella.
 - **Qué claims admite el proveedor:** los parámetros no dependen de un proveedor concreto. La hoja de federación advierte que un claim presente en el token puede no ser una condición de política disponible; hay que verificarlo en el proveedor elegido.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Lo usan «Sin secretos para código no confiable», «Vida del token corta», «Permisos mínimos por trabajo», «Restricción de claims», «Datos excluidos del registro», «Runner efímero por trabajo», «Audiencia del token» y «Verificación de emisor y firma». Sin su aprobación, «Audiencia del token» y «Verificación de emisor y firma» siguen apoyadas en IA-13; los demás quedan apoyados solo en el control NIST de cobertura parcial citado.
-- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. La revisión independiente de las citas de esta tanda está pendiente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); la revisión humana sigue pendiente.
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 

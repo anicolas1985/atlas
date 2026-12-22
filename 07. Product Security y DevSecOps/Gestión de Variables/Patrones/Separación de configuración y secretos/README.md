@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente (tanda 2 de la ola 1); revisión independiente de las citas pendiente, sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas por agente: aprobada el 2026-12-22 (tanda 2 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); revisión humana pendiente |
 | Alcance | Clasificación de variables, validación de esquema, inyección en tiempo de ejecución y recuperación del secreto por referencia |
 | Fuera de alcance | Gestión del ciclo de vida de los secretos (rotación) y cifrado de datos |
 
@@ -376,6 +376,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Ámbito de entorno explícito | `por entorno` | CM-6 pide el modo de configuración más restrictivo y la hoja de Secrets Management recomienda separar los secretos de producción y de desarrollo («Consider»). Ninguna pide que cada variable declare su entorno; es criterio del patrón |
 | Valores en registros por lista permitida | `lista permitida` | La hoja de Secrets Management dice que los secretos no se registran. Ninguna fuente pide una lista permitida de claves; es criterio del patrón |
 | Escaneo antes de integrar | `obligatorio, por tipo de secreto` | La hoja de Secrets Management recomienda detectar secretos antes de integrar («Consider») y por tipo. La obligatoriedad y la lista de cinco tipos de `config.yaml` son criterio del patrón |
+| Pipeline sin lectura del valor | `solo resuelve referencias` | La hoja de Secrets Management pide mantener los secretos de ejecución fuera del pipeline «where possible» (§3). El patrón lo vuelve absoluto: la identidad del pipeline nunca tiene permiso de lectura del valor y V07 rechaza el valor. La excepción que admite la hoja no se contempla; es criterio del patrón |
 
 Para el resto, la cláusula contrastada respalda el parámetro como práctica; el valor concreto sigue siendo criterio del patrón.
 
@@ -434,7 +435,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Alta disponibilidad del gestor:** «Arranque sin valor por defecto» falla cerrado y traslada el riesgo a la disponibilidad del gestor, que el patrón no trata.
 - **Calidad del escaneo:** el patrón exige escaneo por tipo de secreto, y no mide su tasa de falsos positivos ni de omisiones.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Lo usan ocho de los nueve parámetros (el noveno es hipótesis). Sin su aprobación, esos ocho quedan apoyados solo en el control NIST que citan (SC-28, CM-6, AU-3, AC-6 o IA-5), que cubre el objetivo de forma parcial; AU-3 no cubre la exclusión de valores, así que «Valores en registros por lista permitida» y «Datos excluidos del registro» quedarían sin respaldo para esa parte.
-- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. La revisión independiente de las citas de esta tanda está pendiente.
+- **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-015935-review.md)); la revisión humana sigue pendiente.
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 
@@ -450,7 +451,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): SC-28, CM-6, AU-3, IA-5 y AC-6. Texto y guía contrastados con el catálogo OSCAL 5.2.0. SC-28, CM-6, AU-3 e IA-5 tienen cobertura parcial, dicho en cada cita.
 - [OWASP Cheat Sheet Series, Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html): centralización, control de acceso, distribución, detección y registro de secretos. Leída el 2026-12-22.
 - [OWASP Cheat Sheet Series, Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): datos que no deben registrarse.
-- [OSA SP-028 Secure DevOps Pipeline](../../../../osa/patterns/sp-028.md): amenaza T-DSO-002 (exposición de secretos en registros o artefactos) con IA-05, SC-12, SC-28 y AU-03; T-DSO-005 (escalada de privilegios por cuentas de servicio de CI/CD) con AC-06. Correspondencia: T-DSO-002 con «Secretos en configuración denegados» (V01), «Escaneo antes de integrar» (V06), «Valores en registros por lista permitida» (V03) y «Datos excluidos del registro» (V05); T-DSO-005 con «Pipeline sin lectura del valor» (V07). OSA no trata la separación entre configuración y secretos por entorno, la entrega por referencia ni el arranque sin valor por defecto; esos parámetros no tienen respaldo en OSA. Los controles SC-12 y AU-03 de OSA no se usan como parámetros.
+- [OSA SP-028 Secure DevOps Pipeline](../../../../osa/patterns/sp-028.md): amenaza T-DSO-002 (exposición de secretos en registros o artefactos) con IA-05, SC-12, SC-28 y AU-03; T-DSO-005 (escalada de privilegios por cuentas de servicio de CI/CD) con AC-06. Correspondencia: T-DSO-002 con «Valores en registros por lista permitida» (V03) y «Datos excluidos del registro» (V05); T-DSO-005 con «Pipeline sin lectura del valor» (V07). [OSA SP-012 Secure Software Development Lifecycle](../../../../osa/patterns/sp-012.md), amenaza T-SDLC-003 («Hardcoded credentials or secrets committed to source repositories»), con «Secretos en configuración denegados» (V01) y «Escaneo antes de integrar» (V06). OSA no trata la separación entre configuración y secretos por entorno, la entrega por referencia ni el arranque sin valor por defecto; esos parámetros no tienen respaldo en OSA. Los controles SC-12 y AU-03 de OSA no se usan como parámetros.
 - Los demás valores son criterio de ingeniería sin cláusula citada (ver «Fundamento» en la parametría).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.

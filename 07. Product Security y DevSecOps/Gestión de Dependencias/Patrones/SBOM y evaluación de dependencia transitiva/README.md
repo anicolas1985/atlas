@@ -13,7 +13,7 @@
 | Versión | 0.1 (borrador) |
 | Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, informe `2026-12-22-014226-review.md`); revisión humana pendiente |
+| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)); revisión humana pendiente |
 | Alcance | Fijación de dependencias con hash, fuentes permitidas, generación y firma del inventario, base de vulnerabilidades vigente y decisión del gate con excepciones que vencen |
 | Fuera de alcance | Corrección de las vulnerabilidades y seguridad del pipeline |
 
@@ -444,7 +444,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Corrección de las vulnerabilidades y seguridad del pipeline:** fuera de alcance, según la ficha.
 - **Excepciones:** el plazo máximo lo fija el dueño; el patrón no lo fija.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Solo lo usa «Datos excluidos del registro»; sin su aprobación, ese parámetro queda apoyado solo en AU-3, que no cubre la exclusión.
-- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0, CycloneDX con su página de especificación y la hoja de OWASP con su texto, el 2026-12-22. OWASP API Security no aplica a este patrón. Una revisión independiente de las citas fue aprobada el 2026-12-22 (informe `2026-12-22-014226-review.md`).
+- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0, CycloneDX con su página de especificación y la hoja de OWASP con su texto, el 2026-12-22. OWASP API Security no aplica a este patrón. Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)).
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 

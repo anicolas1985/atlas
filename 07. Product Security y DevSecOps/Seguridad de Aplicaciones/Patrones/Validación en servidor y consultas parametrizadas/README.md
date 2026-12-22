@@ -13,7 +13,7 @@
 | Versión | 0.1 (borrador) |
 | Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, informe `2026-12-22-014226-review.md`); revisión humana pendiente |
+| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)); revisión humana pendiente |
 | Alcance | Validación de entrada, consultas parametrizadas, rol mínimo de base de datos, codificación de salida, errores genéricos y registro sin datos del usuario sin neutralizar |
 | Fuera de alcance | Autenticación, gestión de sesión, autorización por objeto o por tenant (ver [API REST](../../../Seguridad%20de%20APIs/Patrones/API%20REST/README.md)) y validación de archivos |
 
@@ -414,7 +414,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Flujos sin análisis STRIDE:** F05 y F06 (ver «Flujos sin análisis STRIDE»).
 - **Cifras de los límites:** el patrón exige que existan límites de tamaño y anidamiento antes de analizar, y no fija números; los define el dueño según la interfaz.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Siete de los ocho parámetros citan hojas de esa serie. Si no se aprueba, cinco quedan apoyados solo en NIST (parcial en varios) y «Límites antes del análisis» y «Neutralización de datos del usuario en el registro» pasan a hipótesis.
-- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 (informe `2026-12-22-014226-review.md`).
+- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)).
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 
