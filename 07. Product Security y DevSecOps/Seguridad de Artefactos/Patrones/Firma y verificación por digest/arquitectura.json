@@ -66,7 +66,27 @@
       "campos": "digest, identidad del build",
       "validacion": "Solo el build autorizado puede firmar",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un trabajo que no es el build autorizado pide al KMS la firma de un digest que no produjo el build",
+          "mitigacion": "La operación de firma solo acepta la identidad del build autorizado",
+          "parametros": [
+            "Firma solo desde el build autorizado"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La clave de firma sale del KMS y se usa fuera de él",
+          "mitigacion": "El KMS solo ofrece la operación de firma; la clave no se exporta",
+          "parametros": [
+            "Clave de firma sin exportación"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -111,7 +131,8 @@
       "campos": "digest, firma",
       "validacion": "La firma queda en un registro público o inmutable",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro de la zona del registro: el digest y la firma que se registran son públicos por diseño, el flujo no transporta secretos y no es administrativo, y no cruza un límite de confianza. Que el verificador acepte un artefacto no depende de este registro (la decisión se toma en F02, V03). El riesgo residual es que el registro de transparencia no se compruebe como inmutable ni se consulte al verificar; ningún caso de este patrón lo prueba."
     },
     {
       "id": "F07",
@@ -123,7 +144,27 @@
       "campos": "firmante, repositorio",
       "validacion": "Denegar por defecto",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una identidad comprometida modifica por sí sola la lista de firmantes aceptados",
+          "mitigacion": "Un cambio de la lista requiere la aprobación de una segunda parte",
+          "parametros": [
+            "Cambio de la lista con segunda aprobación"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La política no responde o no tiene regla para el firmante y la admisión admite el artefacto",
+          "mitigacion": "Denegar por defecto y registrar el motivo",
+          "parametros": [
+            "Denegar por defecto"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",

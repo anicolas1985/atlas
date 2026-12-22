@@ -20,9 +20,12 @@ gateway:
   clock_skew_seconds: 30
   rate_limit_per_client_per_minute: 600
   jwks_cache_ttl_seconds: 300
+  jwks_source: preconfigured
+  unknown_kid: reject
 resource_service:
   authorize_by: scope_and_audience
   default_decision: deny
+  identity_source: gateway_authenticated_channel
 client:
   credential_storage: secret_manager
   credential_rotation_days: 90

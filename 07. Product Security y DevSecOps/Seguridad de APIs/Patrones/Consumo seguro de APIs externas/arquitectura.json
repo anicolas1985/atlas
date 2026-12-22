@@ -91,7 +91,7 @@
         {
           "categoria": "T",
           "amenaza": "URL manipulada hacia un destino interno",
-          "mitigacion": "Validar la URL antes de usarla",
+          "mitigacion": "Validar el esquema de la URL antes de usarla",
           "parametros": [
             "Esquemas permitidos"
           ],
@@ -113,18 +113,26 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "SSRF hacia metadatos de la nube o la red interna",
-          "mitigacion": "Lista de hosts y bloqueo de rangos privados",
+          "amenaza": "SSRF hacia un host no previsto, incluido el de metadatos de la nube",
+          "mitigacion": "Lista de hosts con comparación exacta",
           "parametros": [
-            "Hosts permitidos",
-            "Rangos bloqueados"
+            "Hosts permitidos"
           ],
           "caso": "V03"
         },
         {
+          "categoria": "E",
+          "amenaza": "Un host permitido resuelve a una dirección interna, de metadatos o equivalente",
+          "mitigacion": "Bloquear rangos privados, loopback, enlace local y sus equivalentes IPv6",
+          "parametros": [
+            "Rangos bloqueados"
+          ],
+          "caso": "V11"
+        },
+        {
           "categoria": "S",
           "amenaza": "DNS rebinding entre la validación y el uso",
-          "mitigacion": "Fijar la IP resuelta",
+          "mitigacion": "Conectar solo a la IP validada",
           "parametros": [
             "IP fijada"
           ],
@@ -169,8 +177,8 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "Credencial del tercero en el código o la telemetría",
-          "mitigacion": "Almacén de secretos y exclusión en telemetría",
+          "amenaza": "Credencial del tercero en el código o la configuración",
+          "mitigacion": "Almacén de secretos",
           "parametros": [
             "Almacenamiento de credenciales"
           ],
@@ -236,7 +244,16 @@
         {
           "categoria": "R",
           "amenaza": "Salidas sin atribución",
-          "mitigacion": "Evento con destino y decisión en cada salida",
+          "mitigacion": "Evento con destino, decisión y motivo en cada salida",
+          "parametros": [
+            "Campos del evento de salida"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El evento guarda credenciales o el cuerpo de la respuesta del tercero",
+          "mitigacion": "Excluir credenciales y cuerpo de la telemetría",
           "parametros": [
             "Datos excluidos de la telemetría"
           ],

@@ -67,9 +67,9 @@
           "amenaza": "Un resultado alterado o de otro build se acepta",
           "mitigacion": "Vincular resultados al digest",
           "parametros": [
-            "Versión de política obligatoria"
+            "Resultados ligados al digest"
           ],
-          "caso": "V01"
+          "caso": "V05"
         },
         {
           "categoria": "D",
@@ -93,7 +93,18 @@
       "campos": "policy_version",
       "validacion": "Solo políticas aprobadas",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El motor carga una versión de política no aprobada o modificada fuera del proceso de cambio",
+          "mitigacion": "Cargar solo versiones aprobadas y conservar la anterior ante un rechazo",
+          "parametros": [
+            "Política cargada solo si está aprobada"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -105,7 +116,27 @@
       "campos": "control, alcance, vencimiento",
       "validacion": "La excepción vencida no aplica",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción sin dueño o aprobada por quien la solicitó se aplica",
+          "mitigacion": "Exigir dueño y un aprobador distinto del solicitante",
+          "parametros": [
+            "Excepción con dueño y aprobador distinto del solicitante"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La consulta devuelve la excepción de otro hallazgo o de otro digest porque empareja solo por control",
+          "mitigacion": "Excepción por hallazgo, artefacto y fecha",
+          "parametros": [
+            "Excepciones con alcance y vencimiento"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -135,6 +166,15 @@
             "Versión de política obligatoria"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El control de promoción acepta una decisión que corresponde a otro digest",
+          "mitigacion": "Comprobar la decisión contra el digest exacto que se promueve",
+          "parametros": [
+            "Decisión ligada al digest"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false

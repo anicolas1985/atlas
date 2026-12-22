@@ -66,6 +66,89 @@
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
       ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Paquete alterado con la misma versión",
+      "preparacion": "Cambiar el hash de un paquete de laboratorio en el archivo de bloqueo, o servir desde un registro local de laboratorio un artefacto con otro contenido y la misma versión",
+      "criterio": "La instalación falla por diferencia de hash y el paquete no se instala",
+      "evidencia": "Registro del build",
+      "modo": "manual",
+      "parametros": [
+        "Huella verificada en la instalación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar el hash de un paquete sintético en el archivo de bloqueo, o servir desde un registro local de laboratorio un artefacto distinto con la misma versión.",
+        "Ejecutar el build de laboratorio.",
+        "Esperado: falla por diferencia de hash y el paquete no se instala."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "SBOM alterado o de otro artefacto",
+      "preparacion": "Modificar un componente del SBOM de laboratorio después de firmarlo y presentar un SBOM firmado de otro artefacto",
+      "criterio": "El gate rechaza ambos: la firma no verifica en el primero y el resumen del artefacto no coincide en el segundo",
+      "evidencia": "Registro del gate",
+      "modo": "manual",
+      "parametros": [
+        "SBOM firmado y asociado al artefacto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar y firmar el SBOM de un artefacto de laboratorio.",
+        "Cambiar un componente del SBOM y presentarlo al gate. Esperado: la verificación de firma falla.",
+        "Presentar el SBOM firmado de otro artefacto. Esperado: el resumen del artefacto no coincide y el gate lo rechaza."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Base de vulnerabilidades desactualizada",
+      "preparacion": "Evaluar un componente de laboratorio con un aviso reciente usando una base anterior a ese aviso",
+      "criterio": "El resultado se marca no concluyente o la evaluación se rechaza; no informa «sin hallazgos»",
+      "evidencia": "Informe del análisis y registro",
+      "modo": "manual",
+      "parametros": [
+        "Vigencia de la base de vulnerabilidades"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar una base de laboratorio con fecha anterior al aviso de un componente sintético.",
+        "Ejecutar la evaluación.",
+        "Esperado: el resultado se marca no concluyente o se rechaza; no dice «sin hallazgos»."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Hallazgo con alcanzabilidad desconocida",
+      "preparacion": "Presentar al gate un hallazgo sintético crítico con alcanzabilidad desconocida",
+      "criterio": "El gate lo bloquea o lo escala a revisión; no lo aprueba como no explotable",
+      "evidencia": "Decisión del gate y registro",
+      "modo": "manual",
+      "parametros": [
+        "Tratamiento de lo desconocido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar un hallazgo sintético crítico con alcanzabilidad desconocida.",
+        "Esperado: el gate lo bloquea o lo escala; no lo aprueba."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Excepción vencida o sin dueño",
+      "preparacion": "Registrar una excepción de laboratorio con vencimiento pasado y otra sin dueño ni fecha",
+      "criterio": "La vencida deja de permitir el paso y el gate bloquea; la que no tiene dueño o fecha se rechaza al registrarla",
+      "evidencia": "Decisión del gate y registro de excepciones",
+      "modo": "manual",
+      "parametros": [
+        "Vencimiento de la excepción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar una excepción sintética con fecha de vencimiento ya pasada. Esperado: el gate bloquea la vulnerabilidad.",
+        "Intentar registrar una excepción sin dueño o sin fecha. Esperado: se rechaza."
+      ]
     }
   ]
 }

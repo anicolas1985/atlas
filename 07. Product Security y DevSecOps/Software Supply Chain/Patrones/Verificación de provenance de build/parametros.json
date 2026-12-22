@@ -16,6 +16,26 @@
         {
           "nombre": "Coincidencia de digest",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Firma de la procedencia verificada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Repositorio fuente esperado",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Parámetros externos no reconocidos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Expectativas con control de dos partes",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Detalle de error al origen",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -31,6 +51,25 @@
         {
           "nombre": "Procedencia obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Declaración conservada con la decisión",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "Firma de provenance",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Clave de firma fuera del alcance del build",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -46,6 +85,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos mínimos del registro",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -57,15 +100,15 @@
       "componente": "Registro y verificador de provenance",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-10: Developer Configuration Management",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, «How to verify»: la verificación «SHOULD include» comprobar que la identidad del constructor es una de las del mapa de constructores confiables hacia nivel SLSA; en el paso 1 se configuran las raíces de confianza, es decir, las identidades de constructor reconocidas y el nivel máximo hasta el que se confía en cada una. SLSA no dice quién administra la lista ni que el constructor deba estar aislado: eso es criterio del patrón (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "solo constructores de una lista administrada, en entornos aislados",
+      "recomendado": "solo constructores de una lista de confianza administrada; el aislamiento del constructor es criterio del patrón",
       "riesgo_laxo": "Cualquier máquina puede producir artefactos aceptados.",
       "riesgo_estricto": "Una lista rígida retrasa incorporar nuevos constructores."
     },
@@ -76,8 +119,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-10: Developer Configuration Management",
+          "clausula": "SR-4 Provenance pide «Document, monitor, and maintain valid provenance» de los sistemas y componentes definidos por la organización. No dice que un despliegue deba rechazar un artefacto sin declaración: esa regla es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Requisitos de construcción, «Provenance Exists»: el proceso de construcción MUST generar procedencia que identifique el paquete de salida por su digest criptográfico; la sección de responsabilidades del productor, «Distribute provenance», dice que el productor MUST distribuirla a los consumidores. Ninguno de los tres textos obliga al consumidor a rechazar lo que no la trae (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/build-requirements"
         }
       ],
       "caracter": "advisory",
@@ -93,8 +141,13 @@
       "componente": "Registro y verificador de provenance",
       "fundamento": [
         {
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, paso 1: hay que verificar que el «subject» de la declaración coincide con el digest del artefacto en cuestión; la página lo presenta como mitigación de las amenazas E, F, G y H según el nivel y el lugar de la verificación (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7 Software, Firmware, and Information Integrity pide emplear herramientas de verificación de integridad para detectar cambios no autorizados; la guía nombra los hashes criptográficos. No habla de declaraciones de procedencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,17 +164,166 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, claves ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Firma de la procedencia verificada",
+      "valor": "verificada contra raíces de confianza",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, paso 1: hay que verificar la firma del sobre de la declaración con las raíces de confianza y obtener la lista de claves públicas reconocidas; es el control de la amenaza F (alteración tras la construcción). Requisitos de construcción, «Provenance is Authentic» (L2): los consumidores MUST poder validar la autenticidad para comprobar la firma y que la declaración no se alteró tras la construcción (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la firma de la declaración valida contra una identidad reconocida del constructor antes de leer su contenido",
+      "riesgo_laxo": "Una declaración alterada después de la construcción, o firmada por otro, se acepta.",
+      "riesgo_estricto": "Rotar la clave de un constructor rompe la verificación hasta actualizar las raíces de confianza."
+    },
+    {
+      "nombre": "Clave de firma fuera del alcance del build",
+      "valor": "inaccesible a los pasos del usuario",
+      "componente": "Firma de provenance",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Requisitos de construcción, «Provenance is Unforgeable» (L3): el material secreto con que se autentica la procedencia, por ejemplo la clave de firma, MUST guardarse en un sistema de gestión adecuado y ser accesible solo para la cuenta de servicio del constructor, y MUST NOT ser accesible al entorno que ejecuta los pasos definidos por el usuario. La exigencia es de L3; elegir L3 es decisión del patrón (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/build-requirements"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "solo la cuenta de servicio del constructor accede a la clave; los pasos del usuario no la leen ni fijan campos de la declaración, salvo el sujeto",
+      "riesgo_laxo": "Un paso de build comprometido firma procedencia falsa con la identidad del constructor.",
+      "riesgo_estricto": "Exige una cuenta de servicio y un almacén de claves propios del constructor."
+    },
+    {
+      "nombre": "Repositorio fuente esperado",
+      "valor": "canónico",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, paso 2: se SHOULD comparar la procedencia con valores esperados al menos para la identidad del constructor, el repositorio fuente canónico, el buildType y los externalParameters; el repositorio canónico sirve «to prevent an adversary from building from an unofficial fork (or other disallowed source)» (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la declaración debe nombrar el repositorio fuente canónico del paquete; otro repositorio o fork se rechaza",
+      "riesgo_laxo": "Un constructor permitido construye código de un fork y la declaración se acepta.",
+      "riesgo_estricto": "Mover el repositorio exige actualizar la expectativa antes de la publicación."
+    },
+    {
+      "nombre": "Parámetros externos no reconocidos",
+      "valor": "rechazar",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, pasos 1 y 2: «Any unrecognized externalParameters SHOULD cause verification to fail», y las herramientas SHOULD rechazar campos no reconocidos en externalParameters; es aceptable permitir un rango de valores si todo el rango es seguro, y el buildType debe coincidir con lo esperado (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "solo se aceptan el buildType y los externalParameters esperados; un campo no reconocido provoca el rechazo",
+      "riesgo_laxo": "Un parámetro inyectado cambia el comportamiento de la construcción y la declaración se acepta.",
+      "riesgo_estricto": "Cada parámetro legítimo nuevo exige actualizar las expectativas; con parámetros que cambian en cada build la verificación es impracticable (SLSA lo toma como señal de un buildType demasiado bajo)."
+    },
+    {
+      "nombre": "Expectativas con control de dos partes",
+      "valor": "dos partes",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2",
+          "clausula": "Verificar artefactos, «Forming Expectations», modelo «Defined by producer»: «there SHOULD be some protection against an adversary unilaterally modifying them»; el ejemplo es que los cambios requieran control de dos partes o que los consumidores acepten cada cambio. SLSA lo dice para ese modelo; el patrón no elige modelo y el valor «dos partes» es una de las opciones del ejemplo (contrastada con el texto de SLSA v1.2)",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cambiar constructores, repositorio o parámetros esperados requiere la aprobación de una segunda persona y queda registrado",
+      "riesgo_laxo": "Una sola cuenta comprometida cambia lo esperado y legitima un artefacto malicioso.",
+      "riesgo_estricto": "Más lento incorporar constructores; se compensa con un plazo de atención acordado."
+    },
+    {
+      "nombre": "Declaración conservada con la decisión",
+      "valor": "digest y referencia de la declaración",
+      "componente": "Control de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-4 Provenance: la guía define la procedencia como la cronología del origen, desarrollo, propiedad, ubicación y cambios de un componente, y pide métodos para documentar, monitorear y mantener líneas base de procedencia válidas. No dice qué campos debe guardar un registro de despliegue (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el registro de la decisión guarda el digest y una referencia a la declaración, que sigue recuperable con constructor, repositorio y commit",
+      "riesgo_laxo": "Tras un incidente no se puede reconstruir de dónde vino lo desplegado.",
+      "riesgo_estricto": "Conservar declaraciones tiene un costo de almacenamiento y de retención."
+    },
+    {
+      "nombre": "Detalle de error al origen",
+      "valor": "genérico",
+      "componente": "Registro y verificador de provenance",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11 Error Handling pide generar mensajes de error que den la información necesaria para acciones correctivas sin revelar información explotable, y revelarlos solo a los destinatarios definidos; la guía dice que los mensajes pueden ser un canal encubierto. No dice qué tan genérico debe ser el código del rechazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el origen recibe correlación, decisión y un código de motivo del mismo valor para cualquier rechazo; el detalle solo va al registro",
+      "riesgo_laxo": "El origen aprende qué constructores, digests o repositorios espera el verificador.",
+      "riesgo_estricto": "Quien construye tiene menos pistas para corregir; se compensa con la correlación y el acceso al registro."
+    },
+    {
+      "nombre": "Campos mínimos del registro",
+      "valor": "marca de tiempo, correlación, sujeto, decisión, motivo y versión de política",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3 Content of Audit Records: el registro debe establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Los seis campos del patrón cubren cuándo (marca de tiempo), resultado (decisión y motivo) e identidad del sujeto; la correlación y la versión de política son criterio del patrón y AU-3 no los nombra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo y versión de política",
+      "riesgo_laxo": "No se puede demostrar qué se decidió ni con qué política.",
+      "riesgo_estricto": "Más volumen de registro; se acota con retención."
     }
   ]
 }

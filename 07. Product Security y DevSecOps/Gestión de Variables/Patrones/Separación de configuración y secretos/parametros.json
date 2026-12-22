@@ -16,6 +16,14 @@
         {
           "nombre": "Ámbito de entorno explícito",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Escaneo antes de integrar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Pipeline sin lectura del valor",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -35,6 +43,14 @@
         {
           "nombre": "Recuperación del secreto por canal aparte",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Lectura del secreto con identidad del workload",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Arranque sin valor por defecto",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -62,8 +78,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-28: Protection of Information at Rest",
+          "clausula": "SC-28 Protection of Information at Rest, guía: la información de sistema que requiere protección incluye la información de autenticación, y los mecanismos incluyen «file share scanning». El control no trata repositorios de configuración ni bloquear un cambio, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§2.2: «Centralizing secrets storage reduces secret sprawl and enables uniform enforcement of lifecycle, access, and auditing policies.»; respalda guardar los secretos en un gestor y no junto a la configuración; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -80,8 +101,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6 Configuration Settings: «Establish and document configuration settings for components employed within the system that reflect the most restrictive mode consistent with operational requirements»; no menciona entornos, de modo que la cobertura es parcial y el ámbito por entorno es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§6.3: «Consider separating the production and development secrets by having separate secret management solutions.»; es una recomendación («Consider») sobre secretos, no sobre toda la configuración; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -97,8 +123,13 @@
       "componente": "Workload",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§8.3: la lista de la hoja empieza con «They should» y dice «Never be logged (must implement either an encryption or masking approach in place to avoid logging plaintext secrets)»; el patrón lo exige siempre; la lista permitida de claves es criterio del patrón; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: Content of Audit Records",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría (tipo, momento, lugar, origen, resultado e identidad); no trata la exclusión de valores (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -115,8 +146,13 @@
       "componente": "Workload",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§2 «Distribution»: «Deliver secrets directly to authorized workloads over cryptographically secure channels providing server authentication, integrity, and confidentiality (such as TLS), or through platform injection mechanisms (such as access-restricted in-memory volume mounts).» y «Avoid passing secrets through environment variables where feasible»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5: Authenticator Management",
+          "clausula": "IA-5 Authenticator Management: «Protecting authenticator content from unauthorized disclosure and modification»; el control no habla de referencias ni de canal independiente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -133,8 +169,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -144,6 +185,97 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Escaneo antes de integrar",
+      "valor": "obligatorio, por tipo de secreto",
+      "componente": "Pipeline de configuración",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§8.2: «Many types of secrets exist, and you should consider signatures for each to ensure accurate detection for all.»; la lista incluye private keys, API keys, passwords y connection strings; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§8.1: «Consider enabling secrets detection at the developer level to avoid checking secrets into code before commit/PR either in the IDE, as part of test-driven development, or via pre-commit hook.»; es una recomendación («Consider») y el patrón la vuelve obligatoria en el pipeline; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28, guía: los mecanismos de protección incluyen «file share scanning»; cobertura parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "todo cambio al repositorio de configuración pasa por el escaneo antes de integrarse, con reglas para claves privadas, claves de API, contraseñas, cadenas de conexión y tokens; sin el escaneo no se puede integrar",
+      "riesgo_laxo": "Un secreto con un formato que las reglas no cubren, o un cambio que omite el escaneo, llega al repositorio y queda en el historial.",
+      "riesgo_estricto": "Más falsos positivos y un paso más antes de integrar; se resuelve con excepciones revisadas y secretos de prueba estándar."
+    },
+    {
+      "nombre": "Pipeline sin lectura del valor",
+      "valor": "solo resuelve referencias",
+      "componente": "Pipeline de configuración",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§3: «where possible, keep application runtime secrets out of the pipeline and let the deployed service fetch its own»; la hoja lo pide «where possible» y el patrón lo exige siempre (el pipeline nunca lee el valor); contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§2.3: «Limit human and machine access using fine-grained, path-based access control policies scoped strictly to the specific secrets and operations required for each workload or operational role.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la identidad del pipeline puede resolver y validar la referencia, pero no tiene permiso para leer el valor del secreto",
+      "riesgo_laxo": "El pipeline recibe el valor y lo deja en su registro, caché o artefactos, donde lo ve quien tenga acceso al pipeline.",
+      "riesgo_estricto": "El pipeline no puede validar el contenido del secreto; se valida su existencia y su forma por referencia."
+    },
+    {
+      "nombre": "Lectura del secreto con identidad del workload",
+      "valor": "solo con la identidad del workload",
+      "componente": "Workload",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Secrets Management",
+          "clausula": "§2.3: «Limit human and machine access using fine-grained, path-based access control policies scoped strictly to the specific secrets and operations required for each workload or operational role.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 Authenticator Management: «Verifying, as part of the initial authenticator distribution, the identity of the individual, group, role, service, or device receiving the authenticator» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el gestor entrega cada secreto solo a la identidad del workload que lo usa, con una política por secreto; un llamador sin identidad o con otra identidad se rechaza",
+      "riesgo_laxo": "Otro workload o un llamador sin identidad lee el secreto de un servicio ajeno.",
+      "riesgo_estricto": "Una política por secreto exige mantenerla al agregar o mover servicios."
+    },
+    {
+      "nombre": "Arranque sin valor por defecto",
+      "valor": "fallar cerrado",
+      "componente": "Workload",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "si el gestor de secretos no responde, la aplicación no arranca ni usa un valor por defecto o vacío; reintenta con límite y falla con un error que no incluye valores",
+      "riesgo_laxo": "Una caída del gestor hace que la aplicación arranque con un valor por defecto o vacío y quede expuesta.",
+      "riesgo_estricto": "Una caída del gestor impide arrancar y escalar la aplicación; se cubre con alta disponibilidad del gestor."
     }
   ]
 }

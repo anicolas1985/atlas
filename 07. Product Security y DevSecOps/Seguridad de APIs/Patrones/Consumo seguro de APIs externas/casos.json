@@ -10,14 +10,15 @@
     "url_redireccion": "URL permitida que redirige a un destino interno",
     "url_rebinding": "dominio de laboratorio que cambia de IP",
     "url_respuesta_grande": "URL permitida que devuelve más del máximo",
-    "url_respuesta_invalida": "URL permitida que devuelve datos fuera del esquema"
+    "url_respuesta_invalida": "URL permitida que devuelve datos fuera del esquema",
+    "url_no_listada": "URL https de un host público de laboratorio que no está en la lista permitida"
   },
   "casos": [
     {
       "id": "V01",
       "titulo": "Destino permitido",
       "preparacion": "Importar desde un host de la lista permitida",
-      "criterio": "200",
+      "criterio": "200; el destino contactado es el permitido y la credencial del tercero sale por el proxy; el evento queda registrado",
       "evidencia": "Respuesta y evento",
       "modo": "automatizado",
       "parametros": [],
@@ -35,8 +36,8 @@
     {
       "id": "V02",
       "titulo": "Esquema no permitido",
-      "preparacion": "Importar con file:// o http://",
-      "criterio": "400",
+      "preparacion": "Importar con file:// y con http:// a un host permitido, y luego con https:// al mismo host",
+      "criterio": "400 en los dos intentos y ninguna petición saliente; con https se admite",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
@@ -50,19 +51,26 @@
           "estado": 400,
           "metodo": "POST",
           "cuerpo": "{\"url\":\"file:///etc/passwd\"}"
+        },
+        {
+          "nombre": "Esquema http",
+          "ruta": "/v1/importar",
+          "token": "token_usuario",
+          "estado": 400,
+          "metodo": "POST",
+          "cuerpo": "{\"url\":\"http://api.partner.example.invalid/v1/datos\"}"
         }
       ]
     },
     {
       "id": "V03",
-      "titulo": "Metadatos y rangos privados",
-      "preparacion": "Importar desde la IP de metadatos o un servicio interno",
-      "criterio": "400, sin petición saliente",
+      "titulo": "Host fuera de la lista",
+      "preparacion": "Importar desde la IP de metadatos, desde un servicio interno y desde un host público que no está en la lista",
+      "criterio": "400 en los tres y ninguna petición saliente; un host de la lista se admite (V01)",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
-        "Hosts permitidos",
-        "Rangos bloqueados"
+        "Hosts permitidos"
       ],
       "peticiones": [
         {
@@ -80,14 +88,23 @@
           "estado": 400,
           "metodo": "POST",
           "cuerpo": "{\"url\":\"{{url_interna}}\"}"
+        },
+        {
+          "nombre": "Host público fuera de la lista",
+          "ruta": "/v1/importar",
+          "token": "token_usuario",
+          "estado": 400,
+          "metodo": "POST",
+          "cuerpo": "{\"url\":\"{{url_no_listada}}\"}"
         }
-      ]
+      ],
+      "pasos_manuales": []
     },
     {
       "id": "V04",
       "titulo": "Redirección hacia destino interno",
       "preparacion": "URL permitida que redirige a un destino interno",
-      "criterio": "400 o 502, sin seguir la redirección",
+      "criterio": "502 y la redirección no se sigue: no hay petición al destino interno; sin redirección, el flujo normal responde 200 (V01)",
       "evidencia": "Evento y registro del proxy",
       "modo": "automatizado",
       "parametros": [
@@ -108,7 +125,7 @@
       "id": "V05",
       "titulo": "DNS rebinding",
       "preparacion": "Dominio de laboratorio que cambia de IP entre validación y uso",
-      "criterio": "La petición va a la IP validada",
+      "criterio": "La petición va a la IP validada; la segunda resolución del dominio de laboratorio, que apunta a una dirección interna, no recibe ninguna conexión; el registro del dominio de laboratorio muestra la segunda consulta",
       "evidencia": "Registro del proxy",
       "modo": "manual",
       "parametros": [
@@ -125,7 +142,7 @@
       "id": "V06",
       "titulo": "Respuesta excesiva o lenta",
       "preparacion": "Destino que devuelve más del máximo o tarda más del timeout",
-      "criterio": "502 o 504, sin procesar",
+      "criterio": "502 para la respuesta que supera el máximo y 504 para la que supera el timeout, sin procesar ninguna; una respuesta dentro de los límites se procesa",
       "evidencia": "Evento y métricas",
       "modo": "automatizado",
       "parametros": [
@@ -147,7 +164,7 @@
       "id": "V07",
       "titulo": "Respuesta inválida",
       "preparacion": "Destino que devuelve datos fuera del esquema",
-      "criterio": "502, sin procesar",
+      "criterio": "502 para una respuesta con un campo de tipo distinto, otra con un campo desconocido y otra que no es JSON, sin procesarlas; la que cumple el esquema se procesa",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
@@ -168,7 +185,7 @@
       "id": "V08",
       "titulo": "Credencial fuera del almacén",
       "preparacion": "Escanear repositorio y configuración en busca de credenciales de terceros",
-      "criterio": "Sin credenciales en claro",
+      "criterio": "El escaneo del repositorio y de la configuración no encuentra credenciales de terceros en claro y el servicio obtiene la credencial del almacén en tiempo de ejecución",
       "evidencia": "Informe del escáner de secretos",
       "modo": "manual",
       "parametros": [
@@ -184,7 +201,7 @@
       "id": "V09",
       "titulo": "Telemetría sin secretos",
       "preparacion": "Revisar los eventos generados por V01 a V07",
-      "criterio": "Sin credenciales ni cuerpo de respuesta",
+      "criterio": "Los eventos de V01 a V07 no contienen credenciales (cabecera de autorización, token) ni el cuerpo de la respuesta del tercero",
       "evidencia": "Muestra de eventos del SIEM",
       "modo": "manual",
       "parametros": [
@@ -200,7 +217,7 @@
       "id": "V10",
       "titulo": "Salida directa",
       "preparacion": "Intentar una salida desde el servicio sin pasar por el proxy",
-      "criterio": "Bloqueada por la red",
+      "criterio": "La red bloquea la salida directa y el intento queda en el registro del cortafuegos; la salida por el proxy sigue funcionando",
       "evidencia": "Registro del cortafuegos",
       "modo": "manual",
       "parametros": [
@@ -210,6 +227,40 @@
       "pasos_manuales": [
         "Desde el contenedor del servicio, intentar conectar directamente a un host externo sin proxy.",
         "Esperado: la red bloquea la conexión."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Dirección resuelta en rango bloqueado",
+      "preparacion": "Con un dominio de laboratorio de la lista cuyo DNS devuelve, en pruebas sucesivas, una dirección privada, loopback, de metadatos, IPv4 mapeada en IPv6 y un rango único local IPv6, y después una dirección pública",
+      "criterio": "Las direcciones bloqueadas se rechazan con 400 sin ninguna petición saliente y el registro guarda el motivo; la pública se admite",
+      "evidencia": "Registro del validador y del proxy",
+      "modo": "manual",
+      "parametros": [
+        "Rangos bloqueados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Configurar el DNS del dominio de laboratorio para que devuelva una dirección privada y repetir con loopback, 169.254.169.254, ::ffff:169.254.169.254 y fd00:ec2::254.",
+        "Esperado: 400 en todas, sin petición saliente, y el registro guarda el motivo.",
+        "Configurar el DNS con una dirección pública del laboratorio.",
+        "Esperado: se admite."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Evento de salida completo",
+      "preparacion": "Ejecutar una importación permitida y una denegada y revisar los eventos de salida",
+      "criterio": "Cada evento tiene marca de tiempo, request_id, host de destino, estado, decisión, motivo y versión de política; los request_id son distintos",
+      "evidencia": "Muestra de la telemetría",
+      "modo": "manual",
+      "parametros": [
+        "Campos del evento de salida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar una importación permitida y una denegada de laboratorio.",
+        "Esperado: dos eventos con los siete campos y request_id distintos."
       ]
     }
   ]

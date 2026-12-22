@@ -16,6 +16,14 @@
         {
           "nombre": "Vida del token corta",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Runner efímero por trabajo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Audiencia del token",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -35,6 +43,10 @@
         {
           "nombre": "Restricción de claims",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Verificación de emisor y firma",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -62,8 +74,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-5: Access Restrictions for Change",
+          "clausula": "CM-5 Access Restrictions for Change: «Define, document, approve, and enforce physical and logical access restrictions associated with changes to the system.» No menciona forks, pull requests ni secretos: la cobertura es parcial y el valor es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«Keep untrusted pull request code out of jobs that can obtain production access» (sección sobre qué no resuelve la federación: un trabajo comprometido sigue usando su identidad); contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -80,8 +97,23 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5: Authenticator Management",
+          "clausula": "IA-13(3) Token Management: los tokens de acceso se generan, emiten, renuevan, revocan, y quedan «time-restricted» y «audience-restricted»; la guía agrega que restringir la vigencia del token es una práctica importante. No fija una duración (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 Authenticator Management, guía: «Authenticator management includes issuing and revoking authenticators for temporary access when no longer needed.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, CI/CD Security",
+          "clausula": "Sección sobre secretos y gestores: «Issue ephemeral, dynamic credentials with short time-to-live (TTL) leases instead of long-lived deployment credentials»; agrega que detener un runner o terminar un build no revoca por sí mismo las credenciales emitidas, que vencen por su TTL; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«Request the shortest credential lifetime the provider supports that meets the job's needs.» y «Do not assume credentials expire when the job ends or when its OIDC token expires»; contrastada con el texto fuente de OWASP. Ninguna fuente fija los 15 minutos del laboratorio: ese número es hipótesis",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -98,8 +130,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, CI/CD Security",
+          "clausula": "Sección Least Privilege: «Any identities used within the pipeline must be assigned only the minimum permissions necessary to do its job.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«A tightly scoped trust policy does not compensate for an administrative deployment role.»: la política de confianza y la de permisos del rol son controles distintos; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -115,8 +157,13 @@
       "componente": "Servicio de despliegue",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "Sección «Restrict Which Jobs Are Trusted»: «Configure the exact trusted issuer (iss), expected audience (aud), and allowed subject (sub) or equivalent workload attributes.» y «Allow only the required branches, environments, or workflows. Avoid wildcards that admit every repository or every job context.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-13: Identity Providers and Authorization Servers",
+          "clausula": "IA-13 Identity Providers and Authorization Servers: pide emplear proveedores de identidad y servidores de autorización para decisiones de autenticación y autorización; no menciona claims de repositorio, rama ni flujo, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -133,8 +180,18 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«Treat both the OIDC token and issued credentials as secrets: do not print them, place them in artifacts or caches, or pass them to unrelated jobs.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría (tipo, momento, lugar, origen, resultado e identidad); no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -144,6 +201,75 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Runner efímero por trabajo",
+      "valor": "uno por trabajo, destruido al terminar",
+      "componente": "Runner y proveedor OIDC",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, CI/CD Security",
+          "clausula": "Sección sobre el entorno de ejecución: «Perform builds in appropriately isolated nodes»; no dice un runner por trabajo ni destruirlo al terminar, así que ese valor es criterio del patrón; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-39 Process Isolation, guía: «Process isolation helps limit the access of potentially untrusted software to other system resources.»; el control trata procesos del sistema, no runners de CI, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "cada trabajo corre en un runner nuevo que se destruye al terminar; ningún runner atiende a dos trabajos ni conserva archivos, variables o credenciales del anterior",
+      "riesgo_laxo": "Un runner reutilizado conserva archivos, variables o credenciales de un trabajo anterior y un trabajo de menor confianza los lee.",
+      "riesgo_estricto": "Crear un runner por trabajo agrega latencia y costo; las cachés deben ser explícitas y sin secretos."
+    },
+    {
+      "nombre": "Audiencia del token",
+      "valor": "la del servicio de destino",
+      "componente": "Runner y proveedor OIDC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-13(3) Token Management: los tokens son «audience-restricted»; la guía dice que restringir la validez del token a una audiencia, por ejemplo una aplicación o un dominio de seguridad, es una práctica importante (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«Configure the exact trusted issuer (iss), expected audience (aud), and allowed subject (sub) or equivalent workload attributes.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el token del job se pide con la audiencia del servicio de destino, sin comodines, y el destino rechaza un token cuya audiencia no es la suya",
+      "riesgo_laxo": "Un token con una audiencia amplia o compartida sirve ante otros servicios si se filtra.",
+      "riesgo_estricto": "Cada destino exige su propia audiencia y su propia solicitud de token; hay más configuración que mantener."
+    },
+    {
+      "nombre": "Verificación de emisor y firma",
+      "valor": "emisor fijado y firma verificada",
+      "componente": "Servicio de despliegue",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-13(2) Verification of Identity Assertions and Access Tokens: «The source and integrity of identity assertions and access tokens are verified before granting access to system and information resources.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Workload Identity Federation",
+          "clausula": "«The provider must validate the signature and token validity period as well as these restrictions.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Workload_Identity_Federation_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "la política de confianza fija un único emisor y el destino verifica la firma y la vigencia del token antes de conceder el rol",
+      "riesgo_laxo": "Un token de un emisor falso o con la firma alterada obtiene el rol.",
+      "riesgo_estricto": "Rotar las claves del emisor exige que el destino las actualice a tiempo; si no, los despliegues fallan."
     }
   ]
 }

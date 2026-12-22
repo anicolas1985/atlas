@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Etiqueta mutable",
-      "preparacion": "Intentar desplegar por etiqueta",
-      "criterio": "Se rechaza",
+      "preparacion": "Con un artefacto de laboratorio evaluado, intentar desplegar una vez por etiqueta y otra por el digest evaluado",
+      "criterio": "La etiqueta se rechaza y no se crea ningún despliegue; el digest evaluado se admite; el registro del desplegador guarda decisión y motivo",
       "evidencia": "Registro del desplegador",
       "modo": "manual",
       "parametros": [
@@ -16,14 +16,18 @@
       "peticiones": [],
       "pasos_manuales": [
         "Intentar un despliegue de laboratorio por etiqueta.",
-        "Esperado: se rechaza; solo se admite digest."
+        "Esperado: se rechaza, no se crea ningún despliegue y el registro del desplegador guarda decisión y motivo.",
+        "Reconstruir el artefacto con la misma etiqueta y pedir el despliegue por el digest evaluado originalmente.",
+        "Esperado: se admite solo el contenido del digest evaluado.",
+        "Pedir el despliegue por el digest del artefacto reconstruido.",
+        "Esperado: se rechaza porque no tiene evidencia."
       ]
     },
     {
       "id": "V02",
       "titulo": "Resultado ausente",
       "preparacion": "Promover sin uno de los resultados requeridos",
-      "criterio": "Se rechaza",
+      "criterio": "La promoción se rechaza y el registro del motor nombra el resultado ausente; con todos los resultados del contexto de destino se promueve",
       "evidencia": "Registro del motor",
       "modo": "manual",
       "parametros": [
@@ -31,15 +35,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Retirar un resultado requerido de la evidencia de laboratorio.",
-        "Esperado: la promoción se rechaza."
+        "Retirar un resultado requerido de la evidencia de laboratorio del digest.",
+        "Esperado: la promoción se rechaza y el registro del motor nombra el resultado ausente.",
+        "Adjuntar de nuevo el resultado y reevaluar.",
+        "Esperado: la promoción continúa."
       ]
     },
     {
       "id": "V03",
       "titulo": "Excepción vencida",
       "preparacion": "Usar una excepción vencida",
-      "criterio": "No aplica",
+      "criterio": "La excepción vencida no aplica y el resultado bloquea; el registro del motor guarda la excepción, su vencimiento y la decisión",
       "evidencia": "Registro del motor",
       "modo": "manual",
       "parametros": [
@@ -47,8 +53,10 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Usar una excepción de laboratorio con fecha vencida.",
-        "Esperado: no aplica y el resultado bloquea."
+        "Usar una excepción de laboratorio con fecha vencida sobre un resultado fallido.",
+        "Esperado: la excepción no aplica, el resultado bloquea y el registro del motor guarda la excepción, su vencimiento y la decisión.",
+        "Usar una excepción vigente sobre el mismo resultado.",
+        "Esperado: aplica."
       ]
     },
     {
@@ -65,6 +73,65 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Evidencia modificada tras adjuntarla",
+      "preparacion": "Con la identidad del pipeline de laboratorio, intentar modificar el resultado de la evidencia de un digest y reasignarla a otro digest",
+      "criterio": "Ambas operaciones se rechazan; la evidencia original queda intacta y ligada a su digest; una evidencia nueva se agrega como registro aparte; el intento queda registrado",
+      "evidencia": "Registro del almacén de evidencia",
+      "modo": "manual",
+      "parametros": [
+        "Evidencia inmutable por digest"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Adjuntar la evidencia de laboratorio del digest A.",
+        "Intentar cambiar un resultado de esa evidencia.",
+        "Esperado: se rechaza.",
+        "Intentar reasignar esa evidencia al digest B.",
+        "Esperado: se rechaza.",
+        "Adjuntar una evidencia nueva para el digest A.",
+        "Esperado: se guarda como registro nuevo y la original queda intacta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Motor sin respuesta o destino sin regla",
+      "preparacion": "Con el motor de política de laboratorio detenido y, aparte, con un destino sin regla, pedir una promoción con evidencia completa",
+      "criterio": "En ambos casos la promoción se bloquea y el registro guarda el motivo; no hay vía implícita",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Denegar por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el motor de política de laboratorio y pedir una promoción con evidencia completa.",
+        "Esperado: se bloquea y el registro guarda el motivo «motor no disponible».",
+        "Restablecer el motor y pedir la promoción a un destino que no tiene regla.",
+        "Esperado: se bloquea y el registro guarda el motivo."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Autoaprobación de una release por riesgo",
+      "preparacion": "Con la identidad del autor de una release de laboratorio de riesgo alto, intentar aprobar su propia promoción",
+      "criterio": "La autoaprobación se rechaza y la promoción queda pendiente; la aprobación de un rol distinto la desbloquea; el registro guarda ambas decisiones",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "manual",
+      "parametros": [
+        "Aprobación por un rol distinto al del autor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la identidad del autor, aprobar la promoción de una release de laboratorio de riesgo alto.",
+        "Esperado: se rechaza y la promoción queda pendiente.",
+        "Con la identidad de otro rol, aprobarla.",
+        "Esperado: la promoción continúa.",
+        "Revisar el registro de aprobaciones.",
+        "Esperado: constan ambas decisiones y las identidades."
       ]
     }
   ]

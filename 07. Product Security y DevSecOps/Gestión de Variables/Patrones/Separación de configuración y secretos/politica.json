@@ -42,6 +42,46 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El escaneo antes de integrar es obligatorio",
+      "ruta": "config.scan_before_merge",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "OWASP Secrets Management 8.1"
+    },
+    {
+      "descripcion": "El escaneo cubre cada tipo de secreto",
+      "ruta": "config.scan_secret_types",
+      "operador": "contiene_todos",
+      "valor": [
+        "private_key",
+        "api_key",
+        "password",
+        "connection_string",
+        "token"
+      ],
+      "fuente": "OWASP Secrets Management 8.2"
+    },
+    {
+      "descripcion": "El pipeline no lee el valor del secreto",
+      "ruta": "secrets.pipeline_read_value",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "OWASP Secrets Management 3"
+    },
+    {
+      "descripcion": "El secreto se entrega solo con la identidad del workload",
+      "ruta": "secrets.workload_identity_required",
+      "operador": "es_verdadero",
+      "fuente": "OWASP Secrets Management 2.3"
+    },
+    {
+      "descripcion": "Sin el gestor, la aplicación falla cerrado",
+      "ruta": "secrets.on_unavailable",
+      "operador": "eq",
+      "valor": "fail_closed",
+      "fuente": "hipótesis de ingeniería"
     }
   ]
 }

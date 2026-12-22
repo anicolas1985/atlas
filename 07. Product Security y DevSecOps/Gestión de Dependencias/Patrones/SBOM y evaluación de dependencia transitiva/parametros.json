@@ -20,6 +20,37 @@
         {
           "nombre": "Alcance del inventario",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Huella verificada en la instalación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "SBOM firmado y asociado al artefacto",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Vigencia de la base de vulnerabilidades",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Backlog y gate",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Tratamiento de lo desconocido",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Vencimiento de la excepción",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -47,7 +78,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-2: Baseline Configuration",
+          "clausula": "CM-2 Baseline Configuration: la guía dice que las líneas base «serve as a basis for future builds, releases, or changes to systems»; el control no menciona archivos de bloqueo ni dependencias, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -65,8 +96,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SR-3: Supply Chain Controls and Processes",
+          "clausula": "SR-3 Supply Chain Controls and Processes: establecer procesos para identificar y atender debilidades de la cadena de suministro y aplicar controles contra sus riesgos; no trata listas de fuentes de paquetes, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Security Architecture SP-028",
+          "clausula": "T-DSO-011 Dependency Confusion and Typosquatting Attacks, que OSA asocia a los controles SR-03, SR-04, CM-07 y SI-07; es un mapeo de amenaza a controles y no una cláusula; contrastada con la copia local de la tarjeta",
+          "enlace": "https://www.opensecurityarchitecture.org/patterns/sp-028/"
         }
       ],
       "caracter": "advisory",
@@ -83,8 +119,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-8: System Component Inventory",
+          "clausula": "CM-8 System Component Inventory: el inventario «Includes all components within the system» y «Accurately reflects the system»; la guía menciona los números de versión del software; el control no menciona dependencias transitivas. SR-4(4) Supply Chain Integrity, Pedigree: para software incluye la composición del código abierto y propietario, con la versión del componente en un momento dado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "CycloneDX",
+          "enlace": "https://cyclonedx.org/specification/overview/",
+          "clausula": "Specification Overview, «Dependencies»: «The dependency graph is capable of representing both direct and transitive relationships.»; el formato puede representar el árbol transitivo, pero no obliga a hacerlo; contrastada con el texto de la especificación"
         }
       ],
       "caracter": "advisory",
@@ -100,8 +141,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Logging Cheat Sheet, «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records (el registro establece tipo de evento, cuándo, dónde, fuente, resultado e identidad); respalda los campos que sí se registran, no la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,6 +157,84 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Huella verificada en la instalación",
+      "valor": "hash del bloqueo verificado antes de instalar",
+      "componente": "Generador SBOM y SCA",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7 Software, Firmware, and Information Integrity: «Employ integrity verification tools to detect unauthorized changes to the following software, firmware, and information»; la guía incluye los hashes criptográficos entre los mecanismos. SR-4(3) Validate as Genuine and Not Altered: validar que el componente recibido es genuino y no fue alterado; la guía menciona «cryptographic hash verifications or digital signatures». Un hash registrado en el bloqueo detecta una alteración, no prueba quién publicó el paquete (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada paquete se instala solo si su hash coincide con el del archivo de bloqueo; una diferencia detiene el build",
+      "riesgo_laxo": "Un paquete alterado o republicado con la misma versión se instala sin que nadie lo note.",
+      "riesgo_estricto": "Un registro que republica un artefacto con otro hash rompe el build; se revisa el cambio antes de actualizar el bloqueo."
+    },
+    {
+      "nombre": "SBOM firmado y asociado al artefacto",
+      "valor": "firmado y vinculado al artefacto",
+      "componente": "Generador SBOM y SCA",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7 Software, Firmware, and Information Integrity: detectar cambios no autorizados en software, firmware e información; que un SBOM sea información en ese sentido es lectura del patrón, SI-7 no menciona inventarios. SR-4 Provenance: documentar y mantener la procedencia de los componentes y de los datos asociados. Ninguno exige firmar un SBOM; CM-14 Signed Components pide la firma de los componentes que se instalan, no la del inventario. La firma y el vínculo con el artefacto son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el SBOM se firma al generarlo y se vincula al artefacto por su resumen; el gate verifica la firma y el vínculo antes de usarlo",
+      "riesgo_laxo": "Un SBOM alterado o de otro artefacto oculta un componente vulnerable.",
+      "riesgo_estricto": "Gestionar claves y verificar firmas añade pasos al pipeline; una clave perdida bloquea las publicaciones."
+    },
+    {
+      "nombre": "Vigencia de la base de vulnerabilidades",
+      "valor": "actualizada antes de cada evaluación",
+      "componente": "Generador SBOM y SCA",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5 Vulnerability Monitoring and Scanning: «Employ vulnerability monitoring tools that include the capability to readily update the vulnerabilities to be scanned»; RA-5(2) Update Vulnerabilities to Be Scanned: actualizarlas con la frecuencia que defina la organización. El control no fija la frecuencia ni la edad máxima aceptable; las define el dueño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el análisis usa una base actualizada antes de evaluar; si la base supera la edad máxima que fija el dueño, el resultado se marca no concluyente",
+      "riesgo_laxo": "Un componente con un aviso reciente sale como «sin hallazgos».",
+      "riesgo_estricto": "Si la fuente de la base cae, los builds quedan bloqueados o con resultado no concluyente."
+    },
+    {
+      "nombre": "Tratamiento de lo desconocido",
+      "valor": "no se asume no explotable",
+      "componente": "Backlog y gate",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "un hallazgo con alcanzabilidad o explotabilidad desconocida no se descarta: el gate lo bloquea o lo escala a revisión",
+      "riesgo_laxo": "Un hallazgo sin contexto se descarta y una librería explotada llega a producción.",
+      "riesgo_estricto": "Más hallazgos para revisar; sin priorización, el equipo ignora el gate."
+    },
+    {
+      "nombre": "Vencimiento de la excepción",
+      "valor": "con dueño y fecha de vencimiento",
+      "componente": "Backlog y gate",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "toda excepción registra dueño y fecha de vencimiento; al vencer, el gate vuelve a bloquear",
+      "riesgo_laxo": "Una excepción sin vencimiento deja pasar una vulnerabilidad de forma indefinida.",
+      "riesgo_estricto": "Renovar excepciones consume tiempo de revisión; el plazo lo fija el dueño según el riesgo."
     }
   ]
 }

@@ -78,11 +78,10 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Acceso a rutas administrativas olvidadas o no documentadas",
-          "mitigacion": "Catálogo explícito de rutas y métodos y separación del prefijo administrativo",
+          "amenaza": "Acceso a rutas administrativas o de depuración olvidadas, o no documentadas",
+          "mitigacion": "Catálogo explícito de rutas y métodos",
           "parametros": [
-            "Catálogo de rutas",
-            "Rutas administrativas separadas"
+            "Catálogo de rutas"
           ],
           "caso": "V03"
         },
@@ -94,6 +93,15 @@
             "Catálogo de rutas"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una función administrativa fuera del prefijo queda al alcance de un usuario común",
+          "mitigacion": "Separar la superficie administrativa y exigir el rol en cada función",
+          "parametros": [
+            "Rutas administrativas separadas"
+          ],
+          "caso": "V13"
         }
       ]
     },
@@ -112,9 +120,9 @@
         {
           "categoria": "E",
           "amenaza": "El usuario se asigna un rol en el cuerpo de la petición",
-          "mitigacion": "Roles solo del contexto verificado, nunca del cuerpo",
+          "mitigacion": "Ignorar los roles del cuerpo",
           "parametros": [
-            "Origen de los roles"
+            "Rol del cuerpo ignorado"
           ],
           "caso": "V02"
         },
@@ -126,6 +134,15 @@
             "Decisión por defecto"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un permiso retirado sigue vigente por la caché de la decisión",
+          "mitigacion": "Vigencia acotada de la decisión",
+          "parametros": [
+            "Caché de decisiones"
+          ],
+          "caso": "V10"
         }
       ]
     },
@@ -143,12 +160,12 @@
       "stride": [
         {
           "categoria": "S",
-          "amenaza": "Cabecera de identidad inyectada por el cliente",
-          "mitigacion": "Identidad solo desde el Gateway, cabeceras externas descartadas",
+          "amenaza": "Cabecera de identidad o de rol inyectada por el cliente",
+          "mitigacion": "Identidad solo desde el Gateway y cabeceras externas descartadas",
           "parametros": [
             "Origen de los roles"
           ],
-          "caso": "V02"
+          "caso": "V11"
         }
       ]
     },
@@ -170,6 +187,15 @@
           "amenaza": "Decisiones sin atribución",
           "mitigacion": "Evento con sujeto y motivo en cada decisión",
           "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El evento guarda el token o el cuerpo de la petición",
+          "mitigacion": "Excluir token, cabecera de autorización y cuerpo",
+          "parametros": [
             "Datos excluidos de la telemetría"
           ],
           "caso": "V09"
@@ -190,11 +216,10 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Sesión robada ejecuta una operación crítica",
-          "mitigacion": "Autenticación reciente (step-up) y aprobación dual",
+          "amenaza": "Sesión robada o abandonada ejecuta una operación crítica",
+          "mitigacion": "Autenticación reciente (step-up) medida con auth_time",
           "parametros": [
-            "Antigüedad de la autenticación",
-            "Aprobación dual"
+            "Antigüedad de la autenticación"
           ],
           "caso": "V05"
         },

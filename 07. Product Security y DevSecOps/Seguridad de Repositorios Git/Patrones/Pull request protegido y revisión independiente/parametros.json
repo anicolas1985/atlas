@@ -24,6 +24,10 @@
         {
           "nombre": "Verificaciones definidas por política",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Evasión de emergencia auditada",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -41,6 +45,40 @@
           "enlace": "Validacion.md#v05"
         }
       ]
+    },
+    {
+      "nombre": "Verificaciones requeridas",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Verificaciones ligadas al commit fusionado",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "CODEOWNERS",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Revisión del dueño de la ruta",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cambios a CODEOWNERS revisados por su dueño",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -51,7 +89,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-5 Access Restrictions for Change: pide «Define, document, approve, and enforce physical and logical access restrictions associated with changes to the system», y la guía dice que se permite iniciar cambios solo a «qualified and authorized individuals»; CM-3 Configuration Change Control: pide revisar los cambios propuestos y aprobarlos o rechazarlos «with explicit consideration for security and privacy impact analyses». Ninguno habla de ramas, de pull requests ni de administradores: cerrar el push directo, también a administradores, es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -69,7 +107,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5 Separation of Duties: pide «Define system access authorizations to support separation of duties»; la guía incluye «dividing mission or business functions and support functions among different individuals or roles». El control no dice que el revisor de un cambio deba ser distinto de su autor; esa regla concreta es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -87,7 +125,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3 Configuration Change Control: pide revisar los cambios propuestos y aprobarlos o rechazarlos, y la guía incluye entre los cambios controlados los «unscheduled or unauthorized changes». El control no dice que una aprobación se invalide cuando el cambio aprobado cambia, ni qué es un cambio relevante: ambos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -105,7 +143,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide al desarrollador «Produce evidence of the execution of the assessment plan and the results of the testing and evaluation»; la guía dice que el plan incluye «the types of analyses, testing, evaluation, and reviews» y «the frequency of the ongoing testing and evaluation». El control no dice que las verificaciones sean requisito para fusionar ni que dependan del riesgo del repositorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,8 +160,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -133,6 +176,78 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Verificaciones ligadas al commit fusionado",
+      "valor": "commit exacto",
+      "componente": "Verificaciones requeridas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide producir «evidence of the execution of the assessment plan and the results of the testing and evaluation»; CM-3(2) Testing, Validation, and Documentation of Changes: pide «Test, validate, and document changes to the system before finalizing the implementation of the changes». Ninguno nombra commits ni dice que el resultado deba corresponder a la versión exacta que se fusiona; esa ligadura es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el resultado de cada verificación requerida corresponde al commit que se fusiona y lo publica el verificador requerido; un commit nuevo invalida los resultados anteriores",
+      "riesgo_laxo": "Se fusiona una versión con los resultados de otra, o con un estado publicado por quien no es el verificador.",
+      "riesgo_estricto": "Re-ejecutar las verificaciones tras cada commit alarga la integración; se compensa con verificaciones incrementales."
+    },
+    {
+      "nombre": "Revisión del dueño de la ruta",
+      "valor": "dueño de la ruta",
+      "componente": "CODEOWNERS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3 Configuration Change Control, guía: los procesos de gestión de cambios incluyen «Configuration Control Boards or Change Advisory Boards that review and approve proposed changes»; CM-5 Access Restrictions for Change: la guía dice que se permite iniciar cambios solo a «qualified and authorized individuals». Ninguno habla de dueños de código ni de rutas: exigir la aprobación del dueño de cada ruta modificada es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "un cambio que toca una ruta con dueño requiere la aprobación de uno de sus dueños, distinto del autor; la aprobación de otra persona con permiso de escritura no la sustituye",
+      "riesgo_laxo": "Una persona sin autoridad sobre la ruta aprueba un cambio sobre ella.",
+      "riesgo_estricto": "Rutas sin dueño disponible bloquean la integración; se define un dueño suplente por ruta."
+    },
+    {
+      "nombre": "Cambios a CODEOWNERS revisados por su dueño",
+      "valor": "requerida",
+      "componente": "CODEOWNERS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-15 Development Process, Standards, and Tools: pide documentar y asegurar «the integrity of changes to the process and/or tools used in development», y la guía dice que esa integridad requiere «configuration control throughout the system development life cycle to track authorized changes and prevent unauthorized changes»; CM-5 Access Restrictions for Change: pide definir, aprobar y hacer cumplir las restricciones de acceso asociadas a los cambios. Ninguno nombra el archivo de dueños; tratarlo como configuración del control revisada por sus dueños es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "todo cambio al archivo de dueños o a las reglas de la rama requiere la aprobación de un dueño actual de la ruta afectada, distinto del autor",
+      "riesgo_laxo": "Un cambio se quita a sí mismo la revisión del dueño y se aprueba sin ella.",
+      "riesgo_estricto": "Cambiar dueños exige coordinar con los dueños actuales; se prevé una vía de relevo cuando un dueño ya no está."
+    },
+    {
+      "nombre": "Evasión de emergencia auditada",
+      "valor": "auditada",
+      "componente": "Servicio Git",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5(1) Automated Access Enforcement and Audit Records: pide «Automatically generate audit records of the enforcement actions», y la guía dice que se registran los accesos asociados a aplicar cambios «to support after-the-fact actions should organizations discover any unauthorized changes». El control no habla de evasiones de emergencia, del aviso inmediato ni de la revisión posterior: esos plazos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "toda evasión de la regla de la rama deja un registro con quién, qué commit y motivo, genera un aviso inmediato y se revisa después; no existe evasión sin registro",
+      "riesgo_laxo": "Una evasión «de emergencia» no deja rastro y se vuelve la vía habitual.",
+      "riesgo_estricto": "Exigir aviso y revisión posterior desanima la evasión legítima en una emergencia real; se acepta ese costo."
     }
   ]
 }

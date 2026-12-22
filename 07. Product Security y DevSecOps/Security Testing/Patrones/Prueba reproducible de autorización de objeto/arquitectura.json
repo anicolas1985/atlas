@@ -60,7 +60,18 @@
       "campos": "tenants, objetos",
       "validacion": "Solo datos generados",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El cargador copia datos reales o personales al laboratorio",
+          "mitigacion": "El cargador acepta solo datos generados",
+          "parametros": [
+            "Datos sintéticos"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -72,7 +83,27 @@
       "campos": "sub, tenant",
       "validacion": "Tokens válidos solo en el laboratorio",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un token de prueba válido se usa contra otro entorno o un token de otro emisor se acepta en el laboratorio",
+          "mitigacion": "Tokens emitidos solo por el emisor del laboratorio, con su audiencia",
+          "parametros": [
+            "Tokens de prueba acotados al laboratorio"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El token de prueba queda en la salida o en los artefactos de la ejecución del ejecutor",
+          "mitigacion": "Excluir tokens del registro y de la evidencia",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -102,6 +133,15 @@
             "Datos sintéticos"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La prueba de no acceso pasa porque la aplicación no responde o el objeto propio tampoco se obtiene",
+          "mitigacion": "Control positivo con un objeto propio en la misma ejecución; sin él, el resultado es inconcluso",
+          "parametros": [
+            "Control positivo del propio tenant"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -122,9 +162,9 @@
           "amenaza": "No se sabe qué versión se probó",
           "mitigacion": "Resultado vinculado al digest del build",
           "parametros": [
-            "Aserción de no acceso entre tenants"
+            "Resultado ligado al digest del build"
           ],
-          "caso": "V03"
+          "caso": "V07"
         },
         {
           "categoria": "T",
@@ -134,6 +174,15 @@
             "Aserción de no acceso entre tenants"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una prueba fallida o inconclusa no detiene el despliegue y la versión con acceso cruzado llega a producción",
+          "mitigacion": "El resultado fallido o inconcluso bloquea el despliegue de esa versión",
+          "parametros": [
+            "Despliegue bloqueado ante prueba fallida"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false

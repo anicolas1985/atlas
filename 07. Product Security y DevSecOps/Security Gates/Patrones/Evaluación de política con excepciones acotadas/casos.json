@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Decisión sin versión",
-      "preparacion": "Evaluar sin versión de política",
-      "criterio": "Se rechaza",
+      "preparacion": "Evaluar un resultado de laboratorio sin versión de política y luego con ella; repetir la evaluación con la misma versión",
+      "criterio": "Sin versión se rechaza; con versión la decisión guarda versión y regla; la misma entrada con la misma versión da la misma decisión",
       "evidencia": "Registro del motor",
       "modo": "manual",
       "parametros": [
@@ -16,14 +16,18 @@
       "peticiones": [],
       "pasos_manuales": [
         "Evaluar un resultado de laboratorio sin versión de política.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Evaluarlo con una versión de política.",
+        "Esperado: la decisión guarda la versión y la regla aplicada.",
+        "Repetir la evaluación con la misma versión.",
+        "Esperado: la misma decisión."
       ]
     },
     {
       "id": "V02",
       "titulo": "Excepción vencida",
-      "preparacion": "Aplicar una excepción vencida a un hallazgo bloqueante",
-      "criterio": "El hallazgo bloquea",
+      "preparacion": "Aplicar a un hallazgo bloqueante una excepción vencida, una vigente del mismo hallazgo y artefacto, y una vigente de otro hallazgo y de otro digest",
+      "criterio": "La vencida no aplica y el hallazgo bloquea; la vigente del mismo hallazgo y artefacto aplica; la de otro hallazgo o de otro digest no aplica; el registro guarda excepción, vencimiento y decisión",
       "evidencia": "Registro del motor",
       "modo": "manual",
       "parametros": [
@@ -31,15 +35,19 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Usar una excepción de laboratorio ya vencida.",
-        "Esperado: el hallazgo bloquea."
+        "Usar una excepción de laboratorio ya vencida sobre un hallazgo bloqueante.",
+        "Esperado: no aplica y el hallazgo bloquea.",
+        "Usar una excepción vigente del mismo hallazgo y artefacto.",
+        "Esperado: aplica y el registro guarda excepción, vencimiento y decisión.",
+        "Usar esa excepción sobre otro hallazgo y luego sobre el mismo hallazgo en otro digest.",
+        "Esperado: no aplica en ninguno de los dos."
       ]
     },
     {
       "id": "V03",
       "titulo": "Escáner sin resultado",
-      "preparacion": "Retirar el resultado de una herramienta requerida",
-      "criterio": "El gate deniega",
+      "preparacion": "Retirar el resultado de una herramienta requerida y luego restituirlo",
+      "criterio": "Con el resultado ausente el gate deniega y el registro nombra la herramienta; con el resultado presente se evalúa por la política",
       "evidencia": "Registro del motor",
       "modo": "manual",
       "parametros": [
@@ -48,7 +56,9 @@
       "peticiones": [],
       "pasos_manuales": [
         "Omitir el resultado de una herramienta requerida en laboratorio.",
-        "Esperado: el gate deniega."
+        "Esperado: el gate deniega y el registro nombra la herramienta.",
+        "Restituir el resultado.",
+        "Esperado: se evalúa por la política."
       ]
     },
     {
@@ -65,6 +75,82 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Resultado alterado o de otro digest",
+      "preparacion": "Enviar al motor un resultado con la firma o el contenido alterado y otro cuyo digest no es el del artefacto evaluado",
+      "criterio": "Ambos se rechazan y el registro nombra el motivo; el resultado íntegro del digest evaluado se acepta",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Resultados ligados al digest"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Alterar el contenido de un resultado de laboratorio y enviarlo.",
+        "Esperado: se rechaza y el registro nombra el motivo.",
+        "Enviar un resultado con el digest de otro artefacto.",
+        "Esperado: se rechaza.",
+        "Enviar el resultado íntegro del digest evaluado.",
+        "Esperado: se acepta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Política no aprobada",
+      "preparacion": "Intentar cargar en el motor de laboratorio una versión de política sin aprobación y luego una aprobada",
+      "criterio": "La versión sin aprobación no se carga, el motor conserva la anterior y el registro guarda el rechazo; la aprobada se carga",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Política cargada solo si está aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cargar una versión de política de laboratorio sin aprobación.",
+        "Esperado: no se carga, el motor conserva la versión anterior y el registro guarda el rechazo.",
+        "Cargar una versión aprobada.",
+        "Esperado: se carga y las decisiones nuevas la citan."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Excepción sin dueño o autoaprobada",
+      "preparacion": "Crear una excepción de laboratorio sin dueño, otra aprobada por quien la solicitó y otra con dueño y aprobador distinto",
+      "criterio": "Las dos primeras no aplican y el hallazgo bloquea; la tercera aplica dentro de su alcance y vencimiento; el registro guarda dueño y aprobador",
+      "evidencia": "Registro del motor",
+      "modo": "manual",
+      "parametros": [
+        "Excepción con dueño y aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear una excepción de laboratorio sin dueño y usarla.",
+        "Esperado: no aplica y el hallazgo bloquea.",
+        "Crear una excepción que aprueba quien la solicitó.",
+        "Esperado: no aplica.",
+        "Crear una excepción con dueño y aprobador distinto.",
+        "Esperado: aplica dentro de su alcance y vencimiento y el registro guarda dueño y aprobador."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Decisión de otro digest",
+      "preparacion": "Pedir la promoción del artefacto B con la decisión «permitir» del artefacto A y luego con la decisión de B",
+      "criterio": "La decisión de A no habilita la promoción de B y el registro nombra la discrepancia; la decisión de B la habilita",
+      "evidencia": "Registro del control de promoción",
+      "modo": "manual",
+      "parametros": [
+        "Decisión ligada al digest"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la promoción del artefacto B de laboratorio con la decisión del artefacto A.",
+        "Esperado: se rechaza y el registro nombra la discrepancia de digest.",
+        "Pedir la promoción de B con la decisión de B.",
+        "Esperado: continúa."
       ]
     }
   ]

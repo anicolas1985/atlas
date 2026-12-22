@@ -16,6 +16,10 @@
         {
           "nombre": "Revisión ante cambios",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "DFD con límites de confianza",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
@@ -31,6 +35,10 @@
         {
           "nombre": "Cobertura de flujos relevantes",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Dueño y plazo de cada mitigación",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -57,8 +65,18 @@
       "componente": "Revisión de amenazas",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«Start with STRIDE for a technical design, and select another technique when the scope requires a different view.» y «State why each technique fits the scope and record any concerns it does not address.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "clausula": "SA-8 Security and Privacy Engineering Principles, guía: entre los principios menciona «performing threat modeling to identify use cases, threat agents, attack vectors and patterns, design patterns, and compensating controls needed to mitigate risk»; el control no pide un método concreto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11(2) Threat Modeling and Vulnerability Analyses: pide que el desarrollador realice el modelado de amenazas durante el desarrollo con las herramientas y métodos que se definan; no nombra STRIDE (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -76,8 +94,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-4: Impact Analyses",
+          "clausula": "CM-4 Impact Analyses: «Analyze changes to the system to determine potential security and privacy impacts prior to change implementation.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3 Risk Assessment: la evaluación de riesgos se actualiza «or when there are significant changes to the system, its environment of operation, or other conditions that may impact the security or privacy state of the system» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«A threat model is something that should be maintained, updated and refined alongside the system.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -93,8 +121,13 @@
       "componente": "Registro de mitigaciones",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«Each threat identified earlier must have a response.» y, en la revisión, «Can the agreed upon mitigations be tested?»; el criterio de qué flujos son relevantes (los que cruzan un límite o mueven datos sensibles) es del patrón; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-3: Risk Assessment",
+          "clausula": "RA-3 Risk Assessment: la evaluación incluye «Identifying threats to and vulnerabilities in the system»; el control no trata flujos ni límites de confianza, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,8 +144,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,6 +160,57 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "DFD con límites de confianza",
+      "valor": "versionado, con flujos y límites",
+      "componente": "Revisión de amenazas",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«it is important that the solution provides a clear view of trust boundaries, data flows, data stores, processes, and the external entities which may interact with the system» y «save them in a form the team can update»; en la revisión, «Does the DFD (or comparable) accurately reflect the system?»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-8, guía: entre los principios, «delineating physical and logical security boundaries» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-8 Security and Privacy Architectures, guía: las arquitecturas incluyen «information being exchanged across the interfaces, and the protection mechanisms associated with each interface» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el DFD está versionado junto al sistema, muestra procesos, almacenes, actores externos, flujos y límites de confianza, y la revisión lo compara con el sistema real",
+      "riesgo_laxo": "Un flujo que cruza un límite falta en el DFD o un límite está mal dibujado, y el análisis parte de un modelo incorrecto.",
+      "riesgo_estricto": "Mantener el DFD al día con cada cambio cuesta tiempo; se acota a los cambios de límites y de flujos."
+    },
+    {
+      "nombre": "Dueño y plazo de cada mitigación",
+      "valor": "dueño y plazo",
+      "componente": "Registro de mitigaciones",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«Document each threat's response and turn agreed mitigations into actionable security requirements. Record how the team will implement each mitigation and why it accepts any remaining risk.» y, al transferir un riesgo, «document who owns the remaining controls and residual risk»; contrastada con el texto fuente de OWASP. La hoja no pide un plazo: ese es criterio del patrón",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5 Plan of Action and Milestones: pide documentar las acciones de remediación planificadas y sus hitos; no menciona dueños (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "toda mitigación aprobada se registra en el backlog con un dueño y un plazo; una mitigación sin ellos no se cuenta como vigente",
+      "riesgo_laxo": "Una mitigación aprobada nadie la implementa, y el modelo la muestra como cubierta.",
+      "riesgo_estricto": "Exigir dueño y plazo a todo hallazgo menor frena el registro; se resuelve con una regla de severidad que fija el dueño del modelo."
     }
   ]
 }

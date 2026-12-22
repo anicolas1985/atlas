@@ -1,6 +1,6 @@
 # ADR-004 · Hipótesis y citas sin contrastar
 
-**Estado** — Propuesto para revisión.
+**Estado** — Aprobado (2026-12-22).
 
 ## Contexto
 

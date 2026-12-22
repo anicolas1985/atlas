@@ -54,6 +54,10 @@
         {
           "nombre": "Cuota por cliente",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave JWKS desconocida y caché",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -73,6 +77,14 @@
         {
           "nombre": "Servicio autorizado",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Ruta sin regla de autorización",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Identidad forjada en una cabecera",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -100,12 +112,12 @@
       "fundamento": [
         {
           "marco": "IETF RFC 6749",
-          "clausula": "sección 4.4",
+          "clausula": "§4.4: «The client credentials grant type MUST only be used by confidential clients.»; el flujo sirve para pedir acceso a recursos bajo el control del cliente o acordados antes con el servidor de autorización; excluirlo para clientes que actúan por un usuario es lectura del patrón, no texto del RFC; contrastada con el texto del RFC",
           "enlace": "https://www.rfc-editor.org/rfc/rfc6749.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V10",
       "recomendado": "client_credentials solo para servicios sin usuario; nunca para clientes que actúan por un usuario",
       "riesgo_laxo": "Usar este flujo con un usuario ignora su identidad y su consentimiento.",
@@ -117,17 +129,28 @@
       "componente": "Authorization Server",
       "fundamento": [
         {
+          "marco": "IETF RFC 9700",
+          "clausula": "§2.5: el servidor de autorización SHOULD exigir autenticación de cliente cuando sea viable y «It is RECOMMENDED to use asymmetric cryptography for client authentication», con mTLS (RFC 8705) o JWT firmado (private_key_jwt); el RFC no prohíbe el secreto compartido, que el patrón excluye; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        },
+        {
           "marco": "IETF RFC 8705",
-          "clausula": "autenticación de cliente con mTLS (sin contrastar la sección)",
+          "clausula": "§2: con mTLS el servidor de autorización MUST hacer cumplir el vínculo entre cliente y certificado y, si falta el certificado o no coincide, responde invalid_client (RFC 6749 §5.2); contrastada con el texto del RFC",
           "enlace": "https://www.rfc-editor.org/rfc/rfc8705.html"
         },
         {
           "marco": "OpenID Connect Core 1.0",
-          "clausula": "sección 9, autenticación del cliente (sin contrastar)"
+          "clausula": "§9, private_key_jwt: «Clients that have registered a public key sign a JWT using that key.»; la assertion lleva iss y sub con el client_id, un aud que identifica al servidor de autorización y exp, y su jti MUST usarse una sola vez salvo reuso negociado entre las partes; contrastada con el texto de la especificación",
+          "enlace": "https://openid.net/specs/openid-connect-core-1_0.html"
+        },
+        {
+          "marco": "IETF RFC 6749",
+          "clausula": "§10.1: «The authorization server is encouraged to consider stronger client authentication means than a client password.»; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6749.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "autenticación fuerte: private_key_jwt o mTLS; evitar el secreto compartido (client_secret_basic o client_secret_post)",
       "riesgo_laxo": "Un secreto compartido filtrado equivale a la identidad del servicio.",
@@ -137,9 +160,20 @@
       "nombre": "Almacenamiento de la credencial",
       "valor": "almacén de secretos",
       "componente": "Servicio cliente",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5(7) No Embedded Unencrypted Static Authenticators: «Ensure that unencrypted static authenticators are not embedded in applications or other forms of static storage.»; IA-5 pide también proteger el contenido del autenticador contra divulgación y modificación no autorizadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Secrets Management Cheat Sheet, §2.7 «Secret Lifecycle»: «Avoid passing secrets through environment variables where feasible, as environment variables risk exposure through process listing, child-process inheritance, crash dumps, and application diagnostic logs.»; la hoja dice «where feasible» y el patrón excluye la variable de entorno en claro; que el almacén sea un secret manager es criterio del patrón (la hoja, §2.2, recomienda centralizar el almacenamiento); contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V08",
       "recomendado": "almacén de secretos con acceso por la identidad de la carga; nunca en repositorio, imagen ni variable de entorno en claro",
       "riesgo_laxo": "La credencial en un repositorio o imagen la ve cualquiera con acceso a ellos.",
@@ -149,9 +183,20 @@
       "nombre": "Rotación de la credencial",
       "valor": "90 días",
       "componente": "Servicio cliente",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5 Authenticator Management: «Changing or refreshing authenticators» con la periodicidad que defina la organización; el control no fija un plazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Secrets Management Cheat Sheet, §2.7 «Secret Lifecycle»: «Regularly rotate machine credentials and API keys through automated workflows to limit the validity window of compromised secrets.»; los 90 días son criterio del patrón y no figuran en la hoja; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V09",
       "recomendado": "periódica y automática; el período lo fija el riesgo y el requisito aplicable (criterio de ingeniería)",
       "riesgo_laxo": "Una credencial filtrada sigue válida durante mucho tiempo.",
@@ -164,8 +209,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "IETF RFC 6749",
+          "clausula": "§10.3: «The client SHOULD request access tokens with the minimal scope necessary.» y el servidor de autorización SHOULD tener en cuenta la identidad del cliente al decidir qué scope otorga y MAY emitir un token con menos derechos que los pedidos; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6749.html"
+        },
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "§2.3: «The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.»; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
         }
       ],
       "caracter": "advisory",
@@ -194,12 +249,17 @@
       "fundamento": [
         {
           "marco": "IETF RFC 9700",
-          "clausula": "mejores prácticas de OAuth (sin contrastar la sección)",
+          "clausula": "§2.3: «access tokens SHOULD be audience-restricted to a specific resource server or, if that is not feasible, to a small set of resource servers» y «If it was not, the resource server MUST refuse to serve the respective request.»; el patrón exige una audiencia por recurso; contrastada con el texto del RFC",
           "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        },
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "§3.9: si el mismo emisor emite JWT para más de una parte, el JWT MUST llevar aud y el receptor MUST validarla y rechazar si falta o no corresponde; el patrón la exige siempre; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "audiencia específica de cada recurso, verificada en cada llamada",
       "riesgo_laxo": "Un token sirve en servicios para los que no se emitió (confused deputy).",
@@ -212,12 +272,17 @@
       "fundamento": [
         {
           "marco": "IETF RFC 8705",
-          "clausula": "tokens de acceso ligados a certificado (sin contrastar la sección)",
+          "clausula": "§3: el recurso protegido MUST obtener el certificado de cliente de la capa TLS y verificar que coincide con el asociado al token; si no coincide, MUST rechazar con 401 e invalid_token; §3.1: en un JWT el hash del certificado SHOULD representarse con el miembro cnf x5t#S256; contrastada con el texto del RFC",
           "enlace": "https://www.rfc-editor.org/rfc/rfc8705.html"
+        },
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "§2.2.1: «Authorization and resource servers SHOULD use mechanisms for sender-constraining access tokens, such as mutual TLS for OAuth 2.0 [RFC8705] or OAuth 2.0 Demonstrating Proof of Possession (DPoP) [RFC9449]»; el RFC lo recomienda (SHOULD) y el patrón lo exige: decisión abierta del programa; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "tokens ligados al certificado del cliente cuando hay mTLS; alternativa: DPoP (RFC 9449)",
       "riesgo_laxo": "Un token robado se usa desde cualquier lugar.",
@@ -230,12 +295,12 @@
       "fundamento": [
         {
           "marco": "IETF RFC 8725",
-          "clausula": "sección 3.1",
+          "clausula": "§2.1 (ataques: el algoritmo cambiado a none y RS256 cambiado a HS256), §3.1 («Libraries MUST enable the caller to specify a supported set of algorithms and MUST NOT use any other algorithms when performing cryptographic operations.», y cada clave se usa con un solo algoritmo) y §3.2 (solo algoritmos vigentes; none solo si otro medio protege el JWT de extremo a extremo); el patrón excluye none y los HS* con clave pública; contrastada con el texto del RFC",
           "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "lista explícita de algoritmos asimétricos; nunca none ni HS* con clave pública",
       "riesgo_laxo": "Aceptar none o confundir algoritmos permite falsificar tokens.",
@@ -275,13 +340,90 @@
       "nombre": "Datos excluidos de la telemetría",
       "valor": "token, assertion y clave privada",
       "componente": "Telemetría y SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series",
+          "clausula": "Logging Cheat Sheet, «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados; client_assertion y la clave privada no figuran de forma literal y se infieren de esas categorías; la hoja dice «usually» y el patrón exige nunca; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "nunca registrar token, client_assertion ni clave privada",
       "riesgo_laxo": "Quien lea el SIEM obtiene credenciales utilizables.",
       "riesgo_estricto": "Menos contexto forense: se compensa con request_id y client_id."
+    },
+    {
+      "nombre": "Decisión por defecto",
+      "valor": "denegar",
+      "componente": "Servicio recurso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3 Access Enforcement: «Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies.»; el control no dice «denegar por defecto» de forma literal. SC-24 Fail in Known State: fallar a un estado conocido que define la organización; que ese estado sea denegar es elección del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "una ruta o acción sin regla de autorización se deniega; ninguna se permite por omisión",
+      "riesgo_laxo": "Una ruta nueva queda abierta a cualquier servicio con un token válido hasta que alguien escriba su regla.",
+      "riesgo_estricto": "Cada ruta nueva exige su regla antes de ponerse en marcha, y un olvido produce 403 en un servicio legítimo."
+    },
+    {
+      "nombre": "Clave JWKS desconocida",
+      "valor": "JWKS preconfigurado; kid desconocido se rechaza",
+      "componente": "Gateway",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "§3.10 (el valor de kid se valida antes de buscar la clave, y seguir a ciegas un jku o x5u arbitrario puede causar SSRF: SHOULD proteger contra ello, por ejemplo con una lista de ubicaciones permitidas y sin enviar cookies; la lista es un ejemplo del RFC), §3.8 (las claves MUST pertenecer al emisor) y §3.3 (el JWT MUST rechazarse si falla alguna operación criptográfica); contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "las claves salen de un JWKS preconfigurado del emisor; un token con un kid que no está allí se rechaza sin descargar claves de una URL tomada del token",
+      "riesgo_laxo": "Un token con un kid o un jku manipulados hace que el Gateway use una clave del atacante.",
+      "riesgo_estricto": "Una rotación de claves sin aviso rechaza tokens legítimos hasta que el Gateway refresque su JWKS."
+    },
+    {
+      "nombre": "Caché del JWKS",
+      "valor": "300 s",
+      "componente": "Gateway",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "acotada: lo bastante corta para que una clave retirada deje de valer pronto y lo bastante larga para no depender del emisor en cada llamada; el valor lo fija el dueño",
+      "riesgo_laxo": "Una clave retirada o comprometida sigue validando tokens mientras dure la caché.",
+      "riesgo_estricto": "Más consultas al emisor y más dependencia de su disponibilidad."
+    },
+    {
+      "nombre": "Identidad propagada solo por el Gateway",
+      "valor": "solo por el canal autenticado del Gateway",
+      "componente": "Servicio recurso",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 9700",
+          "clausula": "§4.13: «A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers.» y el enlace entre el proxy y el servidor de aplicación MUST protegerse contra escucha, inyección y repetición de mensajes; que el Gateway del patrón haga de reverse proxy es lectura del patrón; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9700.html"
+        },
+        {
+          "marco": "IETF RFC 8705",
+          "clausula": "§6.5: cómo se comunican de forma segura los metadatos del certificado entre el intermediario y el servidor de aplicación queda fuera del alcance del RFC; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8705.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el servicio recurso toma la identidad del servicio solo del token validado o del canal autenticado con el Gateway; ignora cualquier cabecera de identidad enviada por el llamador y no acepta conexiones que eviten al Gateway",
+      "riesgo_laxo": "Un llamador que evita al Gateway o forja una cabecera se hace pasar por otro servicio.",
+      "riesgo_estricto": "Exige autenticar el enlace Gateway a recurso (mTLS interno o equivalente), con su gestión de certificados."
     }
   ]
 }

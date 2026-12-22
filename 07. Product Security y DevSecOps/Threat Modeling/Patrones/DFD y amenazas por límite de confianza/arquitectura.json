@@ -66,7 +66,8 @@
       "campos": "procesos, almacenes, flujos",
       "validacion": "Todo flujo que cruza un límite se identifica",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro de la zona del equipo de diseño: el equipo dibuja el modelo, no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. Que el DFD omita un flujo o dibuje mal un límite se analiza en F01 (V05)."
     },
     {
       "id": "F01",
@@ -96,6 +97,15 @@
             "Revisión ante cambios"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El DFD omite un flujo que cruza un límite o dibuja un límite donde no existe, y el análisis parte de un modelo incorrecto",
+          "mitigacion": "DFD versionado con flujos y límites, comparado con el sistema en cada revisión",
+          "parametros": [
+            "DFD con límites de confianza"
+          ],
+          "caso": "V05"
         }
       ],
       "confidencial": false
@@ -110,7 +120,8 @@
       "campos": "flujo, categoría STRIDE",
       "validacion": "Cada flujo cruzando un límite se analiza",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro de la zona de revisión: aplicar el método a cada flujo no cruza un límite de confianza, no transporta identidad ni secretos y no es administrativo. Que un flujo quede sin análisis se analiza en F01 (V01) y que una amenaza quede sin control ni prueba, en F02 (V03)."
     },
     {
       "id": "F02",
@@ -154,7 +165,18 @@
       "campos": "amenaza, dueño, plazo",
       "validacion": "Cada mitigación tiene dueño",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una mitigación aprobada no tiene dueño ni plazo y nadie responde por ella; el modelo la muestra como cubierta",
+          "mitigacion": "Cada mitigación se registra con dueño y plazo",
+          "parametros": [
+            "Dueño y plazo de cada mitigación"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F03",

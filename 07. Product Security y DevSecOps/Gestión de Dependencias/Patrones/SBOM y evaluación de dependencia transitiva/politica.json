@@ -35,6 +35,48 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Huella verificada en la instalación",
+      "ruta": "dependencies.hash_verification",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "SBOM firmado y asociado al artefacto",
+      "ruta": "dependencies.sbom_signed",
+      "operador": "es_verdadero",
+      "valor": true,
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Base de vulnerabilidades actualizada antes de evaluar",
+      "ruta": "vulnerabilities.db_update",
+      "operador": "eq",
+      "valor": "before-each-evaluation",
+      "fuente": "RA-5"
+    },
+    {
+      "descripcion": "Alcanzabilidad desconocida no se descarta",
+      "ruta": "vulnerabilities.unknown_reachability",
+      "operador": "en",
+      "valor": [
+        "block",
+        "escalate"
+      ]
+    },
+    {
+      "descripcion": "Excepción con dueño",
+      "ruta": "exceptions.require_owner",
+      "operador": "es_verdadero",
+      "valor": true
+    },
+    {
+      "descripcion": "Excepción con vencimiento",
+      "ruta": "exceptions.require_expiry",
+      "operador": "es_verdadero",
+      "valor": true
     }
   ]
 }

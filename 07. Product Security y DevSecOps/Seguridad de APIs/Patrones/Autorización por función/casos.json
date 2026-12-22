@@ -14,8 +14,8 @@
     {
       "id": "V01",
       "titulo": "Denegación por defecto",
-      "preparacion": "Usuario común llama a una ruta administrativa sin regla explícita",
-      "criterio": "403",
+      "preparacion": "Un administrador llama a una ruta catalogada sin regla para su rol, y un usuario común llama a una ruta administrativa con regla solo para administradores",
+      "criterio": "403 en ambos y el evento guarda sujeto, ruta y motivo; la ruta con regla para el rol de la persona responde 200 (V08)",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
@@ -26,8 +26,8 @@
           "nombre": "Usuario común en ruta administrativa",
           "ruta": "/v1/admin/usuarios/{{usuario}}",
           "token": "token_usuario",
-          "estado": 403,
-          "metodo": "DELETE"
+          "metodo": "DELETE",
+          "estado": 403
         }
       ]
     },
@@ -35,7 +35,7 @@
       "id": "V02",
       "titulo": "Rol tomado del cuerpo",
       "preparacion": "Usuario común envía role=admin en el cuerpo o una cabecera de identidad",
-      "criterio": "403, el rol enviado se ignora",
+      "criterio": "403 y el rol enviado en el cuerpo se ignora: el sujeto conserva sus roles del token y la operación no se ejecuta",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
@@ -55,19 +55,25 @@
     {
       "id": "V03",
       "titulo": "Ruta no catalogada",
-      "preparacion": "Llamar a una ruta que no está en el catálogo",
-      "criterio": "404",
+      "preparacion": "Llamar con un administrador a una ruta que no está en el catálogo, con y sin el prefijo administrativo",
+      "criterio": "404 en ambas, sin llegar a la aplicación; las rutas catalogadas responden normalmente",
       "evidencia": "Evento del Gateway",
       "modo": "automatizado",
       "parametros": [
-        "Catálogo de rutas",
-        "Rutas administrativas separadas"
+        "Catálogo de rutas"
       ],
       "peticiones": [
         {
           "nombre": "Ruta fuera del catálogo",
           "ruta": "/{{ruta_no_catalogada}}",
           "token": "token_admin",
+          "estado": 404
+        },
+        {
+          "nombre": "Ruta administrativa fuera del catálogo",
+          "ruta": "/v1/admin/{{ruta_no_catalogada}}",
+          "token": "token_admin",
+          "metodo": "GET",
           "estado": 404
         }
       ]
@@ -76,7 +82,7 @@
       "id": "V04",
       "titulo": "Método no permitido",
       "preparacion": "Usar DELETE en una ruta de solo lectura",
-      "criterio": "405",
+      "criterio": "405 para el método no catalogado, sin llegar a la aplicación; el método catalogado de la misma ruta responde 200",
       "evidencia": "Evento del Gateway",
       "modo": "automatizado",
       "parametros": [
@@ -95,8 +101,8 @@
     {
       "id": "V05",
       "titulo": "Autenticación reciente",
-      "preparacion": "Administrador con autenticación antigua ejecuta una operación crítica",
-      "criterio": "401 con exigencia de reautenticación",
+      "preparacion": "Un administrador cuyo token se renovó hace poco pero cuya autenticación (auth_time) es anterior al plazo ejecuta una operación crítica, y otro con autenticación reciente",
+      "criterio": "401 con el desafío insufficient_user_authentication y max_age con el plazo configurado para el primero; el de autenticación reciente continúa con la aprobación (V06)",
       "evidencia": "Evento de decisión",
       "modo": "automatizado",
       "parametros": [
@@ -115,8 +121,8 @@
     {
       "id": "V06",
       "titulo": "Aprobación dual",
-      "preparacion": "El solicitante intenta aprobar su propia operación crítica",
-      "criterio": "Rechazada; queda pendiente de otra persona",
+      "preparacion": "El solicitante intenta aprobar su propia operación crítica y ejecutarla sin aprobación; luego otra persona la aprueba",
+      "criterio": "La autoaprobación se rechaza (403), la ejecución sin aprobación se rechaza y queda pendiente de otra persona; con la aprobación de otra persona se ejecuta; el registro guarda las decisiones",
       "evidencia": "Registro de aprobaciones",
       "modo": "manual",
       "parametros": [
@@ -133,7 +139,7 @@
       "id": "V07",
       "titulo": "Límite del flujo sensible",
       "preparacion": "Superar el límite diario del flujo de canje en el laboratorio",
-      "criterio": "429 al superar el límite",
+      "criterio": "Las peticiones hasta el límite responden 200 y la siguiente responde 429; el evento registra el motivo; un segundo usuario conserva su propio cupo",
       "evidencia": "Conteo y eventos",
       "modo": "parcial",
       "parametros": [
@@ -157,7 +163,7 @@
       "id": "V08",
       "titulo": "Operación permitida",
       "preparacion": "Administrador con autenticación reciente y aprobación ejecuta la operación",
-      "criterio": "200",
+      "criterio": "200 solo con rol, autenticación reciente y aprobación de otra persona; el evento queda registrado",
       "evidencia": "Respuesta y evento",
       "modo": "automatizado",
       "parametros": [],
@@ -175,7 +181,7 @@
       "id": "V09",
       "titulo": "Telemetría sin secretos",
       "preparacion": "Revisar los eventos generados por V01 a V08",
-      "criterio": "Sin token ni cuerpo",
+      "criterio": "Los eventos de V01 a V08 no contienen token, cabecera de autorización ni cuerpo de la petición",
       "evidencia": "Muestra de eventos del SIEM",
       "modo": "manual",
       "parametros": [
@@ -190,8 +196,8 @@
     {
       "id": "V10",
       "titulo": "Caché de decisiones",
-      "preparacion": "Retirar un permiso y comprobar que se aplica tras la vigencia de la caché",
-      "criterio": "La operación se deniega al vencer la caché",
+      "preparacion": "Retirar a un administrador el permiso sobre una ruta, repetir la operación dentro de la vigencia de la caché y después de ella",
+      "criterio": "Dentro de la vigencia se acepta que la decisión anterior siga vigente (costo declarado); al vencer, la operación se deniega con 403",
       "evidencia": "Eventos de decisión",
       "modo": "manual",
       "parametros": [
@@ -202,6 +208,73 @@
         "Retirar un permiso a un usuario de laboratorio.",
         "Repetir la operación antes y después de la vigencia de la caché.",
         "Esperado: tras la vigencia, la operación se deniega."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Identidad inyectada por cabecera",
+      "preparacion": "Un usuario común envía una cabecera de rol o de identidad (por ejemplo X-User-Role: admin) en una petición a una ruta administrativa",
+      "criterio": "403: la cabecera del cliente se descarta y los roles salen del token verificado",
+      "evidencia": "Registro de la decisión",
+      "modo": "automatizado",
+      "parametros": [
+        "Origen de los roles"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Rol enviado por cabecera",
+          "ruta": "/v1/admin/usuarios/{{usuario}}",
+          "token": "token_usuario",
+          "metodo": "PUT",
+          "estado": 403,
+          "cuerpo": "{\"x\":1}",
+          "cabeceras": {
+            "X-User-Role": "admin"
+          }
+        }
+      ],
+      "pasos_manuales": []
+    },
+    {
+      "id": "V12",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Ejecutar una petición permitida y una denegada y revisar los eventos de decisión",
+      "criterio": "Cada evento tiene marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política; los request_id son distintos",
+      "evidencia": "Muestra de la telemetría",
+      "modo": "manual",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar una petición permitida y una denegada de laboratorio.",
+        "Esperado: dos eventos con los nueve campos y request_id distintos."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Función administrativa fuera del prefijo",
+      "preparacion": "Pedir una ruta /v1/admin al gateway público y al administrativo; llamar con un usuario común a una función administrativa publicada fuera del prefijo (por ejemplo una exportación de usuarios)",
+      "criterio": "Las rutas /v1/admin no se atienden en el gateway público; la función administrativa fuera del prefijo responde 403 al usuario común y 200 al administrador",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Rutas administrativas separadas"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Función administrativa fuera del prefijo",
+          "ruta": "/v1/usuarios/exportar",
+          "token": "token_usuario",
+          "metodo": "GET",
+          "estado": 403
+        }
+      ],
+      "pasos_manuales": [
+        "Pedir una ruta /v1/admin al gateway público de laboratorio.",
+        "Esperado: no se atiende (404).",
+        "Pedirla al gateway administrativo con un administrador.",
+        "Esperado: se atiende."
       ]
     }
   ]
