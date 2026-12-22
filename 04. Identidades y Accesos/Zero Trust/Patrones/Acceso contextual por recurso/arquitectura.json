@@ -174,6 +174,15 @@
             "Validación del token en el PEP"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un recurso nuevo sin regla definida queda accesible para cualquier solicitud autenticada",
+          "mitigacion": "Sin regla que permita, el PDP deniega con reason_code default_deny",
+          "parametros": [
+            "Decisión por defecto"
+          ],
+          "caso": "V01"
         }
       ],
       "confidencial": true
@@ -298,12 +307,12 @@
       "a": "PEP",
       "etiqueta": "permitir · denegar · exigir MFA",
       "vista": "decision",
-      "interfaz": "Decisión firmada",
+      "interfaz": "Decisión del PDP",
       "campos": "decision, reason_code, vigencia, policy_version",
       "clasificacion": "🔒 interno",
       "validacion": "El PEP aplica solo decisiones vigentes y no cacheadas más allá de su vigencia",
       "confidencial": false,
-      "sin_stride": "PDP y PEP están en la misma zona «Plano de control de acceso», así que el flujo no cruza un límite de confianza; la reutilización de una decisión vencida se analiza en F04 (V05). Riesgo residual: la manipulación de la decisión entre PDP y PEP no tiene parámetro ni caso, y «Decisión firmada» queda como descripción de la interfaz sin prueba."
+      "sin_stride": "PDP y PEP están en la misma zona «Plano de control de acceso», así que el flujo no cruza un límite de confianza; la reutilización de una decisión vencida se analiza en F04 (V05). Riesgo residual: la manipulación de la decisión entre PDP y PEP no tiene parámetro ni caso, y la interfaz se describe como «Decisión del PDP» sin afirmar que vaya firmada."
     },
     {
       "id": "F04",
