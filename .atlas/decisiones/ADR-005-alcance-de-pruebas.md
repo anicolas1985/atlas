@@ -1,6 +1,6 @@
 # ADR-005 · Alcance de las pruebas
 
-**Estado** — Propuesto para revisión.
+**Estado** — Aprobado (2026-12-22).
 
 ## Contexto
 

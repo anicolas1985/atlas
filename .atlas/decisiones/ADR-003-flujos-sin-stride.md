@@ -1,6 +1,6 @@
 # ADR-003 · Flujos sin fila STRIDE
 
-**Estado** — Propuesto para revisión.
+**Estado** — Aprobado (2026-12-22).
 
 ## Contexto
 

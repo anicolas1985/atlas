@@ -1,6 +1,6 @@
 # ADR-007 · Estructura de entrega por olas
 
-**Estado** — Propuesto para revisión.
+**Estado** — Aprobado (2026-12-22).
 
 ## Contexto
 

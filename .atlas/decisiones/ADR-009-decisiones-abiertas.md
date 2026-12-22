@@ -1,6 +1,6 @@
 # ADR-009 · Decisiones que siguen abiertas
 
-**Estado** — Propuesto para revisión. Este registro lista lo que **no** se decidió. Ninguna ola las resuelve por su cuenta.
+**Estado** — Aprobado (2026-12-22). Este registro lista lo que **no** se decidió. Ninguna ola las resuelve por su cuenta.
 
 ## Contexto
 
