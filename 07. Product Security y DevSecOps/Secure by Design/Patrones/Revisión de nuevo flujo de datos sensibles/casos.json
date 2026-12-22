@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Cambio sin revisar",
-      "preparacion": "Introducir un destinatario externo en un cambio de laboratorio",
-      "criterio": "Se dispara la revisión",
+      "preparacion": "Proponer un cambio de laboratorio que envía datos sensibles sintéticos a un destinatario externo nuevo, y otro que no agrega datos ni límites",
+      "criterio": "El primer cambio dispara la revisión y no avanza sin decisión registrada; el segundo sigue sin revisión",
       "evidencia": "Registro de cambios",
       "modo": "manual",
       "parametros": [
@@ -15,15 +15,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Proponer un cambio de laboratorio que agrega un tercero.",
-        "Esperado: se dispara la revisión y no avanza sin decisión."
+        "Proponer un cambio de laboratorio que agrega un tercero y envía datos sensibles sintéticos.",
+        "Esperado: se dispara la revisión y el cambio no avanza sin decisión registrada.",
+        "Proponer un cambio de laboratorio sin datos sensibles ni límite nuevo.",
+        "Esperado: no se dispara la revisión (control positivo: el disparador no bloquea todo)."
       ]
     },
     {
       "id": "V02",
       "titulo": "Revisión sin evidencia",
       "preparacion": "Cerrar una revisión sin diagrama ni decisión",
-      "criterio": "No se acepta",
+      "criterio": "No se acepta el cierre; el registro de revisión indica qué falta (diagrama o decisión); con ambos versionados se acepta",
       "evidencia": "Registro de revisión",
       "modo": "manual",
       "parametros": [
@@ -32,14 +34,16 @@
       "peticiones": [],
       "pasos_manuales": [
         "Intentar cerrar una revisión de laboratorio sin diagrama ni decisión.",
-        "Esperado: no se acepta."
+        "Esperado: no se acepta y el registro indica qué falta.",
+        "Adjuntar el diagrama y la decisión versionados y cerrar.",
+        "Esperado: se acepta y los criterios de aceptación aparecen en el backlog con responsable y prueba."
       ]
     },
     {
       "id": "V03",
       "titulo": "Excepción sin autorizar",
       "preparacion": "Saltar la revisión sin autorización",
-      "criterio": "No se admite",
+      "criterio": "No se admite; el registro de revisión guarda el intento y la identidad; con autorización, motivo y fecha límite se admite",
       "evidencia": "Registro de revisión",
       "modo": "manual",
       "parametros": [
@@ -47,8 +51,10 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar omitir la revisión en laboratorio sin autorización.",
-        "Esperado: no se admite."
+        "Intentar omitir la revisión de laboratorio sin autorización.",
+        "Esperado: no se admite y el registro guarda el intento y la identidad.",
+        "Registrar la excepción con autorización, motivo y fecha límite.",
+        "Esperado: se admite hasta la fecha límite y luego vuelve a exigirse la revisión."
       ]
     },
     {
@@ -65,6 +71,82 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Propuesta sin límites en el diagrama",
+      "preparacion": "Presentar una propuesta de laboratorio con un diagrama que omite al destinatario externo y otra sin diagrama",
+      "criterio": "La propuesta sin diagrama no abre la revisión; la del diagrama incompleto vuelve con la omisión señalada; solo una propuesta con cada destinatario y límite avanza",
+      "evidencia": "Registro de revisión",
+      "modo": "manual",
+      "parametros": [
+        "DFD con límites en la propuesta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar la propuesta sin diagrama.",
+        "Esperado: no se abre la revisión.",
+        "Presentar una propuesta cuyo diagrama omite al destinatario externo.",
+        "Esperado: el arquitecto la devuelve y el registro señala la omisión.",
+        "Presentar la propuesta con cada destinatario, dato sensible y límite de confianza.",
+        "Esperado: se abre la revisión."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Clase de dato sin confirmar",
+      "preparacion": "Declarar como no sensible un dato sintético que el dueño clasificó como sensible y pedir la revisión",
+      "criterio": "La clase queda sin confirmar y el cambio dispara la revisión con la clase del dueño; el cambio de clase queda registrado con identidad",
+      "evidencia": "Registro de clasificación",
+      "modo": "manual",
+      "parametros": [
+        "Clasificación confirmada por el dueño del dato"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar como no sensible un dato de laboratorio que el dueño clasificó como sensible.",
+        "Esperado: la clasificación no se confirma y se usa la del dueño.",
+        "Pedir la revisión del cambio con esa clase.",
+        "Esperado: el cambio dispara la revisión.",
+        "Pedir que el dueño cambie la clase.",
+        "Esperado: el cambio queda registrado con su identidad."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Riesgo residual aceptado por quien no corresponde",
+      "preparacion": "Con la identidad del arquitecto de laboratorio y con la de la autoridad designada, intentar aceptar el mismo riesgo residual",
+      "criterio": "La aceptación del arquitecto se rechaza y el riesgo sigue abierto; la de la autoridad se registra con identidad, fecha y motivo",
+      "evidencia": "Registro de aceptación",
+      "modo": "manual",
+      "parametros": [
+        "Aceptación del riesgo residual por la autoridad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la identidad del arquitecto, aceptar el riesgo residual de un cambio de laboratorio.",
+        "Esperado: se rechaza y el riesgo sigue abierto.",
+        "Con la identidad de la autoridad designada, aceptarlo.",
+        "Esperado: se acepta y el registro guarda identidad, fecha y motivo."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Revisión sin criterios del destino",
+      "preparacion": "Revisar un cambio de laboratorio que envía correo y documento sintéticos a un proveedor externo sin contrato de tratamiento de datos",
+      "criterio": "La decisión no se registra mientras falte una respuesta para el destinatario, el propósito, la autenticación o la minimización; con las cuatro respuestas se registra",
+      "evidencia": "Decisión de arquitectura",
+      "modo": "manual",
+      "parametros": [
+        "Criterios de la revisión del destino"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el cambio dejando sin respuesta el contrato del destinatario.",
+        "Esperado: la decisión no se registra.",
+        "Responder destinatario, propósito, autenticación y minimización (solo los campos necesarios).",
+        "Esperado: la decisión se registra con las cuatro respuestas."
       ]
     }
   ]

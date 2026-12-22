@@ -20,6 +20,10 @@
         {
           "nombre": "Excepciones autorizadas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Criterios de la revisión del destino",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -37,6 +41,51 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Diagrama de flujo de datos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "DFD con límites en la propuesta",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Clasificación de los datos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Clasificación confirmada por el dueño del dato",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Autoridad de aceptación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aceptación del riesgo residual por la autoridad",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -47,7 +96,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "clausula": "SA-8 Security and Privacy Engineering Principles, guía: entre los principios, «delineating physical and logical security boundaries»; el control no dice cuándo debe dispararse una revisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3 Risk Assessment: pide actualizar la evaluación de riesgos «or when there are significant changes to the system, its environment of operation, or other conditions that may impact the security or privacy state of the system»; no menciona límites de confianza ni destinatarios externos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -65,8 +119,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-17: Developer Security and Privacy Architecture and Design",
+          "clausula": "SA-17 Developer Security and Privacy Architecture and Design: pide una especificación y una arquitectura que describan «Accurately and completely» la funcionalidad de seguridad y privacidad requerida y la asignación de controles; la guía dice que SA-17 se dirige a desarrolladores externos y que PL-8 se dirige a los internos. El control no habla de versionar ni de decisiones de arquitectura (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«Document each threat's response and turn agreed mitigations into actionable security requirements. Record how the team will implement each mitigation and why it accepts any remaining risk.»; la hoja no habla de versionar ni de ADR; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -83,8 +142,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5 Plan of Action and Milestones: pide documentar las acciones de remediación planificadas con hitos; no trata excepciones a una revisión ni quién las autoriza, de modo que la cobertura es parcial (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "al transferir un riesgo, «document who owns the remaining controls and residual risk»; la hoja no pide un plazo: el vencimiento es criterio del patrón; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -100,8 +164,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -111,6 +180,93 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "DFD con límites en la propuesta",
+      "valor": "obligatorio",
+      "componente": "Diagrama de flujo de datos",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«it is important that the solution provides a clear view of trust boundaries, data flows, data stores, processes, and the external entities which may interact with the system» y «save them in a form the team can update»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-8 Security and Privacy Architectures, guía: las arquitecturas incluyen «information being exchanged across the interfaces, and the protection mechanisms associated with each interface» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "una propuesta sin diagrama que muestre cada destinatario, dato sensible y límite de confianza no abre la revisión; el arquitecto compara el diagrama con el cambio",
+      "riesgo_laxo": "La propuesta omite al destinatario externo o un límite en el diagrama y la revisión parte de un modelo incompleto.",
+      "riesgo_estricto": "Exigir el diagrama completo a cambios pequeños retrasa la propuesta; se acota a los cambios que activan el disparador."
+    },
+    {
+      "nombre": "Clasificación confirmada por el dueño del dato",
+      "valor": "dueño del dato",
+      "componente": "Clasificación de los datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-2 Security Categorization: pide «Verify that the authorizing official or authorizing official designated representative reviews and approves the security categorization decision», y la guía dice que la categorización se hace con la participación de «information owners or stewards». El control habla de categorizar el sistema y su información; no dice que el dueño de cada dato confirme una clase (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "la clase de cada dato del flujo la confirma el dueño del dato y un cambio de clase queda registrado con su identidad",
+      "riesgo_laxo": "Un dato sensible se declara no sensible, no dispara la revisión y llega a un tercero.",
+      "riesgo_estricto": "Esperar la confirmación del dueño retrasa la revisión; se fija un plazo de respuesta."
+    },
+    {
+      "nombre": "Aceptación del riesgo residual por la autoridad",
+      "valor": "solo la autoridad designada",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-6 Authorization: pide asignar un funcionario superior como autoridad de autorización, y la guía dice que las autorizaciones incluyen «explicitly accept the risk»; el control trata la autorización de un sistema, no la aceptación del riesgo residual de un cambio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Threat Modeling",
+          "clausula": "«Record how the team will implement each mitigation and why it accepts any remaining risk.»; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Threat_Modeling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "solo la autoridad designada acepta un riesgo residual y el registro guarda su identidad, la fecha y el motivo",
+      "riesgo_laxo": "El arquitecto o el product owner aceptan un riesgo que no les corresponde y no hay quien responda.",
+      "riesgo_estricto": "La autoridad se convierte en cuello de botella; se delega por nivel de riesgo con un suplente."
+    },
+    {
+      "nombre": "Criterios de la revisión del destino",
+      "valor": "destinatario, propósito, autenticación y minimización",
+      "componente": "Arquitecto de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-9 External System Services: pide exigir que los proveedores de servicios externos «comply with organizational security and privacy requirements»; la guía dice que la relación se documenta y que la responsabilidad de gestionar el riesgo sigue en la organización. El control no nombra los cuatro criterios del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-8 Security and Privacy Architectures: pide describir «the requirements and approach to be taken for processing personally identifiable information to minimize privacy risk to individuals» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "la decisión registra una respuesta para cada criterio: destinatario (con su contrato o base), propósito, autenticación del canal y minimización de los datos enviados",
+      "riesgo_laxo": "La revisión se abre y aprueba el flujo sin comprobar al destinatario ni qué datos se envían.",
+      "riesgo_estricto": "Cuatro respuestas por cambio alargan la revisión; se acotan a los cambios que activan el disparador."
     }
   ]
 }
