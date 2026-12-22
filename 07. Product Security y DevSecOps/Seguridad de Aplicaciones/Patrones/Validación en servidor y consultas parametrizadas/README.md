@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente; sin revisión humana ni independiente |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, informe `2026-12-22-014226-review.md`); revisión humana pendiente |
 | Alcance | Validación de entrada, consultas parametrizadas, rol mínimo de base de datos, codificación de salida, errores genéricos y registro sin datos del usuario sin neutralizar |
 | Fuera de alcance | Autenticación, gestión de sesión, autorización por objeto o por tenant (ver [API REST](../../../Seguridad%20de%20APIs/Patrones/API%20REST/README.md)) y validación de archivos |
 
@@ -316,6 +316,8 @@ Dos flujos no tienen fila STRIDE a propósito (decisión [ADR-003](../../../../.
 
 La misma razón consta en el campo `sin_stride` de cada flujo en [`arquitectura.json`](arquitectura.json).
 
+**Criterio de ADR-003 de la fila de F07.** F07 (Base de datos → Rol con mínimo privilegio) tiene ambos extremos en la zona de datos y no cruza un límite en el diagrama. Tiene fila porque es administrativo: los permisos de definición de datos del rol son administración de la base, y que la aplicación los tenga convierte una inyección en un cambio estructural. La amenaza es distinta de la de la fila E de F02, que trata la lectura de tablas no relacionadas (mínimo privilegio sobre los datos); F07 trata la alteración del esquema. Comparten parámetro («Rol de base de datos mínimo») y caso V03 porque V03 tiene un paso para cada una (lectura de una tabla no relacionada y una sentencia que altera el esquema); si el parámetro se separa en el futuro, el paso de esquema pasa a un caso propio.
+
 ## Detalle de interfaces y datos
 
 Tabla completa de flujos (generada desde `arquitectura.json`):
@@ -412,7 +414,7 @@ python3 -m pytest pruebas/test_politica.py -v   # offline
 - **Flujos sin análisis STRIDE:** F05 y F06 (ver «Flujos sin análisis STRIDE»).
 - **Cifras de los límites:** el patrón exige que existan límites de tamaño y anidamiento antes de analizar, y no fija números; los define el dueño según la interfaz.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)). Siete de los ocho parámetros citan hojas de esa serie. Si no se aprueba, cinco quedan apoyados solo en NIST (parcial en varios) y «Límites antes del análisis» y «Neutralización de datos del usuario en el registro» pasan a hipótesis.
-- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas sigue pendiente.
+- **Marcos:** NIST SP 800-53 se contrastó con el catálogo OSCAL 5.2.0 y las hojas de OWASP con su texto el 2026-12-22. OWASP API Security no aplica a este patrón, que no es una API. Una revisión independiente de las citas fue aprobada el 2026-12-22 (informe `2026-12-22-014226-review.md`).
 - **Valores:** son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real.
 

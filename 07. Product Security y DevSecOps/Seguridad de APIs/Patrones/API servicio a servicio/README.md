@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente; sin revisión humana ni independiente |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, informe `2026-12-22-014226-review.md`); revisión humana pendiente |
 | Alcance | Llamadas entre servicios con identidad propia (flujo `client_credentials`), tokens JWT y, cuando hay mTLS, tokens ligados al certificado |
 | Fuera de alcance | Servicios que actúan en nombre de un usuario (token exchange), mallas de servicios, webhooks y APIs públicas con usuarios |
 
@@ -456,7 +456,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-22: 39 verificaciones pasan. En una copia con siete valores relajados, siete fallan. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-22: 39 verificaciones pasan. En una copia con siete valores relajados (`grant_type`, `client_authentication`, `access_token_ttl_seconds`, `token_binding`, `allowed_algorithms`, `mtls_required` y `default_decision`), siete reglas fallan. Relajar `gateway.audience` no hace fallar ninguna regla: la audiencia tiene caso (V03) pero no regla de política. |
 | [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Ejecuta los casos con peticiones de [`casos.json`](casos.json) (V01 a V03, V06, V11, V12 y V13) contra un endpoint de laboratorio autorizado (variables `LAB_*`). Sin variables, se omiten. | Escrito, **no ejecutado** contra ningún entorno real. Con un servidor simulado no versionado, 7 casos pasan si el servidor es conforme y 3 (V11, V12 y V13) fallan si confía en la cabecera de identidad, permite la ruta sin regla y acepta el kid desconocido. |
 | [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman generada desde `casos.json`, con entorno de ejemplo de variables **vacías**. | Escrita, **no ejecutada** contra ningún entorno real. |
 
@@ -482,7 +482,7 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 - **Dependencia de PKI y de un almacén de secretos:** si fallan, el servicio no se autentica. La disponibilidad queda ligada a ellos.
 - **Supuestos:** el Authorization Server es confiable, los relojes están sincronizados y los servicios corren con identidad de carga propia.
 - **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa. Lo usan «Almacenamiento de la credencial», «Rotación de la credencial» y «Datos excluidos de la telemetría»; sin su aprobación, los dos primeros quedan apoyados solo en NIST IA-5.
-- **Valores:** los números son hipótesis de laboratorio; las cláusulas de RFC, OIDC, NIST SP 800-53 y OWASP se contrastaron con su fuente el 2026-12-22 (ver «Estándares y fundamentos técnicos»). Una revisión independiente sigue pendiente. Ninguna prueba se ejecutó contra un entorno real.
+- **Valores:** los números son hipótesis de laboratorio; las cláusulas de RFC, OIDC, NIST SP 800-53 y OWASP se contrastaron con su fuente el 2026-12-22 (ver «Estándares y fundamentos técnicos»). Una revisión independiente de las citas fue aprobada el 2026-12-22 (informe `2026-12-22-014226-review.md`); la revisión humana sigue pendiente. Ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
