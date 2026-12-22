@@ -8,8 +8,8 @@
       "titulo": "Identidad válida",
       "preparacion": "Un servicio con SVID válido y autorizado llama al receptor",
       "criterio": "La llamada se acepta",
-      "evidencia": "Respuesta y evento F05",
-      "modo": "manual",
+      "evidencia": "Respuesta y evento F09",
+      "modo": "parcial",
       "parametros": [],
       "peticiones": [],
       "pasos_manuales": [
@@ -21,27 +21,28 @@
     {
       "id": "V02",
       "titulo": "Otro proceso pide identidad",
-      "preparacion": "Un proceso no registrado intenta obtener identidad del agente local",
-      "criterio": "Sin identidad",
+      "preparacion": "Un proceso de otro grupo abre el socket; uno del grupo pero no registrado pide identidad; otro declara los selectores de un workload registrado",
+      "criterio": "El primero no conecta; los otros dos no reciben identidad y el agente registra el intento",
       "evidencia": "Registro del agente",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Atestación obligatoria",
         "Permisos del socket del agente"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde un proceso sin registro, conectar al socket del agente y pedir identidad.",
-        "Esperado: el agente no emite identidad y registra el intento."
+        "Desde un proceso de otro grupo, conectar al socket del agente.",
+        "Desde un proceso del grupo sin registro, pedir identidad; repetirlo declarando los selectores de un workload registrado.",
+        "Esperado: el primer intento no conecta; los otros no reciben identidad y quedan registrados."
       ]
     },
     {
       "id": "V03",
       "titulo": "Sin credenciales estáticas",
       "preparacion": "Escanear el workload en busca de claves de larga vida y comprobar la vigencia del SVID",
-      "criterio": "Sin claves estáticas; vigencia dentro de lo configurado",
+      "criterio": "Sin claves estáticas; vigencia dentro de lo configurado y por debajo del tope de la política",
       "evidencia": "Informe del escáner y del certificado",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Vigencia del SVID",
         "Sin credenciales estáticas"
@@ -56,26 +57,26 @@
     {
       "id": "V04",
       "titulo": "Identidad de otro dominio",
-      "preparacion": "Presentar un certificado de un dominio de confianza distinto",
-      "criterio": "El receptor rechaza",
+      "preparacion": "Presentar un certificado válido de un dominio de confianza distinto, cuyo bundle el receptor conoce",
+      "criterio": "El receptor rechaza por el dominio aunque la cadena sea válida",
       "evidencia": "Registro del receptor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Dominio de confianza explícito"
+        "Dominio de confianza"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Con un workload de otro dominio de laboratorio, llamar al receptor por mTLS.",
-        "Esperado: el receptor rechaza la conexión."
+        "Con un workload de otro dominio de laboratorio cuyo bundle el receptor tiene cargado, llamar al receptor por mTLS.",
+        "Esperado: el receptor rechaza la conexión por el dominio y lo registra."
       ]
     },
     {
       "id": "V05",
       "titulo": "Identidad no autorizada",
-      "preparacion": "Un servicio con identidad válida llama a una función para la que no está permitido",
-      "criterio": "Rechazo",
+      "preparacion": "Un servicio con identidad válida llama a una función para la que no está permitido, y otro que no está en ninguna lista",
+      "criterio": "Ambos se rechazan; el par de la lista se acepta",
       "evidencia": "Registro del receptor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autorización por identidad"
       ],
@@ -91,9 +92,10 @@
       "preparacion": "Dejar vencer un SVID y observar la rotación",
       "criterio": "Se rechaza el vencido y el workload obtiene uno nuevo antes de vencer",
       "evidencia": "Registro del agente y del receptor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Rotación del SVID"
+        "Rotación del SVID",
+        "Vigencia del SVID"
       ],
       "peticiones": [],
       "pasos_manuales": [
@@ -105,10 +107,10 @@
     {
       "id": "V07",
       "titulo": "Registro sin claves",
-      "preparacion": "Revisar los eventos generados por V01 a V06",
+      "preparacion": "Revisar los eventos generados por V01 a V06 y V08",
       "criterio": "Sin claves privadas ni cabeceras",
       "evidencia": "Muestra de eventos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos de la telemetría"
       ],
@@ -116,6 +118,88 @@
       "pasos_manuales": [
         "Buscar claves privadas y cabeceras de autorización en los eventos.",
         "Esperado: ninguna aparece; sí aparecen request_id, identidades y decisión."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Llamada sin certificado de cliente",
+      "preparacion": "Llamar al receptor sin presentar un SVID",
+      "criterio": "El receptor rechaza la llamada y registra la decisión",
+      "evidencia": "Registro del receptor",
+      "modo": "parcial",
+      "parametros": [
+        "mTLS entre servicios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un workload de laboratorio, abrir una conexión TLS al receptor sin certificado de cliente.",
+        "Esperado: el receptor rechaza y registra la decisión."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Certificado que no es una hoja",
+      "preparacion": "Presentar un certificado de firma, uno con dos URI SAN, uno con esquema distinto de spiffe y uno sin ruta",
+      "criterio": "Los cuatro se rechazan; una hoja correcta se acepta",
+      "evidencia": "Registro del receptor",
+      "modo": "parcial",
+      "parametros": [
+        "Validación de la hoja del SVID"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con certificados de laboratorio de cada tipo, presentarlos al receptor por mTLS.",
+        "Esperado: el receptor rechaza los cuatro y acepta la hoja correcta."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Bundle desactualizado",
+      "preparacion": "Retirar una clave del bundle publicado y presentar un SVID firmado con ella antes y después del plazo de refresco",
+      "criterio": "Pasado el plazo de refresco (y como máximo el tope de la política) el receptor rechaza el SVID",
+      "evidencia": "Registro del receptor",
+      "modo": "parcial",
+      "parametros": [
+        "Actualización del bundle de confianza"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Retirar de laboratorio una clave de autoridad del bundle publicado.",
+        "Presentar un SVID firmado con ella al receptor antes y después del plazo de refresco.",
+        "Esperado: tras el plazo el receptor lo rechaza."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Clave de autoridad compartida",
+      "preparacion": "Emitir SVID de dos dominios de confianza de laboratorio y comparar la clave que los firma; presentar el de uno a un receptor que solo comprueba la cadena",
+      "criterio": "Cada dominio usa su propia clave y el receptor que solo comprueba la cadena no acepta el del otro",
+      "evidencia": "Certificados de laboratorio y registro del receptor",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de autoridad por dominio de confianza"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Emitir un SVID en cada dominio de laboratorio y comparar la clave de firma.",
+        "Presentar el de un dominio a un receptor del otro que solo valida la cadena.",
+        "Esperado: claves distintas y rechazo."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar una emisión, una rotación, una decisión permitida y una denegada",
+      "criterio": "Cada evento lleva los campos mínimos y la decisión; el de la denegada incluye el motivo",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar en laboratorio una emisión, una rotación y dos decisiones del receptor.",
+        "Esperado: cada evento trae timestamp, request_id, spiffe_id, peer_spiffe_id, decision, reason_code y policy_version."
       ]
     }
   ]

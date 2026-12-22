@@ -80,10 +80,18 @@
       "stride": [
         {
           "categoria": "S",
-          "amenaza": "Otro proceso del nodo pide identidad usando el socket",
-          "mitigacion": "Permisos del socket y atestación del llamante",
+          "amenaza": "Un proceso de otro grupo del nodo abre el socket del agente y pide identidad",
+          "mitigacion": "Permisos del socket: solo el grupo del workload puede conectar",
           "parametros": [
-            "Permisos del socket del agente",
+            "Permisos del socket del agente"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un proceso no registrado declara los selectores de otro workload para que el agente le dé su identidad",
+          "mitigacion": "El agente identifica al llamante por la plataforma y no por los selectores que el llamante declara",
+          "parametros": [
             "Atestación obligatoria"
           ],
           "caso": "V02"
@@ -101,7 +109,8 @@
       "campos": "nodo, selectores",
       "validacion": "Sin atestación no hay identidad",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Nodo del workload» y el flujo no cruza un límite de confianza ni lleva secretos: lleva el nodo y los selectores que el agente comprueba. La amenaza de un selector declarado por el llamante se analiza en F01 (V02). Riesgo residual: la fuerza de la atestación depende de lo que el agente puede verificar del nodo y del proceso (plataforma, kernel); este patrón no parametriza esa verificación."
     },
     {
       "id": "F02",
@@ -117,8 +126,8 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Emisión de una identidad no registrada o más amplia",
-          "mitigacion": "Registro explícito de identidades y selectores",
+          "amenaza": "Emisión de una identidad no registrada o más amplia que la atestada",
+          "mitigacion": "Registro explícito de identidades y selectores; el emisor firma solo lo atestado",
           "parametros": [
             "Atestación obligatoria"
           ],
@@ -138,7 +147,18 @@
       "campos": "certificado",
       "validacion": "La clave raíz no sale de su límite",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "La misma clave de la autoridad firma SVID de dos entornos (por ejemplo, pruebas y producción) y la identidad de uno se acepta en el otro",
+          "mitigacion": "Una clave de autoridad por dominio de confianza",
+          "parametros": [
+            "Clave de autoridad por dominio de confianza"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -153,8 +173,8 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "Clave privada del SVID filtrada o guardada en claro",
-          "mitigacion": "Vida corta y clave solo en memoria",
+          "amenaza": "La clave privada del SVID queda en una imagen, variable de entorno o archivo y se filtra",
+          "mitigacion": "Sin credenciales estáticas en el workload y vida corta del SVID, que acota el uso de una clave filtrada",
           "parametros": [
             "Vigencia del SVID",
             "Sin credenciales estáticas"
@@ -178,7 +198,7 @@
         {
           "categoria": "S",
           "amenaza": "Un servicio presenta una identidad de otro dominio de confianza",
-          "mitigacion": "Verificar el dominio de confianza y la cadena",
+          "mitigacion": "El receptor solo acepta el dominio de confianza configurado y verifica la cadena contra su bundle",
           "parametros": [
             "Dominio de confianza"
           ],
@@ -187,7 +207,7 @@
         {
           "categoria": "E",
           "amenaza": "Un servicio válido llama a una función que no le corresponde",
-          "mitigacion": "Autorización por identidad con lista de pares permitidos",
+          "mitigacion": "Autorización por identidad con lista de pares permitidos y denegación por defecto",
           "parametros": [
             "Autorización por identidad"
           ],
@@ -196,11 +216,30 @@
         {
           "categoria": "S",
           "amenaza": "Uso de una identidad vencida",
-          "mitigacion": "Rechazar SVID vencidos y rotar de forma continua",
+          "mitigacion": "Rechazar SVID vencidos y renovar antes del vencimiento",
           "parametros": [
-            "Rotación del SVID"
+            "Rotación del SVID",
+            "Vigencia del SVID"
           ],
           "caso": "V06"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una llamada sin certificado de cliente se acepta y el receptor no sabe quién llama",
+          "mitigacion": "mTLS obligatorio: sin SVID no hay conexión",
+          "parametros": [
+            "mTLS entre servicios"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El receptor acepta como identidad un certificado de firma (CA) o uno con más de un URI SAN",
+          "mitigacion": "Validar que sea una hoja, con un solo URI SAN y esquema spiffe",
+          "parametros": [
+            "Validación de la hoja del SVID"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": true
@@ -215,7 +254,18 @@
       "campos": "cadena, vigencia",
       "validacion": "Un certificado fuera del bundle se rechaza",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El receptor sigue confiando en una clave retirada de la autoridad porque su bundle no se actualiza",
+          "mitigacion": "Indicación de refresco del bundle y actualización del bundle del receptor en ese plazo",
+          "parametros": [
+            "Actualización del bundle de confianza"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F05",
@@ -231,12 +281,45 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Emisiones y decisiones sin atribución",
-          "mitigacion": "Evento por emisión y rotación con la identidad",
+          "amenaza": "Las emisiones y las rotaciones no se pueden atribuir a una identidad",
+          "mitigacion": "Evento por emisión y rotación con los campos mínimos",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El evento guarda la clave privada del SVID o un encabezado de autorización",
+          "mitigacion": "El evento excluye claves privadas y cabeceras",
           "parametros": [
             "Datos excluidos de la telemetría"
           ],
           "caso": "V07"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "R",
+      "a": "L",
+      "etiqueta": "decisión de autorización",
+      "vista": "tel",
+      "tipo": "telemetria",
+      "interfaz": "Evento de decisión",
+      "campos": "identidad, par, decisión, motivo",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Cada decisión del receptor queda registrada con las dos identidades y sin material criptográfico.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una decisión del receptor, permitida o denegada, no se puede atribuir a una identidad",
+          "mitigacion": "Evento por decisión con los campos mínimos",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
