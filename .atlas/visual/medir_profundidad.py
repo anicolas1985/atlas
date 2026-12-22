@@ -75,7 +75,8 @@ def medir_brechas(p, prefijos=None):
     """Brechas de rigor de un patrón frente a la rúbrica de API REST. Solo lee; no modifica nada.
 
     Dimensiones (cada una es un conteo, 0 = sin brecha):
-      stride_sin_caso: filas STRIDE sin caso, con caso inexistente, y flujos sin ninguna fila STRIDE.
+      stride_sin_caso: filas STRIDE sin caso, con caso inexistente, y flujos sin ninguna fila STRIDE
+        que no estén declarados «sin análisis STRIDE» con razón (campo `sin_stride`, ver ADR-010).
       param_sin_fundamento: parámetros sin fundamento y no declarados «hipotesis».
       hipotesis: parámetros declarados hipótesis (legítimo; candidatos a buscar cláusula).
       param_sin_contrastar: parámetros con fundamento cuya cita no dice «contrastada».
@@ -93,12 +94,20 @@ def medir_brechas(p, prefijos=None):
     nombres = {x.get("nombre") for x in ps}
     en_apis = "Seguridad de APIs" in p.replace(os.sep, "/")
 
-    stride = sin_caso = flujos_sin = 0
+    stride = sin_caso = flujos_sin = declarados = 0
     inco = []
     for f in ar.get("flujos", []):
         filas = f.get("stride", [])
+        razon = f.get("sin_stride")
+        declarado = isinstance(razon, str) and bool(razon.strip())
         if not filas:
-            flujos_sin += 1
+            # Cubierto solo si se declara «sin análisis STRIDE» con razón no vacía (ADR-003, ADR-010).
+            if declarado:
+                declarados += 1
+            else:
+                flujos_sin += 1
+        elif "sin_stride" in f:
+            inco.append(f"flujo {f.get('id')} tiene filas STRIDE y también sin_stride")
         for s in filas:
             stride += 1
             if not s.get("caso") or s["caso"] not in ids:
@@ -162,7 +171,7 @@ def medir_brechas(p, prefijos=None):
     manual = sum(1 for c in cs if str(c.get("modo", "")).lower() == "manual")
     return dict(
         flujos=len(ar.get("flujos", [])), filas_stride=stride, parametros=len(ps), casos=len(cs),
-        stride_sin_caso=sin_caso + flujos_sin, flujos_sin_stride=flujos_sin, param_sin_fundamento=sin_fund, hipotesis=hip,
+        stride_sin_caso=sin_caso + flujos_sin, flujos_sin_stride=flujos_sin, flujos_sin_stride_declarados=declarados, param_sin_fundamento=sin_fund, hipotesis=hip,
         param_sin_contrastar=sin_contr, citas_sospechosas=sosp, casos_manuales=manual,
         incoherencias=len(inco), detalle_incoherencias=inco[:10],
         fuentes_no_registradas=no_reg, hosts_no_registrados=sorted(hosts),
