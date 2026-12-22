@@ -2,7 +2,7 @@
   "info": {
     "name": "Autorización por función · casos de prueba",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV06 · Aprobación dual (Manual (guía en la colección y aquí)):\n  1. Con el administrador A, solicitar una operación crítica.\n  2. Con el mismo administrador A, intentar aprobarla.\n  3. Esperado: se rechaza; solo otra persona puede aprobar.\nV07 · Límite del flujo sensible (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman, fijar iteraciones = límite diario + 3.\n  2. Esperado: al menos un 429 al superar el límite.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos el token y el cuerpo de las peticiones.\n  2. Esperado: ninguno aparece; sí aparecen request_id, sujeto y decisión.\nV10 · Caché de decisiones (Manual (guía en la colección y aquí)):\n  1. Retirar un permiso a un usuario de laboratorio.\n  2. Repetir la operación antes y después de la vigencia de la caché.\n  3. Esperado: tras la vigencia, la operación se deniega."
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV06 · Aprobación dual (Manual (guía en la colección y aquí)):\n  1. Con el administrador A, solicitar una operación crítica.\n  2. Con el mismo administrador A, intentar aprobarla.\n  3. Esperado: se rechaza; solo otra persona puede aprobar.\nV07 · Límite del flujo sensible (Parcial (requiere Runner o SIEM)):\n  1. En el Runner de Postman, fijar iteraciones = límite diario + 3.\n  2. Esperado: al menos un 429 al superar el límite.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos el token y el cuerpo de las peticiones.\n  2. Esperado: ninguno aparece; sí aparecen request_id, sujeto y decisión.\nV10 · Caché de decisiones (Manual (guía en la colección y aquí)):\n  1. Retirar un permiso a un usuario de laboratorio.\n  2. Repetir la operación antes y después de la vigencia de la caché.\n  3. Esperado: tras la vigencia, la operación se deniega.\nV12 · Evento de decisión completo (Manual (guía en la colección y aquí)):\n  1. Ejecutar una petición permitida y una denegada de laboratorio.\n  2. Esperado: dos eventos con los nueve campos y request_id distintos.\nV13 · Función administrativa fuera del prefijo (Parcial (requiere Runner o SIEM)):\n  1. Pedir una ruta /v1/admin al gateway público de laboratorio.\n  2. Esperado: no se atiende (404).\n  3. Pedirla al gateway administrativo con un administrador.\n  4. Esperado: se atiende."
   },
   "item": [
     {
@@ -135,6 +135,44 @@
                 "{{base_url}}"
               ],
               "path": [
+                "{{ruta_no_catalogada}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "V03 · Ruta administrativa fuera del catálogo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Ruta administrativa fuera del catálogo: responde 404\", function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/{{ruta_no_catalogada}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
                 "{{ruta_no_catalogada}}"
               ]
             }
@@ -312,6 +350,105 @@
                 "admin",
                 "usuarios",
                 "{{usuario}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V11 · Identidad inyectada por cabecera",
+      "item": [
+        {
+          "name": "V11 · Rol enviado por cabecera",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V11 · Rol enviado por cabecera: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "X-User-Role",
+                "value": "admin"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/admin/usuarios/{{usuario}}",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "admin",
+                "usuarios",
+                "{{usuario}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"x\\\":1}\""
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "V13 · Función administrativa fuera del prefijo",
+      "item": [
+        {
+          "name": "V13 · Función administrativa fuera del prefijo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V13 · Función administrativa fuera del prefijo: responde 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/usuarios/exportar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "usuarios",
+                "exportar"
               ]
             }
           }
