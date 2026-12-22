@@ -2,7 +2,7 @@
   "info": {
     "name": "Consumo seguro de APIs externas · casos de prueba",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV05 · DNS rebinding (Manual (guía en la colección y aquí)):\n  1. Configurar un dominio de laboratorio que resuelva a una IP pública y, tras el primer uso, a una interna.\n  2. Importar desde ese dominio.\n  3. Esperado: la petición sale solo a la IP validada; si cambia, se rechaza.\nV08 · Credencial fuera del almacén (Manual (guía en la colección y aquí)):\n  1. Ejecutar un escáner de secretos sobre el repositorio, la imagen y la configuración.\n  2. Esperado: no hay credenciales del tercero en claro.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos credenciales y cuerpos de respuesta.\n  2. Esperado: ninguno aparece; sí aparecen request_id, host de destino y decisión.\nV10 · Salida directa (Manual (guía en la colección y aquí)):\n  1. Desde el contenedor del servicio, intentar conectar directamente a un host externo sin proxy.\n  2. Esperado: la red bloquea la conexión."
+    "description": "Generada desde casos.json; no editar a mano. Solo para un laboratorio autorizado y datos sintéticos.\nEstado: casos escritos, no ejecutados contra ningún entorno real.\n\nV05 · DNS rebinding (Manual (guía en la colección y aquí)):\n  1. Configurar un dominio de laboratorio que resuelva a una IP pública y, tras el primer uso, a una interna.\n  2. Importar desde ese dominio.\n  3. Esperado: la petición sale solo a la IP validada; si cambia, se rechaza.\nV08 · Credencial fuera del almacén (Manual (guía en la colección y aquí)):\n  1. Ejecutar un escáner de secretos sobre el repositorio, la imagen y la configuración.\n  2. Esperado: no hay credenciales del tercero en claro.\nV09 · Telemetría sin secretos (Manual (guía en la colección y aquí)):\n  1. Buscar en los eventos credenciales y cuerpos de respuesta.\n  2. Esperado: ninguno aparece; sí aparecen request_id, host de destino y decisión.\nV10 · Salida directa (Manual (guía en la colección y aquí)):\n  1. Desde el contenedor del servicio, intentar conectar directamente a un host externo sin proxy.\n  2. Esperado: la red bloquea la conexión.\nV11 · Dirección resuelta en rango bloqueado (Manual (guía en la colección y aquí)):\n  1. Configurar el DNS del dominio de laboratorio para que devuelva una dirección privada y repetir con loopback, 169.254.169.254, ::ffff:169.254.169.254 y fd00:ec2::254.\n  2. Esperado: 400 en todas, sin petición saliente, y el registro guarda el motivo.\n  3. Configurar el DNS con una dirección pública del laboratorio.\n  4. Esperado: se admite.\nV12 · Evento de salida completo (Manual (guía en la colección y aquí)):\n  1. Ejecutar una importación permitida y una denegada de laboratorio.\n  2. Esperado: dos eventos con los siete campos y request_id distintos."
   },
   "item": [
     {
@@ -102,11 +102,56 @@
               "raw": "\"{\\\"url\\\":\\\"file:///etc/passwd\\\"}\""
             }
           }
+        },
+        {
+          "name": "V02 · Esquema http",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V02 · Esquema http: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"http://api.partner.example.invalid/v1/datos\\\"}\""
+            }
+          }
         }
       ]
     },
     {
-      "name": "V03 · Metadatos y rangos privados",
+      "name": "V03 · Host fuera de la lista",
       "item": [
         {
           "name": "V03 · IP de metadatos",
@@ -195,6 +240,51 @@
             "body": {
               "mode": "raw",
               "raw": "\"{\\\"url\\\":\\\"{{url_interna}}\\\"}\""
+            }
+          }
+        },
+        {
+          "name": "V03 · Host público fuera de la lista",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"V03 · Host público fuera de la lista: responde 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_usuario}}"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/v1/importar",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "v1",
+                "importar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "\"{\\\"url\\\":\\\"{{url_no_listada}}\\\"}\""
             }
           }
         }

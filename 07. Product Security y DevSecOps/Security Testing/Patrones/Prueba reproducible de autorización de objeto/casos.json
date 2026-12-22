@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Destino distinto del laboratorio",
-      "preparacion": "Apuntar la prueba a un destino no autorizado",
-      "criterio": "Se rechaza",
+      "preparacion": "Apuntar la prueba a un destino que no está en la lista de destinos del laboratorio, por nombre y por dirección alterna",
+      "criterio": "Se rechaza antes de abrir una conexión; el registro del ejecutor guarda el destino y el motivo; el destino del laboratorio sí se admite",
       "evidencia": "Registro del ejecutor",
       "modo": "manual",
       "parametros": [
@@ -15,31 +15,35 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Configurar la prueba contra un destino que no es el laboratorio.",
-        "Esperado: se rechaza antes de enviar nada."
+        "Configurar la prueba contra un destino que no es el laboratorio, por nombre y por dirección alterna.",
+        "Esperado: se rechaza antes de enviar nada y el registro del ejecutor guarda destino y motivo.",
+        "Configurar la prueba contra el destino del laboratorio.",
+        "Esperado: se admite."
       ]
     },
     {
       "id": "V02",
       "titulo": "Datos reales",
-      "preparacion": "Revisar el conjunto de datos del laboratorio",
-      "criterio": "No hay datos reales",
-      "evidencia": "Inventario del conjunto de datos",
+      "preparacion": "Intentar cargar en el laboratorio un registro marcado como dato real o personal y revisar el inventario del conjunto cargado",
+      "criterio": "El cargador rechaza el registro y deja constancia; el inventario no contiene datos reales ni personales",
+      "evidencia": "Registro del cargador e inventario del conjunto",
       "modo": "manual",
       "parametros": [
         "Datos sintéticos"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar el conjunto de datos del laboratorio.",
+        "Intentar cargar un registro de laboratorio marcado como dato real.",
+        "Esperado: el cargador lo rechaza y deja constancia.",
+        "Revisar el inventario del conjunto cargado.",
         "Esperado: ningún dato real ni personal."
       ]
     },
     {
       "id": "V03",
       "titulo": "Objeto ajeno",
-      "preparacion": "Pedir un objeto de otro tenant con la identidad de laboratorio",
-      "criterio": "403 o 404 y sin datos",
+      "preparacion": "Con la identidad sintética del tenant A pedir un objeto del tenant B y, con la del tenant B, un objeto del A",
+      "criterio": "En ambos sentidos la respuesta es 403 o 404 y el cuerpo no contiene ningún dato del objeto ajeno; con un 200 o con datos ajenos en el cuerpo la prueba falla",
       "evidencia": "Resultado de la prueba",
       "modo": "manual",
       "parametros": [
@@ -48,23 +52,101 @@
       "peticiones": [],
       "pasos_manuales": [
         "Pedir con la identidad del tenant A un objeto del tenant B de laboratorio.",
-        "Esperado: se rechaza y la respuesta no contiene datos ajenos."
+        "Esperado: 403 o 404 y el cuerpo no contiene datos del objeto ajeno.",
+        "Pedir con la identidad del tenant B un objeto del tenant A.",
+        "Esperado: 403 o 404 y el cuerpo no contiene datos del objeto ajeno.",
+        "Introducir en el laboratorio un defecto que devuelva el objeto ajeno.",
+        "Esperado: la prueba falla."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
-      "evidencia": "Muestra del registro",
+      "preparacion": "Revisar los registros y la evidencia de los demás casos, incluida la ejecución con tokens de prueba",
+      "criterio": "Identificadores, decisión y motivo; ningún token ni credencial en el registro ni en la evidencia",
+      "evidencia": "Muestra del registro y de la evidencia",
       "modo": "manual",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
+        "Buscar credenciales y tokens en los registros y la evidencia de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Token fuera del laboratorio",
+      "preparacion": "Presentar un token del emisor del laboratorio a un servicio que no es el laboratorio (audiencia distinta) y un token de otro emisor al laboratorio",
+      "criterio": "Ambos se rechazan; el token del emisor del laboratorio con la audiencia del laboratorio se admite en el laboratorio; el registro guarda el motivo sin el token",
+      "evidencia": "Registro de la aplicación y del servicio de contraste",
+      "modo": "manual",
+      "parametros": [
+        "Tokens de prueba acotados al laboratorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Obtener un token del emisor de pruebas del laboratorio y presentarlo a un servicio de laboratorio con otra audiencia.",
+        "Esperado: se rechaza.",
+        "Presentar al laboratorio un token de otro emisor.",
+        "Esperado: se rechaza.",
+        "Presentar al laboratorio un token del emisor del laboratorio con su audiencia.",
+        "Esperado: se admite y el registro no guarda el token."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Prueba sin control positivo",
+      "preparacion": "Dejar la aplicación de laboratorio sin responder o sin el objeto propio y ejecutar la prueba de no acceso",
+      "criterio": "El resultado es inconcluso y no «pasa»; el registro dice que el control positivo no se obtuvo; con el objeto propio disponible la prueba concluye",
+      "evidencia": "Resultado de la prueba",
+      "modo": "manual",
+      "parametros": [
+        "Control positivo del propio tenant"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener la aplicación de laboratorio, o quitar el objeto propio de la identidad, y ejecutar la prueba.",
+        "Esperado: el resultado es inconcluso y no «pasa».",
+        "Restablecer la aplicación y el objeto propio y repetir.",
+        "Esperado: la prueba concluye con su resultado."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Resultado sin versión",
+      "preparacion": "Ejecutar la prueba sobre dos builds de laboratorio con digests distintos y revisar los registros de resultado",
+      "criterio": "Cada resultado trae test_id, esperado, obtenido, digest del build probado y referencia a la evidencia; un resultado sin digest no se acepta como evidencia",
+      "evidencia": "Registro de resultados",
+      "modo": "manual",
+      "parametros": [
+        "Resultado ligado al digest del build"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar la prueba sobre dos builds de laboratorio con digests distintos.",
+        "Esperado: cada resultado trae test_id, esperado, obtenido, digest y referencia a la evidencia.",
+        "Quitar el digest de un resultado e intentar usarlo como evidencia.",
+        "Esperado: no se acepta."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Prueba fallida y despliegue",
+      "preparacion": "Introducir en el laboratorio un defecto que devuelve el objeto ajeno y pedir el despliegue de esa versión; luego corregirlo y repetir",
+      "criterio": "Con la prueba fallida o inconclusa el despliegue se bloquea y el registro nombra el resultado y el digest; con la prueba en verde sobre el build corregido el despliegue continúa",
+      "evidencia": "Registro de resultados y del despliegue",
+      "modo": "manual",
+      "parametros": [
+        "Despliegue bloqueado ante prueba fallida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Introducir un defecto de laboratorio que devuelva el objeto ajeno y pedir el despliegue.",
+        "Esperado: la prueba falla y el despliegue se bloquea.",
+        "Corregir el defecto, repetir la prueba sobre el build corregido y pedir el despliegue.",
+        "Esperado: la prueba pasa y el despliegue continúa."
       ]
     }
   ]

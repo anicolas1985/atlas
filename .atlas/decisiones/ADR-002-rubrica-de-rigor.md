@@ -1,6 +1,6 @@
 # ADR-002 · Rúbrica de rigor «API REST» y su medición
 
-**Estado** — Propuesto para revisión. La aprobación formal es del dueño de ATLAS.
+**Estado** — Aprobado (2026-12-22). Aprobación del dueño de ATLAS.
 
 ## Contexto
 

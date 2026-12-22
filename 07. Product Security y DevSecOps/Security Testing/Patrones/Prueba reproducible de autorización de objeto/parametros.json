@@ -27,6 +27,10 @@
         {
           "nombre": "Datos sintéticos",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Control positivo del propio tenant",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -42,6 +46,14 @@
         {
           "nombre": "Aserción de no acceso entre tenants",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Resultado ligado al digest del build",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Despliegue bloqueado ante prueba fallida",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -59,6 +71,21 @@
           "enlace": "Validacion.md#v04"
         }
       ]
+    },
+    {
+      "nombre": "Emisor de tokens de prueba",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Tokens de prueba acotados al laboratorio",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
     }
   ],
   "parametros": [
@@ -69,7 +96,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-8: Penetration Testing",
+          "clausula": "CA-8 Penetration Testing, guía: «All parties agree to the rules of engagement before commencing penetration testing scenarios» y la prueba «may result in the exposure of information that is protected by laws or regulations, to individuals conducting the testing». El control trata las pruebas de penetración y no habla de restringir una prueba automática de autorización a un destino de laboratorio: esa restricción es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -87,7 +114,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-3: System Development Life Cycle",
+          "clausula": "SA-3(2) Use of Live or Operational Data: pide «Approve, document, and control the use of live data in preproduction environments», y la guía dice que se pueden minimizar los riesgos «by using test or dummy data during the design, development, and testing of systems». El control permite usar datos reales con aprobación y control; exigir que sean siempre sintéticos es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -105,12 +132,12 @@
       "fundamento": [
         {
           "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API1:2023 Broken Object Level Authorization",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+          "clausula": "API1:2023 Broken Object Level Authorization, «Is the API Vulnerable?»: cada endpoint que recibe el ID de un objeto y actúa sobre él «should implement object-level authorization checks», que validan que el usuario autenticado tiene permiso sobre «the requested object»; «How To Prevent»: «Write tests to evaluate the vulnerability of the authorization mechanism». La página no dice qué código debe devolver el rechazo ni que el cuerpo no contenga datos del objeto ajeno: «403 o 404 y sin datos» es criterio del patrón; contrastada con el texto fuente de OWASP"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "CA-2 Control Assessments: pide evaluar los controles «to determine the extent to which the controls are implemented correctly, operating as intended, and producing the desired outcome» y producir un informe con los resultados; no habla de objetos ni de tenants (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -127,8 +154,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -138,6 +170,83 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Tokens de prueba acotados al laboratorio",
+      "valor": "emisor y audiencia de laboratorio",
+      "componente": "Emisor de tokens de prueba",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "§3.9 Use and Validate Audience: si el mismo emisor puede emitir JWT para más de una aplicación, el JWT «MUST contain an \"aud\" (audience) claim» y la aplicación «MUST validate the audience value» y rechazar el JWT si la audiencia no está presente o no corresponde al destinatario; la condición es que el token sea un JWT y que el emisor sirva a más de una aplicación, y el patrón no dice el formato de sus tokens de prueba: acotar el token al laboratorio es criterio del patrón; contrastada con el texto del RFC",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "los tokens de prueba los emite solo el emisor del laboratorio, con la audiencia del laboratorio y vencimiento corto; cualquier otro servicio los rechaza y el laboratorio rechaza los de otro emisor",
+      "riesgo_laxo": "Un token de prueba sirve contra otro entorno y la prueba toca producción con una identidad válida.",
+      "riesgo_estricto": "Emitir tokens por prueba depende del emisor del laboratorio; si no está disponible, la prueba no corre."
+    },
+    {
+      "nombre": "Control positivo del propio tenant",
+      "valor": "200 con datos propios",
+      "componente": "Aplicación de laboratorio",
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Authorization Testing Automation",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html",
+          "clausula": "«Defining legitimate access and the correct implementation» e «Identifying illegitimate access» son los dos resultados que la matriz de autorización del ejemplo permite distinguir; la hoja describe pruebas por rol y servicio y no trata el control positivo por tenant ni el resultado inconcluso, que son criterio del patrón; contrastada con el texto fuente de OWASP"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "en la misma ejecución, cada identidad pide un objeto propio y obtiene sus datos; si no los obtiene, el resultado es inconcluso y no se declara que la prueba pasa",
+      "riesgo_laxo": "La prueba «pasa» porque la aplicación no responde o el objeto no existe, y nadie lo nota.",
+      "riesgo_estricto": "Un control positivo frágil convierte cualquier cambio en los datos sintéticos en un resultado inconcluso."
+    },
+    {
+      "nombre": "Resultado ligado al digest del build",
+      "valor": "digest del build",
+      "componente": "Registro de resultados",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11 Developer Testing and Evaluation: pide producir «evidence of the execution of the assessment plan and the results of the testing and evaluation»; CA-2 Control Assessments: pide «Produce a control assessment report that document the results of the assessment». Ninguno nombra el digest ni la versión probada: ligar cada resultado al digest del build es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Cheat Sheet Series, Authorization Testing Automation",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Testing_Automation_Cheat_Sheet.html",
+          "clausula": "recomienda que los desarrolladores automaticen la evaluación de las autorizaciones y que la prueba corra «when a new release is created», para saber si los cambios de la aplicación entran en conflicto con la definición de una autorización; no habla de digests; contrastada con el texto fuente de OWASP"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada resultado guarda test_id, esperado, obtenido, digest del build probado y referencia a la evidencia; un resultado sin digest no cuenta como evidencia",
+      "riesgo_laxo": "No se sabe qué versión se probó y un resultado viejo se toma como vigente.",
+      "riesgo_estricto": "Ligar el resultado a un digest obliga a repetir la prueba en cada build, aunque el cambio parezca ajeno."
+    },
+    {
+      "nombre": "Despliegue bloqueado ante prueba fallida",
+      "valor": "bloquea",
+      "componente": "Registro de resultados",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/",
+          "clausula": "API1:2023 Broken Object Level Authorization, «How To Prevent»: «Do not deploy changes that make the tests fail.»; la página habla de las pruebas de autorización del mecanismo y no de una compuerta de despliegue concreta ni del resultado inconcluso, que es criterio del patrón; contrastada con el texto fuente de OWASP"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "una prueba fallida o inconclusa detiene el despliegue de esa versión hasta corregirla o repetirla; la prueba no se desactiva",
+      "riesgo_laxo": "Una versión con acceso cruzado llega a producción con la prueba en rojo.",
+      "riesgo_estricto": "Las pruebas inestables bloquean entregas; se corrigen o se aíslan con decisión registrada, no se desactivan."
     }
   ]
 }

@@ -45,6 +45,51 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Runner efímero por trabajo",
+      "ruta": "runner.ephemeral_per_job",
+      "operador": "es_verdadero",
+      "fuente": "criterio de ingeniería"
+    },
+    {
+      "descripcion": "Un runner no se reutiliza entre trabajos",
+      "ruta": "runner.reuse_between_jobs",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "criterio de ingeniería"
+    },
+    {
+      "descripcion": "La audiencia del token está definida",
+      "ruta": "pipeline.token_audience",
+      "operador": "no_vacio",
+      "fuente": "IA-13(3)"
+    },
+    {
+      "descripcion": "La audiencia del token no usa comodines",
+      "ruta": "pipeline.token_audience",
+      "operador": "no_contiene",
+      "valor": "*",
+      "fuente": "IA-13(3)"
+    },
+    {
+      "descripcion": "La política de confianza no usa comodines",
+      "ruta": "pipeline.claim_wildcards",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "OWASP Workload Identity Federation"
+    },
+    {
+      "descripcion": "El emisor está fijado",
+      "ruta": "trust.issuer_pinned",
+      "operador": "es_verdadero",
+      "fuente": "IA-13(2)"
+    },
+    {
+      "descripcion": "El destino verifica la firma del token",
+      "ruta": "trust.verify_signature",
+      "operador": "es_verdadero",
+      "fuente": "IA-13(2)"
     }
   ]
 }

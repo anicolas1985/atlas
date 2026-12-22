@@ -11,9 +11,9 @@
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
 | Versión | 0.1 (borrador) |
-| Última revisión | 2026-12-02, propuesta generada sin revisión humana |
+| Última revisión | 2026-12-22, citas leídas contra la fuente por un agente y revisión independiente de las citas aprobada; sin revisión humana |
 | Dueño técnico | Por asignar |
-| Revisores | Pendientes |
+| Revisores | Revisión independiente de citas: aprobada el 2026-12-22 (tanda 1 de la ola 1, [informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)); revisión humana pendiente |
 | Alcance | Llamadas entre servicios con identidad propia (flujo `client_credentials`), tokens JWT y, cuando hay mTLS, tokens ligados al certificado |
 | Fuera de alcance | Servicios que actúan en nombre de un usuario (token exchange), mallas de servicios, webhooks y APIs públicas con usuarios |
 
@@ -60,14 +60,17 @@ flowchart LR
   sp4[" "]:::sep
   c4_1["mTLS, firma y algoritmo"]:::ctl
   c4_2["Cuota por cliente"]:::ctl
-  sp4 ~~~ c4_1 ~~~ c4_2
+  c4_3["Clave JWKS preconfigurada y caché acotada"]:::ctl
+  sp4 ~~~ c4_1 ~~~ c4_2 ~~~ c4_3
  end
  subgraph S5["5 · El recurso autoriza y registra"]
   direction TB
   sp5[" "]:::sep
   c5_1["Autorización por scope"]:::ctl
   c5_2["Evento con client_id, sin secretos"]:::ctl
-  sp5 ~~~ c5_1 ~~~ c5_2
+  c5_3["Denegar por defecto"]:::ctl
+  c5_4["Identidad solo desde el Gateway"]:::ctl
+  sp5 ~~~ c5_1 ~~~ c5_2 ~~~ c5_3 ~~~ c5_4
  end
  S1 --> S2 --> S3 --> S4 --> S5
  style S1 fill:#e0f2fe,stroke:#007EA7,color:#1f2937
@@ -86,8 +89,11 @@ flowchart LR
  click c3_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v04" "Abrir en el repositorio" _blank
  click c4_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v03" "Abrir en el repositorio" _blank
  click c4_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c4_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v13" "Abrir en el repositorio" _blank
  click c5_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v02" "Abrir en el repositorio" _blank
  click c5_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click c5_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v12" "Abrir en el repositorio" _blank
+ click c5_4 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v11" "Abrir en el repositorio" _blank
 ```
 
 _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuencia. Los recuadros son enlaces al documento donde se define o se prueba el control._
@@ -95,14 +101,17 @@ _Cada columna es una etapa y cada recuadro un control; la flecha marca la secuen
 ```mermaid
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 12, "rankSpacing": 14, "padding": 20}}}%%
 flowchart LR
- subgraph G1["Amenazas cubiertas (OWASP API Security 2023)"]
+ subgraph G1["Amenazas cubiertas (OWASP API Security 2023 y trazabilidad)"]
   direction TB
   gsp1[" "]:::sep
   g1_1["Autenticación rota (API2)"]:::amen
-  g1_2["Configuración insegura (API8)"]:::amen
+  g1_2["Token robado y reutilizado desde otro servicio"]:::amen
   g1_3["Consumo de recursos sin límite (API4)"]:::amen
   g1_4["Pérdida de trazabilidad"]:::amen
-  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4
+  g1_5["Una clave que no es del emisor, o ya retirada, valida un token"]:::amen
+  g1_6["Una cabecera de identidad forjada, o una conexión que evita al Gateway, se acepta"]:::amen
+  g1_7["Una ruta sin regla de autorización se permite"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6 ~~~ g1_7
  end
  subgraph G2["Fundamentos"]
   direction TB
@@ -111,7 +120,11 @@ flowchart LR
   g2_2["RFC 8705 · mTLS y tokens ligados"]:::fund
   g2_3["RFC 9700 · seguridad de OAuth"]:::fund
   g2_4["OWASP API Security 2023"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
+  g2_5["RFC 8725 · JWT"]:::fund
+  g2_6["OpenID Connect Core · autenticación de cliente"]:::fund
+  g2_7["NIST SP 800-53 · AC-3, AC-6 e IA-5"]:::fund
+  g2_8["OWASP Cheat Sheet Series · Secrets Management y Logging"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5 ~~~ g2_6 ~~~ g2_7 ~~~ g2_8
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -121,10 +134,17 @@ flowchart LR
  click g1_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v04" "Abrir en el repositorio" _blank
  click g1_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v06" "Abrir en el repositorio" _blank
  click g1_4 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v13" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v11" "Abrir en el repositorio" _blank
+ click g1_7 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/Validacion.md#v12" "Abrir en el repositorio" _blank
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_4 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_6 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_7 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_8 "https://github.com/anicolas1985/atlas/blob/main/07.%20Product%20Security%20y%20DevSecOps/Seguridad%20de%20APIs/Patrones/API%20servicio%20a%20servicio/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Credencial protegida** — _¿Dónde vive la credencial del servicio y quién puede leerla?_<br>Si falla: la credencial filtrada permite operar como el servicio sin segundo factor.
@@ -147,12 +167,15 @@ flowchart LR
 |  | Ligado al certificado | [Validacion.md#v04](Validacion.md#v04) |
 | 4 · El Gateway valida | mTLS, firma y algoritmo | [Validacion.md#v03](Validacion.md#v03) |
 |  | Cuota por cliente | [Validacion.md#v06](Validacion.md#v06) |
+|  | Clave JWKS preconfigurada y caché acotada | [Validacion.md#v13](Validacion.md#v13) |
 | 5 · El recurso autoriza y registra | Autorización por scope | [Validacion.md#v02](Validacion.md#v02) |
 |  | Evento con client_id, sin secretos | [Validacion.md#v07](Validacion.md#v07) |
+|  | Denegar por defecto | [Validacion.md#v12](Validacion.md#v12) |
+|  | Identidad solo desde el Gateway | [Validacion.md#v11](Validacion.md#v11) |
 
-**Amenazas cubiertas (OWASP API Security 2023):** [Autenticación rota (API2)](Validacion.md#v05) · [Configuración insegura (API8)](Validacion.md#v04) · [Consumo de recursos sin límite (API4)](Validacion.md#v06) · [Pérdida de trazabilidad](Validacion.md#v07)
+**Amenazas cubiertas (OWASP API Security 2023 y trazabilidad):** [Autenticación rota (API2)](Validacion.md#v05) · [Token robado y reutilizado desde otro servicio](Validacion.md#v04) · [Consumo de recursos sin límite (API4)](Validacion.md#v06) · [Pérdida de trazabilidad](Validacion.md#v07) · [Una clave que no es del emisor, o ya retirada, valida un token](Validacion.md#v13) · [Una cabecera de identidad forjada, o una conexión que evita al Gateway, se acepta](Validacion.md#v11) · [Una ruta sin regla de autorización se permite](Validacion.md#v12)
 
-**Fundamentos:** [RFC 6749 · OAuth 2.0](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · mTLS y tokens ligados](README.md#estándares-y-fundamentos-técnicos) · [RFC 9700 · seguridad de OAuth](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos:** [RFC 6749 · OAuth 2.0](README.md#estándares-y-fundamentos-técnicos) · [RFC 8705 · mTLS y tokens ligados](README.md#estándares-y-fundamentos-técnicos) · [RFC 9700 · seguridad de OAuth](README.md#estándares-y-fundamentos-técnicos) · [OWASP API Security 2023](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · JWT](README.md#estándares-y-fundamentos-técnicos) · [OpenID Connect Core · autenticación de cliente](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-3, AC-6 e IA-5](README.md#estándares-y-fundamentos-técnicos) · [OWASP Cheat Sheet Series · Secrets Management y Logging](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->
@@ -312,12 +335,16 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F01 | I · Divulgación de información | Credencial en el repositorio, en la imagen o en una variable de entorno | Almacén de secretos con acceso por identidad de la carga y rotación | Almacenamiento de la credencial; Rotación de la credencial | [V08](Validacion.md#v08) | guía manual, no ejecutado |
 | F02 | S · Suplantación | Un servicio se hace pasar por otro cliente | Autenticación fuerte de cliente, sin secreto compartido | Autenticación del cliente | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 | F02 | E · Elevación de privilegios | El cliente pide más scopes de los registrados | Scopes por cliente en lista del AS | Scopes por cliente | [V02](Validacion.md#v02) | escrito, no ejecutado |
+| F02 | S · Suplantación | Una client_assertion capturada se reutiliza para obtener otro token | Assertion de un solo uso (jti), con vencimiento y audiencia del servidor de autorización | Autenticación del cliente | [V05](Validacion.md#v05) | guía manual, no ejecutado |
 | F03 | I · Divulgación de información | Robo del token y uso desde otro servicio | Token ligado al certificado y vigencia corta | Ligadura del token al certificado; Vigencia del access token | [V04](Validacion.md#v04) | guía manual, no ejecutado |
 | F04 | S · Suplantación | Token usado sin el certificado al que está ligado | Comparar la ligadura del token con el certificado de la conexión | Ligadura del token al certificado | [V04](Validacion.md#v04) | guía manual, no ejecutado |
 | F04 | D · Denegación de servicio | Un cliente con errores o comprometido agota la capacidad | Cuota por client_id | Cuota por cliente | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F05 | S · Suplantación | Token firmado con un algoritmo o clave no permitidos | Lista de algoritmos y firma verificada contra el JWKS | Algoritmos permitidos | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F05 | S · Suplantación | El Gateway acepta una clave que no pertenece al emisor, o una ya retirada, para validar un token | JWKS preconfigurado, kid desconocido rechazado y caché acotada | Clave JWKS desconocida; Caché del JWKS | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 | F06 | E · Elevación de privilegios | El servicio cliente accede a operaciones fuera de su scope | Autorización por scope en el servicio recurso | Scopes por cliente; Audiencia del token | [V02](Validacion.md#v02) | escrito, no ejecutado |
 | F06 | S · Suplantación | Un token emitido para otro recurso es aceptado | Audiencia por recurso verificada en cada llamada | Audiencia del token | [V03](Validacion.md#v03) | escrito, no ejecutado |
+| F06 | S · Suplantación | El recurso acepta una cabecera de identidad forjada o una conexión que evita al Gateway | Identidad solo del token validado o del canal autenticado con el Gateway | Identidad propagada solo por el Gateway | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
+| F06 | E · Elevación de privilegios | Una ruta o acción sin regla de autorización se permite | Decisión por defecto: denegar | Decisión por defecto | [V12](Validacion.md#v12) | escrito, no ejecutado |
 | F07 | R · Repudio | Llamadas de un servicio sin atribución | client_id en cada evento | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
 | F07 | R · Repudio | Decisiones de autorización sin rastro | Evento del recurso con la decisión, sin payload | Datos excluidos de la telemetría | [V07](Validacion.md#v07) | guía manual, no ejecutado |
 <!-- /atlas:stride -->
@@ -358,19 +385,35 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 <!-- atlas:parametros -->
 | Parámetro | Valor propuesto | Componente | Fundamento (marco · cláusula) | Carácter | Revisión | Prueba |
 |---|---|---|---|---|---|---|
-| Flujo OAuth del servicio | `client_credentials` | Authorization Server | [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · sección 4.4 | sugerido | identificada, sin contrastar con la cláusula | V10 |
-| Autenticación del cliente | `private_key_jwt` | Authorization Server | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · autenticación de cliente con mTLS (sin contrastar la sección); OpenID Connect Core 1.0 · sección 9, autenticación del cliente (sin contrastar) | sugerido | identificada, sin contrastar con la cláusula | V05 |
-| Almacenamiento de la credencial | `almacén de secretos` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V08 |
-| Rotación de la credencial | `90 días` | Servicio cliente | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V09 |
-| Scopes por cliente | `lista explícita por client_id` | Authorization Server | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
+| Flujo OAuth del servicio | `client_credentials` | Authorization Server | [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · §4.4: «The client credentials grant type MUST only be used by confidential clients.»; el flujo sirve para pedir acceso a recursos bajo el control del cliente o acordados antes con el servidor de autorización; excluirlo para clientes que actúan por un usuario es lectura del patrón, no texto del RFC; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V10 |
+| Autenticación del cliente | `private_key_jwt` | Authorization Server | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §2.5: el servidor de autorización SHOULD exigir autenticación de cliente cuando sea viable y «It is RECOMMENDED to use asymmetric cryptography for client authentication», con mTLS (RFC 8705) o JWT firmado (private_key_jwt); el RFC no prohíbe el secreto compartido, que el patrón excluye; contrastada con el texto del RFC; [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · §2: con mTLS el servidor de autorización MUST hacer cumplir el vínculo entre cliente y certificado y, si falta el certificado o no coincide, responde invalid_client (RFC 6749 §5.2); contrastada con el texto del RFC; [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html) · §9, private_key_jwt: «Clients that have registered a public key sign a JWT using that key.»; la assertion lleva iss y sub con el client_id, un aud que identifica al servidor de autorización y exp, y su jti MUST usarse una sola vez salvo reuso negociado entre las partes; contrastada con el texto de la especificación; [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · §10.1: «The authorization server is encouraged to consider stronger client authentication means than a client password.»; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
+| Almacenamiento de la credencial | `almacén de secretos` | Servicio cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5(7) No Embedded Unencrypted Static Authenticators: «Ensure that unencrypted static authenticators are not embedded in applications or other forms of static storage.»; IA-5 pide también proteger el contenido del autenticador contra divulgación y modificación no autorizadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · Secrets Management Cheat Sheet, §2.7 «Secret Lifecycle»: «Avoid passing secrets through environment variables where feasible, as environment variables risk exposure through process listing, child-process inheritance, crash dumps, and application diagnostic logs.»; la hoja dice «where feasible» y el patrón excluye la variable de entorno en claro; que el almacén sea un secret manager es criterio del patrón (la hoja, §2.2, recomienda centralizar el almacenamiento); contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V08 |
+| Rotación de la credencial | `90 días` | Servicio cliente | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5 Authenticator Management: «Changing or refreshing authenticators» con la periodicidad que defina la organización; el control no fija un plazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) · Secrets Management Cheat Sheet, §2.7 «Secret Lifecycle»: «Regularly rotate machine credentials and API keys through automated workflows to limit the validity window of compromised secrets.»; los 90 días son criterio del patrón y no figuran en la hoja; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V09 |
+| Scopes por cliente | `lista explícita por client_id` | Authorization Server | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6 Least Privilege: «Employ the principle of least privilege, allowing only authorized accesses for users (or processes acting on behalf of users) that are necessary to accomplish assigned organizational tasks.» (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html) · §10.3: «The client SHOULD request access tokens with the minimal scope necessary.» y el servidor de autorización SHOULD tener en cuenta la identidad del cliente al decidir qué scope otorga y MAY emitir un token con menos derechos que los pedidos; contrastada con el texto del RFC; [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §2.3: «The privileges associated with an access token SHOULD be restricted to the minimum required for the particular application or use case.»; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V02 |
 | Vigencia del access token | `300 s` | Authorization Server | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V03 |
-| Audiencia del token | `una por recurso` | Gateway | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · mejores prácticas de OAuth (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V03 |
-| Ligadura del token al certificado | `mTLS (cnf)` | Gateway | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · tokens de acceso ligados a certificado (sin contrastar la sección) | sugerido | identificada, sin contrastar con la cláusula | V04 |
-| Algoritmos permitidos | `ES256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · sección 3.1 | sugerido | identificada, sin contrastar con la cláusula | V03 |
+| Audiencia del token | `una por recurso` | Gateway | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §2.3: «access tokens SHOULD be audience-restricted to a specific resource server or, if that is not feasible, to a small set of resource servers» y «If it was not, the resource server MUST refuse to serve the respective request.»; el patrón exige una audiencia por recurso; contrastada con el texto del RFC; [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · §3.9: si el mismo emisor emite JWT para más de una parte, el JWT MUST llevar aud y el receptor MUST validarla y rechazar si falta o no corresponde; el patrón la exige siempre; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
+| Ligadura del token al certificado | `mTLS (cnf)` | Gateway | [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · §3: el recurso protegido MUST obtener el certificado de cliente de la capa TLS y verificar que coincide con el asociado al token; si no coincide, MUST rechazar con 401 e invalid_token; §3.1: en un JWT el hash del certificado SHOULD representarse con el miembro cnf x5t#S256; contrastada con el texto del RFC; [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §2.2.1: «Authorization and resource servers SHOULD use mechanisms for sender-constraining access tokens, such as mutual TLS for OAuth 2.0 [RFC8705] or OAuth 2.0 Demonstrating Proof of Possession (DPoP) [RFC9449]»; el RFC lo recomienda (SHOULD) y el patrón lo exige: decisión abierta del programa; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
+| Algoritmos permitidos | `ES256` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · §2.1 (ataques: el algoritmo cambiado a none y RS256 cambiado a HS256), §3.1 («Libraries MUST enable the caller to specify a supported set of algorithms and MUST NOT use any other algorithms when performing cryptographic operations.», y cada clave se usa con un solo algoritmo) y §3.2 (solo algoritmos vigentes; none solo si otro medio protege el JWT de extremo a extremo); el patrón excluye none y los HS* con clave pública; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V03 |
 | Cuota por cliente | `600 por minuto` | Gateway | [OWASP API Security 2023](https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/) · API4:2023 Unrestricted Resource Consumption; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
 | Tolerancia de reloj | `30 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V10 |
-| Datos excluidos de la telemetría | `token, assertion y clave privada` | Telemetría y SIEM | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
+| Datos excluidos de la telemetría | `token, assertion y clave privada` | Telemetría y SIEM | [OWASP Cheat Sheet Series](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html) · Logging Cheat Sheet, «Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados; client_assertion y la clave privada no figuran de forma literal y se infieren de esas categorías; la hoja dice «usually» y el patrón exige nunca; contrastada con el texto fuente de OWASP | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
+| Decisión por defecto | `denegar` | Servicio recurso | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3 Access Enforcement: «Enforce approved authorizations for logical access to information and system resources in accordance with applicable access control policies.»; el control no dice «denegar por defecto» de forma literal. SC-24 Fail in Known State: fallar a un estado conocido que define la organización; que ese estado sea denegar es elección del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V12 |
+| Clave JWKS desconocida | `JWKS preconfigurado; kid desconocido se rechaza` | Gateway | [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html) · §3.10 (el valor de kid se valida antes de buscar la clave, y seguir a ciegas un jku o x5u arbitrario puede causar SSRF: SHOULD proteger contra ello, por ejemplo con una lista de ubicaciones permitidas y sin enviar cookies; la lista es un ejemplo del RFC), §3.8 (las claves MUST pertenecer al emisor) y §3.3 (el JWT MUST rechazarse si falla alguna operación criptográfica); contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V13 |
+| Caché del JWKS | `300 s` | Gateway | Sin fundamento normativo: criterio a resolver | sugerido | hipótesis de laboratorio, sin fundamento normativo | V13 |
+| Identidad propagada solo por el Gateway | `solo por el canal autenticado del Gateway` | Servicio recurso | [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html) · §4.13: «A reverse proxy MUST therefore sanitize any inbound requests to ensure the authenticity and integrity of all header values relevant for the security of the application servers.» y el enlace entre el proxy y el servidor de aplicación MUST protegerse contra escucha, inyección y repetición de mensajes; que el Gateway del patrón haga de reverse proxy es lectura del patrón; contrastada con el texto del RFC; [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html) · §6.5: cómo se comunican de forma segura los metadatos del certificado entre el intermediario y el servidor de aplicación queda fuera del alcance del RFC; contrastada con el texto del RFC | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V11 |
 <!-- /atlas:parametros -->
+
+### Parámetros sin fundamento normativo
+
+Tres valores siguen como hipótesis de laboratorio porque ninguna de las fuentes leídas fija un valor ni un criterio para ellos. Lo decide el dueño del patrón.
+
+| Parámetro | Valor | Qué se buscó sin éxito |
+|---|---|---|
+| Vigencia del access token | `300 s` | RFC 9700 solo menciona una «short lifetime» de los access tokens al hablar de refresh tokens (§4.14) y no fija una duración; RFC 6749, RFC 8705 y RFC 8725 no la tratan para este flujo |
+| Caché del JWKS | `300 s` | Ninguna cláusula leída de RFC 8725, 9700 o 8705 trata la caché de claves |
+| Tolerancia de reloj | `30 s` | Ninguno de los RFC leídos la menciona |
+
+Los tres son decisiones abiertas del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)) y el patrón los deja como están. El resto de los valores numéricos (`600 por minuto`, `90 días`) tiene fundamento para que el control exista, y el número es criterio.
 
 ### Riesgos asociados a la parametría
 
@@ -391,6 +434,10 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Cuota por cliente | `600 por minuto` | por client_id, según la capacidad del recurso y la criticidad; la existencia de cuota es el requisito (API4:2023), el valor es de cada API | Un servicio con errores o comprometido agota al recurso. | Bloquea ráfagas legítimas de procesos batch. | V06 |
 | Tolerancia de reloj | `30 s` | pocos segundos, solo lo necesario para el desfase real entre relojes (criterio de ingeniería) | Abre una ventana en la que se acepta un token ya vencido. | Desfases de reloj producen 401 intermitentes a servicios legítimos. | V10 |
 | Datos excluidos de la telemetría | `token, assertion y clave privada` | nunca registrar token, client_assertion ni clave privada | Quien lea el SIEM obtiene credenciales utilizables. | Menos contexto forense: se compensa con request_id y client_id. | V07 |
+| Decisión por defecto | `denegar` | una ruta o acción sin regla de autorización se deniega; ninguna se permite por omisión | Una ruta nueva queda abierta a cualquier servicio con un token válido hasta que alguien escriba su regla. | Cada ruta nueva exige su regla antes de ponerse en marcha, y un olvido produce 403 en un servicio legítimo. | V12 |
+| Clave JWKS desconocida | `JWKS preconfigurado; kid desconocido se rechaza` | las claves salen de un JWKS preconfigurado del emisor; un token con un kid que no está allí se rechaza sin descargar claves de una URL tomada del token | Un token con un kid o un jku manipulados hace que el Gateway use una clave del atacante. | Una rotación de claves sin aviso rechaza tokens legítimos hasta que el Gateway refresque su JWKS. | V13 |
+| Caché del JWKS | `300 s` | acotada: lo bastante corta para que una clave retirada deje de valer pronto y lo bastante larga para no depender del emisor en cada llamada; el valor lo fija el dueño | Una clave retirada o comprometida sigue validando tokens mientras dure la caché. | Más consultas al emisor y más dependencia de su disponibilidad. | V13 |
+| Identidad propagada solo por el Gateway | `solo por el canal autenticado del Gateway` | el servicio recurso toma la identidad del servicio solo del token validado o del canal autenticado con el Gateway; ignora cualquier cabecera de identidad enviada por el llamador y no acepta conexiones que eviten al Gateway | Un llamador que evita al Gateway o forja una cabecera se hace pasar por otro servicio. | Exige autenticar el enlace Gateway a recurso (mTLS interno o equivalente), con su gestión de certificados. | V11 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -400,8 +447,8 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 |---|---|---|
 | Servicio cliente | [Configuración de la credencial](config.yaml) | [Credencial fuera del almacén](Validacion.md#v08)<br>[Rotación y revocación](Validacion.md#v09) |
 | Authorization Server | [Configuración del flujo y de los clientes](config.yaml) | [Autenticación débil o cliente no registrado](Validacion.md#v05) |
-| Gateway | [Configuración del gateway](config.yaml) | [Token inválido](Validacion.md#v03)<br>[Token sin ligadura al certificado](Validacion.md#v04)<br>[Cuota por cliente](Validacion.md#v06) |
-| Servicio recurso | [Autorización por scope y audiencia](config.yaml) | [Scope insuficiente](Validacion.md#v02)<br>[Servicio autorizado](Validacion.md#v01) |
+| Gateway | [Configuración del gateway](config.yaml) | [Token inválido](Validacion.md#v03)<br>[Token sin ligadura al certificado](Validacion.md#v04)<br>[Cuota por cliente](Validacion.md#v06)<br>[Clave JWKS desconocida y caché](Validacion.md#v13) |
+| Servicio recurso | [Autorización por scope y audiencia](config.yaml) | [Scope insuficiente](Validacion.md#v02)<br>[Servicio autorizado](Validacion.md#v01)<br>[Ruta sin regla de autorización](Validacion.md#v12)<br>[Identidad forjada en una cabecera](Validacion.md#v11) |
 | Telemetría y SIEM | [Campos y exclusiones de eventos](config.yaml) | [Telemetría sin secretos](Validacion.md#v07) |
 <!-- /atlas:ingenieria -->
 
@@ -409,8 +456,8 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado: pasa; se comprobó que falla si se relaja un valor. |
-| [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Ejecuta los casos con peticiones de [`casos.json`](casos.json) contra un endpoint de laboratorio autorizado (variables `LAB_*`). | Escrito, **no ejecutado** contra ningún entorno. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-22: 39 verificaciones pasan. En una copia con siete valores relajados (`grant_type`, `client_authentication`, `access_token_ttl_seconds`, `token_binding`, `allowed_algorithms`, `mtls_required` y `default_decision`), siete reglas fallan. Relajar `gateway.audience` no hace fallar ninguna regla: la audiencia tiene caso (V03) pero no regla de política. |
+| [`pruebas/lab/test_casos.py`](pruebas/lab/test_casos.py) | Ejecuta los casos con peticiones de [`casos.json`](casos.json) (V01 a V03, V06, V11, V12 y V13) contra un endpoint de laboratorio autorizado (variables `LAB_*`). Sin variables, se omiten. | Escrito, **no ejecutado** contra ningún entorno real. Con un servidor simulado no versionado, 7 casos pasan si el servidor es conforme y 3 (V11, V12 y V13) fallan si confía en la cabecera de identidad, permite la ruta sin regla y acepta el kid desconocido. |
 | [`pruebas/postman/`](pruebas/postman/coleccion.postman_collection.json) | Colección de Postman generada desde `casos.json`, con entorno de ejemplo de variables **vacías**. | Escrita, **no ejecutada** contra ningún entorno real. |
 
 ```bash
@@ -427,11 +474,15 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 
 ## Riesgo residual y límites
 
+- **Token ligado al remitente:** RFC 9700 §2.2.1 recomienda (SHOULD) restringir el access token a su emisor de la solicitud, con mTLS (RFC 8705) o DPoP (RFC 9449, que el RFC 9700 nombra y no se leyó). El patrón lo exige con mTLS. Que se exija o quede como opción es decisión abierta del programa ([ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md)).
 - **Revocación:** un JWT autocontenido no se revoca antes de vencer; la mitigación es la vigencia corta y, con mTLS, la ligadura al certificado.
-- **Cobertura de OWASP API Security 2023:** cubre API2 (autenticación) y parte de API4 y API8 para servicios. No cubre autorización por función (API5), flujos de negocio (API6), SSRF (API7) ni consumo de terceros (API10); son patrones hermanos.
+- **Fuerza bruta contra la credencial del servicio (T-IS-008 de OSA):** el bloqueo por intentos fallidos (AC-07) pertenece al Authorization Server y queda fuera de este patrón.
+- **Enlace Gateway a recurso:** el patrón exige que el recurso tome la identidad solo del token validado o del canal autenticado con el Gateway, y no define cómo se autentica ese enlace (mTLS interno, malla u otro). Es la parte que depende del dominio de identidad de workload (04); no se editó.
+- **Cobertura de OWASP API Security 2023:** cubre API2 (autenticación) y API4 (consumo de recursos). Toca API8 solo en cuanto el Gateway exige mTLS; no hay un parámetro de TLS propio y V04 verifica la ligadura, no la versión de TLS. No cubre autorización por función (API5), flujos de negocio (API6), SSRF (API7) ni consumo de terceros (API10); son patrones hermanos.
 - **Dependencia de PKI y de un almacén de secretos:** si fallan, el servicio no se autentica. La disponibilidad queda ligada a ellos.
 - **Supuestos:** el Authorization Server es confiable, los relojes están sincronizados y los servicios corren con identidad de carga propia.
-- **Valores:** los números son hipótesis de laboratorio; las cláusulas de OWASP API y NIST SP 800-53 están contrastadas con su fuente y las demás referencias no; ninguna prueba se ejecutó contra un entorno real.
+- **Uso del OWASP Cheat Sheet Series como fuente:** decisión abierta del programa. Lo usan «Almacenamiento de la credencial», «Rotación de la credencial» y «Datos excluidos de la telemetría»; sin su aprobación, los dos primeros quedan apoyados solo en NIST IA-5.
+- **Valores:** los números son hipótesis de laboratorio; las cláusulas de RFC, OIDC, NIST SP 800-53 y OWASP se contrastaron con su fuente el 2026-12-22 (ver «Estándares y fundamentos técnicos»). Una revisión independiente de las citas fue aprobada el 2026-12-22 ([informe](../../../../.atlas/decisiones/evidencia/ola-07/revisiones/2026-12-22-014226-review.md)); la revisión humana sigue pendiente. Ninguna prueba se ejecutó contra un entorno real.
 
 ## Adopción
 
@@ -444,11 +495,14 @@ LAB_BASE_URL=... python3 -m pytest pruebas/lab -v   # solo laboratorio autorizad
 
 ## Estándares y fundamentos técnicos
 
-- [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html), sección 4.4 (client credentials). Cláusula identificada, sin contrastar.
-- [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html): autenticación de cliente con mTLS y tokens de acceso ligados a certificado. Sin contrastar la cláusula.
-- [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): mejores prácticas de seguridad de OAuth 2.0. Sin contrastar la cláusula.
-- OpenID Connect Core 1.0, sección 9: autenticación del cliente (`private_key_jwt`). Sin contrastar la cláusula.
-- [OWASP API Security 2023, API2](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) y [API8](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/).
-- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-6 (mínimo privilegio), IA-5 (gestión de autenticadores), SC-8. Controles contrastados con el catálogo OSCAL de NIST (Rev. 5.2.0).
+- [IETF RFC 6749](https://www.rfc-editor.org/rfc/rfc6749.html): §4.4 (client credentials, solo clientes confidenciales), §10.1 (autenticación de cliente más fuerte que una contraseña) y §10.3 (scope mínimo). Texto leído.
+- [IETF RFC 8705](https://www.rfc-editor.org/rfc/rfc8705.html): §2 (autenticación de cliente con mTLS), §3 y §3.1 (tokens ligados a certificado) y §6.5 (terminación de TLS). Texto leído.
+- [IETF RFC 9700](https://www.rfc-editor.org/rfc/rfc9700.html): §2.2.1 (token ligado al remitente, SHOULD), §2.3 (privilegio mínimo y audiencia), §2.5 (autenticación de cliente) y §4.13 (reverse proxy). Texto leído.
+- [IETF RFC 8725](https://www.rfc-editor.org/rfc/rfc8725.html): §2.1, §3.1, §3.2, §3.3, §3.8, §3.9 y §3.10. Texto leído.
+- [OpenID Connect Core 1.0](https://openid.net/specs/openid-connect-core-1_0.html), §9: autenticación de cliente (`private_key_jwt`). Texto leído.
+- [OWASP API Security 2023, API2](https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/) y [API8](https://owasp.org/API-Security/editions/2023/en/0xa8-security-misconfiguration/); API4 para la cuota por cliente.
+- [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final): AC-3, AC-6, IA-5 (con IA-5(7)) y SC-24. Texto contrastado con el catálogo OSCAL 5.2.0. AC-3 y SC-24 no dicen «denegar por defecto» de forma literal.
+- [OWASP Cheat Sheet Series, Secrets Management](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html) y [Logging](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html): almacenamiento y rotación de credenciales; datos que no deben registrarse.
+- [OSA SP-005 SOA Internal Service Usage](../../../../osa/patterns/sp-005.md): amenazas T-IS-001, T-IS-003, T-IS-004, T-IS-006, T-IS-007 y T-IS-008, con AC-03, AC-04, IA-02, SC-08 y SC-09 como controles críticos. Correspondencia: T-IS-003 (suplantación de servicio) con F02 y V05; T-IS-004 (escalada por confianza heredada) con F06, V02, V11 y V12; T-IS-006 (denegación entre servicios) con F04 y V06; T-IS-007 (repetición) con V04 y la assertion de un solo uso de V05; T-IS-008 queda fuera (ver «Riesgo residual y límites»). [OSA SP-030 API Security](../../../../osa/patterns/sp-030.md): T-API-011 (robo y repetición de tokens) con IA-05 y SC-23. OSA no trata la caché del JWKS ni el kid desconocido de este patrón.
 
-Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción. Current/Target/GAP corporativos no establecidos.
+Mapeos orientativos; no equivalencia normativa. Current/Target/GAP corporativos no establecidos.

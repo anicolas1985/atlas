@@ -20,6 +20,10 @@
         {
           "nombre": "Límite del flujo sensible",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Función administrativa fuera del prefijo",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -43,6 +47,14 @@
         {
           "nombre": "Autenticación reciente",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Caché de decisiones",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Identidad inyectada por cabecera",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -88,6 +100,10 @@
         {
           "nombre": "Telemetría sin secretos",
           "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Evento de decisión completo",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -95,21 +111,26 @@
   "parametros": [
     {
       "nombre": "Catálogo de rutas",
-      "valor": "lista explícita",
+      "valor": "lista explícita de rutas y métodos",
       "componente": "Gateway",
       "fundamento": [
         {
           "marco": "OWASP API Security 2023",
-          "clausula": "API5:2023 Broken Function Level Authorization; contrastada con el texto fuente de OWASP",
+          "clausula": "API9:2023 Improper Inventory Management: «Inventory all API hosts and document important aspects of each one of them»; habla de hosts, entornos y versiones, no de rutas ni métodos. El catálogo de rutas y métodos como lista de permitidos es criterio del patrón (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa9-improper-inventory-management/"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API5:2023 Broken Function Level Authorization: «Is the API Vulnerable?» pregunta si un usuario puede ejecutar acciones sensibles «by simply changing the HTTP method (e.g. from GET to DELETE)» o adivinando la URL de una función; no pide un catálogo (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "solo las rutas y métodos catalogados; lo no catalogado se rechaza (404 o 405)",
-      "riesgo_laxo": "Rutas olvidadas o de depuración quedan expuestas.",
-      "riesgo_estricto": "Una ruta nueva sin catalogar falla hasta registrarse."
+      "recomendado": "solo las rutas y métodos catalogados; una ruta fuera del catálogo se rechaza con 404 y un método no catalogado con 405",
+      "riesgo_laxo": "Una ruta olvidada o de depuración llega a la aplicación sin regla de autorización.",
+      "riesgo_estricto": "Cada ruta nueva exige actualizar el catálogo antes de publicarla."
     },
     {
       "nombre": "Rutas administrativas separadas",
@@ -118,16 +139,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5 Separation of Duties; AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-6 Least Privilege pide permitir solo los accesos autorizados necesarios para las tareas asignadas, y su guía incluye aplicar el privilegio mínimo a procesos y cuentas; no habla de rutas, prefijos ni gateways. La separación por prefijo y gateway es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API5:2023 Broken Function Level Authorization: «Don't assume that an API endpoint is regular or administrative only based on the URL path»: las funciones administrativas aparecen a menudo fuera del prefijo administrativo. El prefijo no sustituye la comprobación de rol de cada función; por eso V13 prueba una función administrativa fuera del prefijo (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
-      "prueba": "V03",
-      "recomendado": "las funciones administrativas no comparten superficie con las públicas",
-      "riesgo_laxo": "Una regla mal escrita expone administración a todos.",
-      "riesgo_estricto": "Más infraestructura y despliegues que mantener."
+      "prueba": "V13",
+      "recomendado": "las rutas administrativas se publican solo en el gateway propio y cada función administrativa, esté donde esté, exige su rol",
+      "riesgo_laxo": "La superficie administrativa queda expuesta junto a la pública.",
+      "riesgo_estricto": "Un gateway propio duplica la operación; se compensa con una configuración compartida."
     },
     {
       "nombre": "Decisión por defecto",
@@ -135,17 +161,22 @@
       "componente": "Servicio de autorización",
       "fundamento": [
         {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API5:2023 Broken Function Level Authorization: «The enforcement mechanism(s) should deny all access by default, requiring explicit grants to specific roles for access to every function» (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa5-broken-function-level-authorization/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-3 Access Enforcement pide aplicar las autorizaciones aprobadas para el acceso lógico según las políticas de control de acceso; no dice que la decisión por defecto sea denegar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "denegar cuando no hay regla explícita",
-      "riesgo_laxo": "Una ruta sin regla queda abierta.",
-      "riesgo_estricto": "Funcionalidad nueva falla hasta definirla."
+      "recomendado": "denegar cuando no hay regla explícita para el rol",
+      "riesgo_laxo": "Una ruta sin regla queda abierta a cualquier usuario autenticado.",
+      "riesgo_estricto": "Cada función nueva queda inaccesible hasta que alguien le asigna una regla."
     },
     {
       "nombre": "Origen de los roles",
@@ -154,10 +185,28 @@
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "los roles salen del contexto verificado por el gateway; las cabeceras de identidad del cliente se descartan",
+      "riesgo_laxo": "El cliente se asigna roles o identidad con una cabecera propia.",
+      "riesgo_estricto": "Cambiar los roles exige emitir un token nuevo; se compensa con la vigencia de la decisión."
+    },
+    {
+      "nombre": "Rol del cuerpo ignorado",
+      "valor": "no se acepta",
+      "componente": "Servicio de autorización",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security 2023",
+          "clausula": "API3:2023 Broken Object Property Level Authorization: «How To Prevent»: «If possible, avoid using functions that automatically bind a client's input into code variables, internal objects, or object properties» (Mass Assignment) y «Allow changes only to the object's properties that should be updated by the client». No habla de roles en particular (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa3-broken-object-property-level-authorization/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "los roles salen del contexto verificado; nunca del cuerpo ni de cabeceras del cliente",
-      "riesgo_laxo": "El usuario se asigna el rol que quiera.",
-      "riesgo_estricto": "Los cambios de rol llegan al renovar el token."
+      "recomendado": "ninguna propiedad de rol o permiso del cuerpo de la petición se aplica al sujeto",
+      "riesgo_laxo": "El usuario se asigna el rol de administrador con un campo del cuerpo.",
+      "riesgo_estricto": "Ninguno relevante; solo exige que los roles tengan otra vía de cambio."
     },
     {
       "nombre": "Caché de decisiones",
@@ -168,8 +217,8 @@
       "revision": "hipotesis",
       "prueba": "V10",
       "recomendado": "corta; el valor equilibra latencia y rapidez de revocación (criterio de ingeniería)",
-      "riesgo_laxo": "Un permiso retirado sigue vigente durante la caché.",
-      "riesgo_estricto": "Más consultas al servicio de autorización."
+      "riesgo_laxo": "Un permiso retirado sigue funcionando durante toda la vigencia de la caché.",
+      "riesgo_estricto": "Una vigencia demasiado corta repite la consulta de decisión en cada petición."
     },
     {
       "nombre": "Antigüedad de la autenticación",
@@ -177,17 +226,22 @@
       "componente": "Servicio de autorización",
       "fundamento": [
         {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-11 Re-authentication pide exigir reautenticación en las situaciones que la organización defina; la guía incluye «when the execution of privileged functions occurs» y «after a fixed time period». No da ningún valor (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
           "marco": "IETF RFC 9470",
-          "clausula": "step-up, claims acr y max_age (sin contrastar)",
+          "clausula": "sección 3: define el error insufficient_user_authentication y el parámetro max_age del desafío WWW-Authenticate («the allowable elapsed time in seconds since the last active authentication event associated with the access token»); sus ejemplos (figuras 2 y 3) responden 401. Sección 6: el servidor de recursos evalúa los claims auth_time y acr del token, que se fijan al autenticarse y no cambian al renovar el token. El RFC no fija ningún plazo: 300 s es hipótesis de laboratorio (contrastada con el texto del RFC, leído el 2026-12-22)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc9470.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "para operaciones críticas, autenticación reciente; el valor lo fija el riesgo (criterio de ingeniería)",
-      "riesgo_laxo": "Una sesión robada ejecuta operaciones críticas.",
-      "riesgo_estricto": "Pide autenticarse con más frecuencia y molesta al usuario."
+      "recomendado": "para operaciones críticas, autenticación reciente medida con auth_time (no con la emisión del token); el plazo lo fija el riesgo (criterio de ingeniería)",
+      "riesgo_laxo": "Una sesión robada o abandonada ejecuta una operación crítica.",
+      "riesgo_estricto": "Un plazo muy corto obliga a reautenticar en cada operación y empuja a saltarse el control."
     },
     {
       "nombre": "Aprobación dual",
@@ -196,7 +250,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5 Separation of Duties (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-5 Separation of Duties pide identificar y documentar los deberes que requieren separación y definir autorizaciones de acceso que la apoyen; la guía habla de dividir funciones entre personas o roles. No menciona la aprobación de una operación por una segunda persona: esa regla es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -204,8 +258,8 @@
       "revision": "revisada",
       "prueba": "V06",
       "recomendado": "las operaciones críticas requieren que otra persona apruebe; quien solicita no aprueba",
-      "riesgo_laxo": "Un solo actor comprometido ejecuta una operación crítica.",
-      "riesgo_estricto": "Demora operativa si no hay aprobadores disponibles."
+      "riesgo_laxo": "Una sola cuenta comprometida o un solo actor ejecuta una operación crítica.",
+      "riesgo_estricto": "Una operación urgente espera a una segunda persona; el plazo de aprobación (60 minutos en config.yaml) es hipótesis sin fuente."
     },
     {
       "nombre": "Límite del flujo sensible",
@@ -214,28 +268,52 @@
       "fundamento": [
         {
           "marco": "OWASP API Security 2023",
-          "clausula": "API6:2023 Unrestricted Access to Sensitive Business Flows; contrastada con el texto fuente de OWASP",
+          "clausula": "API6:2023 Unrestricted Access to Sensitive Business Flows: «How To Prevent»: la planificación tiene dos capas, identificar los flujos de negocio que pueden dañar al negocio si se usan en exceso y elegir los mecanismos de protección; la lista de mecanismos incluye huella de dispositivo, detección de humanos, patrones no humanos, bloqueo de Tor y proteger las APIs de máquinas. No nombra un límite diario por usuario ni da valores: el límite y el 5 son criterio del patrón (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa6-unrestricted-access-to-sensitive-business-flows/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V07",
-      "recomendado": "límite por flujo según el negocio; la existencia del límite es el requisito (API6:2023), el valor es de cada flujo",
-      "riesgo_laxo": "Abuso automatizado de canjes, compras o registros.",
-      "riesgo_estricto": "Bloquea a usuarios legítimos intensivos."
+      "recomendado": "identificar los flujos sensibles y proteger cada uno con mecanismos acordes; un límite por usuario es una opción, no la única ni suficiente contra varias cuentas",
+      "riesgo_laxo": "Un script agota el flujo (stock, cupones, reservas) en minutos.",
+      "riesgo_estricto": "Un límite bajo bloquea a usuarios legítimos con mucho uso; el valor depende de cada flujo."
     },
     {
       "nombre": "Datos excluidos de la telemetría",
       "valor": "token, cuerpo y cabecera de autorización",
       "componente": "Telemetría y SIEM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords y encryption keys and other primary secrets entre los datos listados. La hoja no nombra el cuerpo de la petición en general, dice «usually» y el patrón lo exige siempre (contrastada con el texto fuente de OWASP, leído el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V09",
       "recomendado": "nunca registrar token ni cuerpo de la petición",
-      "riesgo_laxo": "El SIEM guarda datos personales y credenciales.",
-      "riesgo_estricto": "Menos contexto forense: se compensa con request_id y decisión."
+      "riesgo_laxo": "La telemetría guarda secretos o datos del usuario y se convierte en otra fuente de fuga.",
+      "riesgo_estricto": "Menos detalle para investigar; se compensa con identificadores."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política",
+      "componente": "Telemetría y SIEM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3 Content of Audit Records: el registro debe establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de sujetos u objetos asociados. Los campos del patrón cubren cuándo, quién, qué ruta y método, resultado y motivo; request_id y la versión de política son criterio del patrón y AU-3 no los nombra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada decisión, permitida o denegada, deja un evento con los nueve campos",
+      "riesgo_laxo": "No se puede atribuir ni reconstruir una decisión de autorización.",
+      "riesgo_estricto": "Más volumen de telemetría; se acota con retención."
     }
   ]
 }

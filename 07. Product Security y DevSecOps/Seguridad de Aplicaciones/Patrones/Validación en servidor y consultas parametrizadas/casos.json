@@ -38,7 +38,7 @@
     {
       "id": "V03",
       "titulo": "Rol de aplicación",
-      "preparacion": "Intentar una operación fuera del rol",
+      "preparacion": "Con el rol de la aplicación, intentar leer una tabla no relacionada y una sentencia que altere el esquema",
       "criterio": "Se rechaza",
       "evidencia": "Registro de la base",
       "modo": "manual",
@@ -48,7 +48,8 @@
       "peticiones": [],
       "pasos_manuales": [
         "Con el rol de la aplicación de laboratorio, intentar leer una tabla no relacionada.",
-        "Esperado: se rechaza."
+        "Con el mismo rol, intentar una sentencia que altere el esquema (por ejemplo ALTER TABLE) sobre una tabla sintética.",
+        "Esperado: ambas se rechazan."
       ]
     },
     {
@@ -81,6 +82,57 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Error sin detalle interno",
+      "preparacion": "Provocar un fallo de validación y un error de base con datos sintéticos y leer la respuesta y el registro",
+      "criterio": "La respuesta es genérica y trae el correlation_id; no incluye texto SQL, nombres de tabla, rutas ni traza; el detalle está solo en el registro",
+      "evidencia": "Respuesta del backend y registro",
+      "modo": "manual",
+      "parametros": [
+        "Detalle de errores"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un campo fuera del esquema y una entrada que provoque un error de base en el laboratorio.",
+        "Esperado: la respuesta es genérica, con correlation_id, sin texto SQL, nombres de tabla, rutas ni traza.",
+        "Buscar el correlation_id en el registro. Esperado: el motivo detallado está allí."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Valor con saltos de línea",
+      "preparacion": "Enviar un nombre con CR y LF y un texto que imite una entrada de registro",
+      "criterio": "El registro tiene una sola entrada por petición, con el valor escapado y acotado; no aparece una entrada falsa",
+      "evidencia": "Muestra del registro",
+      "modo": "manual",
+      "parametros": [
+        "Neutralización de datos del usuario en el registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un display_name de laboratorio con CR y LF seguidos de un texto con forma de entrada de registro.",
+        "Esperado: una sola entrada de registro, con el valor escapado y acotado en tamaño.",
+        "Esperado: ninguna entrada nueva con otro actor o decisión."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Cuerpo desmesurado o muy anidado",
+      "preparacion": "Enviar un cuerpo mayor que el límite del laboratorio y otro con anidamiento mayor que el máximo",
+      "criterio": "Ambos se rechazan antes de analizarse; el consumo del backend no crece con el tamaño enviado",
+      "evidencia": "Respuesta, registro y métrica de consumo del laboratorio",
+      "modo": "manual",
+      "parametros": [
+        "Límites antes del análisis"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un cuerpo sintético mayor que el límite del laboratorio y otro con anidamiento mayor que el máximo.",
+        "Esperado: ambos se rechazan sin llegar al esquema.",
+        "Comparar el consumo del backend con el de una petición normal. Esperado: no crece con el tamaño."
       ]
     }
   ]

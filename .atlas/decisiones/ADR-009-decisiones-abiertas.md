@@ -1,6 +1,6 @@
 # ADR-009 · Decisiones que siguen abiertas
 
-**Estado** — Propuesto para revisión. Este registro lista lo que **no** se decidió. Ninguna ola las resuelve por su cuenta.
+**Estado** — Aprobado (2026-12-22). Este registro lista lo que **no** se decidió. Ninguna ola las resuelve por su cuenta.
 
 ## Contexto
 
@@ -25,7 +25,7 @@ Al preparar el programa se identificaron decisiones que corresponden al usuario 
 | Selección de modelos de IA (hoy todo en Auto) | Abierta |
 | Fuentes nuevas: RFC 7519, RFC 9068, `cloudsecurityalliance.org` ([ADR-006](ADR-006-politica-de-fuentes.md)) | Abierta, sin aprobación |
 | Laboratorio autorizado para ejecutar pruebas ([ADR-005](ADR-005-alcance-de-pruebas.md)) | Abierta; hoy no existe |
-| Criterio para que `medir_profundidad.py` lea un flujo «sin análisis STRIDE» declarado ([ADR-003](ADR-003-flujos-sin-stride.md)) | Abierta |
+| Criterio para que `medir_profundidad.py` lea un flujo «sin análisis STRIDE» declarado ([ADR-003](ADR-003-flujos-sin-stride.md)) | Cerrada por [ADR-010](ADR-010-lectura-de-flujos-sin-stride.md), Aprobado (2026-12-22) |
 
 ## Consecuencias
 

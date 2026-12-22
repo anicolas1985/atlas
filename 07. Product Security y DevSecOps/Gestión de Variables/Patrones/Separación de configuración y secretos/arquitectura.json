@@ -93,7 +93,18 @@
       "campos": "diff, reglas",
       "validacion": "Un valor secreto bloquea el cambio",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un secreto con un formato que las reglas no cubren, o un cambio que omite el escaneo, llega al repositorio",
+          "mitigacion": "Escaneo obligatorio antes de integrar, con reglas por tipo de secreto",
+          "parametros": [
+            "Escaneo antes de integrar"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -105,7 +116,18 @@
       "campos": "secret_ref",
       "validacion": "El pipeline no recibe el valor",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El pipeline recibe el valor del secreto y lo deja en su registro, caché o artefactos",
+          "mitigacion": "La identidad del pipeline resuelve referencias sin permiso de lectura del valor",
+          "parametros": [
+            "Pipeline sin lectura del valor"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -126,6 +148,15 @@
             "Valores en registros por lista permitida"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El valor de un secreto viaja con la configuración inyectada y queda expuesto en el entorno de ejecución",
+          "mitigacion": "La configuración inyectada lleva solo referencias",
+          "parametros": [
+            "Recuperación del secreto por canal aparte"
+          ],
+          "caso": "V04"
         }
       ],
       "confidencial": true
@@ -140,7 +171,27 @@
       "campos": "secret_ref, identidad",
       "validacion": "Solo con identidad del workload",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un llamador sin identidad, o con la identidad de otro workload, lee el secreto",
+          "mitigacion": "El gestor entrega cada secreto solo a la identidad de su workload",
+          "parametros": [
+            "Lectura del secreto con identidad del workload"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una indisponibilidad del gestor hace que la aplicación use un valor por defecto en lugar del secreto",
+          "mitigacion": "Fallar cerrado: no arrancar sin el secreto",
+          "parametros": [
+            "Arranque sin valor por defecto"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F03",

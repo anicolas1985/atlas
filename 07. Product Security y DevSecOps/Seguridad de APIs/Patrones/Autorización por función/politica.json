@@ -5,7 +5,7 @@
       "ruta": "gateway.route_catalog",
       "operador": "eq",
       "valor": "explicit_allowlist",
-      "fuente": "OWASP API5:2023"
+      "fuente": "OWASP API9:2023 (inventario), API5:2023"
     },
     {
       "descripcion": "Ruta desconocida responde 404",
@@ -23,26 +23,28 @@
       "descripcion": "Administración separada",
       "ruta": "gateway.admin_separate_gateway",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-5, AC-6"
+      "fuente": "NIST AC-6; API5:2023 (el prefijo no basta)"
     },
     {
       "descripcion": "Denegación por defecto",
       "ruta": "authorization.default_decision",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "NIST AC-3"
+      "fuente": "OWASP API5:2023, NIST AC-3"
     },
     {
       "descripcion": "Roles del contexto verificado",
       "ruta": "authorization.roles_source",
       "operador": "eq",
-      "valor": "verified_token_claims"
+      "valor": "verified_token_claims",
+      "fuente": "hipótesis de laboratorio"
     },
     {
       "descripcion": "No se acepta rol del cuerpo",
       "ruta": "authorization.accept_role_from_request_body",
       "operador": "eq",
-      "valor": false
+      "valor": false,
+      "fuente": "OWASP API3:2023 (Mass Assignment)"
     },
     {
       "descripcion": "Caché de decisiones acotada",
@@ -51,7 +53,8 @@
       "valor": [
         0,
         300
-      ]
+      ],
+      "fuente": "hipótesis de laboratorio"
     },
     {
       "descripcion": "Autenticación reciente para operaciones sensibles",
@@ -61,20 +64,20 @@
         1,
         900
       ],
-      "fuente": "RFC 9470"
+      "fuente": "NIST IA-11, RFC 9470 (sin valor)"
     },
     {
       "descripcion": "Aprobación dual exigida",
       "ruta": "sensitive_operations.require_dual_approval",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-5"
+      "fuente": "NIST AC-5 (parcial)"
     },
     {
       "descripcion": "Límite de flujo sensible definido",
       "ruta": "business_flows.rate_limit_per_user_per_day",
       "operador": "ge",
       "valor": 1,
-      "fuente": "OWASP API6:2023"
+      "fuente": "OWASP API6:2023 (no nombra un límite)"
     },
     {
       "descripcion": "Se bloquea al superar el límite",
@@ -89,13 +92,37 @@
         "authorization_header",
         "access_token",
         "request_body"
-      ]
+      ],
+      "fuente": "Hoja de Logging de OWASP"
     },
     {
       "descripcion": "La telemetría no registra el cuerpo",
       "ruta": "telemetry.fields",
       "operador": "no_contiene",
       "valor": "request_body"
+    },
+    {
+      "descripcion": "Cabeceras de identidad del cliente descartadas",
+      "ruta": "gateway.discard_client_identity_headers",
+      "operador": "es_verdadero",
+      "fuente": "hipótesis de laboratorio"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "telemetry.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "subject",
+        "route",
+        "method",
+        "status",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "NIST AU-3"
     }
   ]
 }

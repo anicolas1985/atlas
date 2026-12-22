@@ -20,6 +20,25 @@
       ]
     },
     {
+      "nombre": "Clave de firma",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Firma solo desde el build autorizado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Clave de firma sin exportación",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
       "nombre": "Registro y verificador de firma",
       "artefactos": [
         {
@@ -31,6 +50,25 @@
         {
           "nombre": "Lista explícita de firmantes",
           "enlace": "Validacion.md#v02"
+        }
+      ]
+    },
+    {
+      "nombre": "Política de firmantes aceptados",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cambio de la lista con segunda aprobación",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -58,8 +96,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-14: Signed Components",
+          "clausula": "CM-14 Signed Components: pide impedir la instalación de componentes «without verification that the component has been digitally signed using a certificate that is recognized and approved by the organization». El control no menciona etiquetas ni digests: exigir la referencia por digest es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verify that statement’s subject matches the digest of the artifact in question.»; la página compara el digest del artefacto con el de la declaración y no habla de etiquetas de imagen; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
@@ -76,8 +119,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "CM-14 Signed Components: la firma debe hacerse con un certificado «recognized and approved by the organization»; el control no pide una lista de firmantes ni dice cómo se administra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Ensuring that the builder identity is one of those in the map of trusted builder id’s to SLSA level.» (la verificación «SHOULD include» este paso); la página habla de la identidad del constructor, no de cada firmante de una imagen; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
@@ -94,8 +142,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7(15) Code Authentication: «Implement cryptographic mechanisms to authenticate the following software or firmware components prior to installation»; el control no nombra la admisión de despliegue ni el digest (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "«Verification by the consumer or otherwise outside of the package registry covers compromise of the registry itself.» (amenaza «G»); sobre dónde verificar dice que las opciones son el ecosistema al subir, el consumidor al descargar o un monitor continuo, que son válidas y que «at least one SHOULD be used»; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
@@ -111,8 +164,13 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
+          "marco": "OWASP Cheat Sheet Series, Logging",
+          "clausula": "«Data to exclude»: «The following should usually not be recorded directly in the logs, but instead should be removed, masked, sanitized, hashed, or encrypted», con access tokens, authentication passwords, database connection strings y encryption keys and other primary secrets entre los datos listados; la hoja dice «usually» y el patrón lo exige siempre; contrastada con el texto fuente de OWASP",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3 Content of Audit Records: define qué debe contener un registro de auditoría; no trata la exclusión de credenciales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,6 +180,77 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Firma solo desde el build autorizado",
+      "valor": "identidad del build",
+      "componente": "Clave de firma",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14 Signed Components: la firma debe hacerse con un certificado «recognized and approved by the organization»; el control no dice qué identidad puede pedir la firma ni cómo se restringe (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la operación de firma solo acepta la identidad del build autorizado; cualquier otro llamador se rechaza y queda registrado",
+      "riesgo_laxo": "Un trabajo no autorizado obtiene una firma válida para un digest que no produjo el build.",
+      "riesgo_estricto": "Un build nuevo o una reconstrucción de emergencia no puede firmar hasta que se registre su identidad."
+    },
+    {
+      "nombre": "Clave de firma sin exportación",
+      "valor": "no exportable",
+      "componente": "Clave de firma",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7(6) Cryptographic Protection, guía: los mecanismos criptográficos de integridad incluyen firmas digitales y hashes firmados con criptografía asimétrica, «protecting the confidentiality of the key used to generate the hash»; el control no exige que la clave sea no exportable (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "sobre la amenaza «E»: SLSA Build L3 «requires protection against compromise of the build process and provenance generation by an external adversary, such as persistence between builds or theft of the provenance signing key»; trata la clave de firma de la procedencia, no la de la imagen; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el KMS solo ofrece la operación de firma; la clave no se exporta ni se usa fuera de él",
+      "riesgo_laxo": "Quien obtiene la clave firma cualquier artefacto desde cualquier lugar y la verificación lo acepta.",
+      "riesgo_estricto": "Sin exportación, migrar de proveedor de KMS obliga a una clave nueva y a volver a firmar."
+    },
+    {
+      "nombre": "Cambio de la lista con segunda aprobación",
+      "valor": "dos partes",
+      "componente": "Política de firmantes aceptados",
+      "fundamento": [
+        {
+          "marco": "SLSA v1.2, Build: Verifying artifacts",
+          "clausula": "sobre las expectativas definidas por el productor: «there SHOULD be some protection against an adversary unilaterally modifying them. For example, modifications might require two-party control, or consumers might have to accept each policy change»; es un ejemplo, no una exigencia, y el valor «dos partes» es criterio del patrón; contrastada con el texto de la especificación",
+          "enlace": "https://slsa.dev/spec/v1.2/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "un cambio en la lista de firmantes aceptados no entra en vigor hasta que lo apruebe una persona distinta de quien lo propuso",
+      "riesgo_laxo": "Una sola identidad comprometida agrega su propio firmante y todo lo que firme se admite.",
+      "riesgo_estricto": "Incorporar un equipo nuevo o retirar un firmante comprometido se demora hasta la segunda aprobación."
+    },
+    {
+      "nombre": "Denegar por defecto",
+      "valor": "denegar",
+      "componente": "Política de firmantes aceptados",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "si el firmante no figura en la lista o la política no responde, la admisión rechaza y registra el motivo; nunca admite por omisión",
+      "riesgo_laxo": "Una caída o un vacío de la política hace que la admisión admita artefactos sin verificar.",
+      "riesgo_estricto": "Una caída de la política detiene todos los despliegues; se cubre con alta disponibilidad de la política."
     }
   ]
 }

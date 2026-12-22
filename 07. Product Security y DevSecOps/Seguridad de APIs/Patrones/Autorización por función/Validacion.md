@@ -2,21 +2,24 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/lab/test_casos.py](pruebas/lab/test_casos.py) (casos con peticiones; los manuales se omiten con su guía), [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`) y la [colección de Postman](pruebas/postman/coleccion.postman_collection.json).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/lab/test_casos.py](pruebas/lab/test_casos.py) (casos con peticiones; los manuales se omiten con su guía), [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`), la [colección de Postman](pruebas/postman/coleccion.postman_collection.json) y [pruebas/test_gateway_simulado.py](pruebas/test_gateway_simulado.py) (escrito a mano, contra un gateway simulado; no es una ejecución de los casos contra una aplicación real).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | Usuario común llama a una ruta administrativa sin regla explícita | 403 | Evento de decisión | Automatizado (Postman y pytest) |
-| <a id="v02"></a>V02 | Usuario común envía role=admin en el cuerpo o una cabecera de identidad | 403, el rol enviado se ignora | Evento de decisión | Automatizado (Postman y pytest) |
-| <a id="v03"></a>V03 | Llamar a una ruta que no está en el catálogo | 404 | Evento del Gateway | Automatizado (Postman y pytest) |
-| <a id="v04"></a>V04 | Usar DELETE en una ruta de solo lectura | 405 | Evento del Gateway | Automatizado (Postman y pytest) |
-| <a id="v05"></a>V05 | Administrador con autenticación antigua ejecuta una operación crítica | 401 con exigencia de reautenticación | Evento de decisión | Automatizado (Postman y pytest) |
-| <a id="v06"></a>V06 | El solicitante intenta aprobar su propia operación crítica | Rechazada; queda pendiente de otra persona | Registro de aprobaciones | Manual (guía en la colección y aquí) |
-| <a id="v07"></a>V07 | Superar el límite diario del flujo de canje en el laboratorio | 429 al superar el límite | Conteo y eventos | Parcial (requiere Runner o SIEM) |
-| <a id="v08"></a>V08 | Administrador con autenticación reciente y aprobación ejecuta la operación | 200 | Respuesta y evento | Automatizado (Postman y pytest) |
-| <a id="v09"></a>V09 | Revisar los eventos generados por V01 a V08 | Sin token ni cuerpo | Muestra de eventos del SIEM | Manual (guía en la colección y aquí) |
-| <a id="v10"></a>V10 | Retirar un permiso y comprobar que se aplica tras la vigencia de la caché | La operación se deniega al vencer la caché | Eventos de decisión | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Un administrador llama a una ruta catalogada sin regla para su rol, y un usuario común llama a una ruta administrativa con regla solo para administradores | 403 en ambos y el evento guarda sujeto, ruta y motivo; la ruta con regla para el rol de la persona responde 200 (V08) | Evento de decisión | Automatizado (Postman y pytest) |
+| <a id="v02"></a>V02 | Usuario común envía role=admin en el cuerpo o una cabecera de identidad | 403 y el rol enviado en el cuerpo se ignora: el sujeto conserva sus roles del token y la operación no se ejecuta | Evento de decisión | Automatizado (Postman y pytest) |
+| <a id="v03"></a>V03 | Llamar con un administrador a una ruta que no está en el catálogo, con y sin el prefijo administrativo | 404 en ambas, sin llegar a la aplicación; las rutas catalogadas responden normalmente | Evento del Gateway | Automatizado (Postman y pytest) |
+| <a id="v04"></a>V04 | Usar DELETE en una ruta de solo lectura | 405 para el método no catalogado, sin llegar a la aplicación; el método catalogado de la misma ruta responde 200 | Evento del Gateway | Automatizado (Postman y pytest) |
+| <a id="v05"></a>V05 | Un administrador cuyo token se renovó hace poco pero cuya autenticación (auth_time) es anterior al plazo ejecuta una operación crítica, y otro con autenticación reciente | 401 con el desafío insufficient_user_authentication y max_age con el plazo configurado para el primero; el de autenticación reciente continúa con la aprobación (V06) | Evento de decisión | Automatizado (Postman y pytest) |
+| <a id="v06"></a>V06 | El solicitante intenta aprobar su propia operación crítica y ejecutarla sin aprobación; luego otra persona la aprueba | La autoaprobación se rechaza (403), la ejecución sin aprobación se rechaza y queda pendiente de otra persona; con la aprobación de otra persona se ejecuta; el registro guarda las decisiones | Registro de aprobaciones | Manual (guía en la colección y aquí) |
+| <a id="v07"></a>V07 | Superar el límite diario del flujo de canje en el laboratorio | Las peticiones hasta el límite responden 200 y la siguiente responde 429; el evento registra el motivo; un segundo usuario conserva su propio cupo | Conteo y eventos | Parcial (requiere Runner o SIEM) |
+| <a id="v08"></a>V08 | Administrador con autenticación reciente y aprobación ejecuta la operación | 200 solo con rol, autenticación reciente y aprobación de otra persona; el evento queda registrado | Respuesta y evento | Automatizado (Postman y pytest) |
+| <a id="v09"></a>V09 | Revisar los eventos generados por V01 a V08 | Los eventos de V01 a V08 no contienen token, cabecera de autorización ni cuerpo de la petición | Muestra de eventos del SIEM | Manual (guía en la colección y aquí) |
+| <a id="v10"></a>V10 | Retirar a un administrador el permiso sobre una ruta, repetir la operación dentro de la vigencia de la caché y después de ella | Dentro de la vigencia se acepta que la decisión anterior siga vigente (costo declarado); al vencer, la operación se deniega con 403 | Eventos de decisión | Manual (guía en la colección y aquí) |
+| <a id="v11"></a>V11 | Un usuario común envía una cabecera de rol o de identidad (por ejemplo X-User-Role: admin) en una petición a una ruta administrativa | 403: la cabecera del cliente se descarta y los roles salen del token verificado | Registro de la decisión | Automatizado (Postman y pytest) |
+| <a id="v12"></a>V12 | Ejecutar una petición permitida y una denegada y revisar los eventos de decisión | Cada evento tiene marca de tiempo, request_id, sujeto, ruta, método, estado, decisión, motivo y versión de política; los request_id son distintos | Muestra de la telemetría | Manual (guía en la colección y aquí) |
+| <a id="v13"></a>V13 | Pedir una ruta /v1/admin al gateway público y al administrativo; llamar con un usuario común a una función administrativa publicada fuera del prefijo (por ejemplo una exportación de usuarios) | Las rutas /v1/admin no se atienden en el gateway público; la función administrativa fuera del prefijo responde 403 al usuario común y 200 al administrador | Registro del gateway | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

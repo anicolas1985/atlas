@@ -66,7 +66,18 @@
       "campos": "dfd_ref, límites",
       "validacion": "Se exige el DFD con límites de confianza",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El diagrama de la propuesta omite al destinatario externo o un límite y la revisión parte de un modelo incompleto",
+          "mitigacion": "Sin diagrama con límites no se abre la revisión y el arquitecto lo compara con el cambio",
+          "parametros": [
+            "DFD con límites en la propuesta"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -96,6 +107,15 @@
             "Evidencia de diseño"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La revisión se abre y aprueba el flujo sin comprobar al destinatario, el propósito, la autenticación ni la minimización",
+          "mitigacion": "La decisión registra una respuesta para cada criterio",
+          "parametros": [
+            "Criterios de la revisión del destino"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -110,7 +130,18 @@
       "campos": "data_class",
       "validacion": "La clasificación la define el dueño de los datos",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un dato sensible se declara con una clase menor y no dispara la revisión",
+          "mitigacion": "La clase la confirma el dueño del dato y los cambios de clase se registran",
+          "parametros": [
+            "Clasificación confirmada por el dueño del dato"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -122,7 +153,18 @@
       "campos": "riesgo, tratamiento",
       "validacion": "Solo la autoridad acepta",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien sin autoridad acepta el riesgo residual de un cambio",
+          "mitigacion": "Solo la autoridad designada acepta y deja su identidad, fecha y motivo",
+          "parametros": [
+            "Aceptación del riesgo residual por la autoridad"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",

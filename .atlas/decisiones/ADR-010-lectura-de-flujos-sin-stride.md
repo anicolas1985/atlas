@@ -1,6 +1,6 @@
 # ADR-010 · Lectura de flujos «sin análisis STRIDE» en la medición
 
-**Estado** — Propuesto para revisión.
+**Estado** — Aprobado (2026-12-22).
 
 ## Contexto
 
@@ -21,7 +21,8 @@
 
 ## Consecuencias
 
-- Línea base: en `main` ningún patrón declara `sin_stride`, así que el ranking y los totales de [ranking.md](evidencia/ranking.md) no cambian (247 flujos sin STRIDE). `brechas.json` se regeneró y solo agrega la clave `flujos_sin_stride_declarados` (0 en los 94 patrones). Los valores cambiarán cuando se fusione el dominio 07: sus flujos declarados dejarán de contarse como brecha.
+- Línea base, antes de fusionar el dominio 07: 94 patrones, 247 flujos sin STRIDE, `flujos_sin_stride_declarados` en 0 y puntaje total 1843,5 (instantánea previa de [brechas.json](evidencia/brechas.json), ver [ranking.md](evidencia/ranking.md)).
+- Línea base, con el dominio 07 en `main` (d4fe61a): 214 flujos sin STRIDE, 5 flujos declarados con razón en `sin_stride` (3 patrones: validación en servidor y consultas parametrizadas, firma y verificación por digest, DFD y amenazas por límite de confianza) y puntaje total 1641,5. La baja de 33 flujos sin STRIDE se compone de 5 flujos declarados y del resto por filas STRIDE que el dominio 07 sí aporta. `brechas.json` se regeneró con `--brechas`.
 - El puntaje (`PESOS`) no cambia.
 
 Ver también: [ADR-003](ADR-003-flujos-sin-stride.md), [Estándar de profundidad](../visual/Estandar-de-profundidad.md), [índice](README.md).

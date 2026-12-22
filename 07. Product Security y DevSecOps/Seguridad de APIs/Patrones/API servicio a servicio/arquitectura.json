@@ -129,6 +129,15 @@
             "Scopes por cliente"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una client_assertion capturada se reutiliza para obtener otro token",
+          "mitigacion": "Assertion de un solo uso (jti), con vencimiento y audiencia del servidor de autorización",
+          "parametros": [
+            "Autenticación del cliente"
+          ],
+          "caso": "V05"
         }
       ]
     },
@@ -209,6 +218,16 @@
             "Algoritmos permitidos"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El Gateway acepta una clave que no pertenece al emisor, o una ya retirada, para validar un token",
+          "mitigacion": "JWKS preconfigurado, kid desconocido rechazado y caché acotada",
+          "parametros": [
+            "Clave JWKS desconocida",
+            "Caché del JWKS"
+          ],
+          "caso": "V13"
         }
       ]
     },
@@ -242,6 +261,24 @@
             "Audiencia del token"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El recurso acepta una cabecera de identidad forjada o una conexión que evita al Gateway",
+          "mitigacion": "Identidad solo del token validado o del canal autenticado con el Gateway",
+          "parametros": [
+            "Identidad propagada solo por el Gateway"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una ruta o acción sin regla de autorización se permite",
+          "mitigacion": "Decisión por defecto: denegar",
+          "parametros": [
+            "Decisión por defecto"
+          ],
+          "caso": "V12"
         }
       ]
     },

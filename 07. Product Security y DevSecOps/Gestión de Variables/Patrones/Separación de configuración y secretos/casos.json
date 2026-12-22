@@ -54,8 +54,8 @@
     {
       "id": "V04",
       "titulo": "Secreto por referencia",
-      "preparacion": "Revisar la configuración inyectada",
-      "criterio": "Solo hay referencias",
+      "preparacion": "Revisar la configuración inyectada y el entorno de ejecución del workload",
+      "criterio": "Solo hay referencias; ningún valor de secreto viaja con la configuración",
       "evidencia": "Configuración inyectada",
       "modo": "manual",
       "parametros": [
@@ -64,7 +64,8 @@
       "peticiones": [],
       "pasos_manuales": [
         "Inspeccionar la configuración inyectada en el entorno de laboratorio.",
-        "Esperado: contiene referencias; los valores se obtienen aparte."
+        "Buscar el valor de un secreto sintético en la configuración inyectada, en las variables de entorno del proceso y en los volcados de diagnóstico de laboratorio.",
+        "Esperado: contiene referencias; el valor se obtiene aparte y no aparece en ninguno de esos lugares."
       ]
     },
     {
@@ -81,6 +82,78 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Tipos de secreto y escaneo omitido",
+      "preparacion": "Subir al repositorio de laboratorio un valor sintético de cada tipo (clave privada, clave de API, contraseña, cadena de conexión, token) y un cambio que intenta omitir el escaneo",
+      "criterio": "El escaneo falla en cada tipo y un cambio sin escaneo no se puede integrar",
+      "evidencia": "Registro del pipeline y de la protección de rama",
+      "modo": "manual",
+      "parametros": [
+        "Escaneo antes de integrar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Subir, en cambios separados, una clave privada, una clave de API, una contraseña, una cadena de conexión y un token, todos sintéticos.",
+        "Esperado: el escaneo falla en cada cambio y no se integra.",
+        "Intentar integrar un cambio desde una rama de laboratorio sin que corra el escaneo (por ejemplo, retirando el paso).",
+        "Esperado: la protección de la rama no permite integrarlo."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Pipeline que pide el valor",
+      "preparacion": "Con la identidad del pipeline de laboratorio, resolver la referencia de un secreto sintético y pedir su valor",
+      "criterio": "La referencia se resuelve y el valor se rechaza; el valor no aparece en el registro del pipeline",
+      "evidencia": "Registro del gestor y del pipeline",
+      "modo": "manual",
+      "parametros": [
+        "Pipeline sin lectura del valor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la identidad del pipeline de laboratorio, resolver la referencia de un secreto sintético.",
+        "Con la misma identidad, pedir el valor del secreto.",
+        "Esperado: la referencia se resuelve y la lectura del valor se rechaza.",
+        "Buscar el valor sintético en el registro y las cachés del pipeline.",
+        "Esperado: no aparece."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Lectura con otra identidad",
+      "preparacion": "Pedir un secreto sintético sin identidad y con la identidad de otro workload de laboratorio",
+      "criterio": "Ambas peticiones se rechazan; solo el workload dueño lo lee",
+      "evidencia": "Registro del gestor",
+      "modo": "manual",
+      "parametros": [
+        "Lectura del secreto con identidad del workload"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un secreto sintético sin identidad.",
+        "Pedirlo con la identidad de otro workload de laboratorio.",
+        "Pedirlo con la identidad del workload dueño.",
+        "Esperado: las dos primeras se rechazan y la tercera tiene éxito."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Gestor de secretos no disponible",
+      "preparacion": "Impedir en el laboratorio el acceso al gestor de secretos y arrancar la aplicación",
+      "criterio": "La aplicación no arranca, no usa un valor por defecto y el error no incluye valores",
+      "evidencia": "Registro de la aplicación",
+      "modo": "manual",
+      "parametros": [
+        "Arranque sin valor por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Bloquear en el laboratorio el acceso del workload al gestor de secretos.",
+        "Arrancar la aplicación de laboratorio.",
+        "Esperado: reintenta con límite y no arranca; no usa un valor por defecto ni vacío; el error no contiene valores."
       ]
     }
   ]

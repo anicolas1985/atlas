@@ -5,20 +5,86 @@
       "ruta": "provenance.builder_allowlist",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "SA-10"
+      "fuente": "SLSA verificación, paso 1"
     },
     {
       "descripcion": "Procedencia obligatoria",
       "ruta": "provenance.required",
       "operador": "es_verdadero",
-      "fuente": "SA-10"
+      "fuente": "SR-4, SLSA"
     },
     {
       "descripcion": "Coincidencia de digest",
       "ruta": "provenance.digest_match",
       "operador": "eq",
       "valor": "required",
-      "fuente": "SI-7"
+      "fuente": "SLSA verificación, paso 1; SI-7"
+    },
+    {
+      "descripcion": "Firma de la procedencia verificada",
+      "ruta": "provenance.signature",
+      "operador": "eq",
+      "valor": "verified",
+      "fuente": "SLSA verificación, paso 1"
+    },
+    {
+      "descripcion": "Clave de firma fuera del alcance del build",
+      "ruta": "provenance.signing_key_access",
+      "operador": "eq",
+      "valor": "build-service-only",
+      "fuente": "SLSA L3, Provenance is Unforgeable"
+    },
+    {
+      "descripcion": "Repositorio fuente esperado",
+      "ruta": "provenance.source_repo",
+      "operador": "eq",
+      "valor": "canonical",
+      "fuente": "SLSA verificación, paso 2"
+    },
+    {
+      "descripcion": "Parámetros externos no reconocidos",
+      "ruta": "provenance.unrecognized_parameters",
+      "operador": "eq",
+      "valor": "reject",
+      "fuente": "SLSA verificación, pasos 1 y 2"
+    },
+    {
+      "descripcion": "Expectativas con control de dos partes",
+      "ruta": "provenance.expectations_change",
+      "operador": "eq",
+      "valor": "two-party",
+      "fuente": "SLSA, Forming Expectations"
+    },
+    {
+      "descripcion": "Declaración conservada con la decisión",
+      "ruta": "deploy.decision_record",
+      "operador": "contiene_todos",
+      "valor": [
+        "artifact_digest",
+        "provenance_ref"
+      ],
+      "fuente": "SR-4"
+    },
+    {
+      "descripcion": "Detalle de error al origen",
+      "ruta": "responses.detail_to_origin",
+      "operador": "eq",
+      "valor": "generic",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos mínimos del registro",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -27,13 +93,15 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "OWASP Logging"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
-      "valor": "credentials"
+      "valor": "credentials",
+      "fuente": "OWASP Logging"
     }
   ]
 }

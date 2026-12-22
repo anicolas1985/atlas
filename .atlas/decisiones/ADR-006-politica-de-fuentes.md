@@ -1,6 +1,6 @@
 # ADR-006 · Política de fuentes
 
-**Estado** — Propuesto para revisión. No agrega ninguna fuente por sí mismo.
+**Estado** — Aprobado (2026-12-22). No agrega ninguna fuente por sí mismo.
 
 ## Contexto
 

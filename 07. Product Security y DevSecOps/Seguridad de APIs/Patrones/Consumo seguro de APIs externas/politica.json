@@ -7,15 +7,16 @@
       "valor": [
         "https"
       ],
-      "fuente": "OWASP API7:2023"
+      "fuente": "OWASP API7:2023, API10:2023"
     },
     {
       "descripcion": "Lista de hosts permitidos definida",
       "ruta": "outbound.allowed_hosts",
-      "operador": "no_vacio"
+      "operador": "no_vacio",
+      "fuente": "OWASP API7:2023, hoja de SSRF"
     },
     {
-      "descripcion": "Rangos privados y de metadatos bloqueados",
+      "descripcion": "Rangos privados, de enlace local y de metadatos bloqueados, también en IPv6",
       "ruta": "outbound.blocked_ranges",
       "operador": "contiene_todos",
       "valor": [
@@ -23,20 +24,31 @@
         "172.16.0.0/12",
         "192.168.0.0/16",
         "127.0.0.0/8",
-        "169.254.0.0/16"
+        "169.254.0.0/16",
+        "0.0.0.0/8",
+        "224.0.0.0/4",
+        "::1/128",
+        "fc00::/7",
+        "fe80::/10",
+        "ff00::/8",
+        "::ffff:0:0/96",
+        "64:ff9b::/96",
+        "64:ff9b:1::/48"
       ],
-      "fuente": "RFC 1918"
+      "fuente": "Hoja de SSRF de OWASP (deny-list mínima), RFC 1918"
     },
     {
       "descripcion": "IP fijada",
       "ruta": "outbound.pin_resolved_ip",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "Hoja de SSRF de OWASP"
     },
     {
       "descripcion": "Sin redirecciones",
       "ruta": "outbound.follow_redirects",
       "operador": "eq",
-      "valor": false
+      "valor": false,
+      "fuente": "OWASP API7:2023, API10:2023"
     },
     {
       "descripcion": "Timeout acotado",
@@ -45,7 +57,8 @@
       "valor": [
         100,
         10000
-      ]
+      ],
+      "fuente": "OWASP API10:2023 (sin valores)"
     },
     {
       "descripcion": "Tamaño de respuesta acotado",
@@ -54,13 +67,14 @@
       "valor": [
         1,
         10485760
-      ]
+      ],
+      "fuente": "OWASP API10:2023 (sin valores)"
     },
     {
       "descripcion": "Salida solo por proxy",
       "ruta": "outbound.egress_via_proxy",
       "operador": "es_verdadero",
-      "fuente": "NIST SC-7"
+      "fuente": "NIST SC-7, SC-7(5)"
     },
     {
       "descripcion": "Respuesta validada contra esquema",
@@ -77,7 +91,8 @@
       "descripcion": "Credenciales en un almacén de secretos",
       "ruta": "credentials.storage",
       "operador": "eq",
-      "valor": "secret_manager"
+      "valor": "secret_manager",
+      "fuente": "NIST IA-5(7), hoja de gestión de secretos de OWASP"
     },
     {
       "descripcion": "Rotación de credenciales definida",
@@ -96,13 +111,29 @@
         "authorization_header",
         "access_token",
         "response_body"
-      ]
+      ],
+      "fuente": "Hoja de Logging de OWASP"
     },
     {
       "descripcion": "La telemetría no registra el cuerpo",
       "ruta": "telemetry.fields",
       "operador": "no_contiene",
       "valor": "response_body"
+    },
+    {
+      "descripcion": "Campos del evento de salida",
+      "ruta": "telemetry.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "destination_host",
+        "status",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "NIST AU-3"
     }
   ]
 }

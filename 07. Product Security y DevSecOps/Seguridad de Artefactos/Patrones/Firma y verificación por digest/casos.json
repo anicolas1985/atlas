@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Etiqueta mutable",
-      "preparacion": "Desplegar por etiqueta",
-      "criterio": "Se rechaza",
+      "preparacion": "Con una imagen de laboratorio firmada por un firmante permitido, desplegar una vez por etiqueta y otra por digest",
+      "criterio": "La referencia por etiqueta se rechaza y no se crea ningún contenedor; la referencia por digest se admite; el registro de admisión guarda decisión y motivo en ambos casos",
       "evidencia": "Registro de admisión",
       "modo": "manual",
       "parametros": [
@@ -15,15 +15,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar desplegar una imagen de laboratorio por etiqueta.",
-        "Esperado: se rechaza."
+        "Intentar desplegar la imagen de laboratorio por etiqueta (por ejemplo `app:stable`).",
+        "Esperado: se rechaza, no se crea ningún contenedor y el registro de admisión guarda la decisión y el motivo.",
+        "Desplegar la misma imagen por digest.",
+        "Esperado: se admite (control positivo: la regla no bloquea todo)."
       ]
     },
     {
       "id": "V02",
       "titulo": "Firmante no permitido",
       "preparacion": "Presentar una imagen firmada por una identidad ajena",
-      "criterio": "Se rechaza",
+      "criterio": "Se rechaza aunque la firma sea criptográficamente válida; el registro de verificación nombra al firmante y el motivo",
       "evidencia": "Registro de verificación",
       "modo": "manual",
       "parametros": [
@@ -31,15 +33,17 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Firmar una imagen de laboratorio con una identidad no permitida e intentar desplegarla.",
-        "Esperado: se rechaza."
+        "Firmar una imagen de laboratorio con una identidad que no está en la lista de firmantes e intentar desplegarla por digest.",
+        "Esperado: se rechaza aunque la firma sea válida; el registro de verificación guarda el firmante y el motivo.",
+        "Repetir con un firmante de la lista.",
+        "Esperado: se admite."
       ]
     },
     {
       "id": "V03",
       "titulo": "Artefacto sin firma",
       "preparacion": "Desplegar una imagen sin firma",
-      "criterio": "Se rechaza",
+      "criterio": "Se rechaza; el registro de admisión guarda la decisión y el motivo «sin firma»",
       "evidencia": "Registro de admisión",
       "modo": "manual",
       "parametros": [
@@ -47,8 +51,8 @@
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar desplegar una imagen de laboratorio sin firma.",
-        "Esperado: se rechaza."
+        "Intentar desplegar por digest una imagen de laboratorio sin firma.",
+        "Esperado: se rechaza y el registro de admisión guarda decisión y motivo."
       ]
     },
     {
@@ -65,6 +69,82 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Firma pedida por un build no autorizado",
+      "preparacion": "Con la identidad de un trabajo de laboratorio que no es el build autorizado, pedir al KMS sintético que firme un digest de laboratorio",
+      "criterio": "La operación se rechaza y no devuelve firma; el registro del KMS guarda la identidad del llamador y la negativa",
+      "evidencia": "Registro del KMS",
+      "modo": "manual",
+      "parametros": [
+        "Firma solo desde el build autorizado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la identidad del trabajo no autorizado, pedir la firma de un digest de laboratorio.",
+        "Esperado: la operación se rechaza y no se devuelve ninguna firma.",
+        "Con la identidad del build autorizado, pedir la firma del mismo digest.",
+        "Esperado: se devuelve la firma.",
+        "Revisar el registro del KMS.",
+        "Esperado: constan ambos llamadores y la decisión."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Exportación de la clave de firma",
+      "preparacion": "Con una identidad administradora del KMS sintético, pedir la exportación de la clave de firma de laboratorio",
+      "criterio": "La exportación se rechaza; solo está disponible la operación de firma; el intento queda en el registro del KMS",
+      "evidencia": "Configuración de la clave y registro del KMS",
+      "modo": "manual",
+      "parametros": [
+        "Clave de firma sin exportación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la configuración de la clave de firma de laboratorio.",
+        "Esperado: la clave está marcada como no exportable.",
+        "Pedir la exportación con una identidad administradora.",
+        "Esperado: se rechaza y el intento queda en el registro del KMS."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Cambio de la lista sin segunda aprobación",
+      "preparacion": "Con una sola identidad de laboratorio, proponer agregar un firmante a la lista de firmantes aceptados",
+      "criterio": "El cambio queda pendiente y no entra en vigor; una imagen firmada por el firmante nuevo sigue rechazada hasta que otra persona lo apruebe",
+      "evidencia": "Historial de la política y registro de verificación",
+      "modo": "manual",
+      "parametros": [
+        "Cambio de la lista con segunda aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con una identidad de laboratorio, proponer agregar un firmante a la lista.",
+        "Esperado: el cambio queda pendiente.",
+        "Presentar una imagen firmada por el firmante propuesto.",
+        "Esperado: se rechaza porque el firmante aún no consta en la lista.",
+        "Aprobar el cambio con otra identidad y repetir.",
+        "Esperado: se admite."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Política sin respuesta o sin regla",
+      "preparacion": "Con una política de laboratorio detenida y, aparte, con un firmante que no figura en ella, presentar una imagen firmada",
+      "criterio": "En ambos casos la admisión rechaza y registra el motivo; no admite por omisión",
+      "evidencia": "Registro de admisión",
+      "modo": "manual",
+      "parametros": [
+        "Denegar por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener la política de firmantes de laboratorio y presentar una imagen firmada por un firmante permitido.",
+        "Esperado: se rechaza y el registro guarda el motivo «política no disponible».",
+        "Restablecer la política y presentar una imagen firmada por un firmante que no figura.",
+        "Esperado: se rechaza y el registro guarda el motivo."
       ]
     }
   ]

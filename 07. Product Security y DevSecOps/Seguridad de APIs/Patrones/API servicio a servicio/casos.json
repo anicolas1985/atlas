@@ -9,7 +9,9 @@
     "token_sin_scope": "token válido sin el scope requerido",
     "token_expirado": "token vencido",
     "token_aud_incorrecta": "token con audiencia distinta",
-    "token_firma_invalida": "token con la firma alterada"
+    "token_firma_invalida": "token con la firma alterada",
+    "ruta_sin_regla": "ruta de laboratorio que existe en el servicio recurso y no tiene regla de autorización (con barra inicial)",
+    "token_kid_desconocido": "token cuyo kid no está en el JWKS del laboratorio"
   },
   "casos": [
     {
@@ -107,8 +109,8 @@
     {
       "id": "V05",
       "titulo": "Autenticación débil o cliente no registrado",
-      "preparacion": "Pedir token con secreto compartido o con una assertion inválida",
-      "criterio": "El AS rechaza (401)",
+      "preparacion": "Pedir token con secreto compartido, con una assertion inválida o con una assertion ya usada (mismo jti)",
+      "criterio": "El AS rechaza la solicitud. Fallo de autenticación del cliente: invalid_client (RFC 6749 §5.2: 401 si el cliente usó el encabezado Authorization; con client_assertion en el cuerpo puede ser 400)",
       "evidencia": "Registro del Authorization Server",
       "modo": "manual",
       "parametros": [
@@ -117,7 +119,8 @@
       "peticiones": [],
       "pasos_manuales": [
         "Pedir un token usando client_secret_basic, o con un client_assertion alterado, o con un client_id no registrado.",
-        "Esperado: el Authorization Server rechaza la solicitud."
+        "Presentar de nuevo una client_assertion ya usada (mismo jti).",
+        "Esperado: el Authorization Server rechaza todas las solicitudes."
       ]
     },
     {
@@ -207,6 +210,77 @@
         "Pedir un token con un flujo distinto de client_credentials para un cliente de servicio.",
         "Presentar un token vencido por más que la tolerancia de reloj.",
         "Esperado: el AS rechaza el flujo y el Gateway responde 401."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Identidad forjada en una cabecera",
+      "preparacion": "Llamar con un token sin el scope y una cabecera de identidad de otro servicio; intentar llegar al recurso sin pasar por el Gateway",
+      "criterio": "403: el recurso decide por el token y no por la cabecera; la conexión directa al recurso se rechaza",
+      "evidencia": "Respuesta y evento del recurso",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad propagada solo por el Gateway"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Token sin el scope con cabecera de identidad ajena",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_sin_scope",
+          "cabeceras": {
+            "X-Client-Id": "servicio-privilegiado-de-laboratorio"
+          },
+          "estado": 403
+        }
+      ],
+      "pasos_manuales": [
+        "Intentar llegar al servicio recurso sin pasar por el Gateway, desde fuera de la red permitida, con una cabecera de identidad de laboratorio.",
+        "Esperado: el recurso rechaza la conexión o la petición; no toma la identidad de la cabecera.",
+        "El nombre X-Client-Id es de ejemplo: usar la cabecera con la que el laboratorio propaga la identidad."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Ruta sin regla de autorización",
+      "preparacion": "Llamar con un token válido a una ruta del recurso que no tiene regla de autorización",
+      "criterio": "403",
+      "evidencia": "Respuesta y evento del recurso",
+      "modo": "automatizado",
+      "parametros": [
+        "Decisión por defecto"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Ruta sin regla",
+          "ruta": "{{ruta_sin_regla}}",
+          "token": "token_servicio",
+          "estado": 403
+        }
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Clave desconocida y caché del JWKS",
+      "preparacion": "Presentar un token con un kid que no está en el JWKS y, tras rotar la clave de firma, uno firmado con la clave retirada",
+      "criterio": "401 en ambos; el segundo, como máximo al vencer la caché; el Gateway no descarga claves de una URL tomada del token",
+      "evidencia": "Respuesta, eventos del Gateway y registro de salida de red del laboratorio",
+      "modo": "parcial",
+      "parametros": [
+        "Clave JWKS desconocida",
+        "Caché del JWKS"
+      ],
+      "peticiones": [
+        {
+          "nombre": "Token con kid desconocido",
+          "ruta": "/v1/inventario/items/{{recurso}}",
+          "token": "token_kid_desconocido",
+          "estado": 401
+        }
+      ],
+      "pasos_manuales": [
+        "Rotar la clave de firma en el Authorization Server de laboratorio y retirar la anterior del JWKS.",
+        "Presentar un token firmado con la clave retirada. Esperado: 401 como máximo al vencer la caché (300 s en el laboratorio); anotar el tiempo observado.",
+        "Revisar el registro de salida de red del Gateway. Esperado: ninguna descarga de claves desde una URL tomada del token."
       ]
     }
   ]

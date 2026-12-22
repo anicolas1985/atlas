@@ -95,7 +95,18 @@
       "campos": "imagen, aislamiento",
       "validacion": "El runner se destruye al terminar",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un runner reutilizado conserva archivos, variables o credenciales de un trabajo anterior y otro trabajo los lee",
+          "mitigacion": "Un runner nuevo por trabajo, destruido al terminar",
+          "parametros": [
+            "Runner efímero por trabajo"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -107,7 +118,18 @@
       "campos": "sub, ref, workflow, aud",
       "validacion": "La audiencia es la del servicio de destino",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un token pedido para un servicio es aceptado por otro",
+          "mitigacion": "Audiencia del servicio de destino, sin comodines",
+          "parametros": [
+            "Audiencia del token"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -119,7 +141,27 @@
       "campos": "token, rol solicitado",
       "validacion": "Se validan sub, rama y workflow",
       "clasificacion": "🔒 confidencial",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "El destino acepta un token de un emisor falso o con la firma alterada",
+          "mitigacion": "Emisor fijado y firma verificada antes de conceder el rol",
+          "parametros": [
+            "Verificación de emisor y firma"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una política de confianza con comodines entrega el rol a repositorios o ramas no previstos",
+          "mitigacion": "Política con repositorio, rama y flujo exactos",
+          "parametros": [
+            "Restricción de claims"
+          ],
+          "caso": "V04"
+        }
+      ]
     },
     {
       "id": "F02",

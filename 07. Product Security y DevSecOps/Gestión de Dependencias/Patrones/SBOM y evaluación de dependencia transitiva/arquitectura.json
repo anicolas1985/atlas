@@ -70,7 +70,19 @@
       "campos": "nombre, versión, hash",
       "validacion": "Se verifica el hash contra el lockfile",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un paquete del registro se altera o se publica de nuevo con la misma versión",
+          "mitigacion": "Hash del archivo de bloqueo verificado antes de instalar",
+          "parametros": [
+            "Huella verificada en la instalación",
+            "Archivo de bloqueo obligatorio"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -114,7 +126,18 @@
       "campos": "componentes, versiones, firma",
       "validacion": "El SBOM se firma y se asocia al artefacto",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El SBOM se altera o no corresponde al artefacto que describe",
+          "mitigacion": "SBOM firmado y vinculado al artefacto",
+          "parametros": [
+            "SBOM firmado y asociado al artefacto"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -127,7 +150,18 @@
       "campos": "cve, explotación conocida",
       "validacion": "Se usa la versión vigente de la base",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una base de vulnerabilidades desactualizada hace que un componente vulnerable salga sin hallazgos",
+          "mitigacion": "Base actualizada antes de evaluar; resultado no concluyente si es antigua",
+          "parametros": [
+            "Vigencia de la base de vulnerabilidades"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -150,13 +184,13 @@
           "caso": "V03"
         },
         {
-          "categoria": "D",
+          "categoria": "E",
           "amenaza": "Un hallazgo sin contexto se descarta",
           "mitigacion": "Decidir con alcanzabilidad; desconocido se trata con cautela",
           "parametros": [
-            "Alcance del inventario"
+            "Tratamiento de lo desconocido"
           ],
-          "caso": "V03"
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -171,7 +205,18 @@
       "campos": "cve, componente, vencimiento",
       "validacion": "Una excepción vencida bloquea",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción vencida o sin dueño sigue permitiendo el paso de una vulnerabilidad",
+          "mitigacion": "Excepción con dueño y vencimiento; el gate bloquea al vencer",
+          "parametros": [
+            "Vencimiento de la excepción"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F03",

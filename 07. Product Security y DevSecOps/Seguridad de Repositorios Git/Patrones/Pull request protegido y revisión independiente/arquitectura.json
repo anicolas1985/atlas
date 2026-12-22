@@ -92,7 +92,18 @@
       "campos": "checks, resultado",
       "validacion": "Todas deben pasar",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El resultado de la verificación corresponde a otro commit o lo publica quien no es el verificador requerido y se fusiona con datos falsos",
+          "mitigacion": "Resultados ligados al commit que se fusiona y publicados por el verificador requerido",
+          "parametros": [
+            "Verificaciones ligadas al commit fusionado"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -104,7 +115,27 @@
       "campos": "rutas, revisores",
       "validacion": "El autor no puede aprobar su cambio",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una persona sin autoridad sobre la ruta aprueba el cambio",
+          "mitigacion": "Exigir la aprobación de un dueño de la ruta modificada",
+          "parametros": [
+            "Revisión del dueño de la ruta"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El propio cambio modifica el archivo de dueños y se quita la revisión del dueño",
+          "mitigacion": "Los cambios al archivo de dueños requieren la aprobación de un dueño actual",
+          "parametros": [
+            "Cambios a CODEOWNERS revisados por su dueño"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -190,6 +221,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una evasión de emergencia de la regla de la rama no deja registro ni aviso",
+          "mitigacion": "Registro de toda evasión con aviso inmediato y revisión posterior",
+          "parametros": [
+            "Evasión de emergencia auditada"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
