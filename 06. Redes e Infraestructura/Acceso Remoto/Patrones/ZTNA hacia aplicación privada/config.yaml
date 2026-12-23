@@ -7,6 +7,17 @@ access:
   session_recheck: risk-based
   scope: per-application
   admin_access: separate
+  mfa: required
+  max_posture_age_minutes: 15
+  default_decision: deny
+  max_session_minutes: 480
+  link_ttl_seconds: 60
+  link_single_use: true
+  tunnel: encrypted-mutual-auth
+  max_revocation_seconds: 300
+  failure_mode: closed
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -15,6 +26,7 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - resource_ref
   exclude:
   - credentials
   - tokens
