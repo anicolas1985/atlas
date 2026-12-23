@@ -125,7 +125,7 @@
         },
         {
           "marco": "IETF RFC 7643 (SCIM, esquema)",
-          "clausula": "sección 4.1.1: «active» indica el estado administrativo del usuario y su significado definitivo lo determina el proveedor de servicio; el ejemplo típico es que «false» implica que la cuenta está suspendida. No dice que se cierren las sesiones, y por eso el patrón las revoca aparte (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 4.1.1: «active» indica el estado administrativo del usuario y su significado definitivo lo determina el proveedor de servicio; el ejemplo típico es que «false» implica que la cuenta está suspendida. No dice que se cierren las sesiones, y por eso el patrón las revoca aparte (contrastada con el texto del RFC, leído el 2026-12-22; fuente no registrada, propuesta)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc7643"
         }
       ],
@@ -143,7 +143,7 @@
       "fundamento": [
         {
           "marco": "IETF RFC 7644 (SCIM, protocolo)",
-          "clausula": "sección 3.6: tras un DELETE el proveedor puede no borrar el recurso pero debe devolver 404 en todas las operaciones sobre él; RFC 7643, sección 4.1.1: «active» en falso indica cuenta suspendida. Cobertura parcial: ninguno exige que el cliente confirme; leer el recurso y exigir 404 o «active» en falso es criterio del patrón (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 3.6: tras un DELETE el proveedor puede no borrar el recurso pero debe devolver 404 en todas las operaciones sobre él; RFC 7643, sección 4.1.1: «active» en falso indica cuenta suspendida. Cobertura parcial: ninguno exige que el cliente confirme; leer el recurso y exigir 404 o «active» en falso es criterio del patrón (contrastada con el texto del RFC, leído el 2026-12-22; fuente no registrada, propuesta)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
         },
         {
@@ -166,12 +166,12 @@
       "fundamento": [
         {
           "marco": "OWASP Logging Cheat Sheet",
-          "clausula": "sección «Data to exclude»: no se registran directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino que se eliminan, enmascaran, aplican hash o cifran. Cobertura parcial: no nombra los atributos de una persona (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "clausula": "sección «Data to exclude»: por lo general no deberían registrarse directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no nombra los atributos de una persona (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
           "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         },
         {
           "marco": "IETF RFC 7644 (SCIM, protocolo)",
-          "clausula": "sección 7.2: los recursos SCIM contienen información sensible, incluidas contraseñas; sección 7.5.1: aplicar las consideraciones de privacidad de RFC 7643. Cobertura parcial: no habla del registro (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 7.2: los recursos SCIM contienen información sensible, incluidas contraseñas; sección 7.5.1: aplicar las consideraciones de privacidad de RFC 7643. Cobertura parcial: no habla del registro (contrastada con el texto del RFC, leído el 2026-12-22; fuente no registrada, propuesta)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
         }
       ],
@@ -186,9 +186,15 @@
       "nombre": "Autenticación de la fuente de eventos",
       "valor": "evento firmado por la fuente",
       "componente": "Orquestador IAM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios antes de establecer comunicaciones; la guía incluye entre los métodos la firma de información o de código y las firmas electrónicas que indican el origen de los servicios. Cobertura parcial: no habla de eventos de ciclo de vida ni de firmar cada evento; que el evento venga firmado y se rechace el que no verifica es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "el orquestador acepta solo eventos cuya firma o credencial de la fuente verifica, y rechaza el resto",
       "riesgo_laxo": "Un evento falso da de baja a personas o da de alta cuentas.",
@@ -201,7 +207,7 @@
       "fundamento": [
         {
           "marco": "IETF RFC 7644 (SCIM, protocolo)",
-          "clausula": "sección 2: el proveedor SCIM debe poder asociar al cliente autenticado con una política de control de acceso; sección 7.4: los tokens bearer deben tener una vida limitada y contener entropía suficiente, y deben intercambiarse por TLS. Cobertura parcial: no fija el valor de la vida; 1 hora es hipótesis de laboratorio (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 2: el proveedor SCIM debe poder asociar al cliente autenticado con una política de control de acceso; sección 7.4: los tokens bearer deben tener una vida limitada y contener entropía suficiente, y deben intercambiarse por TLS. Cobertura parcial: no fija el valor de la vida; 1 hora es hipótesis de laboratorio (contrastada con el texto del RFC, leído el 2026-12-22; fuente no registrada, propuesta)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
         }
       ],
@@ -219,14 +225,14 @@
       "fundamento": [
         {
           "marco": "IETF RFC 7644 (SCIM, protocolo)",
-          "clausula": "sección 7.2: los clientes y los proveedores SCIM deben exigir un mecanismo de seguridad en la capa de transporte; el proveedor debe soportar TLS 1.2 y el cliente debe comprobar la identidad del servidor (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 7.2: los clientes y los proveedores SCIM deben exigir un mecanismo de seguridad en la capa de transporte; el proveedor debe soportar TLS 1.2 y el cliente debe comprobar la identidad del servidor. Cobertura parcial: la especificación exige que el proveedor soporte TLS 1.2 y permite otros mecanismos de transporte; no fija un mínimo ni prohíbe versiones anteriores. Aceptar solo TLS 1.2 o superior es criterio del patrón (contrastada con el texto del RFC, leído el 2026-12-22; fuente no registrada, propuesta)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V08",
-      "recomendado": "la aplicación solo acepta SCIM por TLS 1.2 o superior y el orquestador verifica la identidad del servidor",
+      "recomendado": "la aplicación solo acepta SCIM por TLS 1.2 o superior (criterio del patrón; la especificación exige soportar TLS 1.2) y el orquestador verifica la identidad del servidor",
       "riesgo_laxo": "Los datos de la persona y los tokens se leen o se alteran en la red.",
       "riesgo_estricto": "Aplicaciones antiguas sin TLS 1.2 quedan fuera y necesitan un proceso alterno."
     },
@@ -282,9 +288,15 @@
       "nombre": "Respuesta de error genérica",
       "valor": "sin detalle de la validación",
       "componente": "Orquestador IAM",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para las acciones correctivas sin revelar información que pueda explotarse, y mostrarlos solo a los destinatarios definidos; la guía cita como información explotable los detalles de implementación. Cobertura parcial: no habla de eventos de aprovisionamiento ni de un único mensaje de rechazo; ese mensaje único y el motivo detallado en el registro son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V12",
       "recomendado": "la fuente recibe un único mensaje de evento rechazado; el motivo detallado va al registro",
       "riesgo_laxo": "Quien prueba eventos falsos aprende qué comprobación falló (firma, orden, regla).",

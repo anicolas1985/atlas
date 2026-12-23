@@ -33,7 +33,7 @@ AHORA = 1_000_000
 ORIGEN, RP_ID = "https://rp.example.invalid", "rp.example.invalid"
 HASH_RP = hashlib.sha256(RP_ID.encode()).hexdigest()
 CLAVE = b"clave-sintetica-de-laboratorio"
-CAMPOS_MINIMOS = {"timestamp", "correlation_id", "subject_ref", "decision", "reason_code", "policy_version"}
+CAMPOS_MINIMOS = {"timestamp", "correlation_id", "subject_ref", "decision", "reason_code", "policy_version", "auth_method"}
 
 
 def con(cfg, ruta, valor):
@@ -221,10 +221,11 @@ def v07(m):  # un desafío vencido se rechaza; uno vigente se acepta
 
 
 def v08(m):  # un contador que no crece se rechaza y se registra; uno mayor se acepta
+    ceros = m.enviar(m.aserto(counter=0))[0] == 200 and m.enviar(m.aserto(counter=0))[0] == 200  # ambos en cero: autenticador sin contador
     primera = m.enviar(m.aserto(counter=5))[0]
     igual = m.enviar(m.aserto(counter=5))[0]
     menor = m.enviar(m.aserto(counter=3))[0]
-    return primera == 200 and igual == 401 and menor == 401 and sum(e["reason_code"] == "signcount_regression" for e in m.eventos) == 2 \
+    return ceros and primera == 200 and igual == 401 and menor == 401 and sum(e["reason_code"] == "signcount_regression" for e in m.eventos) == 2 \
         and m.enviar(m.aserto(counter=6))[0] == 200
 
 

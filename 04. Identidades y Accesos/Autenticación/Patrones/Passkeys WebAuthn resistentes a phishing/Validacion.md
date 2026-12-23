@@ -14,9 +14,9 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecut
 | <a id="v05"></a>V05 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin tokens, identificadores de sesión ni credenciales | Muestra del registro | Parcial (requiere Runner o SIEM) |
 | <a id="v06"></a>V06 | Pedir varios desafíos y medir su longitud y su repetición | Todos tienen al menos 16 bytes y no se repiten | Desafíos emitidos en laboratorio | Parcial (requiere Runner o SIEM) |
 | <a id="v07"></a>V07 | Presentar una aserción cuyo desafío ya venció | Se rechaza; antes del vencimiento se acepta | Registro del servidor | Parcial (requiere Runner o SIEM) |
-| <a id="v08"></a>V08 | Presentar una aserción con un contador menor o igual al guardado | Se rechaza y queda registrada; con un contador mayor se acepta | Registro del servidor | Parcial (requiere Runner o SIEM) |
+| <a id="v08"></a>V08 | Presentar una aserción con un contador menor o igual al guardado | Si el contador guardado o el recibido es distinto de cero y el recibido no es mayor, se rechaza y queda registrada; con un contador mayor se acepta; con ambos en cero se acepta | Registro del servidor | Parcial (requiere Runner o SIEM) |
 | <a id="v09"></a>V09 | Iniciar una sesión anónima, autenticar y comparar los identificadores | El identificador cambia y el anterior deja de servir | Respuesta del servidor | Parcial (requiere Runner o SIEM) |
-| <a id="v10"></a>V10 | Provocar una autenticación aceptada y otra rechazada | Cada evento lleva los campos mínimos | Muestra de eventos | Parcial (requiere Runner o SIEM) |
+| <a id="v10"></a>V10 | Provocar una autenticación aceptada y otra rechazada | Cada evento lleva los campos mínimos, incluido auth_method | Muestra de eventos | Parcial (requiere Runner o SIEM) |
 | <a id="v11"></a>V11 | Provocar un rechazo por origen, otro por desafío y otro por contador | La respuesta es el mismo mensaje en los tres y el motivo queda en el registro | Respuesta y registro del servidor | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 

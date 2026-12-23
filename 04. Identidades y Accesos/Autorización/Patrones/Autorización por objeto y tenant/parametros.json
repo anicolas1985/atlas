@@ -167,7 +167,7 @@
       "fundamento": [
         {
           "marco": "OWASP Logging Cheat Sheet",
-          "clausula": "sección «Data to exclude»: no se registran directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino que se eliminan, enmascaran, aplican hash o cifran (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "clausula": "sección «Data to exclude»: por lo general no deberían registrarse directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino eliminarse, enmascararse, aplicarles hash o cifrarse (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
           "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         },
         {
@@ -190,7 +190,7 @@
       "fundamento": [
         {
           "marco": "OWASP Authorization Cheat Sheet",
-          "clausula": "sección «Deny by Default»: la aplicación siempre debe decidir si permite o deniega, aun cuando ninguna regla coincida, y debe poder justificarse por qué se concedió un permiso; sección «Exit Safely when Authorization Checks Fail»: verificar que los fallos de las comprobaciones, por improbables que sean, no dejen el software en un estado que permita saltarse la autorización (contrastada con la hoja de Authorization de OWASP leída el 2026-12-22)",
+          "clausula": "sección «Deny by Default»: la aplicación siempre debe decidir si permite o deniega, aun cuando ninguna regla coincida; debería configurarse para denegar por defecto, y debería poder justificarse por qué se concedió un permiso; sección «Exit Safely when Authorization Checks Fail»: verificar que los fallos de las comprobaciones, por improbables que sean, no dejen el software en un estado que permita saltarse la autorización Cobertura parcial: la hoja no trata el caso de que el motor de decisiones no responda; denegar en ese caso es criterio del patrón, apoyado en la recomendación de salir de forma segura ante fallos de la comprobación (contrastada con la hoja de Authorization de OWASP leída el 2026-12-22)",
           "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
         }
       ],
@@ -208,7 +208,7 @@
       "fundamento": [
         {
           "marco": "IETF RFC 8725",
-          "clausula": "sección 3.3: todas las operaciones criptográficas del JWT deben validarse y el JWT entero debe rechazarse si alguna falla; sección 3.8: validar que las claves usadas pertenecen al emisor y que el sujeto es válido; sección 3.9: si el emisor emite para varias aplicaciones, validar la audiencia y rechazar el JWT cuando falta o no es la del destinatario. Cobertura parcial: el RFC no trata el vencimiento («exp», RFC 7519, no registrada) ni el claim de tenant (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "clausula": "sección 3.3: todas las operaciones criptográficas del JWT deben validarse y el JWT entero debe rechazarse si alguna falla; sección 3.8: cuando el JWT contiene «iss», validar que las claves usadas pertenecen al emisor y rechazarlo si no, y cuando contiene «sub», validar que el sujeto es válido para la aplicación; sección 3.9: si el emisor emite para varias aplicaciones, validar la audiencia y rechazar el JWT cuando falta o no es la del destinatario. Cobertura parcial: el RFC no trata el vencimiento («exp», RFC 7519, no registrada) ni el claim de tenant (contrastada con el texto del RFC, leído el 2026-12-22)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
         }
       ],
