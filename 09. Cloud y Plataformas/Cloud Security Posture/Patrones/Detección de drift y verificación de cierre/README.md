@@ -488,15 +488,15 @@ Los controles de NIST SP 800-53 se contrastaron con el texto del catálogo OSCAL
 | Dato faltante tratado como desconocido | **Parcial.** CA-7 no dice cómo tratar un dato que falta; «desconocido y no correcto» es criterio del patrón |
 | Reevaluación obligatoria para cerrar | **Parcial.** CA-5 (actualizar el plan con los hallazgos del monitoreo continuo) y RA-5 (corregir según el riesgo) no exigen confirmar la corrección con una nueva consulta |
 | Datos excluidos del registro | **Parcial.** AU-3 dice qué debe contener un registro, no qué excluir |
-| Antigüedad máxima del reporte | **Parcial.** La guía de CA-7 dice que la frecuencia debe bastar para decisiones basadas en riesgo; las 24 horas son hipótesis de laboratorio |
+| Antigüedad máxima del reporte | **Hipótesis (valor).** **Parcial.** La guía de CA-7 dice que la frecuencia debe bastar para decisiones basadas en riesgo; las 24 horas son hipótesis de laboratorio |
 | Fuente de inventario autenticada | **Parcial.** IA-9 pide identificar y autenticar los servicios antes de comunicarse; no habla de fuentes de inventario ni de una credencial por cuenta |
 | Credencial del evaluador de solo lectura | **Parcial.** AC-6 pide solo los accesos necesarios, también a los procesos; no nombra a los evaluadores |
-| Excepción con responsable y vencimiento | **Parcial.** CM-6 pide identificar, documentar y aprobar las desviaciones; responsable y los 90 días son criterio del patrón |
+| Excepción con responsable y vencimiento | **Hipótesis (valor).** **Parcial.** CM-6 pide identificar, documentar y aprobar las desviaciones; responsable y los 90 días son criterio del patrón |
 | Aprobación independiente de excepciones | AC-5 (separación de deberes) y CM-3 (revisar y aprobar cambios); CM-3 habla de cambios del sistema, no de excepciones |
 | Cambios de la línea base controlados | CM-2, CM-3 y CM-5 piden línea base bajo control de configuración, revisión y aprobación de cambios y restricciones de acceso a los cambios |
 | Campos del evento de decisión | AU-3 y AU-12 dicen qué debe contener un registro y que se genere; qué decisiones auditar y la versión de la línea base son criterio del patrón |
-| Dueño y plazo de remediación | **Parcial.** CA-5 pide documentar las acciones de remediación y RA-5 corregir según el riesgo; no fijan dueño ni plazo (los 30 días son hipótesis) |
-| Frecuencia de evaluación continua | **Parcial.** CA-7 y RA-5 dejan la frecuencia a la organización; las 24 horas son hipótesis |
+| Dueño y plazo de remediación | **Hipótesis (valor).** **Parcial.** CA-5 pide documentar las acciones de remediación y RA-5 corregir según el riesgo; no fijan dueño ni plazo (los 30 días son hipótesis) |
+| Frecuencia de evaluación continua | **Hipótesis (valor).** **Parcial.** CA-7 y RA-5 dejan la frecuencia a la organización; las 24 horas son hipótesis |
 | Latido de la evaluación | **Hipótesis.** SI-4 y AU-5 hablan de monitorear el sistema y de alertar ante fallos del registro de auditoría; ninguno habla de vigilar al propio evaluador. Las 48 horas son criterio del patrón |
 | Respuesta mínima al origen | **Hipótesis.** SI-11 pide mensajes sin información explotable, pero no habla de reportes de inventario; el canal de respuesta es una decisión de diseño |
 | Hallazgos visibles solo al dueño | **Parcial.** AC-6 y AC-3 piden mínimo privilegio y aplicar las autorizaciones aprobadas; ninguno habla de listas de hallazgos |

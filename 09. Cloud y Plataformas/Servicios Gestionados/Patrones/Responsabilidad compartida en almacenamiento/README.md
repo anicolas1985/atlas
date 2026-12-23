@@ -58,14 +58,14 @@ flowchart LR
  P -->|"F01 · solicitud de lectura o escritura 🔒"| IAM
  IAM -->|"F02 · operación sobre el objeto 🔒"| S
  ADM -->|"F07 · cambio de configuración o excepción 🔒"| IAM
- APR -->|"F08 · aprobación del cambio 🔒"| IAM
+ APR -.->|"F08 · aprobación del cambio 🔒"| IAM
  style PRN fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style CLI fill:#e0f2fe,stroke:#007EA7,stroke-width:1.5px,color:#1f2937
  style PRV fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
  linkStyle 2 stroke:#2563eb,stroke-width:1.6px
- linkStyle 3 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#0891b2,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -163,7 +163,7 @@ sequenceDiagram
  n_P->>n_IAM: F01 · solicitud de lectura o escritura 🔒
  n_IAM->>n_S: F02 · operación sobre el objeto 🔒
  n_ADM->>n_IAM: F07 · cambio de configuración o excepción 🔒
- n_APR->>n_IAM: F08 · aprobación del cambio 🔒
+ n_APR-->>n_IAM: F08 · aprobación del cambio 🔒
  end
  rect rgb(236,253,245)
  Note over n_K,n_S: 2. El proveedor protege la infraestructura
