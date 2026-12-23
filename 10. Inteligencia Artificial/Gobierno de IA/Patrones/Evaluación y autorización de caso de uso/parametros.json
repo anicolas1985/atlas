@@ -14,12 +14,20 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Datos por clase",
+          "nombre": "Datos por clase y proveedor",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Usos prohibidos",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Campos mínimos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Sin entrenamiento con datos",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -27,7 +35,7 @@
       "nombre": "Autorización",
       "artefactos": [
         {
-          "nombre": "Condiciones y caducidad",
+          "nombre": "Condiciones, caducidad y decisión por defecto",
           "enlace": "config.yaml"
         }
       ],
@@ -37,8 +45,16 @@
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Caducidad",
+          "nombre": "Caducidad y cambios",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Condiciones registradas",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -58,6 +74,10 @@
         {
           "nombre": "Registro sin contenido",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Campos del registro",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -69,27 +89,66 @@
       "componente": "Registro de casos de uso",
       "fundamento": [
         {
-          "marco": "NIST AI RMF 1.0",
-          "clausula": "función Govern (correspondencia temática, sin contrastar)",
+          "marco": "NIST AI RMF 1.0 · Govern 1.6",
+          "clausula": "hay mecanismos para inventariar los sistemas de IA, dotados de recursos según las prioridades de riesgo de la organización. Cobertura parcial: habla de sistemas de IA, no de cada uso que hace un equipo de una herramienta; que todo uso se declare con dueño es criterio del patrón. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 1.1",
+          "clausula": "los propósitos previstos y los contextos de uso se entienden y se documentan. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
           "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "todo uso de IA con datos de la organización se declara con dueño, tarea, herramienta y clases de datos",
+      "recomendado": "todo uso de IA con datos de la organización se declara con dueño antes de tramitarse; sin declaración no se evalúa ni se autoriza",
       "riesgo_laxo": "Usos de IA que nadie conoce.",
       "riesgo_estricto": "Fricción para pruebas pequeñas; un camino ligero para casos de bajo riesgo."
+    },
+    {
+      "nombre": "Campos mínimos de la solicitud",
+      "valor": "tarea, herramienta, clases de datos, datos personales y dueño",
+      "componente": "Registro de casos de uso",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0 · Map 2.1",
+          "clausula": "se definen las tareas específicas que el sistema de IA va a apoyar y los métodos para realizarlas. Cobertura parcial: no pide declarar la herramienta, las clases de datos ni si hay datos personales; esa lista es criterio del patrón. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 1.1",
+          "clausula": "los propósitos previstos y los contextos de uso se entienden y se documentan. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "la solicitud trae tarea, herramienta, clases de datos, si toca datos personales y dueño; sin cualquiera de ellos no avanza",
+      "riesgo_laxo": "Casos que no se pueden clasificar ni evaluar por falta de datos.",
+      "riesgo_estricto": "Formularios largos empujan a no declarar; un camino ligero para riesgo mínimo."
     },
     {
       "nombre": "Puerta por clase de datos",
       "valor": "según nivel de riesgo",
       "componente": "Registro de casos de uso",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "categorizar el sistema y la información que procesa, almacena y transmite, documentar el resultado con su fundamento y verificar que el responsable de autorizar revise y apruebe la decisión de categorización. Cobertura parcial: habla de sistemas y no de usos de una herramienta de IA; qué clases de datos admite cada nivel lo define la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 1.3",
+          "clausula": "hay procesos y prácticas para determinar el nivel de actividades de gestión de riesgo que hace falta según la tolerancia al riesgo de la organización. Cobertura parcial: no define niveles de riesgo ni las clases de datos que permite cada uno. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "qué clases de datos permite cada nivel de riesgo; las clases las define la organización",
+      "recomendado": "qué clases de datos permite cada nivel de riesgo; las clases las define la organización y la clase la declara el solicitante",
       "riesgo_laxo": "Datos confidenciales o personales llegan a un proveedor sin condiciones.",
       "riesgo_estricto": "Una puerta muy cerrada empuja a usos no declarados."
     },
@@ -100,8 +159,13 @@
       "fundamento": [
         {
           "marco": "Reglamento (UE) 2024/1689",
-          "clausula": "prácticas prohibidas (artículo sin contrastar; la aplicabilidad depende del caso)",
+          "clausula": "artículo 5, apartado 1: lista prácticas de IA prohibidas (entre otras, técnicas subliminales o manipuladoras, la extracción no dirigida de imágenes faciales, la inferencia de emociones en el trabajo y la educación, la categorización biométrica y la identificación biométrica remota en tiempo real). Sin contrastar con eur-lex.europa.eu, que no devolvió contenido legible el 2026-12-23: se leyó solo en una reproducción no oficial (artificialintelligenceact.eu). La aplicabilidad depende del caso y la lista de usos prohibidos de la organización la fija el responsable competente",
           "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 1.1",
+          "clausula": "los requisitos legales y regulatorios que afectan a la IA se entienden, se gestionan y se documentan. Cobertura parcial: no enumera usos prohibidos; la lista la fija el responsable competente. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
         }
       ],
       "caracter": "advisory",
@@ -115,13 +179,52 @@
       "nombre": "Revisión del proveedor",
       "valor": "obligatoria",
       "componente": "Registro de casos de uso",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 6.1",
+          "clausula": "hay políticas y procedimientos que tratan los riesgos de IA asociados a entidades terceras, incluidos los riesgos de infracción de la propiedad intelectual u otros derechos de un tercero. Cobertura parcial: no nombra el uso de los datos de la empresa para entrenar. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 4.1",
+          "clausula": "se aplican y documentan enfoques para mapear los riesgos tecnológicos y legales de los componentes, incluido el uso de datos o software de terceros. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "exigir que los proveedores de servicios externos cumplan los requisitos de seguridad y privacidad de la organización, definir y documentar la supervisión y los roles, y monitorear de forma continua el cumplimiento del proveedor. Cobertura parcial: habla de servicios externos en general; revisar qué hace el proveedor con los datos de IA es aplicación del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "revisar qué hace el proveedor con los datos y exigir que no los use para entrenar sin acuerdo",
-      "riesgo_laxo": "Los datos de la empresa entrenan modelos ajenos.",
+      "recomendado": "revisar qué hace el proveedor con los datos antes de autorizar; sin revisión no se autoriza",
+      "riesgo_laxo": "Los datos de la empresa quedan en manos de un proveedor que nadie revisó.",
       "riesgo_estricto": "Limita las herramientas disponibles."
+    },
+    {
+      "nombre": "Sin entrenamiento con datos de la empresa",
+      "valor": "exigido",
+      "componente": "Registro de casos de uso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "exigir que los proveedores de servicios externos cumplan los requisitos de seguridad y privacidad de la organización. Cobertura parcial: no menciona el entrenamiento de modelos; exigir que el proveedor no use los datos de la empresa para entrenar sin acuerdo es un requisito de privacidad que fija la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 4.1",
+          "clausula": "se aplican y documentan enfoques para mapear los riesgos tecnológicos y legales de los componentes, incluido el uso de datos de terceros. Cobertura parcial: habla de datos de terceros que entran al sistema, no de datos de la empresa que salen hacia el proveedor. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "no se autoriza un proveedor que use los datos de la empresa para entrenar salvo acuerdo expreso del responsable",
+      "riesgo_laxo": "Los datos de la empresa entrenan modelos ajenos.",
+      "riesgo_estricto": "Descarta herramientas gratuitas y planes personales."
     },
     {
       "nombre": "Autoridad competente",
@@ -129,8 +232,18 @@
       "componente": "Autorización",
       "fundamento": [
         {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "asignar a un funcionario superior como responsable de autorizar el sistema y asegurar que, antes de iniciar operaciones, acepte los controles comunes y autorice el sistema para operar. Cobertura parcial: habla de autorizar sistemas, no usos de IA; quién es la autoridad competente de cada nivel lo define la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 2.3",
+          "clausula": "la dirección ejecutiva de la organización asume la responsabilidad de las decisiones sobre los riesgos del desarrollo y el despliegue de sistemas de IA. Cobertura parcial: no dice quién decide un caso de uso concreto ni de qué nivel de riesgo. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
           "marco": "ISO/IEC 42001:2023",
-          "clausula": "roles y autoridad (cláusula sin contrastar)",
+          "clausula": "roles y autoridad (cláusula sin contrastar: norma de pago, no se leyó su texto)",
           "enlace": "https://www.iso.org/standard/81230.html"
         }
       ],
@@ -142,14 +255,55 @@
       "riesgo_estricto": "Cuello de botella si hay un solo aprobador."
     },
     {
-      "nombre": "Caducidad de la autorización",
-      "valor": "365 días",
+      "nombre": "Condiciones de la autorización registradas",
+      "valor": "registradas con la decisión",
       "componente": "Autorización",
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la autorización lleva las condiciones de uso con que se concedió (datos permitidos, proveedor, alcance) y quedan en el registro de decisiones",
+      "riesgo_laxo": "Se usa la herramienta fuera de lo que se autorizó y nadie puede mostrar qué se autorizó.",
+      "riesgo_estricto": "Condiciones muy detalladas se vuelven imposibles de verificar."
+    },
+    {
+      "nombre": "Decisión por defecto",
+      "valor": "denegar",
+      "componente": "Autorización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "asegurar que el responsable autorice el sistema para operar antes de iniciar operaciones. Cobertura parcial: no habla de denegar por defecto ni de usos de herramientas de IA; tratar un caso sin decisión como no autorizado es criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "un caso sin decisión de la autoridad se trata como no autorizado, nunca como permitido",
+      "riesgo_laxo": "Casos pendientes que se usan como si estuvieran aprobados.",
+      "riesgo_estricto": "Equipos detenidos mientras espera la autoridad: se acota con un plazo de atención (hipótesis)."
+    },
+    {
+      "nombre": "Caducidad de la autorización",
+      "valor": "365 días",
+      "componente": "Autorización",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "actualizar las autorizaciones con la frecuencia que define la organización. Cobertura parcial: no da un valor: 365 días es hipótesis de laboratorio. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 1.5",
+          "clausula": "se planifican el monitoreo continuo y la revisión periódica del proceso de gestión de riesgo y sus resultados, con roles definidos y la frecuencia de la revisión. Cobertura parcial: no da un valor ni habla de caducar autorizaciones. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "toda autorización caduca y se renueva con revisión; el plazo es criterio del responsable (hipótesis)",
+      "recomendado": "toda autorización caduca y se renueva con revisión; el plazo es criterio del responsable (hipótesis de laboratorio)",
       "riesgo_laxo": "Autorizaciones que nadie revisa.",
       "riesgo_estricto": "Renovaciones frecuentes consumen tiempo."
     },
@@ -157,9 +311,15 @@
       "nombre": "Reevaluación ante cambios",
       "valor": "activa",
       "componente": "Autorización",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "analizar los cambios del sistema para determinar sus posibles impactos de seguridad y privacidad antes de implantarlos. Cobertura parcial: habla de cambios del sistema; que un cambio de proveedor, de datos o de tarea reabra la evaluación es criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "un cambio de proveedor, de datos o de tarea dispara una nueva evaluación",
       "riesgo_laxo": "El uso real se aleja de lo autorizado.",
@@ -169,11 +329,27 @@
       "nombre": "Monitoreo de uso no declarado",
       "valor": "activo",
       "componente": "Detección y registro",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "detectar de forma automatizada los componentes no autorizados del sistema. Cobertura parcial: habla de hardware, software y firmware; detectar herramientas de IA no declaradas por navegación o compras es aplicación del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 1.6",
+          "clausula": "hay mecanismos para inventariar los sistemas de IA. Cobertura parcial: no pide detectar lo que no está en el inventario. (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección Data to exclude: nunca se registran datos salvo que estén legalmente permitidos; interceptar comunicaciones o monitorear a empleados sin consentimiento puede ser ilegal. Cobertura parcial: se aplica al registro de eventos, no a las señales de navegación o compras; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
-      "recomendado": "detectar el uso de herramientas no aprobadas por los canales disponibles, respetando la privacidad y sin leer contenidos",
+      "recomendado": "detectar el uso de herramientas no aprobadas por los canales disponibles (metadatos de navegación o compras), sin leer contenidos y con base legal",
       "riesgo_laxo": "Uso de IA que escapa a toda revisión.",
       "riesgo_estricto": "Vigilancia excesiva afecta a la privacidad y a la confianza."
     },
@@ -181,25 +357,55 @@
       "nombre": "Plazo de regularización",
       "valor": "30 días",
       "componente": "Detección y registro",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "tomar las acciones que defina la organización cuando se detectan componentes no autorizados. Cobertura parcial: no da un plazo: 30 días es hipótesis de laboratorio. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
-      "recomendado": "un uso no declarado se regulariza, restringe o prohíbe en un plazo (hipótesis)",
+      "recomendado": "un uso no declarado se regulariza, restringe o prohíbe dentro de un plazo acotado (30 días, hipótesis de laboratorio)",
       "riesgo_laxo": "Los usos no declarados se mantienen indefinidamente.",
       "riesgo_estricto": "Plazos muy cortos empujan a esconder el uso."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "contenido de prompts y datos personales",
+      "valor": "contenido de prompts, datos personales y credenciales",
       "componente": "Detección y registro",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección Data to exclude: por lo general no deberían registrarse directamente los datos personales sensibles, la información comercialmente sensible ni las credenciales, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no nombra el contenido de los prompts; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
-      "recomendado": "el registro guarda decisiones, no contenidos de usuarios ni datos personales",
+      "recomendado": "el registro guarda decisiones, no contenidos de usuarios, datos personales ni credenciales",
       "riesgo_laxo": "El registro se vuelve otra fuga de datos.",
       "riesgo_estricto": "Menos contexto: se compensa con referencias al caso."
+    },
+    {
+      "nombre": "Campos del registro de decisiones",
+      "valor": "timestamp, use_case_id, risk_tier, decision, decided_by_role y expires",
+      "componente": "Detección y registro",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "los registros deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra el nivel de riesgo ni la fecha de caducidad; esos campos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada decisión se registra con fecha, caso, nivel de riesgo, decisión, rol que decide y caducidad",
+      "riesgo_laxo": "Decisiones que no se pueden reconstruir ni auditar.",
+      "riesgo_estricto": "Más campos aumentan el costo de registrar y el riesgo de guardar datos de más."
     }
   ]
 }

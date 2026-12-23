@@ -51,9 +51,25 @@
       "tipo": "observabilidad",
       "nodos": [
         {
+          "id": "C",
+          "nombre": "🛰 Fuentes de señal (navegación, compras)",
+          "forma": "datos"
+        },
+        {
           "id": "M",
           "nombre": "🔭 Detección de uso no declarado",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "PRV",
+      "nombre": "Proveedor de IA",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "V",
+          "nombre": "☁ Proveedor de IA (tercero)"
         }
       ]
     }
@@ -78,6 +94,15 @@
             "Declaración obligatoria"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Declaración a nombre de otra persona o sin los datos que permiten clasificar el caso",
+          "mitigacion": "Campos mínimos con dueño; la solicitud incompleta no avanza",
+          "parametros": [
+            "Campos mínimos de la solicitud"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -134,6 +159,15 @@
             "Autoridad competente"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Condiciones de la recomendación cambiadas o perdidas antes de la decisión",
+          "mitigacion": "Las condiciones viajan con la decisión y se registran",
+          "parametros": [
+            "Condiciones de la autorización registradas"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -159,6 +193,15 @@
             "Reevaluación ante cambios"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un caso sin decisión se usa como si estuviera autorizado",
+          "mitigacion": "Denegación por defecto",
+          "parametros": [
+            "Decisión por defecto"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -177,8 +220,17 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Rechazos sin motivo que se repiten",
-          "mitigacion": "Motivo registrado",
+          "amenaza": "Decisiones sin responsable, nivel de riesgo ni vigencia que no se pueden reconstruir",
+          "mitigacion": "Campos mínimos del registro con motivo y caducidad",
+          "parametros": [
+            "Campos del registro de decisiones"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro de decisiones guarda contenido de prompts, datos personales o credenciales",
+          "mitigacion": "Exclusión de contenidos del registro",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -210,6 +262,69 @@
           "caso": "V06"
         }
       ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "E",
+      "a": "V",
+      "etiqueta": "consulta de términos y tratamiento de datos del proveedor",
+      "vista": "eva",
+      "interfaz": "Revisión del proveedor",
+      "campos": "términos de uso, uso de datos para entrenar",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin revisión del proveedor no se autoriza",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El proveedor usa los datos de la empresa para entrenar sus modelos",
+          "mitigacion": "Revisión del proveedor y exigencia de no entrenar sin acuerdo",
+          "parametros": [
+            "Revisión del proveedor",
+            "Sin entrenamiento con datos de la empresa"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "M",
+      "etiqueta": "señales de uso de herramientas de IA",
+      "vista": "aut",
+      "tipo": "telemetria",
+      "interfaz": "Señales",
+      "campos": "herramienta, usuario, fecha; sin contenido",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo metadatos; sin contenidos de prompts",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La detección lee contenidos o vigila más de lo necesario",
+          "mitigacion": "Monitoreo por metadatos sin guardar contenidos",
+          "parametros": [
+            "Monitoreo de uso no declarado",
+            "Datos excluidos del registro"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "L",
+      "a": "R",
+      "etiqueta": "aviso de caducidad o de cambio",
+      "vista": "aut",
+      "tipo": "telemetria",
+      "interfaz": "Aviso",
+      "campos": "caso, fecha de caducidad, cambio",
+      "clasificacion": "🔒 interno",
+      "validacion": "Reabre la evaluación del caso",
+      "sin_stride": "Aviso interno entre los dos registros de la misma zona, sin identidad de persona, datos ni credenciales: solo el identificador del caso y una fecha. La caducidad y la reevaluación se analizan en F04, donde se decide, y se prueban en V05.",
       "confidencial": false
     }
   ],
