@@ -9,6 +9,16 @@
           "id": "P",
           "nombre": "👤 Usuario o servicio",
           "forma": "actor"
+        },
+        {
+          "id": "ADM",
+          "nombre": "👤 Administrador del almacenamiento<br/>propone cambios y excepciones",
+          "forma": "actor"
+        },
+        {
+          "id": "APR",
+          "nombre": "👤 Aprobador del cambio<br/>otra persona",
+          "forma": "actor"
         }
       ]
     },
@@ -86,6 +96,15 @@
             "Permisos mínimos"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un tercero usa una credencial estática robada de un servicio para hacerse pasar por él",
+          "mitigacion": "Credenciales temporales y sin claves estáticas de larga duración",
+          "parametros": [
+            "Credenciales de corta duración"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -134,9 +153,18 @@
             "Rotación de la clave"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien administra los datos también administra la clave y la usa o la deshabilita para leer o destruir",
+          "mitigacion": "La administración de la clave está separada del acceso a los datos",
+          "parametros": [
+            "Clave separada del acceso a datos"
+          ],
+          "caso": "V11"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F04",
@@ -158,6 +186,33 @@
             "Registro de acceso a datos"
           ],
           "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda el contenido de los objetos o claves de acceso y se vuelve otra copia de datos sensibles",
+          "mitigacion": "El registro excluye contenido y claves de acceso",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Quien accedió edita o borra los eventos que lo delatan",
+          "mitigacion": "Registro de solo adición, en una zona de observabilidad segregada",
+          "parametros": [
+            "Registro de solo adición"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Alguien apaga el registro de datos y los accesos siguientes no dejan rastro",
+          "mitigacion": "Alerta cuando el registro de datos se desactiva",
+          "parametros": [
+            "Alerta de registro desactivado"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -176,15 +231,23 @@
         {
           "categoria": "T",
           "amenaza": "Borrado o sobrescritura accidental o maliciosa",
-          "mitigacion": "Versionado, retención y aprobación para purgar",
+          "mitigacion": "Versionado y retención definida",
           "parametros": [
-            "Versionado y retención",
-            "Purga con aprobación"
+            "Versionado y retención"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una cuenta comprometida purga las versiones y destruye también las copias",
+          "mitigacion": "La purga de versiones exige aprobación",
+          "parametros": [
+            "Purga con aprobación"
+          ],
+          "caso": "V06"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -196,14 +259,90 @@
       "campos": "retención, versiones",
       "validacion": "La retención es obligatoria",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se acorta la retención o se suspende el versionado sin control para forzar una pérdida de datos",
+          "mitigacion": "El cambio de retención o de versionado se aprueba y se registra",
+          "parametros": [
+            "Cambio de configuración con aprobación",
+            "Versionado y retención"
+          ],
+          "caso": "V09"
+        }
+      ]
+    },
+    {
+      "id": "F07",
+      "de": "ADM",
+      "a": "IAM",
+      "etiqueta": "cambio de configuración o excepción",
+      "vista": "acc",
+      "interfaz": "Solicitud administrativa autenticada",
+      "campos": "cambio, bucket, responsable, vencimiento",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Aprobación de otra persona",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un administrador cambia el bloqueo público, los permisos o la retención sin que nadie lo revise",
+          "mitigacion": "El cambio de configuración lo aprueba otra persona y queda registrado con quién lo pidió y quién lo aprobó",
+          "parametros": [
+            "Cambio de configuración con aprobación"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción de acceso público sin responsable, sin límite de alcance o sin vencimiento se queda para siempre",
+          "mitigacion": "Excepción con responsable, alcance de un bucket y vencimiento",
+          "parametros": [
+            "Excepción de acceso público acotada"
+          ],
+          "caso": "V10"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "IAM",
+      "etiqueta": "aprobación del cambio",
+      "vista": "acc",
+      "interfaz": "Aprobación autenticada",
+      "campos": "cambio_id, aprobador",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El aprobador no es el solicitante",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide el cambio o la excepción se aprueba a sí mismo",
+          "mitigacion": "El aprobador debe ser una persona distinta del solicitante",
+          "parametros": [
+            "Cambio de configuración con aprobación"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Después nadie sabe quién pidió ni quién aprobó el cambio",
+          "mitigacion": "El evento del cambio nombra al solicitante y al aprobador",
+          "parametros": [
+            "Cambio de configuración con aprobación"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
     {
       "id": "acc",
       "titulo": "1. El cliente controla el acceso",
-      "texto": "Permisos mínimos y bloqueo del acceso público son del cliente."
+      "texto": "Permisos mínimos, bloqueo del acceso público y cambios aprobados por otra persona son del cliente."
     },
     {
       "id": "pro",
