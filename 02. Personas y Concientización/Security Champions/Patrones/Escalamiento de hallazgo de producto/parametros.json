@@ -1,7 +1,7 @@
 {
   "componentes": [
     {
-      "nombre": "Champion de célula",
+      "nombre": "Arquitectura de seguridad",
       "artefactos": [
         {
           "nombre": "Parámetros del componente",
@@ -12,11 +12,23 @@
         {
           "nombre": "Ruta de escalamiento",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Severidad fijada por la arquitectura de seguridad",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Plazo de respuesta a la escalación",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "nombre": "Arquitectura de seguridad y dueño de riesgo",
+      "nombre": "Autoridad de aceptación",
       "artefactos": [
         {
           "nombre": "Parámetros del componente",
@@ -27,6 +39,14 @@
         {
           "nombre": "Aceptación por autoridad delegada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Aceptación con motivo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Vencimiento de la aceptación",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -42,6 +62,14 @@
         {
           "nombre": "Cierre con nueva prueba",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Responsable y plazo del hallazgo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Criterio de cierre fijado antes de corregir",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -57,6 +85,44 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Ticket autenticado",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Evidencia sin secretos ni datos reales",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Ticket autenticado",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Retest independiente",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Retest independiente",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -65,48 +131,48 @@
     {
       "nombre": "Ruta de escalamiento",
       "valor": "arquitectura de seguridad",
-      "componente": "Champion de célula",
+      "componente": "Arquitectura de seguridad",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-15: Security and Privacy Groups and Associations",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "RA-7: responder a los hallazgos de evaluaciones, monitoreo y auditorías según la tolerancia al riesgo de la organización. Cobertura parcial: pide que haya respuesta, no que el hallazgo recorra una ruta definida desde la célula de producto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "los hallazgos se escalan por una ruta definida y registrada",
-      "riesgo_laxo": "Hallazgos tratados de manera informal o ignorados.",
-      "riesgo_estricto": "Una ruta muy pesada desalienta a los champions."
+      "recomendado": "los hallazgos se escalan por una ruta definida y registrada; nada se cierra sin haber pasado por ella",
+      "riesgo_laxo": "El champion cierra o entierra el hallazgo en su célula y nadie con autoridad lo ve.",
+      "riesgo_estricto": "Una ruta rígida frena los hallazgos menores; se compensa con severidades que no requieren la reunión completa."
     },
     {
       "nombre": "Aceptación por autoridad delegada",
       "valor": "delegada",
-      "componente": "Arquitectura de seguridad y dueño de riesgo",
+      "componente": "Autoridad de aceptación",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-7: Risk Response",
+          "clausula": "RA-7: las opciones de respuesta al riesgo incluyen mitigar, aceptar con la justificación adecuada, compartir o transferir y evitar, según la tolerancia al riesgo de la organización. Cobertura parcial: no dice quién acepta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-9: Risk Management Strategy",
+          "clausula": "PM-9: desarrollar una estrategia de gestión de riesgos que incluya la tolerancia al riesgo de la organización; la guía menciona a la persona responsable de la gestión de riesgos de la organización. Cobertura parcial: no habla de delegar la aceptación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Security Champions Guide",
+          "clausula": "La guía recomienda dar a los champions el mandato de tomar decisiones de seguridad dentro del apetito de riesgo de la organización (principio «Trust your champions») y dejar claro cuál es su rol y su mandato. Discrepancia: el patrón no delega la aceptación en el champion; una organización puede decidir lo contrario para riesgos menores dentro de su apetito, y entonces la autoridad delegada incluiría a ese rol (contrastada con el texto de la página de la guía, leído el 2026-12-23 en el repositorio de OWASP en GitHub; fuente no registrada: owasp.org y github.com no figuran en sources.json)",
+          "enlace": "https://owasp.org/www-project-security-champions-guidebook/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
       "recomendado": "solo la autoridad delegada acepta riesgos; el champion nunca",
-      "riesgo_laxo": "Riesgos aceptados por presión de plazo.",
-      "riesgo_estricto": "Exigir autoridad en todo ralentiza entregas de bajo riesgo."
+      "riesgo_laxo": "El champion o la célula aceptan riesgos por presión de la fecha y nadie con autoridad se entera.",
+      "riesgo_estricto": "Una autoridad única se vuelve cuello de botella y empuja a la célula a esquivar el proceso."
     },
     {
       "nombre": "Cierre con nueva prueba",
@@ -115,21 +181,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "SA-11: exigir al desarrollador un proceso verificable de remediación de fallas, corregir las fallas identificadas en las pruebas y producir evidencia de la ejecución del plan de evaluación y de sus resultados. Cobertura parcial: habla del desarrollador del sistema, no de un ticket de producto; repetir la misma prueba antes de cerrar es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5: elaborar un plan de acciones e hitos para documentar las acciones de remediación y actualizarlo con los resultados de evaluaciones, auditorías y monitoreo continuo. Cobertura parcial: no exige repetir la prueba para cerrar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "un hallazgo se cierra solo tras repetir la prueba que lo detectó",
-      "riesgo_laxo": "Hallazgos cerrados sin corregirse.",
-      "riesgo_estricto": "Retestear cada cierre requiere capacidad."
+      "recomendado": "un hallazgo se cierra solo tras repetir la prueba que lo detectó, con un resultado que lo confirma",
+      "riesgo_laxo": "Se cierra un hallazgo que sigue explotable.",
+      "riesgo_estricto": "Cada cierre exige tiempo del equipo que prueba; se compensa con pruebas automatizadas donde se pueda."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -138,7 +204,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -148,6 +214,208 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Evidencia sin secretos ni datos reales",
+      "valor": "redactada",
+      "componente": "Ticket autenticado",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "la evidencia del ticket se redacta: sin secretos, credenciales ni datos reales de clientes o empleados",
+      "riesgo_laxo": "El ticket, que lo lee mucha gente, se convierte en una fuga de secretos o de datos personales y expone el detalle de la falla.",
+      "riesgo_estricto": "Redactar quita contexto y puede dificultar reproducir el hallazgo; se compensa con una referencia a la evidencia completa en un almacén restringido."
+    },
+    {
+      "nombre": "Ticket autenticado",
+      "valor": "obligatorio",
+      "componente": "Ticket autenticado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control es sobre los sistemas de la organización; exigir sesión para abrir un ticket de hallazgo es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "solo una sesión autenticada del champion abre un ticket de hallazgo",
+      "riesgo_laxo": "Cualquiera abre o altera un hallazgo y no se sabe quién lo reportó.",
+      "riesgo_estricto": "Exigir sesión impide reportar de forma anónima un problema delicado; se compensa con un canal aparte para denuncias."
+    },
+    {
+      "nombre": "Severidad fijada por la arquitectura de seguridad",
+      "valor": "arquitectura de seguridad",
+      "componente": "Arquitectura de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: determinar la probabilidad y la magnitud del daño por acceso, uso, divulgación, interrupción, modificación o destrucción no autorizados, y documentar y revisar los resultados. Cobertura parcial: no dice quién fija la severidad de un hallazgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el champion propone la severidad; la fija la arquitectura de seguridad",
+      "riesgo_laxo": "La célula rebaja la severidad para llegar a la fecha y el hallazgo no recibe la atención que merece.",
+      "riesgo_estricto": "La arquitectura se satura con severidades que podría fijar la célula; se compensa con una guía de severidad por defecto."
+    },
+    {
+      "nombre": "Plazo de respuesta a la escalación",
+      "valor": "5 días",
+      "componente": "Arquitectura de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5: remediar las vulnerabilidades legítimas en los plazos que defina la organización, de acuerdo con su evaluación del riesgo. Cobertura parcial: el plazo es de remediación, no de respuesta a una escalación; los 5 días son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "una escalación sin respuesta de la arquitectura a los 5 días genera una alerta; el máximo del laboratorio es de 10 días",
+      "riesgo_laxo": "Un hallazgo escalado queda sin atender y la célula lo da por perdido.",
+      "riesgo_estricto": "Un plazo muy corto genera alertas sin sentido en períodos de poca capacidad."
+    },
+    {
+      "nombre": "Aceptación con motivo",
+      "valor": "obligatoria",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-7: aceptar el riesgo con la justificación o el fundamento adecuados. Respalda que la aceptación lleve un motivo; el control no fija el contenido del motivo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "toda aceptación lleva motivo, aprobador y fecha en el registro de riesgo aceptado",
+      "riesgo_laxo": "Se acepta un riesgo sin que después se sepa por qué ni quién lo aceptó.",
+      "riesgo_estricto": "Exigir motivo agrega una tarea; se compensa con una plantilla breve."
+    },
+    {
+      "nombre": "Vencimiento de la aceptación",
+      "valor": "90 días",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: revisar los resultados de la evaluación de riesgos con la frecuencia que defina la organización y actualizarla cuando cambie el sistema o su entorno. Cobertura parcial: pide revisar, no que la aceptación venza; los 90 días son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "toda aceptación vence, como máximo a los 90 días (tope del laboratorio de 1 a 180); vencida, el riesgo vuelve a estar abierto",
+      "riesgo_laxo": "Una aceptación temporal se vuelve permanente y el riesgo se olvida.",
+      "riesgo_estricto": "Renovar cada pocos meses carga a la autoridad con revisiones repetidas."
+    },
+    {
+      "nombre": "Responsable y plazo del hallazgo",
+      "valor": "obligatorios",
+      "componente": "Backlog de producto",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: documentar las acciones de remediación planeadas y actualizar el plan con los resultados. Cobertura parcial: habla de acciones e hitos del plan, no de un responsable por hallazgo; los 30 días son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5: remediar las vulnerabilidades legítimas en los plazos que defina la organización. Cobertura parcial: el plazo lo define la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada hallazgo tiene un responsable y un plazo de remediación de hasta 30 días (tope del laboratorio de 1 a 90)",
+      "riesgo_laxo": "Un hallazgo sin dueño ni fecha queda abierto y nadie responde por él.",
+      "riesgo_estricto": "Un plazo corto se vence en hallazgos que necesitan un cambio de arquitectura; se compensa con un plazo propio aprobado por la autoridad."
+    },
+    {
+      "nombre": "Criterio de cierre fijado antes de corregir",
+      "valor": "antes de la corrección",
+      "componente": "Backlog de producto",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: desarrollar y aplicar un plan de evaluación de controles y producir evidencia de su ejecución y de los resultados. Cobertura parcial: no dice cuándo se fija el criterio de cierre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el criterio de cierre se define antes de corregir y no se cambia después de la corrección",
+      "riesgo_laxo": "El criterio se ajusta para que la corrección pase y el cierre pierde valor.",
+      "riesgo_estricto": "Un criterio mal definido al principio obliga a reabrir el ticket; se compensa con una revisión antes de corregir."
+    },
+    {
+      "nombre": "Retest independiente",
+      "valor": "persona distinta de quien corrigió",
+      "componente": "Retest independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): emplear evaluadores independientes para realizar las evaluaciones de controles; la guía define la independencia como la ausencia de conflictos de interés reales o percibidos en el desarrollo, la operación o la gestión del sistema evaluado. Cobertura parcial: trata de evaluaciones de controles de un sistema, no del retest de un hallazgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "quien ejecuta el retest no es quien corrigió el hallazgo",
+      "riesgo_laxo": "Quien corrigió da por buena su propia corrección y el cierre no prueba nada.",
+      "riesgo_estricto": "En células chicas faltan personas; se compensa con retest cruzado entre células."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Arquitectura de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que se pueda explotar, y revelarlos solo a quien se defina. Cobertura parcial: no habla de tickets de hallazgos; el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "la respuesta trae solo el identificador de correlación, la decisión y el código de motivo",
+      "riesgo_laxo": "La respuesta explica qué comprobación falló y enseña a esquivarla.",
+      "riesgo_estricto": "El champion recibe menos pistas; el detalle está en el registro."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: qué decisiones se auditan y los nueve campos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; la aceptación, además, el aprobador",
+      "riesgo_laxo": "No se puede reconstruir quién decidió qué ni por qué.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el riesgo de guardar datos de más."
     }
   ]
 }

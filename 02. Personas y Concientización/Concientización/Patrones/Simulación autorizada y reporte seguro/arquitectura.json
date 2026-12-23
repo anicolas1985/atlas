@@ -53,6 +53,62 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "OPE",
+      "nombre": "Operación del programa",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AP",
+          "nombre": "👤 Responsable de la aprobación",
+          "forma": "actor"
+        },
+        {
+          "id": "AN",
+          "nombre": "👤 Analista del programa",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "RIN",
+      "nombre": "Respuesta a incidentes (dominio 11)",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "IR",
+          "nombre": "🛡 Respuesta a incidentes"
+        }
+      ]
+    },
+    {
+      "id": "OPE",
+      "nombre": "Operación del programa",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AP",
+          "nombre": "👤 Responsable de la aprobación",
+          "forma": "actor"
+        },
+        {
+          "id": "AN",
+          "nombre": "👤 Analista del programa",
+          "forma": "actor"
+        }
+      ]
+    },
+    {
+      "id": "RIN",
+      "nombre": "Respuesta a incidentes (dominio 11)",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "IR",
+          "nombre": "🛡 Respuesta a incidentes"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -66,7 +122,27 @@
       "campos": "cohort_id, recipient_ref",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza un destinatario fuera de la cohorte",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una lista de destinatarios alterada suma a una persona fuera de la cohorte aprobada",
+          "mitigacion": "Cada destinatario se valida contra la cohorte aprobada antes de enviar",
+          "parametros": [
+            "Cohorte aprobada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La consulta de cohorte entrega nombres en claro a quien opera la plataforma",
+          "mitigacion": "Referencia seudónima (recipient_ref) en lugar del nombre; el resultado sale agregado",
+          "parametros": [
+            "Resultados agregados sin identidades"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -78,7 +154,27 @@
       "campos": "template_id, versión",
       "clasificacion": "🔒 interno",
       "validacion": "La plantilla no contiene formulario de credenciales",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La plantilla se modifica para incluir un formulario que captura credenciales",
+          "mitigacion": "No se aprueba una plantilla con formulario de credenciales",
+          "parametros": [
+            "Captura de credenciales deshabilitada"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La plantilla usa una marca u organización real o sale sin revisión legal",
+          "mitigacion": "Revisión legal obligatoria y sin marcas reales",
+          "parametros": [
+            "Revisión legal de la plantilla"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -108,6 +204,71 @@
             "Cohorte aprobada"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se envía un ejercicio que no tiene aprobación o aviso previo del programa",
+          "mitigacion": "El envío exige ejercicio aprobado y aviso del programa publicado",
+          "parametros": [
+            "Aprobación independiente del ejercicio",
+            "Aviso del programa de ejercicios"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "AP",
+      "a": "A",
+      "etiqueta": "aprobar ejercicio y cohorte",
+      "vista": "apr",
+      "interfaz": "Aprobación de ejercicio",
+      "campos": "exercise_id, aprobador, cohort_id, template_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "El aprobador es distinto de quien solicita; la aprobación queda en el registro con su referencia",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un ejercicio se lanza sin aprobación o lo aprueba quien lo solicita",
+          "mitigacion": "Aprobación independiente obligatoria",
+          "parametros": [
+            "Aprobación independiente del ejercicio"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién aprobó el ejercicio ni para qué cohorte",
+          "mitigacion": "El evento de aprobación lleva la referencia del aprobador",
+          "parametros": [
+            "Aprobación independiente del ejercicio"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "A",
+      "a": "U",
+      "etiqueta": "aviso del programa",
+      "vista": "apr",
+      "interfaz": "Aviso general del programa",
+      "campos": "finalidad, uso de resultados, canal de reporte",
+      "clasificacion": "interno",
+      "validacion": "El aviso del programa está publicado antes del primer ejercicio y no fija la fecha de cada ejercicio",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar que se informó a las personas del programa de ejercicios",
+          "mitigacion": "El envío se rechaza si el aviso del programa no está publicado",
+          "parametros": [
+            "Aviso del programa de ejercicios"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -122,6 +283,63 @@
       "campos": "exercise_id, evento, elapsed_seconds",
       "clasificacion": "🔒 interno",
       "validacion": "El canal etiqueta el reporte y no expone al usuario",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un mensaje real copia el identificador de un ejercicio para que su reporte se descarte como simulado",
+          "mitigacion": "El canal valida el identificador contra los ejercicios registrados y trata el desconocido como real",
+          "parametros": [
+            "Marca de identificación del ejercicio"
+          ],
+          "caso": "V10"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "IR",
+      "etiqueta": "reenviar reporte real",
+      "vista": "rep",
+      "interfaz": "Reenvío de reporte a respuesta a incidentes",
+      "campos": "mensaje_id, referencia de quien reporta, clasificación",
+      "clasificacion": "🔒 interno; datos personales mínimos",
+      "validacion": "Todo reporte sin ejercicio registrado se reenvía; el reporte de un ejercicio no",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un reporte real no llega a respuesta a incidentes y queda sin atender",
+          "mitigacion": "Reenvío obligatorio de todo reporte que no sea de un ejercicio registrado",
+          "parametros": [
+            "Reporte real reenviado a respuesta a incidentes"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F13",
+      "de": "IR",
+      "a": "A",
+      "etiqueta": "detener ejercicio",
+      "vista": "rep",
+      "interfaz": "Orden de detención",
+      "campos": "exercise_id, origen",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo respuesta a incidentes detiene un ejercicio y el envío se rechaza hasta la reanudación",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un ejercicio sigue en marcha durante un incidente real y confunde la respuesta",
+          "mitigacion": "Detención ante incidente real",
+          "parametros": [
+            "Detención ante incidente real"
+          ],
+          "caso": "V12"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -140,18 +358,27 @@
           "amenaza": "Se publican nombres de quienes fallaron",
           "mitigacion": "Resultados agregados, sin identidades",
           "parametros": [
-            "Retención definida por finalidad"
+            "Resultados agregados sin identidades"
           ],
-          "caso": "V03"
+          "caso": "V06"
         },
         {
-          "categoria": "R",
+          "categoria": "I",
+          "amenaza": "Un agregado de una cohorte muy pequeña permite identificar a una persona",
+          "mitigacion": "No se entregan resultados de una cohorte menor al mínimo",
+          "parametros": [
+            "Tamaño mínimo de cohorte"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
           "amenaza": "Se usan datos para sancionar",
           "mitigacion": "Uso solo para formación",
           "parametros": [
-            "Retención definida por finalidad"
+            "Uso no punitivo de los resultados"
           ],
-          "caso": "V03"
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -172,9 +399,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -194,11 +421,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con el aprobador cuando lo hay",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V17"
         },
         {
           "categoria": "I",
@@ -211,9 +438,74 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "AN",
+      "a": "C",
+      "etiqueta": "consultar resultados",
+      "vista": "agr",
+      "interfaz": "Consulta de resultados agregados",
+      "campos": "exercise_id, cohort, enviados, reportados",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo el analista del programa consulta; la respuesta es agregada y rechaza una cohorte menor al mínimo",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Quien consulta ve resultados individuales o de un ejercicio que no le corresponde",
+          "mitigacion": "Acceso por necesidad y resultado agregado",
+          "parametros": [
+            "Acceso a resultados por necesidad"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F12",
+      "de": "AN",
+      "a": "C",
+      "etiqueta": "purgar datos vencidos",
+      "vista": "agr",
+      "interfaz": "Purga de datos individuales",
+      "campos": "exercise_id, día de corte",
+      "clasificacion": "🔒 interno; datos personales mínimos",
+      "validacion": "La purga elimina los datos individuales al cerrar el ejercicio o pasar el máximo y conserva el agregado",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Los datos individuales de un ejercicio se conservan más de lo necesario",
+          "mitigacion": "Eliminación al cumplirse la finalidad",
+          "parametros": [
+            "Retención definida por finalidad"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los datos individuales de un ejercicio abierto se conservan sin tope",
+          "mitigacion": "Máximo de días de retención",
+          "parametros": [
+            "Retención máxima en días"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
+    {
+      "id": "apr",
+      "titulo": "0. Se aprueba el ejercicio y se avisa del programa",
+      "texto": "Un responsable distinto de quien lo solicita aprueba el ejercicio, su cohorte y su plantilla; el programa se avisa a las personas antes del primer envío."
+    },
+    {
+      "id": "apr",
+      "titulo": "0. Se aprueba el ejercicio y se avisa del programa",
+      "texto": "Un responsable distinto de quien lo solicita aprueba el ejercicio, su cohorte y su plantilla; el programa se avisa a las personas antes del primer envío."
+    },
     {
       "id": "envio",
       "titulo": "1. Se envía el ejercicio a la cohorte aprobada",
@@ -222,12 +514,12 @@
     {
       "id": "rep",
       "titulo": "2. La persona reporta",
-      "texto": "Quien sospecha usa el botón de reporte; el canal está etiquetado."
+      "texto": "Quien sospecha usa el botón de reporte; el canal valida la marca del ejercicio, reenvía a respuesta a incidentes lo que no sea un ejercicio registrado y puede detener un ejercicio ante un incidente real."
     },
     {
       "id": "agr",
       "titulo": "3. Se aprende en agregado",
-      "texto": "Los resultados se agrupan por cohorte, sin exponer identidades, y se usan para mejorar la formación."
+      "texto": "Los resultados se agrupan por cohorte, sin exponer identidades, solo los consulta el analista del programa y los datos individuales se eliminan al cumplirse su finalidad."
     }
   ]
 }

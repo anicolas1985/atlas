@@ -12,13 +12,24 @@
       ]
     },
     {
+      "id": "PER",
+      "nombre": "Persona señalada",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "P",
+          "nombre": "👤 Persona señalada<br/>conoce el tratamiento y puede impugnar"
+        }
+      ]
+    },
+    {
       "id": "ANA",
       "nombre": "Análisis restringido",
       "tipo": "gobierno",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Analista autorizado<br/>finalidad, contexto, corroboración"
+          "nombre": "🛡 Analista autorizado<br/>finalidad, contexto, corroboración"
         },
         {
           "id": "FIN",
@@ -39,17 +50,22 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Responsable de intervención<br/>intervención proporcional",
+          "nombre": "⚙ Responsable de intervención<br/>intervención proporcional",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         },
         {
           "id": "RET",
           "nombre": "⏳ Retención por finalidad",
+          "forma": "decision"
+        },
+        {
+          "id": "CAU",
+          "nombre": "🛑 Medida cautelar técnica",
           "forma": "decision"
         }
       ]
@@ -65,7 +81,27 @@
       "interfaz": "Formulario restringido",
       "campos": "purpose, contexto",
       "clasificacion": "🔒 interno",
-      "validacion": "Se rechaza una señal sin finalidad",
+      "validacion": "Se rechaza una señal sin finalidad y sin aviso previo del tratamiento",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una señal sin finalidad, o con una finalidad genérica, habilita vigilancia sin objeto",
+          "mitigacion": "Se rechaza la señal sin finalidad declarada",
+          "parametros": [
+            "Finalidad declarada obligatoria"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar que se informó del tratamiento a las personas alcanzadas",
+          "mitigacion": "El tratamiento solo empieza con un aviso publicado",
+          "parametros": [
+            "Aviso previo del tratamiento"
+          ],
+          "caso": "V15"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -76,18 +112,9 @@
       "vista": "rec",
       "interfaz": "Formulario restringido",
       "campos": "signal_id, subject_ref, context, purpose",
-      "clasificacion": "🔒 interno",
-      "validacion": "El analista verifica finalidad y contexto y evita inferencias no sustentadas.",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El analista verifica finalidad y contexto, evita inferencias no sustentadas y recibe solo una referencia seudónima de la persona.",
       "stride": [
-        {
-          "categoria": "I",
-          "amenaza": "Se recibe una señal ambigua y se trata como cierta",
-          "mitigacion": "Corroboración antes de actuar",
-          "parametros": [
-            "Sanciones automáticas deshabilitadas"
-          ],
-          "caso": "V01"
-        },
         {
           "categoria": "I",
           "amenaza": "Acceso amplio a señales sobre personas",
@@ -96,9 +123,18 @@
             "Acceso por necesidad"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La señal expone el nombre de la persona a quien no lo necesita",
+          "mitigacion": "La señal lleva una referencia seudónima, no el nombre",
+          "parametros": [
+            "Referencia seudónima de la persona"
+          ],
+          "caso": "V09"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -108,9 +144,29 @@
       "vista": "cor",
       "interfaz": "Revisión humana",
       "campos": "signal_id, evidencias",
-      "clasificacion": "🔒 interno",
-      "validacion": "Una señal ambigua se archiva o pide más contexto",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Una señal ambigua se archiva o pide más contexto; un analista con conflicto de interés se reasigna.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una señal ambigua se trata como cierta y abre un expediente sobre una persona",
+          "mitigacion": "Corroboración humana antes de actuar; la señal ambigua se archiva o pide más contexto",
+          "parametros": [
+            "Corroboración humana antes de actuar"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un analista con conflicto de interés corrobora sobre una persona cercana",
+          "mitigacion": "El analista con conflicto se reasigna",
+          "parametros": [
+            "Revisor independiente del analista"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F02",
@@ -120,7 +176,7 @@
       "vista": "int",
       "interfaz": "Expediente de intervención",
       "campos": "signal_id, action, reviewer, retention_class",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "El responsable verifica autoridad y proporcionalidad de la acción.",
       "stride": [
         {
@@ -133,16 +189,25 @@
           "caso": "V01"
         },
         {
-          "categoria": "R",
-          "amenaza": "Se conserva información de la persona sin límite",
-          "mitigacion": "Retención por finalidad",
+          "categoria": "E",
+          "amenaza": "Se aplica una respuesta desproporcionada o disciplinaria que este patrón no decide",
+          "mitigacion": "Solo se admiten las respuestas de una lista cerrada",
           "parametros": [
-            "Retención definida por finalidad"
+            "Respuestas permitidas en lista cerrada"
           ],
-          "caso": "V03"
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La misma persona corrobora y decide la intervención",
+          "mitigacion": "El revisor es distinto del analista",
+          "parametros": [
+            "Revisor independiente del analista"
+          ],
+          "caso": "V07"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F07",
@@ -153,7 +218,27 @@
       "interfaz": "Evento programado",
       "campos": "retention_class",
       "clasificacion": "🔒 interno",
-      "validacion": "El expediente se elimina al vencer su finalidad",
+      "validacion": "El expediente se elimina al vencer su finalidad o su máximo",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Se conserva información de la persona sin límite",
+          "mitigacion": "Retención por finalidad",
+          "parametros": [
+            "Retención definida por finalidad"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El expediente de una finalidad abierta se conserva más allá de un máximo",
+          "mitigacion": "Máximo de días de retención",
+          "parametros": [
+            "Retención máxima en días"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -169,12 +254,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela quién es la persona señalada o por qué se la señaló",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -187,18 +272,18 @@
       "vista": "int",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
-      "clasificacion": "🔒 interno",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, approver_ref, versión de política",
+      "clasificacion": "🔒 confidencial",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién la revisó y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con el revisor",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -208,26 +293,96 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda el nombre de la persona",
+          "mitigacion": "El registro guarda la referencia seudónima",
+          "parametros": [
+            "Referencia seudónima de la persona"
+          ],
+          "caso": "V09"
         }
       ],
-      "confidencial": false
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "P",
+      "a": "C",
+      "etiqueta": "impugnar la decisión",
+      "vista": "per",
+      "interfaz": "Solicitud de revisión",
+      "campos": "signal_id, persona_ref, motivo",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo la persona señalada impugna, dentro del plazo, y la revisa alguien distinto de quien decidió.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Otra persona se hace pasar por la persona señalada para impugnar o ver su expediente",
+          "mitigacion": "Solo la persona señalada impugna su decisión",
+          "parametros": [
+            "Impugnación por la persona señalada"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La persona no puede dar su versión ni cuestionar la decisión",
+          "mitigacion": "Canal de impugnación con plazo y revisión por una persona distinta",
+          "parametros": [
+            "Impugnación por la persona señalada",
+            "Revisor independiente del analista"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "CAU",
+      "etiqueta": "escalar riesgo inminente",
+      "vista": "per",
+      "interfaz": "Solicitud de medida cautelar",
+      "campos": "signal_id, medida, horas",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La medida es técnica, dura hasta el máximo y exige una revisión humana posterior.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se invoca un riesgo inminente para saltar la corroboración y castigar",
+          "mitigacion": "Medida solo técnica, temporal y con revisión humana posterior",
+          "parametros": [
+            "Medida cautelar acotada"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
     {
       "id": "rec",
       "titulo": "1. Llega una señal con su finalidad",
-      "texto": "La señal entra por un formulario restringido con finalidad y contexto; el analista no infiere intenciones sin sustento."
+      "texto": "La señal entra por un formulario restringido con finalidad, contexto y una referencia seudónima de la persona; sin finalidad o sin aviso previo no se procesa."
     },
     {
       "id": "cor",
       "titulo": "2. Un analista autorizado la corrobora",
-      "texto": "Antes de abrir un expediente, una persona corrobora; ninguna sanción es automática."
+      "texto": "Antes de abrir un expediente, una persona corrobora; una señal ambigua se archiva y ninguna sanción es automática."
     },
     {
       "id": "int",
       "titulo": "3. Una autoridad decide una respuesta proporcional",
-      "texto": "El responsable verifica autoridad y proporcionalidad; el expediente se conserva solo lo necesario."
+      "texto": "Un revisor distinto del analista verifica autoridad y proporcionalidad; la respuesta sale de una lista cerrada y el expediente se conserva solo lo necesario."
+    },
+    {
+      "id": "per",
+      "titulo": "4. La persona puede impugnar y el riesgo inminente tiene un camino acotado",
+      "texto": "La persona señalada puede pedir una revisión por alguien distinto; ante un riesgo inminente solo cabe una medida técnica, temporal y con revisión posterior."
     }
   ]
 }

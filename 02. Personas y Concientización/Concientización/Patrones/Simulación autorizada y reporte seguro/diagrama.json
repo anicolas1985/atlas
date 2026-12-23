@@ -1,50 +1,102 @@
 {
   "historia": {
-    "problema": "Un ejercicio de correo falso engaña a medio equipo y se publica una lista con los nombres de quienes hicieron clic. Esas personas dejan de reportar por miedo, y el ejercicio siguiente no mide nada: nadie se atreve a informar.",
-    "idea": "La plataforma envía un mensaje simulado a una cohorte aprobada, sin pedir contraseñas. Quien sospecha lo reporta por un canal etiquetado; el analista agrega los resultados por cohorte, separa las identidades y usa lo aprendido para mejorar la formación, no para sancionar."
+    "problema": "Un ejercicio de correo falso engaña a medio equipo y se publica una lista con los nombres de quienes hicieron clic. Esas personas dejan de reportar por miedo, y el ejercicio siguiente no mide nada: nadie se atreve a informar. Mientras tanto, un mensaje real llega durante el ejercicio, alguien lo reporta y nadie lo distingue del simulacro.",
+    "idea": "Un responsable distinto de quien lo pide aprueba el ejercicio, su cohorte y su plantilla (revisada por Legal, sin marcas reales ni captura de credenciales), y el programa se avisa antes. La plataforma envía un mensaje con una marca a la cohorte aprobada. Quien sospecha lo reporta por un canal que valida la marca: lo que no es un ejercicio registrado va a respuesta a incidentes, que puede detener el ejercicio. El analista del programa agrega los resultados por cohorte, sin identidades y por encima de un mínimo, los usa para mejorar la formación y no para sancionar, y los datos individuales se eliminan pronto."
   },
   "etapas": [
     {
       "nombre": "1 · Autorizar",
-      "pregunta": "¿A quién se simula?",
-      "si_falla": "ejercicios sin permiso.",
+      "pregunta": "¿A quién se simula y quién lo aprueba?",
+      "si_falla": "ejercicios sin permiso ni aviso.",
       "controles": [
         {
           "nombre": "Cohorte aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Aprobación independiente del ejercicio",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Aviso del programa de ejercicios",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
       "nombre": "2 · Simular sin daño",
-      "pregunta": "¿Se piden credenciales?",
-      "si_falla": "captura real.",
+      "pregunta": "¿Se piden credenciales y se puede detener?",
+      "si_falla": "captura real o ruido en un incidente real.",
       "controles": [
         {
           "nombre": "Captura de credenciales deshabilitada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Revisión legal de la plantilla",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Marca de identificación del ejercicio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Detención ante incidente real",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
       "nombre": "3 · Reportar",
-      "pregunta": "¿Se reconoce a quien reporta?",
-      "si_falla": "miedo a informar.",
+      "pregunta": "¿Llega lo real a quien responde?",
+      "si_falla": "un incidente real sin atender o una respuesta que revela de más.",
       "controles": [
         {
-          "nombre": "Retención definida por finalidad",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Reporte real reenviado a respuesta a incidentes",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
       "nombre": "4 · Aprender",
-      "pregunta": "¿Qué se mejora?",
-      "si_falla": "uso punitivo.",
+      "pregunta": "¿Qué se mejora y qué se conserva?",
+      "si_falla": "uso punitivo o datos de personas sin límite.",
       "controles": [
+        {
+          "nombre": "Resultados agregados sin identidades",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Tamaño mínimo de cohorte",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Uso no punitivo de los resultados",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Acceso a resultados por necesidad",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Retención definida por finalidad",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Retención máxima en días",
+          "enlace": "Validacion.md#v14"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -63,16 +115,48 @@
         },
         {
           "nombre": "Se publican nombres de quienes fallaron",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v06"
         },
         {
           "nombre": "Se usan datos para sancionar",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Un agregado pequeño identifica a una persona",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una plantilla usa una marca real sin revisión",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un reporte real se descarta como ejercicio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Un reporte real no llega a respuesta a incidentes",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Un ejercicio sigue durante un incidente real",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Un ejercicio se lanza sin aprobación independiente",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Las personas no saben que existe el programa",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Se conservan datos individuales sin límite",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; SP 800-50 Rev.1 con su PDF; RGPD con una transcripción no oficial)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AT-2",
@@ -92,6 +176,54 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-50 Rev.1 · sección 2.7.2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RGPD · art. 5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RGPD · art. 88",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

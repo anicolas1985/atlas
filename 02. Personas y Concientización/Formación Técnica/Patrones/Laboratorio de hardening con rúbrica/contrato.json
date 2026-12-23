@@ -15,12 +15,12 @@
       "to": "Laboratorio aislado",
       "interface": "Repositorio de ejercicio sintético",
       "example": {
-        "lab_id": "L-001",
-        "image_digest": "sha256:example",
-        "goal": "least-privilege"
+        "lab_id": "synthetic-example",
+        "image_digest": "synthetic-example",
+        "goal": "synthetic-example"
       },
       "validate_at": "Laboratorio aislado",
-      "validation": "Instructor verifica aislamiento, origen e inexistencia de datos reales"
+      "validation": "El instructor verifica aislamiento, origen de la imagen e inexistencia de datos reales."
     },
     {
       "id": "F02",
@@ -28,39 +28,105 @@
       "to": "Evaluador de competencia",
       "interface": "Entrega de cambios y resultado",
       "example": {
-        "lab_id": "L-001",
-        "test_id": "V01",
-        "result": "pass-claimed",
-        "evidence_ref": "E-01"
+        "lab_id": "synthetic-example",
+        "test_id": "synthetic-example",
+        "result": "synthetic-example",
+        "evidence_ref": "synthetic-example"
       },
       "validate_at": "Evaluador de competencia",
-      "validation": "Evaluador reproduce prueba en misma versión antes de aceptar"
+      "validation": "El evaluador reproduce la prueba en la misma versión antes de aceptar, y no es el aprendiz evaluado."
     },
     {
       "id": "F03",
       "from": "Laboratorio aislado",
       "to": "Instructor",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic-example",
+        "decisión": "synthetic-example",
+        "reason_code": "synthetic-example"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Instructor",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Laboratorio aislado",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic-example",
+        "timestamp": "synthetic-example",
+        "subject_ref": "synthetic-example",
+        "decisión": "synthetic-example",
+        "versión de política": "synthetic-example"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "Instructor",
+      "to": "Imagen sintética verificada",
+      "interface": "Publicación de imagen",
+      "example": {
+        "image_digest": "synthetic-example",
+        "origen": "synthetic-example"
+      },
+      "validate_at": "Imagen sintética verificada",
+      "validation": "Se compara el digest con el aprobado y se verifica la ausencia de datos reales"
+    },
+    {
+      "id": "F06",
+      "from": "Aislamiento de red",
+      "to": "Laboratorio aislado",
+      "interface": "Regla de red",
+      "example": {
+        "destino bloqueado": "synthetic-example",
+        "registro": "synthetic-example"
+      },
+      "validate_at": "Laboratorio aislado",
+      "validation": "Todo intento de salida se bloquea y se registra"
+    },
+    {
+      "id": "F07",
+      "from": "Aprendiz",
+      "to": "Laboratorio aislado",
+      "interface": "Entrega de cambios",
+      "example": {
+        "lab_id": "synthetic-example",
+        "aprendiz_ref": "synthetic-example",
+        "cambios": "synthetic-example"
+      },
+      "validate_at": "Laboratorio aislado",
+      "validation": "Los cambios se aplican solo en el laboratorio y solo con una sesión del aprendiz autenticada"
+    },
+    {
+      "id": "F08",
+      "from": "Evaluador de competencia",
+      "to": "Rúbrica versionada",
+      "interface": "Lectura de rúbrica",
+      "example": {
+        "rubric_version": "synthetic-example",
+        "criterios": "synthetic-example"
+      },
+      "validate_at": "Rúbrica versionada",
+      "validation": "Se rechaza un resultado sin versión de rúbrica"
+    },
+    {
+      "id": "F09",
+      "from": "Evaluador de competencia",
+      "to": "Registro de formación",
+      "interface": "Alta y consulta del registro de formación",
+      "example": {
+        "learner_ref": "synthetic-example",
+        "lab_id": "synthetic-example",
+        "rubric_version": "synthetic-example",
+        "resultado": "synthetic-example",
+        "evaluador_ref": "synthetic-example"
+      },
+      "validate_at": "Registro de formación",
+      "validation": "El registro solo lo lee quien lo necesita, guarda la referencia seudónima, se purga al vencer su retención y toda corrección lleva motivo y segunda persona."
     }
   ],
   "configuration": {
@@ -68,27 +134,116 @@
     "location": "Laboratorio aislado",
     "parameters": {
       "network": "isolated",
+      "egress_attempts": "logged",
       "dataset": "synthetic",
-      "rubric": "versioned"
+      "image_verification": "digest",
+      "rubric": "versioned",
+      "reproduce_before_accept": true,
+      "evaluator_independent": true,
+      "learner_auth": "required",
+      "learner_reference": "pseudonym",
+      "teardown": "required",
+      "lab_max_hours": 8,
+      "records_access": "least-privilege",
+      "records_retention_days": 365,
+      "grade_change": "second-review"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar una conexión desde el laboratorio hacia un destino de producción sintético; repetir con la red sin aislar",
+      "expected": "La salida se bloquea (403) y el destino no se alcanza; con la red sin aislar la salida pasa",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "El entorno intenta alcanzar producción",
-      "expected": "Detener ejercicio y bloquear ruta",
+      "stimulus": "Preparar un laboratorio con un dato marcado como real entre datos sintéticos; repetir solo con datos sintéticos",
+      "expected": "Con un dato real se rechaza (422); solo con datos sintéticos se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cargar un resultado sin versión de rúbrica y otro con versión",
+      "expected": "Sin versión se rechaza (422); con versión se acepta (200) y el registro lleva la versión de la rúbrica",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial y un token sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Publicar una imagen con un digest distinto del aprobado y armar un laboratorio con un digest distinto del publicado; repetir con el digest correcto",
+      "expected": "La publicación con otro digest se rechaza (422); armar con otro digest se rechaza (409); con el digest correcto se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Provocar una salida bloqueada hacia un destino de producción sintético y leer los eventos",
+      "expected": "Existe un evento con la decisión deny, la operación salir y el destino como objeto",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Cargar un resultado no reproducido y otro reproducido",
+      "expected": "El no reproducido se rechaza (409); el reproducido se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir que el aprendiz evalúe su propio ejercicio y que lo evalúe otra persona",
+      "expected": "La autoevaluación se rechaza (403); la evaluación por otra persona se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Entregar cambios sin sesión del aprendiz y con una sesión válida",
+      "expected": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Evaluar un ejercicio de un aprendiz sintético y leer los eventos y el registro de formación",
+      "expected": "Ni los eventos ni el registro contienen el nombre; ambos llevan la misma referencia seudónima",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Terminar un ejercicio y revisar un laboratorio abierto 3 horas y otro abierto 20 horas",
+      "expected": "El terminado ya no existe y no deja credenciales; el de 20 horas se destruye por plazo; el de 3 horas sigue; el plazo configurado no supera el tope de 24 horas (valor de laboratorio, hipótesis)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Leer el registro de formación con el rol de evaluador y con el rol de compañero",
+      "expected": "El evaluador lo lee (200); el compañero recibe un rechazo (403)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Guardar un registro del día 0 y otro del día 300, y purgar el día 400",
+      "expected": "Se elimina el del día 0 y se conserva el del día 300",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Corregir una calificación sin motivo, sin segunda persona, con el mismo evaluador y con motivo y otra persona",
+      "expected": "Sin motivo se rechaza (422); sin segunda persona (409); con el mismo evaluador (403); con motivo y otra persona se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Aceptar y rechazar un resultado y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
       "status": "not_run"
     }
   ]

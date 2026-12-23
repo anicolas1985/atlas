@@ -16,6 +16,45 @@
         {
           "nombre": "Captura de credenciales deshabilitada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Revisión legal de la plantilla",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aviso del programa de ejercicios",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Detención ante incidente real",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Aprobación independiente del ejercicio",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "Canal de reporte",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Marca de identificación del ejercicio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Reporte real reenviado a respuesta a incidentes",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -31,6 +70,26 @@
         {
           "nombre": "Retención definida por finalidad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Tamaño mínimo de cohorte",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Resultados agregados sin identidades",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Uso no punitivo de los resultados",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Retención máxima en días",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Acceso a resultados por necesidad",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -46,6 +105,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -58,13 +121,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-2: Literacy Training and Awareness",
+          "clausula": "AT-2: la capacitación de alfabetización incluye técnicas para aumentar la conciencia de los usuarios; la guía lista las técnicas de concienciación. Cobertura parcial: no dice a quién se dirige un ejercicio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-2(1): Practical Exercises",
+          "clausula": "AT-2(1): ejercicios prácticos que simulan eventos e incidentes; la guía menciona intentos de ingeniería social sin aviso. Cobertura parcial: ningún control leído exige limitar el ejercicio a una cohorte aprobada; es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: un ejercicio de phishing puede dirigirse a todos los usuarios o a roles específicos, y se recomienda partir de las tasas de clic de un grupo o rol; no habla de aprobar la cohorte (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -72,7 +140,7 @@
       "prueba": "V01",
       "recomendado": "cada ejercicio se dirige solo a una cohorte autorizada previamente",
       "riesgo_laxo": "Se simula contra quien no corresponde.",
-      "riesgo_estricto": "Cohortes muy pequeñas permiten identificar a las personas."
+      "riesgo_estricto": "Cohortes muy pequeñas permiten identificar a las personas; se compensa con el tamaño mínimo de cohorte."
     },
     {
       "nombre": "Captura de credenciales deshabilitada",
@@ -81,16 +149,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-2(3): Social Engineering and Mining",
+          "clausula": "AT-2(1): ejercicios prácticos que simulan eventos e incidentes; la guía incluye intentos sin aviso de recolectar información u obtener acceso no autorizado. Cobertura parcial: el control no prohíbe ni exige capturar credenciales; el patrón es más estricto y no las captura (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(1): limitar los elementos de información personal tratados durante su ciclo de vida a los definidos por la organización. Cobertura parcial: una credencial real no es necesaria para medir el reporte (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 5(1)(c): los datos personales deben ser adecuados, pertinentes y limitados a lo necesario para los fines (minimización). Cobertura parcial (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-5-gdpr/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "las plantillas no solicitan ni almacenan contraseñas reales",
+      "recomendado": "las plantillas no solicitan ni almacenan contraseñas reales; una plantilla con formulario de credenciales no se aprueba",
       "riesgo_laxo": "Credenciales reales quedan expuestas.",
-      "riesgo_estricto": "Un ejercicio sin captura mide menos fielmente el engaño completo."
+      "riesgo_estricto": "Un ejercicio sin captura mide menos fielmente el engaño completo; se mide el reporte y el clic, no la contraseña."
     },
     {
       "nombre": "Retención definida por finalidad",
@@ -99,39 +177,318 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-4: Training Records",
+          "clausula": "AT-4: documentar y monitorear las actividades de capacitación y conservar los registros individuales durante un período definido por la organización. Cobertura parcial: deja el período a la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12: gestionar y conservar la información según las leyes, políticas y requisitos operativos aplicables (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): eliminar la información con las técnicas definidas al terminar el período de retención; la guía incluye copias, archivos y registros del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 5(1)(e): los datos que permiten identificar a las personas se conservan no más de lo necesario para los fines (limitación del plazo de conservación) (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-5-gdpr/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "los datos del ejercicio se conservan solo lo necesario y de forma agregada",
+      "recomendado": "los datos individuales de un ejercicio se eliminan al cumplirse su finalidad y solo se conserva lo agregado",
       "riesgo_laxo": "Se acumulan datos que permiten perfilar personas.",
-      "riesgo_estricto": "Retener poco impide ver la evolución en el tiempo."
+      "riesgo_estricto": "Retener poco impide ver la evolución en el tiempo; se compensa conservando el agregado por cohorte."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría establecen qué evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados; la guía pide considerar cómo los registros revelan información de las personas. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos, con el aprobador cuando lo hay",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría establecen qué evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: qué decisiones se auditan y los campos exactos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, referencia seudónima, decisión, motivo, versión de política, operación y objeto; la aprobada, además, el aprobador",
+      "riesgo_laxo": "No se puede reconstruir quién decidió ni por qué.",
+      "riesgo_estricto": "Más campos son más datos sobre personas; se compensa con la referencia seudónima."
+    },
+    {
+      "nombre": "Tamaño mínimo de cohorte",
+      "valor": "10 personas",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(1): limitar los elementos de información personal tratados al mínimo definido; la guía dice que reducirlos baja el riesgo de privacidad. Cobertura parcial: no habla de agregados ni de un tamaño mínimo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "no se publican resultados de una cohorte con menos de 10 personas; el valor no baja de 5 (valor de laboratorio, hipótesis)",
+      "riesgo_laxo": "Un agregado de pocas personas equivale a un resultado individual.",
+      "riesgo_estricto": "Menos cohortes con resultados visibles; se compensa agrupando cohortes pequeñas."
+    },
+    {
+      "nombre": "Resultados agregados sin identidades",
+      "valor": "agregado por cohorte",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: los resultados de un ejercicio de phishing se usan para guiar futuras actividades de aprendizaje y no debería señalarse a ningún empleado por su respuesta. Cobertura parcial: no define la agregación por cohorte, que es decisión del patrón (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(1): limitar los elementos de información personal tratados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "los resultados se entregan por cohorte, sin nombres ni referencias individuales; la referencia de la persona es seudónima",
+      "riesgo_laxo": "Se publica o se infiere quién hizo clic o quién reportó.",
+      "riesgo_estricto": "Sin detalle individual no se puede acompañar a quien necesita apoyo; se compensa con formación general y reportes voluntarios."
+    },
+    {
+      "nombre": "Uso no punitivo de los resultados",
+      "valor": "sanción deshabilitada",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: las actividades de phishing no deberían ser punitivas y es importante informar que los resultados guían el aprendizaje futuro (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "los resultados solo alimentan la formación; ningún resultado se usa para sancionar",
+      "riesgo_laxo": "Las personas dejan de reportar por miedo y el ejercicio siguiente no mide nada.",
+      "riesgo_estricto": "Una organización que necesita actuar ante una conducta negligente reiterada lo hace por otro proceso formal, fuera de este patrón."
+    },
+    {
+      "nombre": "Revisión legal de la plantilla",
+      "valor": "requerida, sin marcas reales",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: el equipo legal debería participar en el diseño y la revisión de los ejercicios de phishing para evitar efectos negativos, como usar marcas legítimas o nombrar organizaciones federales en el cebo, que podrían generar correos o llamadas a esas entidades (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "toda plantilla pasa una revisión legal y no usa marcas ni organizaciones reales",
+      "riesgo_laxo": "Una marca o entidad real recibe consultas o reclamos por un ejercicio interno.",
+      "riesgo_estricto": "Plantillas menos realistas y una revisión que demora cada campaña."
+    },
+    {
+      "nombre": "Aviso del programa de ejercicios",
+      "valor": "publicado antes de enviar",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: es importante informar a los empleados que la organización hace ejercicios de phishing de forma aleatoria y que los resultados guían el aprendizaje futuro. Cobertura parcial: avisa del programa, no de cada ejercicio (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-5: aviso claro, en lenguaje sencillo, que identifica la autoridad y los fines del tratamiento de información personal (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 88(2): las reglas sobre datos de empleados incluyen medidas adecuadas de transparencia y atención a los sistemas de supervisión en el lugar de trabajo; el art. 88(1) remite al derecho de cada Estado miembro o a convenios colectivos (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-88-gdpr/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el aviso del programa está publicado antes del primer ejercicio y dice finalidad, uso de los resultados y canal de reporte; no avisa la fecha de cada ejercicio",
+      "riesgo_laxo": "Las personas descubren el programa por un ejercicio y lo viven como engaño.",
+      "riesgo_estricto": "Avisar cada ejercicio con su fecha elimina el efecto que se quiere medir."
+    },
+    {
+      "nombre": "Marca de identificación del ejercicio",
+      "valor": "obligatoria",
+      "componente": "Canal de reporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: el personal reporta los incidentes sospechados a la capacidad de respuesta de la organización. Cobertura parcial: no dice cómo distinguir un ejercicio de un incidente real; la marca es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "cada mensaje del ejercicio lleva un identificador que el canal valida contra los ejercicios registrados; un identificador desconocido se trata como mensaje real",
+      "riesgo_laxo": "Un atacante copia el identificador y su mensaje real se descarta como ejercicio.",
+      "riesgo_estricto": "Más trabajo para el equipo que prepara cada ejercicio; se compensa con identificadores generados por la plataforma."
+    },
+    {
+      "nombre": "Reporte real reenviado a respuesta a incidentes",
+      "valor": "obligatorio",
+      "componente": "Canal de reporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-6: exigir al personal que reporte los incidentes sospechados a la capacidad de respuesta a incidentes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-2(3): capacitar para reconocer y reportar casos de ingeniería social, incluida la forma de comunicar las preocupaciones por los canales de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-50 Rev.1",
+          "clausula": "sección 2.7.2: algunas organizaciones incluyen una función «reportar phishing» en la plataforma de correo para fomentar la práctica (contrastada con el texto del PDF en nvlpubs.nist.gov, leído el 2026-12-23; fuente no registrada: nvlpubs.nist.gov no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "todo reporte que no corresponda a un ejercicio registrado se reenvía a respuesta a incidentes",
+      "riesgo_laxo": "Un mensaje malicioso real reportado queda sin atender.",
+      "riesgo_estricto": "Más reportes falsos llegan al equipo de respuesta; se compensa clasificando por la marca del ejercicio."
+    },
+    {
+      "nombre": "Detención ante incidente real",
+      "valor": "habilitada",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación. Cobertura parcial: el control no trata de pausar ejercicios de concienciación; detenerlos es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "respuesta a incidentes puede detener un ejercicio en curso y el envío se rechaza hasta que lo reanuden",
+      "riesgo_laxo": "El ejercicio añade ruido y confunde la atención de un incidente real.",
+      "riesgo_estricto": "Detener ejercicios con facilidad interrumpe la medición; se compensa con una reanudación registrada."
+    },
+    {
+      "nombre": "Aprobación independiente del ejercicio",
+      "valor": "independiente",
+      "componente": "Plataforma de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: separar funciones de las personas para reducir el riesgo de actuación maliciosa sin colusión; la guía trata de funciones del sistema. Cobertura parcial: no habla de aprobar ejercicios de concienciación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "quien aprueba un ejercicio es una persona distinta de quien lo solicita y el evento de aprobación guarda su referencia",
+      "riesgo_laxo": "Quien opera la plataforma lanza ejercicios sin que nadie los autorice.",
+      "riesgo_estricto": "En un equipo pequeño puede no haber otra persona; se compensa con un aprobador de otra área."
+    },
+    {
+      "nombre": "Retención máxima en días",
+      "valor": "90 días",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: conservar los registros individuales de capacitación durante un período definido por la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): eliminar la información con las técnicas definidas al terminar el período de retención (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "los datos individuales de un ejercicio no se conservan más de 90 días; el valor no supera 365 (valor de laboratorio, hipótesis)",
+      "riesgo_laxo": "Datos individuales de comportamiento acumulados indefinidamente permiten perfilar a una persona.",
+      "riesgo_estricto": "Un plazo corto impide revisar un caso en curso; se compensa con el agregado por cohorte."
+    },
+    {
+      "nombre": "Acceso a resultados por necesidad",
+      "valor": "analista del programa",
+      "componente": "Gestor de aprendizaje",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados necesarios para las tareas asignadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "solo el analista del programa consulta los resultados de un ejercicio",
+      "riesgo_laxo": "Gerentes u otras áreas consultan resultados de su equipo y los usan para presionar.",
+      "riesgo_estricto": "Un acceso muy cerrado frena el uso de lo aprendido; se compensa con informes agregados a quienes gestionan la formación."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Canal de reporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que se pueda explotar, y revelarlos solo a quien se defina; la guía incluye la información personal entre lo explotable. Cobertura parcial: no habla de ejercicios de concienciación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el rechazo trae solo el identificador de correlación, la decisión y el código de motivo; el detalle va al registro",
+      "riesgo_laxo": "La respuesta le dice a quien opera por qué falló la validación y qué probar.",
+      "riesgo_estricto": "Menos detalle para corregir; se compensa con el identificador y el registro."
     }
   ]
 }

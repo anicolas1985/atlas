@@ -11,85 +11,240 @@
   "flows": [
     {
       "id": "F01",
-      "from": "Champion de célula",
-      "to": "SAE y dueño de riesgo",
+      "from": "Ticket autenticado",
+      "to": "Arquitectura de seguridad y dueño de riesgo",
       "interface": "Ticket autenticado",
       "example": {
-        "finding_id": "F-001",
-        "product_id": "P-01",
-        "change_ref": "PR-12",
-        "risk": "broken-authorization"
+        "finding_id": "synthetic-example",
+        "product_id": "synthetic-example",
+        "change_ref": "synthetic-example",
+        "risk": "synthetic-example",
+        "severidad_propuesta": "synthetic-example"
       },
-      "validate_at": "SAE y dueño de riesgo",
-      "validation": "Champion valida evidencia y alcance; SAE define tratamiento sin delegar aceptación al champion"
+      "validate_at": "Arquitectura de seguridad y dueño de riesgo",
+      "validation": "El champion valida evidencia y alcance; la arquitectura fija la severidad y define el tratamiento sin delegar la aceptación."
     },
     {
       "id": "F02",
-      "from": "SAE y dueño de riesgo",
+      "from": "Arquitectura de seguridad y dueño de riesgo",
       "to": "Backlog de producto",
       "interface": "Ticket de mitigación y decisión",
       "example": {
-        "finding_id": "F-001",
-        "owner": "product-role",
-        "action": "add-object-check",
-        "decision_ref": "ADR-01"
+        "finding_id": "synthetic-example",
+        "owner": "synthetic-example",
+        "action": "synthetic-example",
+        "vence_dia": "synthetic-example",
+        "decision_ref": "synthetic-example",
+        "criterio_cierre": "synthetic-example"
       },
       "validate_at": "Backlog de producto",
-      "validation": "Backlog exige responsable y criterio de cierre"
+      "validation": "El backlog exige responsable, plazo y criterio de cierre fijado antes de la corrección."
     },
     {
       "id": "F03",
-      "from": "SAE y dueño de riesgo",
+      "from": "Arquitectura de seguridad y dueño de riesgo",
       "to": "Champion de célula",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic-example",
+        "decisión": "synthetic-example",
+        "reason_code": "synthetic-example"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Champion de célula",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "SAE y dueño de riesgo",
+      "from": "Arquitectura de seguridad y dueño de riesgo",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic-example",
+        "timestamp": "synthetic-example",
+        "subject_ref": "synthetic-example",
+        "decisión": "synthetic-example",
+        "approver_ref": "synthetic-example",
+        "versión de política": "synthetic-example"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "Champion de célula",
+      "to": "Ticket autenticado",
+      "interface": "Alta de ticket",
+      "example": {
+        "finding_id": "synthetic-example",
+        "evidencia_redactada": "synthetic-example",
+        "alcance": "synthetic-example",
+        "severidad_propuesta": "synthetic-example"
+      },
+      "validate_at": "Ticket autenticado",
+      "validation": "El ticket exige la sesión del champion, evidencia sin secretos ni datos reales y producto."
+    },
+    {
+      "id": "F06",
+      "from": "Arquitectura de seguridad y dueño de riesgo",
+      "to": "Autoridad de aceptación",
+      "interface": "Solicitud de decisión",
+      "example": {
+        "risk": "synthetic-example",
+        "tratamiento": "synthetic-example",
+        "solicitante_ref": "synthetic-example"
+      },
+      "validate_at": "Autoridad de aceptación",
+      "validation": "Solo la autoridad delegada acepta; el champion y la célula no."
+    },
+    {
+      "id": "F07",
+      "from": "Backlog de producto",
+      "to": "Retest independiente",
+      "interface": "Orden de prueba",
+      "example": {
+        "finding_id": "synthetic-example",
+        "criterio de cierre": "synthetic-example"
+      },
+      "validate_at": "Retest independiente",
+      "validation": "El retest lo ejecuta quien no corrigió."
+    },
+    {
+      "id": "F08",
+      "from": "Retest independiente",
+      "to": "Backlog de producto",
+      "interface": "Resultado de prueba",
+      "example": {
+        "finding_id": "synthetic-example",
+        "ejecutor_ref": "synthetic-example",
+        "criterio": "synthetic-example",
+        "resultado": "synthetic-example"
+      },
+      "validate_at": "Backlog de producto",
+      "validation": "El backlog solo cierra con un resultado del retest ejecutado por otra persona que la que corrigió."
+    },
+    {
+      "id": "F09",
+      "from": "Autoridad de aceptación",
+      "to": "Registro de riesgo aceptado",
+      "interface": "Alta en el registro de riesgo aceptado",
+      "example": {
+        "finding_id": "synthetic-example",
+        "motivo": "synthetic-example",
+        "vence_dia": "synthetic-example",
+        "approver_ref": "synthetic-example"
+      },
+      "validate_at": "Registro de riesgo aceptado",
+      "validation": "La aceptación exige motivo y vencimiento; vencida, el riesgo vuelve a estar abierto."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
-    "location": "SAE y dueño de riesgo",
+    "location": "Arquitectura de seguridad",
     "parameters": {
       "escalation_route": "SAE",
       "acceptance": "delegated-authority",
-      "closure": "retest"
+      "closure": "retest",
+      "evidence": "redacted",
+      "ticket_auth": "required",
+      "severity_set_by": "security-architecture",
+      "response_days": 5,
+      "acceptance_reason": "required",
+      "acceptance_max_days": 90,
+      "owner_required": true,
+      "remediation_days": 30,
+      "closure_criteria": "before-fix",
+      "retest_independent": true
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Cerrar un hallazgo de laboratorio sin escalarlo y después escalarlo",
+      "expected": "Cerrar sin escalar se rechaza (409) con el motivo sin_escalamiento; el hallazgo escalado queda en la arquitectura de seguridad",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Champion intenta cerrar riesgo sin autoridad",
-      "expected": "Mantener abierto y escalar decisión",
+      "stimulus": "Intentar que un champion acepte un riesgo de laboratorio y que lo acepte la autoridad delegada",
+      "expected": "El champion recibe un rechazo (403); la autoridad delegada, con motivo y plazo, se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cerrar un hallazgo escalado sin retest y después de un retest aprobado",
+      "expected": "Sin retest se rechaza (409); con un retest aprobado se cierra (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Abrir un ticket con evidencia que contiene un secreto sintético, otra con un dato real marcado y otra redactada",
+      "expected": "Las dos primeras se rechazan (422); la redactada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Abrir un ticket sin sesión del champion y con una sesión válida",
+      "expected": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Fijar la severidad desde la célula y desde la arquitectura de seguridad",
+      "expected": "La célula recibe un rechazo (403); la arquitectura la fija (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Consultar un hallazgo escalado el día 3 y el día 6 sin respuesta, y el día 6 con respuesta del día 2",
+      "expected": "El día 3 no hay alerta; el día 6 sin respuesta hay alerta; con respuesta del día 2 no hay alerta",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir a la autoridad delegada una aceptación sin motivo y otra con motivo",
+      "expected": "Sin motivo se rechaza (422); con motivo se acepta (200) y el evento lleva al aprobador",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Pedir una aceptación a 365 días y otra a 30 días, y consultar la de 30 días a los 10 y a los 31 días",
+      "expected": "La de 365 días se rechaza (422); la de 30 días se acepta; a los 10 días sigue vigente y a los 31 días el riesgo vuelve a estar abierto",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Asignar un hallazgo sin responsable, con un plazo de 60 días y con responsable y plazo de 20 días",
+      "expected": "Sin responsable se rechaza (422); con 60 días se rechaza (422); con responsable y 20 días se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Corregir un hallazgo sin criterio de cierre, fijar el criterio antes y cambiarlo después de la corrección",
+      "expected": "Corregir sin criterio se rechaza (409); con criterio previo se acepta (200); cambiarlo después se rechaza (409)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir el retest a quien corrigió el hallazgo y a otra persona",
+      "expected": "Quien corrigió recibe un rechazo (403); otra persona lo ejecuta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aceptar con la autoridad delegada y rechazar la aceptación de un champion, y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aceptado, además, el aprobador",
       "status": "not_run"
     }
   ]

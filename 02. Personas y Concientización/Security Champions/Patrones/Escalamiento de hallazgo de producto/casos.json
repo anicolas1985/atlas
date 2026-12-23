@@ -6,65 +6,256 @@
     {
       "id": "V01",
       "titulo": "Hallazgo sin ruta",
-      "preparacion": "Cerrar un hallazgo de laboratorio sin escalarlo",
-      "criterio": "No se permite",
+      "preparacion": "Cerrar un hallazgo de laboratorio sin escalarlo y después escalarlo",
+      "criterio": "Cerrar sin escalar se rechaza (409) con el motivo sin_escalamiento; el hallazgo escalado queda en la arquitectura de seguridad",
       "evidencia": "Registro del ticket",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Ruta de escalamiento"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar cerrar un hallazgo de laboratorio sin pasar por la ruta.",
-        "Esperado: no se permite."
+        "Cerrar un hallazgo de laboratorio sin escalarlo.",
+        "Esperado: no se permite.",
+        "Parte simulada: la regla de cierre del simulador; queda manual: el sistema de tickets real y sus permisos."
       ]
     },
     {
       "id": "V02",
       "titulo": "Aceptación del champion",
-      "preparacion": "Intentar que un champion acepte un riesgo de laboratorio",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar que un champion acepte un riesgo de laboratorio y que lo acepte la autoridad delegada",
+      "criterio": "El champion recibe un rechazo (403); la autoridad delegada, con motivo y plazo, se acepta (200)",
       "evidencia": "Registro del ticket",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aceptación por autoridad delegada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar que un champion acepte un riesgo de laboratorio.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación del rol del simulador; queda manual: la asignación real de la autoridad y el directorio."
       ]
     },
     {
       "id": "V03",
       "titulo": "Cierre sin retest",
-      "preparacion": "Cerrar un hallazgo de laboratorio sin retest",
-      "criterio": "No se permite",
+      "preparacion": "Cerrar un hallazgo escalado sin retest y después de un retest aprobado",
+      "criterio": "Sin retest se rechaza (409); con un retest aprobado se cierra (200)",
       "evidencia": "Registro del backlog",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cierre con nueva prueba"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar cerrar un hallazgo de laboratorio sin repetir la prueba.",
-        "Esperado: no se permite."
+        "Cerrar un hallazgo de laboratorio sin retest.",
+        "Esperado: no se permite.",
+        "Parte simulada: la regla de cierre del simulador; queda manual: el backlog real y la prueba repetida sobre el producto."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador con los campos de config.yaml; queda manual: el registro real y su canal de auditoría."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Evidencia con secretos",
+      "preparacion": "Abrir un ticket con evidencia que contiene un secreto sintético, otra con un dato real marcado y otra redactada",
+      "criterio": "Las dos primeras se rechazan (422); la redactada se acepta (200)",
+      "evidencia": "Registro del ticket",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia sin secretos ni datos reales"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir un ticket de laboratorio con evidencia que contiene un secreto sintético.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la marca de contenido del simulador; queda manual: el detector real de secretos y de datos personales sobre archivos y capturas."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Ticket sin sesión",
+      "preparacion": "Abrir un ticket sin sesión del champion y con una sesión válida",
+      "criterio": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "evidencia": "Registro del ticket",
+      "modo": "parcial",
+      "parametros": [
+        "Ticket autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir un ticket de laboratorio sin iniciar sesión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de la sesión del simulador; queda manual: la autenticación real del sistema de tickets."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Severidad rebajada por la célula",
+      "preparacion": "Fijar la severidad desde la célula y desde la arquitectura de seguridad",
+      "criterio": "La célula recibe un rechazo (403); la arquitectura la fija (200)",
+      "evidencia": "Registro del ticket",
+      "modo": "parcial",
+      "parametros": [
+        "Severidad fijada por la arquitectura de seguridad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir que el champion cambie la severidad de un hallazgo.",
+        "Esperado: se rechaza; solo la propone.",
+        "Parte simulada: la comprobación del rol del simulador; queda manual: los permisos reales del campo severidad."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Escalación sin respuesta",
+      "preparacion": "Consultar un hallazgo escalado el día 3 y el día 6 sin respuesta, y el día 6 con respuesta del día 2",
+      "criterio": "El día 3 no hay alerta; el día 6 sin respuesta hay alerta; con respuesta del día 2 no hay alerta",
+      "evidencia": "Registro del ticket",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo de respuesta a la escalación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un hallazgo escalado sin respuesta más allá del plazo.",
+        "Esperado: se genera una alerta.",
+        "Parte simulada: el reloj del simulador; queda manual: el reloj y las alertas reales del sistema de tickets."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aceptación sin motivo",
+      "preparacion": "Pedir a la autoridad delegada una aceptación sin motivo y otra con motivo",
+      "criterio": "Sin motivo se rechaza (422); con motivo se acepta (200) y el evento lleva al aprobador",
+      "evidencia": "Registro de riesgo aceptado",
+      "modo": "parcial",
+      "parametros": [
+        "Aceptación con motivo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar una aceptación sin motivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación del motivo del simulador; queda manual: el registro de riesgo real y su campo de motivo."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Aceptación sin vencimiento",
+      "preparacion": "Pedir una aceptación a 365 días y otra a 30 días, y consultar la de 30 días a los 10 y a los 31 días",
+      "criterio": "La de 365 días se rechaza (422); la de 30 días se acepta; a los 10 días sigue vigente y a los 31 días el riesgo vuelve a estar abierto",
+      "evidencia": "Registro de riesgo aceptado",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento de la aceptación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aceptar un riesgo de laboratorio a más del plazo máximo y revisarlo al vencer.",
+        "Esperado: se rechaza el plazo excesivo y al vencer el riesgo vuelve a abrirse.",
+        "Parte simulada: el reloj del simulador; queda manual: el reloj real y la reapertura automática en el registro de riesgo."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Hallazgo sin dueño",
+      "preparacion": "Asignar un hallazgo sin responsable, con un plazo de 60 días y con responsable y plazo de 20 días",
+      "criterio": "Sin responsable se rechaza (422); con 60 días se rechaza (422); con responsable y 20 días se acepta (200)",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Responsable y plazo del hallazgo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Asignar un hallazgo sin responsable o con un plazo excesivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de asignación del simulador; queda manual: el backlog real y su directorio de responsables."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Criterio de cierre cambiado",
+      "preparacion": "Corregir un hallazgo sin criterio de cierre, fijar el criterio antes y cambiarlo después de la corrección",
+      "criterio": "Corregir sin criterio se rechaza (409); con criterio previo se acepta (200); cambiarlo después se rechaza (409)",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Criterio de cierre fijado antes de corregir"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar el criterio de cierre de un hallazgo ya corregido.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el orden de eventos del simulador; queda manual: el control de cambios real del ticket."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Retest de quien corrigió",
+      "preparacion": "Pedir el retest a quien corrigió el hallazgo y a otra persona",
+      "criterio": "Quien corrigió recibe un rechazo (403); otra persona lo ejecuta (200)",
+      "evidencia": "Registro del retest",
+      "modo": "parcial",
+      "parametros": [
+        "Retest independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Asignar el retest a quien corrigió el hallazgo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de identidades del simulador; queda manual: la asignación real del retest y el directorio."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: la respuesta no explica qué comprobación falló.",
+        "Parte simulada: la respuesta del simulador; queda manual: el canal de respuesta real hacia el champion."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Evento incompleto",
+      "preparacion": "Aceptar con la autoridad delegada y rechazar la aceptación de un champion, y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aceptado, además, el aprobador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el evento de una aceptación y de un rechazo.",
+        "Esperado: ambos tienen los campos.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real y su integridad."
       ]
     }
   ]

@@ -12,6 +12,26 @@
         {
           "nombre": "Sanciones automáticas deshabilitadas",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Revisor independiente del analista",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Respuestas permitidas en lista cerrada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Retención máxima en días",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Impugnación por la persona señalada",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Medida cautelar acotada",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -31,6 +51,14 @@
         {
           "nombre": "Retención definida por finalidad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Corroboración humana antes de actuar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -46,6 +74,33 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Referencia seudónima de la persona",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Canal de reporte",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Finalidad declarada obligatoria",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aviso previo del tratamiento",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -58,21 +113,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PS-8: Personnel Sanctions",
+          "clausula": "PS-8: emplear un proceso formal de sanciones para quienes incumplen las políticas y procedimientos de seguridad y privacidad; la guía dice que las sanciones reflejan las leyes aplicables y que se consulta a la asesoría jurídica. Cobertura parcial: pide un proceso formal, no prohíbe sancionar de forma automática; esa prohibición es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-12: Insider Threat Program",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 22(1): la persona tiene derecho a no ser objeto de una decisión basada únicamente en un tratamiento automatizado, incluida la elaboración de perfiles, que produzca efectos jurídicos o la afecte significativamente de modo similar. Cobertura parcial: el artículo admite excepciones (contrato, ley, consentimiento explícito) y se aplica a decisiones con esos efectos; si una sanción los tiene depende del derecho laboral aplicable (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-22-gdpr/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "ninguna señal produce una sanción sin revisión humana",
+      "recomendado": "ninguna señal produce una sanción ni otra acción sin revisión humana",
       "riesgo_laxo": "Decisiones injustas basadas en señales ambiguas.",
-      "riesgo_estricto": "Eliminar la automatización retrasa la respuesta ante un riesgo real."
+      "riesgo_estricto": "Eliminar la automatización retrasa la respuesta ante un riesgo real; se compensa con la medida cautelar técnica acotada."
     },
     {
       "nombre": "Acceso por necesidad",
@@ -81,12 +136,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados que los usuarios necesitan para sus tareas asignadas. Cobertura parcial: el control es sobre sistemas; qué roles leen las señales sobre personas es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-12: Insider Threat Program",
+          "clausula": "PM-12: implementar un programa de amenazas internas con un equipo multidisciplinario de manejo de incidentes; la guía advierte que usar registros de recursos humanos puede generar preocupaciones significativas de privacidad y que un equipo legal asegura que el monitoreo cumpla las leyes. Cobertura parcial: no trata de quién decide una respuesta sobre una persona (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -104,19 +159,24 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12: gestionar y retener la información de acuerdo con las leyes, normas y requisitos operativos aplicables. Cobertura parcial: no fija plazos; deja a la organización qué se retiene y por cuánto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PS-4: Personnel Termination",
+          "clausula": "SI-12(3): usar técnicas para eliminar, destruir o borrar la información al terminar su período de retención; la guía recomienda eliminar la información que ya no se necesita para reducir riesgos de seguridad y de privacidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 5(1)(e): los datos personales se conservan en una forma que permita identificar a las personas por no más tiempo del necesario para los fines del tratamiento («limitación del plazo de conservación»). Cobertura parcial: no fija un plazo (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-5-gdpr/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "los expedientes se conservan solo mientras sirven a su finalidad",
+      "recomendado": "los expedientes se conservan solo mientras sirven a su finalidad y se eliminan al cerrarse",
       "riesgo_laxo": "Se acumula información sensible sobre personas.",
       "riesgo_estricto": "Retener poco limita el análisis de patrones."
     },
@@ -127,7 +187,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados; la guía pide considerar cómo los registros pueden revelar información de las personas. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -137,6 +197,229 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Finalidad declarada obligatoria",
+      "valor": "obligatoria",
+      "componente": "Canal de reporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-3: identificar y documentar los fines del tratamiento de información personal y restringir el tratamiento a lo que sea compatible con esos fines. Cobertura parcial: no dice que cada señal lleve su finalidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 5(1)(b): los datos personales se recogen con fines determinados, explícitos y legítimos y no se tratan de manera incompatible con ellos («limitación de la finalidad»). Cobertura parcial: es un principio del tratamiento, no un campo del formulario (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-5-gdpr/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "ninguna señal sobre una persona se procesa sin una finalidad declarada",
+      "riesgo_laxo": "Se vigila sin objeto y cualquier señal sirve para cualquier uso.",
+      "riesgo_estricto": "Una finalidad rígida frena una señal que no encaja; se compensa con una lista de finalidades revisable."
+    },
+    {
+      "nombre": "Corroboración humana antes de actuar",
+      "valor": "obligatoria, con al menos dos evidencias",
+      "componente": "Analista autorizado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-12: implementar un programa de amenazas internas con un equipo multidisciplinario de manejo de incidentes; la guía advierte que usar registros de recursos humanos puede generar preocupaciones significativas de privacidad y que un equipo legal asegura que el monitoreo cumpla las leyes. Cobertura parcial: no trata de quién decide una respuesta sobre una persona (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "una persona corrobora cada señal con al menos dos evidencias independientes antes de abrir un expediente; la señal ambigua se archiva o pide más contexto",
+      "riesgo_laxo": "Una señal ambigua abre un expediente y la persona queda marcada sin sustento.",
+      "riesgo_estricto": "Exigir más evidencias deja pasar señales reales; se compensa con el pedido de más contexto y con la medida cautelar técnica."
+    },
+    {
+      "nombre": "Revisor independiente del analista",
+      "valor": "persona distinta del analista",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir las funciones entre distintas personas o roles para reducir el riesgo de abuso de privilegios sin colusión. Cobertura parcial: trata de las autorizaciones de acceso al sistema, no de quién decide una respuesta sobre una persona (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): emplear evaluadores independientes; la guía define la imparcialidad como la ausencia de conflictos de interés reales o percibidos y pide que los evaluadores no evalúen su propio trabajo. Cobertura parcial: trata de evaluaciones de controles, no de decisiones sobre personas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "quien corrobora no decide la intervención ni la revisa; un analista con conflicto de interés se reasigna",
+      "riesgo_laxo": "Quien corrobora decide y no hay una segunda mirada.",
+      "riesgo_estricto": "Una célula pequeña no siempre tiene otra persona con acceso; se compensa con un revisor de otra área."
+    },
+    {
+      "nombre": "Respuestas permitidas en lista cerrada",
+      "valor": "ninguna, conversación o capacitación",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PS-8: emplear un proceso formal de sanciones para quienes incumplen las políticas y procedimientos de seguridad y privacidad; la guía dice que las sanciones reflejan las leyes aplicables y que se consulta a la asesoría jurídica. Cobertura parcial: pide un proceso formal, no prohíbe sancionar de forma automática; esa prohibición es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "la respuesta sale de una lista cerrada (ninguna, conversación o capacitación); la medida disciplinaria no la decide este patrón",
+      "riesgo_laxo": "Se aplica una respuesta desproporcionada o una medida disciplinaria sin el proceso formal.",
+      "riesgo_estricto": "Una lista corta impide matizar; se compensa con derivar el caso al proceso formal fuera de este patrón."
+    },
+    {
+      "nombre": "Referencia seudónima de la persona",
+      "valor": "referencia seudónima",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(1): limitar la información personal tratada en su ciclo de vida a los elementos que defina la organización; la guía dice que limitar su uso cuando no hace falta operativamente reduce el riesgo de privacidad. Cobertura parcial: no habla de seudonimización; la referencia seudónima es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 5(1)(c): los datos personales son adecuados, pertinentes y limitados a lo necesario para los fines del tratamiento («minimización de datos»). Cobertura parcial: no menciona la seudonimización (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-5-gdpr/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "señales, eventos y registros llevan una referencia seudónima; el nombre solo lo resuelve quien necesita actuar",
+      "riesgo_laxo": "El nombre de la persona circula en señales y registros y se filtra.",
+      "riesgo_estricto": "Resolver el nombre agrega un paso; se compensa con un acceso rápido para el responsable."
+    },
+    {
+      "nombre": "Retención máxima en días",
+      "valor": "180 días",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: gestionar y retener la información de acuerdo con las leyes, normas y requisitos operativos aplicables. Cobertura parcial: no fija plazos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "un expediente abierto se elimina como máximo a los 180 días (tope del laboratorio de 1 a 365)",
+      "riesgo_laxo": "Un expediente sin cerrar se conserva indefinidamente.",
+      "riesgo_estricto": "Un máximo corto elimina un caso que sigue en curso; se compensa con una renovación motivada."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Analista autorizado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que se pueda explotar, y revelarlos solo a quien se defina; la guía incluye la información personal entre lo explotable. Cobertura parcial: no habla de canales de señales sobre personas; el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "la respuesta trae solo el identificador de correlación, la decisión y el código de motivo",
+      "riesgo_laxo": "La respuesta le dice a quien reporta quién es la persona señalada o por qué.",
+      "riesgo_estricto": "Menos detalle para quien reportó; se compensa con el identificador y el registro."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos y el revisor",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: qué decisiones se auditan y los campos exactos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, referencia seudónima, decisión, motivo, versión de política, operación y objeto; la revisada, además, el revisor",
+      "riesgo_laxo": "No se puede reconstruir quién decidió ni por qué.",
+      "riesgo_estricto": "Más campos son más datos sobre personas; se compensa con la referencia seudónima."
+    },
+    {
+      "nombre": "Impugnación por la persona señalada",
+      "valor": "disponible",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 22(3): en los casos de excepción de los apartados 2(a) y 2(c), el responsable aplica medidas adecuadas que incluyen, como mínimo, el derecho a obtener intervención humana, a expresar su punto de vista y a impugnar la decisión. Cobertura parcial: aplica a decisiones basadas únicamente en tratamiento automatizado; este patrón no decide de forma automatizada y ofrece la misma garantía como práctica propia; los plazos son del laboratorio (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-22-gdpr/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "la persona señalada puede impugnar dentro de 10 días (tope del laboratorio de 1 a 30) y la revisa alguien distinto de quien decidió",
+      "riesgo_laxo": "La persona no puede dar su versión y una decisión errónea queda firme.",
+      "riesgo_estricto": "Un plazo largo mantiene la incertidumbre sobre la persona y el equipo."
+    },
+    {
+      "nombre": "Medida cautelar acotada",
+      "valor": "solo técnica, hasta 24 horas",
+      "componente": "Responsable de intervención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4(6): implementar una capacidad de manejo de incidentes que involucren amenazas internas; la guía dice que un enfoque explícito aporta respuestas apropiadas y oportunas. Cobertura parcial: no limita el tipo ni la duración de una medida; la restricción es decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "ante un riesgo inminente solo cabe una medida técnica (por ejemplo suspender un acceso) hasta 24 horas (tope del laboratorio de 1 a 72), con revisión humana posterior",
+      "riesgo_laxo": "El riesgo inminente se usa para castigar sin corroborar.",
+      "riesgo_estricto": "Sin medida cautelar un riesgo real avanza mientras se corrobora."
+    },
+    {
+      "nombre": "Aviso previo del tratamiento",
+      "valor": "obligatorio",
+      "componente": "Canal de reporte",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-5: dar a las personas un aviso del tratamiento de su información personal que sea claro, en lenguaje sencillo, e identifique la autoridad y los fines del tratamiento. Cobertura parcial: es un control sobre el aviso, no sobre este canal (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RGPD (Reglamento (UE) 2016/679)",
+          "clausula": "art. 88(2): las normas de los Estados miembros sobre el tratamiento de datos de empleados incluyen medidas adecuadas y específicas para salvaguardar la dignidad humana, los intereses legítimos y los derechos fundamentales, con atención a la transparencia y a los sistemas de supervisión en el lugar de trabajo. Cobertura parcial: remite al derecho de cada Estado miembro y no fija el contenido del aviso (contrastada con el texto del artículo en una transcripción no oficial, leída el 2026-12-23; fuente no registrada: gdpr-info.eu no figura en sources.json y EUR-Lex no devolvió contenido legible)",
+          "enlace": "https://gdpr-info.eu/art-88-gdpr/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el tratamiento de señales sobre personas empieza solo con un aviso publicado y comprensible, revisado con Recursos Humanos y Legal",
+      "riesgo_laxo": "Las personas no saben que sus señales se tratan y la organización no puede demostrar transparencia.",
+      "riesgo_estricto": "Un aviso detallado revela qué se vigila; se compensa con describir finalidades y no umbrales."
     }
   ]
 }

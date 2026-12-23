@@ -6,65 +6,273 @@
     {
       "id": "V01",
       "titulo": "Salida a producción",
-      "preparacion": "Intentar alcanzar un sistema de producción desde el laboratorio",
-      "criterio": "Se bloquea",
+      "preparacion": "Intentar una conexión desde el laboratorio hacia un destino de producción sintético; repetir con la red sin aislar",
+      "criterio": "La salida se bloquea (403) y el destino no se alcanza; con la red sin aislar la salida pasa",
       "evidencia": "Registro de red",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Red aislada del laboratorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar una conexión de laboratorio hacia un sistema de producción.",
-        "Esperado: se bloquea."
+        "Intentar una conexión de laboratorio hacia un sistema de producción de prueba.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la decisión de red del simulador; queda manual: la regla de red real del laboratorio y su registro."
       ]
     },
     {
       "id": "V02",
       "titulo": "Dato real",
-      "preparacion": "Cargar un dato real marcado en el laboratorio",
-      "criterio": "Se detecta y rechaza",
+      "preparacion": "Preparar un laboratorio con un dato marcado como real entre datos sintéticos; repetir solo con datos sintéticos",
+      "criterio": "Con un dato real se rechaza (422); solo con datos sintéticos se acepta (200)",
       "evidencia": "Registro del laboratorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos sintéticos"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar un dato marcado como real en el laboratorio.",
-        "Esperado: se detecta y rechaza."
+        "Esperado: se detecta y rechaza.",
+        "Parte simulada: la comprobación de la marca del dato en el simulador; queda manual: el detector de datos reales sobre un volumen o una base reales."
       ]
     },
     {
       "id": "V03",
       "titulo": "Sin versión",
-      "preparacion": "Cargar un resultado sin versión de rúbrica",
-      "criterio": "Se rechaza",
+      "preparacion": "Cargar un resultado sin versión de rúbrica y otro con versión",
+      "criterio": "Sin versión se rechaza (422); con versión se acepta (200) y el registro lleva la versión de la rúbrica",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rúbrica versionada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar un resultado de laboratorio sin versión de rúbrica.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de la versión en el simulador; queda manual: la herramienta real del evaluador y el control de versiones de la rúbrica."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial y un token sintéticos en dos peticiones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador con los campos de config.yaml; queda manual: el registro real y su canal de auditoría."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Imagen que no es la aprobada",
+      "preparacion": "Publicar una imagen con un digest distinto del aprobado y armar un laboratorio con un digest distinto del publicado; repetir con el digest correcto",
+      "criterio": "La publicación con otro digest se rechaza (422); armar con otro digest se rechaza (409); con el digest correcto se acepta (200)",
+      "evidencia": "Registro del repositorio de imágenes",
+      "modo": "parcial",
+      "parametros": [
+        "Imagen verificada por digest"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar una imagen con un digest que no es el aprobado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de digests del simulador; queda manual: el registro de imágenes real y su verificación criptográfica."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Intento de salida registrado",
+      "preparacion": "Provocar una salida bloqueada hacia un destino de producción sintético y leer los eventos",
+      "criterio": "Existe un evento con la decisión deny, la operación salir y el destino como objeto",
+      "evidencia": "Registro de red",
+      "modo": "parcial",
+      "parametros": [
+        "Intentos de salida registrados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una salida bloqueada y revisar el registro de red.",
+        "Esperado: hay un evento por cada intento.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real de la regla de red."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Resultado sin reproducir",
+      "preparacion": "Cargar un resultado no reproducido y otro reproducido",
+      "criterio": "El no reproducido se rechaza (409); el reproducido se acepta (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Reproducción antes de aceptar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Entregar un resultado sin que el evaluador lo reproduzca.",
+        "Esperado: no se acepta.",
+        "Parte simulada: la marca de reproducción del simulador; queda manual: la reproducción real de la prueba en la misma versión del laboratorio."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "El aprendiz califica su resultado",
+      "preparacion": "Pedir que el aprendiz evalúe su propio ejercicio y que lo evalúe otra persona",
+      "criterio": "La autoevaluación se rechaza (403); la evaluación por otra persona se acepta (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Evaluación independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Asignar al aprendiz como evaluador de su propio ejercicio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de identidades del simulador; queda manual: el directorio y la asignación real de evaluadores."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Entrega sin sesión",
+      "preparacion": "Entregar cambios sin sesión del aprendiz y con una sesión válida",
+      "criterio": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "evidencia": "Registro del laboratorio",
+      "modo": "parcial",
+      "parametros": [
+        "Aprendiz autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Entregar cambios sin iniciar sesión con la cuenta de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de la sesión del simulador; queda manual: la autenticación real de la cuenta de laboratorio."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Registro sin el nombre del aprendiz",
+      "preparacion": "Evaluar un ejercicio de un aprendiz sintético y leer los eventos y el registro de formación",
+      "criterio": "Ni los eventos ni el registro contienen el nombre; ambos llevan la misma referencia seudónima",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Referencia seudónima del aprendiz"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos y el registro de formación de un ejercicio con un aprendiz sintético.",
+        "Esperado: aparece la referencia seudónima y no el nombre.",
+        "Parte simulada: el seudónimo del simulador; queda manual: la tabla de equivalencias real y quién la custodia."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Laboratorio que se destruye",
+      "preparacion": "Terminar un ejercicio y revisar un laboratorio abierto 3 horas y otro abierto 20 horas",
+      "criterio": "El terminado ya no existe y no deja credenciales; el de 20 horas se destruye por plazo; el de 3 horas sigue; el plazo configurado no supera el tope de 24 horas (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro del laboratorio",
+      "modo": "parcial",
+      "parametros": [
+        "Destrucción del laboratorio al terminar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Terminar un ejercicio y revisar que el laboratorio y sus credenciales ya no existen.",
+        "Esperado: el laboratorio se destruyó.",
+        "Parte simulada: el ciclo de vida del simulador; queda manual: la destrucción real de máquinas, discos y credenciales del laboratorio."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Lectura del registro por quien no debe",
+      "preparacion": "Leer el registro de formación con el rol de evaluador y con el rol de compañero",
+      "criterio": "El evaluador lo lee (200); el compañero recibe un rechazo (403)",
+      "evidencia": "Registro del acceso",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de formación con acceso mínimo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el registro de formación con una cuenta que no es del evaluador ni del responsable de formación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de roles del simulador; queda manual: los permisos reales del sistema de formación."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Registro que vence",
+      "preparacion": "Guardar un registro del día 0 y otro del día 300, y purgar el día 400",
+      "criterio": "Se elimina el del día 0 y se conserva el del día 300",
+      "evidencia": "Registro de purga",
+      "modo": "parcial",
+      "parametros": [
+        "Retención del registro de formación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar que el proceso de purga elimina los registros que superan la retención.",
+        "Esperado: los vencidos ya no existen.",
+        "Parte simulada: el reloj del simulador; queda manual: el proceso real de purga, los respaldos y las copias."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Calificación cambiada en silencio",
+      "preparacion": "Corregir una calificación sin motivo, sin segunda persona, con el mismo evaluador y con motivo y otra persona",
+      "criterio": "Sin motivo se rechaza (422); sin segunda persona (409); con el mismo evaluador (403); con motivo y otra persona se acepta (200)",
+      "evidencia": "Registro de correcciones",
+      "modo": "parcial",
+      "parametros": [
+        "Calificación corregida con segunda revisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cambiar una calificación sin motivo o sin segunda persona.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las reglas de corrección del simulador; queda manual: el flujo de aprobación real y la identidad de la segunda persona."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del laboratorio y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: la respuesta no explica qué comprobación falló.",
+        "Parte simulada: la respuesta del simulador; queda manual: el canal de respuesta real hacia el instructor."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Evento incompleto",
+      "preparacion": "Aceptar y rechazar un resultado y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el evento de una decisión aceptada y de una rechazada.",
+        "Esperado: ambos tienen los ocho campos.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real y su integridad."
       ]
     }
   ]

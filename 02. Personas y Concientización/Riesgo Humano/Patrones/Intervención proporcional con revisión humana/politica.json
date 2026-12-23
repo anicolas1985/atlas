@@ -22,6 +22,105 @@
       "fuente": "SI-12"
     },
     {
+      "descripcion": "Retención máxima en días",
+      "ruta": "humanrisk.retention_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ],
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "Finalidad declarada obligatoria",
+      "ruta": "humanrisk.purpose_required",
+      "operador": "es_verdadero",
+      "fuente": "PT-3"
+    },
+    {
+      "descripcion": "Aviso previo del tratamiento",
+      "ruta": "humanrisk.notice",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "PT-5"
+    },
+    {
+      "descripcion": "Corroboración humana antes de actuar",
+      "ruta": "humanrisk.human_review",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "PM-12"
+    },
+    {
+      "descripcion": "Evidencias mínimas para corroborar",
+      "ruta": "humanrisk.min_evidence",
+      "operador": "eq",
+      "valor": 2,
+      "fuente": "PM-12"
+    },
+    {
+      "descripcion": "Revisor independiente del analista",
+      "ruta": "humanrisk.reviewer_independent",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Respuestas permitidas en lista cerrada",
+      "ruta": "humanrisk.allowed_actions",
+      "operador": "subconjunto",
+      "valor": [
+        "none",
+        "conversation",
+        "training"
+      ],
+      "fuente": "PS-8"
+    },
+    {
+      "descripcion": "Impugnación disponible",
+      "ruta": "humanrisk.appeal",
+      "operador": "eq",
+      "valor": "available"
+    },
+    {
+      "descripcion": "Plazo de impugnación",
+      "ruta": "humanrisk.appeal_window_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Medida cautelar solo técnica",
+      "ruta": "humanrisk.emergency_measure",
+      "operador": "eq",
+      "valor": "technical-only",
+      "fuente": "IR-4(6)"
+    },
+    {
+      "descripcion": "Duración máxima de la medida cautelar",
+      "ruta": "humanrisk.emergency_max_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ]
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Referencia seudónima de la persona",
+      "ruta": "audit.subject_ref",
+      "operador": "eq",
+      "valor": "pseudonym",
+      "fuente": "SI-12(1)"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
@@ -35,6 +134,29 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El evento lleva el sujeto, la decisión y el motivo",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El evento lleva la operación, el objeto y el revisor",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-12"
     }
   ]
 }

@@ -16,6 +16,18 @@
         {
           "nombre": "Datos sintéticos",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Aprendiz autenticado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Destrucción del laboratorio al terminar",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -31,6 +43,14 @@
         {
           "nombre": "Rúbrica versionada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Reproducción antes de aceptar",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Evaluación independiente",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -46,6 +66,67 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Referencia seudónima del aprendiz",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Imagen sintética verificada",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Imagen verificada por digest",
+          "enlace": "Validacion.md#v05"
+        }
+      ]
+    },
+    {
+      "nombre": "Aislamiento de red",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Intentos de salida registrados",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de formación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro de formación con acceso mínimo",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Retención del registro de formación",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Calificación corregida con segunda revisión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -58,13 +139,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces externas gestionadas del sistema y en las internas clave, y conectarse a redes externas solo por interfaces gestionadas. Cobertura parcial: habla de protección de límites en general; aplicarlo a un laboratorio de práctica sin ruta a producción es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-3: Role-based Training",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-50 Rev. 1",
+          "clausula": "Un cyber range es un entorno seguro («sandbox») donde se ofrece formación práctica realista (Apéndice B, glosario), y las prácticas incluyen ejercicios de laboratorio virtual y escenarios de ataque y defensa en cyber ranges (2.7.2). Cobertura parcial: describe el entorno de práctica como seguro, no exige el aislamiento de la red ni sin ruta a producción (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -81,12 +162,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-3(2): Use of Live or Operational Data",
+          "clausula": "SA-3(2): aprobar, documentar y controlar el uso de datos reales en entornos de preproducción y protegerlos al mismo nivel que esos datos; la guía añade que el uso de información personal en pruebas, investigación y formación aumenta el riesgo de divulgación o uso indebido (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12(2): usar técnicas para minimizar el uso de información personal en investigación, pruebas o formación; la guía menciona la desidentificación y los datos sintéticos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -94,7 +175,7 @@
       "revision": "revisada",
       "prueba": "V02",
       "recomendado": "el laboratorio solo contiene datos generados",
-      "riesgo_laxo": "Datos reales en manos de todos los asistentes.",
+      "riesgo_laxo": "Datos reales de personas o de clientes quedan en manos de todos los asistentes.",
       "riesgo_estricto": "Los datos sintéticos pueden ser menos realistas."
     },
     {
@@ -104,17 +185,22 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-3: Role-based Training",
+          "clausula": "AT-3: dar formación por roles antes de autorizar el acceso o las funciones, y actualizar su contenido. Cobertura parcial: no habla de evaluar con una rúbrica ni de versionarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AT-4: Training Records",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-50 Rev. 1",
+          "clausula": "El documento de diseño de la formación incluye los tipos de evaluación (participación, cuestionario con nota mínima, evaluación de habilidades basada en desempeño) y las medidas y métricas requeridas (3.2.1.1). Cobertura parcial: pide definir el tipo de evaluación, no versionar el criterio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-181 Rev. 1",
+          "clausula": "Los Competencies («competencias») se definen con un nombre, una descripción, un método de evaluación y un grupo de enunciados de tareas, conocimientos y habilidades (3.3), y una habilidad es la capacidad de ejecutar una acción observable (2.3). Cobertura parcial: respalda que el criterio se escriba de forma observable; versionarlo es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/181/r1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
       "recomendado": "la rúbrica tiene versión y la evaluación se reproduce con ella",
       "riesgo_laxo": "Evaluaciones inconsistentes y no comparables.",
@@ -127,7 +213,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de las personas, sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -137,6 +223,247 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Imagen verificada por digest",
+      "valor": "digest aprobado",
+      "componente": "Imagen sintética verificada",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información. Cobertura parcial: habla de integridad en general; comparar el digest de la imagen con el aprobado es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el laboratorio solo se arma con la imagen cuyo digest coincide con el aprobado",
+      "riesgo_laxo": "Una imagen alterada o ajena llega al laboratorio y puede traer datos reales o una puerta trasera.",
+      "riesgo_estricto": "Cada actualización de la imagen exige una aprobación nueva del digest."
+    },
+    {
+      "nombre": "Intentos de salida registrados",
+      "valor": "registrados",
+      "componente": "Aislamiento de red",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces gestionadas. Cobertura parcial: pide monitorear, no fija registrar cada intento bloqueado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: qué eventos se auditan es decisión de la organización; registrar el intento de salida es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "cada intento de salida bloqueado deja un evento con destino y decisión",
+      "riesgo_laxo": "Un aprendiz o una imagen que intenta salir no deja rastro y el aislamiento no se puede auditar.",
+      "riesgo_estricto": "Un laboratorio con mucho tráfico bloqueado genera ruido; se compensa agrupando por destino."
+    },
+    {
+      "nombre": "Reproducción antes de aceptar",
+      "valor": "obligatoria",
+      "componente": "Evaluador de competencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-50 Rev. 1",
+          "clausula": "Entre los métodos para conocer las habilidades existentes figura conducir evaluaciones basadas en desempeño para evaluar y validar capacidades (3.1.2.4). Cobertura parcial: pide evaluar el desempeño, no repetir la prueba antes de aceptar el resultado (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "un resultado se acepta solo si el evaluador lo reproduce en la misma versión del laboratorio",
+      "riesgo_laxo": "Se aprueba un resultado que el aprendiz no obtuvo o que depende de un estado que no se puede repetir.",
+      "riesgo_estricto": "Reproducir cada prueba aumenta el tiempo de evaluación."
+    },
+    {
+      "nombre": "Evaluación independiente",
+      "valor": "evaluador distinto del aprendiz",
+      "componente": "Evaluador de competencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir las autorizaciones de acceso que sostengan esa separación; la guía habla de dividir las funciones entre personas distintas para reducir el abuso. Cobertura parcial: trata de las funciones del sistema, no de calificar un ejercicio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "quien califica un ejercicio es una persona distinta de quien lo hizo",
+      "riesgo_laxo": "El aprendiz aprueba su propio ejercicio y la calificación pierde valor como evidencia de competencia.",
+      "riesgo_estricto": "En equipos chicos faltan evaluadores; se compensa con evaluación cruzada entre pares."
+    },
+    {
+      "nombre": "Aprendiz autenticado",
+      "valor": "obligatoria",
+      "componente": "Laboratorio aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control es sobre los sistemas de la organización; usar una cuenta nominal en el laboratorio es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cada aprendiz entra al laboratorio con una cuenta propia y la entrega queda atada a ella",
+      "riesgo_laxo": "Otra persona entrega cambios en nombre del aprendiz o no se sabe quién hizo qué.",
+      "riesgo_estricto": "Una cuenta por aprendiz exige alta y baja en cada cohorte."
+    },
+    {
+      "nombre": "Referencia seudónima del aprendiz",
+      "valor": "seudónimo",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(1): limitar la información personal que se procesa durante su ciclo de vida a los elementos definidos; la guía dice que limitarla cuando no se necesita para fines operativos reduce el riesgo de privacidad. Cobertura parcial: no habla de seudonimización ni de registros de formación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el registro y los eventos identifican al aprendiz con una referencia seudónima; la tabla de equivalencias la guarda otro responsable",
+      "riesgo_laxo": "Cualquiera que lea el registro asocia cada resultado con una persona concreta.",
+      "riesgo_estricto": "Investigar un incidente exige pedir la equivalencia al responsable de la tabla."
+    },
+    {
+      "nombre": "Destrucción del laboratorio al terminar",
+      "valor": "al terminar o a las 8 horas",
+      "componente": "Laboratorio aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): usar técnicas para eliminar, destruir o borrar la información al terminar su retención; la guía recomienda eliminar la información que ya no se necesita. Cobertura parcial: habla de información tras su retención, no de entornos efímeros; las 8 horas son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el laboratorio se destruye al terminar el ejercicio o, como máximo, a las 8 horas de abierto",
+      "riesgo_laxo": "Un laboratorio reutilizado conserva cambios, credenciales y datos de la cohorte anterior.",
+      "riesgo_estricto": "Un plazo corto corta el ejercicio de quien no termina."
+    },
+    {
+      "nombre": "Registro de formación con acceso mínimo",
+      "valor": "mínimo privilegio",
+      "componente": "Registro de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: documentar y monitorear las actividades de formación y conservar los registros individuales de formación. Cobertura parcial: no dice quién puede leerlos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, permitiendo solo los accesos autorizados necesarios para las tareas asignadas. Cobertura parcial: principio general; aplicarlo al registro de formación es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-50 Rev. 1",
+          "clausula": "Los datos de empleados pueden tener una sensibilidad mayor por el contexto: los registros de formación suelen formar parte de los registros de empleo o de contrato y pueden vincularse con evaluaciones de desempeño o tener consecuencias si no se cumple una formación obligatoria; quienes administran la formación deben identificar y gestionar los riesgos de seguridad y privacidad de procesar esos datos (2.4.1) (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/50/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "solo el evaluador y el responsable de formación leen las calificaciones de un empleado",
+      "riesgo_laxo": "Compañeros o jefes sin necesidad leen calificaciones y las usan en una evaluación de desempeño.",
+      "riesgo_estricto": "Un acceso muy cerrado dificulta que el empleado consulte su propio historial; se resuelve con una vista propia."
+    },
+    {
+      "nombre": "Retención del registro de formación",
+      "valor": "365 días",
+      "componente": "Registro de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: conservar los registros individuales de formación durante el período que defina la organización. Cobertura parcial: el período lo fija la organización; los 365 días son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: gestionar y conservar la información según las leyes, directivas, regulaciones, políticas, normas y requisitos operativos aplicables (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el registro se purga al vencer la retención definida; el máximo del laboratorio es de 730 días",
+      "riesgo_laxo": "Los datos de formación de un empleado se conservan sin límite y sin base.",
+      "riesgo_estricto": "Una retención corta impide demostrar la formación en una auditoría posterior."
+    },
+    {
+      "nombre": "Calificación corregida con segunda revisión",
+      "valor": "motivo y segunda persona",
+      "componente": "Registro de formación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AT-4: documentar y monitorear las actividades de formación. Cobertura parcial: no habla de correcciones de calificaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "toda corrección de una calificación lleva motivo y la aprueba una persona distinta del evaluador",
+      "riesgo_laxo": "Una calificación se cambia en silencio, a pedido o por presión, y el registro deja de ser evidencia.",
+      "riesgo_estricto": "Cada corrección exige a una segunda persona y demora el cierre de las evaluaciones discutidas."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Laboratorio aislado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que se pueda explotar, y revelarlos solo a quien se defina. Cobertura parcial: no habla de laboratorios; el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "la respuesta trae solo el identificador de correlación, la decisión y el código de motivo",
+      "riesgo_laxo": "La respuesta describe qué comprobación falló y enseña a esquivarla.",
+      "riesgo_estricto": "El aprendiz recibe menos pistas; el detalle está en el registro."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: qué decisiones se auditan y los ocho campos son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
+      "riesgo_laxo": "No se puede reconstruir quién decidió qué ni por qué.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el riesgo de guardar datos de más."
     }
   ]
 }

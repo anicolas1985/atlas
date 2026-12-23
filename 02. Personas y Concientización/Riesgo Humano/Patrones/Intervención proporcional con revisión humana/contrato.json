@@ -15,13 +15,13 @@
       "to": "Analista autorizado",
       "interface": "Formulario restringido",
       "example": {
-        "signal_id": "S-001",
-        "subject_ref": "p-001",
-        "context": "reported-error",
-        "purpose": "training"
+        "signal_id": "synthetic-example",
+        "subject_ref": "synthetic-example",
+        "context": "synthetic-example",
+        "purpose": "synthetic-example"
       },
       "validate_at": "Analista autorizado",
-      "validation": "Analista verifica finalidad, contexto y evita inferencias no sustentadas"
+      "validation": "El analista verifica finalidad y contexto, evita inferencias no sustentadas y recibe solo una referencia seudónima de la persona."
     },
     {
       "id": "F02",
@@ -29,39 +29,103 @@
       "to": "Responsable de intervención",
       "interface": "Expediente de intervención",
       "example": {
-        "signal_id": "S-001",
-        "action": "coaching",
-        "reviewer": "role-hr",
-        "retention_class": "limited"
+        "signal_id": "synthetic-example",
+        "action": "synthetic-example",
+        "reviewer": "synthetic-example",
+        "retention_class": "synthetic-example"
       },
       "validate_at": "Responsable de intervención",
-      "validation": "Responsable verifica autoridad y proporcionalidad"
+      "validation": "El responsable verifica autoridad y proporcionalidad de la acción."
     },
     {
       "id": "F03",
       "from": "Analista autorizado",
       "to": "Canal de reporte",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic-example",
+        "decisión": "synthetic-example",
+        "reason_code": "synthetic-example"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Canal de reporte",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Analista autorizado",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic-example",
+        "timestamp": "synthetic-example",
+        "subject_ref": "synthetic-example",
+        "decisión": "synthetic-example",
+        "approver_ref": "synthetic-example",
+        "versión de política": "synthetic-example"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "Canal de reporte",
+      "to": "Finalidad y contexto declarados",
+      "interface": "Formulario restringido",
+      "example": {
+        "purpose": "synthetic-example",
+        "contexto": "synthetic-example"
+      },
+      "validate_at": "Finalidad y contexto declarados",
+      "validation": "Se rechaza una señal sin finalidad y sin aviso previo del tratamiento"
+    },
+    {
+      "id": "F06",
+      "from": "Analista autorizado",
+      "to": "Corroboración humana",
+      "interface": "Revisión humana",
+      "example": {
+        "signal_id": "synthetic-example",
+        "evidencias": "synthetic-example"
+      },
+      "validate_at": "Corroboración humana",
+      "validation": "Una señal ambigua se archiva o pide más contexto; un analista con conflicto de interés se reasigna."
+    },
+    {
+      "id": "F07",
+      "from": "Responsable de intervención",
+      "to": "Retención por finalidad",
+      "interface": "Evento programado",
+      "example": {
+        "retention_class": "synthetic-example"
+      },
+      "validate_at": "Retención por finalidad",
+      "validation": "El expediente se elimina al vencer su finalidad o su máximo"
+    },
+    {
+      "id": "F08",
+      "from": "Persona señalada",
+      "to": "Responsable de intervención",
+      "interface": "Solicitud de revisión",
+      "example": {
+        "signal_id": "synthetic-example",
+        "persona_ref": "synthetic-example",
+        "motivo": "synthetic-example"
+      },
+      "validate_at": "Responsable de intervención",
+      "validation": "Solo la persona señalada impugna, dentro del plazo, y la revisa alguien distinto de quien decidió."
+    },
+    {
+      "id": "F09",
+      "from": "Analista autorizado",
+      "to": "Medida cautelar técnica",
+      "interface": "Solicitud de medida cautelar",
+      "example": {
+        "signal_id": "synthetic-example",
+        "medida": "synthetic-example",
+        "horas": "synthetic-example"
+      },
+      "validate_at": "Medida cautelar técnica",
+      "validation": "La medida es técnica, dura hasta el máximo y exige una revisión humana posterior."
     }
   ],
   "configuration": {
@@ -70,26 +134,113 @@
     "parameters": {
       "automated_sanctions": "disabled",
       "access": "need-to-know",
-      "retention": "purpose-defined"
+      "retention": "purpose-defined",
+      "retention_days": 180,
+      "purpose_required": true,
+      "notice": "required",
+      "human_review": "required",
+      "min_evidence": 2,
+      "reviewer_independent": true,
+      "allowed_actions": [
+        "none",
+        "conversation",
+        "training"
+      ],
+      "appeal": "available",
+      "appeal_window_days": 10,
+      "emergency_measure": "technical-only",
+      "emergency_max_hours": 24
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar una señal de laboratorio de severidad alta sin revisión humana y después decidir la respuesta «conversación» con revisión",
+      "expected": "Sin revisión la señal no produce ninguna acción ni sanción; tras la revisión se aplica solo la acción decidida (conversación)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Se recibe una señal ambigua sin corroboración",
-      "expected": "No sancionar automáticamente; solicitar revisión humana",
+      "stimulus": "Leer un expediente de laboratorio con el rol de analista y con el rol de compañero",
+      "expected": "El analista lo lee (200); el compañero recibe un rechazo (403)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cerrar un expediente de laboratorio por finalidad cumplida, dejar otro abierto y ejecutar la purga el día 5",
+      "expected": "Se elimina el cerrado y se conserva el abierto",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar una señal de laboratorio sin finalidad declarada y otra con finalidad",
+      "expected": "La primera se rechaza (422) con el motivo sin_finalidad; la segunda se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Corroborar una señal con una sola evidencia, intentar decidir sobre ella y corroborar otra con dos evidencias",
+      "expected": "La señal con una evidencia queda pidiendo contexto y decidir sobre ella se rechaza (409) con el motivo sin_corroboracion; la de dos evidencias abre un expediente",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Corroborar con un analista con conflicto de interés y decidir con el mismo analista como revisor y con otro revisor",
+      "expected": "El analista con conflicto se rechaza (409) para reasignar; el mismo analista como revisor recibe un rechazo (403); otro revisor se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Decidir un expediente de laboratorio con una medida disciplinaria y con cada respuesta de la lista (ninguna, capacitación y conversación)",
+      "expected": "La medida disciplinaria se rechaza (403) con el motivo accion_no_permitida; las tres respuestas de la lista se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Enviar una señal sobre una persona sintética y revisar el expediente y los eventos",
+      "expected": "La señal y los eventos llevan la misma referencia seudónima; el nombre sintético no aparece en ningún evento",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Dejar un expediente abierto 100 días y otro 200 días y ejecutar la purga",
+      "expected": "Se conserva el de 100 días y se elimina el de 200; el máximo configurado no supera 365 días (valor de laboratorio, hipótesis)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Decidir un expediente con un revisor y rechazar otra decisión, y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, referencia seudónima, decisión, motivo, versión de política, operación y objeto; el decidido, además, el revisor",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "La persona señalada impugna el día 5, otra persona intenta impugnar y la persona señalada impugna el día 40",
+      "expected": "La persona señalada se acepta (200) y la revisa un revisor distinto de quien decidió; la otra persona recibe un rechazo (403); el día 40 se rechaza (422) con el motivo fuera_de_plazo; el plazo configurado no supera 30 días (valor de laboratorio, hipótesis)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Pedir una medida cautelar sin riesgo inminente, una sanción, una medida técnica de 100 horas y una de 12 horas",
+      "expected": "Sin riesgo inminente se rechaza (409); la sanción se rechaza (403); las 100 horas se rechazan (422); la medida técnica de 12 horas se acepta (200) y deja una revisión humana pendiente; el máximo configurado no supera 72 horas (valor de laboratorio, hipótesis)",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Enviar una señal con el aviso publicado y otra sin aviso",
+      "expected": "Sin aviso se rechaza (409) con el motivo sin_aviso; con aviso se acepta (200)",
       "status": "not_run"
     }
   ]

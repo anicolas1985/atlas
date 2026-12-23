@@ -8,6 +8,13 @@
       "fuente": "SC-7"
     },
     {
+      "descripcion": "Intentos de salida registrados",
+      "ruta": "training.egress_attempts",
+      "operador": "eq",
+      "valor": "logged",
+      "fuente": "SC-7"
+    },
+    {
       "descripcion": "Datos sintéticos",
       "ruta": "training.dataset",
       "operador": "eq",
@@ -15,11 +22,82 @@
       "fuente": "SA-3(2)"
     },
     {
+      "descripcion": "Imagen verificada por digest",
+      "ruta": "training.image_verification",
+      "operador": "eq",
+      "valor": "digest",
+      "fuente": "SI-7"
+    },
+    {
       "descripcion": "Rúbrica versionada",
       "ruta": "training.rubric",
       "operador": "eq",
       "valor": "versioned",
       "fuente": "AT-3"
+    },
+    {
+      "descripcion": "Reproducción antes de aceptar",
+      "ruta": "training.reproduce_before_accept",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Evaluación independiente",
+      "ruta": "training.evaluator_independent",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprendiz autenticado",
+      "ruta": "training.learner_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Referencia seudónima del aprendiz",
+      "ruta": "training.learner_reference",
+      "operador": "eq",
+      "valor": "pseudonym",
+      "fuente": "SI-12(1)"
+    },
+    {
+      "descripcion": "Destrucción del laboratorio al terminar",
+      "ruta": "training.teardown",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-12(3)"
+    },
+    {
+      "descripcion": "Plazo máximo del laboratorio",
+      "ruta": "training.lab_max_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        24
+      ]
+    },
+    {
+      "descripcion": "Registro de formación con acceso mínimo",
+      "ruta": "training.records_access",
+      "operador": "eq",
+      "valor": "least-privilege",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Retención del registro de formación",
+      "ruta": "training.records_retention_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ],
+      "fuente": "AT-4"
+    },
+    {
+      "descripcion": "Corrección con segunda revisión",
+      "ruta": "training.grade_change",
+      "operador": "eq",
+      "valor": "second-review"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -35,6 +113,35 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El evento lleva el sujeto, la decisión y el motivo",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El evento lleva la operación y el objeto",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "operation",
+        "object_ref"
+      ],
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     }
   ]
 }

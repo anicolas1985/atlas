@@ -6,7 +6,22 @@ awareness:
   scope: approved-cohort
   credential_collection: disabled
   retention: purpose-defined
+  retention_days: 90
+  cohort_min_size: 10
+  results: aggregate-only
+  punitive_use: disabled
+  template_legal_review: required
+  real_brands: forbidden
+  program_notice: required
+  exercise_marker: required
+  real_report_forwarding: required
+  stop_on_real_incident: true
+  approval: independent
+  results_access: analyst-only
+response:
+  detail: reason_code_only
 audit:
+  subject_ref: pseudonym
   fields:
   - timestamp
   - correlation_id
@@ -14,6 +29,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens

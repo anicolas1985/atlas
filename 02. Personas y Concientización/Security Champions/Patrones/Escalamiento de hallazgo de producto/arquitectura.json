@@ -11,7 +11,7 @@
         },
         {
           "id": "TKT",
-          "nombre": "🎫 Ticket autenticado<br/>hallazgo y evidencia",
+          "nombre": "🎫 Ticket autenticado<br/>hallazgo y evidencia redactada",
           "forma": "doc"
         }
       ]
@@ -23,12 +23,24 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y aceptación"
-        },
+          "nombre": "🛡 Arquitectura de seguridad y dueño de riesgo<br/>tratamiento y severidad"
+        }
+      ]
+    },
+    {
+      "id": "AUTZ",
+      "nombre": "Autoridad de aceptación",
+      "tipo": "identidad",
+      "nodos": [
         {
           "id": "AUT",
           "nombre": "✅ Autoridad de aceptación<br/>delegada",
           "forma": "decision"
+        },
+        {
+          "id": "RIE",
+          "nombre": "📋 Registro de riesgo aceptado<br/>motivo y vencimiento",
+          "forma": "doc"
         }
       ]
     },
@@ -39,7 +51,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Backlog de producto<br/>responsable y cierre",
+          "nombre": "⚙ Backlog de producto<br/>responsable, plazo y cierre",
           "forma": "datos"
         },
         {
@@ -49,7 +61,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -62,11 +74,32 @@
       "a": "TKT",
       "etiqueta": "abrir hallazgo con evidencia",
       "vista": "esc",
+      "tipo": "identidad",
       "interfaz": "Alta de ticket",
-      "campos": "finding_id, evidencia, alcance",
+      "campos": "finding_id, evidencia_redactada, alcance, severidad_propuesta",
       "clasificacion": "🔒 interno",
-      "validacion": "El ticket exige evidencia y producto",
-      "confidencial": false
+      "validacion": "El ticket exige la sesión del champion, evidencia sin secretos ni datos reales y producto.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien abre un ticket haciéndose pasar por el champion",
+          "mitigacion": "Exigir la sesión autenticada del champion",
+          "parametros": [
+            "Ticket autenticado"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia del hallazgo lleva secretos o datos reales de clientes",
+          "mitigacion": "Rechazar la evidencia sin redactar",
+          "parametros": [
+            "Evidencia sin secretos ni datos reales"
+          ],
+          "caso": "V05"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F01",
@@ -75,9 +108,9 @@
       "etiqueta": "escalamiento",
       "vista": "esc",
       "interfaz": "Ticket autenticado",
-      "campos": "finding_id, product_id, change_ref, risk",
+      "campos": "finding_id, product_id, change_ref, risk, severidad_propuesta",
       "clasificacion": "🔒 interno",
-      "validacion": "El champion valida evidencia y alcance; la arquitectura define el tratamiento sin delegar la aceptación.",
+      "validacion": "El champion valida evidencia y alcance; la arquitectura fija la severidad y define el tratamiento sin delegar la aceptación.",
       "stride": [
         {
           "categoria": "E",
@@ -96,6 +129,24 @@
             "Ruta de escalamiento"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El champion o la célula rebajan la severidad para llegar a la fecha",
+          "mitigacion": "La severidad la fija la arquitectura de seguridad",
+          "parametros": [
+            "Severidad fijada por la arquitectura de seguridad"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El hallazgo escalado queda sin respuesta y se vence el plazo sin que nadie lo vea",
+          "mitigacion": "Plazo de respuesta con alerta al vencer",
+          "parametros": [
+            "Plazo de respuesta a la escalación"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -106,10 +157,54 @@
       "a": "AUT",
       "etiqueta": "solicitar aceptación",
       "vista": "dec",
+      "tipo": "identidad",
       "interfaz": "Solicitud de decisión",
-      "campos": "risk, tratamiento",
+      "campos": "risk, tratamiento, solicitante_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "Solo la autoridad delegada acepta",
+      "validacion": "Solo la autoridad delegada acepta; el champion y la célula no.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La aceptación la concede la célula de producto o el champion",
+          "mitigacion": "Aceptación por autoridad delegada",
+          "parametros": [
+            "Aceptación por autoridad delegada"
+          ],
+          "caso": "V02"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "AUT",
+      "a": "RIE",
+      "etiqueta": "registrar la aceptación",
+      "vista": "dec",
+      "interfaz": "Alta en el registro de riesgo aceptado",
+      "campos": "finding_id, motivo, vence_dia, approver_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "La aceptación exige motivo y vencimiento; vencida, el riesgo vuelve a estar abierto.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se acepta un riesgo sin motivo y después no se sabe por qué ni quién",
+          "mitigacion": "Exigir motivo y registrar al aprobador",
+          "parametros": [
+            "Aceptación con motivo"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una aceptación sin vencimiento concede un permiso permanente",
+          "mitigacion": "Vencimiento máximo; vencida, el riesgo vuelve a abrirse",
+          "parametros": [
+            "Vencimiento de la aceptación"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -119,27 +214,27 @@
       "etiqueta": "mitigación y decisión",
       "vista": "dec",
       "interfaz": "Ticket de mitigación y decisión",
-      "campos": "finding_id, owner, action, decision_ref",
+      "campos": "finding_id, owner, action, vence_dia, decision_ref, criterio_cierre",
       "clasificacion": "🔒 interno",
-      "validacion": "El backlog exige responsable y criterio de cierre.",
+      "validacion": "El backlog exige responsable, plazo y criterio de cierre fijado antes de la corrección.",
       "stride": [
         {
-          "categoria": "E",
-          "amenaza": "La aceptación se hace en el equipo de producto",
-          "mitigacion": "Aceptación por autoridad delegada",
+          "categoria": "R",
+          "amenaza": "Un hallazgo queda sin responsable ni fecha y nadie responde por él",
+          "mitigacion": "Exigir responsable y plazo",
           "parametros": [
-            "Aceptación por autoridad delegada"
+            "Responsable y plazo del hallazgo"
           ],
-          "caso": "V02"
+          "caso": "V11"
         },
         {
-          "categoria": "R",
-          "amenaza": "Se cierra sin verificar",
-          "mitigacion": "Cierre con retest",
+          "categoria": "T",
+          "amenaza": "El criterio de cierre se cambia después de corregir para que pase",
+          "mitigacion": "Fijar el criterio antes de corregir",
           "parametros": [
-            "Cierre con nueva prueba"
+            "Criterio de cierre fijado antes de corregir"
           ],
-          "caso": "V03"
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -153,7 +248,40 @@
       "interfaz": "Orden de prueba",
       "campos": "finding_id, criterio de cierre",
       "clasificacion": "🔒 interno",
-      "validacion": "El retest lo ejecuta quien no corrigió",
+      "validacion": "El retest lo ejecuta quien no corrigió.",
+      "sin_stride": "La orden viaja entre dos componentes de la misma zona («Backlog y verificación»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de la orden, que el retest repita el criterio de cierre y lo ejecute una persona distinta de quien corrigió, se analiza en F08, donde llega el resultado con el ejecutor (V03 y V13). Riesgo residual: una orden alterada hace probar otra cosa; F08 compara el criterio del resultado con el del ticket, pero no hay un caso sobre la orden misma.",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "TST",
+      "a": "C",
+      "etiqueta": "resultado del retest",
+      "vista": "cie",
+      "interfaz": "Resultado de prueba",
+      "campos": "finding_id, ejecutor_ref, criterio, resultado",
+      "clasificacion": "🔒 interno",
+      "validacion": "El backlog solo cierra con un resultado del retest ejecutado por otra persona que la que corrigió.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se cierra sin verificar",
+          "mitigacion": "Cierre con retest",
+          "parametros": [
+            "Cierre con nueva prueba"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Quien corrigió ejecuta el retest y lo da por bueno",
+          "mitigacion": "El retest lo ejecuta una persona distinta",
+          "parametros": [
+            "Retest independiente"
+          ],
+          "caso": "V13"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -172,9 +300,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -187,7 +315,7 @@
       "vista": "cie",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, approver_ref, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
@@ -196,9 +324,9 @@
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
           "mitigacion": "Evento correlacionado por decisión",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -217,17 +345,17 @@
     {
       "id": "esc",
       "titulo": "1. El champion valida y escala",
-      "texto": "El champion valida evidencia y alcance y abre un ticket; no puede cerrar ni aceptar."
+      "texto": "El champion, autenticado, valida la evidencia y abre un ticket con evidencia redactada; la arquitectura fija la severidad y responde dentro de un plazo. El champion no puede cerrar ni aceptar."
     },
     {
       "id": "dec",
       "titulo": "2. Se decide el tratamiento",
-      "texto": "La arquitectura de seguridad define el tratamiento y la aceptación recae en la autoridad delegada."
+      "texto": "La arquitectura de seguridad define el tratamiento; la aceptación recae en la autoridad delegada, con motivo y vencimiento, y el backlog asigna responsable y plazo."
     },
     {
       "id": "cie",
       "titulo": "3. Se cierra solo con una nueva prueba",
-      "texto": "El backlog exige responsable y criterio de cierre; se cierra con retest."
+      "texto": "El backlog fija el criterio de cierre antes de corregir y cierra solo con el resultado de un retest ejecutado por otra persona."
     }
   ]
 }
