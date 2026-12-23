@@ -6,65 +6,273 @@
     {
       "id": "V01",
       "titulo": "Root directo",
-      "preparacion": "Habilitar el acceso directo de root en un host de laboratorio",
-      "criterio": "Se detecta la desviación",
+      "preparacion": "Habilitar el acceso directo de root en un host de laboratorio y medir; medir también un host conforme",
+      "criterio": "El host con root directo se marca como drift en el control ssh_root_login; el host conforme no tiene diferencias",
       "evidencia": "Registro del verificador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso directo de root denegado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Habilitar el acceso directo de root en un host de laboratorio.",
-        "Esperado: el verificador detecta el desvío."
+        "Esperado: el verificador detecta el desvío.",
+        "Parte simulada: la comparación con la línea base del simulador; queda manual: el servicio SSH real de un host de laboratorio y el registro real del verificador."
       ]
     },
     {
       "id": "V02",
       "titulo": "Archivo correcto, servicio distinto",
-      "preparacion": "Cambiar la opción solo en tiempo de ejecución",
-      "criterio": "Se detecta",
+      "preparacion": "Dejar el archivo en «no» y cambiar la opción solo en tiempo de ejecución; medir",
+      "criterio": "Se detecta el drift porque la configuración efectiva difiere del archivo",
       "evidencia": "Registro del verificador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de la configuración efectiva"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cambiar la opción solo en memoria en el host de laboratorio.",
-        "Esperado: se detecta porque la configuración efectiva difiere."
+        "Esperado: se detecta porque la configuración efectiva difiere.",
+        "Parte simulada: la lectura del valor efectivo y del archivo del simulador; queda manual: la consulta real al servicio (por ejemplo la configuración efectiva de sshd)."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Cambio que bloquea",
-      "preparacion": "Aplicar una opción que bloquea el acceso",
-      "criterio": "Se revierte",
+      "titulo": "Cambio que se revierte",
+      "preparacion": "Aplicar un cambio de línea base en un host de laboratorio y pedir la reversión; repetir con la reversión sin exigir",
+      "criterio": "La reversión devuelve el valor anterior; sin reversión exigida la petición falla (409)",
       "evidencia": "Registro del gestor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reversión obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Aplicar en laboratorio una opción que bloquea el acceso y revertir.",
-        "Esperado: el acceso legítimo se recupera."
+        "Aplicar en laboratorio un cambio de configuración y revertir.",
+        "Esperado: el valor anterior se recupera.",
+        "Parte simulada: el almacén de la versión anterior del simulador; queda manual: la reversión real en un host de laboratorio."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial y un token sintéticos en dos peticiones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real y su canal."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Línea base alterada",
+      "preparacion": "Presentar al gestor una línea base con firma inválida, una sin firma y una con firma válida",
+      "criterio": "Las dos primeras se rechazan (422); la de firma válida se acepta (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Línea base firmada y versionada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar al gestor de laboratorio una línea base con firma inválida, otra sin firma y otra válida.",
+        "Esperado: solo la válida se acepta.",
+        "Parte simulada: la decisión sobre la firma; queda manual: la verificación criptográfica real contra el firmante aprobado."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Autorrevisión",
+      "preparacion": "Proponer un cambio de línea base y revisarlo con la misma persona, sin revisor y con otra persona",
+      "criterio": "Con la misma persona se rechaza (403); sin revisor queda pendiente (409); con otra persona se acepta (200)",
+      "evidencia": "Registro de la revisión",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión independiente del cambio de línea base"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer un cambio de línea base en laboratorio y revisarlo como autor, sin revisor y con otra persona.",
+        "Esperado: solo la revisión de otra persona lo habilita.",
+        "Parte simulada: la comparación de identidades; queda manual: el repositorio y las protecciones de rama reales."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Excepción vencida",
+      "preparacion": "Pedir una excepción a 365 días, otra a 30 días, y medir un host con esa excepción a los 10 y a los 31 días",
+      "criterio": "La de 365 días se rechaza (422); la de 30 días se acepta; a los 10 días la diferencia es excepción vigente y a los 31 días vuelve a ser drift",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Excepciones con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar en laboratorio una excepción con vencimiento y medir antes y después de que venza.",
+        "Esperado: vencida, la diferencia cuenta como drift.",
+        "Parte simulada: el cálculo del vencimiento; queda manual: el almacén real de excepciones y el calendario."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Excepción sin motivo o autoconcedida",
+      "preparacion": "Pedir una excepción sin motivo, una con el mismo solicitante como aprobador, una sin aprobador y una con motivo y otro aprobador",
+      "criterio": "Sin motivo se rechaza (422); autoconcedida se rechaza (403); sin aprobador se rechaza (409); con motivo y otro aprobador se acepta (200)",
+      "evidencia": "Registro de excepciones",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción aprobada y con motivo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio excepciones sin motivo, autoaprobadas, sin aprobador y completas.",
+        "Esperado: solo la completa se registra.",
+        "Parte simulada: las reglas de la excepción; queda manual: el directorio y el flujo de aprobación reales."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Cambio que bloquea el acceso",
+      "preparacion": "Aplicar un cambio que bloquea el acceso administrativo y uno que no lo bloquea",
+      "criterio": "El que bloquea se rechaza (409) y el acceso queda intacto; el otro se aplica (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Prueba de acceso antes de confirmar el cambio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar en laboratorio una opción que bloquea el acceso y observar que el cambio no se confirma.",
+        "Esperado: el acceso legítimo se mantiene.",
+        "Parte simulada: la prueba de acceso del simulador, que recibe del caso la indicación de que el cambio bloquea el acceso (no la calcula); queda manual: la prueba real de acceso administrativo y el mecanismo de confirmación por tiempo."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Verificación vencida",
+      "preparacion": "Consultar el estado de un host con la última verificación de hace 5 horas y de hace 30 horas",
+      "criterio": "A las 5 horas es conforme; a las 30 horas es no conforme por verificación vencida",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima de la verificación de drift"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un host de laboratorio sin verificar y consultar su estado.",
+        "Esperado: sin verificación reciente se considera no conforme.",
+        "Parte simulada: el cálculo de la antigüedad; queda manual: el reloj y el calendario reales del verificador."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Diferencia sin clasificar",
+      "preparacion": "Medir un host con un valor (umask) que la línea base no contempla",
+      "criterio": "La diferencia aparece como drift; no se descarta",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Diferencia no clasificada cuenta como drift"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar en un host de laboratorio un valor que la línea base no contempla y medir.",
+        "Esperado: queda como drift.",
+        "Parte simulada: la clasificación del simulador; queda manual: el catálogo real de valores de la línea base."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Drift sin plazo",
+      "preparacion": "Detectar un drift el día 10 y pedir su remediación",
+      "criterio": "La tarea nace con responsable y vencimiento no posterior al día 17",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo de remediación del drift"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detectar un drift en laboratorio y abrir la tarea de remediación.",
+        "Esperado: la tarea tiene responsable y vencimiento.",
+        "Parte simulada: el cálculo del vencimiento; queda manual: el sistema de tareas real y la escalación."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Versión no aprobada",
+      "preparacion": "Pedir al gestor la lectura de una versión anterior, de un borrador y de la versión aprobada y vigente",
+      "criterio": "La anterior y el borrador se rechazan (409); la aprobada y vigente se lee (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Solo versión aprobada de la línea base"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir al gestor de laboratorio una versión anterior, un borrador y la versión aprobada.",
+        "Esperado: solo la aprobada vigente se lee.",
+        "Parte simulada: la regla de versión; queda manual: el repositorio real y su marca de versión aprobada."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Servicio innecesario activo",
+      "preparacion": "Medir un host con telnet activo y otro sin servicios de la lista",
+      "criterio": "El host con telnet activo muestra drift en el servicio; el otro no",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Servicios innecesarios deshabilitados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Activar un servicio de la lista en un host de laboratorio y medir.",
+        "Esperado: se detecta.",
+        "Parte simulada: la lista de servicios del simulador; queda manual: los servicios reales de un host de laboratorio."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Aprobar una excepción con otro aprobador y rechazar otra por autoaprobación, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aprobado, además, el aprobador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar y rechazar excepciones en laboratorio y revisar los eventos.",
+        "Esperado: ambos traen los campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su protección."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del gestor y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no revela el motivo detallado.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el canal de respuesta real."
       ]
     }
   ]

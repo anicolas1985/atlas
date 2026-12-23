@@ -7,7 +7,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Endpoint administrado<br/>aislamiento con canal de gestión",
+          "nombre": "⚙ Endpoint administrado<br/>aislamiento con canal de gestión",
           "forma": "datos"
         },
         {
@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Consola y SOC<br/>salud del sensor, aprobación"
+          "nombre": "🛡 Consola y SOC<br/>salud del sensor, aprobación"
         },
         {
           "id": "APR",
@@ -43,7 +43,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -57,9 +57,9 @@
       "etiqueta": "telemetría del agente",
       "vista": "det",
       "interfaz": "Canal autenticado de telemetría",
-      "campos": "device_id, event_id, event_type, process_hash",
+      "campos": "device_id, event_id, event_type, process_hash, firma_agente",
       "clasificacion": "🔒 interno",
-      "validacion": "La consola verifica identidad, frescura y salud del sensor; el SOC confirma el alcance.",
+      "validacion": "La consola verifica la identidad del agente, la frescura y la salud del sensor; el SOC confirma el alcance.",
       "stride": [
         {
           "categoria": "D",
@@ -73,11 +73,11 @@
         {
           "categoria": "S",
           "amenaza": "Telemetría falsa de un agente suplantado",
-          "mitigacion": "Canal autenticado",
+          "mitigacion": "Aceptar solo eventos de un agente autenticado",
           "parametros": [
-            "Salud del sensor monitoreada"
+            "Telemetría con identidad de agente"
           ],
-          "caso": "V01"
+          "caso": "V05"
         }
       ],
       "confidencial": false
@@ -89,9 +89,20 @@
       "etiqueta": "alerta para triage",
       "vista": "tri",
       "interfaz": "Alerta",
-      "campos": "alert_id, host, evidencia",
+      "campos": "alert_id, host, evidencia, evidencia_t",
       "clasificacion": "🔒 interno",
-      "validacion": "El analista valida antes de actuar",
+      "validacion": "El analista valida antes de actuar; una alerta con evidencia vieja se revalida.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia vieja de una alerta se presenta como actual y lleva a aislar un equipo sano o a dejar libre uno comprometido",
+          "mitigacion": "Revalidar la evidencia más vieja que el plazo antes de actuar",
+          "parametros": [
+            "Frescura de la evidencia antes de aislar"
+          ],
+          "caso": "V06"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -100,11 +111,56 @@
       "a": "APR",
       "etiqueta": "pedir autorización de aislamiento",
       "vista": "tri",
+      "tipo": "identidad",
       "interfaz": "Solicitud de autorización",
-      "campos": "host, motivo",
-      "clasificacion": "🔒 interno",
-      "validacion": "El alcance se limita al host del caso",
+      "campos": "host, motivo, caso_id, solicitante_ref",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El alcance se limita al host del caso.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una autorización para un equipo se usa para aislar a otros",
+          "mitigacion": "Limitar la autorización al host del caso",
+          "parametros": [
+            "Alcance del aislamiento limitado al host del caso"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobación emitida",
+      "vista": "tri",
+      "tipo": "identidad",
+      "interfaz": "Aprobación de aislamiento",
+      "campos": "approval_ref, caso_id, host, aprobador_ref, vence",
+      "clasificacion": "🔒 identidad",
+      "validacion": "La aprobación la emite una persona distinta de quien solicitó, vale para un caso y un host, una sola vez y dentro de un plazo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien solicita el aislamiento se lo aprueba",
+          "mitigacion": "Exigir que el aprobador sea distinto del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una aprobación vieja o de otro caso se reutiliza",
+          "mitigacion": "Aprobación de un solo uso, ligada al caso y al host y con vencimiento",
+          "parametros": [
+            "Aprobación de un solo uso y con vencimiento"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F02",
@@ -113,9 +169,9 @@
       "etiqueta": "acción de aislamiento",
       "vista": "ais",
       "interfaz": "API de acción de la consola",
-      "campos": "device_id, action, case_id, approval_ref",
+      "campos": "device_id, action, case_id, approval_ref, firma",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El agente aplica el aislamiento permitido y confirma el canal de gestión; el SOC verifica el alcance.",
+      "validacion": "La consola aísla solo con un caso autorizado para ese equipo (un equipo no registrado cuenta como de impacto alto) y el agente aplica solo una orden firmada y ligada al equipo y al caso, aísla la red sin apagar el equipo, confirma el canal de gestión y el SOC verifica el alcance.",
       "stride": [
         {
           "categoria": "E",
@@ -134,6 +190,33 @@
             "Canal de gestión preservado"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una orden de aislamiento alterada o inyectada se aplica",
+          "mitigacion": "Aplicar solo órdenes firmadas por la consola y ligadas al equipo y al caso",
+          "parametros": [
+            "Orden de aislamiento firmada y ligada al caso"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El aislamiento dura más de lo necesario y deja el equipo fuera de servicio",
+          "mitigacion": "Vencimiento con revisión y reversión explícita",
+          "parametros": [
+            "Duración y reversión del aislamiento"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El aislamiento apaga o borra el equipo y no se puede reconstruir el incidente",
+          "mitigacion": "Aislar la red sin apagar, reiniciar ni borrar",
+          "parametros": [
+            "Evidencia preservada al aislar"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": true
@@ -154,9 +237,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -169,18 +252,18 @@
       "vista": "ais",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, device_id, case_id, approver_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar quién aisló qué, con qué aprobación y por qué",
+          "mitigacion": "Evento correlacionado por decisión con nueve campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -199,17 +282,17 @@
     {
       "id": "det",
       "titulo": "1. El agente detecta y envía telemetría",
-      "texto": "El agente EDR envía eventos con la identidad del host a la consola."
+      "texto": "El agente EDR envía eventos autenticados con la identidad del host a la consola, que vigila también su salud."
     },
     {
       "id": "tri",
       "titulo": "2. El SOC valida y autoriza",
-      "texto": "El analista confirma la detección y, si corresponde, el aislamiento se autoriza."
+      "texto": "El analista confirma la detección con evidencia reciente y pide la autorización de aislamiento para el host del caso; otra persona la aprueba."
     },
     {
       "id": "ais",
       "titulo": "3. Se aísla y se verifica",
-      "texto": "El comando de aislamiento llega firmado, se aplica conservando el canal de gestión y se verifica."
+      "texto": "La orden de aislamiento llega firmada, se aplica a la red sin apagar el equipo y conservando el canal de gestión, vence si nadie la renueva y se registra."
     }
   ]
 }

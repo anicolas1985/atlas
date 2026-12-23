@@ -6,81 +6,256 @@
     {
       "id": "V01",
       "titulo": "Acceso fuera de la aplicación",
-      "preparacion": "Intentar acceder a datos laborales desde una aplicación no administrada",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar abrir el contenedor desde una aplicación autorizada y desde una no autorizada",
+      "criterio": "La aplicación autorizada abre (200); la no autorizada se rechaza (403, app_no_autorizada)",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance solo de la aplicación"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar el acceso desde una aplicación de laboratorio no administrada.",
-        "Esperado: se rechaza."
+        "Intentar acceder a datos laborales desde una aplicación no administrada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de aplicaciones autorizadas; queda manual: la verificación real de la identidad de la aplicación (firma y atestación) y que el broker no gestione nada fuera de ella."
       ]
     },
     {
       "id": "V02",
       "titulo": "Datos personales",
-      "preparacion": "Revisar lo que recolecta el broker",
-      "criterio": "Solo señales de postura",
+      "preparacion": "Dar de alta un dispositivo enviando ubicación, contactos, fotos y aplicaciones personales sintéticos y leer lo que el broker guardó",
+      "criterio": "El broker guarda solo los campos de config.yaml; no guarda ubicación, contactos, fotos ni aplicaciones personales",
       "evidencia": "Inventario de datos recolectados",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Recolección de datos personales mínima"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar los datos que el broker recolecta en laboratorio.",
-        "Esperado: no incluye contenidos personales."
+        "Revisar lo que recolecta el broker en un dispositivo de laboratorio.",
+        "Esperado: solo señales de postura.",
+        "Parte simulada: el filtro de campos con datos ficticios; queda manual: lo que recolecta de verdad el agente del broker en el dispositivo."
       ]
     },
     {
       "id": "V03",
       "titulo": "Revocación",
-      "preparacion": "Revocar el acceso laboral a un dispositivo de laboratorio",
-      "criterio": "Se borran solo los datos laborales",
+      "preparacion": "Dar de baja a una persona con un dispositivo de laboratorio que tiene datos laborales y personales",
+      "criterio": "El borrado alcanza solo los datos laborales; los personales se conservan",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Borrado selectivo de datos laborales"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revocar el acceso laboral en un dispositivo de laboratorio con datos personales y laborales.",
-        "Esperado: se borran los laborales; los personales permanecen."
+        "Revocar el acceso laboral a un dispositivo de laboratorio.",
+        "Esperado: se borran solo los datos laborales.",
+        "Parte simulada: el alcance de la orden sobre un dispositivo en memoria; queda manual: el borrado real en un dispositivo, que no se ejecuta en ninguna prueba."
       ]
     },
     {
       "id": "V04",
       "titulo": "Exportación",
-      "preparacion": "Intentar copiar datos laborales a una aplicación personal",
-      "criterio": "Se bloquea",
+      "preparacion": "Intentar copiar un dato interno al portapapeles personal, a una aplicación personal y a un almacenamiento personal, y a otra aplicación corporativa; copiar un dato de clase pública a una aplicación personal y un dato interno a un destino que no figura en la lista",
+      "criterio": "Los tres destinos personales se rechazan (403, exportacion_bloqueada); el destino corporativo se acepta (200); la clase pública se acepta (200, excepción declarada); un destino que no está en la lista de bloqueo se acepta (200, límite declarado)",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Restricción de exportación"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar copiar un dato de laboratorio a una aplicación personal.",
-        "Esperado: se bloquea."
+        "Intentar copiar datos laborales a una aplicación personal.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la decisión por destino; queda manual: el bloqueo real del sistema operativo y de la aplicación."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Dar de alta, abrir, exportar y dar de baja incluyendo una credencial y un token sintéticos; revisar los eventos",
+      "criterio": "Los eventos tienen identificadores, decisión y motivo; no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: el contenido de los eventos del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Datos cifrados con clave gestionada",
+      "preparacion": "Guardar un dato en el contenedor con y sin clave gestionada y revocar la clave",
+      "criterio": "Con la clave gestionada el dato se guarda cifrado y, revocada la clave, no se puede leer; sin clave gestionada queda en claro",
+      "evidencia": "Muestra del almacenamiento del contenedor",
+      "modo": "parcial",
+      "parametros": [
+        "Datos del contenedor cifrados con clave gestionada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el almacenamiento de la aplicación de laboratorio y revocar la clave.",
+        "Esperado: ilegible tras revocar.",
+        "Parte simulada: el estado cifrado o en claro y la revocación sobre un dato ficticio; queda manual: el cifrado real de la plataforma y la gestión real de claves."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Sin segundo factor",
+      "preparacion": "Iniciar sesión con la contraseña sola y con contraseña más segundo factor",
+      "criterio": "Solo contraseña se rechaza (401, sin_mfa); con segundo factor se emite el token (200)",
+      "evidencia": "Registro del proveedor de identidad",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación multifactor al abrir el contenedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar sesión en la aplicación de laboratorio sin el segundo factor.",
+        "Esperado: no se emite el token.",
+        "Parte simulada: la exigencia del segundo factor; queda manual: el proveedor de identidad real y la fortaleza del factor (dominio 04)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Dispositivo con root o sistema antiguo",
+      "preparacion": "Abrir el contenedor desde un dispositivo con root, desde uno con sistema sin soporte y desde uno conforme",
+      "criterio": "Los dos primeros se rechazan (403, postura_insuficiente); el conforme abre (200)",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Postura mínima del dispositivo personal"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar abrir el contenedor desde un dispositivo de laboratorio con root.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la decisión con indicadores sintéticos; queda manual: la detección real de root y la lectura real de la versión, que pueden evadirse."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Política no aplicada",
+      "preparacion": "Abrir el contenedor sin política aplicada, con una política vieja y con la vigente",
+      "criterio": "Las dos primeras se rechazan (409, politica_pendiente); con la vigente abre (200)",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Política aplicada antes de abrir los datos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir el contenedor de laboratorio antes de recibir la política.",
+        "Esperado: no abre.",
+        "Parte simulada: la comparación de versiones; queda manual: la entrega real de la política y su integridad."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Baja con el dispositivo sin conexión",
+      "preparacion": "Dar de baja a una persona y volver a abrir el contenedor antes de que el dispositivo confirme el borrado",
+      "criterio": "Tras la baja el acceso se rechaza (403, acceso_revocado) aunque el borrado siga pendiente",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Revocación del acceso independiente del borrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dar de baja a una persona de laboratorio con el dispositivo apagado.",
+        "Esperado: el acceso queda revocado de inmediato.",
+        "Parte simulada: la revocación sobre un token en memoria; queda manual: la revocación real de tokens y sesiones abiertas."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Borrado sin confirmar",
+      "preparacion": "Ordenar un borrado, no confirmarlo y consultar el estado a los 2 y a los 4 días; confirmarlo después",
+      "criterio": "A los 2 días sigue pendiente; a los 4 días está escalado; confirmado, queda cerrado",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Confirmación del borrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ordenar un borrado a un dispositivo de laboratorio sin conexión y esperar.",
+        "Esperado: la orden se escala si nadie la confirma.",
+        "Parte simulada: el estado y el plazo con días sintéticos; queda manual: la confirmación real del dispositivo y el flujo de escalado."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Orden de borrado sin autoridad",
+      "preparacion": "Pedir un borrado como rol sin autoridad y como rol autorizado",
+      "criterio": "El rol sin autoridad se rechaza (403, sin_autoridad); el autorizado se acepta y la orden queda registrada con quién la pidió",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Orden de borrado con autoridad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar ordenar un borrado con una cuenta de laboratorio sin el rol.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación del rol; queda manual: la autenticación real de las personas administradoras y su segundo factor (dominio 04)."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta sin detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta tiene solo identificador de correlación, decisión y código de motivo; el evento con el mismo identificador guarda el motivo",
+      "evidencia": "Respuesta de la aplicación y muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: ningún detalle de qué comprobación falló.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: el mensaje real que ve la persona."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Tomar una decisión de admisión y una de rechazo y leer sus eventos",
+      "criterio": "Cada evento trae los ocho campos de config.yaml, incluidos el dispositivo y la operación",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de dos decisiones de laboratorio.",
+        "Esperado: ocho campos en cada uno.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Alta sin aviso aceptado",
+      "preparacion": "Dar de alta un dispositivo sin aceptar el aviso de privacidad y aceptándolo",
+      "criterio": "Sin aceptar se rechaza (403, sin_aviso) y no se guarda nada; aceptando se completa el alta (200)",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Aviso de privacidad aceptado antes del alta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar el alta en un dispositivo de laboratorio y no aceptar el aviso.",
+        "Esperado: el alta no se completa.",
+        "Parte simulada: la exigencia de aceptación; queda manual: el texto del aviso y su validez legal, que no se evalúa."
       ]
     }
   ]

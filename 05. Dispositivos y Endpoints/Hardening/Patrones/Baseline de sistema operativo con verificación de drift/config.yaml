@@ -6,6 +6,21 @@ hardening:
   ssh_root_login: 'no'
   validation: sshd-effective-config
   rollback: required
+  baseline_signature: required
+  baseline_review: independent
+  approved_version_only: true
+  exception_max_days: 90
+  exception_reason: required
+  exception_approver_must_differ: true
+  access_check_before_commit: true
+  max_verification_age_hours: 24
+  unclassified_difference: drift
+  remediation_days: 7
+  disabled_services:
+  - telnet
+  - ftp
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +29,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens

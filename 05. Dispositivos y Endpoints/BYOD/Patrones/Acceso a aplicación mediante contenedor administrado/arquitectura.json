@@ -18,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Broker y gestión de app<br/>app autorizada, postura mínima"
+          "nombre": "🛡 Broker y gestión de app<br/>app autorizada, postura mínima"
         },
         {
           "id": "IDP",
@@ -38,7 +38,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Aplicación corporativa<br/>clasifica y limita exportación",
+          "nombre": "⚙ Aplicación corporativa<br/>clasifica y limita exportación",
           "forma": "datos"
         },
         {
@@ -55,7 +55,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -71,8 +71,42 @@
       "tipo": "identidad",
       "interfaz": "Autenticación fuerte",
       "campos": "identidad, MFA",
+      "clasificacion": "🔒 identidad",
+      "validacion": "La aplicación administrada exige un segundo factor; el proveedor de identidad lo valida (dominio 04).",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una credencial robada abre el contenedor desde cualquier dispositivo",
+          "mitigacion": "Exigir un segundo factor para emitir el token del contenedor",
+          "parametros": [
+            "Autenticación multifactor al abrir el contenedor"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "alta con aviso de privacidad",
+      "vista": "aut",
+      "interfaz": "Alta del dispositivo",
+      "campos": "device_ref, aviso_version, aceptado, os_version",
       "clasificacion": "🔒 interno",
-      "validacion": "La app administrada exige MFA",
+      "validacion": "El alta no se completa sin la aceptación del aviso, y el broker guarda solo los campos definidos.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La empresa recolecta o ve datos del dispositivo personal sin que la persona lo sepa",
+          "mitigacion": "No completar el alta sin aviso aceptado",
+          "parametros": [
+            "Aviso de privacidad aceptado antes del alta"
+          ],
+          "caso": "V15"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -96,13 +130,22 @@
           "caso": "V02"
         },
         {
-          "categoria": "E",
-          "amenaza": "Se accede desde una aplicación no autorizada",
+          "categoria": "S",
+          "amenaza": "Una aplicación no autorizada se hace pasar por la autorizada para acceder",
           "mitigacion": "Solo aplicaciones autorizadas",
           "parametros": [
             "Alcance solo de la aplicación"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un dispositivo con root o sistema sin soporte abre el contenedor",
+          "mitigacion": "Comprobar la postura mínima antes de abrir",
+          "parametros": [
+            "Postura mínima del dispositivo personal"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -114,9 +157,20 @@
       "etiqueta": "entregar política de contenedor",
       "vista": "pol",
       "interfaz": "Política de aplicación",
-      "campos": "restricciones, cifrado",
+      "campos": "restricciones, cifrado, versión",
       "clasificacion": "🔒 interno",
-      "validacion": "La política se aplica antes de abrir datos",
+      "validacion": "La política se aplica antes de abrir datos; sin política vigente el contenedor falla cerrado.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Los datos se abren antes de que llegue la política o con una versión vieja",
+          "mitigacion": "Abrir datos solo con la versión vigente de la política",
+          "parametros": [
+            "Política aplicada antes de abrir los datos"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -128,25 +182,25 @@
       "interfaz": "HTTPS por recurso",
       "campos": "session_ref, resource, export_policy",
       "clasificacion": "🔒 confidencial",
-      "validacion": "La aplicación aplica la clasificación y restringe la exportación según la política.",
+      "validacion": "La aplicación aplica la clasificación, restringe la exportación según la política y guarda los datos cifrados.",
       "stride": [
         {
           "categoria": "I",
           "amenaza": "Los datos laborales salen a almacenamiento personal",
-          "mitigacion": "Restringir exportación y copia",
+          "mitigacion": "Restringir exportación y copia según la clasificación",
           "parametros": [
-            "Alcance solo de la aplicación"
+            "Restricción de exportación"
           ],
-          "caso": "V01"
+          "caso": "V04"
         },
         {
-          "categoria": "R",
-          "amenaza": "Datos laborales quedan en el dispositivo tras la baja",
-          "mitigacion": "Borrado selectivo de datos laborales",
+          "categoria": "I",
+          "amenaza": "Los datos del contenedor quedan legibles en el almacenamiento del dispositivo",
+          "mitigacion": "Cifrarlos con una clave que la empresa pueda revocar",
           "parametros": [
-            "Borrado selectivo de datos laborales"
+            "Datos del contenedor cifrados con clave gestionada"
           ],
-          "caso": "V03"
+          "caso": "V06"
         }
       ],
       "confidencial": true
@@ -158,9 +212,47 @@
       "etiqueta": "ordenar borrado selectivo",
       "vista": "baj",
       "interfaz": "Comando de gestión",
-      "campos": "device_id, contenedor",
+      "campos": "device_id, contenedor, solicitante_ref, estado",
       "clasificacion": "🔒 interno",
-      "validacion": "Solo se borra el contenedor corporativo",
+      "validacion": "Solo roles autorizados ordenan el borrado, que alcanza solo el contenedor corporativo y se confirma.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una orden de borrado falsificada o de quien no tiene autoridad destruye datos",
+          "mitigacion": "Aceptar la orden solo de un rol autorizado y registrar quién la pidió",
+          "parametros": [
+            "Orden de borrado con autoridad"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El borrado alcanza datos personales de la persona",
+          "mitigacion": "Limitar la orden al contenedor corporativo",
+          "parametros": [
+            "Borrado selectivo de datos laborales"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una persona dada de baja sigue leyendo datos laborales mientras el borrado no llega",
+          "mitigacion": "Revocar el acceso de inmediato, sin esperar el borrado",
+          "parametros": [
+            "Revocación del acceso independiente del borrado"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Se da por borrado un dispositivo que nunca confirmó la orden",
+          "mitigacion": "Mantener la orden pendiente hasta la confirmación y escalarla pasado el plazo",
+          "parametros": [
+            "Confirmación del borrado"
+          ],
+          "caso": "V11"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -179,9 +271,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -194,18 +286,18 @@
       "vista": "baj",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, device_ref, operación",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar quién abrió, exportó o borró qué y por qué",
+          "mitigacion": "Evento correlacionado por decisión con ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -223,18 +315,18 @@
   "vistas": [
     {
       "id": "aut",
-      "titulo": "1. Se autentica el usuario en la app administrada",
-      "texto": "La aplicación del contenedor obtiene un token del proveedor de identidad con MFA."
+      "titulo": "1. Se da de alta y se autentica en la app administrada",
+      "texto": "La persona acepta el aviso de privacidad y la aplicación del contenedor obtiene un token del proveedor de identidad con MFA."
     },
     {
       "id": "pol",
       "titulo": "2. El broker aplica la política del contenedor",
-      "texto": "El broker entrega la política que limita copiar, guardar y compartir; los datos viven cifrados dentro del contenedor."
+      "texto": "El broker comprueba la aplicación y la postura y entrega la política que limita copiar, guardar y compartir; los datos viven cifrados dentro del contenedor."
     },
     {
       "id": "baj",
       "titulo": "3. Se accede y se borra selectivamente",
-      "texto": "El acceso a la aplicación usa el token del contenedor; ante baja o pérdida se borra solo el contenedor."
+      "texto": "El acceso a la aplicación usa el token del contenedor; ante baja o pérdida se revoca el acceso y se borra solo el contenedor, con confirmación."
     }
   ]
 }

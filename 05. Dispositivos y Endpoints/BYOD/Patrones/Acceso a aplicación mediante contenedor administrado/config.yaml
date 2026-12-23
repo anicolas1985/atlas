@@ -4,9 +4,35 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 byod:
   device_scope: app-only
+  authorized_apps:
+  - managed-client
+  min_os_major: 14
+  block_rooted: true
   personal_data_collection: minimized
-  selective_wipe: managed-data-only
+  collected_fields:
+  - device_ref
+  - os_version
+  - compliance
+  - app_id
+  never_collect:
+  - location
+  - contacts
+  - personal_apps
+  - photos
+  - browsing
+  privacy_notice: required
+  mfa: required
+  policy_before_open: true
   export_policy: restricted
+  container_encryption: managed-key
+  selective_wipe: managed-data-only
+  access_revocation: immediate
+  wipe_confirmation: required
+  wipe_confirm_max_days: 3
+  wipe_authorized_roles:
+  - it-admin
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -15,6 +41,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - device_ref
+  - operation
   exclude:
   - credentials
   - tokens

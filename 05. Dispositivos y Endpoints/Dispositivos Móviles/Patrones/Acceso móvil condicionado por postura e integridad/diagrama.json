@@ -1,14 +1,41 @@
 {
   "historia": {
     "problema": "Un teléfono con root y un sistema operativo sin actualizar accede a la aplicación corporativa con credenciales válidas. El backend solo comprueba la sesión; malware con permisos elevados lee los datos de clientes.",
-    "idea": "El dispositivo reporta su postura (versión, cumplimiento, atestación cuando existe) a un servicio que valida origen y frescura. El backend decide combinando token, postura confiable y permiso por objeto; una señal ausente, vieja o alterada degrada o niega el acceso."
+    "idea": "El dispositivo reporta su postura (versión, cumplimiento y, cuando existe, una atestación de la plataforma ligada a un desafío del servidor) a un servicio que valida firma, origen y frescura. El backend decide combinando token, una decisión de postura que pueda verificar y el permiso por objeto; una señal ausente, vieja o alterada degrada o niega el acceso, y la postura se reevalúa mientras la sesión sigue abierta."
   },
   "etapas": [
     {
       "nombre": "1 · Reportar",
       "pregunta": "¿Qué dice el dispositivo?",
-      "si_falla": "señales falsas.",
+      "si_falla": "señales falsas o reproducidas.",
       "controles": [
+        {
+          "nombre": "Desafío de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Veredicto de atestación verificado en el servidor",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Campos de postura mínimos",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar",
+      "pregunta": "¿Es reciente y confiable?",
+      "si_falla": "decidir con datos viejos o con el silencio como buena noticia.",
+      "controles": [
+        {
+          "nombre": "Antigüedad de la señal",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Señal ausente cuenta como riesgo",
+          "enlace": "Validacion.md#v08"
+        },
         {
           "nombre": "Versión mínima del sistema operativo",
           "enlace": "Validacion.md#v01"
@@ -20,32 +47,52 @@
       ]
     },
     {
-      "nombre": "2 · Verificar",
-      "pregunta": "¿Es reciente y confiable?",
-      "si_falla": "decidir con datos viejos.",
+      "nombre": "3 · Decidir",
+      "pregunta": "¿Qué postura exige este recurso?",
+      "si_falla": "buena postura igual a permiso, o recursos abiertos por omisión.",
       "controles": [
         {
-          "nombre": "Antigüedad de la señal",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Postura exigida según sensibilidad",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "nombre": "3 · Autorizar",
-      "pregunta": "¿Puede ver este objeto?",
-      "si_falla": "buena postura = permiso.",
+      "nombre": "4 · Autorizar",
+      "pregunta": "¿Puede ver este objeto y sigue siendo confiable?",
+      "si_falla": "decisiones inventadas, objetos ajenos o sesiones que sobreviven al compromiso.",
       "controles": [
+        {
+          "nombre": "Decisión de postura verificable por el backend",
+          "enlace": "Validacion.md#v11"
+        },
         {
           "nombre": "Autorización por objeto",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Reevaluación durante la sesión",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué se decidió?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Qué se decidió y sin exponer qué?",
+      "si_falla": "sin trazabilidad o con secretos en el registro.",
       "controles": [
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v14"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
@@ -71,15 +118,71 @@
         },
         {
           "nombre": "Una sesión sigue válida con un dispositivo ya comprometido",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Una atestación capturada se reenvía",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El cliente declara un veredicto íntegro sin prueba",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una señal de riesgo ausente se toma como buena noticia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un recurso sin clasificar se concede por omisión",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un recurso sensible se sirve con postura débil",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Una decisión de postura inventada abre el acceso",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Con buena postura se pide un objeto ajeno",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "La respuesta revela qué señal falló",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "No se puede demostrar qué se decidió",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El reporte recolecta datos personales de más",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-124 Rev. 2 con el texto del PDF; OWASP MASVS y MASWE con su texto; Play Integrity, fuente no registrada)",
       "items": [
         {
-          "nombre": "NIST SP 800-53 Rev.5 · SI-2",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-19",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -91,15 +194,43 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-23",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SI-4",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "OWASP API Security Top 10 2023 · API1",
+          "nombre": "NIST SP 800-124 Rev. 2",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "nombre": "OWASP MASVS · AUTH-1, PRIVACY-1 y MASWE-0051, 0054",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Google Play Integrity API (fuente no registrada)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

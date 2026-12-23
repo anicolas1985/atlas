@@ -23,11 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Orquestador de parcheo<br/>origen, aplicabilidad, autorización"
-        },
-        {
-          "id": "CAN",
-          "nombre": "🐤 Grupo canario<br/>primera oleada"
+          "nombre": "🛡 Orquestador de parcheo<br/>firma, orden de cambio, autorización"
         },
         {
           "id": "VEN",
@@ -41,10 +37,21 @@
       "tipo": "aplicacion",
       "nodos": [
         {
-          "id": "C",
-          "nombre": "⚙️ Grupo de hosts<br/>versión efectiva verificada",
-          "forma": "datos"
+          "id": "CAN",
+          "nombre": "🐤 Grupo canario<br/>primera oleada"
         },
+        {
+          "id": "C",
+          "nombre": "⚙ Grupo de hosts<br/>versión efectiva verificada",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "VER",
+      "nombre": "Verificación y registro",
+      "tipo": "datos",
+      "nodos": [
         {
           "id": "RET",
           "nombre": "🔁 Retest de la vulnerabilidad",
@@ -52,7 +59,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -69,6 +76,7 @@
       "campos": "cve, parche, severidad",
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica la fuente del boletín",
+      "sin_stride": "El boletín es un aviso externo sin identidades ni secretos y no instala nada: solo ordena la prioridad. Cruza de una fuente externa a una zona no confiable, pero la acción se decide más adelante. Lo que importa de un boletín falso se analiza donde se actúa: la firma del parche en F01 y la aprobación en F06.",
       "confidencial": false
     },
     {
@@ -78,27 +86,27 @@
       "etiqueta": "actualización y orden de cambio",
       "vista": "pri",
       "interfaz": "Registro de actualización firmado por el proveedor",
-      "campos": "asset_id, package, installed_version, target_version, change_id",
+      "campos": "asset_id, package, installed_version, target_version, change_id, firma, digest",
       "clasificacion": "🔒 interno",
-      "validacion": "El orquestador verifica el origen, la aplicabilidad, las dependencias y la autorización.",
+      "validacion": "El orquestador verifica la firma y la integridad del parche y que la orden de cambio exista y esté aprobada.",
       "stride": [
         {
           "categoria": "T",
           "amenaza": "Un parche falso o alterado se instala",
-          "mitigacion": "Verificar firma y origen",
+          "mitigacion": "Verificar firma, digest y firmante antes de probar o instalar",
           "parametros": [
-            "Despliegue por anillos"
+            "Firma e integridad del parche verificadas"
           ],
-          "caso": "V01"
+          "caso": "V06"
         },
         {
-          "categoria": "D",
-          "amenaza": "Un parche rompe un servicio crítico",
-          "mitigacion": "Anillo de prueba y reversión definida",
+          "categoria": "S",
+          "amenaza": "Una orden de cambio forjada o ajena dispara un despliegue",
+          "mitigacion": "Aceptar solo órdenes aprobadas y vigentes del parche indicado",
           "parametros": [
-            "Reversión definida"
+            "Orden de cambio autorizada"
           ],
-          "caso": "V02"
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -109,11 +117,32 @@
       "a": "VEN",
       "etiqueta": "solicitar ventana y aprobación",
       "vista": "des",
-      "interfaz": "Solicitud de ventana",
-      "campos": "grupo, riesgo",
-      "clasificacion": "🔒 interno",
-      "validacion": "Un grupo crítico requiere aprobación",
-      "confidencial": false
+      "tipo": "identidad",
+      "interfaz": "Solicitud de ventana y aprobación",
+      "campos": "grupo, riesgo, solicitante_ref, aprobador_ref, emergencia",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Un grupo crítico requiere la aprobación de una persona distinta del solicitante; una emergencia no omite el canario.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien solicita el despliegue de un grupo crítico se aprueba a sí mismo",
+          "mitigacion": "Aprobador distinto del solicitante, con su propia identidad",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se declara una emergencia para saltarse el canario y la aprobación",
+          "mitigacion": "La ruta de emergencia exige canario y aprobación; solo acelera el calendario",
+          "parametros": [
+            "Ruta de emergencia con canario y aprobación"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F07",
@@ -121,10 +150,39 @@
       "a": "CAN",
       "etiqueta": "primera oleada",
       "vista": "des",
-      "interfaz": "Orden de despliegue",
-      "campos": "parche, host_group",
+      "interfaz": "Orden de despliegue al canario",
+      "campos": "parche, host_group, tamaño_canario, horas_observadas",
       "clasificacion": "🔒 interno",
-      "validacion": "Un fallo en el canario detiene el despliegue",
+      "validacion": "Un fallo en el canario detiene el despliegue; no se amplía antes del tiempo de observación.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un parche defectuoso llega a todos los hosts a la vez",
+          "mitigacion": "Desplegar primero a un grupo de prueba y ampliar solo con salud en verde",
+          "parametros": [
+            "Despliegue por anillos"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El canario es demasiado grande y propaga el fallo, o no tiene hosts y no detecta nada",
+          "mitigacion": "Limitar el canario a un porcentaje pequeño, con al menos un host",
+          "parametros": [
+            "Tamaño del anillo canario"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El despliegue se amplía antes de que aparezcan los fallos diferidos",
+          "mitigacion": "Exigir el tiempo mínimo de observación antes de avanzar",
+          "parametros": [
+            "Observación mínima antes de avanzar"
+          ],
+          "caso": "V09"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -136,25 +194,61 @@
       "interfaz": "Gestión de paquetes y verificación",
       "campos": "asset_id, observed_version, healthcheck, reboot_required",
       "clasificacion": "🔒 interno",
-      "validacion": "El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea.",
+      "validacion": "El validador confirma la versión efectiva y la salud; no se cierra solo por haber enviado la tarea ni con un reinicio pendiente.",
       "stride": [
         {
-          "categoria": "R",
-          "amenaza": "Se declara aplicado un parche que no se instaló",
-          "mitigacion": "Verificar la versión efectiva",
+          "categoria": "D",
+          "amenaza": "Un parche rompe el servicio en producción y no se puede deshacer",
+          "mitigacion": "Conservar la versión anterior y poder revertir",
+          "parametros": [
+            "Reversión definida"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se informa como aplicado un parche que el host no instaló",
+          "mitigacion": "Verificar la versión efectiva; un host que no responde queda pendiente",
+          "parametros": [
+            "Verificación de la versión efectiva"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un host con reinicio pendiente sigue ejecutando el código vulnerable y se da por protegido",
+          "mitigacion": "Contar el reinicio pendiente como no aplicado",
+          "parametros": [
+            "Reinicio pendiente cuenta como no aplicado"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El parche se instala y reinicia servicios fuera de la ventana aprobada",
+          "mitigacion": "Instalar y reiniciar solo dentro de la ventana del grupo",
+          "parametros": [
+            "Ventana de mantenimiento aprobada"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una vulnerabilidad sin parchear a tiempo sigue explotable y permite elevar privilegios",
+          "mitigacion": "Plazo según severidad con escalación al vencer",
           "parametros": [
             "Plazo según riesgo"
           ],
           "caso": "V03"
         },
         {
-          "categoria": "D",
-          "amenaza": "Vulnerabilidades sin parchear por demasiado tiempo",
-          "mitigacion": "Plazo según riesgo",
+          "categoria": "E",
+          "amenaza": "Un host rezagado conserva una vulnerabilidad explotable que permite elevar privilegios",
+          "mitigacion": "Forzar la instalación al terminar el período de gracia",
           "parametros": [
-            "Plazo según riesgo"
+            "Instalación forzada tras el período de gracia"
           ],
-          "caso": "V03"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -168,7 +262,41 @@
       "interfaz": "Escaneo de verificación",
       "campos": "host, cve",
       "clasificacion": "🔒 interno",
-      "validacion": "El cierre exige que el retest pase",
+      "validacion": "El cierre exige que el retest pase; el host cerrado se vuelve a comprobar de forma periódica.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un parche se desinstala o se restaura una versión anterior después del cierre y nadie lo ve",
+          "mitigacion": "Reevaluar periódicamente los hosts cerrados y reabrir si la versión retrocede",
+          "parametros": [
+            "Monitoreo posterior al cierre"
+          ],
+          "caso": "V16"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "RET",
+      "a": "B",
+      "etiqueta": "resultado del retest",
+      "vista": "ver",
+      "interfaz": "Resultado de la reevaluación",
+      "campos": "host, cve, resultado",
+      "clasificacion": "🔒 interno",
+      "validacion": "El orquestador cierra la tarea solo con un resultado «corregida» de la reevaluación.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Se cierra la tarea sin comprobar que la vulnerabilidad desapareció",
+          "mitigacion": "Cerrar solo con el retest en verde",
+          "parametros": [
+            "Retest antes del cierre"
+          ],
+          "caso": "V15"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -187,9 +315,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V18"
         }
       ],
       "confidencial": false
@@ -202,18 +330,18 @@
       "vista": "ver",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operación, objeto, aprobador_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué se desplegó, quién lo aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión con nueve campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V17"
         },
         {
           "categoria": "I",

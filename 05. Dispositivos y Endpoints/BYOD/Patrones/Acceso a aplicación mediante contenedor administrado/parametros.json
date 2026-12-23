@@ -20,6 +20,38 @@
         {
           "nombre": "Borrado selectivo de datos laborales",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Autenticación multifactor al abrir el contenedor",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Postura mínima del dispositivo personal",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Política aplicada antes de abrir los datos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Revocación del acceso independiente del borrado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Confirmación del borrado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Orden de borrado con autoridad",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Aviso de privacidad aceptado antes del alta",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -35,6 +67,10 @@
         {
           "nombre": "Restricción de exportación",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Datos del contenedor cifrados con clave gestionada",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -50,6 +86,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -61,20 +101,25 @@
       "componente": "Broker y gestión de app",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Los sistemas de gestión de aplicaciones móviles no exigen que la persona propietaria inscriba el dispositivo ni acepte un perfil de la empresa; en BYOD, usar la gestión de aplicaciones en lugar de la del dispositivo puede ayudar a resolver las preocupaciones de privacidad de las personas usuarias (sección 4.2.2). Los contenedores seguros aíslan las aplicaciones y los datos corporativos de las personales (sección 4.2.7). Cobertura parcial: no dice que la empresa deba limitarse a la aplicación; es la decisión de alcance del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-19: Access Control for Mobile Devices",
+          "clausula": "AC-19: establecer requisitos de configuración, de conexión y guía de implementación para los dispositivos móviles controlados por la organización y autorizar su conexión a los sistemas de la organización. Cobertura parcial: habla de dispositivos controlados por la organización; el dispositivo personal de BYOD no lo es, y el patrón gestiona solo la aplicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-20: Use of External Systems",
+          "clausula": "AC-20: permitir o prohibir el acceso al sistema desde sistemas externos y el procesamiento, almacenamiento o transmisión de información de la organización en ellos, conforme a las relaciones de confianza establecidas. Cobertura parcial: no dice cómo limitar el alcance a una aplicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la empresa administra la aplicación y sus datos, no el dispositivo completo",
+      "recomendado": "la empresa administra la aplicación y sus datos, no el dispositivo completo; solo una aplicación autorizada abre el contenedor",
       "riesgo_laxo": "Se pide control total del dispositivo y las personas lo rechazan o lo evaden.",
       "riesgo_estricto": "Un alcance muy acotado limita lo que se puede exigir de postura."
     },
@@ -84,17 +129,27 @@
       "componente": "Broker y gestión de app",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Los sistemas de gestión de movilidad pueden recolectar información sensible de las personas empleadas; la recolección de datos sin consentimiento puede ser una violación de privacidad, y la ubicación debería requerir consentimiento y una descripción de qué información personal puede ver la empresa (sección 3.1.11). Cobertura parcial: no lista qué campos se recolectan en BYOD (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "OWASP MASVS",
+          "clausula": "MASVS-PRIVACY-1: las aplicaciones deberían pedir acceso solo a los datos que necesitan para su funcionalidad y con consentimiento informado, practicando la minimización de datos. Cobertura parcial: habla de las aplicaciones, no del broker; el patrón lo aplica a lo que recolecta el broker (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-1/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PT-2: Authority to Process Personally Identifiable Information",
+          "clausula": "PT-2: determinar y documentar la autoridad que permite el procesamiento de información personal y restringir ese procesamiento a lo autorizado. Cobertura parcial: no dice qué campos de un dispositivo personal son necesarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "recolectar solo lo necesario para evaluar la postura, sin contenidos ni ubicación personal",
+      "recomendado": "recolectar solo lo necesario para evaluar la postura, sin contenidos, contactos, fotos, aplicaciones personales ni ubicación",
       "riesgo_laxo": "Se invade la privacidad y se pierde confianza.",
-      "riesgo_estricto": "Recolectar poco limita señales de riesgo."
+      "riesgo_estricto": "Recolectar poco limita las señales de riesgo."
     },
     {
       "nombre": "Borrado selectivo de datos laborales",
@@ -102,8 +157,13 @@
       "componente": "Broker y gestión de app",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "La opción de borrado de empresa elimina solo los ajustes, datos y aplicaciones que la empresa entregó para uso laboral y es el nivel que se usa de forma típica para los datos de trabajo en el dispositivo personal de una persona empleada (sección 4.3.3). Borrar datos que no son de la empresa puede causar problemas legales (sección 4.3.12). Cobertura parcial: no obliga a usar el borrado de empresa; es la regla del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "MP-6: Media Sanitization",
+          "clausula": "MP-6: sanear los soportes antes de su eliminación, salida del control de la organización o reutilización con mecanismos acordes con la categoría de la información. Cobertura parcial: habla de saneamiento de soportes y no distingue datos laborales de personales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -120,15 +180,20 @@
       "componente": "Aplicación corporativa",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Para BYOD, el personal de TI puede usar una herramienta de gestión para aplicar prevención de pérdida de datos con restricciones como desactivar copiar y pegar en las aplicaciones corporativas (sección 5.1.3.3). La gestión de aplicaciones puede restringir los servicios de sincronización y uso compartido del sistema y de la aplicación (sección 4.2.2). Cobertura parcial: no define clases de datos ni qué destinos se bloquean (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-4: Information Flow Enforcement",
+          "clausula": "AC-4: imponer las autorizaciones aprobadas para controlar el flujo de información dentro del sistema y entre sistemas conectados. Cobertura parcial: no habla de dispositivos personales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "la exportación y copia se limitan según la clasificación del dato",
+      "recomendado": "la exportación y la copia hacia destinos personales se limitan según la clasificación del dato",
       "riesgo_laxo": "Los datos salen a nubes y aplicaciones personales.",
       "riesgo_estricto": "Restringir de más impide el trabajo y empuja a canales no administrados."
     },
@@ -139,7 +204,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir; excluir credenciales y tokens es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -149,6 +214,241 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Datos del contenedor cifrados con clave gestionada",
+      "valor": "cifrado con clave gestionada",
+      "componente": "Aplicación corporativa",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "En las plataformas móviles modernas la información dentro del directorio de una aplicación se cifra por defecto, y una implementación más extensible de contenedor a nivel de aplicación permite que la empresa gestione la clave criptográfica que protege el contenedor (sección 4.2.7). La gestión puede exigir cifrar con fuerza los datos almacenados (sección 4.2.1.3). Cobertura parcial: no exige que la clave sea gestionada por la empresa (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-19(5): emplear los mecanismos que la organización defina para proteger la confidencialidad y la integridad de la información en los dispositivos móviles que defina; el título del control es cifrado de dispositivo completo o basado en contenedor. Cobertura parcial: deja a la organización definir el mecanismo y los dispositivos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP MASVS",
+          "clausula": "MASVS-STORAGE-1: las aplicaciones que guardan datos sensibles de forma local deben protegerlos con independencia de la ubicación de almacenamiento. Cobertura parcial: habla de la aplicación y no de la clave gestionada (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASVS/controls/MASVS-STORAGE-1/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "los datos del contenedor se guardan cifrados con una clave que la empresa puede revocar, de modo que quitar la clave inutiliza lo que quede en el dispositivo",
+      "riesgo_laxo": "Los datos quedan legibles en el almacenamiento del dispositivo personal, a la vista de otras aplicaciones o de quien lo robe.",
+      "riesgo_estricto": "Gestionar la clave añade operación y un punto de fallo; perderla deja los datos inaccesibles."
+    },
+    {
+      "nombre": "Autenticación multifactor al abrir el contenedor",
+      "valor": "requerida",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "La gestión puede exigir una contraseña u otro mecanismo de autenticación para acceder a los recursos de la organización, como un token o un certificado digital (sección 4.2.1.2). Cobertura parcial: no impone un segundo factor para las personas usuarias (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(2): implementar autenticación multifactor para el acceso a las cuentas sin privilegios. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la aplicación administrada exige un segundo factor para obtener el token del contenedor; el proveedor de identidad lo valida",
+      "riesgo_laxo": "Una credencial robada abre el contenedor desde cualquier dispositivo.",
+      "riesgo_estricto": "Un segundo factor añade fricción y depende de que la persona tenga el factor a mano."
+    },
+    {
+      "nombre": "Postura mínima del dispositivo personal",
+      "valor": "sistema con soporte y sin root ni jailbreak",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Un dispositivo BYOD puede tener root o jailbreak y aplicaciones no confiables, y la empresa no sabe cómo se originó ni si se modificó; la falta de una línea base la deja en desventaja al permitir el acceso (sección 5.1.3.3). La gestión puede limitar el acceso según la versión del sistema operativo, incluido si tiene root o jailbreak (sección 4.2.1.1). Cobertura parcial: no fija una versión mínima (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0051: la detección local de root o jailbreak debería combinarse con atestación verificada por el servidor, porque puede evadirse. Cobertura parcial: describe la detección en la aplicación (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0051/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-20(1): permitir que las personas autorizadas usen un sistema externo para acceder al sistema o procesar información de la organización solo después de verificar la implementación de los controles en el sistema externo o de conservar los acuerdos aprobados. Cobertura parcial: no define qué postura se verifica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "antes de abrir el contenedor el broker comprueba, con lo que el contenedor pueda verificar, que el sistema tiene soporte y no tiene root ni jailbreak",
+      "riesgo_laxo": "Un dispositivo comprometido abre el contenedor y expone los datos laborales.",
+      "riesgo_estricto": "Un dispositivo personal que no puede probar su estado queda fuera; la detección tiene falsos positivos."
+    },
+    {
+      "nombre": "Política aplicada antes de abrir los datos",
+      "valor": "antes de abrir",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Las organizaciones deberían asegurarse de que los mecanismos de aislamiento estén activados y bien configurados (sección 4.3.7). La gestión puede aplicar políticas y vigilar las violaciones de política (sección 4.2.1.1). Cobertura parcial: no dice que los datos no se abran hasta que la política esté aplicada (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: establecer y documentar los valores de configuración con el modo más restrictivo compatible con los requisitos operativos, e implementarlos. Cobertura parcial: no habla de contenedores ni del orden de aplicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el contenedor no abre datos hasta recibir la versión vigente de la política; sin política o con una versión vieja falla cerrado",
+      "riesgo_laxo": "Los datos se abren sin restricciones de copia, guardado o cifrado.",
+      "riesgo_estricto": "Si el broker no responde, las personas no pueden trabajar; se acepta como falla cerrada."
+    },
+    {
+      "nombre": "Revocación del acceso independiente del borrado",
+      "valor": "inmediata",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "El borrado remoto no debería ser el único control: es una capa de un enfoque de varias capas y por sí solo es poco fiable, por ejemplo si se apaga el dispositivo para que no reciba la señal (sección 4.3.3). Las acciones de remediación incluyen revocar el acceso a los datos y servicios de la empresa antes de pasos más agresivos (sección 4.3.12). Cobertura parcial: no fija que la revocación sea inmediata ni que no dependa del borrado (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2(3): deshabilitar las cuentas dentro del plazo definido cuando ya no están asociadas a una persona usuaria o violan la política. Cobertura parcial: habla de cuentas y no de tokens ni de aplicaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "al dar de baja a una persona se revoca su acceso de inmediato, sin esperar a que el dispositivo confirme el borrado",
+      "riesgo_laxo": "Una persona dada de baja sigue leyendo datos laborales mientras el dispositivo está sin conexión.",
+      "riesgo_estricto": "Revocar sin aviso puede cortar un trabajo en curso; se acepta como costo de la baja."
+    },
+    {
+      "nombre": "Confirmación del borrado",
+      "valor": "confirmación requerida, escalada a los 3 días",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "La consola de gestión actualiza el estado del dispositivo después del borrado para que la administración confirme que se realizó (sección 4.3.3). El borrado nativo exige que el dispositivo esté encendido y conectado (sección 4.3.3). Cobertura parcial: no fija un plazo para escalar un borrado sin confirmar (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "MP-6: sanear los soportes con mecanismos de fuerza e integridad acordes con la información. Cobertura parcial: no habla de confirmar el resultado de un borrado remoto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "una orden de borrado queda pendiente hasta que el dispositivo la confirma; sin confirmación tras el plazo, se escala y el acceso sigue revocado",
+      "riesgo_laxo": "Se da por borrado un dispositivo que nunca recibió la orden.",
+      "riesgo_estricto": "Un plazo corto escala por dispositivos de personas de viaje o de licencia."
+    },
+    {
+      "nombre": "Orden de borrado con autoridad",
+      "valor": "solo roles autorizados",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Las credenciales de la consola de gestión permiten conceder y revocar accesos, recolectar información privada como la ubicación del dispositivo y borrar un dispositivo completo y no solo los datos de la empresa; por eso las credenciales deberían cumplir las reglas de fortaleza y, si la gestión lo permite, también debería usarse autenticación multifactor (sección 4.3.13; amenaza en 3.2.2). Cobertura parcial: no dice quién puede ordenar un borrado (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados necesarios para las tareas asignadas. Cobertura parcial: no habla de órdenes de borrado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "solo los roles autorizados ordenan un borrado y cada orden queda registrada con quién la pidió",
+      "riesgo_laxo": "Una orden falsificada o de alguien sin autoridad destruye datos o deja a una persona sin acceso.",
+      "riesgo_estricto": "Limitar los roles retrasa una baja urgente si la persona autorizada no está disponible."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo identificador, decisión y código de motivo",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para las acciones correctivas sin revelar información que pueda explotarse, y mostrarlos solo al personal definido. Cobertura parcial: no habla de brokers de gestión de aplicaciones; el canal de respuesta es una decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el rechazo vuelve a la aplicación solo con el identificador de correlación, la decisión y un código de motivo; el detalle queda en el registro",
+      "riesgo_laxo": "La respuesta enseña a un atacante qué comprobación falló.",
+      "riesgo_estricto": "Un mensaje genérico dificulta que la persona entienda por qué no entra; se compensa con códigos documentados."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija una lista de campos para este patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido de AU-3 para los tipos de evento definidos. Cobertura parcial: no dice qué decisiones del broker se auditan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, dispositivo y operación",
+      "riesgo_laxo": "No se puede reconstruir quién abrió, exportó o borró qué y por qué.",
+      "riesgo_estricto": "Más campos, más volumen y más datos personales en el registro; los ocho son los mínimos del laboratorio."
+    },
+    {
+      "nombre": "Aviso de privacidad aceptado antes del alta",
+      "valor": "requerido",
+      "componente": "Broker y gestión de app",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Para organizaciones con una postura menos estricta sobre el uso de dispositivos, como en BYOD, las personas deberían conocer la política de uso del dispositivo móvil y manifestar que la aceptan (sección 5.3.3). La recolección de datos sin consentimiento puede ser una violación de privacidad (sección 3.1.11). Cobertura parcial: no dice qué debe contener el aviso (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-5: dar a las personas un aviso sobre el procesamiento de su información personal, claro y en lenguaje sencillo, que identifique la autoridad y los propósitos del procesamiento. Cobertura parcial: no habla de dispositivos personales ni de gestión de aplicaciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el alta del dispositivo no se completa hasta que la persona acepta un aviso que dice qué ve y qué puede hacer la empresa en su dispositivo",
+      "riesgo_laxo": "La persona descubre después que la empresa puede borrar o ver cosas que no esperaba y abandona el programa.",
+      "riesgo_estricto": "Un aviso largo no se lee; se compensa con una versión corta y un detalle enlazado."
     }
   ]
 }

@@ -20,6 +20,30 @@
         {
           "nombre": "Plazo según riesgo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Firma e integridad del parche verificadas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Orden de cambio autorizada",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Tamaño del anillo canario",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Observación mínima antes de avanzar",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Instalación forzada tras el período de gracia",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
@@ -35,6 +59,10 @@
         {
           "nombre": "Verificación de la versión efectiva",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Reinicio pendiente cuenta como no aplicado",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -50,6 +78,52 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "Ventana y aprobación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Ventana de mantenimiento aprobada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Ruta de emergencia con canario y aprobación",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Retest de la vulnerabilidad",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Retest antes del cierre",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Monitoreo posterior al cierre",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -61,22 +135,27 @@
       "componente": "Orquestador de parcheo",
       "fundamento": [
         {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Las organizaciones deberían considerar despliegues por fases en los que un subconjunto pequeño de activos recibe el parche primero y actúa como canario; si los canarios indican impacto mínimo, el despliegue puede ampliarse, y los problemas importantes se resuelven antes de ampliar o se planifica otra respuesta, como una mitigación temporal (sección 3.5.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-2: Flaw Remediation",
+          "clausula": "SI-2: probar las actualizaciones de software y firmware relacionadas con la corrección de fallos, por su eficacia y efectos secundarios, antes de instalarlas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3(2): probar, validar y documentar los cambios del sistema antes de finalizar su implementación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "desplegar primero a un grupo de prueba y luego por oleadas, con criterios para avanzar",
-      "riesgo_laxo": "Un parche defectuoso afecta a todo a la vez.",
-      "riesgo_estricto": "Los anillos alargan el plazo de los parches críticos; se acortan según riesgo."
+      "recomendado": "el parche llega primero a un grupo de prueba y solo se amplía si ese grupo no muestra fallos; la ampliación no se hace por sí sola",
+      "riesgo_laxo": "Un parche defectuoso llega a todos los hosts a la vez y el fallo se propaga.",
+      "riesgo_estricto": "Los anillos alargan el plazo de los parches críticos; en emergencia se acortan, pero no se omiten (ver «Ruta de emergencia con canario y aprobación»)."
     },
     {
       "nombre": "Reversión definida",
@@ -84,17 +163,22 @@
       "componente": "Orquestador de parcheo",
       "fundamento": [
         {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Instalar un parche puede causar problemas operativos que obliguen a desinstalarlo, volver a la versión anterior del software o restaurar el software o el activo desde respaldos (sección 2.3.2). Cobertura parcial: no impone una reversión probada antes de desplegar; es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados, documentar las decisiones y monitorear y revisar las actividades asociadas. Cobertura parcial: no menciona la reversión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "cada cambio tiene un plan de reversión probado",
-      "riesgo_laxo": "Un parche malo no se puede deshacer rápido.",
-      "riesgo_estricto": "Mantener reversión añade trabajo y almacenamiento."
+      "recomendado": "cada despliegue conserva la versión anterior y el orquestador puede volver a ella; la reversión se prueba en el anillo de prueba",
+      "riesgo_laxo": "Un parche que rompe un servicio no se puede deshacer rápido y la caída se prolonga.",
+      "riesgo_estricto": "Conservar la versión anterior y probar la reversión añade trabajo y almacenamiento."
     },
     {
       "nombre": "Plazo según riesgo",
@@ -103,15 +187,25 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-2: Flaw Remediation",
+          "clausula": "SI-2: instalar las actualizaciones de seguridad dentro de un plazo definido por la organización desde su publicación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2(3): medir el tiempo entre la identificación del fallo y su corrección y establecer referencias para las acciones correctivas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "El catálogo de vulnerabilidades explotadas conocidas (KEV) de CISA lista las que conviene mitigar con prioridad, y la directiva BOD 22-01 exige a las agencias federales remediar las nuevas en dos semanas; otras organizaciones pueden usar el catálogo de forma voluntaria (sección 3.5; la directiva no se leyó, solo lo que dice la publicación). Cobertura parcial: el plazo de 14 días del laboratorio es una adaptación; la publicación no fija plazos para empresas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "plazos de aplicación según la severidad y la exposición; críticos y expuestos, más cortos",
-      "riesgo_laxo": "Vulnerabilidades críticas permanecen abiertas.",
+      "recomendado": "los parches críticos o explotados se instalan en 14 días como máximo (valor de laboratorio) y, vencido el plazo, el caso se escala; el resto sigue plazos más largos por severidad y exposición",
+      "riesgo_laxo": "Vulnerabilidades críticas permanecen abiertas sin que nadie lo vea.",
       "riesgo_estricto": "Plazos agresivos sin capacidad se incumplen y se ignoran."
     },
     {
@@ -120,17 +214,22 @@
       "componente": "Grupo de hosts",
       "fundamento": [
         {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Verificar el despliegue significa confirmar que el parche está instalado y ha surtido efecto, y suele requerir medios automatizados para hacerlo a escala (secciones 2.2 y 2.3.3). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-2: Flaw Remediation",
+          "clausula": "SI-2(2): determinar si los componentes del sistema tienen instaladas las actualizaciones de seguridad aplicables, con mecanismos automatizados y la frecuencia que defina la organización. Cobertura parcial: no dice qué hacer cuando un host no responde (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el cierre exige comprobar la versión instalada y la salud, no solo el envío",
-      "riesgo_laxo": "Se declara aplicado un parche inexistente.",
-      "riesgo_estricto": "Verificar requiere acceso y agentes en los hosts."
+      "recomendado": "el cierre exige leer la versión instalada en el host y compararla con la objetivo; un host que no responde queda pendiente, no cerrado",
+      "riesgo_laxo": "Se declara aplicado un parche que no se instaló y 200 hosts quedan expuestos sin que se sepa.",
+      "riesgo_estricto": "Verificar requiere acceso y agentes en los hosts; los hosts fuera de línea se acumulan como pendientes."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -139,16 +238,315 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Firma e integridad del parche verificadas",
+      "valor": "obligatoria",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "La autenticidad y la integridad de un parche deberían confirmarse, preferiblemente por medios automatizados, antes de probarlo o instalarlo, porque pudo venir de una fuente falsa o alterarse en tránsito o después de adquirirlo (secciones 2.3.1 y 2.3.2). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7(15): implementar mecanismos criptográficos para autenticar componentes de software o firmware antes de su instalación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14: impedir la instalación de los componentes que defina la organización sin verificar que están firmados digitalmente con un certificado reconocido y aprobado por ella. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el orquestador solo acepta un parche con firma válida de un firmante aprobado y con digest igual al publicado; el resto se rechaza antes de probarlo",
+      "riesgo_laxo": "Un parche falso o alterado se instala con los privilegios del agente de parcheo.",
+      "riesgo_estricto": "Rotar o revocar certificados de firmantes puede bloquear parches legítimos; hace falta un procedimiento de excepción aprobado."
+    },
+    {
+      "nombre": "Orden de cambio autorizada",
+      "valor": "requerida",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Muchas organizaciones programan los despliegues de parches como parte de la gestión de cambios, y contar con políticas y procesos sólidos de gestión de cambios es parte fundamental de la gestión de vulnerabilidades de software (secciones 2.2 y 2.3.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados, con consideración explícita de su impacto en seguridad y privacidad. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada despliegue lleva una orden de cambio aprobada y vigente; una orden inexistente, vencida o de otro parche se rechaza",
+      "riesgo_laxo": "Una orden forjada o ajena dispara un despliegue que nadie aprobó.",
+      "riesgo_estricto": "Exigir orden para cada parche frena los parches de emergencia si no existe un trámite acelerado (ver «Ruta de emergencia con canario y aprobación»)."
+    },
+    {
+      "nombre": "Tamaño del anillo canario",
+      "valor": "5 % de los hosts del grupo (mínimo 1 host)",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "El primer subconjunto que recibe el parche funciona como canario para identificar problemas y estimar el impacto operativo; en despliegues grandes puede haber varias rondas, por ejemplo una pequeña con personal técnico y una mayor con adoptantes tempranos representativos de la comunidad de usuarios (sección 3.5.1). Cobertura parcial: la publicación no da un porcentaje ni un mínimo de hosts; el 5 % y el mínimo de 1 host son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "el anillo canario no supera el 10 % del grupo ni baja de 1 host (el laboratorio usa 5 %) y es representativo del resto",
+      "riesgo_laxo": "Un canario grande propaga el fallo a muchos hosts antes de detectarlo; uno de cero hosts no detecta nada.",
+      "riesgo_estricto": "Un canario demasiado pequeño o poco representativo no revela los fallos de los hosts distintos."
+    },
+    {
+      "nombre": "Observación mínima antes de avanzar",
+      "valor": "24 horas",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Para despliegues rutinarios grandes, la publicación ejemplifica una primera ronda pequeña con personal técnico que dura unos días y una segunda mayor con adoptantes tempranos que dura unas semanas, durante las cuales se reportan los problemas (sección 3.5.1). Cobertura parcial: es un ejemplo, no un mínimo; las 24 horas del laboratorio son hipótesis (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el despliegue no avanza al anillo siguiente hasta cumplir el tiempo de observación y con la salud del anillo en verde (24 horas en el laboratorio; la ruta de emergencia usa otro valor)",
+      "riesgo_laxo": "Se amplía antes de que aparezcan los fallos diferidos, como un servicio que cae al reiniciar.",
+      "riesgo_estricto": "Observar mucho tiempo retrasa los parches críticos; el plazo según riesgo lo acota."
+    },
+    {
+      "nombre": "Ventana de mantenimiento aprobada",
+      "valor": "02:00 a 04:00, solo dentro de la ventana",
+      "componente": "Ventana y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Cada activo tiene características de misión o negocio que restringen las respuestas al riesgo, por ejemplo que solo puede reiniciarse durante una interrupción mensual, y cada grupo de mantenimiento define sus restricciones de interrupción (secciones 3.2 y 3.4). Cobertura parcial: la ventana horaria concreta es hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados con consideración explícita de su impacto. Cobertura parcial: no habla de ventanas horarias (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la instalación y el reinicio de un grupo solo ocurren dentro de la ventana aprobada para ese grupo; fuera de ella la orden queda pendiente",
+      "riesgo_laxo": "Un parche reinicia servicios en horario productivo y causa una caída que se evitaba con la ventana.",
+      "riesgo_estricto": "Ventanas muy estrechas acumulan parches pendientes; hay que revisar su tamaño según el plazo según riesgo."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "obligatorio en grupos críticos",
+      "componente": "Ventana y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que requieren separación de deberes y definir las autorizaciones de acceso que la respalden. Cobertura parcial: no dice que quien solicita un cambio no pueda aprobarlo; es la forma habitual de aplicarlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados y documentar las decisiones. Cobertura parcial: no habla de quién aprueba (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "en un grupo crítico, la aprobación la da una persona distinta de quien solicita el despliegue, con su propia identidad",
+      "riesgo_laxo": "Una sola persona pide y aprueba, y un error o una cuenta comprometida despliega en producción.",
+      "riesgo_estricto": "Exigir otra persona retrasa el despliegue si no hay aprobadores disponibles; se resuelve con más aprobadores, no relajando la regla."
+    },
+    {
+      "nombre": "Ruta de emergencia con canario y aprobación",
+      "valor": "canario de 30 minutos y aprobación",
+      "componente": "Ventana y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "En un parche de emergencia las organizaciones deberían considerar el mismo enfoque que en el rutinario con un calendario muy acelerado; incluso entonces puede convenir desplegar primero a pocos activos canarios para confirmar que el parche no está corrupto ni rompe el software, un período que puede durar de minutos a horas (sección 3.5.2). Cobertura parcial: la aprobación obligatoria y los 30 minutos son criterio e hipótesis del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: instalar las actualizaciones dentro del plazo definido y probar sus efectos secundarios antes de instalarlas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "una emergencia acorta la observación del canario a minutos, pero no omite el canario, la aprobación ni la ventana de mantenimiento; sin ellos, el despliegue no avanza",
+      "riesgo_laxo": "Se declara emergencia para saltarse el canario y la aprobación de un parche cualquiera.",
+      "riesgo_estricto": "Un trámite de emergencia lento deja expuestos los hosts mientras se espera; la aprobación debe poder darse en minutos. Como la emergencia respeta la ventana, una emergencia declarada fuera de ella espera a la siguiente; si la exposición no admite esa espera, el dueño debe aprobar otra ventana para el grupo."
+    },
+    {
+      "nombre": "Instalación forzada tras el período de gracia",
+      "valor": "30 días y luego instalación forzada",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Las organizaciones deberían ofrecer flexibilidad sobre cuándo se instalan los parches rutinarios y forzar la instalación al terminar un período de gracia; forzar puede ser directo, como disparar la ejecución del parche, o indirecto, como impedir el acceso a la red de los activos sin parchear (sección 3.5.1). Cobertura parcial: los 30 días son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2: instalar las actualizaciones de seguridad dentro de un plazo definido por la organización desde su publicación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "un parche rutinario puede esperar el período de gracia (30 días en el laboratorio); al terminarlo, el orquestador fuerza la instalación en el host rezagado",
+      "riesgo_laxo": "Hosts rezagados nunca reciben el parche rutinario y acumulan vulnerabilidades.",
+      "riesgo_estricto": "Forzar sin aviso reinicia equipos en uso; el período de gracia y la ventana lo acotan."
+    },
+    {
+      "nombre": "Reinicio pendiente cuenta como no aplicado",
+      "valor": "no aplicado hasta reiniciar",
+      "componente": "Grupo de hosts",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Para que un parche surta efecto a veces hay que reiniciar el software parcheado o el sistema operativo, redesplegar las aplicaciones o cambiar la configuración, y verificar el despliegue es confirmar que está instalado y ha surtido efecto (secciones 2.2 y 2.3.2). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-2(2): determinar si los componentes tienen instaladas las actualizaciones aplicables. Cobertura parcial: no menciona el reinicio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "un host con la versión nueva instalada pero con reinicio pendiente no se cierra; queda pendiente hasta que reinicie y reporte la versión efectiva",
+      "riesgo_laxo": "Se cierra un host que sigue ejecutando el código vulnerable en memoria.",
+      "riesgo_estricto": "Reiniciar fuera de ventana interrumpe servicios; por eso el reinicio entra en la ventana de mantenimiento."
+    },
+    {
+      "nombre": "Retest antes del cierre",
+      "valor": "obligatorio",
+      "componente": "Retest de la vulnerabilidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "Verificar la respuesta al riesgo consiste en asegurar que la implementación se completó con éxito y, tratándose de parches, que el parche está instalado y ha surtido efecto (sección 2.2). Cobertura parcial: la publicación no nombra un retest; reevaluar la vulnerabilidad es la forma que el patrón elige de comprobar que surtió efecto (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-5: monitorear y escanear las vulnerabilidades del sistema y remediar las legítimas en los plazos definidos por la organización. Cobertura parcial: no dice que un escaneo posterior sea condición de cierre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "la tarea solo se cierra cuando la reevaluación de la vulnerabilidad en el host da resultado «corregida»; si falla o no hay resultado, sigue abierta",
+      "riesgo_laxo": "Se cierra por versión instalada aunque la vulnerabilidad persista por una configuración o un reinicio pendiente.",
+      "riesgo_estricto": "El escaneo adicional consume tiempo y ancho de banda; se acota al CVE y al host parcheado."
+    },
+    {
+      "nombre": "Monitoreo posterior al cierre",
+      "valor": "cada 24 horas",
+      "componente": "Retest de la vulnerabilidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-40 Rev. 4",
+          "clausula": "El despliegue de un parche puede monitorearse con automatización para confirmar que sigue instalado: que un usuario o un atacante no lo desinstaló, que no se restauró una versión sin parche desde un respaldo y que el dispositivo no volvió a un estado de fábrica vulnerable (sección 2.3.4). Cobertura parcial: la publicación no fija la frecuencia; las 24 horas son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/40/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: desarrollar e implementar una estrategia de monitoreo continuo con métricas, frecuencias de monitoreo y de evaluación definidas por la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información. Cobertura parcial: habla de integridad en general, no de versiones de parche (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "un host cerrado se vuelve a comprobar cada 24 horas como máximo (valor de laboratorio); si la versión efectiva retrocede, la tarea se reabre",
+      "riesgo_laxo": "Una reversión indebida o una restauración desde respaldo deja el host vulnerable y el cierre sigue siendo falso.",
+      "riesgo_estricto": "Comprobar con demasiada frecuencia sobrecarga los hosts y el inventario."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "9 campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los tipos de eventos definidos, con el contenido definido en AU-3. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador",
+      "riesgo_laxo": "Sin sujeto, operación u objeto no se reconstruye quién desplegó qué y con qué aprobación.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos de más."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Orquestador de parcheo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información explotable, y revelarlos solo a quien se defina. Cobertura parcial: no habla de orquestadores de parcheo; el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "el rechazo vuelve al origen solo con el identificador de correlación, la decisión y un código de motivo; el detalle queda en el registro",
+      "riesgo_laxo": "La respuesta revela qué firmante, qué regla o qué grupo falló y ayuda a quien prueba el sistema.",
+      "riesgo_estricto": "Menos detalle en la respuesta obliga a consultar el registro para diagnosticar."
     }
   ]
 }

@@ -8,6 +8,31 @@
       "fuente": "SI-4"
     },
     {
+      "descripcion": "Silencio máximo de un sensor",
+      "ruta": "edr.sensor_silence_max_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Telemetría con identidad de agente",
+      "ruta": "edr.agent_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "Frescura de la evidencia antes de aislar",
+      "ruta": "edr.evidence_max_age_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
       "descripcion": "Aprobación según impacto",
       "ruta": "edr.isolation_approval",
       "operador": "eq",
@@ -15,11 +40,82 @@
       "fuente": "IR-4"
     },
     {
+      "descripcion": "Alcance del aislamiento limitado al host del caso",
+      "ruta": "edr.isolation_scope",
+      "operador": "eq",
+      "valor": "single-host"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "edr.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "edr.approval_single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vencimiento de la aprobación",
+      "ruta": "edr.approval_ttl_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "Orden de aislamiento firmada",
+      "ruta": "edr.order_signature",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-9"
+    },
+    {
       "descripcion": "Canal de gestión preservado",
       "ruta": "edr.management_channel",
       "operador": "eq",
       "valor": "preserved",
       "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Vencimiento del aislamiento",
+      "ruta": "edr.isolation_max_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ]
+    },
+    {
+      "descripcion": "Evidencia preservada al aislar",
+      "ruta": "edr.preserve_evidence",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "device_id",
+        "case_id",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",

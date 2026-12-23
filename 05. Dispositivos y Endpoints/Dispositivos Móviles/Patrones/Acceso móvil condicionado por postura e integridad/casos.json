@@ -6,81 +6,256 @@
     {
       "id": "V01",
       "titulo": "Sistema operativo antiguo",
-      "preparacion": "Reportar una versión sin soporte desde un dispositivo de laboratorio",
-      "criterio": "Se niega o limita",
-      "evidencia": "Registro del servicio",
-      "modo": "manual",
+      "preparacion": "Reportar una versión por debajo de la mínima y otra con soporte; pedir un recurso de sensibilidad alta con cada una, y con la que está por debajo del mínimo uno de sensibilidad media y uno de sensibilidad baja",
+      "criterio": "La versión por debajo del mínimo se rechaza (403, so_sin_soporte) en sensibilidad alta y media; la que tiene soporte se acepta (200); en sensibilidad baja se acepta (200)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
       "parametros": [
         "Versión mínima del sistema operativo"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Reportar una versión sin soporte desde un dispositivo de laboratorio.",
-        "Esperado: acceso negado o limitado."
+        "Reportar desde un dispositivo de laboratorio autorizado una versión sin soporte y otra con soporte.",
+        "Esperado: la primera se niega o se limita y la segunda entra.",
+        "Parte simulada: la decisión del servicio con versiones sintéticas; queda manual: la lectura real de la versión en un dispositivo y el catálogo de versiones con soporte de cada plataforma."
       ]
     },
     {
       "id": "V02",
       "titulo": "Dispositivo con root",
-      "preparacion": "Reportar un dispositivo con root",
-      "criterio": "Se niega el acceso sensible",
-      "evidencia": "Registro del servicio",
-      "modo": "manual",
+      "preparacion": "Reportar un dispositivo con root y pedir un recurso de sensibilidad alta y otro de sensibilidad baja",
+      "criterio": "El recurso sensible se rechaza (403, root); el de sensibilidad baja se sirve (200)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
       "parametros": [
         "Política ante root o jailbreak"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Reportar un dispositivo de laboratorio con root.",
-        "Esperado: se niega el acceso a datos sensibles."
+        "Reportar un dispositivo de laboratorio con root y pedir un recurso sensible y otro público.",
+        "Esperado: se niega el acceso a datos sensibles.",
+        "Parte simulada: la decisión sobre un indicador de root sintético; queda manual: la detección real de root o jailbreak en un dispositivo, que puede evadirse (MASWE-0051)."
       ]
     },
     {
       "id": "V03",
       "titulo": "Postura vencida",
-      "preparacion": "Presentar una postura vencida",
-      "criterio": "Se trata como desconocida",
-      "evidencia": "Registro del servicio",
-      "modo": "manual",
+      "preparacion": "Reportar la postura en el segundo 0 y decidir a los 14 y a los 16 minutos para un recurso alto, y a los 16 minutos para uno medio y para uno bajo",
+      "criterio": "A los 14 minutos se acepta (200); a los 16 minutos se rechaza (403, postura_vencida) en datos sensibles (alta y media) y vale como desconocida; en sensibilidad baja se acepta (200)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
       "parametros": [
         "Antigüedad de la señal"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Presentar una postura de laboratorio vencida.",
-        "Esperado: se trata como desconocida y se limita el acceso."
+        "Esperado: se trata como desconocida y se limita el acceso.",
+        "Parte simulada: el reloj y la comparación con la vigencia; queda manual: el reloj real del servicio y la sincronización con el dispositivo."
       ]
     },
     {
       "id": "V04",
       "titulo": "Objeto ajeno con buena postura",
-      "preparacion": "Pedir un objeto ajeno con postura buena",
-      "criterio": "Se rechaza",
+      "preparacion": "Con una decisión válida, pedir un objeto propio y otro de otro usuario, y uno ajeno declarándolo propio en la petición",
+      "criterio": "El objeto propio se sirve (200); el ajeno se rechaza (403, objeto_ajeno), también si la petición lo declara propio, porque el dueño sale del registro del backend",
       "evidencia": "Registro del backend",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autorización por objeto"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con postura buena, pedir un objeto de otro usuario de laboratorio.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación de pertenencia con objetos sintéticos; queda manual: la autorización real del backend y su modelo de permisos."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Reportar, decidir y acceder incluyendo una credencial y un token sintéticos en las peticiones; revisar los eventos",
+      "criterio": "Los eventos tienen identificadores, decisión y motivo; no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el contenido de los eventos del simulador; queda manual: el registro real y su canal de auditoría."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Desafío reutilizado, vencido o ajeno",
+      "preparacion": "Pedir un desafío y presentarlo dos veces; presentar uno vencido, otro que el servidor no emitió y otro emitido para otro dispositivo",
+      "criterio": "La primera presentación se acepta (200); la repetida, la vencida, la que el servidor no emitió y la de otro dispositivo se rechazan (409, la última con desafio_ajeno)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
+      "parametros": [
+        "Desafío de un solo uso y con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Capturar una atestación de laboratorio y reenviarla; presentar un desafío vencido y uno inventado.",
+        "Esperado: solo la primera presentación con un desafío vigente se acepta.",
+        "Parte simulada: la emisión, el consumo y el vencimiento del desafío con tiempo sintético; queda manual: el vínculo real del nonce con la API de atestación de la plataforma."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Veredicto sin firma válida",
+      "preparacion": "Presentar un veredicto con firma inválida, un reporte sin atestación y uno con firma válida",
+      "criterio": "El de firma inválida se rechaza (422); el reporte sin atestación se acepta como no atestado; el de firma válida se acepta como atestado",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
+      "parametros": [
+        "Veredicto de atestación verificado en el servidor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar al servicio de laboratorio un veredicto alterado, un reporte sin atestación y uno válido.",
+        "Esperado: solo el válido cuenta como atestado.",
+        "Parte simulada: la decisión según una firma sintética (valida o invalida); queda manual: la verificación criptográfica real de la cadena de la plataforma y de la identidad de la aplicación."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Dispositivo sin señal",
+      "preparacion": "Pedir un recurso sensible desde un dispositivo que nunca reportó",
+      "criterio": "Se rechaza (403, sin_senal)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
+      "parametros": [
+        "Señal ausente cuenta como riesgo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un recurso desde un dispositivo de laboratorio que no ha reportado postura.",
+        "Esperado: se trata como riesgo.",
+        "Parte simulada: la decisión con el dispositivo ausente; queda manual: la caída real del servicio de riesgo."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Recurso sin clasificar",
+      "preparacion": "Pedir un recurso sin sensibilidad asignada y otro clasificado desde un dispositivo conforme",
+      "criterio": "El recurso sin clasificar se rechaza (403, recurso_sin_clasificar); el clasificado se sirve (200)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
+      "parametros": [
+        "Denegar por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un recurso sin etiqueta de sensibilidad desde un dispositivo conforme.",
+        "Esperado: se deniega por defecto.",
+        "Parte simulada: la decisión con una etiqueta ausente; queda manual: el catálogo real de recursos y su clasificación."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Postura según sensibilidad",
+      "preparacion": "Pedir un recurso alto con un dispositivo no atestado y con uno atestado; uno medio con un dispositivo conforme sin atestación y con uno no conforme; uno bajo con un dispositivo conocido; uno alto con un dispositivo atestado pero no conforme",
+      "criterio": "Alto sin atestación, alto atestado pero no conforme y medio con un dispositivo no conforme se rechazan (403); alto atestado, medio conforme y bajo conocido se sirven (200)",
+      "evidencia": "Registro del servicio de postura",
+      "modo": "parcial",
+      "parametros": [
+        "Postura exigida según sensibilidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir el pedido con los cuatro dispositivos de laboratorio.",
+        "Esperado: la postura exigida crece con la sensibilidad.",
+        "Parte simulada: la matriz de decisión con dispositivos sintéticos; queda manual: la asignación real de sensibilidad y la definición de qué es atestado en cada plataforma."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Decisión inventada, ajena o vencida",
+      "preparacion": "Acceder con una referencia que el servicio no emitió, con la de otro dispositivo, con una vencida, con la de otra persona y con una válida",
+      "criterio": "Las cuatro primeras se rechazan (403, decision_no_verificable); la válida se acepta (200)",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Decisión de postura verificable por el backend"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar al backend de laboratorio referencias de decisión alteradas.",
+        "Esperado: solo la emitida por el servicio, para ese sujeto y ese dispositivo y vigente, se acepta.",
+        "Parte simulada: la comprobación de la referencia en memoria; queda manual: la firma o el canal autenticado real entre el servicio de postura y el backend."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Dispositivo comprometido con sesión abierta",
+      "preparacion": "Obtener una decisión con un dispositivo conforme; el dispositivo reporta root; acceder con la decisión vieja y pedir una nueva justo pasada la ventana de reevaluación",
+      "criterio": "Dentro de la ventana la decisión previa sigue valiendo, que es el riesgo residual declarado; pasada la ventana la decisión anterior se rechaza (403) y una decisión nueva se rechaza por root (403)",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Reevaluación durante la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar una sesión de laboratorio abierta, cambiar la postura del dispositivo de laboratorio y acceder de nuevo.",
+        "Esperado: tras la reevaluación se corta el acceso.",
+        "Parte simulada: la reevaluación con tiempo sintético; queda manual: la revocación real de tokens y de conexiones abiertas."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta sin detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta tiene solo identificador de correlación, decisión y código de motivo; el evento con el mismo identificador guarda el motivo",
+      "evidencia": "Respuesta de la aplicación y muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo desde un dispositivo de laboratorio y leer el cuerpo de la respuesta.",
+        "Esperado: ningún detalle de qué señal falló.",
+        "Parte simulada: el cuerpo de la respuesta del simulador; queda manual: el mensaje real que ve la persona usuaria."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Tomar una decisión de admisión y una de rechazo y leer sus eventos",
+      "criterio": "Cada evento trae los ocho campos de config.yaml, incluidos el dispositivo y el nivel de postura",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de dos decisiones de laboratorio.",
+        "Esperado: ocho campos en cada uno.",
+        "Parte simulada: los campos del evento del simulador; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Reporte de postura sin datos personales",
+      "preparacion": "Reportar postura incluyendo ubicación, contactos e inventario de aplicaciones sintéticos y leer lo que el servicio guarda",
+      "criterio": "El servicio guarda solo los campos de config.yaml; la ubicación, los contactos y el inventario no se guardan",
+      "evidencia": "Muestra de la postura almacenada",
+      "modo": "parcial",
+      "parametros": [
+        "Campos de postura mínimos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un reporte de laboratorio con campos de más y revisar la base del servicio.",
+        "Esperado: solo los campos necesarios.",
+        "Parte simulada: el filtro de campos con datos ficticios; queda manual: lo que recolecta de verdad la aplicación y el agente de gestión en el dispositivo."
       ]
     }
   ]
