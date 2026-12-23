@@ -35,6 +35,100 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Cuenta de administración sin cargas de trabajo",
+      "ruta": "guardrail.management_account_use",
+      "operador": "eq",
+      "valor": "org-tasks-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Cambio de la política con aprobación",
+      "ruta": "guardrail.policy_change.approval",
+      "operador": "es_verdadero",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Cambio de la política probado en una unidad primero",
+      "ruta": "guardrail.policy_change.test_unit_first",
+      "operador": "es_verdadero",
+      "fuente": "CM-3(2)"
+    },
+    {
+      "descripcion": "Entidades no alcanzadas documentadas",
+      "ruta": "guardrail.uncovered_documented",
+      "operador": "contiene_todos",
+      "valor": [
+        "management-account",
+        "service-linked-roles",
+        "principals-outside-org"
+      ]
+    },
+    {
+      "descripcion": "Verificación periódica del rechazo real",
+      "ruta": "guardrail.rejection_check",
+      "operador": "eq",
+      "valor": "periodic",
+      "fuente": "CA-7"
+    },
+    {
+      "descripcion": "Excepción con vencimiento máximo",
+      "ruta": "exceptions.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "Excepción con responsable",
+      "ruta": "exceptions.owner_required",
+      "operador": "es_verdadero",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Excepción de una sola cuenta o unidad",
+      "ruta": "exceptions.scope_limit",
+      "operador": "eq",
+      "valor": "single-account-or-ou",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "approvals.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only"
+    },
+    {
+      "descripcion": "El registro admite solo adición",
+      "ruta": "audit.protection",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "action",
+        "account_ref",
+        "region"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

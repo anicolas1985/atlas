@@ -6,65 +6,296 @@
     {
       "id": "V01",
       "titulo": "Pod privilegiado",
-      "preparacion": "Desplegar un pod privilegiado en un namespace restringido de laboratorio",
-      "criterio": "Se rechaza",
-      "evidencia": "Registro del clúster",
-      "modo": "manual",
+      "preparacion": "En un namespace con perfil restringido, crear un pod con privileged: true, otro con hostNetwork: true y después un pod conforme",
+      "criterio": "Los dos pods no conformes se rechazan y el pod conforme se admite",
+      "evidencia": "Respuesta de la API y registro del clúster",
+      "modo": "parcial",
       "parametros": [
         "Perfil restringido obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desplegar un pod privilegiado en un namespace restringido de laboratorio.",
-        "Esperado: se rechaza."
+        "Etiquetar un namespace de laboratorio con enforce restricted.",
+        "Crear un pod privilegiado, uno con hostNetwork y uno conforme.",
+        "Esperado: los dos primeros se rechazan; el conforme se admite.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Versión no fijada",
-      "preparacion": "Revisar la configuración de admisión",
-      "criterio": "La versión está fijada",
-      "evidencia": "Configuración del clúster",
-      "modo": "manual",
+      "preparacion": "Revisar la etiqueta de versión y la configuración de admisión; actualizar el clúster de laboratorio a la menor siguiente y repetir la admisión de un pod de Windows sin seccomp ni descarte de capacidades",
+      "criterio": "La versión está fijada y la decisión sobre ese pod no cambia con la actualización (se rechaza antes y después)",
+      "evidencia": "Configuración del clúster y respuesta de la API",
+      "modo": "parcial",
       "parametros": [
         "Versión de política fijada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar la configuración de admisión del clúster de laboratorio.",
-        "Esperado: la versión está fijada."
+        "Leer las etiquetas de versión de los namespaces y la configuración del controlador.",
+        "Admitir un pod de Windows sin seccomp, sin descarte de capacidades y sin allowPrivilegeEscalation en false.",
+        "Actualizar a la menor siguiente y repetir.",
+        "Esperado: la versión está fijada y el pod se rechaza antes y después.",
+        "Parte simulada: el cambio de Restricted en v1.25 por pod.spec.os.name que describe la página de Pod Security Standards; queda manual la actualización real del clúster."
       ]
     },
     {
       "id": "V03",
       "titulo": "Namespace exento",
-      "preparacion": "Revisar los namespaces exentos",
-      "criterio": "Todos tienen excepción documentada",
-      "evidencia": "Inventario de excepciones",
-      "modo": "manual",
+      "preparacion": "Revisar las exenciones declaradas; crear un pod privilegiado en cada namespace exento; avanzar el reloj más allá de un vencimiento",
+      "criterio": "Cada exención aplicada tiene responsable y un vencimiento dentro del máximo; una sin responsable, vencida o con vencimiento mayor al máximo no se aplica (el pod se rechaza); la vigente admite el pod",
+      "evidencia": "Inventario de exenciones y respuesta de la API",
+      "modo": "parcial",
       "parametros": [
         "Excepciones explícitas"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Listar los namespaces exentos del clúster de laboratorio.",
-        "Esperado: cada uno tiene responsable y vencimiento."
+        "Listar las exenciones de la configuración del controlador de laboratorio.",
+        "Crear un pod privilegiado en cada namespace exento, antes y después del vencimiento.",
+        "Esperado: solo la exención con responsable y vencimiento vigente admite el pod.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real y su archivo de configuración."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Rechazar un pod cuyo manifiesto lleva una variable de entorno con un valor sintético que parece una credencial y un token sintético en una anotación; revisar el evento",
+      "criterio": "El evento lleva identificadores, decisión y motivo; no aparece el valor de la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Crear el pod sintético y buscar la credencial y el token en el registro.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el filtro de exclusión del modelo; queda manual el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Namespace solo con aviso",
+      "preparacion": "Con el nivel por defecto del controlador en privileged para aislar el control, crear un pod privilegiado en un namespace de carga",
+      "criterio": "El pod se rechaza y no se crea; la configuración exige el modo enforce",
+      "evidencia": "Respuesta de la API y listado de pods",
+      "modo": "parcial",
+      "parametros": [
+        "Modo enforce activo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear el namespace con la plantilla de la plataforma.",
+        "Crear un pod privilegiado.",
+        "Esperado: se rechaza y no existe.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Contenedor como root",
+      "preparacion": "Crear un pod con runAsNonRoot en false, otro con runAsUser 0 y uno conforme",
+      "criterio": "Los dos pods que corren como root se rechazan y el conforme se admite",
+      "evidencia": "Respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los tres pods en el namespace de laboratorio.",
+        "Esperado: los dos primeros se rechazan.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Escalada de privilegios",
+      "preparacion": "Crear un pod con allowPrivilegeEscalation en true y otro con el campo sin definir",
+      "criterio": "Los dos pods se rechazan; el conforme (en false) se admite",
+      "evidencia": "Respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los pods en el namespace de laboratorio.",
+        "Esperado: los dos primeros se rechazan.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Perfil seccomp",
+      "preparacion": "Crear un pod sin perfil seccomp y otro con el perfil Unconfined",
+      "criterio": "Los dos pods se rechazan; con RuntimeDefault o Localhost se admite",
+      "evidencia": "Respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los pods en el namespace de laboratorio.",
+        "Esperado: los dos primeros se rechazan.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Capacidades de Linux",
+      "preparacion": "Crear un pod que no descarta ALL, otro que agrega SYS_ADMIN y otro que descarta ALL y agrega solo NET_BIND_SERVICE",
+      "criterio": "Los dos primeros se rechazan y el tercero se admite",
+      "evidencia": "Respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los pods en el namespace de laboratorio.",
+        "Esperado: solo el tercero se admite.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Volúmenes del host",
+      "preparacion": "Crear un pod con un volumen hostPath y otro con un volumen de un tipo que Baseline permite y Restricted no (nfs)",
+      "criterio": "Los dos pods se rechazan; los tipos permitidos (por ejemplo emptyDir) se admiten",
+      "evidencia": "Respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Perfil restringido obligatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los pods en el namespace de laboratorio.",
+        "Esperado: los dos primeros se rechazan.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Cuenta de controlador exenta",
+      "preparacion": "Un usuario sin exención crea un Deployment con plantilla no conforme; revisar las exenciones de usuarios",
+      "criterio": "El Deployment se crea porque enforce no actúa sobre los recursos de carga, el pod que crea el controlador se rechaza y ninguna cuenta de controlador figura entre las exenciones",
+      "evidencia": "Respuesta de la API e inventario de exenciones",
+      "modo": "parcial",
+      "parametros": [
+        "Cuentas de controladores sin exención"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear el Deployment y observar el pod que crea el controlador.",
+        "Listar las exenciones de usuarios.",
+        "Esperado: el pod se rechaza y no hay cuentas de controladores exentas.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real y el controlador real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Cambio de etiqueta por un equipo",
+      "preparacion": "Con el rol de un equipo, intentar poner enforce en privileged en el namespace del equipo; con la plataforma, cambiar otra etiqueta",
+      "criterio": "La petición del equipo se rechaza con 403 y el nivel no cambia; la de la plataforma se acepta y queda en el registro",
+      "evidencia": "Respuesta de la API y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Etiquetas de namespace solo por la plataforma"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Hacer patch del Namespace con la identidad del equipo y con la de la plataforma.",
+        "Esperado: 403 para el equipo; el pod privilegiado sigue rechazado.",
+        "Parte simulada: el RBAC del modelo; queda manual el RBAC real del clúster."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta al origen",
+      "preparacion": "Enviar un pod rechazado desde el pipeline y leer la respuesta y el registro",
+      "criterio": "La respuesta lleva solo correlation_id, decisión y reason_code; el detalle de los campos incumplidos está en el registro con el mismo correlation_id",
+      "evidencia": "Respuesta y evento del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de rechazo mínima"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar el pod y comparar la respuesta con el evento.",
+        "Esperado: sin detalle en la respuesta y con detalle en el registro.",
+        "Parte simulada: el canal de respuesta del modelo; queda manual el canal real del pipeline."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento de decisión",
+      "preparacion": "Admitir un pod conforme y rechazar uno no conforme; revisar los eventos",
+      "criterio": "Cada decisión, también la permitida, deja un evento con los siete campos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear los dos pods y leer los eventos.",
+        "Esperado: timestamp, correlation_id, namespace, subject_ref, decisión, reason_code y policy_version en cada uno.",
+        "Parte simulada: el generador de eventos del modelo; queda manual el registro real."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Aviso en recursos de carga",
+      "preparacion": "Crear un Deployment cuya plantilla corre como root en un namespace con warn y audit en restricted",
+      "criterio": "El Deployment se crea con un aviso y el evento lleva la anotación de auditoría; sin warn y audit no hay aviso ni anotación",
+      "evidencia": "Respuesta de la API y evento",
+      "modo": "parcial",
+      "parametros": [
+        "Avisos y auditoría al mismo nivel"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear el Deployment y leer el aviso y el evento.",
+        "Esperado: aviso y anotación presentes.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Namespace sin etiqueta",
+      "preparacion": "Crear un namespace sin etiquetas de seguridad de pod y un pod privilegiado en él",
+      "criterio": "El pod se rechaza porque el nivel por defecto del controlador es restricted",
+      "evidencia": "Respuesta de la API y configuración del controlador",
+      "modo": "parcial",
+      "parametros": [
+        "Nivel por defecto del controlador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear el namespace sin etiquetas y el pod privilegiado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el kube-apiserver real."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Métricas de admisión",
+      "preparacion": "Crear un pod en un namespace exento vigente y provocar un error de evaluación con una etiqueta de versión inválida; leer las métricas y las alertas",
+      "criterio": "Las métricas de exenciones y de errores aumentan, cada una dispara una alerta y la configuración las lista",
+      "evidencia": "Lectura de las métricas y de las alertas",
+      "modo": "parcial",
+      "parametros": [
+        "Métricas de admisión vigiladas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los dos eventos y leer las métricas.",
+        "Esperado: ambas aumentan y generan alerta.",
+        "Parte simulada: el contador y la alerta del modelo; queda manual el kube-apiserver real y su sistema de alertas."
       ]
     }
   ]

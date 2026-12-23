@@ -29,6 +29,10 @@
           "id": "EXC",
           "nombre": "📝 Excepción con vencimiento",
           "forma": "doc"
+        },
+        {
+          "id": "APR",
+          "nombre": "👤 Segundo aprobador<br/>aprueba cambios y excepciones"
         }
       ]
     },
@@ -65,10 +69,30 @@
       "etiqueta": "aplicar política preventiva",
       "vista": "pol",
       "interfaz": "Política de organización",
-      "campos": "regla, alcance",
-      "validacion": "Heredada por todas las cuentas",
+      "campos": "regla, alcance, version_ref",
+      "validacion": "La política la asocia solo quien tiene la función de administrar la organización, con aprobación previa; se aplica primero a una unidad de prueba y la heredan las cuentas miembro.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Alguien con acceso a la organización asocia, modifica o desasocia la política sin que nadie lo apruebe ni quede registro",
+          "mitigacion": "Aprobación previa del cambio y evento con solicitante y aprobador",
+          "parametros": [
+            "Cambio de la política con aprobación y registro"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una política defectuosa llega a todas las cuentas a la vez y bloquea servicios clave",
+          "mitigacion": "Asociar primero a una unidad de prueba con cuentas de laboratorio",
+          "parametros": [
+            "Cambio de la política probado en una unidad primero"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -78,7 +102,7 @@
       "vista": "cre",
       "interfaz": "API cloud autenticada",
       "campos": "account_ref, action, region, principal",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 identidad",
       "validacion": "La política limita los permisos máximos de las cuentas miembro; el permiso IAM sigue requiriendo autorización.",
       "stride": [
         {
@@ -100,7 +124,8 @@
           "caso": "V02"
         }
       ],
-      "confidencial": false
+      "confidencial": true,
+      "tipo": "identidad"
     },
     {
       "id": "F02",
@@ -116,20 +141,29 @@
         {
           "categoria": "E",
           "amenaza": "La política no se aplica a la cuenta de administración",
-          "mitigacion": "Documentar la cuenta de administración como no cubierta",
+          "mitigacion": "Documentar la cuenta de administración como no cubierta, limitar su uso y no alojar cargas de trabajo en ella",
           "parametros": [
             "Cuenta de administración no cubierta"
           ],
           "caso": "V03"
         },
         {
-          "categoria": "R",
-          "amenaza": "No se verifica que la política realmente deniegue",
-          "mitigacion": "Prueba de rechazo real",
+          "categoria": "E",
+          "amenaza": "Una acción hecha por una entidad que la política no alcanza (rol vinculado a servicio, principal de fuera de la organización) parece cubierta y no lo está",
+          "mitigacion": "Listar las entidades no alcanzadas y su control compensatorio",
           "parametros": [
-            "Alcance de la política en las cuentas miembro"
+            "Entidades que la política no alcanza, documentadas"
           ],
-          "caso": "V01"
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La política parece aplicada pero no deniega (desasociada, asignada a una unidad equivocada o reemplazada)",
+          "mitigacion": "Prueba de rechazo real periódica y tras cada cambio de la política",
+          "parametros": [
+            "Verificación periódica del rechazo real"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -141,10 +175,21 @@
       "etiqueta": "solicitar excepción",
       "vista": "exc",
       "interfaz": "Solicitud de excepción",
-      "campos": "recurso, alcance, motivo",
-      "validacion": "La excepción vence y tiene dueño",
+      "campos": "recurso, alcance, motivo, responsable, dias",
+      "validacion": "La excepción se limita a una cuenta o unidad, tiene responsable y vence; la aprueba una persona distinta del solicitante (F07).",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción sin vencimiento, sin responsable o sobre toda la organización deja un hueco permanente en el límite",
+          "mitigacion": "Excepción con una sola cuenta o unidad, responsable y vencimiento máximo",
+          "parametros": [
+            "Excepción con alcance, responsable y vencimiento"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -159,12 +204,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela qué política, regla o nivel denegó la acción",
+          "mitigacion": "Mensaje mínimo al origen; el motivo detallado va solo al registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -179,28 +224,61 @@
       "interfaz": "Canal de auditoría aprobado",
       "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
-      "validacion": "El registro valida identidad, integridad y minimización.",
+      "validacion": "El registro valida identidad, integridad y minimización; admite solo adición.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué se denegó, dónde y con qué política",
+          "mitigacion": "Evento por decisión con nueve campos, correlacionado",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens",
+          "mitigacion": "Excluir credenciales y tokens del registro",
           "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V04"
         },
         {
-          "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "categoria": "T",
+          "amenaza": "Quien relaja la política edita o borra los eventos que lo muestran",
+          "mitigacion": "Registro de solo adición; el intento de modificar deja su propio evento",
           "parametros": [
-            "Datos excluidos del registro"
+            "Registro protegido contra modificación"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobar cambio o excepción",
+      "vista": "exc",
+      "interfaz": "Aprobación en el plano de la organización, con la misma ruta de autenticación que cualquier sesión",
+      "campos": "approval_id, approver_ref, change_ref",
+      "validacion": "La organización exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos.",
+      "clasificacion": "🔒 identidad",
+      "tipo": "identidad",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide un cambio de la política o una excepción lo aprueba con su propia sesión",
+          "mitigacion": "El aprobador debe ser una persona distinta del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V10"
+        }
+      ]
     }
   ],
   "vistas": [

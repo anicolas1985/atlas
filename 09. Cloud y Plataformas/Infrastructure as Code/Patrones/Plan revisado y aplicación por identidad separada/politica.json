@@ -42,6 +42,127 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Identidad de planificación de solo lectura",
+      "ruta": "iac.plan_identity",
+      "operador": "eq",
+      "valor": "read-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Plan guardado como artefacto sensible",
+      "ruta": "iac.plan_artifact",
+      "operador": "eq",
+      "valor": "encrypted-restricted",
+      "fuente": "SC-28"
+    },
+    {
+      "descripcion": "Aprobador distinto del autor",
+      "ruta": "approval.approver_differs_from_author",
+      "operador": "es_verdadero",
+      "valor": null,
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobación ligada al digest del plan",
+      "ruta": "approval.bound_to_plan_digest",
+      "operador": "es_verdadero",
+      "valor": null,
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "approval.single_use",
+      "operador": "es_verdadero",
+      "valor": null,
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Vigencia de la aprobación",
+      "ruta": "approval.ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        86400
+      ]
+    },
+    {
+      "descripcion": "Gate que falla cerrado ante un error de la política",
+      "ruta": "iac.gate_on_error",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Gate que falla cerrado ante un valor desconocido",
+      "ruta": "iac.gate_on_unknown",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Credencial de aplicación solo tras aprobación",
+      "ruta": "apply_credential.issued_only_after_approval",
+      "operador": "es_verdadero",
+      "valor": null,
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Vigencia de la credencial de aplicación",
+      "ruta": "apply_credential.ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        3600
+      ],
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Liberación del bloqueo auditada",
+      "ruta": "iac.state_lock_release",
+      "operador": "eq",
+      "valor": "audited",
+      "fuente": "CM-5(1)"
+    },
+    {
+      "descripcion": "Detección de drift tras aplicar y periódica",
+      "ruta": "iac.drift_detection",
+      "operador": "eq",
+      "valor": "after-apply-and-scheduled",
+      "fuente": "CM-3(7)"
+    },
+    {
+      "descripcion": "Intervalo de comparación del drift",
+      "ruta": "iac.drift_interval_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        168
+      ],
+      "fuente": "CM-3(7)"
+    },
+    {
+      "descripcion": "Salida al repositorio redactada",
+      "ruta": "responses.to_repository",
+      "operador": "eq",
+      "valor": "redacted"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "plan_digest",
+        "approval_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

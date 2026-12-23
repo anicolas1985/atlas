@@ -20,6 +20,29 @@
         {
           "nombre": "Conexión sin TLS",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Credenciales de corta duración",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Gobierno del cambio",
+      "artefactos": [
+        {
+          "nombre": "Cambios y excepciones",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cambio con aprobación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Excepción acotada",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -43,6 +66,10 @@
         {
           "nombre": "Purga con aprobación",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave separada del acceso a datos",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -58,6 +85,14 @@
         {
           "nombre": "Registro sin contenido",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Registro de solo adición",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Alerta de registro desactivado",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -69,17 +104,32 @@
       "componente": "Control de acceso del cliente",
       "fundamento": [
         {
-          "marco": "Cloud Security Alliance",
-          "clausula": "responsabilidad del cliente sobre la configuración (versión sin contrastar)",
-          "enlace": "https://cloudsecurityalliance.org/research/guidance"
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: establecer y documentar ajustes de configuración que reflejen el modo más restrictivo coherente con los requisitos operativos, e identificar, documentar y aprobar las desviaciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de acceso público a un almacenamiento",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security.html",
+          "clausula": "Security in Amazon S3: en Amazon S3 la responsabilidad del cliente incluye gestionar sus datos (propiedad de los objetos y cifrado), clasificar sus activos, gestionar el acceso con roles de IAM y otras configuraciones del servicio y habilitar controles detectivos como CloudTrail o GuardDuty; AWS responde de la seguridad de la nube. Cobertura parcial: no menciona el bloqueo de acceso público por su nombre (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+          "clausula": "Blocking public access to your Amazon S3 storage: Block Public Access ofrece cuatro ajustes (BlockPublicAcls, IgnorePublicAcls, BlockPublicPolicy y RestrictPublicBuckets) para puntos de acceso, buckets y cuentas, y la documentación recomienda activar los cuatro en la cuenta; si los niveles difieren se aplica la combinación más restrictiva y S3 rechaza la solicitud que viole alguno; los ajustes no modifican políticas ni ACL existentes, así que quitar el bloqueo vuelve a exponer lo que ya era público (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona el acceso sin identidad",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V01",
       "recomendado": "bloquear el acceso público a nivel de cuenta; las excepciones, por aprobación y con caducidad",
       "riesgo_laxo": "Datos expuestos en Internet por una configuración local.",
-      "riesgo_estricto": "Casos legítimos de publicación necesitan un camino de excepción."
+      "riesgo_estricto": "Casos legítimos de publicación necesitan un camino de excepción; antes de activar el bloqueo hay que comprobar que las aplicaciones funcionan sin acceso público."
     },
     {
       "nombre": "Permisos mínimos",
@@ -88,7 +138,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados que sean necesarios para las tareas asignadas (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: recomienda conceder solo los permisos necesarios para cada tarea y revisar las políticas de bucket que permitan un principal comodín («*») o una acción comodín («*») (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de comodines",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -106,8 +166,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8 Transmission Confidentiality and Integrity (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "SC-8: proteger la confidencialidad e integridad de la información transmitida (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo obligar a usar TLS",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: recomienda permitir solo conexiones cifradas por HTTPS (TLS) con la condición aws:SecureTransport en las políticas de bucket, y alarmas por intentos HTTP; no se leyó una versión mínima de TLS (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -124,8 +189,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-28 Protection of Information at Rest (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "SC-28: proteger la información en reposo (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: el enunciado deja la propiedad (confidencialidad, integridad) y la información a proteger como parámetros de la organización",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: los buckets cifran por defecto los objetos nuevos con claves administradas por S3 (SSE-S3), con opciones SSE-KMS, DSSE-KMS y SSE-C; quién controla la clave lo decide el cliente según el riesgo (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -139,7 +209,13 @@
       "nombre": "Rotación de la clave",
       "valor": "365 días",
       "componente": "Almacenamiento y claves",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves criptográficas según los requisitos de gestión que defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija un plazo de rotación; los 365 días son hipótesis de laboratorio",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
@@ -151,7 +227,18 @@
       "nombre": "Versionado y retención",
       "valor": "90 días",
       "componente": "Almacenamiento y claves",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CP-9: realizar copias de respaldo de la información de usuario y proteger su confidencialidad, integridad y disponibilidad (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de versionado de objetos ni fija plazos. Los 90 días de retención son hipótesis de laboratorio",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/Versioning.html",
+          "clausula": "Retaining multiple versions of objects with S3 Versioning: el versionado conserva y permite restaurar cada versión de cada objeto; al borrar un objeto S3 inserta un marcador de borrado en vez de eliminarlo; por defecto está desactivado y, una vez activado, solo se puede suspender; cada versión se factura completa (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V05",
@@ -163,7 +250,18 @@
       "nombre": "Purga con aprobación",
       "valor": "requerida",
       "componente": "Almacenamiento y claves",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que apoyan la separación de funciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que una purga necesite aprobación de otra persona; es la forma que elige el patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/MultiFactorAuthenticationDelete.html",
+          "clausula": "Configuring MFA delete: MFA delete exige un segundo factor para borrar definitivamente una versión o cambiar el estado del versionado; es autenticación adicional del mismo titular, no la aprobación de otra persona, y solo la puede activar el propietario del bucket mediante la CLI o la API (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V06",
@@ -175,9 +273,25 @@
       "nombre": "Registro de acceso a datos",
       "valor": "activo",
       "componente": "Registro de acceso",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-2: identificar los tipos de evento que el sistema puede registrar y especificar cuáles se registran, con la justificación de que bastan para investigar incidentes (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice qué eventos de un almacenamiento",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging.html",
+          "clausula": "Logging Amazon S3 API calls using AWS CloudTrail: los eventos de datos de CloudTrail registran la actividad por objeto (por ejemplo GetObject, DeleteObject y PutObject) y hay que configurarlos al crear el trail; cada evento dice quién hizo la solicitud, cuándo y detalles adicionales (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros de auditoría para los eventos definidos en AU-2 con el contenido definido en AU-3 (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "registrar lecturas y escrituras de objetos con el principal y la operación",
       "riesgo_laxo": "No se puede investigar quién accedió.",
@@ -187,13 +301,167 @@
       "nombre": "Datos excluidos del registro",
       "valor": "contenido y claves de acceso",
       "componente": "Registro de acceso",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad de los sujetos u objetos asociados (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: dice qué debe contener un registro, no qué excluir. No se leyó si los eventos de CloudTrail o los registros de acceso de S3 pueden incluir el contenido de un objeto",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "nunca registrar el contenido del objeto ni claves de acceso",
       "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
       "riesgo_estricto": "Menos contexto forense: se compensa con la referencia del objeto."
+    },
+    {
+      "nombre": "Credenciales de corta duración",
+      "valor": "temporales, sin claves estáticas",
+      "componente": "Control de acceso del cliente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores del sistema, incluido su cambio o renovación y su revocación cuando se pierden o se comprometen (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que deban ser temporales. Que el patrón pida credenciales temporales es criterio de ingeniería; cómo se emiten es del dominio 04",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: recomienda no guardar credenciales de AWS en la aplicación ni en la instancia, porque son credenciales de larga duración que no rotan solas y causan un gran impacto si se comprometen (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "los servicios y las personas acceden con credenciales temporales emitidas por el proveedor de identidad; el almacenamiento no acepta claves estáticas de larga duración",
+      "riesgo_laxo": "Una clave estática filtrada da acceso indefinido a quien la tenga.",
+      "riesgo_estricto": "Emitir y renovar credenciales temporales exige integrar cada servicio con el proveedor de identidad."
+    },
+    {
+      "nombre": "Cambio de configuración con aprobación",
+      "valor": "aprobado por otra persona y registrado",
+      "componente": "Gobierno del cambio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos a la configuración controlada y aprobarlos o rechazarlos con consideración explícita de su impacto en seguridad y privacidad, documentar las decisiones y conservar los registros (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: habla del sistema; que el aprobador sea otra persona es del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico y físico asociadas a los cambios del sistema (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que quien pide no pueda aprobar; es la forma habitual de aplicarlo",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: CloudTrail registra quién hizo cada solicitud y la documentación sugiere identificar las llamadas PutBucketAcl, PutObjectAcl, PutBucketPolicy y PutBucketWebsite, que afectan el acceso (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "todo cambio del bloqueo público, los permisos, la retención o el versionado lo aprueba una persona distinta de quien lo pide, y el evento nombra a ambas",
+      "riesgo_laxo": "Un administrador, o una cuenta comprometida, abre el almacenamiento o acorta la retención sin que nadie lo vea.",
+      "riesgo_estricto": "Cada cambio espera una aprobación; una corrección urgente tarda más y empuja a evitar el proceso."
+    },
+    {
+      "nombre": "Excepción de acceso público acotada",
+      "valor": "un bucket, con responsable, 30 días máximo",
+      "componente": "Gobierno del cambio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: identificar, documentar y aprobar las desviaciones respecto de los ajustes de configuración establecidos (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija plazos ni alcance. Los 30 días son hipótesis de laboratorio",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html",
+          "clausula": "Blocking public access to your Amazon S3 storage: indica que, si hace falta algún acceso público (por ejemplo, un sitio web estático), se pueden personalizar los ajustes individuales; no habla de vencimiento (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "la excepción cubre un solo bucket, tiene responsable, vence a los 30 días como máximo de laboratorio y la aprueba otra persona",
+      "riesgo_laxo": "Una excepción sin responsable, sin vencimiento o de toda la cuenta deja expuesto el almacenamiento de forma permanente.",
+      "riesgo_estricto": "Una excepción corta obliga a renovarla; un camino de excepción engorroso empuja a publicar sin avisar."
+    },
+    {
+      "nombre": "Clave separada del acceso a datos",
+      "valor": "administración de la clave distinta de la lectura de datos",
+      "componente": "Almacenamiento y claves",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones que apoyan la separación de funciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona claves",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves criptográficas según los requisitos que defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de quién administra la clave frente a quién lee los datos; es criterio del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "quien administra la clave no recibe permiso de lectura de los datos, y quien lee datos no administra la clave",
+      "riesgo_laxo": "Una sola identidad comprometida puede descifrar los datos o inutilizar la clave.",
+      "riesgo_estricto": "Más roles y más personas con tareas separadas; en equipos pequeños es difícil de cumplir."
+    },
+    {
+      "nombre": "Registro de solo adición",
+      "valor": "solo adición, en una zona segregada",
+      "componente": "Registro de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados, y alertar ante su detección (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: «solo adición» es la forma que elige el patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: S3 Object Lock ofrece un modelo de una sola escritura y muchas lecturas para evitar el borrado accidental o inapropiado, y la documentación lo menciona para proteger los registros de CloudTrail (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "nadie edita ni borra un evento ya escrito; los intentos quedan registrados",
+      "riesgo_laxo": "Quien accedió a los datos borra los eventos que lo delatan.",
+      "riesgo_estricto": "Un error de registro no se puede corregir a mano; hay que añadir un evento de corrección."
+    },
+    {
+      "nombre": "Alerta de registro desactivado",
+      "valor": "alerta al apagarlo",
+      "componente": "Registro de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: alertar ante la detección de acceso, modificación o borrado no autorizados de la información de auditoría (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona desactivar el registro; es una extensión del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Amazon S3 (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html",
+          "clausula": "Security best practices for Amazon S3: propone alarmas de CloudWatch sobre llamadas PUT o DELETE de políticas, ciclo de vida y replicación de un bucket; no se leyó una alarma específica para el apagado del registro (cláusula contrastada con la página leída completa con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "apagar el registro de datos genera una alerta con el actor, que llega a quien no tiene permiso de apagarlo",
+      "riesgo_laxo": "Un atacante apaga el registro y sigue sin dejar rastro, sin que nadie lo note.",
+      "riesgo_estricto": "Alertas de más (apagados legítimos por mantenimiento) cansan a quien las recibe."
     }
   ]
 }

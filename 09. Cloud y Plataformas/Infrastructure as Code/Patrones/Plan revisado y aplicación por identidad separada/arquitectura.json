@@ -37,6 +37,18 @@
       ]
     },
     {
+      "id": "EST",
+      "nombre": "Estado remoto",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "ES",
+          "nombre": "🗄 Estado remoto<br/>cifrado y con bloqueo",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
       "id": "NUB",
       "nombre": "Proveedor cloud",
       "tipo": "aplicacion",
@@ -49,6 +61,10 @@
         {
           "id": "IDE",
           "nombre": "🔑 Identidad de aplicación<br/>distinta a la de planificación"
+        },
+        {
+          "id": "IDP",
+          "nombre": "🔑 Identidad de planificación<br/>solo lectura"
         },
         {
           "id": "L",
@@ -68,25 +84,25 @@
       "interfaz": "Pull request y plan JSON",
       "campos": "commit, plan_digest, resource, public_access",
       "clasificacion": "🔒 interno",
-      "validacion": "El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el estado está protegido.",
+      "validacion": "El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el job de plan corre con una identidad de solo lectura y el estado está protegido.",
       "stride": [
         {
           "categoria": "T",
           "amenaza": "Se aprueba el código pero el plan hace algo distinto",
-          "mitigacion": "Revisar el plan, no solo el código",
+          "mitigacion": "Revisar el plan, no solo el código; el plan se guarda con su digest antes de la revisión",
           "parametros": [
             "Aplicación del mismo plan"
           ],
           "caso": "V02"
         },
         {
-          "categoria": "I",
-          "amenaza": "El archivo de estado expone secretos",
-          "mitigacion": "Estado cifrado y con bloqueo",
+          "categoria": "E",
+          "amenaza": "El código de la solicitud de cambio se ejecuta en el runner con permisos de escritura sobre la nube",
+          "mitigacion": "El job de plan usa una identidad de solo lectura",
           "parametros": [
-            "Estado cifrado y bloqueado"
+            "Identidad de planificación de solo lectura"
           ],
-          "caso": "V01"
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -99,9 +115,29 @@
       "vista": "pla",
       "interfaz": "Artefacto de plan",
       "campos": "plan, digest",
-      "validacion": "Se aplica solo el plan aprobado",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El plan guardado contiene valores sensibles en claro y lo lee quien accede al artefacto",
+          "mitigacion": "Plan cifrado, con acceso restringido y resumen para la revisión",
+          "parametros": [
+            "Plan guardado como artefacto sensible"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El plan guardado se reemplaza después de aprobarse",
+          "mitigacion": "Digest calculado al guardar y recalculado al aplicar",
+          "parametros": [
+            "Aplicación del mismo plan"
+          ],
+          "caso": "V02"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -111,9 +147,29 @@
       "vista": "rev",
       "interfaz": "Evaluación de política",
       "campos": "plan, reglas",
-      "validacion": "Un plan que viola la política se bloquea",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un cambio inocuo produce un plan que hace público un recurso",
+          "mitigacion": "Evaluar el plan con política de exposición antes de la revisión",
+          "parametros": [
+            "Plan con política de exposición"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una política caída o un atributo que se conoce solo al aplicar se trata como permitido",
+          "mitigacion": "El gate falla cerrado: sin respuesta o con valor desconocido, el plan no pasa solo",
+          "parametros": [
+            "Gate que falla cerrado"
+          ],
+          "caso": "V10"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F07",
@@ -123,9 +179,68 @@
       "vista": "rev",
       "interfaz": "Solicitud de revisión",
       "campos": "plan, cambios",
-      "validacion": "El autor no aprueba",
       "clasificacion": "🔒 interno",
+      "validacion": "El autor no aprueba.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El autor aprueba su propio cambio",
+          "mitigacion": "El aprobador debe ser distinto del autor",
+          "parametros": [
+            "Aprobador distinto del autor"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "REV",
+      "a": "B",
+      "etiqueta": "decisión de aprobación",
+      "vista": "rev",
+      "interfaz": "Aprobación registrada en el sistema de revisión",
+      "campos": "approval_id, plan_digest, approver_ref, decision",
+      "clasificacion": "🔒 identidad",
+      "validacion": "La aprobación queda ligada al digest del plan revisado, sirve una vez y vence.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una aprobación se reutiliza para otro plan o fuera de su vigencia",
+          "mitigacion": "Aprobación ligada al digest, de un solo uso y con vencimiento",
+          "parametros": [
+            "Aprobación ligada al plan y de un solo uso"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true,
+      "tipo": "identidad"
+    },
+    {
+      "id": "F12",
+      "de": "IDP",
+      "a": "B",
+      "etiqueta": "credencial de planificación",
+      "vista": "pla",
+      "tipo": "identidad",
+      "interfaz": "Credencial de solo lectura",
+      "campos": "rol de planificación",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La credencial de planificación solo permite leer.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El código de la solicitud de cambio filtra la credencial de planificación",
+          "mitigacion": "La credencial solo permite leer, así que su filtración no permite cambiar la infraestructura",
+          "parametros": [
+            "Identidad de planificación de solo lectura"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F08",
@@ -133,11 +248,96 @@
       "a": "B",
       "etiqueta": "credenciales de aplicación",
       "vista": "apl",
+      "tipo": "identidad",
       "interfaz": "Credencial corta",
       "campos": "rol de aplicación",
-      "validacion": "Distinta a la identidad de planificación",
       "clasificacion": "🔒 confidencial",
+      "validacion": "Distinta a la identidad de planificación; se emite solo con una aprobación válida y vence en minutos.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El job de plan obtiene la credencial de aplicación sin aprobación",
+          "mitigacion": "La credencial de aplicación solo se emite con una aprobación válida para ese plan",
+          "parametros": [
+            "Credencial de aplicación solo tras aprobación"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Una credencial de aplicación de larga vida se filtra y se usa después",
+          "mitigacion": "Credencial de vigencia corta",
+          "parametros": [
+            "Credencial de aplicación de corta duración"
+          ],
+          "caso": "V12"
+        }
+      ],
       "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "ES",
+      "etiqueta": "leer y escribir el estado",
+      "vista": "apl",
+      "interfaz": "API del almacenamiento de estado",
+      "campos": "state_ref, lock_id, serial",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El estado se guarda cifrado y solo se escribe con el bloqueo tomado; el bloqueo solo lo libera su titular o una persona con ticket.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El archivo de estado expone secretos",
+          "mitigacion": "Estado cifrado y con bloqueo",
+          "parametros": [
+            "Estado cifrado y bloqueado"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una liberación forzada del bloqueo permite dos escrituras simultáneas del estado",
+          "mitigacion": "Liberación solo por el titular o con ticket, y con registro",
+          "parametros": [
+            "Liberación del bloqueo auditada"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F13",
+      "de": "PLA",
+      "a": "B",
+      "etiqueta": "recuperar el plan aprobado",
+      "vista": "apl",
+      "interfaz": "Artefacto de plan",
+      "campos": "plan, digest",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El runner recalcula el digest del plan recuperado y lo compara con el aprobado.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El runner de aplicación recupera un plan con valores sensibles en claro y lo lee quien accede al artefacto o al canal de recuperación",
+          "mitigacion": "Plan cifrado, con acceso restringido al revisor y al runner de aplicación",
+          "parametros": [
+            "Plan guardado como artefacto sensible"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El almacén de artefactos devuelve un plan distinto del aprobado",
+          "mitigacion": "Digest recalculado al recuperar y comparado con el aprobado",
+          "parametros": [
+            "Aplicación del mismo plan"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -172,6 +372,29 @@
       "confidencial": true
     },
     {
+      "id": "F11",
+      "de": "C",
+      "a": "B",
+      "etiqueta": "estado real de los recursos",
+      "vista": "apl",
+      "interfaz": "API de lectura del proveedor con identidad de planificación",
+      "campos": "resource_id, atributos de exposición",
+      "clasificacion": "🔒 interno",
+      "validacion": "El runner compara el estado real con lo declarado tras aplicar y de forma periódica.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un cambio manual en el proveedor no queda reflejado en el código",
+          "mitigacion": "Comparar el estado real con lo declarado tras aplicar y cada 24 h, y alertar de las diferencias",
+          "parametros": [
+            "Detección de drift tras aplicar"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": false
+    },
+    {
       "id": "F03",
       "de": "B",
       "a": "A",
@@ -184,12 +407,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "El comentario de la solicitud de cambio muestra valores sensibles del plan",
+          "mitigacion": "Resumen de recursos y acciones, regla que bloqueó el plan y correlation_id; sin valores sensibles",
           "parametros": [
-            "Datos excluidos del registro"
+            "Salida del plan al repositorio redactada"
           ],
-          "caso": "V05"
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -202,18 +425,18 @@
       "vista": "apl",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, plan_digest, approval_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué plan se aprobó, quién lo aprobó y qué decisión se tomó",
+          "mitigacion": "Evento correlacionado por decisión con ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V16"
         },
         {
           "categoria": "I",
@@ -232,17 +455,17 @@
     {
       "id": "pla",
       "titulo": "1. Se genera el plan con identidad de solo lectura",
-      "texto": "El runner calcula el plan con permisos de lectura y lo guarda versionado."
+      "texto": "El runner calcula el plan con una credencial de solo lectura, lo guarda cifrado y versionado y responde al repositorio sin valores sensibles."
     },
     {
       "id": "rev",
       "titulo": "2. El plan se evalúa y se revisa",
-      "texto": "La política analiza el plan y una persona independiente lo aprueba."
+      "texto": "La política analiza el plan y una persona distinta del autor lo aprueba; la aprobación queda ligada al digest."
     },
     {
       "id": "apl",
       "titulo": "3. Se aplica con otra identidad",
-      "texto": "La aplicación usa una identidad distinta y aplica exactamente el plan aprobado."
+      "texto": "Con una aprobación válida, otra identidad de vigencia corta aplica exactamente el plan aprobado, escribe el estado bajo bloqueo, verifica el drift y registra la decisión."
     }
   ]
 }

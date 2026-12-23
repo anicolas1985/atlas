@@ -29,6 +29,11 @@
           "id": "NSL",
           "nombre": "🏷️ Etiqueta de namespace",
           "forma": "doc"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📝 Exenciones del controlador<br/>usuarios, namespaces, runtime classes",
+          "forma": "doc"
         }
       ]
     },
@@ -43,14 +48,21 @@
           "forma": "datos"
         },
         {
-          "id": "EXC",
-          "nombre": "📝 Namespace exento",
-          "forma": "doc"
-        },
-        {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "PLT",
+      "nombre": "Administración de plataforma",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "ADM",
+          "nombre": "🧑💻 Administrador de plataforma",
+          "forma": "actor"
         }
       ]
     }
@@ -63,14 +75,14 @@
       "etiqueta": "manifiesto de pod",
       "vista": "sol",
       "interfaz": "API de Kubernetes con manifiesto de pod",
-      "campos": "namespace, runAsNonRoot, allowPrivilegeEscalation, seccompProfile",
-      "clasificacion": "🔒 interno",
-      "validacion": "La admisión evalúa el perfil y la versión del estándar; el kubelet aplica el contexto de seguridad.",
+      "campos": "namespace, identidad del solicitante, securityContext (runAsNonRoot, runAsUser, allowPrivilegeEscalation, seccompProfile, capabilities), volúmenes, hostNetwork, hostPID, hostIPC, privileged",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El controlador de admisión evalúa el manifiesto contra el nivel y la versión de la etiqueta del namespace; el kubelet aplica después el contexto de seguridad.",
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Un pod privilegiado se admite",
-          "mitigacion": "Perfil restringido en admisión",
+          "amenaza": "Un pod privilegiado o con los espacios de nombres del host (red, PID, IPC) se admite y escapa al nodo",
+          "mitigacion": "Perfil restringido en admisión; rechaza privileged y los espacios del host",
           "parametros": [
             "Perfil restringido obligatorio"
           ],
@@ -79,14 +91,59 @@
         {
           "categoria": "T",
           "amenaza": "La política cambia con la actualización del clúster",
-          "mitigacion": "Fijar la versión de la política",
+          "mitigacion": "Fijar la versión de la política en la etiqueta del namespace",
           "parametros": [
             "Versión de política fijada"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un contenedor corre como root (UID 0) dentro del pod admitido",
+          "mitigacion": "Exigir runAsNonRoot y no fijar runAsUser en 0",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un proceso gana privilegios por un binario set-user-ID o set-group-ID",
+          "mitigacion": "allowPrivilegeEscalation en false",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un contenedor sin perfil seccomp, o con el perfil Unconfined, amplía las llamadas al sistema disponibles",
+          "mitigacion": "seccompProfile RuntimeDefault o Localhost",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un contenedor conserva o agrega capacidades de Linux más allá de lo necesario",
+          "mitigacion": "Descartar ALL y agregar solo NET_BIND_SERVICE",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un volumen hostPath u otro tipo no permitido da acceso al sistema de archivos del nodo",
+          "mitigacion": "Solo los tipos de volumen que permite el perfil restringido",
+          "parametros": [
+            "Perfil restringido obligatorio"
+          ],
+          "caso": "V10"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F05",
@@ -98,7 +155,8 @@
       "campos": "securityContext, capacidades",
       "validacion": "Se rechaza privilegiado o hostPath",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos son el mismo controlador de admisión, dentro del plano de control, y el flujo solo lleva los campos del manifiesto que se comparan con el nivel, sin identidades, secretos ni datos sensibles. En este paso no hay una decisión de privilegio distinta de la de F01. Lo que se admite se analiza en F01 (V01, V02 y V06 a V10); lo que se salta, en F07 (V11) y en F09 (V03)."
     },
     {
       "id": "F06",
@@ -110,7 +168,8 @@
       "campos": "namespace, perfil",
       "validacion": "La etiqueta la controla la plataforma",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "El controlador lee la etiqueta del namespace (nivel, modo y versión) dentro del plano de control, sin cruzar un límite de confianza ni llevar datos sensibles. El riesgo no está en la lectura sino en quién escribe la etiqueta y en qué pasa cuando falta, y se analiza en F08 (V12 y V16)."
     },
     {
       "id": "F02",
@@ -121,40 +180,42 @@
       "interfaz": "Pod admitido y evento",
       "campos": "pod, namespace, policy, decision",
       "clasificacion": "🔒 interno",
-      "validacion": "El runtime verifica identidad y límites configurados; se observan los eventos de incumplimiento.",
+      "validacion": "Solo el pod que cumple el nivel de enforce llega al runtime; el kubelet verifica el contexto de seguridad y se observan los eventos de incumplimiento.",
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Excepciones que se vuelven la norma",
-          "mitigacion": "Excepciones explícitas y revisadas",
+          "amenaza": "Un pod no conforme llega al runtime porque el namespace solo tiene los modos de aviso o de auditoría, que permiten la creación",
+          "mitigacion": "Modo enforce en cada namespace de carga",
           "parametros": [
-            "Excepciones explícitas"
+            "Modo enforce activo"
           ],
-          "caso": "V03"
-        },
-        {
-          "categoria": "R",
-          "amenaza": "Rechazos sin evidencia",
-          "mitigacion": "Registrar los rechazos",
-          "parametros": [
-            "Excepciones explícitas"
-          ],
-          "caso": "V03"
+          "caso": "V05"
         }
       ],
       "confidencial": false
     },
     {
       "id": "F07",
-      "de": "C",
+      "de": "B",
       "a": "EXC",
-      "etiqueta": "¿namespace exento?",
+      "etiqueta": "¿solicitud exenta?",
       "vista": "run",
-      "interfaz": "Consulta de exención",
-      "campos": "namespace",
-      "validacion": "Toda exención está documentada",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "interfaz": "Consulta de exención en el controlador",
+      "campos": "usuario autenticado, runtime class, namespace",
+      "validacion": "Las exenciones se enumeran de forma explícita; el controlador ignora por completo (enforce, audit y warn) las solicitudes que cumplen un criterio de exención.",
+      "clasificacion": "🔒 identidad",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una cuenta de servicio de un controlador (como el de ReplicaSet) figura entre las exenciones y exime a cualquier usuario que pueda crear la carga correspondiente",
+          "mitigacion": "No exentar cuentas de controladores",
+          "parametros": [
+            "Cuentas de controladores sin exención"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -165,16 +226,16 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
-      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada; el detalle de los campos incumplidos queda en el registro, no en la respuesta.",
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta al origen no confiable revela datos internos o el detalle del manifiesto más allá de lo necesario para corregir",
+          "mitigacion": "Respuesta con correlation_id, decisión y reason_code; el detalle, solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de rechazo mínima"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -187,30 +248,103 @@
       "vista": "run",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, namespace, subject_ref, decisión, reason_code, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, sobre qué namespace, para quién y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los campos mínimos de un registro",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales o tokens que viajaban en el manifiesto",
+          "mitigacion": "Excluir credenciales y tokens",
           "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V04"
         },
         {
-          "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "categoria": "R",
+          "amenaza": "Una carga con plantilla no conforme se crea sin advertencia ni anotación de auditoría y el defecto aparece solo cuando falla el pod",
+          "mitigacion": "Modos warn y audit al mismo nivel que enforce",
           "parametros": [
-            "Datos excluidos del registro"
+            "Avisos y auditoría al mismo nivel"
           ],
-          "caso": "V04"
+          "caso": "V15"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Las solicitudes exentas y los errores de evaluación no dejan una señal que alguien observe",
+          "mitigacion": "Vigilar las métricas de errores y de exenciones con alerta",
+          "parametros": [
+            "Métricas de admisión vigiladas"
+          ],
+          "caso": "V17"
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "ADM",
+      "a": "NSL",
+      "etiqueta": "cambiar la etiqueta del namespace",
+      "vista": "adm",
+      "interfaz": "Petición administrativa a la API de Kubernetes",
+      "campos": "identidad, namespace, etiquetas pod-security.kubernetes.io/*",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Solo la administración de plataforma escribe las etiquetas de seguridad de pod; ningún rol de un equipo recibe patch sobre Namespace.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Quien puede hacer patch de un namespace baja el nivel o el modo de su etiqueta y configura una política más permisiva que la prevista",
+          "mitigacion": "Solo la administración de plataforma modifica las etiquetas; sin patch de namespaces para roles de equipo",
+          "parametros": [
+            "Etiquetas de namespace solo por la plataforma"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un namespace sin etiquetas de seguridad de pod recibe el nivel por defecto del controlador, que es privileged mientras no se configure otro",
+          "mitigacion": "Nivel por defecto del controlador en restricted",
+          "parametros": [
+            "Nivel por defecto del controlador"
+          ],
+          "caso": "V16"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "ADM",
+      "a": "EXC",
+      "etiqueta": "declarar o retirar exenciones",
+      "vista": "adm",
+      "interfaz": "Configuración del controlador de admisión (AdmissionConfiguration)",
+      "campos": "usernames, runtimeClasses, namespaces, responsable, vencimiento",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Cada exención se enumera con responsable y vencimiento; el archivo de configuración lo cambia la plataforma con revisión.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una exención sin responsable ni vencimiento se vuelve permanente y la norma pasa a ser la excepción",
+          "mitigacion": "Exenciones explícitas, con responsable y vencimiento",
+          "parametros": [
+            "Excepciones explícitas"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
@@ -222,12 +356,12 @@
     {
       "id": "adm",
       "titulo": "2. La admisión comprueba el perfil",
-      "texto": "Pod Security Admission verifica que cumpla el perfil restringido definido por la etiqueta del namespace."
+      "texto": "El controlador de admisión verifica que el pod cumpla el perfil restringido que fija la etiqueta del namespace. Solo la administración de plataforma cambia la etiqueta y las exenciones."
     },
     {
       "id": "run",
       "titulo": "3. Solo lo conforme llega al runtime",
-      "texto": "Un pod no conforme se rechaza; los namespaces exentos están documentados."
+      "texto": "Un pod no conforme se rechaza; las exenciones están enumeradas y la decisión deja su registro."
     }
   ]
 }

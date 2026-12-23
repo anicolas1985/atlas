@@ -6,81 +6,225 @@
     {
       "id": "V01",
       "titulo": "Evento duplicado",
-      "preparacion": "Enviar dos veces el mismo evento",
-      "criterio": "El segundo no repite el efecto",
+      "preparacion": "Enviar dos veces el mismo evento, con el mismo identificador, y después otro con identificador distinto",
+      "criterio": "El segundo envío del mismo identificador no repite el efecto y el de otro identificador sí se procesa",
       "evidencia": "Registro de la función",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Idempotencia por identificador de evento"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar dos veces el mismo evento de laboratorio.",
-        "Esperado: el segundo no repite el efecto."
+        "Enviar dos veces el mismo evento de laboratorio, y después uno con otro identificador.",
+        "Esperado: el segundo no repite el efecto; el de otro identificador se procesa.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual la entrega real de la plataforma, que puede repetir eventos."
       ]
     },
     {
       "id": "V02",
       "titulo": "Ráfaga de eventos",
-      "preparacion": "Enviar más eventos que la concurrencia máxima",
-      "criterio": "Se limitan o se encolan",
+      "preparacion": "Enviar muchos eventos a la vez por encima de la concurrencia máxima y un evento cuya ejecución dura más que el tiempo máximo",
+      "criterio": "Nunca corren más ejecuciones a la vez que el máximo, el exceso se encola y no se pierde, y la ejecución que supera el tiempo se corta",
       "evidencia": "Registro de la plataforma",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Límites de tiempo y concurrencia"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Enviar una ráfaga de eventos de laboratorio por encima de la concurrencia máxima.",
-        "Esperado: se limita o se encola."
+        "Enviar un evento cuya ejecución dure más que el tiempo máximo.",
+        "Esperado: se limita o se encola y la ejecución larga se corta.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual la plataforma real y su comportamiento al saturarse."
       ]
     },
     {
       "id": "V03",
       "titulo": "Recurso ajeno",
-      "preparacion": "Intentar con la función un recurso no asignado",
-      "criterio": "Se rechaza",
+      "preparacion": "Con la identidad de cada función, acceder a un recurso propio y a uno asignado a otra función, y revisar que cada función tenga su rol sin comodines",
+      "criterio": "El recurso propio se atiende, el ajeno se rechaza, cada función tiene su propio rol y ningún permiso lleva comodines",
       "evidencia": "Registro del destino",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rol mínimo de la función"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Con la identidad de la función de laboratorio, acceder a un recurso no asignado.",
-        "Esperado: se rechaza."
+        "Con la identidad de la función de laboratorio, acceder a un recurso asignado y a uno no asignado.",
+        "Esperado: el asignado se atiende y el otro se rechaza.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual los roles reales de la cuenta y los registros del destino."
       ]
     },
     {
       "id": "V04",
       "titulo": "Origen no permitido",
-      "preparacion": "Publicar un evento desde un origen no permitido",
-      "criterio": "Se rechaza",
+      "preparacion": "Publicar un evento desde un origen que no está en la lista, y otro que dice ser un origen de la lista con la credencial de otro productor",
+      "criterio": "Se rechazan los dos y un evento de un origen de la lista con su credencial se acepta",
       "evidencia": "Registro del disparador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Origen del evento verificado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Publicar un evento de laboratorio desde un origen no permitido.",
-        "Esperado: se rechaza."
+        "Publicar uno que declare un origen permitido con la credencial de otro productor.",
+        "Esperado: se rechazan.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual el bus real y su autenticación de productores."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Procesar eventos con credencial, token y contenido sintéticos y revisar los registros",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido del evento",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido del evento en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual el servicio de registro real y sus filtros."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Evento malformado o demasiado grande",
+      "preparacion": "Enviar un evento sin un campo obligatorio, uno con un campo de tipo incorrecto y uno que supere el tamaño máximo",
+      "criterio": "Los tres se rechazan antes de procesarse, sin efecto en el destino, y uno válido se acepta",
+      "evidencia": "Registro del disparador",
+      "modo": "parcial",
+      "parametros": [
+        "Esquema y tamaño máximo del evento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar eventos de laboratorio malformados y uno por encima del tamaño máximo.",
+        "Esperado: se rechazan sin llegar al destino.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual el esquema real del productor y los límites de la plataforma."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Operación no permitida al origen",
+      "preparacion": "Un origen de la lista pide una operación que no figura entre las suyas",
+      "criterio": "Se rechaza sin efecto en el destino, y la operación permitida a ese origen se atiende",
+      "evidencia": "Registro de la función",
+      "modo": "parcial",
+      "parametros": [
+        "Permiso de la operación por origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar desde un origen de laboratorio permitido una operación que no tiene asignada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual la lista real de operaciones por origen."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Gasto sin tope",
+      "preparacion": "Enviar más invocaciones que el límite de gasto del laboratorio",
+      "criterio": "Al llegar al límite se genera una alerta y no se aceptan más invocaciones; sin llegar al límite se atienden",
+      "evidencia": "Alertas de la cuenta",
+      "modo": "parcial",
+      "parametros": [
+        "Límite de gasto y alerta de facturación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un presupuesto de laboratorio, enviar más invocaciones que el límite.",
+        "Esperado: alerta de facturación y rechazo al pasar el límite.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual el servicio de facturación real y sus alertas, con retraso propio."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Evento que falla siempre",
+      "preparacion": "Enviar un evento que el destino rechaza siempre",
+      "criterio": "Se reintenta como máximo el tope, el evento termina en la cola de fallidos y no se pierde ni se reintenta sin fin",
+      "evidencia": "Registro de la función y contenido de la cola",
+      "modo": "parcial",
+      "parametros": [
+        "Reintentos máximos y cola de fallidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un evento de laboratorio que el destino rechace siempre.",
+        "Esperado: reintentos acotados y el evento queda en la cola de fallidos.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual los reintentos reales de la plataforma."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Cola de fallidos expuesta",
+      "preparacion": "Leer la cola de fallidos con la identidad de operaciones, con la de la función y con la de un productor, y avanzar el reloj más que la retención",
+      "criterio": "Solo operaciones la lee, el contenido sensible no se guarda en claro y lo que supera la retención se borra",
+      "evidencia": "Permisos de la cola y muestra del contenido",
+      "modo": "parcial",
+      "parametros": [
+        "Cola de fallidos protegida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con identidades de laboratorio, intentar leer la cola de fallidos.",
+        "Esperado: solo operaciones; el contenido sensible está cifrado y vence.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual la cola real, su cifrado y su política de retención."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta que revela el motivo",
+      "preparacion": "Provocar un fallo de esquema, de origen, de operación y de tamaño y comparar las respuestas al productor con el registro",
+      "criterio": "Las cuatro respuestas tienen la misma forma y no nombran campos, orígenes ni reglas; el motivo detallado solo está en el registro",
+      "evidencia": "Respuestas y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta genérica al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar fallos de laboratorio y comparar la respuesta con el registro.",
+        "Esperado: respuesta genérica; detalle solo en el registro.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual las respuestas reales de la plataforma y de las bibliotecas del productor."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Credencial vencida",
+      "preparacion": "Obtener la credencial del rol, usarla dentro de su vigencia y usarla después de que caduque",
+      "criterio": "Dentro de la vigencia el destino la acepta y después la rechaza; cada ejecución recibe una credencial nueva",
+      "evidencia": "Registro del destino",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia de la credencial del rol"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un rol de laboratorio, usar la credencial antes y después de su vigencia.",
+        "Esperado: la vencida se rechaza.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual el emisor real de credenciales y su vigencia efectiva."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Cambio de rol por quien no es de plataforma",
+      "preparacion": "Intentar cambiar el rol, los límites y los orígenes con la identidad de plataforma, con la de quien mantiene la función y con la propia función",
+      "criterio": "Solo la plataforma lo logra; quien mantiene la función y la función se rechazan",
+      "evidencia": "Registro de la plataforma",
+      "modo": "parcial",
+      "parametros": [
+        "Cambios solo por la plataforma",
+        "Rol mínimo de la función"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con identidades de laboratorio, intentar cambiar el rol de una función.",
+        "Esperado: solo plataforma; la función no se modifica a sí misma.",
+        "Parte simulada: el modelo de la plataforma del simulador en 127.0.0.1; queda manual los permisos reales de los equipos y de los roles de la cuenta."
       ]
     }
   ]

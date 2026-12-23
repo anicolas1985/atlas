@@ -7,6 +7,23 @@ iac:
   plan_apply_digest: match
   apply_identity: restricted
   policy_gate: required
+  gate_on_error: deny
+  gate_on_unknown: deny
+  plan_identity: read-only
+  plan_artifact: encrypted-restricted
+  state_lock_release: audited
+  drift_detection: after-apply-and-scheduled
+  drift_interval_hours: 24
+approval:
+  approver_differs_from_author: true
+  bound_to_plan_digest: true
+  single_use: true
+  ttl_seconds: 3600
+apply_credential:
+  issued_only_after_approval: true
+  ttl_seconds: 900
+responses:
+  to_repository: redacted
 audit:
   fields:
   - timestamp
@@ -15,6 +32,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - plan_digest
+  - approval_ref
   exclude:
   - credentials
   - tokens

@@ -10,12 +10,13 @@
       "descripcion": "Denegación de entrada por defecto",
       "ruta": "network.default_deny_ingress",
       "operador": "es_verdadero",
-      "fuente": "NIST SC-7"
+      "fuente": "SC-7(5)"
     },
     {
       "descripcion": "Denegación de salida por defecto",
       "ruta": "network.default_deny_egress",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "SC-7(5)"
     },
     {
       "descripcion": "DNS permitido de forma explícita",
@@ -39,7 +40,7 @@
       "ruta": "rbac.scope",
       "operador": "eq",
       "valor": "namespace",
-      "fuente": "NIST AC-6"
+      "fuente": "AC-6"
     },
     {
       "descripcion": "Sin comodines en verbos",
@@ -72,7 +73,8 @@
       "valor": [
         1,
         365
-      ]
+      ],
+      "fuente": "AC-6(7)"
     },
     {
       "descripcion": "Auditoría de la API activada",
@@ -92,7 +94,86 @@
       "descripcion": "La auditoría no registra secretos",
       "ruta": "audit.fields",
       "operador": "no_contiene",
-      "valor": "secret_values"
+      "valor": "secret_values",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Cada namespace de carga recibe su denegación",
+      "ruta": "network.namespace_coverage",
+      "operador": "eq",
+      "valor": "all"
+    },
+    {
+      "descripcion": "Las reglas seleccionan el namespace por la etiqueta inmutable del nombre",
+      "ruta": "network.namespace_selector_label",
+      "operador": "eq",
+      "valor": "kubernetes.io/metadata.name"
+    },
+    {
+      "descripcion": "El CNI registra las conexiones descartadas",
+      "ruta": "network.log_denied_connections",
+      "operador": "es_verdadero",
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "Solo la administración de plataforma cambia políticas y roles",
+      "ruta": "rbac.policy_admin_roles",
+      "operador": "eq",
+      "valor": "platform_only",
+      "fuente": "AC-6(1)"
+    },
+    {
+      "descripcion": "Sin escalate, bind ni impersonate fuera de la plataforma",
+      "ruta": "rbac.escalation_verbs",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Los roles de namespace no hacen patch de namespaces",
+      "ruta": "rbac.namespace_patch_by_namespace_roles",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Los roles de carga no listan ni observan Secrets",
+      "ruta": "rbac.secrets_list_watch",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Sin enlaces a system:unauthenticated",
+      "ruta": "rbac.unauthenticated_bindings",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Sin miembros en system:masters",
+      "ruta": "rbac.system_masters_members",
+      "operador": "eq",
+      "valor": 0
+    },
+    {
+      "descripcion": "Los Secrets se auditan solo con metadatos",
+      "ruta": "audit.secrets_level",
+      "operador": "eq",
+      "valor": "Metadata",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "La auditoría incluye los campos mínimos de un registro",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "user",
+        "namespace",
+        "verb",
+        "resource",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

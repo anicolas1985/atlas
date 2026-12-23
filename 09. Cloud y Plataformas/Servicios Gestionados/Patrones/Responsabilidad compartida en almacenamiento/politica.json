@@ -4,7 +4,8 @@
       "descripcion": "Acceso público bloqueado",
       "ruta": "access.public_access",
       "operador": "eq",
-      "valor": "blocked"
+      "valor": "blocked",
+      "fuente": "NIST CM-6"
     },
     {
       "descripcion": "Bloqueo público a nivel de cuenta",
@@ -79,6 +80,70 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "object_contents"
+    },
+    {
+      "descripcion": "Credenciales temporales",
+      "ruta": "access.credentials",
+      "operador": "eq",
+      "valor": "temporary",
+      "fuente": "NIST IA-5"
+    },
+    {
+      "descripcion": "Clave separada del acceso a datos",
+      "ruta": "encryption.key_admin_separate_from_data_access",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5"
+    },
+    {
+      "descripcion": "Cambio con aprobación",
+      "ruta": "change.approval",
+      "operador": "es_verdadero",
+      "fuente": "NIST CM-3"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "change.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5"
+    },
+    {
+      "descripcion": "Excepción con vencimiento acotado",
+      "ruta": "exceptions.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "Excepción con responsable",
+      "ruta": "exceptions.owner_required",
+      "operador": "es_verdadero",
+      "fuente": "NIST CM-6"
+    },
+    {
+      "descripcion": "Excepción de alcance de un bucket",
+      "ruta": "exceptions.scope_limit",
+      "operador": "eq",
+      "valor": "single-bucket"
+    },
+    {
+      "descripcion": "Excepción aprobada por otra persona",
+      "ruta": "exceptions.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5"
+    },
+    {
+      "descripcion": "Registro de solo adición",
+      "ruta": "audit.protection",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "NIST AU-9"
+    },
+    {
+      "descripcion": "Alerta si se desactiva el registro",
+      "ruta": "audit.alert_on_disable",
+      "operador": "es_verdadero"
     }
   ]
 }

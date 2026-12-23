@@ -9,6 +9,9 @@ network:
   allow_dns_egress: true
   allow_rules: explicit_named
   cross_namespace_default: deny
+  namespace_coverage: all
+  namespace_selector_label: kubernetes.io/metadata.name
+  log_denied_connections: true
 rbac:
   scope: namespace
   wildcard_verbs: false
@@ -16,8 +19,15 @@ rbac:
   cluster_admin_for_workloads: false
   default_service_account_automount: false
   bindings_review_days: 90
+  policy_admin_roles: platform_only
+  escalation_verbs: false
+  namespace_patch_by_namespace_roles: false
+  secrets_list_watch: false
+  unauthenticated_bindings: false
+  system_masters_members: 0
 audit:
   api_audit_enabled: true
+  secrets_level: Metadata
   fields:
   - timestamp
   - request_id

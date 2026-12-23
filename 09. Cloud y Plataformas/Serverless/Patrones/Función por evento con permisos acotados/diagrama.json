@@ -6,12 +6,20 @@
   "etapas": [
     {
       "nombre": "1 · Verificar el origen",
-      "pregunta": "¿Quién emitió el evento?",
-      "si_falla": "eventos falsos.",
+      "pregunta": "¿Quién emitió el evento y qué puede pedir?",
+      "si_falla": "eventos falsos y operaciones ajenas.",
       "controles": [
         {
           "nombre": "Origen del evento verificado",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Permiso de la operación por origen",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Esquema y tamaño máximo del evento",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
@@ -28,23 +36,54 @@
     },
     {
       "nombre": "3 · Acotar",
-      "pregunta": "¿Cuánto puede consumir?",
+      "pregunta": "¿Cuánto puede consumir y gastar?",
       "si_falla": "agotamiento y costo.",
       "controles": [
         {
           "nombre": "Límites de tiempo y concurrencia",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Límite de gasto y alerta de facturación",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "4 · Permisos",
-      "pregunta": "¿Qué puede tocar?",
+      "pregunta": "¿Qué puede tocar y por cuánto tiempo?",
       "si_falla": "poder excesivo.",
       "controles": [
         {
           "nombre": "Rol mínimo de la función",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Vigencia de la credencial del rol",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Cambios solo por la plataforma",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Fallar y registrar",
+      "pregunta": "¿Qué queda de lo que falla?",
+      "si_falla": "pérdidas, fugas y falta de rastro.",
+      "controles": [
+        {
+          "nombre": "Reintentos máximos y cola de fallidos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Cola de fallidos protegida",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta genérica al origen",
+          "enlace": "Validacion.md#v11"
         },
         {
           "nombre": "Datos excluidos del registro",
@@ -58,12 +97,20 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Eventos de un origen no autorizado",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Eventos de un origen no autorizado o suplantado",
+          "enlace": "Validacion.md#v04"
         },
         {
           "nombre": "Eventos duplicados que repiten una operación",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Eventos malformados o enormes",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Un origen legítimo pide una operación que no le corresponde",
+          "enlace": "Validacion.md#v07"
         },
         {
           "nombre": "La función con permisos amplios accede a todo",
@@ -72,6 +119,34 @@
         {
           "nombre": "Una ráfaga agota los recursos o genera costos",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Gasto sin tope",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Eventos fallidos reintentados sin fin o perdidos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La cola de fallidos expone datos sensibles",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "La respuesta revela el motivo del rechazo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Credencial del rol de larga vigencia",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "La función o su mantenedor amplía su propio rol",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "El registro guarda credenciales o contenido del evento",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
@@ -83,10 +158,6 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "OWASP API Security Top 10 2023 · API4",
-          "enlace": "README.md#estándares-y-fundamentos-técnicos"
-        },
-        {
           "nombre": "NIST SP 800-53 Rev.5 · SC-5",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
@@ -95,11 +166,51 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-28",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP API Security Top 10 2023 · API4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP Logging Cheat Sheet",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP Secrets Management Cheat Sheet",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

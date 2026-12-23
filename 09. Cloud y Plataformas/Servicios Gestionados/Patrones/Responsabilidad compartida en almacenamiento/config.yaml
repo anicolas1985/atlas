@@ -8,16 +8,28 @@ access:
   least_privilege: true
   wildcard_principals: false
   require_tls: true
+  credentials: temporary
 encryption:
   at_rest: true
   key_management: managed_key
   key_rotation_days: 365
+  key_admin_separate_from_data_access: true
 durability:
   versioning: true
   retention_days: 90
   purge_requires_approval: true
+change:
+  approval: true
+  approver_must_differ: true
+exceptions:
+  max_days: 30
+  owner_required: true
+  scope_limit: single-bucket
+  approver_must_differ: true
 audit:
   log_data_events: true
+  protection: append-only
+  alert_on_disable: true
   fields:
   - timestamp
   - request_id

@@ -10,16 +10,51 @@
       ],
       "pruebas": [
         {
-          "nombre": "Estado cifrado y bloqueado",
-          "enlace": "Validacion.md#v01"
-        },
-        {
           "nombre": "Aplicación del mismo plan",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Plan con política de exposición",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Identidad de planificación de solo lectura",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Plan guardado como artefacto sensible",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Gate que falla cerrado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Detección de drift tras aplicar",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Salida del plan al repositorio redactada",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Estado remoto",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Estado cifrado y bloqueado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Liberación del bloqueo auditada",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -39,6 +74,25 @@
       ]
     },
     {
+      "nombre": "Revisión del plan",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aprobador distinto del autor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aprobación ligada al plan y de un solo uso",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
       "nombre": "Registro protegido",
       "artefactos": [
         {
@@ -50,6 +104,29 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Identidad de aplicación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Credencial de aplicación solo tras aprobación",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Credencial de aplicación de corta duración",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -58,17 +135,22 @@
     {
       "nombre": "Estado cifrado y bloqueado",
       "valor": "cifrado y con bloqueo",
-      "componente": "Runner de plan y gate",
+      "componente": "Estado remoto",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-28: Protection of Information at Rest",
+          "clausula": "SC-28: proteger la confidencialidad y la integridad de la información en reposo que defina la organización. Cobertura parcial: no habla de archivos de estado de IaC ni de bloqueo; que el estado cuente como información a proteger es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema según las políticas de control de acceso aplicables (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Secretos: deben cifrarse con estándares aceptados mientras están en reposo en un sistema de archivos, una bóveda o un almacén similar, y no deben quedar en claro ni impresos ni registrados por su uso en el pipeline. Cobertura parcial: no habla de archivos de estado ni de bloqueo (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -85,19 +167,19 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración, aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, implementar los cambios aprobados y conservar el registro de las decisiones. Cobertura parcial: no habla de planes ni de digest; que se aplique exactamente lo aprobado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-5: Access Restrictions for Change",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "solo se aplica el plan cuyo digest fue aprobado",
+      "recomendado": "solo se aplica el plan cuyo digest fue aprobado; el digest del plan guardado se recalcula al aplicar",
       "riesgo_laxo": "Se aplica algo distinto de lo revisado.",
       "riesgo_estricto": "Cambios menores obligan a repetir la revisión."
     },
@@ -108,13 +190,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no dice qué funciones separar en un pipeline de IaC; separar plan, aprobación y aplicación es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Mínimo privilegio: las identidades del pipeline reciben solo los permisos mínimos para su tarea y se debería adoptar una mentalidad de denegar por defecto; las credenciales de un servicio de nube solo pueden hacer las operaciones sobre los recursos que la tarea requiere, y el reparto de credenciales debería reducirse al mínimo y no darse entre pipelines de sensibilidad o valor distinto. Cobertura parcial: no distingue la identidad de plan de la de aplicación (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -131,13 +218,28 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6: establecer y documentar parámetros de configuración en el modo más restrictivo compatible con los requisitos operativos, implementarlos, aprobar las desviaciones y vigilar y controlar los cambios de esos parámetros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "CM-4: analizar los cambios del sistema para determinar su impacto en seguridad y privacidad antes de implementarlos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: exigir al desarrollador, en todas las etapas posteriores al diseño, un plan de evaluación continua de controles, pruebas con evidencia de su ejecución y la corrección de las fallas. Cobertura parcial: habla del desarrollador del sistema, no de evaluar un plan de infraestructura antes de aplicarlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Escaneo: incorporar al pipeline herramientas de análisis, entre ellas el escaneo de vulnerabilidades de IaC. Cobertura parcial: no fija reglas de exposición (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "Open Policy Agent · Terraform",
+          "clausula": "OPA permite escribir políticas que comprueban los cambios que Terraform va a hacer antes de hacerlos, sobre el plan en JSON; la página advierte que ciertos valores (los que se conocen solo al aplicar, los bloques dinámicos y los resultados de funciones) pueden no estar en el plan y que hay que confirmar que la información necesaria esté en el JSON antes de escribir la política. Cobertura parcial: ejemplifica reglas de radio de impacto y de seguridad, no de exposición pública; las reglas de exposición son criterio del patrón (contrastada con el texto de la página leído el 2026-12-23)",
+          "enlace": "https://www.openpolicyagent.org/docs/terraform"
         }
       ],
       "caracter": "advisory",
@@ -154,8 +256,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Visibilidad: decidir con cuidado qué contenido se registra y no registrar nunca contraseñas en claro, tokens de autenticación, claves de API ni secretos similares (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -164,6 +271,274 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Identidad de planificación de solo lectura",
+      "valor": "solo lectura",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Mínimo privilegio: las identidades del pipeline reciben solo los permisos mínimos para su tarea y se debería adoptar una mentalidad de denegar por defecto; las credenciales de un servicio de nube solo pueden hacer las operaciones sobre los recursos que la tarea requiere, y el reparto de credenciales debería reducirse al mínimo y no darse entre pipelines de sensibilidad o valor distinto. Cobertura parcial: no distingue la identidad de plan de la de aplicación (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el job que calcula el plan, que ejecuta código de una solicitud de cambio, usa una identidad que solo lee y no puede crear, modificar ni borrar",
+      "riesgo_laxo": "Una solicitud de cambio maliciosa ejecuta código con permisos de escritura antes de cualquier revisión.",
+      "riesgo_estricto": "Algunos recursos exigen permisos de lectura amplios para planificar; hay que mantenerlos por servicio y un plan puede fallar si falta alguno."
+    },
+    {
+      "nombre": "Plan guardado como artefacto sensible",
+      "valor": "cifrado y con acceso restringido",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: proteger la confidencialidad y la integridad de la información en reposo que defina la organización. Cobertura parcial: no habla de archivos de estado de IaC ni de bloqueo; que el estado cuente como información a proteger es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5(7): asegurar que no haya autenticadores estáticos sin cifrar embebidos en aplicaciones ni en otras formas de almacenamiento estático. Cobertura parcial: no menciona planes de IaC; tratar el plan guardado como almacenamiento estático que puede contener secretos es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Secretos fuera de los artefactos: deben quitarse de artefactos como imágenes de contenedor y binarios compilados. Cobertura parcial: no menciona planes de IaC (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el plan guardado se cifra, solo lo leen el revisor y el runner de aplicación, y lo que ve el repositorio es un resumen",
+      "riesgo_laxo": "Cualquiera con acceso al artefacto del pipeline lee los valores sensibles que el plan contiene en claro.",
+      "riesgo_estricto": "Menos personas pueden leer el plan completo; se compensa con un resumen sin valores sensibles para la revisión."
+    },
+    {
+      "nombre": "Aprobador distinto del autor",
+      "valor": "otra persona",
+      "componente": "Revisión del plan",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no dice qué funciones separar en un pipeline de IaC; separar plan, aprobación y aplicación es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración, aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, implementar los cambios aprobados y conservar el registro de las decisiones. Cobertura parcial: no habla de planes ni de digest; que se aplique exactamente lo aprobado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Revisión: exigir que las solicitudes de cambio se revisen antes de fusionarse sin que ese paso se pueda omitir, y exigir aprobación manual y revisión antes de desplegar a producción. Cobertura parcial: no dice que quien aprueba sea distinto del autor ni cómo se liga la aprobación a un plan (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "quien aprueba el plan no es quien propuso el cambio",
+      "riesgo_laxo": "El autor aprueba su propio cambio y nadie lo revisa de forma independiente.",
+      "riesgo_estricto": "Un equipo pequeño sin segundo revisor retrasa los cambios urgentes; se prevé un revisor de guardia, no una excepción silenciosa."
+    },
+    {
+      "nombre": "Aprobación ligada al plan y de un solo uso",
+      "valor": "digest, un uso y 3600 s (laboratorio)",
+      "componente": "Revisión del plan",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos sujetos a control de configuración, aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, implementar los cambios aprobados y conservar el registro de las decisiones. Cobertura parcial: no habla de planes ni de digest; que se aplique exactamente lo aprobado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la aprobación guarda el digest del plan revisado, sirve para una sola aplicación y vence",
+      "riesgo_laxo": "Una aprobación se reutiliza para otro plan o después de que la infraestructura cambió.",
+      "riesgo_estricto": "Un vencimiento corto obliga a repetir la aprobación si la ventana de cambio se retrasa."
+    },
+    {
+      "nombre": "Gate que falla cerrado",
+      "valor": "denegar",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: establecer y documentar parámetros de configuración en el modo más restrictivo compatible con los requisitos operativos, implementarlos, aprobar las desviaciones y vigilar y controlar los cambios de esos parámetros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Policy Agent · Terraform",
+          "clausula": "OPA permite escribir políticas que comprueban los cambios que Terraform va a hacer antes de hacerlos, sobre el plan en JSON; la página advierte que ciertos valores (los que se conocen solo al aplicar, los bloques dinámicos y los resultados de funciones) pueden no estar en el plan y que hay que confirmar que la información necesaria esté en el JSON antes de escribir la política. Cobertura parcial: no dice qué hacer con esos valores; denegar es criterio del patrón (contrastada con el texto de la página leído el 2026-12-23)",
+          "enlace": "https://www.openpolicyagent.org/docs/terraform"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Mínimo privilegio: las identidades del pipeline reciben solo los permisos mínimos para su tarea y se debería adoptar una mentalidad de denegar por defecto; las credenciales de un servicio de nube solo pueden hacer las operaciones sobre los recursos que la tarea requiere, y el reparto de credenciales debería reducirse al mínimo y no darse entre pipelines de sensibilidad o valor distinto. Cobertura parcial: no distingue la identidad de plan de la de aplicación (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "si la política no responde, o si un atributo de exposición es desconocido al planificar, el plan no pasa solo",
+      "riesgo_laxo": "Una política caída o un valor que se conoce solo al aplicar deja pasar un plan sin evaluar.",
+      "riesgo_estricto": "Los valores desconocidos al planificar son frecuentes y generan trabajo de revisión manual."
+    },
+    {
+      "nombre": "Credencial de aplicación solo tras aprobación",
+      "valor": "tras la aprobación",
+      "componente": "Identidad de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no dice qué funciones separar en un pipeline de IaC; separar plan, aprobación y aplicación es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Credenciales de despliegue: separar el permiso de intercambiar un token del permiso de acceder a secretos concretos, y limitar las cuentas del pipeline a los secretos o destinos de despliegue de la etapa activa. Cobertura parcial: no menciona una aprobación humana previa; exigirla es criterio del patrón (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "la credencial de aplicación solo se emite cuando existe una aprobación válida para ese plan; el job de plan no puede pedirla",
+      "riesgo_laxo": "El código de una solicitud de cambio obtiene la credencial de aplicación sin que nadie haya revisado el plan.",
+      "riesgo_estricto": "Una caída del emisor o del sistema de aprobación detiene las aplicaciones, incluso las urgentes."
+    },
+    {
+      "nombre": "Credencial de aplicación de corta duración",
+      "valor": "900 s (laboratorio)",
+      "componente": "Identidad de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores, con procedimientos para revocarlos y para cambiarlos o refrescarlos con la periodicidad que defina la organización o cuando ocurran los eventos que esta defina. Cobertura parcial: no fija una duración; 900 s es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Credenciales efímeras: preferir credenciales dinámicas con vigencia corta a las de despliegue de larga vida; detener un runner no revoca lo ya emitido, que vence por su TTL. Cobertura parcial: no fija una duración (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "la credencial de aplicación vence en minutos y cubre solo ese cambio",
+      "riesgo_laxo": "Una credencial de larga vida que se filtra permite aplicar cambios mucho después.",
+      "riesgo_estricto": "Una aplicación larga puede superar la vigencia y fallar a medias; hay que renovarla o dividir el cambio."
+    },
+    {
+      "nombre": "Liberación del bloqueo auditada",
+      "valor": "auditada",
+      "componente": "Estado remoto",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5(1): hacer cumplir las restricciones de acceso con los mecanismos que defina la organización y generar automáticamente registros de auditoría de las acciones de cumplimiento. Cobertura parcial: habla de restricciones de acceso para cambios, no de liberar el bloqueo de un estado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "solo quien tiene el bloqueo, o una persona con ticket y registro, lo libera",
+      "riesgo_laxo": "Una liberación forzada permite dos escrituras simultáneas del estado y deja sin rastro quién lo hizo.",
+      "riesgo_estricto": "Un bloqueo atascado retrasa los cambios hasta que alguien con autoridad lo libere."
+    },
+    {
+      "nombre": "Detección de drift tras aplicar",
+      "valor": "tras cada aplicación y cada 24 h (laboratorio)",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3(7): revisar los cambios del sistema con la periodicidad o ante las circunstancias que defina la organización para determinar si ocurrieron cambios no autorizados. Cobertura parcial: no fija la periodicidad; 24 h es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: establecer y documentar parámetros de configuración en el modo más restrictivo compatible con los requisitos operativos, implementarlos, aprobar las desviaciones y vigilar y controlar los cambios de esos parámetros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "tras aplicar y de forma periódica se compara el estado real con lo declarado y se alerta de las diferencias",
+      "riesgo_laxo": "Un cambio manual fuera del flujo pasa inadvertido y el siguiente plan lo deshace o lo oculta.",
+      "riesgo_estricto": "Comparar con mucha frecuencia consume cuota de la API del proveedor y produce alertas por cambios legítimos de plataforma."
+    },
+    {
+      "nombre": "Salida del plan al repositorio redactada",
+      "valor": "resumen sin valores sensibles",
+      "componente": "Runner de plan y gate",
+      "fundamento": [
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Secretos en la salida: no deben imprimirse en la consola ni registrarse ni quedar en el historial de comandos (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP CI/CD Security Cheat Sheet",
+          "clausula": "Visibilidad: decidir con cuidado qué contenido se registra y no registrar nunca contraseñas en claro, tokens de autenticación, claves de API ni secretos similares (contrastada con el texto de la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el repositorio recibe recursos y acciones, la regla que bloqueó el plan y el correlation_id; no los valores sensibles del plan",
+      "riesgo_laxo": "El comentario de la solicitud de cambio muestra secretos a quien puede leerla.",
+      "riesgo_estricto": "Quien propone el cambio ve menos detalle; se compensa con el resumen de recursos y la regla que lo bloqueó."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona, o un proceso que actúa en su nombre, realizó las acciones que defina la organización. Cobertura parcial: no define campos; que el evento enlace el digest del plan y la aprobación es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "cada decisión deja timestamp, correlation_id, subject_ref, decision, reason_code, policy_version, plan_digest y approval_ref",
+      "riesgo_laxo": "No se puede reconstruir qué plan se aprobó, quién lo aprobó y cuál fue la decisión.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar datos sensibles; los ocho son referencias, no contenido."
     }
   ]
 }

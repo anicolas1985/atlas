@@ -1,54 +1,109 @@
 {
   "historia": {
     "problema": "Un servidor web comprometido, ubicado en una máquina virtual, puede alcanzar la consola de administración porque está en la misma red. Con una credencial débil, el atacante toma el hipervisor y todas las máquinas del clúster.",
-    "idea": "La administración usa una red de gestión separada, protegida por un firewall de zona. La consola autentica y evalúa permisos por rol; los cambios sensibles exigen una segunda aprobación. Las máquinas invitadas no tienen ruta al plano de gestión, y el hipervisor registra cada acción."
+    "idea": "La administración usa una red de gestión separada, protegida por un firewall que admite solo el host de salto. El administrador entra con una cuenta nominal y un segundo factor reciente, y si el control falla, se deniega. La consola evalúa permisos por rol y por objeto; los cambios sensibles exigen la aprobación de otra persona. Las máquinas invitadas no tienen ruta ni canal de intercambio hacia la gestión, y cada decisión deja un evento sin credenciales."
   },
   "etapas": [
     {
       "nombre": "1 · Separar la red",
-      "pregunta": "¿Desde dónde se administra?",
-      "si_falla": "consola expuesta.",
+      "pregunta": "¿Desde dónde y por qué canal se administra?",
+      "si_falla": "consola expuesta o sesión legible.",
       "controles": [
         {
           "nombre": "Red de gestión separada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Orígenes permitidos hacia la gestión",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Canal de administración cifrado",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
-      "nombre": "2 · Limitar al administrador",
-      "pregunta": "¿Qué puede hacer?",
-      "si_falla": "poder excesivo.",
+      "nombre": "2 · Autenticar al administrador",
+      "pregunta": "¿Quién es y qué pasa si el control falla?",
+      "si_falla": "credencial robada, cuenta compartida o acceso abierto por una falla.",
+      "controles": [
+        {
+          "nombre": "Cuentas administrativas individuales",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Autenticación multifactor en el acceso administrativo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Vigencia de la autenticación multifactor",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Fallo cerrado del control de gestión",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Limitar al administrador",
+      "pregunta": "¿Qué puede hacer y por qué vía?",
+      "si_falla": "poder excesivo o vía que salta los controles.",
       "controles": [
         {
           "nombre": "Permisos mínimos por rol",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Permisos por objeto con denegación explícita",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Administración solo por la consola central",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "nombre": "3 · Aislar los invitados",
+      "nombre": "4 · Aislar los invitados",
       "pregunta": "¿Pueden llegar a la gestión?",
       "si_falla": "escape a la gestión.",
       "controles": [
         {
           "nombre": "Gestión directa desde invitados denegada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Servicios de intercambio entre invitado y anfitrión deshabilitados",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "nombre": "4 · Revisar lo sensible",
-      "pregunta": "¿Lo aprobó otra persona?",
-      "si_falla": "cambios unilaterales.",
+      "nombre": "5 · Revisar y registrar lo sensible",
+      "pregunta": "¿Lo aprobó otra persona y quedó evidencia?",
+      "si_falla": "cambios unilaterales o sin rastro.",
       "controles": [
         {
           "nombre": "Doble aprobación en cambios sensibles",
           "enlace": "Validacion.md#v04"
         },
         {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -71,15 +126,51 @@
         },
         {
           "nombre": "No se sabe quién hizo un cambio sensible",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Un cambio global o destructivo lo ejecuta una sola persona",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Un equipo de la red de gestión distinto del host de salto llega a la consola",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "La sesión de administración viaja sin cifrar",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una credencial robada abre una sesión sin segundo factor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El MFA o el firewall fallan y el acceso se concede",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Un administrador opera una VM sensible por heredar el permiso del grupo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una cuenta local del hipervisor salta la consola",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Un invitado usa el portapapeles o los archivos compartidos para llegar al anfitrión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-125 y 800-125A con el texto del PDF)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -87,7 +178,19 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-17(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-17(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -95,11 +198,51 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-24",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SC-39",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-125 · Guía de seguridad para tecnologías de virtualización completa",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-125A Rev. 1 · Recomendaciones para plataformas de hipervisor",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -6,6 +6,27 @@ policy:
   mode: enforce-in-lab
   default: deny-for-this-rule
   tests: required
+  tests_must_cover:
+  - allow
+  - deny
+  input_source: admission-request
+  version_source: engine
+  missing_parameter: deny
+  change:
+    approval: true
+    approver_must_differ: true
+  bundle:
+    signature: required
+engine:
+  auth: token
+  transport: tls-verify-server
+exceptions:
+  max_days: 30
+  owner_required: true
+  scope_limit: single-resource-or-namespace
+  approver_must_differ: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +35,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - rule_id
+  protection: append-only
   exclude:
   - credentials
   - tokens

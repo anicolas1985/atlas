@@ -18,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Disparador y función<br/>origen, esquema, idempotencia"
+          "nombre": "🛡 Disparador y función<br/>origen, esquema, idempotencia"
         },
         {
           "id": "ROL",
@@ -38,13 +38,25 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Servicio de destino<br/>autoriza el rol de la función",
+          "nombre": "⚙ Servicio de destino<br/>autoriza el rol de la función",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Plano de administración",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "PLA",
+          "nombre": "🧑‍💻 Administrador de plataforma<br/>roles, límites y orígenes",
+          "forma": "actor"
         }
       ]
     }
@@ -57,14 +69,23 @@
       "etiqueta": "evento",
       "vista": "eve",
       "interfaz": "Evento JSON por un bus autenticado",
-      "campos": "event_id, source, type, resource_id",
+      "campos": "event_id, source, type, resource_id, action",
       "clasificacion": "🔒 interno",
-      "validacion": "El disparador comprueba el origen; la función valida esquema, duplicados y permiso de la operación.",
+      "validacion": "El disparador comprueba el origen y su autenticación; la función valida esquema y tamaño, duplicados y que ese origen pueda pedir esa operación.",
       "stride": [
         {
           "categoria": "S",
-          "amenaza": "Eventos de un origen no autorizado",
-          "mitigacion": "Validar el origen del evento",
+          "amenaza": "Un tercero publica eventos haciéndose pasar por un origen autorizado, o un origen que no está en la lista activa la función",
+          "mitigacion": "Lista explícita de orígenes y autenticación del productor en el disparador",
+          "parametros": [
+            "Origen del evento verificado"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Eventos duplicados que repiten una operación (la entrega puede repetirse)",
+          "mitigacion": "Idempotencia por identificador de evento",
           "parametros": [
             "Idempotencia por identificador de evento"
           ],
@@ -72,12 +93,21 @@
         },
         {
           "categoria": "T",
-          "amenaza": "Eventos duplicados que repiten una operación",
-          "mitigacion": "Idempotencia por identificador",
+          "amenaza": "Un evento malformado o enorme llega a la lógica de la función y se procesa a medias o consume recursos",
+          "mitigacion": "Validar esquema y tamaño máximo antes de procesar y rechazar lo que no encaja",
           "parametros": [
-            "Idempotencia por identificador de evento"
+            "Esquema y tamaño máximo del evento"
           ],
-          "caso": "V01"
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un origen legítimo pide una operación que no le corresponde (por ejemplo, escribir cuando solo debía leer)",
+          "mitigacion": "La función autoriza cada operación según el origen del evento",
+          "parametros": [
+            "Permiso de la operación por origen"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -90,8 +120,28 @@
       "vista": "eje",
       "interfaz": "Credencial corta",
       "campos": "rol, vigencia",
-      "validacion": "El rol solo permite lo necesario",
+      "validacion": "El rol solo permite lo necesario y la credencial caduca",
       "clasificacion": "🔒 confidencial",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una credencial de larga vigencia que se filtra permite actuar con el rol mucho después de la invocación",
+          "mitigacion": "Credencial de vigencia corta que se renueva en cada ejecución",
+          "parametros": [
+            "Vigencia de la credencial del rol"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La credencial del rol se copia al registro, a la cola de fallidos o a la respuesta",
+          "mitigacion": "Excluir credenciales y tokens del registro",
+          "parametros": [
+            "Datos excluidos del registro"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -108,7 +158,7 @@
         {
           "categoria": "E",
           "amenaza": "La función con permisos amplios accede a todo",
-          "mitigacion": "Rol mínimo por función",
+          "mitigacion": "Rol mínimo por función, sin comodines",
           "parametros": [
             "Rol mínimo de la función"
           ],
@@ -122,6 +172,15 @@
             "Límites de tiempo y concurrencia"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una ráfaga o un bucle de eventos genera un gasto sin tope en la cuenta o en servicios de terceros",
+          "mitigacion": "Límite de gasto, o alerta de facturación cuando no se pueda fijar",
+          "parametros": [
+            "Límite de gasto y alerta de facturación"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -134,9 +193,29 @@
       "vista": "des",
       "interfaz": "Cola de reintentos",
       "campos": "evento, error",
-      "validacion": "Nada se pierde en silencio",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "validacion": "Nada se pierde en silencio y los reintentos tienen tope",
+      "clasificacion": "🔒 confidencial",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un evento que falla siempre se reintenta sin fin o se pierde sin dejar rastro",
+          "mitigacion": "Reintentos con tope y cola de fallidos para lo que sigue fallando",
+          "parametros": [
+            "Reintentos máximos y cola de fallidos"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La cola de fallidos guarda el evento y el error con datos sensibles y los puede leer cualquiera con acceso a la plataforma",
+          "mitigacion": "Acceso solo de operaciones, cifrado en reposo y retención limitada",
+          "parametros": [
+            "Cola de fallidos protegida"
+          ],
+          "caso": "V10"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -151,12 +230,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué falló la validación (campos, orígenes permitidos, detalle del error)",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta genérica al origen"
           ],
-          "caso": "V05"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -184,8 +263,8 @@
         },
         {
           "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "amenaza": "El registro guarda credenciales, tokens o el contenido del evento",
+          "mitigacion": "Excluir credenciales, tokens y contenido del evento",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -193,6 +272,39 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "PLA",
+      "a": "B",
+      "etiqueta": "cambiar rol, límites y orígenes permitidos",
+      "vista": "adm",
+      "interfaz": "Petición administrativa a la plataforma",
+      "campos": "identidad, acción, función, rol o límite",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Solo la administración de plataforma cambia el rol, los límites y los orígenes de una función; la función no modifica su propio rol.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Quien despliega o mantiene la función amplía su rol, sube sus límites o agrega orígenes sin revisión",
+          "mitigacion": "Solo la administración de plataforma cambia roles, límites y orígenes",
+          "parametros": [
+            "Cambios solo por la plataforma"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La función, con su propio rol, modifica su rol y se da más permisos",
+          "mitigacion": "El rol de la función no incluye permisos para modificar roles",
+          "parametros": [
+            "Cambios solo por la plataforma",
+            "Rol mínimo de la función"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
@@ -204,12 +316,17 @@
     {
       "id": "eje",
       "titulo": "2. La función corre con permisos acotados",
-      "texto": "Con un rol propio limitado a lo necesario y tiempo y memoria acotados."
+      "texto": "Con un rol propio limitado a lo necesario, credencial corta y tiempo y memoria acotados."
     },
     {
       "id": "des",
       "titulo": "3. El resultado llega al destino",
       "texto": "La función actúa sobre el destino; los eventos fallidos van a una cola para revisar."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Administración: quién cambia los permisos",
+      "texto": "La administración de plataforma cambia el rol, los límites y los orígenes; nadie más."
     }
   ]
 }

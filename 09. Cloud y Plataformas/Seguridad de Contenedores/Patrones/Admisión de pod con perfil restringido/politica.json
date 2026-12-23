@@ -35,6 +35,89 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Nivel por defecto del controlador",
+      "ruta": "containers.default_enforce",
+      "operador": "eq",
+      "valor": "restricted",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Modo enforce activo",
+      "ruta": "containers.modes",
+      "operador": "contiene_todos",
+      "valor": [
+        "enforce"
+      ]
+    },
+    {
+      "descripcion": "Avisos y auditoría activos",
+      "ruta": "containers.modes",
+      "operador": "contiene_todos",
+      "valor": [
+        "warn",
+        "audit"
+      ]
+    },
+    {
+      "descripcion": "Avisos y auditoría al nivel restringido",
+      "ruta": "containers.warn_audit_level",
+      "operador": "eq",
+      "valor": "restricted"
+    },
+    {
+      "descripcion": "Las cuentas de controladores no se exentan",
+      "ruta": "containers.exempt_controller_accounts",
+      "operador": "eq",
+      "valor": false
+    },
+    {
+      "descripcion": "Solo la plataforma cambia las etiquetas de namespace",
+      "ruta": "containers.label_admin_roles",
+      "operador": "eq",
+      "valor": "platform_only",
+      "fuente": "CM-5"
+    },
+    {
+      "descripcion": "Vencimiento máximo de las exenciones",
+      "ruta": "containers.exception_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "La respuesta al origen solo lleva el código de motivo",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Se vigilan las métricas de errores y de exenciones",
+      "ruta": "monitoring.metrics",
+      "operador": "contiene_todos",
+      "valor": [
+        "pod_security_errors_total",
+        "pod_security_exemptions_total"
+      ]
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos de un registro",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "namespace",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

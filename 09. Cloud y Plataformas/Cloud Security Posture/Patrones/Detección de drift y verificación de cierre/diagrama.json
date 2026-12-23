@@ -6,45 +6,100 @@
   "etapas": [
     {
       "nombre": "1 · Cubrir",
-      "pregunta": "¿Qué cuentas se evalúan?",
-      "si_falla": "puntos ciegos.",
+      "pregunta": "¿Qué cuentas se evalúan y quién reporta?",
+      "si_falla": "puntos ciegos o reportes falsos.",
       "controles": [
         {
           "nombre": "Alcance de todas las cuentas autorizadas",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Fuente de inventario autenticada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Credencial del evaluador de solo lectura",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
       "nombre": "2 · No asumir",
-      "pregunta": "¿Qué pasa si faltan datos?",
-      "si_falla": "ausencia leída como éxito.",
+      "pregunta": "¿Qué pasa si faltan datos o son viejos?",
+      "si_falla": "ausencia o antigüedad leídas como éxito.",
       "controles": [
         {
           "nombre": "Dato faltante tratado como desconocido",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Antigüedad máxima del reporte",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
       "nombre": "3 · Cerrar de verdad",
-      "pregunta": "¿Se volvió a comprobar?",
-      "si_falla": "cierres falsos.",
+      "pregunta": "¿Se volvió a comprobar y quién lo corrige?",
+      "si_falla": "cierres falsos, hallazgos sin dueño o expuestos.",
       "controles": [
         {
           "nombre": "Reevaluación obligatoria para cerrar",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Frecuencia de evaluación continua",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Dueño y plazo de remediación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Hallazgos visibles solo al dueño",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
       "nombre": "4 · Registrar",
-      "pregunta": "¿Quién corrigió qué?",
-      "si_falla": "sin trazabilidad.",
+      "pregunta": "¿Quién decidió qué y sigue funcionando el evaluador?",
+      "si_falla": "sin trazabilidad ni aviso de que el evaluador se detuvo.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Latido de la evaluación",
+          "enlace": "Validacion.md#v14"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Quién cambia las reglas",
+      "pregunta": "¿Quién cambia la línea base y las excepciones?",
+      "si_falla": "el drift se vuelve conforme por decreto.",
+      "controles": [
+        {
+          "nombre": "Cambios de la línea base controlados",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Excepción con responsable y vencimiento",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aprobación independiente de excepciones",
+          "enlace": "Validacion.md#v09"
         }
       ]
     }
@@ -68,11 +123,35 @@
         {
           "nombre": "El recurso vuelve a la configuración insegura",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un reporte viejo o falso oculta el estado real",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El evaluador comprometido modifica recursos",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El evaluador se detiene y nadie lo nota",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Una excepción permanente o autoaprobada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La línea base se relaja sin revisión",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "La lista de hallazgos abiertos queda expuesta",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · CA-7",
@@ -88,6 +167,58 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

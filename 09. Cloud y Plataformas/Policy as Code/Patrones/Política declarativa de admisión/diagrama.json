@@ -1,50 +1,94 @@
 {
   "historia": {
-    "problema": "Una regla dice «los almacenamientos no deben ser públicos», pero solo está en un documento. Un cambio de laboratorio la incumple y se despliega porque nadie lo revisa. Al implementarla como código, una regla mal escrita deja pasar casi todo y nadie lo nota porque no tiene pruebas.",
-    "idea": "La regla se expresa como política versionada y con pruebas. El punto de aplicación consulta al motor para cada cambio: si la regla deniega, bloquea y registra con una correlación. Si el motor no responde, el comportamiento es explícito (fallar cerrado para esta regla)."
+    "problema": "Una regla dice «los almacenamientos no deben ser públicos», pero solo está en un documento. Un cambio de laboratorio la incumple y se despliega porque nadie lo revisa. Al implementarla como código surgen otros fallos: una regla mal escrita deja pasar casi todo y nadie lo nota porque no tiene pruebas, un solicitante declara datos que la regla toma como ciertos, un paquete alterado se activa, o una excepción sin vencimiento exime a un equipo para siempre.",
+    "idea": "La regla se expresa como política versionada, firmada y con pruebas que permiten y que deniegan. El motor evalúa el objeto real de la solicitud, autentica a quien lo consulta y fija él mismo la versión que decide. El punto de aplicación consulta al motor para cada cambio: si la regla deniega, bloquea y registra con una correlación; si el motor no responde o falta un parámetro, esa regla deniega. Un cambio de la política o una excepción necesita la aprobación de otra persona, y la excepción tiene responsable, alcance y vencimiento. El registro es de solo adición y no guarda credenciales ni tokens."
   },
   "etapas": [
     {
       "nombre": "1 · Escribir la regla",
-      "pregunta": "¿Qué se prohíbe?",
-      "si_falla": "reglas sin dueño.",
+      "pregunta": "¿Qué se prohíbe y cómo se prueba?",
+      "si_falla": "reglas sin dueño ni pruebas.",
       "controles": [
         {
           "nombre": "Pruebas de política obligatorias",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aprobación del cambio de la política por otra persona",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Firma verificada del paquete de política",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "2 · Imponer",
-      "pregunta": "¿Se aplica en admisión?",
-      "si_falla": "reglas que no bloquean.",
+      "pregunta": "¿Se aplica en admisión sobre el objeto real?",
+      "si_falla": "reglas que no bloquean o que evalúan lo que dice el solicitante.",
       "controles": [
         {
           "nombre": "Modo de aplicación en laboratorio",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Canal autenticado con el motor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "TLS con verificación del servidor",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Objeto evaluado tomado de la solicitud",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Acción si falta el parámetro de la política",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
       "nombre": "3 · Fallar con criterio",
-      "pregunta": "¿Qué pasa si el motor cae?",
-      "si_falla": "admisión abierta por falla.",
+      "pregunta": "¿Qué pasa si el motor cae o hay una excepción?",
+      "si_falla": "admisión abierta por falla o por una exención permanente.",
       "controles": [
         {
           "nombre": "Denegación por defecto para esta regla",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Excepción con alcance, responsable y vencimiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobación de excepciones por otra persona",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué regla decidió?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "4 · Responder y registrar",
+      "pregunta": "¿Qué regla decidió y qué ve el origen?",
+      "si_falla": "sin trazabilidad, con detalle de más o con un registro alterable.",
       "controles": [
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Versión de política y regla en cada decisión",
+          "enlace": "Validacion.md#v07"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro de solo adición",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -66,14 +110,38 @@
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "No se sabe qué versión de la política decidió",
-          "enlace": "Validacion.md#v03"
+          "nombre": "No se sabe qué versión de la política ni qué regla decidió",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Se activa una versión o un paquete de política no aprobado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La regla evalúa lo que declara el solicitante",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Una excepción sin vencimiento exime para siempre",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; Kubernetes y Open Policy Agent leídos en sus hosts registrados)",
       "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · CM-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -83,11 +151,39 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-14",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SA-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "nombre": "NIST SP 800-53 Rev.5 · SC-24",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -4,8 +4,7 @@
       "descripcion": "Idempotencia por identificador de evento",
       "ruta": "serverless.idempotency",
       "operador": "eq",
-      "valor": "event-id",
-      "fuente": "SI-10"
+      "valor": "event-id"
     },
     {
       "descripcion": "Límites de tiempo y concurrencia",
@@ -13,9 +12,9 @@
       "operador": "entre",
       "valor": [
         1,
-        1000
+        20
       ],
-      "fuente": "API4"
+      "fuente": "SC-5"
     },
     {
       "descripcion": "Rol mínimo de la función",
@@ -29,7 +28,7 @@
       "ruta": "serverless.event_source",
       "operador": "eq",
       "valor": "allowlist",
-      "fuente": "IA-3"
+      "fuente": "IA-9"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -45,6 +44,149 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Tiempo máximo de ejecución acotado",
+      "ruta": "serverless.lab_timeout_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ],
+      "fuente": "SC-5"
+    },
+    {
+      "descripcion": "Un rol propio por función",
+      "ruta": "serverless.role_per_function",
+      "operador": "es_verdadero",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Sin comodines en el rol",
+      "ruta": "serverless.role_wildcards",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El productor del evento se autentica",
+      "ruta": "serverless.event_source_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-9"
+    },
+    {
+      "descripcion": "Esquema de evento estricto",
+      "ruta": "serverless.event_schema",
+      "operador": "eq",
+      "valor": "strict",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Tamaño máximo del evento definido",
+      "ruta": "serverless.lab_max_event_bytes",
+      "operador": "entre",
+      "valor": [
+        1,
+        1048576
+      ],
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Cada origen tiene sus operaciones permitidas",
+      "ruta": "serverless.operation_authorization",
+      "operador": "eq",
+      "valor": "per_source",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Límite de gasto con alerta",
+      "ruta": "serverless.spend_control",
+      "operador": "eq",
+      "valor": "limit_and_alert"
+    },
+    {
+      "descripcion": "Límite de gasto definido",
+      "ruta": "serverless.lab_spend_limit_units",
+      "operador": "entre",
+      "valor": [
+        1,
+        100
+      ]
+    },
+    {
+      "descripcion": "Reintentos con tope",
+      "ruta": "serverless.lab_max_retries",
+      "operador": "entre",
+      "valor": [
+        0,
+        10
+      ]
+    },
+    {
+      "descripcion": "Cola de fallidos activada",
+      "ruta": "serverless.dead_letter_queue",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "La cola de fallidos la lee solo operaciones",
+      "ruta": "serverless.dlq_readers",
+      "operador": "eq",
+      "valor": "operations_only",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "La cola de fallidos está cifrada",
+      "ruta": "serverless.dlq_encrypted",
+      "operador": "es_verdadero",
+      "fuente": "SC-28"
+    },
+    {
+      "descripcion": "Retención limitada de la cola de fallidos",
+      "ruta": "serverless.lab_dlq_retention_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ]
+    },
+    {
+      "descripcion": "Respuesta genérica al origen",
+      "ruta": "serverless.generic_error_to_producer",
+      "operador": "es_verdadero",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Credencial del rol de vigencia corta",
+      "ruta": "serverless.lab_credential_ttl_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ],
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Solo la plataforma cambia roles, límites y orígenes",
+      "ruta": "serverless.config_change_roles",
+      "operador": "eq",
+      "valor": "platform_only",
+      "fuente": "CM-5"
+    },
+    {
+      "descripcion": "La función no modifica su propio rol",
+      "ruta": "serverless.function_can_modify_own_role",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "El registro excluye el contenido del evento",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "event_payload"
+      ]
     }
   ]
 }

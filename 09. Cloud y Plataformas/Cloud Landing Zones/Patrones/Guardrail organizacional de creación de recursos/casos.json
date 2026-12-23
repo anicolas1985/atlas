@@ -5,66 +5,234 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Acción denegada",
-      "preparacion": "Intentar en una cuenta de laboratorio una acción que la política deniega",
-      "criterio": "Falla aunque IAM la permita",
+      "titulo": "Acción denegada aunque IAM la permita",
+      "preparacion": "Con un rol cuyo permiso individual permite la acción (incluido el usuario raíz de la cuenta), intentarla en dos cuentas miembro de laboratorio cuya unidad la política deniega",
+      "criterio": "Se rechaza en las dos cuentas aunque el permiso individual la permita; el rechazo queda en el registro",
       "evidencia": "Registro de auditoría",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance de la política en las cuentas miembro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Con un rol que permite la acción, intentarla en la cuenta de laboratorio denegada por la política.",
-        "Esperado: falla."
+        "Con un rol que permite la acción, intentarla en cada cuenta miembro de laboratorio denegada por la política.",
+        "Repetir con el usuario raíz de una cuenta miembro de laboratorio.",
+        "Esperado: falla en todos los casos.",
+        "Parte simulada: la evaluación del simulador (permiso individual contra límite de la unidad); queda manual: la política y las cuentas reales de la organización y su registro de auditoría."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Región prohibida",
-      "preparacion": "Crear un recurso en una región prohibida",
-      "criterio": "Se rechaza",
+      "titulo": "Región prohibida y operación legítima",
+      "preparacion": "Crear un recurso en una región prohibida y uno equivalente en una región permitida",
+      "criterio": "El de la región prohibida se rechaza; el de la región permitida se admite",
       "evidencia": "Registro de auditoría",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegaciones explícitas contextuales"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar crear un recurso de laboratorio en una región prohibida.",
-        "Esperado: se rechaza."
+        "Repetir en una región permitida.",
+        "Esperado: solo el segundo se admite.",
+        "Parte simulada: la decisión por región y servicio del simulador; queda manual: la sintaxis real de la condición de región y los servicios globales que no dependen de ella."
       ]
     },
     {
       "id": "V03",
       "titulo": "Cuenta de administración",
-      "preparacion": "Revisar el uso de la cuenta de administración",
-      "criterio": "Uso mínimo y protegido",
+      "preparacion": "Intentar crear un recurso de carga de trabajo en la cuenta de administración y ejecutar una tarea de la organización desde ella",
+      "criterio": "La carga de trabajo se rechaza por el control propio de esa cuenta; la tarea de la organización se admite",
       "evidencia": "Registro de acceso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cuenta de administración no cubierta"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar los usos de la cuenta de administración de laboratorio.",
-        "Esperado: uso mínimo y con controles propios."
+        "Intentar alojar un recurso de laboratorio en ella.",
+        "Esperado: uso mínimo, con controles propios y sin cargas de trabajo.",
+        "Parte simulada: la decisión del simulador; queda manual: los controles reales de esa cuenta (acceso, MFA, revisión) y su registro de acceso."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar en la solicitud una credencial y un token sintéticos y revisar los eventos resultantes",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Cambio de la política sin aprobación",
+      "preparacion": "Intentar desasociar la política sin aprobación y con la aprobación de otra persona",
+      "criterio": "Sin aprobación no se aplica; con la aprobación de otra persona se aplica y el evento nombra a ambos",
+      "evidencia": "Registro de la organización",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de la política con aprobación y registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar desasociar la política de laboratorio sin aprobación.",
+        "Repetir con la aprobación de otra persona.",
+        "Esperado: solo el segundo se aplica y queda registrado.",
+        "Parte simulada: el flujo de aprobación del simulador; queda manual: el flujo real de cambios de la organización."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Política a la raíz sin prueba previa",
+      "preparacion": "Intentar asociar una política nueva a la raíz sin haberla probado y asociarla antes a la unidad de prueba",
+      "criterio": "A la raíz sin prueba se rechaza; a la unidad de prueba se admite, y tras la prueba se admite en la raíz",
+      "evidencia": "Registro de la organización",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de la política probado en una unidad primero"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar asociar una política de laboratorio a la raíz sin prueba.",
+        "Asociarla a la unidad de prueba, comprobar que las cuentas de laboratorio siguen operando y repetir en la raíz.",
+        "Esperado: el primer intento se rechaza; el último se admite.",
+        "Parte simulada: la secuencia de pasos del simulador; queda manual: el efecto real sobre las cuentas y servicios de la unidad de prueba."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Entidades no alcanzadas",
+      "preparacion": "Ejecutar una acción con un rol vinculado a servicio y con un principal de fuera de la organización, y revisar su decisión",
+      "criterio": "Ambas se admiten con el motivo «no cubierta, documentada» y con su control compensatorio listado; una entidad sin listar da una alerta",
+      "evidencia": "Registro de auditoría",
+      "modo": "parcial",
+      "parametros": [
+        "Entidades que la política no alcanza, documentadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la lista de entidades no alcanzadas del patrón.",
+        "Comprobar que cada una tiene un control compensatorio nombrado.",
+        "Esperado: ninguna acción de una entidad no alcanzada queda sin documentar.",
+        "Parte simulada: solo comprueba que la lista documentada de config.yaml (guardrail.uncovered_documented) incluya las tres entidades y que una entidad sin listar alerte; compara la configuración con sí misma y no aporta evidencia propia. Queda manual todo lo demás: las excepciones reales de la plataforma y si el listado sigue vigente."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Rechazo real tras un cambio",
+      "preparacion": "Desasociar la política en una cuenta de laboratorio (deriva) y ejecutar la prueba de rechazo periódica",
+      "criterio": "La prueba detecta que la acción de laboratorio ya no se rechaza y genera una alerta; con la política asociada, no alerta",
+      "evidencia": "Resultado de la prueba y alerta",
+      "modo": "parcial",
+      "parametros": [
+        "Verificación periódica del rechazo real"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la política asociada, ejecutar la acción de laboratorio que debe denegarse.",
+        "Desasociar la política en una cuenta de laboratorio y repetir.",
+        "Esperado: la segunda ejecución alerta.",
+        "Parte simulada: la desasociación de la política y la detección de la deriva por la prueba de rechazo; la periodicidad es solo el valor guardrail.rejection_check de config.yaml y no se prueba. Queda manual: la periodicidad real y la integración con el monitoreo."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Excepción sin vencimiento o con alcance amplio",
+      "preparacion": "Pedir una excepción sin responsable, otra de 365 días, otra sobre toda la organización, y una válida (14 días, una cuenta, con responsable)",
+      "criterio": "Las tres primeras se rechazan; la válida se admite y deja de aplicar al vencer",
+      "evidencia": "Registro de la organización",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción con alcance, responsable y vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir las cuatro excepciones de laboratorio.",
+        "Avanzar el reloj de laboratorio hasta pasado el vencimiento de la válida.",
+        "Esperado: solo la válida se admite y después vuelve a denegarse la acción.",
+        "Parte simulada: las reglas de alcance, responsable y plazo del simulador y su reloj sintético; queda manual: el mecanismo real de excepciones y el vencimiento en la plataforma."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Autoaprobación",
+      "preparacion": "Pedir una excepción y aprobarla con la misma sesión, y con la de otra persona",
+      "criterio": "La autoaprobación se rechaza; la de otra persona se admite",
+      "evidencia": "Registro de la organización",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio y aprobarla con el mismo usuario.",
+        "Repetir con otro usuario.",
+        "Esperado: solo el segundo se admite.",
+        "Parte simulada: la regla del simulador; queda manual: el flujo real de aprobación y la identidad de los aprobadores."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta mínima al origen",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el registro",
+      "criterio": "La respuesta lleva solo correlation_id, decisión y reason_code; el motivo detallado está en el registro bajo el mismo correlation_id",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en una cuenta de laboratorio.",
+        "Comparar la respuesta con el evento del registro.",
+        "Esperado: la respuesta no nombra la política ni el nivel; el evento sí.",
+        "Parte simulada: la respuesta y los eventos del simulador; queda manual: el mensaje de error real del servicio cloud."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar un rechazo y una aprobación y revisar los eventos",
+      "criterio": "Cada evento lleva los nueve campos; el rechazo muestra la acción, la cuenta y la región",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y una acción admitida en una cuenta de laboratorio.",
+        "Revisar los campos de ambos eventos.",
+        "Esperado: los nueve campos presentes en los dos.",
+        "Parte simulada: los eventos del simulador; queda manual: el servicio de auditoría real y su contenido."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Modificar o borrar el registro",
+      "preparacion": "Intentar editar y borrar un evento del registro con un administrador de la organización",
+      "criterio": "Ambos intentos se rechazan y dejan su propio evento; el evento original no cambia",
+      "evidencia": "Registro del servicio de auditoría",
+      "modo": "parcial",
+      "parametros": [
+        "Registro protegido contra modificación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar modificar y borrar un evento de laboratorio.",
+        "Esperado: ambos se rechazan y quedan registrados.",
+        "Parte simulada: la protección de solo adición del simulador; queda manual: la inmutabilidad real del servicio de auditoría y la separación de cuentas."
       ]
     }
   ]

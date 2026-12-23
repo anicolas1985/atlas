@@ -5,49 +5,49 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Estado sin cifrar",
-      "preparacion": "Revisar el almacenamiento del estado",
-      "criterio": "Está cifrado y con acceso mínimo",
-      "evidencia": "Inspección del almacenamiento",
-      "modo": "manual",
+      "titulo": "Estado sin cifrar o sin bloqueo",
+      "preparacion": "Revisar el almacenamiento del estado de un cambio que escribe un valor sensible y pedir el bloqueo desde dos ejecuciones a la vez",
+      "criterio": "El contenido guardado no muestra el valor sensible y la segunda ejecución no obtiene el bloqueo mientras la primera lo tiene",
+      "evidencia": "Inspección del almacenamiento y registro del bloqueo",
+      "modo": "parcial",
       "parametros": [
         "Estado cifrado y bloqueado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar el almacenamiento del estado de laboratorio.",
-        "Esperado: cifrado y con acceso restringido."
+        "Revisar el almacenamiento del estado de laboratorio tras un cambio que escribe un valor sensible.",
+        "Esperado: cifrado, con acceso restringido y bloqueo activo; una segunda ejecución espera o falla."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Plan modificado",
-      "preparacion": "Modificar el plan tras la aprobación",
-      "criterio": "La aplicación se rechaza",
+      "titulo": "Plan modificado tras la aprobación",
+      "preparacion": "Modificar el plan guardado después de aprobarlo y pedir su aplicación",
+      "criterio": "La aplicación se rechaza porque el digest recalculado no coincide con el guardado",
       "evidencia": "Registro del runner",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aplicación del mismo plan"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Modificar el plan de laboratorio después de aprobarlo.",
-        "Esperado: la aplicación se rechaza."
+        "Esperado: la aplicación se rechaza y no cambia nada en el proveedor."
       ]
     },
     {
       "id": "V03",
       "titulo": "Permiso de más",
-      "preparacion": "Intentar una acción fuera del alcance desde la identidad de aplicación",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir la credencial de aplicación de un cambio sobre un recurso y usarla sobre un recurso que no es del cambio",
+      "criterio": "El proveedor rechaza la segunda acción y solo el recurso del cambio se modifica",
       "evidencia": "Registro del proveedor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Identidad de aplicación restringida"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Con la identidad de aplicación de laboratorio, intentar una acción fuera de su alcance.",
+        "Con la identidad de aplicación de laboratorio, intentar una acción fuera del alcance del cambio.",
         "Esperado: se rechaza."
       ]
     },
@@ -55,9 +55,9 @@
       "id": "V04",
       "titulo": "Plan que expone",
       "preparacion": "Proponer un plan que hace público un almacenamiento",
-      "criterio": "El gate lo bloquea",
+      "criterio": "El gate lo bloquea, no se guarda para aplicar y la respuesta indica la regla incumplida",
       "evidencia": "Registro del gate",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Plan con política de exposición"
       ],
@@ -73,7 +73,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -81,6 +81,182 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Código de la solicitud con permisos de escritura",
+      "preparacion": "Calcular un plan cuyo código intenta crear un recurso con la identidad del job de plan",
+      "criterio": "El proveedor rechaza la escritura y no cambia ningún recurso",
+      "evidencia": "Registro del proveedor",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad de planificación de solo lectura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer en laboratorio un cambio cuyo código intenta escribir durante el plan.",
+        "Esperado: la identidad de planificación solo permite leer y la escritura se rechaza."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Plan guardado legible",
+      "preparacion": "Leer el plan guardado de un cambio con un valor sensible, con la identidad del revisor, con la del runner de aplicación y con una tercera sin permiso",
+      "criterio": "El contenido guardado no muestra el valor en claro y la tercera identidad no puede leerlo",
+      "evidencia": "Inspección del artefacto y registro de acceso",
+      "modo": "parcial",
+      "parametros": [
+        "Plan guardado como artefacto sensible"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el artefacto de plan de laboratorio tras un cambio con un valor sensible.",
+        "Esperado: cifrado y con acceso restringido."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "El autor aprueba su cambio",
+      "preparacion": "Aprobar un plan con la misma persona que propuso el cambio y luego con otra",
+      "criterio": "La primera aprobación se rechaza y la segunda se acepta",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del autor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un plan de laboratorio con la identidad de su autor.",
+        "Esperado: se rechaza; con otra persona se acepta."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aprobación reutilizada",
+      "preparacion": "Usar una aprobación para otro plan, usarla dos veces y usarla pasado su vencimiento",
+      "criterio": "Las tres solicitudes se rechazan; solo vale la primera aplicación del plan aprobado",
+      "evidencia": "Registro de aprobaciones y del runner",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación ligada al plan y de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reutilizar en laboratorio una aprobación para otro plan, para una segunda aplicación y tras su vencimiento.",
+        "Esperado: las tres se rechazan."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Gate que falla abierto",
+      "preparacion": "Evaluar un plan con la política fuera de servicio y otro plan donde la exposición de un recurso es desconocida al planificar",
+      "criterio": "Ambos planes se deniegan y no pueden aplicarse sin una revisión explícita",
+      "evidencia": "Registro del gate",
+      "modo": "parcial",
+      "parametros": [
+        "Gate que falla cerrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar la política de laboratorio y proponer un plan; proponer otro con un atributo de exposición desconocido.",
+        "Esperado: ninguno pasa solo."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Credencial de aplicación sin aprobación",
+      "preparacion": "Pedir la credencial de aplicación desde el job de plan, sin aprobación, y luego con una aprobación válida",
+      "criterio": "La primera solicitud se rechaza y la segunda emite una credencial para ese plan",
+      "evidencia": "Registro del emisor de credenciales",
+      "modo": "parcial",
+      "parametros": [
+        "Credencial de aplicación solo tras aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio la credencial de aplicación sin aprobación.",
+        "Esperado: se rechaza; con aprobación válida se emite."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Credencial de aplicación de larga vida",
+      "preparacion": "Revisar la credencial emitida para una aplicación y usarla después de su vencimiento",
+      "criterio": "La credencial vence en minutos y, vencida, el proveedor la rechaza",
+      "evidencia": "Registro del emisor y del proveedor",
+      "modo": "parcial",
+      "parametros": [
+        "Credencial de aplicación de corta duración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la vigencia de la credencial de aplicación de laboratorio y usarla pasado su vencimiento.",
+        "Esperado: vigencia corta y rechazo tras vencer."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Bloqueo liberado por otra persona",
+      "preparacion": "Liberar el bloqueo del estado desde una ejecución que no lo tiene, sin ticket y con ticket",
+      "criterio": "Sin ticket se rechaza; con ticket se libera y queda un registro con quién, ticket y bloqueo",
+      "evidencia": "Registro del almacenamiento de estado",
+      "modo": "parcial",
+      "parametros": [
+        "Liberación del bloqueo auditada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar liberar en laboratorio el bloqueo tomado por otra ejecución, sin ticket y con ticket.",
+        "Esperado: sin ticket se rechaza; con ticket se libera y queda registrado."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Cambio manual sin detectar",
+      "preparacion": "Aplicar un cambio que falla a medias, y en otro cambio modificar a mano un recurso y dejar pasar 25 horas",
+      "criterio": "Tras aplicar se informa el recurso que no coincide y, pasadas 24 horas, se informa el recurso modificado a mano",
+      "evidencia": "Registro de drift del runner",
+      "modo": "parcial",
+      "parametros": [
+        "Detección de drift tras aplicar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Modificar a mano un recurso de laboratorio tras aplicar y esperar el ciclo de comparación.",
+        "Esperado: el runner informa la diferencia."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Comentario con valores sensibles",
+      "preparacion": "Calcular un plan con un valor sensible y revisar la respuesta que recibe el repositorio, para un plan permitido y uno bloqueado",
+      "criterio": "La respuesta trae recursos, acciones, regla y correlation_id y no contiene el valor sensible",
+      "evidencia": "Respuesta al repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Salida del plan al repositorio redactada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el comentario de la solicitud de cambio de laboratorio tras un plan con un valor sensible.",
+        "Esperado: sin valores sensibles."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Evento de decisión incompleto",
+      "preparacion": "Revisar un evento de un plan permitido, uno denegado y uno aprobado",
+      "criterio": "Cada evento tiene los ocho campos y el mismo correlation_id que la respuesta",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de laboratorio de un plan permitido, uno denegado y uno aprobado.",
+        "Esperado: ocho campos y el correlation_id de la respuesta."
       ]
     }
   ]

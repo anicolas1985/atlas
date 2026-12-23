@@ -2,10 +2,30 @@ status: illustrative_not_deployed
 authority: advisory
 environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
+# Ejemplo: AWS Organizations. management_account y uncovered_documented describen
+# la semántica de las SCP de AWS (cuenta de administración, roles vinculados a servicio,
+# principales de fuera de la organización); no se leyó Azure ni GCP.
 guardrail:
   scope: member-ou
   explicit_deny: contextual
   management_account: not-covered
+  management_account_use: org-tasks-only
+  uncovered_documented:
+  - management-account
+  - service-linked-roles
+  - principals-outside-org
+  rejection_check: periodic
+  policy_change:
+    approval: true
+    test_unit_first: true
+exceptions:
+  max_days: 30
+  owner_required: true
+  scope_limit: single-account-or-ou
+approvals:
+  approver_must_differ: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +34,10 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - action
+  - account_ref
+  - region
+  protection: append-only
   exclude:
   - credentials
   - tokens

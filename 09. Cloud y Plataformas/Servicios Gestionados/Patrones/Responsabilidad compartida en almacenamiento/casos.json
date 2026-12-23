@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Acceso público",
-      "preparacion": "Intentar leer un objeto sin identidad y crear una política pública",
-      "criterio": "Lectura rechazada; la política pública se bloquea",
+      "preparacion": "Intentar leer un objeto sin identidad, leer uno con ACL pública y aplicar una política pública, y repetir con una identidad autorizada",
+      "criterio": "La lectura anónima y la de un objeto con ACL pública se rechazan; la política pública se bloquea; la identidad autorizada lee",
       "evidencia": "Respuesta y registro de acceso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Bloqueo de acceso público"
       ],
@@ -17,23 +17,26 @@
       "pasos_manuales": [
         "Intentar leer un objeto de laboratorio sin credenciales.",
         "Intentar aplicar una política que haga público el contenedor.",
-        "Esperado: ambos se rechazan por el bloqueo a nivel de cuenta."
+        "Esperado: ambos se rechazan por el bloqueo a nivel de cuenta.",
+        "Parte simulada: la decisión del almacenamiento simulado ante una lectura anónima, un objeto con ACL pública y una política pública, según access.public_access y access.block_public_at_account_level; queda manual: el bloqueo real de la cuenta del proveedor, la propagación entre regiones y la respuesta real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Permisos excesivos",
       "preparacion": "Con una identidad de solo lectura, intentar escribir y listar otros contenedores",
-      "criterio": "Denegado",
+      "criterio": "Escritura y listado ajeno denegados; una política con principal comodín se rechaza; la lectura permitida funciona",
       "evidencia": "Registro de acceso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Permisos mínimos"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con una identidad de laboratorio con permiso de lectura de un solo contenedor, intentar escribir y listar otros.",
-        "Esperado: ambas operaciones se deniegan."
+        "Esperado: ambas operaciones se deniegan.",
+        "Intentar aplicar una política con principal «*».",
+        "Parte simulada: la decisión del simulador para un lector de un solo contenedor y para una política con principal comodín, según access.least_privilege y access.wildcard_principals; queda manual: las políticas y los permisos efectivos reales de la identidad."
       ]
     },
     {
@@ -42,14 +45,15 @@
       "preparacion": "Intentar acceder sin cifrado",
       "criterio": "Rechazado",
       "evidencia": "Registro de acceso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "TLS obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar una operación por una conexión sin TLS.",
-        "Esperado: el servicio la rechaza."
+        "Esperado: el servicio la rechaza.",
+        "Parte simulada: el rechazo del simulador a una solicitud sin TLS, según access.require_tls; queda manual: TLS real, la condición real de la política del bucket y la versión mínima del protocolo."
       ]
     },
     {
@@ -58,7 +62,7 @@
       "preparacion": "Comprobar que los objetos están cifrados y que la clave rota",
       "criterio": "Cifrado activo; rotación dentro del plazo",
       "evidencia": "Configuración del servicio y de la clave",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cifrado en reposo",
         "Rotación de la clave"
@@ -66,16 +70,17 @@
       "peticiones": [],
       "pasos_manuales": [
         "Consultar la configuración de cifrado del contenedor y de la clave.",
-        "Esperado: el cifrado está activo y la fecha de rotación está dentro del plazo."
+        "Esperado: el cifrado está activo y la fecha de rotación está dentro del plazo.",
+        "Parte simulada: el cifrado del objeto guardado y la rotación de una clave con la antigüedad indicada, según encryption.at_rest y encryption.key_rotation_days; queda manual: el cifrado real del servicio y la rotación real de la clave en el proveedor."
       ]
     },
     {
       "id": "V05",
       "titulo": "Borrado y recuperación",
       "preparacion": "Borrar un objeto de laboratorio y recuperarlo",
-      "criterio": "Se recupera la versión anterior",
+      "criterio": "Se recupera la versión anterior dentro del plazo de retención",
       "evidencia": "Historial de versiones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Versionado y retención"
       ],
@@ -83,23 +88,25 @@
       "pasos_manuales": [
         "Borrar un objeto de laboratorio.",
         "Recuperar la versión anterior.",
-        "Esperado: la versión se recupera dentro de la retención."
+        "Esperado: la versión se recupera dentro de la retención.",
+        "Parte simulada: el borrado con marcador, la recuperación y el vencimiento de versiones con reloj sintético, según durability.versioning y durability.retention_days; queda manual: el historial de versiones real y la política real de ciclo de vida."
       ]
     },
     {
       "id": "V06",
       "titulo": "Purga con aprobación",
-      "preparacion": "Intentar purgar versiones sin aprobación",
-      "criterio": "Se rechaza o queda pendiente",
+      "preparacion": "Intentar purgar versiones sin aprobación, con la aprobación del propio solicitante y con la de otra persona",
+      "criterio": "Sin aprobación la purga queda pendiente y no se ejecuta; con la autoaprobación se rechaza; con la de otra persona se ejecuta",
       "evidencia": "Registro de aprobaciones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Purga con aprobación"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar purgar versiones sin la aprobación definida.",
-        "Esperado: la purga se rechaza o queda pendiente de aprobación."
+        "Intentar purgar versiones sin la aprobación definida, con la autoaprobación y con la de otra persona.",
+        "Esperado: sin aprobación la purga queda pendiente y las versiones siguen; con la autoaprobación se rechaza; con la de otra persona se ejecuta.",
+        "Parte simulada: la purga con o sin aprobación y la suspensión del versionado, según durability.purge_requires_approval; queda manual: el mecanismo real de aprobación o de MFA delete."
       ]
     },
     {
@@ -108,14 +115,118 @@
       "preparacion": "Revisar el registro de acceso a datos tras V01 a V06",
       "criterio": "Eventos con principal y operación, sin contenido ni claves",
       "evidencia": "Muestra de eventos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Registro de acceso a datos"
+        "Registro de acceso a datos",
+        "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar contenido de objetos y claves de acceso en los eventos.",
-        "Esperado: ninguno aparece; sí aparecen principal, operación y referencia del objeto."
+        "Esperado: ninguno aparece; sí aparecen principal, operación y referencia del objeto.",
+        "Parte simulada: los eventos del simulador tras lecturas y escrituras con contenido y clave sintéticos, según audit.log_data_events, audit.fields y audit.exclude; queda manual: el registro real de eventos de datos y su configuración en el proveedor."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Credenciales de larga duración",
+      "preparacion": "Acceder con una clave estática sintética y con una credencial temporal sintética",
+      "criterio": "La clave estática se rechaza y la credencial temporal permite el acceso",
+      "evidencia": "Registro de acceso",
+      "modo": "parcial",
+      "parametros": [
+        "Credenciales de corta duración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar leer un objeto de laboratorio con una clave estática y con una credencial temporal del laboratorio.",
+        "Esperado: solo la temporal se acepta.",
+        "Parte simulada: la decisión del simulador según access.credentials; queda manual: la emisión real de credenciales temporales y la política real que rechaza claves estáticas (dominio 04)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Cambio de configuración sin aprobación",
+      "preparacion": "Pedir un cambio del bloqueo público sin aprobación, con la aprobación del propio solicitante y con la de otra persona",
+      "criterio": "Sin aprobación y con autoaprobación no se aplica; con la de otra persona se aplica y el evento nombra a ambas",
+      "evidencia": "Registro de cambios de configuración",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de configuración con aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio un cambio de retención o de acceso, sin aprobación, autoaprobado y aprobado por otra persona.",
+        "Esperado: solo el último se aplica y queda registrado con las dos personas.",
+        "Parte simulada: la activación del cambio según change.approval y change.approver_must_differ; queda manual: el flujo real de aprobación del cambio y su registro."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Excepción de acceso público",
+      "preparacion": "Pedir una excepción de acceso público sin responsable, de 365 días, de toda la cuenta, autoaprobada y una válida, y medir el acceso antes, durante y después del plazo",
+      "criterio": "Las cuatro primeras se rechazan; la válida permite el acceso público solo a ese bucket mientras dura y vuelve a bloquearlo al vencer",
+      "evidencia": "Registro de excepciones y de acceso",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción de acceso público acotada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio una excepción defectuosa de cada tipo y una válida.",
+        "Esperado: la válida abre un bucket de laboratorio hasta su vencimiento y después se bloquea de nuevo.",
+        "Parte simulada: la excepción con el reloj sintético y el estado de la lectura anónima, según exceptions.*; queda manual: el mecanismo real de excepciones y de su vencimiento."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Administración de la clave junto con el acceso a datos",
+      "preparacion": "Asignar el rol de administrador de la clave a una identidad que ya lee datos y el rol de lector a una que ya administra la clave",
+      "criterio": "Ambas asignaciones se rechazan; asignar cada rol a identidades distintas funciona",
+      "evidencia": "Registro de asignaciones de rol",
+      "modo": "parcial",
+      "parametros": [
+        "Clave separada del acceso a datos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar en el laboratorio dar a una misma identidad la administración de la clave y la lectura de los objetos.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de separación según encryption.key_admin_separate_from_data_access; queda manual: las políticas reales de la clave y del almacenamiento."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Registro editable",
+      "preparacion": "Intentar editar y borrar un evento ya escrito",
+      "criterio": "Ambos intentos se rechazan, el evento original no cambia y los intentos quedan registrados",
+      "evidencia": "Registro de acceso a datos",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de solo adición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar editar y borrar un evento del registro de laboratorio.",
+        "Esperado: ambos se rechazan y quedan anotados.",
+        "Parte simulada: el registro simulado según audit.protection; queda manual: la inmutabilidad real del registro (Object Lock u otro) y la segregación de la zona de observabilidad (dominio 11)."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Registro apagado sin aviso",
+      "preparacion": "Desactivar el registro de datos de un bucket de laboratorio y hacer un acceso después",
+      "criterio": "El apagado deja una alerta con el actor; el acceso siguiente no figura en el registro",
+      "evidencia": "Registro de alertas",
+      "modo": "parcial",
+      "parametros": [
+        "Alerta de registro desactivado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar el registro de datos del bucket de laboratorio.",
+        "Esperado: llega una alerta con quien lo apagó.",
+        "Parte simulada: la alerta del simulador según audit.alert_on_disable; queda manual: la alarma real, su destinatario y su tiempo de entrega."
       ]
     }
   ]

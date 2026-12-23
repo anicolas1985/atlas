@@ -20,6 +20,45 @@
         {
           "nombre": "Origen del evento verificado",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Esquema y tamaño máximo del evento",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Permiso de la operación por origen",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Límite de gasto y alerta de facturación",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Reintentos máximos y cola de fallidos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta genérica al origen",
+          "enlace": "Validacion.md#v11"
+        }
+      ]
+    },
+    {
+      "nombre": "Rol de ejecución",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Vigencia de la credencial del rol",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Cambios solo por la plataforma",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -35,6 +74,21 @@
         {
           "nombre": "Rol mínimo de la función",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "Cola de fallidos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cola de fallidos protegida",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -62,7 +116,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10: Cobertura parcial. comprobar la validez de las entradas del sistema (sintaxis y semántica, longitud, valores aceptables); la guía no menciona los duplicados, así que identificar cada evento y no repetir su efecto es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -80,17 +134,17 @@
       "fundamento": [
         {
           "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API4:2023 Unrestricted Resource Consumption",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+          "clausula": "API4:2023 Unrestricted Resource Consumption: la API es vulnerable si falta un límite o está mal fijado, entre ellos los tiempos de ejecución y la memoria máxima asignable; para prevenirlo pide una solución que limite memoria, CPU y reinicios, y nombra el código sin servidor (por ejemplo, Lambdas); Cobertura parcial: no nombra la concurrencia, que solo cubre de forma general SC-5 y la prevención por límites de velocidad (contrastada con la fuente, leída en api-security.owasp.org el 2026-12-23)",
+          "enlace": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-5: Denial-of-service Protection",
+          "clausula": "SC-5: proteger contra los efectos de eventos de denegación de servicio o limitarlos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
       "recomendado": "tiempo y concurrencia máximos definidos desde la carga esperada",
       "riesgo_laxo": "Una ráfaga agota recursos o genera costos.",
@@ -103,30 +157,35 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: mínimo privilegio: solo los accesos autorizados que las tareas necesitan, también para los procesos que actúan por los usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada función tiene su rol con permisos solo sobre sus recursos",
+      "recomendado": "cada función tiene su propio rol, sin comodines, con permisos solo sobre sus recursos",
       "riesgo_laxo": "Una función comprometida controla toda la cuenta.",
       "riesgo_estricto": "Un rol por función añade mantenimiento."
     },
     {
       "nombre": "Origen del evento verificado",
-      "valor": "lista de orígenes",
+      "valor": "lista de orígenes y productor autenticado",
       "componente": "Disparador y función",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-3: Device Identification and Authentication",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios o aplicaciones antes de establecer comunicaciones con ellos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8: Transmission Confidentiality and Integrity",
+          "clausula": "SC-8: Cobertura parcial. proteger la confidencialidad o integridad de la información transmitida; la guía habla de canales internos y externos, no de listas de orígenes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -139,13 +198,18 @@
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido del evento",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: Cobertura parcial. el registro establece qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada; dice qué incluir, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "Data to exclude: tokens de acceso, contraseñas, claves y otros secretos, y datos personales sensibles normalmente no deben registrarse directamente, sino quitarse, enmascararse, anonimizarse con un hash o cifrarse (contrastada con la fuente, leída en cheatsheetseries.owasp.org el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -154,6 +218,164 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Esquema y tamaño máximo del evento",
+      "valor": "esquema estricto y 64 KiB (laboratorio)",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez sintáctica y semántica de las entradas, incluidos longitud, rango numérico y valores aceptables, para que coincidan con las definiciones de formato y contenido; el tamaño máximo en bytes es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el evento se valida contra un esquema cerrado y un tamaño máximo antes de procesarlo",
+      "riesgo_laxo": "Un evento malformado o enorme se procesa a medias o agota la memoria.",
+      "riesgo_estricto": "Un esquema muy cerrado rechaza eventos legítimos de productores que evolucionan."
+    },
+    {
+      "nombre": "Permiso de la operación por origen",
+      "valor": "por origen",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: Cobertura parcial. hacer cumplir las autorizaciones aprobadas para el acceso lógico; la guía lo aplica también en el nivel de aplicación y servicio, y no habla de eventos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: mínimo privilegio: solo los accesos autorizados que las tareas necesitan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada origen tiene una lista de operaciones permitidas y la función rechaza las demás",
+      "riesgo_laxo": "Un origen autenticado pide operaciones que no le tocan (escalada horizontal).",
+      "riesgo_estricto": "Mantener la lista por origen exige coordinar con cada equipo productor."
+    },
+    {
+      "nombre": "Límite de gasto y alerta de facturación",
+      "valor": "límite de gasto con alerta (50 unidades en laboratorio)",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: pide configurar límites de gasto para todos los proveedores e integraciones y, cuando no se pueda, alertas de facturación; su tercer escenario describe una factura que sube de unos 13 a unos 8 mil dólares sin alertas de consumo ni un máximo de costo (contrastada con la fuente, leída en api-security.owasp.org el 2026-12-23)",
+          "enlace": "https://api-security.owasp.org/editions/2023/en/0xa4-unrestricted-resource-consumption"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "límite de gasto en la cuenta y en los servicios de terceros, y alerta de facturación cuando el límite no se pueda fijar",
+      "riesgo_laxo": "Una ráfaga o un bucle genera una factura sin tope antes de que alguien lo note.",
+      "riesgo_estricto": "Un límite bajo corta el servicio legítimo en una temporada alta."
+    },
+    {
+      "nombre": "Reintentos máximos y cola de fallidos",
+      "valor": "3 reintentos y cola de fallidos (laboratorio)",
+      "componente": "Disparador y función",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "reintentos con tope y espera creciente, y una cola de fallidos para lo que sigue fallando, sin descartar el evento en silencio",
+      "riesgo_laxo": "Un evento que falla siempre se reintenta sin fin, repite efectos y consume capacidad.",
+      "riesgo_estricto": "Un tope bajo manda a la cola eventos que habrían funcionado con otro intento."
+    },
+    {
+      "nombre": "Cola de fallidos protegida",
+      "valor": "solo operaciones, cifrada, 14 días (laboratorio)",
+      "componente": "Cola de fallidos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-28: Cobertura parcial. proteger la confidencialidad o integridad de la información en reposo, incluidas bases de datos y almacenes; qué información y por cuánto tiempo son decisiones de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "la cola de fallidos la lee solo operaciones, está cifrada en reposo y borra lo antiguo",
+      "riesgo_laxo": "La cola acumula datos sensibles que lee cualquiera con acceso a la plataforma.",
+      "riesgo_estricto": "Menos eventos disponibles para reprocesar y más trabajo para recuperar un fallo."
+    },
+    {
+      "nombre": "Respuesta genérica al origen",
+      "valor": "mensaje genérico",
+      "componente": "Disparador y función",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que se pueda explotar, y mostrarlos solo a quien defina la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "al origen solo llegan la correlación, la decisión y un código genérico; el detalle va al registro",
+      "riesgo_laxo": "El origen aprende qué campos, orígenes o reglas existen y ajusta su ataque.",
+      "riesgo_estricto": "Quien integra tarda más en depurar; se compensa con el identificador de correlación."
+    },
+    {
+      "nombre": "Vigencia de la credencial del rol",
+      "valor": "15 minutos (laboratorio)",
+      "componente": "Rol de ejecución",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: Cobertura parcial. cambiar o refrescar los autenticadores con la periodicidad o los eventos que defina la organización y protegerlos de su divulgación; no fija una vigencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Secrets Management Cheat Sheet",
+          "clausula": "Dynamic secrets y Expiration: generar credenciales efímeras por carga con leases cortos y revocarlas cuando no se necesiten, y aplicar límites de validez explícitos; un TTL solo expira la credencial si el servicio de destino valida su vigencia (contrastada con la fuente, leída en cheatsheetseries.owasp.org el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "credencial efímera por ejecución, con una vigencia corta que el destino valida",
+      "riesgo_laxo": "Una credencial filtrada sirve durante horas o días.",
+      "riesgo_estricto": "Una vigencia muy corta falla en ejecuciones largas y aumenta las renovaciones."
+    },
+    {
+      "nombre": "Cambios solo por la plataforma",
+      "valor": "solo administración de plataforma",
+      "componente": "Rol de ejecución",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(1): autorizar el acceso a las funciones de seguridad, incluida la configuración de permisos, solo a quien defina la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "solo la administración de plataforma cambia roles, límites y orígenes; la función no puede modificar su propio rol",
+      "riesgo_laxo": "Quien despliega la función se da más permisos o agrega orígenes sin revisión.",
+      "riesgo_estricto": "Cada cambio de permisos pasa por la plataforma y tarda más."
     }
   ]
 }

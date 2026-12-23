@@ -6,10 +6,26 @@ containers:
   enforce: restricted
   version: pin-to-supported-minor
   exceptions: explicit
+  exception_max_days: 90
+  modes:
+  - enforce
+  - warn
+  - audit
+  warn_audit_level: restricted
+  default_enforce: restricted
+  exempt_controller_accounts: false
+  label_admin_roles: platform_only
+response:
+  detail: reason_code_only
+monitoring:
+  metrics:
+  - pod_security_errors_total
+  - pod_security_exemptions_total
 audit:
   fields:
   - timestamp
   - correlation_id
+  - namespace
   - subject_ref
   - decision
   - reason_code

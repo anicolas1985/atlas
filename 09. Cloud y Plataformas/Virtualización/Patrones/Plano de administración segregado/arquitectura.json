@@ -12,6 +12,10 @@
         {
           "id": "BAS",
           "nombre": "🏰 Host de salto"
+        },
+        {
+          "id": "APR",
+          "nombre": "👤 Segundo aprobador<br/>aprueba los cambios sensibles"
         }
       ]
     },
@@ -62,11 +66,31 @@
       "a": "BAS",
       "etiqueta": "conexión de administración",
       "vista": "ac",
-      "interfaz": "Acceso administrativo",
-      "campos": "identidad, destino",
-      "validacion": "Solo desde la red de gestión",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "interfaz": "Acceso administrativo por canal cifrado",
+      "campos": "identity_ref, destination, source_id",
+      "validacion": "Solo desde la red de gestión, por un canal cifrado y con una cuenta individual.",
+      "clasificacion": "🔒 confidencial",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La sesión de administración viaja sin cifrar y un tercero en la red lee credenciales o comandos",
+          "mitigacion": "Canal de administración cifrado de extremo a extremo",
+          "parametros": [
+            "Canal de administración cifrado"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Varias personas comparten una cuenta administrativa y no se sabe quién hizo cada acción",
+          "mitigacion": "Una cuenta nominal por administrador",
+          "parametros": [
+            "Cuentas administrativas individuales"
+          ],
+          "caso": "V16"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -76,10 +100,39 @@
       "vista": "ac",
       "tipo": "identidad",
       "interfaz": "Autenticación fuerte",
-      "campos": "identidad, MFA",
-      "validacion": "Sesión con MFA reciente",
-      "clasificacion": "🔒 interno",
-      "confidencial": false
+      "campos": "identity_ref, factor_ref, authenticated_at",
+      "validacion": "Sesión con MFA reciente; si el MFA no responde, el acceso se deniega.",
+      "clasificacion": "🔒 identidad",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una credencial robada o adivinada abre una sesión administrativa sin segundo factor",
+          "mitigacion": "MFA obligatorio en el acceso administrativo",
+          "parametros": [
+            "Autenticación multifactor en el acceso administrativo"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una autenticación antigua se reutiliza para abrir o mantener una sesión",
+          "mitigacion": "El segundo factor vale un plazo corto",
+          "parametros": [
+            "Vigencia de la autenticación multifactor"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El servicio de MFA no responde y el acceso se concede sin segundo factor",
+          "mitigacion": "Fallo cerrado: sin MFA no hay acceso",
+          "parametros": [
+            "Fallo cerrado del control de gestión"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -88,7 +141,7 @@
       "etiqueta": "sesión de consola",
       "vista": "ge",
       "interfaz": "Consola HTTPS desde la red de gestión",
-      "campos": "subject, operation, cluster, source_zone",
+      "campos": "subject_ref, operation, object_ref, source_zone, source_id",
       "clasificacion": "🔒 interno",
       "validacion": "El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación.",
       "stride": [
@@ -109,6 +162,33 @@
             "Permisos mínimos por rol"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un equipo de la red de gestión distinto del host de salto llega a la consola",
+          "mitigacion": "El firewall admite solo el origen autorizado y deniega el resto",
+          "parametros": [
+            "Orígenes permitidos hacia la gestión"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un administrador del hipervisor opera una VM sensible por heredar el permiso del grupo",
+          "mitigacion": "Permisos por objeto con denegación explícita",
+          "parametros": [
+            "Permisos por objeto con denegación explícita"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El firewall de gestión no carga su política y deja pasar el tráfico",
+          "mitigacion": "Fallo cerrado: sin política cargada se deniega",
+          "parametros": [
+            "Fallo cerrado del control de gestión"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -120,7 +200,7 @@
       "etiqueta": "operación en el hipervisor",
       "vista": "hip",
       "interfaz": "API del hipervisor",
-      "campos": "vm_id, operation, session_ref",
+      "campos": "vm_ref, operation, session_ref, approver_ref",
       "clasificacion": "🔒 confidencial",
       "validacion": "El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión.",
       "stride": [
@@ -134,13 +214,31 @@
           "caso": "V03"
         },
         {
+          "categoria": "E",
+          "amenaza": "Una cuenta local del hipervisor opera sin pasar por la consola y salta el rol, la aprobación y el registro",
+          "mitigacion": "Operación solo por la consola central",
+          "parametros": [
+            "Administración solo por la consola central"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un invitado comprometido usa el portapapeles o el intercambio de archivos para llegar al anfitrión",
+          "mitigacion": "Servicios de intercambio entre invitado y anfitrión deshabilitados",
+          "parametros": [
+            "Servicios de intercambio entre invitado y anfitrión deshabilitados"
+          ],
+          "caso": "V14"
+        },
+        {
           "categoria": "R",
           "amenaza": "No se sabe quién hizo un cambio sensible",
-          "mitigacion": "Registro de cada acción y doble aprobación",
+          "mitigacion": "Evento por acción con sujeto, operación, objeto y aprobador",
           "parametros": [
-            "Doble aprobación en cambios sensibles"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         }
       ],
       "confidencial": true
@@ -161,9 +259,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -176,7 +274,7 @@
       "vista": "hip",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decision, reason_code, policy_version, operation, object_ref, approver_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
@@ -185,9 +283,9 @@
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
           "mitigacion": "Evento correlacionado por decisión",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -200,6 +298,39 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobar un cambio sensible",
+      "vista": "ge",
+      "interfaz": "Aprobación en la consola, con la misma ruta de acceso y de MFA que cualquier sesión",
+      "campos": "approval_id, approver_ref, change_ref",
+      "validacion": "La consola exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos.",
+      "clasificacion": "🔒 identidad",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide un cambio sensible lo aprueba con su propia sesión",
+          "mitigacion": "El aprobador debe ser una persona distinta del solicitante",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un cambio global o destructivo lo ejecuta una sola persona",
+          "mitigacion": "Segunda aprobación antes de ejecutar",
+          "parametros": [
+            "Doble aprobación en cambios sensibles"
+          ],
+          "caso": "V04"
+        }
+      ],
+      "confidencial": true,
+      "tipo": "identidad"
     }
   ],
   "vistas": [
@@ -211,7 +342,7 @@
     {
       "id": "ge",
       "titulo": "2. La consola decide por rol",
-      "texto": "El firewall de gestión admite solo la consola y los puertos de gestión."
+      "texto": "El firewall de gestión admite solo el origen autorizado; la consola decide por rol y un cambio sensible lo aprueba otra persona."
     },
     {
       "id": "hip",

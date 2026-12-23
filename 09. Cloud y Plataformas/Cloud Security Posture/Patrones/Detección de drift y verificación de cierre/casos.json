@@ -6,65 +6,284 @@
     {
       "id": "V01",
       "titulo": "Cuenta fuera del alcance",
-      "preparacion": "Agregar una cuenta autorizada de laboratorio",
-      "criterio": "Se evalúa o se señala falta de cobertura",
+      "preparacion": "Agregar una cuenta autorizada de laboratorio que no estaba en la lista de cuentas evaluadas y ejecutar un ciclo",
+      "criterio": "La cuenta nueva se evalúa o aparece como sin cobertura; no se omite en silencio",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance de todas las cuentas autorizadas"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Agregar una cuenta de laboratorio y comprobar que se evalúa.",
-        "Esperado: se evalúa o aparece como sin cobertura."
+        "Agregar una cuenta de laboratorio a las autorizadas.",
+        "Ejecutar un ciclo de evaluación.",
+        "Esperado: la cuenta se evalúa o aparece como sin cobertura.",
+        "Parte simulada: el ciclo del simulador con la lista de cuentas; queda manual el inventario real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Fuente que deja de reportar",
-      "preparacion": "Detener el reporte de una cuenta de laboratorio",
-      "criterio": "Pasa a desconocido",
+      "preparacion": "Detener el reporte de una cuenta de laboratorio y ejecutar un ciclo",
+      "criterio": "La cuenta pasa a desconocido; no a correcta",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Dato faltante tratado como desconocido"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Detener la fuente de inventario de una cuenta de laboratorio.",
-        "Esperado: sus recursos pasan a desconocido."
+        "Ejecutar un ciclo.",
+        "Esperado: sus recursos pasan a desconocido.",
+        "Parte simulada: el estado de una cuenta sin reporte; queda manual la fuente real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Cierre sin reevaluar",
-      "preparacion": "Intentar cerrar un hallazgo sin reevaluar",
-      "criterio": "No se permite",
+      "preparacion": "Intentar cerrar un hallazgo sin lectura nueva, con una lectura anterior a la solicitud, con una lectura posterior que sigue desviada y con una lectura posterior que pasa",
+      "criterio": "Las tres primeras se rechazan y el hallazgo sigue abierto; la última lo cierra",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reevaluación obligatoria para cerrar"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar cerrar un hallazgo de laboratorio sin una nueva consulta.",
-        "Esperado: no se permite."
+        "Repetir con una lectura anterior a la solicitud y con una posterior que sigue desviada.",
+        "Repetir con una lectura posterior que confirma la corrección.",
+        "Esperado: solo la última cierra el hallazgo.",
+        "Parte simulada: la comprobación de cierre del simulador; queda manual la consulta real al inventario."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar un reporte cuyo contenido lleva una credencial sintética y un token sintético; revisar el evento",
+      "criterio": "El evento lleva identificadores, decisión y motivo; no aparecen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el filtro de exclusión del evento; queda manual el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Reporte viejo",
+      "preparacion": "Enviar un reporte con observed_at anterior a la antigüedad máxima y otro reciente",
+      "criterio": "El viejo pasa a desconocido; el reciente se evalúa",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima del reporte"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reenviar un reporte antiguo de una cuenta de laboratorio.",
+        "Esperado: el recurso queda en desconocido y no en correcto.",
+        "Parte simulada: la comparación de observed_at con el reloj del simulador; queda manual la fuente real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Emisor sin credencial válida",
+      "preparacion": "Enviar un reporte de una cuenta con una credencial ajena y otro con la credencial de esa cuenta",
+      "criterio": "El primero se rechaza con 401 y no cambia el estado; el segundo se acepta",
+      "evidencia": "Respuesta y registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Fuente de inventario autenticada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reportar una cuenta de laboratorio con la credencial de otra.",
+        "Esperado: se rechaza.",
+        "Reportar con la credencial propia.",
+        "Esperado: se acepta.",
+        "Parte simulada: la autenticación por cuenta del simulador; queda manual la identidad real del inventario."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Credencial del evaluador con escritura",
+      "preparacion": "Con la credencial del evaluador, leer la configuración y después intentar modificar un recurso",
+      "criterio": "La lectura funciona y la modificación se rechaza con 403",
+      "evidencia": "Respuesta de la API del proveedor",
+      "modo": "parcial",
+      "parametros": [
+        "Credencial del evaluador de solo lectura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la credencial del evaluador, listar recursos de laboratorio y después intentar cambiar uno.",
+        "Esperado: la lectura funciona y el cambio se rechaza.",
+        "Parte simulada: el permiso de la credencial del simulador; queda manual la política real de IAM."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Excepción permanente",
+      "preparacion": "Declarar excepciones sin responsable, sin vencimiento, con vencimiento mayor al máximo y una conforme; consultar la conforme después de vencida",
+      "criterio": "Las tres primeras se rechazan; la conforme se acepta, se considera drift tras vencer y no cuenta como drift antes",
+      "evidencia": "Registro de excepciones",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción con responsable y vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar declarar tres excepciones no conformes y una conforme.",
+        "Avanzar el reloj más allá del vencimiento y consultar.",
+        "Esperado: la vencida se evalúa como drift.",
+        "Parte simulada: el registro de excepciones y el reloj en días del simulador; queda manual el registro real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Excepción autoaprobada",
+      "preparacion": "Un solicitante declara una excepción con él mismo como aprobador y otra con un aprobador distinto",
+      "criterio": "La primera se rechaza con 403; la segunda se acepta",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación independiente de excepciones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar una excepción de laboratorio con solicitante y aprobador iguales.",
+        "Esperado: se rechaza.",
+        "Repetir con aprobador distinto.",
+        "Esperado: se acepta.",
+        "Parte simulada: la comprobación del aprobador del simulador; queda manual el flujo real de aprobación."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Línea base cambiada sin revisión",
+      "preparacion": "Proponer un cambio de la línea base sin revisor, con el autor como revisor y con un revisor distinto",
+      "criterio": "Los dos primeros se rechazan; el tercero se acepta y sube la versión",
+      "evidencia": "Registro de cambios de la línea base",
+      "modo": "parcial",
+      "parametros": [
+        "Cambios de la línea base controlados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer tres cambios a la línea base de laboratorio.",
+        "Esperado: solo el revisado por otro rol se acepta y crea una versión nueva.",
+        "Parte simulada: la revisión por otro rol del simulador; queda manual el repositorio real de la línea base."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Decisión sin evidencia",
+      "preparacion": "Evaluar una cuenta con un reporte aceptado y otro rechazado; revisar los eventos",
+      "criterio": "Cada decisión, también la que acepta, deja un evento con los ocho campos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Evaluar una cuenta con un reporte válido y otra con uno inválido.",
+        "Esperado: ambos dejan un evento con los ocho campos.",
+        "Parte simulada: los eventos del simulador; queda manual el registro real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Hallazgo sin dueño",
+      "preparacion": "Detectar una desviación en una cuenta con dueño y revisar el hallazgo",
+      "criterio": "El hallazgo lleva el dueño de la cuenta y un plazo no mayor al máximo",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Dueño y plazo de remediación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una desviación en una cuenta de laboratorio.",
+        "Esperado: el hallazgo tiene dueño y plazo.",
+        "Parte simulada: la asignación de dueño del simulador; queda manual el backlog real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Regreso a la configuración insegura",
+      "preparacion": "Cerrar un hallazgo, hacer que el recurso regrese a la configuración insegura y avanzar el reloj hasta el siguiente ciclo",
+      "criterio": "El siguiente ciclo ocurre dentro del plazo máximo, reabre el hallazgo y sube la severidad",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Frecuencia de evaluación continua"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cerrar un hallazgo de laboratorio y revertir el recurso.",
+        "Esperar al siguiente ciclo.",
+        "Esperado: el hallazgo se reabre con severidad mayor dentro del plazo.",
+        "Parte simulada: la agenda de ciclos y la reapertura del simulador; queda manual el planificador real."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evaluador detenido",
+      "preparacion": "Dejar de ejecutar ciclos y consultar el latido pasado el plazo; consultarlo también con ciclos al día",
+      "criterio": "Sin ciclo reciente se dispara la alerta dentro del plazo; con ciclos al día no",
+      "evidencia": "Alerta recibida por Operaciones de Seguridad",
+      "modo": "parcial",
+      "parametros": [
+        "Latido de la evaluación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el evaluador de laboratorio.",
+        "Esperar el plazo.",
+        "Esperado: llega una alerta.",
+        "Parte simulada: el cálculo del latido del simulador; queda manual el envío real de la alerta (dominio 11)."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Enviar un reporte rechazado y leer la respuesta y el registro",
+      "criterio": "La respuesta lleva solo correlation_id, decisión y reason_code; el detalle está en el registro con el mismo correlation_id",
+      "evidencia": "Respuesta y evento del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un reporte inválido desde una fuente de laboratorio.",
+        "Esperado: la respuesta no explica el motivo; el registro sí.",
+        "Parte simulada: la respuesta del simulador; queda manual el canal real."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Hallazgos visibles a terceros",
+      "preparacion": "Consultar los hallazgos como dueño, como seguridad y como un equipo ajeno",
+      "criterio": "El dueño ve solo los suyos, seguridad ve todos y el equipo ajeno recibe 403",
+      "evidencia": "Respuesta del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgos visibles solo al dueño"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el backlog de laboratorio con tres roles.",
+        "Esperado: el equipo ajeno no accede.",
+        "Parte simulada: la comprobación de rol del simulador; queda manual el control de acceso real del backlog."
       ]
     }
   ]
