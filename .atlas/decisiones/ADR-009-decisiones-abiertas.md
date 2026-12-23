@@ -30,6 +30,6 @@ Al preparar el programa se identificaron decisiones que corresponden al usuario 
 ## Consecuencias
 
 - Las olas que dependan de una de estas decisiones dejan el valor actual como hipótesis declarada y lo reportan.
-- Al decidir, se registra en un ADR nuevo que reemplaza a este; este se conserva con estado «Reemplazado». Por pedido expreso del orquestador, la aprobación de fuentes del 2026-12-22 se anotó directamente en este ADR y en ADR-006, sin ADR nuevo; el resto de las decisiones sigue abierto, entre ellas el uso del OWASP Cheat Sheet Series.
+- Al decidir, se registra en un ADR nuevo que reemplaza a este; este se conserva con estado «Reemplazado». Por decisión del usuario del 2026-12-22, la aprobación de fuentes se anota directamente en este ADR y en ADR-006, sin ADR nuevo, como excepción a esta regla de reemplazo; el resto de las decisiones sigue abierto, entre ellas el uso del OWASP Cheat Sheet Series.
 
 Ver también: [índice](README.md).

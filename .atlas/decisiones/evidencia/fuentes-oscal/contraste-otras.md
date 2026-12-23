@@ -27,3 +27,9 @@ Propuesto, sintético, no ejecutado. Lectura hecha el 2026-12-23 con `curl` (HTT
 ## contrato.json de Passkeys
 
 `contrato.json` citaba `https://www.w3.org/TR/webauthn-2/` con el mapeo «reference related to scenario; detailed clauses not fully reviewed». Las seis cláusulas del patrón se contrastaron con L3 (13.4.3, 13.4.9, 7.2, 6.1.1, 15.1), por eso la URL pasó a `https://www.w3.org/TR/webauthn-3/`. El texto del mapeo no cambió.
+
+## Correcciones de la segunda revisión
+
+- Se agregaron anclas verificadas en el texto leído: WebAuthn L3 `#sctn-cryptographic-challenges` (13.4.3), `#sctn-verifying-assertion` (7.2) y `#sctn-sign-counter` (6.1.1); RFC 7643/7644 con `.html#section-N`.
+- Se quitaron las comillas «…» de la frase traducida de WebAuthn 13.4.9 (el original es inglés; ahora es paráfrasis sin comillas).
+- Fecha de lectura de Passkeys y SCIM unificada en 2026-12-23.
