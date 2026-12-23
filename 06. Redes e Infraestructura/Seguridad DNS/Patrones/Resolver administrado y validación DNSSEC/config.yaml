@@ -4,9 +4,29 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 dns:
   resolver_allowlist: explicit
+  resolver_redundancy: 2
+  recursion_scope: internal-clients-only
+  client_transport: encrypted-authenticated
+  cleartext_fallback: disabled
+  egress_blocked:
+  - udp53
+  - tcp53
+  - dot853
+  - doh-known
+  - doq853
   dnssec_validation: enabled
   bogus: SERVFAIL
+  bad_cache_ttl_seconds: 30
+  trust_anchor: root
+  trust_anchor_update: automated
+  trust_anchor_holddown_days: 30
+  time_source: authenticated-primary-and-backup
   query_log: enabled
+  query_log_retention_days: 30
+  max_queries_per_client_per_minute: 50
+  max_label_length_alert: 40
+response:
+  detail: rcode_only
 audit:
   fields:
   - timestamp
@@ -15,6 +35,7 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - dnssec_status
   exclude:
   - credentials
   - tokens

@@ -6,19 +6,50 @@
   "etapas": [
     {
       "nombre": "1 · Obligar al resolver",
-      "pregunta": "¿Quién resuelve?",
-      "si_falla": "evasión de controles.",
+      "pregunta": "¿Quién resuelve y por qué canal?",
+      "si_falla": "evasión de controles o resolver suplantado.",
       "controles": [
         {
           "nombre": "Resolvers autorizados",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Bloqueo de DNS cifrado no autorizado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Transporte cifrado y autenticado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin retroceso a texto claro",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
-      "nombre": "2 · Validar",
+      "nombre": "2 · Acotar el servicio",
+      "pregunta": "¿Quién puede usar el resolver y qué pasa si falla?",
+      "si_falla": "resolver abierto, caída total o fallos amplificados.",
+      "controles": [
+        {
+          "nombre": "Recursión solo para clientes internos",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Resolvers redundantes",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "TTL de la caché de fallos",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Validar",
       "pregunta": "¿La respuesta es auténtica?",
-      "si_falla": "envenenamiento.",
+      "si_falla": "envenenamiento o validación que falla sola.",
       "controles": [
         {
           "nombre": "Validación DNSSEC",
@@ -27,28 +58,60 @@
         {
           "nombre": "Respuesta inválida como error",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Ancla de confianza y actualización automática",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Espera de aceptación de una clave nueva",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Fuente de hora autenticada",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "3 · Observar",
+      "nombre": "4 · Observar",
       "pregunta": "¿Qué se consulta?",
       "si_falla": "exfiltración invisible.",
       "controles": [
         {
           "nombre": "Registro de consultas",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Volumen de consultas por cliente",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Longitud de etiqueta para alerta",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Retención del registro de consultas",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué decisión se tomó?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Qué decisión se tomó y qué se dice al cliente?",
+      "si_falla": "sin trazabilidad o con detalle de más.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Respuesta mínima al cliente",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Campos del evento de resolución",
+          "enlace": "Validacion.md#v19"
         }
       ]
     }
@@ -62,6 +125,14 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Un cliente usa DNS cifrado hacia un proveedor público",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un servidor falso se hace pasar por el resolver",
+          "enlace": "Validacion.md#v06"
+        },
+        {
           "nombre": "Exfiltración de datos en nombres de dominio",
           "enlace": "Validacion.md#v04"
         },
@@ -72,12 +143,32 @@
         {
           "nombre": "Una respuesta inválida se entrega como si fuera buena",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Una hora falsa hace aceptar firmas vencidas",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "La rotación de la clave raíz rompe la validación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un resolver abierto se usa para amplificar ataques",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; RFC y SP 800-81r3 con su texto)",
       "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-20",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -87,7 +178,47 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-22",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-45(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-45(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-81 Rev.3 · DNS seguro (4.2 y 4.3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 4035 (DNSSEC), RFC 5011 (anclas), RFC 7858 (DoT) y RFC 8484 (DoH)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

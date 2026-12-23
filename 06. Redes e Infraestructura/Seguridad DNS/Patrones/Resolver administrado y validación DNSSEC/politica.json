@@ -5,14 +5,14 @@
       "ruta": "dns.resolver_allowlist",
       "operador": "eq",
       "valor": "explicit",
-      "fuente": "SC-20"
+      "fuente": "SC-7(5)"
     },
     {
       "descripcion": "Validación DNSSEC",
       "ruta": "dns.dnssec_validation",
       "operador": "eq",
       "valor": "enabled",
-      "fuente": "SC-20"
+      "fuente": "SC-21"
     },
     {
       "descripcion": "Respuesta inválida como error",
@@ -42,6 +42,131 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Transporte cifrado y autenticado",
+      "ruta": "dns.client_transport",
+      "operador": "eq",
+      "valor": "encrypted-authenticated",
+      "fuente": "SC-8"
+    },
+    {
+      "descripcion": "Sin retroceso a texto claro",
+      "ruta": "dns.cleartext_fallback",
+      "operador": "eq",
+      "valor": "disabled"
+    },
+    {
+      "descripcion": "Bloqueo de DNS cifrado no autorizado",
+      "ruta": "dns.egress_blocked",
+      "operador": "contiene_todos",
+      "valor": [
+        "udp53",
+        "tcp53",
+        "dot853",
+        "doh-known",
+        "doq853"
+      ],
+      "fuente": "CM-7"
+    },
+    {
+      "descripcion": "Ancla de confianza",
+      "ruta": "dns.trust_anchor",
+      "operador": "eq",
+      "valor": "root"
+    },
+    {
+      "descripcion": "Actualización automática del ancla",
+      "ruta": "dns.trust_anchor_update",
+      "operador": "eq",
+      "valor": "automated"
+    },
+    {
+      "descripcion": "Espera de aceptación de una clave nueva",
+      "ruta": "dns.trust_anchor_holddown_days",
+      "operador": "ge",
+      "valor": 30
+    },
+    {
+      "descripcion": "Fuente de hora autenticada",
+      "ruta": "dns.time_source",
+      "operador": "eq",
+      "valor": "authenticated-primary-and-backup",
+      "fuente": "SC-45"
+    },
+    {
+      "descripcion": "TTL de la caché de fallos",
+      "ruta": "dns.bad_cache_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        300
+      ]
+    },
+    {
+      "descripcion": "Volumen de consultas por cliente",
+      "ruta": "dns.max_queries_per_client_per_minute",
+      "operador": "entre",
+      "valor": [
+        1,
+        100
+      ],
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Longitud de etiqueta para alerta",
+      "ruta": "dns.max_label_length_alert",
+      "operador": "entre",
+      "valor": [
+        8,
+        40
+      ]
+    },
+    {
+      "descripcion": "Retención del registro de consultas",
+      "ruta": "dns.query_log_retention_days",
+      "operador": "entre",
+      "valor": [
+        7,
+        90
+      ],
+      "fuente": "AU-11"
+    },
+    {
+      "descripcion": "Resolvers redundantes",
+      "ruta": "dns.resolver_redundancy",
+      "operador": "ge",
+      "valor": 2,
+      "fuente": "SC-22"
+    },
+    {
+      "descripcion": "Recursión solo para clientes internos",
+      "ruta": "dns.recursion_scope",
+      "operador": "eq",
+      "valor": "internal-clients-only",
+      "fuente": "SC-22"
+    },
+    {
+      "descripcion": "Respuesta mínima al cliente",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "rcode_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva cliente, decisión, motivo, versión de política y estado DNSSEC",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "dnssec_status"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
