@@ -82,12 +82,12 @@ flowchart LR
  end
  BAS -->|"F01 · sesión de consola"| B
  B -->|"F03 · resultado"| BAS
- APR -->|"F08 · aprobar un cambio sensible"| B
+ APR -.->|"F08 · aprobar un cambio sensible 🔒"| B
  style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style GES fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 2 stroke:#0891b2,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
@@ -96,7 +96,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F01 | Host de salto → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject_ref, operation, object_ref, source_zone, source_id | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
 | F03 | Consola y firewall de gestión → Host de salto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
-| F08 | Segundo aprobador → Consola y firewall de gestión | Aprobación en la consola, con la misma ruta de acceso y de MFA que cualquier sesión | approval_id, approver_ref, change_ref | 🔒 interno | La consola exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos. |
+| F08 | Segundo aprobador → Consola y firewall de gestión | Aprobación en la consola, con la misma ruta de acceso y de MFA que cualquier sesión | approval_id, approver_ref, change_ref | 🔒 identidad | La consola exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos. |
 
 **3. Se opera el hipervisor**
 
@@ -158,7 +158,7 @@ sequenceDiagram
  Note over n_BAS,n_B: 2. La consola decide por rol
  n_BAS->>n_B: F01 · sesión de consola
  n_B->>n_BAS: F03 · resultado
- n_APR->>n_B: F08 · aprobar un cambio sensible
+ n_APR-->>n_B: F08 · aprobar un cambio sensible 🔒
  end
  rect rgb(255,244,229)
  Note over n_B,n_L: 3. Se opera el hipervisor
@@ -402,6 +402,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 **Clasificación de F05 y F06.** F05 lleva la sesión de administración, que puede incluir credenciales y comandos, y se clasifica «confidencial»; F06 lleva la referencia del factor de autenticación y se clasifica «identidad» y confidencial, igual que los flujos con credenciales o secretos de los demás patrones del dominio. Los campos del contrato son solo referencias (`identity_ref`, `factor_ref`); la clasificación sigue lo que el flujo puede transportar en la sesión real.
 
+**Clasificación de F08.** F08 lleva la identidad del aprobador y la aprobación de un cambio sensible, igual que los flujos de aprobación de Cloud Landing Zones (F07), Policy as Code (F07), Servicios Gestionados (F08) e Infrastructure as Code (F10). Se clasifica «identidad» y confidencial en los cinco patrones; antes figuraba «interno» y sin marca, y se unificó en la revisión global v1.
+
 **Filas que comparten parámetro y filas reasignadas.** F05 y F06 no tenían análisis ni razón declarada; ahora llevan filas (V07, V16 y V08 a V10). La fila de F04 «No se puede demostrar qué decisión se tomó y por qué» citaba «Datos excluidos del registro» (V05) y ahora la sostiene «Campos del evento de decisión» (V15); la de F03 citaba V05 y ahora la sostiene «Respuesta mínima al origen» (V17); la de F02 «No se sabe quién hizo un cambio sensible» citaba «Doble aprobación en cambios sensibles» (V04) y ahora la sostiene V15, porque registrar y aprobar son controles distintos. V04 pasó a F08 (junto con V12) y V05 respalda solo el contenido del registro. V10 aparece en F06 (servicio de MFA) y en F01 (política del firewall) porque es el mismo principio de fallo cerrado en dos componentes. Se agregó el flujo F08 y el nodo APR (segundo aprobador); V06 a V17 son casos nuevos. Los IDs de flujos F01 a F06, de nodos, de vistas y de V01 a V05 se conservaron.
 
 ### Flujos sin análisis STRIDE
@@ -423,7 +425,7 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F02 | Consola y firewall de gestión → Hipervisor y VM | API del hipervisor | vm_ref, operation, session_ref, approver_ref | 🔒 confidencial | El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión. |
 | F03 | Consola y firewall de gestión → Host de salto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Consola y firewall de gestión → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, subject_ref, decision, reason_code, policy_version, operation, object_ref, approver_ref | 🔒 interno | El registro valida identidad, integridad y minimización. |
-| F08 | Segundo aprobador → Consola y firewall de gestión | Aprobación en la consola, con la misma ruta de acceso y de MFA que cualquier sesión | approval_id, approver_ref, change_ref | 🔒 interno | La consola exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos. |
+| F08 | Segundo aprobador → Consola y firewall de gestión | Aprobación en la consola, con la misma ruta de acceso y de MFA que cualquier sesión | approval_id, approver_ref, change_ref | 🔒 identidad | La consola exige un aprobador distinto del solicitante, con su propia sesión, y registra a ambos. |
 <!-- /atlas:interfaces -->
 
 Ejemplo sintético (valores ficticios):
@@ -455,7 +457,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Servicios de intercambio entre invitado y anfitrión deshabilitados | `deshabilitados` | Hipervisor y VM | [NIST SP 800-125](https://csrc.nist.gov/pubs/sp/800/125/final) · Deberían deshabilitarse los servicios del hipervisor, como compartir portapapeles o archivos entre el SO invitado y el SO anfitrión, salvo que se necesiten; cada uno puede ser un vector de ataque (sección 4.1). Las herramientas de invitado pueden servir de vector y el hipervisor de tipo bare metal no las ofrece (sección 3.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json)); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-7: configurar el sistema para que provea solo las capacidades esenciales y prohibir o restringir las funciones, puertos, protocolos y servicios que se indican. Cobertura parcial: no habla de hipervisores (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V14 |
 | Doble aprobación en cambios sensibles | `requerida` | Consola y firewall de gestión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5: identificar y documentar las tareas que requieren separación de deberes y definir autorizaciones de acceso que la apoyen. Cobertura parcial: no exige una segunda aprobación; qué cambios son sensibles y cuántas aprobaciones se piden son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 | Aprobador distinto del solicitante | `obligatorio` | Consola y firewall de gestión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5: identificar y documentar las tareas que requieren separación de deberes y definir autorizaciones de acceso que la apoyen. Cobertura parcial: no dice que quien pide no pueda aprobar; es la forma habitual de aplicarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V12 |
-| Campos del evento de decisión | `9 campos, con operación, objeto y aprobador` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: que los registros establezcan qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de las personas, sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que se auditan. Cobertura parcial: qué decisiones auditar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-125](https://csrc.nist.gov/pubs/sp/800/125/final) · Se debería vigilar el hipervisor ante señales de compromiso, entre otras formas analizando sus registros de forma continua (sección 4.1). Cobertura parcial: no dice qué campos llevan los registros (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json)) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V15 |
+| Campos del evento de decisión | `9 campos, con operación, objeto y aprobador` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: que los registros establezcan qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de las personas, sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que se auditan. Cobertura parcial: qué decisiones auditar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-125](https://csrc.nist.gov/pubs/sp/800/125/final) · Se debería vigilar el hipervisor ante señales de compromiso, entre otras formas analizando sus registros de forma continua (sección 4.1). Cobertura parcial: no dice qué campos llevan los registros (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json)) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V15 |
 | Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: que los registros establezcan qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad asociada. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
 | Respuesta mínima al origen | `correlation_id, decisión y reason_code` | Consola y firewall de gestión | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información explotable, y revelarlos solo a quien se defina. Cobertura parcial: no habla de consolas de gestión ni dice cuánto detalle devuelven los productos de virtualización (no se leyó); el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V17 |
 <!-- /atlas:parametros -->
@@ -480,7 +482,7 @@ Los controles de NIST SP 800-53 se contrastaron con el texto del catálogo OSCAL
 | Servicios de intercambio entre invitado y anfitrión deshabilitados | SP 800-125 (sección 4.1) dice que deberían deshabilitarse salvo que se necesiten; CM-7 solo en parte (no habla de hipervisores) |
 | Doble aprobación en cambios sensibles | **Parcial.** AC-5 pide documentar tareas con separación de deberes; no exige una segunda aprobación. Qué cambios son sensibles es criterio |
 | Aprobador distinto del solicitante | **Parcial.** AC-5 no dice que quien pide no pueda aprobar; es la forma habitual de aplicarlo |
-| Campos del evento de decisión | AU-3 y AU-12 dicen qué debe contener un registro y que se genere; SP 800-125 pide analizar los registros del hipervisor, sin campos. Qué decisiones auditar es criterio del patrón |
+| Campos del evento de decisión | **Hipótesis (valor).** AU-3 y AU-12 dicen qué debe contener un registro y que se genere; SP 800-125 pide analizar los registros del hipervisor, sin campos. Qué decisiones auditar es criterio del patrón |
 | Datos excluidos del registro | **Parcial.** AU-3 dice qué debe contener un registro, no qué excluir |
 | Respuesta mínima al origen | **Hipótesis.** SI-11 pide mensajes sin información explotable, pero no habla de consolas de gestión; el canal de respuesta es una decisión de diseño |
 

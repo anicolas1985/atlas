@@ -118,7 +118,7 @@ flowchart LR
   L[("🗄️ Registro protegido")]
  end
  B -->|"F02 · pod admitido"| C
- B -->|"F07 · ¿solicitud exenta?"| EXC
+ B -->|"F07 · ¿solicitud exenta? 🔒"| EXC
  B -.->|"F04 · decisión y correlación"| L
  style API fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style RUN fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
@@ -170,7 +170,7 @@ sequenceDiagram
  rect rgb(255,244,229)
  Note over n_B,n_L: 3. Solo lo conforme llega al runtime
  n_B->>n_C: F02 · pod admitido
- n_B->>n_EXC: F07 · ¿solicitud exenta?
+ n_B->>n_EXC: F07 · ¿solicitud exenta? 🔒
  n_B-->>n_L: F04 · decisión y correlación
  end
 ```
@@ -390,6 +390,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 <!-- /atlas:stride -->
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Siete flujos llevan análisis STRIDE y dos se declaran «sin análisis». F01 cruza del pipeline, no confiable, al plano de control y lleva el manifiesto, que puede contener credenciales (por eso es confidencial); F02 decide qué llega al runtime; F03 devuelve la respuesta al origen no confiable; F04 lleva el evento de decisión; F07 es la consulta de exenciones, que toca identidad; F08 y F09 son cambios administrativos (etiquetas de namespace y exenciones).
+
+**Clasificación de F07 y criterio para F05 y F06.** F07 es «identidad» y confidencial, como F08 y F09: la consulta de exención lleva el usuario autenticado, y la lista de quién queda exento es el mapa de lo que el controlador no evalúa. Antes llevaba `confidencial: false` sin explicación; se alineó en la revisión global v1. F05 y F06 van «sin análisis» con este criterio: un flujo interno que solo lee configuración dentro de la zona del controlador, sin identidades ni datos sensibles, no lleva STRIDE cuando el riesgo de alterar esa configuración se analiza en el flujo administrativo que la escribe (aquí F08, para la etiqueta de namespace). Policy as Code F05 y F06 sí llevan STRIDE porque el motor carga la política y las excepciones que deciden cada admisión y ese patrón comprueba la integridad de lo cargado en el propio flujo de lectura (firma del paquete, parámetro ausente, excepción vencida); la diferencia es deliberada y es una lectura del criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md), no una regla de la fuente.
 
 **Filas que comparten parámetro y filas reasignadas.** Las filas de F01 con V06 a V10 comparten el parámetro «Perfil restringido obligatorio» con V01: son los controles que componen el nivel restricted y cada una tiene su amenaza y su caso, pero el nivel se fija con un solo valor (`containers.enforce`). La fila «Excepciones que se vuelven la norma» (V03) pasó de F02 a F09, la declaración administrativa de las exenciones; «Rechazos sin evidencia», que citaba «Excepciones explícitas» en F02, pasó a F04 con «Campos del evento de decisión» (V14), que es el parámetro que lo sostiene. La fila de F03 (V04) pasó a F04 («El registro guarda credenciales»), donde ya estaba; F03 lleva ahora «Respuesta de rechazo mínima» (V13). V04 sigue respaldando solo el contenido del registro. V05, V11, V12, V13, V14, V15, V16 y V17 son casos nuevos de amenazas que las páginas de Kubernetes describen, salvo V13, que es criterio del patrón (hipótesis declarada).
 
