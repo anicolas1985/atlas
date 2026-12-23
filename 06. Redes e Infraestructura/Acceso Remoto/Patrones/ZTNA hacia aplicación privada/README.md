@@ -524,7 +524,7 @@ python3 -m pytest pruebas/test_ztna_simulado.py -v   # offline, simulador en 127
 - **Motor de política:** su compromiso o un cambio de reglas no autorizado (SP 800-207, 5.1; OSA T-ZTA-009) queda fuera, igual que el compromiso del proveedor de identidad (OSA T-ZTA-011) y el acceso paralelo no gestionado (OSA T-ZTA-012).
 - **Dependencia de otros dominios:** el proveedor de identidad, el MFA y la revocación de cuentas (dominio 04), la postura y la gestión de dispositivos (dominio 05), el registro y la detección (dominio 11), y la disponibilidad del broker y su replicación (dominio 13) no se modelan aquí.
 - **Acceso administrativo:** el camino separado se declara y se prueba como decisión, pero su diseño (por ejemplo, intermediación y grabación) es de otro patrón.
-- **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus pruebas (V01 a V03) con otro criterio que `casos.json` y `Baseline.md` no incluye los parámetros nuevos. No se alinearon para no romper sus enlaces e IDs.
+- **`Baseline.md` y `contrato.json`:** se alinearon con `config.yaml` y `casos.json` en la ola 6; la fuente de verdad es `config.yaml`.
 - **OSA:** SP-029 se leyó en su tarjeta local; ver «Estándares y fundamentos técnicos».
 - **Las citas no tuvieron revisión independiente.**
 

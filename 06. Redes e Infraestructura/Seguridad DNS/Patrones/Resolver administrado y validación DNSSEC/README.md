@@ -590,7 +590,7 @@ python3 -m pytest pruebas/test_dns_simulado.py -v   # offline, simulador en 127.
 - **Privacidad:** el registro de consultas es un dato personal sensible y alimenta el seguimiento de personas; el patrón limita la retención y el acceso, pero no decide quién lo ve. La minimización de QNAME (SP 800-81r3, 4.2.3) no se modela.
 - **Protección del autoritativo:** la firma de zonas propias, la gestión de claves y las transferencias de zona están fuera de alcance; SC-20 solo se cita por la parte que el resolver consume.
 - **Dependencia de otros dominios:** el certificado y el nombre del resolver (dominio 07, TLS), la identidad del cliente (dominio 04), la correlación y la detección de exfiltración (dominio 11) y la hora de la organización no se modelan aquí.
-- **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus pruebas con otro criterio que `casos.json` y `Baseline.md` no incluye los parámetros nuevos. No se alinearon para no romper sus enlaces e IDs.
+- **`Baseline.md` y `contrato.json`:** se alinearon con `config.yaml` y `casos.json` en la ola 6; la fuente de verdad es `config.yaml`.
 - **OSA:** SP-016 se leyó en su tarjeta local; ver «Estándares y fundamentos técnicos».
 - **Las citas no tuvieron revisión independiente.**
 

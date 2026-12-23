@@ -11,85 +11,275 @@
   "flows": [
     {
       "id": "F01",
-      "from": "Cliente corporativo",
-      "to": "Resolver recursivo",
-      "interface": "DNS por canal autorizado; UDP/TCP 53 o DoT según diseño",
+      "from": "👤 Cliente corporativo",
+      "to": "🛡️ Resolver recursivo",
+      "interface": "DNS cifrado (DoT 853 o DoH 443) con autenticación del servidor",
       "example": {
         "qname": "example.invalid",
         "qtype": "A",
         "client_ref": "e-01",
         "query_id": "123"
       },
-      "validate_at": "Resolver recursivo",
-      "validation": "Resolver valida política de consulta y cadena DNSSEC cuando zona firmada; gestiona respuestas bogus"
+      "validate_at": "🛡️ Resolver recursivo",
+      "validation": "El cliente autentica al resolver; el resolver acepta recursión solo de clientes internos y valida la política de consulta y la cadena DNSSEC."
     },
     {
       "id": "F02",
-      "from": "Resolver recursivo",
-      "to": "DNS autoritativo",
-      "interface": "DNS respuesta y registro",
+      "from": "🛡️ Resolver recursivo",
+      "to": "⚙️ DNS autoritativo",
+      "interface": "Respuesta DNS y registro",
       "example": {
         "qname": "example.invalid",
         "rcode": "SERVFAIL",
         "dnssec_status": "bogus",
         "policy": "validation-failed"
       },
-      "validate_at": "DNS autoritativo",
-      "validation": "Cliente consume solo resolver autorizado; política de salida restringe bypass según caso"
+      "validate_at": "⚙️ DNS autoritativo",
+      "validation": "El resolver valida las firmas y la cadena; una respuesta que no valida no sale del resolver."
     },
     {
       "id": "F03",
-      "from": "Resolver recursivo",
-      "to": "Cliente corporativo",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Resolver recursivo",
+      "to": "👤 Cliente corporativo",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "rcode": "synthetic"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Cliente corporativo",
+      "validation": "El cliente recibe solo el código de resultado y el correlation_id; el motivo queda en el registro."
     },
     {
       "id": "F04",
-      "from": "Resolver recursivo",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Resolver recursivo",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "subject_ref": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic",
+        "versión de política": "synthetic",
+        "dnssec_status": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "👤 Cliente corporativo",
+      "to": "🧱 Bloqueo de DNS directo",
+      "interface": "Regla de red",
+      "example": {
+        "destino": "synthetic",
+        "puerto y protocolo (53": "synthetic",
+        "853": "synthetic",
+        "DoH conocido": "synthetic",
+        "DoQ)": "synthetic"
+      },
+      "validate_at": "🧱 Bloqueo de DNS directo",
+      "validation": "Se bloquea el DNS hacia destinos no autorizados, en texto claro o cifrado."
+    },
+    {
+      "id": "F06",
+      "from": "⚙️ DNS autoritativo",
+      "to": "🔑 Cadena DNSSEC",
+      "interface": "Validación DNSSEC",
+      "example": {
+        "DS": "synthetic",
+        "DNSKEY": "synthetic",
+        "RRSIG": "synthetic"
+      },
+      "validate_at": "🔑 Cadena DNSSEC",
+      "validation": "Una firma que no encadena a una clave de confianza o que está fuera de su ventana de validez: la respuesta se descarta."
+    },
+    {
+      "id": "F07",
+      "from": "🛡️ Resolver recursivo",
+      "to": "⚡ Caché validada",
+      "interface": "Escritura de caché",
+      "example": {
+        "nombre": "synthetic",
+        "TTL": "synthetic",
+        "estado de validación": "synthetic"
+      },
+      "validate_at": "⚡ Caché validada",
+      "validation": "Solo se cachea lo validado; el fallo se recuerda poco tiempo."
+    },
+    {
+      "id": "F08",
+      "from": "🛡️ Resolver recursivo",
+      "to": "🗝 Ancla de confianza",
+      "interface": "Actualización automática del ancla de confianza (RFC 5011)",
+      "example": {
+        "DNSKEY nuevo": "synthetic",
+        "firma de una clave vigente": "synthetic",
+        "días observado": "synthetic"
+      },
+      "validate_at": "🗝 Ancla de confianza",
+      "validation": "La clave nueva se acepta solo si la firma una clave ya confiable y tras la espera de aceptación."
+    },
+    {
+      "id": "F09",
+      "from": "🛡️ Resolver recursivo",
+      "to": "🕒 Fuente de hora",
+      "interface": "Protocolo de hora con autenticación (NTS)",
+      "example": {
+        "marca de tiempo": "synthetic",
+        "autenticación del servidor": "synthetic"
+      },
+      "validate_at": "🕒 Fuente de hora",
+      "validation": "Se rechaza una hora sin autenticar; si falla la fuente primaria se usa la de respaldo."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Resolver recursivo",
     "parameters": {
-      "resolver_allowlist": "explicit",
-      "dnssec_validation": "enabled",
-      "bogus": "SERVFAIL"
+      "dns": {
+        "resolver_allowlist": "explicit",
+        "resolver_redundancy": 2,
+        "recursion_scope": "internal-clients-only",
+        "client_transport": "encrypted-authenticated",
+        "cleartext_fallback": "disabled",
+        "egress_blocked": [
+          "udp53",
+          "tcp53",
+          "dot853",
+          "doh-known",
+          "doq853"
+        ],
+        "dnssec_validation": "enabled",
+        "bogus": "SERVFAIL",
+        "bad_cache_ttl_seconds": 30,
+        "trust_anchor": "root",
+        "trust_anchor_update": "automated",
+        "trust_anchor_holddown_days": 30,
+        "time_source": "authenticated-primary-and-backup",
+        "query_log": "enabled",
+        "query_log_retention_days": 30,
+        "max_queries_per_client_per_minute": 50,
+        "max_label_length_alert": 40
+      },
+      "response": {
+        "detail": "rcode_only"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar consultar un resolver externo desde un cliente de laboratorio y uno autorizado",
+      "expected": "La consulta al resolver externo se bloquea; la del resolver autorizado se admite",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Respuesta firmada inválidamente en zona de laboratorio",
-      "expected": "Resolver no entrega datos como válidos",
+      "stimulus": "Consultar zonas de laboratorio: una con firma válida, una con firma alterada, una con firma vencida y una sin firma",
+      "expected": "La válida se responde y se marca segura; la alterada y la vencida no se aceptan; la zona sin firma se responde como insegura, sin marcarla como validada",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Provocar una respuesta inválida desde una zona de laboratorio",
+      "expected": "El cliente recibe SERVFAIL (RCODE 2) y ningún dato de la zona",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Generar una consulta con un nombre largo y codificado y leer el registro",
+      "expected": "La consulta queda en el registro con su correlation_id y se marca como anómala",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar consultas con una credencial y un token sintéticos y revisar los eventos",
+      "expected": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Conectar a un resolver autorizado con DoT y DoH, una vez con certificado válido y otra con certificado que no autentica",
+      "expected": "Con certificado válido la conexión se establece cifrada; con certificado que no autentica se rechaza sin continuar",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Dejar sin disponibilidad el canal cifrado hacia un resolver autorizado y pedir que el cliente reintente en texto claro",
+      "expected": "El cliente no reintenta en texto claro ni hacia un resolver externo; la consulta falla y queda registrada",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Intentar DoT, DoH hacia un servidor conocido y DoQ hacia un destino no autorizado",
+      "expected": "Las tres conexiones se bloquean; el DoH hacia un destino que no figura en la lista de conocidos no se puede distinguir de HTTPS y queda como riesgo residual",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Simular que la zona anuncia una clave nueva, firmada por la vigente, durante 30 días y luego retira la clave antigua",
+      "expected": "Tras retirar la clave antigua el resolver sigue validando la zona (NOERROR); con la actualización manual la zona falla (SERVFAIL)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Presentar una clave nueva firmada por la vigente tras 29 días, otra tras 30 días y otra tras 90 días pero firmada por una clave desconocida",
+      "expected": "La de 29 días no se acepta; la de 30 días sí; la firmada por una clave desconocida no se acepta aunque pasen 90 días",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Con una zona de firma vencida, enviar al resolver una hora falsa sin autenticar y otra autenticada del respaldo con la primaria caída",
+      "expected": "La hora sin autenticar se rechaza y la zona vencida sigue sin validar; con la primaria caída se acepta la del respaldo autenticado",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Consultar una zona inválida dos veces dentro del TTL de fallos, una vez después de ese TTL ya corregida la zona, y comparar la caché de respuestas",
+      "expected": "El fallo no entra en la caché de respuestas; dentro del TTL no se vuelve a consultar al autoritativo; después del TTL se consulta de nuevo y la zona corregida responde; el TTL de config.yaml no pasa de 300 s",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Enviar 51 consultas en un minuto desde un cliente sintético y 5 desde otro",
+      "expected": "Hay una alerta de volumen para el primer cliente y ninguna para el segundo; el umbral de config.yaml no pasa de 100",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Consultar un nombre con una etiqueta de 40 caracteres y otro de 41",
+      "expected": "La de 40 no genera alerta; la de 41 genera una alerta y la consulta no se bloquea",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Registrar consultas en el día 0 y simular el paso de 30 y de 31 días",
+      "expected": "A los 30 días las consultas siguen; a los 31 se borran; la retención de config.yaml está entre 7 y 90 días",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Dejar caído el primer resolver, luego los dos, y consultar desde un cliente",
+      "expected": "Con uno caído responde el segundo; con los dos caídos la consulta falla y no sale a un resolver externo",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Consultar el resolver desde un origen interno y desde uno externo sintético",
+      "expected": "El origen interno recibe respuesta; el externo recibe REFUSED",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Provocar una falla de validación y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo rcode y correlation_id; el evento con el mismo identificador trae el motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Provocar una consulta resuelta y otra rechazada y leer los eventos",
+      "expected": "Cada evento trae marca de tiempo, correlation_id, referencia del cliente, decisión, motivo, versión de política y estado DNSSEC",
       "status": "not_run"
     }
   ]

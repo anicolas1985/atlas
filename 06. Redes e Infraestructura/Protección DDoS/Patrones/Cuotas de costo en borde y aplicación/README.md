@@ -526,7 +526,7 @@ python3 -m pytest pruebas/test_cuotas_simulado.py -v   # offline, simulador en 1
 - **Ataques de red y de transporte:** el patrón no los mitiga; son del proveedor de mitigación volumétrica (fuera de alcance). SC-5(3) (detección y monitoreo) y SC-10 de OSA SP-016 (desconexión de red) no se modelan.
 - **Sujetos que comparten identidad:** una cuota por sujeto trata como uno solo a quien comparte una cuenta, y un atacante que obtiene muchas cuentas válidas multiplica su cuota; el patrón no detecta ese abuso.
 - **Dependencia de otros dominios:** la identidad real del sujeto (dominio 04), la correlación y la detección del abuso (dominio 11) y la gestión del gasto en la nube (dominio 09) no se modelan aquí.
-- **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus pruebas con otro criterio que `casos.json` y `Baseline.md` no incluye los parámetros nuevos. No se alinearon para no romper sus enlaces e IDs.
+- **`Baseline.md` y `contrato.json`:** se alinearon con `config.yaml` y `casos.json` en la ola 6; la fuente de verdad es `config.yaml`.
 - **OSA:** SP-016 se leyó en su tarjeta local; ver «Estándares y fundamentos técnicos».
 - **Las citas no tuvieron revisión independiente.**
 

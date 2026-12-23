@@ -555,7 +555,7 @@ python3 -m pytest pruebas/test_proxy_simulado.py -v   # offline, simulador en 12
 - **Contrabando de peticiones:** el patrón rechaza la longitud ambigua pero depende de que el proxy y el backend interpreten igual el resto del mensaje; el simulador no analiza mensajes reales.
 - **Host del proxy:** quien comprometa el host del proxy ve el tráfico descifrado y las claves (F05); su endurecimiento y el de la red de administración están fuera de alcance.
 - **Dependencia de otros dominios:** TLS con validación de nombre (dominio 07), identidad del administrador (dominio 04) y detección y correlación (dominio 11) no se modelan aquí. La protección DDoS y las cuotas son del patrón de cuotas.
-- **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus pruebas con otro criterio que `casos.json` y `Baseline.md` no incluye los parámetros nuevos. No se alinearon para no romper sus enlaces e IDs.
+- **`Baseline.md` y `contrato.json`:** se alinearon con `config.yaml` y `casos.json` en la ola 6; la fuente de verdad es `config.yaml`.
 - **OSA:** SP-016 se leyó en su tarjeta local; ver «Estándares y fundamentos técnicos».
 - **Las citas no tuvieron revisión independiente.**
 

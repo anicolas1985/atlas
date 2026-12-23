@@ -11,8 +11,8 @@
   "flows": [
     {
       "id": "F01",
-      "from": "Cliente externo",
-      "to": "Servicio de mitigación y gateway",
+      "from": "👤 Cliente externo",
+      "to": "🛡️ Servicio de mitigación y gateway",
       "interface": "HTTPS y contadores de tráfico",
       "example": {
         "route": "/search",
@@ -20,76 +20,244 @@
         "request_count": "example",
         "estimated_cost": "high"
       },
-      "validate_at": "Servicio de mitigación y gateway",
-      "validation": "Borde evalúa volumen; gateway aplica cuota por sujeto y ruta; aplicación limita consulta cara"
+      "validate_at": "🛡️ Servicio de mitigación y gateway",
+      "validation": "El borde evalúa el volumen; el gateway aplica cuota por sujeto y ruta; la aplicación limita costo por solicitud."
     },
     {
       "id": "F02",
-      "from": "Servicio de mitigación y gateway",
-      "to": "Aplicación crítica",
-      "interface": "HTTPS admisión o rechazo",
+      "from": "🛡️ Servicio de mitigación y gateway",
+      "to": "⚙️ Aplicación crítica",
+      "interface": "HTTPS con admisión o rechazo",
       "example": {
         "request_id": "R-01",
         "decision": "throttle",
         "status": "429",
         "retry_after": "30"
       },
-      "validate_at": "Aplicación crítica",
-      "validation": "Aplicación evita ejecutar solicitudes rechazadas; monitorea SLO"
+      "validate_at": "⚙️ Aplicación crítica",
+      "validation": "La aplicación no ejecuta lo rechazado y monitorea el cumplimiento de sus objetivos de servicio."
     },
     {
       "id": "F03",
-      "from": "Servicio de mitigación y gateway",
-      "to": "Cliente externo",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Servicio de mitigación y gateway",
+      "to": "👤 Cliente externo",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
+        "decisión": "synthetic",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Cliente externo",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Servicio de mitigación y gateway",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Servicio de mitigación y gateway",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "subject_ref": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic",
+        "versión de política": "synthetic",
+        "route_ref": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "🛡️ Servicio de mitigación y gateway",
+      "to": "📏 Cuotas por cliente y ruta",
+      "interface": "Consulta de cuota",
+      "example": {
+        "cliente": "synthetic",
+        "ruta": "synthetic",
+        "contador": "synthetic"
+      },
+      "validate_at": "📏 Cuotas por cliente y ruta",
+      "validation": "Se rechaza al excederla con límite y espera"
+    },
+    {
+      "id": "F06",
+      "from": "🛡️ Servicio de mitigación y gateway",
+      "to": "⚡ Caché",
+      "interface": "Lectura de caché",
+      "example": {
+        "clave": "synthetic",
+        "TTL": "synthetic"
+      },
+      "validate_at": "⚡ Caché",
+      "validation": "La caché no mezcla respuestas de distintos clientes: lo autenticado no se comparte."
+    },
+    {
+      "id": "F07",
+      "from": "⚙️ Aplicación crítica",
+      "to": "💲 Cuota de costo",
+      "interface": "Control de costo",
+      "example": {
+        "operación": "synthetic",
+        "unidades": "synthetic"
+      },
+      "validate_at": "💲 Cuota de costo",
+      "validation": "La operación cara tiene su propio tope"
+    },
+    {
+      "id": "F08",
+      "from": "⚙️ Aplicación crítica",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
+      "example": {
+        "route_ref": "synthetic",
+        "unidades_consumidas": "synthetic",
+        "gasto_acumulado": "synthetic",
+        "tope": "synthetic"
+      },
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro avisa al responsable al llegar al porcentaje de alerta del tope."
+    },
+    {
+      "id": "F09",
+      "from": "⚙️ Aplicación crítica",
+      "to": "📨 Servicio de terceros",
+      "interface": "API del proveedor con tope de gasto",
+      "example": {
+        "operation": "synthetic",
+        "unidades": "synthetic",
+        "correlation_id": "synthetic"
+      },
+      "validate_at": "📨 Servicio de terceros",
+      "validation": "La aplicación suma las unidades y rechaza al llegar al tope diario."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Servicio de mitigación y gateway",
     "parameters": {
-      "lab_quota_per_minute": "60",
-      "lab_retry_after_seconds": "30",
-      "threshold": "capacity-tested"
+      "ddos": {
+        "lab_quota_per_minute": 60,
+        "lab_retry_after_seconds": 30,
+        "threshold": "capacity-tested",
+        "quota_key": "authenticated-subject-and-route",
+        "max_operations_per_request": 10,
+        "max_page_size": 100,
+        "max_body_bytes": 1048576,
+        "max_execution_seconds": 10,
+        "cost_quota_per_minute": 500,
+        "max_concurrent_expensive": 5,
+        "counter_failure": "local-limit",
+        "cache_authenticated": "private-only",
+        "third_party_spend_cap_units": 1000,
+        "spend_alert_percent": 80
+      },
+      "response": {
+        "detail": "reason_code_and_retry_after"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar 61 solicitudes en un minuto con un sujeto sintético y 1 con otro sujeto",
+      "expected": "Las 60 primeras se admiten, la 61 se rechaza (429) y el otro sujeto no se ve afectado; la cuota de config.yaml no pasa de 1000",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Superar cuota de laboratorio con tráfico autorizado",
-      "expected": "429 y preservación del flujo prioritario dentro de objetivo acordado",
+      "stimulus": "Provocar un rechazo por cuota y leer el tiempo de reintento",
+      "expected": "La respuesta indica el tiempo de reintento de config.yaml, entre 1 y 3600 segundos",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Registrar un umbral con un informe de capacidad y otro sin informe",
+      "expected": "El umbral con informe se acepta (200); el umbral sin informe se rechaza (422)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar solicitudes con una credencial y un token sintéticos y revisar los eventos",
+      "expected": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar 61 solicitudes con el mismo sujeto autenticado y un identificador de cliente distinto en cada una",
+      "expected": "La solicitud 61 se rechaza (429) aunque cada identificador de cliente sea distinto",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Enviar una solicitud con 10 operaciones y otra con 11",
+      "expected": "La de 10 se admite (200); la de 11 se rechaza (422)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir una página de 100 registros y otra de 101",
+      "expected": "La de 100 se admite (200); la de 101 se rechaza (422)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar una solicitud con un cuerpo de 1000 bytes y otra declarada de 2 MiB",
+      "expected": "La pequeña se admite (200); la de 2 MiB se rechaza (413) sin llegar a la aplicación",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Ejecutar una operación de 2 segundos y otra de 30 segundos simulados",
+      "expected": "La de 2 s termina (200); la de 30 s se corta (504) y libera sus recursos; el máximo de config.yaml no pasa de 10 s",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Llamar 11 veces a una ruta de costo 50 y 60 veces a una ruta de costo 1",
+      "expected": "La ruta cara se rechaza en la solicitud 11 (429, cuota de costo) aunque la cuota por solicitud no se haya agotado; la barata admite las 60",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Iniciar 5 ejecuciones simultáneas de una operación cara directo en la aplicación y una sexta",
+      "expected": "Las 5 primeras se admiten (200); la sexta se rechaza (503) sin pasar por el gateway; el máximo de config.yaml no pasa de 5",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Con el almacén de contadores no disponible, enviar 31 solicitudes del mismo sujeto",
+      "expected": "La 31 se rechaza (429) por el límite local; el gateway no deja pasar todo",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir un recurso autenticado como un sujeto y luego como otro; pedir dos veces un recurso público",
+      "expected": "El segundo sujeto no recibe los datos del primero; el recurso público se sirve desde la caché la segunda vez",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Llamar a un servicio de terceros simulado hasta superar las 1000 unidades diarias",
+      "expected": "La llamada que supera el tope se rechaza (429) y no se envía al tercero; el tope de config.yaml no pasa de 1000",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Acumular gasto simulado hasta el 79 %, el 80 % y el 100 % del tope",
+      "expected": "No hay alerta al 79 %; hay una alerta al 80 %; el porcentaje de config.yaml no pasa de 80",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Provocar un rechazo por cuota y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión, reason_code y retry_after, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Provocar una decisión admitida y otra rechazada y leer los eventos",
+      "expected": "Cada evento trae marca de tiempo, correlation_id, sujeto, decisión, motivo, versión de política y ruta",
       "status": "not_run"
     }
   ]
