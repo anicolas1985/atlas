@@ -1,25 +1,37 @@
 {
   "historia": {
     "problema": "Un equipo descarga un modelo popular de un repositorio público y lo carga. El archivo usa un formato que ejecuta código al deserializarse, y contiene una puerta trasera que envía los datos de entrada a un servidor externo. Nadie comparó el digest con el publicado ni limitó la red del entorno.",
-    "idea": "El verificador descarga el artefacto de un origen permitido y comprueba su digest, licencia y formato (rechazando los que ejecutan código al cargar). El modelo se prueba en un entorno sin red hacia el exterior antes de promoverse; el runtime solo carga artefactos identificados y aprobados."
+    "idea": "El verificador descarga el artefacto de un origen permitido y comprueba su digest y formato (rechazando los que ejecutan código al cargar). El modelo se prueba en un entorno sin red hacia el exterior antes de promoverse; el runtime solo carga artefactos identificados y aprobados."
   },
   "etapas": [
     {
       "nombre": "1 · Elegir el origen",
-      "pregunta": "¿De dónde viene?",
-      "si_falla": "modelos de origen desconocido.",
+      "pregunta": "¿De dónde viene y quién lo publicó?",
+      "si_falla": "un modelo suplantado o de un origen no previsto entra al proceso.",
       "controles": [
         {
           "nombre": "Orígenes permitidos explícitos",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Firma del publicador verificada",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
-      "nombre": "2 · Revisar el formato",
-      "pregunta": "¿Ejecuta código al cargar?",
-      "si_falla": "ejecución de código ajeno.",
+      "nombre": "2 · Comprobar el artefacto",
+      "pregunta": "¿Es el aprobado y su formato es solo de datos?",
+      "si_falla": "se acepta un artefacto alterado o con código dentro.",
       "controles": [
+        {
+          "nombre": "Digest aprobado registrado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Formato verificado por contenido",
+          "enlace": "Validacion.md#v08"
+        },
         {
           "nombre": "Deserialización insegura denegada",
           "enlace": "Validacion.md#v02"
@@ -27,10 +39,25 @@
       ]
     },
     {
-      "nombre": "3 · Aislar",
-      "pregunta": "¿Qué red tiene?",
-      "si_falla": "exfiltración.",
+      "nombre": "3 · Analizar en aislamiento",
+      "pregunta": "¿Qué puede hacer el análisis?",
+      "si_falla": "el artefacto malicioso exfiltra datos o roba secretos del verificador.",
       "controles": [
+        {
+          "nombre": "Sandbox sin red ni secretos",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Cargar lo verificado",
+      "pregunta": "¿El runtime carga exactamente lo verificado y sin salida?",
+      "si_falla": "se carga otro artefacto o el modelo sale a la red.",
+      "controles": [
+        {
+          "nombre": "Carga por digest verificado",
+          "enlace": "Validacion.md#v09"
+        },
         {
           "nombre": "Red restringida",
           "enlace": "Validacion.md#v03"
@@ -38,10 +65,18 @@
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué modelo se promovió?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "5 · Responder y registrar",
+      "pregunta": "¿Qué se dice a quien entrega y qué queda escrito?",
+      "si_falla": "se aprenden las comprobaciones y no hay trazabilidad.",
       "controles": [
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v10"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -67,13 +102,41 @@
         },
         {
           "nombre": "Se carga un modelo de un origen no aprobado",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Un publicador suplantado entrega un modelo firmado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El análisis exfiltra datos o secretos",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Extensión de formato seguro con contenido que ejecuta código",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El artefacto cambia entre la verificación y la carga",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP LLM03 y LLM04, SLSA y hojas de OWASP con su texto)",
       "items": [
+        {
+          "nombre": "OWASP Top 10 para LLM · LLM03 Supply Chain",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP Top 10 para LLM · LLM04 Data and Model Poisoning",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "SLSA v1.0 · verificación de artefactos",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SR-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -92,6 +155,14 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-14",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

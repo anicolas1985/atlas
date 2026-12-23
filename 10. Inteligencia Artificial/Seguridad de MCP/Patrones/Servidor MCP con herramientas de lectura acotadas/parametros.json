@@ -23,7 +23,7 @@
       "nombre": "Servidor MCP",
       "artefactos": [
         {
-          "nombre": "Alcance, validación y límites",
+          "nombre": "Alcance, validación, audiencia y límites",
           "enlace": "config.yaml"
         }
       ],
@@ -47,6 +47,18 @@
         {
           "nombre": "Respuesta excesiva",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cuota por cliente",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Token de otra audiencia",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Argumentos fuera del esquema",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -77,6 +89,10 @@
         {
           "nombre": "Registro sin contenido",
           "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Evento con atribución",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -88,13 +104,18 @@
       "componente": "Cliente MCP",
       "fundamento": [
         {
-          "marco": "Especificación de MCP",
-          "clausula": "seguridad y autorización (versión y cláusula sin contrastar)",
-          "enlace": "https://modelcontextprotocol.io/specification"
+          "marco": "Especificación de MCP · Seguridad (servidores locales)",
+          "clausula": "si un cliente admite la configuración de un clic de servidores locales, debe (MUST) pedir consentimiento antes de ejecutar comandos y mostrar el comando exacto sin truncar. Cobertura parcial: la especificación no pide una lista de servidores gobernada con dueño; eso es criterio del patrón (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices"
+        },
+        {
+          "marco": "Especificación de MCP · Herramientas",
+          "clausula": "los clientes deben (MUST) considerar no confiables las anotaciones de las herramientas, salvo que vengan de servidores de confianza; de ahí que importe cuáles servidores se aceptan (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "el cliente solo se conecta a servidores de una lista gobernada con dueño",
       "riesgo_laxo": "Se conecta a servidores no revisados o falsos.",
@@ -118,15 +139,20 @@
       "componente": "Servidor MCP",
       "fundamento": [
         {
-          "marco": "OWASP Top 10 para LLM",
-          "clausula": "agencia excesiva (sin contrastar)",
-          "enlace": "https://genai.owasp.org/llm-top-10/"
+          "marco": "OWASP Top 10 para LLM · LLM06:2025 Excessive Agency",
+          "clausula": "limitar las extensiones que el agente puede llamar y las funciones de cada extensión al mínimo necesario; el ejemplo de la hoja es una extensión que solo necesita leer documentos y trae también modificar y borrar. Cobertura parcial: la hoja habla de funciones y permisos mínimos, no de una anotación de solo lectura (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "Especificación de MCP · Herramientas",
+          "clausula": "los clientes deben (MUST) considerar no confiables las anotaciones de las herramientas salvo que vengan de servidores de confianza; el solo lectura debe imponerlo el servidor con las herramientas que expone, no una anotación (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "solo herramientas de lectura en este patrón; las que escriben o ejecutan requieren otro patrón",
+      "recomendado": "solo herramientas de lectura en este patrón; las que escriben o ejecutan requieren otro patrón; el servidor impone el límite con el catálogo que expone, no con anotaciones",
       "riesgo_laxo": "Una herramienta de escritura amplía mucho el daño de una manipulación del modelo.",
       "riesgo_estricto": "Casos de uso que necesitan escribir quedan fuera."
     },
@@ -137,8 +163,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3 Access Enforcement; SI-10 Information Input Validation (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas de acceso lógico a la información y a los recursos del sistema; SI-10: comprobar la validez de las entradas (sintaxis y semántica, incluido el rango de valores aceptables). Cobertura parcial: no nombran carpetas ni rutas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM05:2025 Improper Output Handling",
+          "clausula": "entre los ejemplos, la salida del modelo usada para construir rutas de archivo sin sanear puede producir recorrido de rutas; la mitigación es tratar al modelo como a cualquier otro usuario y validar lo que llega a las funciones internas (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
         }
       ],
       "caracter": "advisory",
@@ -149,30 +180,92 @@
       "riesgo_estricto": "Mover documentos obliga a actualizar el perímetro."
     },
     {
+      "nombre": "Validación de argumentos",
+      "valor": "esquema de la herramienta, sin campos de más",
+      "componente": "Servidor MCP",
+      "fundamento": [
+        {
+          "marco": "Especificación de MCP · Herramientas (consideraciones de seguridad)",
+          "clausula": "los servidores deben (MUST) validar todas las entradas de las herramientas; el inputSchema debe ser un esquema JSON válido y, para una herramienta sin parámetros, se recomienda additionalProperties en falso (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos el conjunto de caracteres, la longitud, el rango numérico y los valores aceptables (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el servidor valida tipo, longitud y campos de cada argumento contra el esquema de la herramienta y rechaza lo que no cumple, sin leer nada",
+      "riesgo_laxo": "Un argumento inesperado llega a la lectura y abre rutas de ataque no previstas.",
+      "riesgo_estricto": "Un esquema demasiado cerrado rechaza llamadas legítimas con campos opcionales nuevos."
+    },
+    {
       "nombre": "Reenvío del token del cliente",
       "valor": "prohibido",
       "componente": "Servidor MCP",
       "fundamento": [
         {
-          "marco": "IETF RFC 8707",
-          "clausula": "indicadores de recurso (sin contrastar la sección)",
+          "marco": "Especificación de MCP · Seguridad (token passthrough)",
+          "clausula": "los servidores MCP no deben (MUST NOT) aceptar tokens que no hayan sido emitidos explícitamente para el servidor MCP; el reenvío sin validar a una API descendente abre el problema del confused deputy y rompe controles que dependen de la audiencia (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/basic/security_best_practices"
+        },
+        {
+          "marco": "Especificación de MCP · Autorización (manejo de tokens)",
+          "clausula": "los servidores MCP no deben (MUST NOT) aceptar ni transitar ningún otro token distinto de los válidos para sus propios recursos (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el servidor no reenvía el token del cliente; llama al repositorio con su propia identidad",
+      "riesgo_laxo": "El repositorio acepta un token que no era para el servidor (confused deputy).",
+      "riesgo_estricto": "Hay que gestionar la identidad del servidor."
+    },
+    {
+      "nombre": "Audiencia del token",
+      "valor": "solo tokens emitidos para este servidor",
+      "componente": "Servidor MCP",
+      "fundamento": [
+        {
+          "marco": "Especificación de MCP · Autorización (manejo de tokens)",
+          "clausula": "los servidores MCP deben (MUST) validar que los tokens de acceso fueron emitidos específicamente para ellos como audiencia, según la sección 2 de RFC 8707, y los tokens inválidos o vencidos deben (MUST) recibir HTTP 401 (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization"
+        },
+        {
+          "marco": "IETF RFC 8707 · sección 2",
+          "clausula": "el servidor de autorización debería (SHOULD) restringir la audiencia de los tokens emitidos a los recursos indicados en el parámetro resource; la audiencia puede ir en el reclamo aud de un JWT. Cobertura parcial: la obligación de validar la audiencia en el servidor la pone MCP, no el RFC (contrastada con el texto del RFC leído el 2026-12-23)",
           "enlace": "https://www.rfc-editor.org/rfc/rfc8707.html"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
-      "prueba": "V05",
-      "recomendado": "el servidor no reenvía el token del cliente; usa su identidad y exige tokens emitidos para él (audiencia)",
-      "riesgo_laxo": "El repositorio acepta un token que no era para el servidor (confused deputy).",
-      "riesgo_estricto": "Hay que gestionar la identidad del servidor."
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el servidor rechaza con 401 un token cuya audiencia no es él; el cliente pide el token con el parámetro resource",
+      "riesgo_laxo": "Un token emitido para otro servicio sirve aquí y viceversa.",
+      "riesgo_estricto": "Hay que registrar cada servidor como recurso en el servidor de autorización."
     },
     {
       "nombre": "Identidad del servidor",
       "valor": "identidad delegada con permiso mínimo",
       "componente": "Servidor MCP",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM06:2025 Excessive Agency",
+          "clausula": "limitar los permisos de la extensión sobre otros sistemas al mínimo necesario y aplicarlo con los permisos de la identidad que usa la extensión; la hoja también aconseja ejecutar las acciones en el contexto del usuario concreto. Cobertura parcial: este patrón usa una identidad de servicio y no la del usuario, por lo que el aislamiento entre usuarios dentro de la carpeta aprobada queda como riesgo residual (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, que incluye a los procesos que actúan en nombre de los usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "identidad propia con acceso solo a la carpeta aprobada",
       "riesgo_laxo": "Una identidad amplia expone todo si el servidor se compromete.",
@@ -184,13 +277,18 @@
       "componente": "Tratamiento del contenido",
       "fundamento": [
         {
-          "marco": "OWASP Top 10 para LLM",
-          "clausula": "inyección de instrucciones (sin contrastar)",
-          "enlace": "https://genai.owasp.org/llm-top-10/"
+          "marco": "OWASP Top 10 para LLM · LLM01:2025 Prompt Injection",
+          "clausula": "segregar e identificar el contenido externo: separar y marcar con claridad el contenido no confiable para limitar su influencia; la hoja dice que no está claro que existan métodos infalibles de prevención (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        },
+        {
+          "marco": "Especificación de MCP · Herramientas (consideraciones de seguridad)",
+          "clausula": "los servidores deben (MUST) sanear las salidas de las herramientas y los clientes deberían (SHOULD) validar los resultados antes de pasarlos al modelo (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "marcar el contenido como dato y no como instrucción; no reduce a cero la inyección, por eso solo lectura",
       "riesgo_laxo": "El contenido de un documento manipula al modelo.",
@@ -200,11 +298,17 @@
       "nombre": "Tamaño máximo de respuesta",
       "valor": "256 KiB",
       "componente": "Servidor MCP",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM10:2025 Unbounded Consumption",
+          "clausula": "aplicar validación estricta para que las entradas no superen límites de tamaño razonables; entre los ataques figura enviar entradas que exceden la ventana de contexto. Cobertura parcial: no da un valor, y la respuesta de la herramienta es la entrada del modelo; 256 KiB es hipótesis de laboratorio (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
-      "recomendado": "acotado según el contexto del modelo y el recurso (criterio de ingeniería)",
+      "recomendado": "acotado según el contexto del modelo y el recurso; el servidor trunca o rechaza lo que lo supera",
       "riesgo_laxo": "Una respuesta enorme agota el contexto o la memoria.",
       "riesgo_estricto": "Un límite bajo corta documentos legítimos."
     },
@@ -212,9 +316,20 @@
       "nombre": "Timeout de la solicitud",
       "valor": "5000 ms",
       "componente": "Servidor MCP",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM10:2025 Unbounded Consumption",
+          "clausula": "fijar tiempos de espera y limitar el procesamiento de operaciones que consumen muchos recursos (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+        },
+        {
+          "marco": "Especificación de MCP · Herramientas (consideraciones de seguridad)",
+          "clausula": "los clientes deberían (SHOULD) implementar tiempos de espera para las llamadas a herramientas. Cobertura parcial: lo dice del cliente, no del servidor, y no da un valor; 5000 ms es hipótesis de laboratorio (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "corto; acorde con el repositorio (criterio de ingeniería)",
       "riesgo_laxo": "Un repositorio lento retiene conexiones.",
@@ -224,21 +339,61 @@
       "nombre": "Cuota por cliente",
       "valor": "60 por minuto",
       "componente": "Servidor MCP",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Especificación de MCP · Herramientas (consideraciones de seguridad)",
+          "clausula": "los servidores deben (MUST) limitar la tasa de invocaciones de las herramientas. Cobertura parcial: no da un valor; 60 por minuto es hipótesis de laboratorio (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM10:2025 Unbounded Consumption",
+          "clausula": "aplicar límites de tasa y cuotas de usuario para restringir las solicitudes de una misma fuente en un período dado (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V10",
-      "recomendado": "por cliente según la capacidad del repositorio (hipótesis)",
+      "recomendado": "por cliente según la capacidad del repositorio",
       "riesgo_laxo": "Un cliente manipulado vacía el repositorio.",
       "riesgo_estricto": "Bloquea consultas legítimas en ráfaga."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "timestamp, request_id, client_id, herramienta, referencia del recurso, decisión, reason_code y policy_version",
+      "componente": "Telemetría y registro",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra request_id, reason_code ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Especificación de MCP · Herramientas (consideraciones de seguridad)",
+          "clausula": "los clientes deberían (SHOULD) registrar el uso de las herramientas con fines de auditoría. Cobertura parcial: lo dice del cliente, no del servidor (contrastada con el texto de la especificación de MCP, versión 2026-07-28, leída el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "cada decisión lleva los campos mínimos para atribuir la lectura a un cliente y a un recurso",
+      "riesgo_laxo": "No se puede atribuir una lectura ni reconstruir una decisión.",
+      "riesgo_estricto": "Más campos aumentan el volumen y la sensibilidad del registro."
     },
     {
       "nombre": "Datos excluidos de la telemetría",
       "valor": "contenido y tokens",
       "componente": "Telemetría y registro",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección Data to exclude: por lo general no deberían registrarse directamente los tokens de acceso, los datos personales sensibles ni la información comercialmente sensible, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no nombra el contenido de documentos como tal; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V08",
       "recomendado": "nunca registrar el contenido del documento ni tokens",
       "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",

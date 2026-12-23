@@ -8,11 +8,6 @@
         {
           "id": "A",
           "nombre": "👤 Dueño de datos<br/>origen y propósito"
-        },
-        {
-          "id": "VER",
-          "nombre": "🏷️ Versión y hash del dataset",
-          "forma": "datos"
         }
       ]
     },
@@ -24,6 +19,11 @@
         {
           "id": "B",
           "nombre": "🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"
+        },
+        {
+          "id": "VER",
+          "nombre": "🏷️ Versión y hash del dataset",
+          "forma": "datos"
         },
         {
           "id": "PRO",
@@ -66,7 +66,18 @@
       "campos": "dataset_id, versión, sha256",
       "clasificacion": "🔒 interno",
       "validacion": "Sin hash no se acepta",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se publica de nuevo el identificador de una versión con otro contenido",
+          "mitigacion": "Versiones inmutables: un cambio es una versión nueva con otro digest",
+          "parametros": [
+            "Versiones inmutables"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -96,6 +107,33 @@
             "Lista de control de acceso obligatoria"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El manifiesto declara un digest que no corresponde al contenido entregado",
+          "mitigacion": "El pipeline recalcula el digest sobre lo que recibe",
+          "parametros": [
+            "Digest recalculado en el pipeline"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un dataset con datos sensibles entra sin clasificación y se lee con la misma lista que uno público",
+          "mitigacion": "Clasificación obligatoria en el manifiesto",
+          "parametros": [
+            "Clasificación en el manifiesto"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Datos envenenados o alterados pasan a la versión aprobada",
+          "mitigacion": "Controles de calidad y anomalías antes de aprobar",
+          "parametros": [
+            "Controles de calidad y anomalías"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -110,7 +148,8 @@
       "campos": "origen, transformaciones",
       "clasificacion": "🔒 interno",
       "validacion": "Cada transformación deja traza",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "El flujo ocurre dentro del pipeline, entre dos componentes de la misma zona, con clasificación interna: lleva origen y transformaciones, sin identidad, secretos ni datos sensibles, y no es administrativo. El riesgo de no poder rastrear un dato envenenado se analiza en F02, donde el dataset aprobado llega al entrenamiento y hace falta su linaje (V07)."
     },
     {
       "id": "F07",
@@ -122,7 +161,8 @@
       "campos": "distribución, valores atípicos",
       "clasificacion": "🔒 interno",
       "validacion": "Una anomalía detiene la versión",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "El flujo ocurre dentro del pipeline, con clasificación interna: lleva estadísticas de distribución y valores atípicos, sin identidad ni secretos, y no es administrativo. La amenaza de datos envenenados que pasan a la versión aprobada se analiza en F01, donde el contenido no confiable entra al pipeline (V08)."
     },
     {
       "id": "F02",
@@ -137,12 +177,21 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se sabe qué datos produjeron qué modelo",
-          "mitigacion": "Registrar la versión usada por ejecución",
+          "amenaza": "No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron",
+          "mitigacion": "Linaje registrado en cada transformación",
           "parametros": [
-            "Versión fijada del dataset"
+            "Procedencia y linaje registrados"
           ],
-          "caso": "V02"
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe qué datos produjeron qué modelo",
+          "mitigacion": "Registrar la versión y el digest usados por ejecución",
+          "parametros": [
+            "Versión registrada por ejecución"
+          ],
+          "caso": "V09"
         },
         {
           "categoria": "I",
@@ -152,6 +201,15 @@
             "Retención definida por propósito"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El entrenamiento usa un dataset distinto del aprobado",
+          "mitigacion": "Verificar la versión exacta y su digest antes de empezar",
+          "parametros": [
+            "Versión fijada del dataset"
+          ],
+          "caso": "V02"
         }
       ],
       "confidencial": true
@@ -172,9 +230,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de rechazo genérica"
           ],
-          "caso": "V04"
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -194,11 +252,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V11"
         },
         {
           "categoria": "I",

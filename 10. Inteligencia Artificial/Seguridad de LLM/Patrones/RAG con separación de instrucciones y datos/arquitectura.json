@@ -34,6 +34,15 @@
           "id": "SAN",
           "nombre": "🧼 Etiquetado de contenido recuperado<br/>como dato",
           "forma": "decision"
+        },
+        {
+          "id": "VAL",
+          "nombre": "🧹 Validación de ingesta<br/>texto limpio, permisos del origen"
+        },
+        {
+          "id": "SAL",
+          "nombre": "🛡️ Validación de salida",
+          "forma": "decision"
         }
       ]
     },
@@ -48,11 +57,6 @@
           "forma": "datos"
         },
         {
-          "id": "SAL",
-          "nombre": "🛡️ Validación de salida",
-          "forma": "decision"
-        },
-        {
           "id": "L",
           "nombre": "🗄️ Registro protegido",
           "forma": "datos"
@@ -61,6 +65,61 @@
     }
   ],
   "flujos": [
+    {
+      "id": "F09",
+      "de": "A",
+      "a": "VAL",
+      "etiqueta": "documento nuevo o modificado",
+      "vista": "ing",
+      "interfaz": "Ingesta de documentos",
+      "campos": "documento (texto y formato), origen, permisos del origen",
+      "clasificacion": "🔒 dato no confiable",
+      "validacion": "Solo fuentes verificadas; el texto se extrae ignorando el formato y se rechaza el documento con contenido oculto antes de indexarlo.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un documento con texto oculto o con instrucciones llega a la base de conocimiento",
+          "mitigacion": "Validar el documento y extraer el texto sin formato oculto antes de indexarlo",
+          "parametros": [
+            "Validación de documentos al indexar"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un documento de una fuente no verificada se hace pasar por contenido de la organización",
+          "mitigacion": "Aceptar solo documentos de fuentes verificadas",
+          "parametros": [
+            "Validación de documentos al indexar"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "VAL",
+      "a": "IDX",
+      "etiqueta": "documento validado con sus permisos",
+      "vista": "ing",
+      "interfaz": "Indexación",
+      "campos": "texto limpio, embedding, permisos del documento, origen",
+      "clasificacion": "🔒 interno",
+      "validacion": "El permiso del documento se hereda de su origen; sin permiso asignado no se indexa.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un documento se indexa sin permisos o con permisos más amplios que los de su origen",
+          "mitigacion": "Heredar los permisos del origen al indexar y no indexar sin permiso",
+          "parametros": [
+            "Permisos asignados al indexar"
+          ],
+          "caso": "V07"
+        }
+      ],
+      "confidencial": false
+    },
     {
       "id": "F01",
       "de": "A",
@@ -72,15 +131,6 @@
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador aplica los permisos de recuperación y delimita las instrucciones; nunca trata el contenido recuperado como instrucción.",
       "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "Un documento inyecta instrucciones",
-          "mitigacion": "Separar instrucciones y datos",
-          "parametros": [
-            "Delimitación de instrucciones y datos"
-          ],
-          "caso": "V02"
-        },
         {
           "categoria": "I",
           "amenaza": "Se recupera un documento sin permiso",
@@ -103,7 +153,27 @@
       "campos": "embedding, filtros",
       "clasificacion": "🔒 interno",
       "validacion": "El índice respeta permisos por documento",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La búsqueda se ejecuta sin los permisos del usuario y devuelve contenido de otros usuarios o grupos",
+          "mitigacion": "El índice aplica los permisos por documento al buscar",
+          "parametros": [
+            "Permisos de recuperación obligatorios"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una consulta recupera demasiados fragmentos y agota el contexto o el costo",
+          "mitigacion": "Máximo de fragmentos por consulta",
+          "parametros": [
+            "Máximo de fragmentos por consulta"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -115,7 +185,18 @@
       "campos": "documento, permisos",
       "clasificacion": "🔒 interno",
       "validacion": "Se descarta lo que el usuario no puede ver",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Llegan al armado del prompt candidatos que el usuario no puede ver",
+          "mitigacion": "El filtro de permisos descarta lo que el usuario no puede ver antes de armar el prompt",
+          "parametros": [
+            "Permisos de recuperación obligatorios"
+          ],
+          "caso": "V01"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -127,7 +208,18 @@
       "campos": "instrucciones, datos",
       "clasificacion": "🔒 interno",
       "validacion": "Los datos no se ejecutan como instrucciones",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un documento recuperado, no confiable, inyecta instrucciones al mezclarse con las instrucciones en el prompt",
+          "mitigacion": "Separar instrucciones y datos: el contenido recuperado se marca como dato y nunca se trata como instrucción",
+          "parametros": [
+            "Delimitación de instrucciones y datos"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -138,17 +230,8 @@
       "interfaz": "Inferencia y salida validada",
       "campos": "output_type, source_refs, tool_calls, validation",
       "clasificacion": "🔒 interno",
-      "validacion": "El validador verifica esquema, minimización y la autorización de efectos fuera del modelo.",
+      "validacion": "Solo llega al consumidor la salida que aprobó la validación de salida (F08, F11); el esquema, la minimización y la autorización de efectos se verifican allí, fuera del modelo.",
       "stride": [
-        {
-          "categoria": "I",
-          "amenaza": "La salida revela secretos o datos de otros",
-          "mitigacion": "Validar la salida contra un esquema permitido",
-          "parametros": [
-            "Esquema de salida por lista permitida"
-          ],
-          "caso": "V03"
-        },
         {
           "categoria": "E",
           "amenaza": "La salida desencadena una acción no autorizada",
@@ -170,8 +253,41 @@
       "interfaz": "Validación de salida",
       "campos": "respuesta, políticas",
       "clasificacion": "🔒 interno",
-      "validacion": "Se bloquea la fuga de datos sensibles",
-      "confidencial": false
+      "validacion": "Se bloquea la fuga de datos sensibles y se comprueba que cada referencia sea de un documento autorizado para el usuario",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La salida revela secretos o datos de otros",
+          "mitigacion": "Validar la salida contra un esquema permitido",
+          "parametros": [
+            "Esquema de salida por lista permitida"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La salida cita como fuente un documento que el usuario no puede ver",
+          "mitigacion": "La validación de la salida comprueba que cada referencia sea de un documento autorizado para ese usuario",
+          "parametros": [
+            "Referencias a documentos autorizados"
+          ],
+          "caso": "V11"
+        }
+      ]
+    },
+    {
+      "id": "F11",
+      "de": "SAL",
+      "a": "B",
+      "etiqueta": "salida aprobada",
+      "vista": "sal",
+      "interfaz": "Entrega de la salida aprobada",
+      "campos": "respuesta aprobada, source_refs, validation",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo la respuesta que aprobó la validación de salida (F08) sigue hacia el consumidor (F02) y hacia el usuario (F03).",
+      "confidencial": false,
+      "sin_stride": "El flujo ocurre dentro de la zona del orquestador y validador, entre dos componentes de la misma zona, sin identidad, secretos ni canal administrativo. Lo que se analiza de la salida (fuga y referencias no autorizadas) se analiza en F08, antes de este flujo; la entrega al consumidor, en F02."
     },
     {
       "id": "F03",
@@ -189,9 +305,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Error genérico al usuario"
           ],
-          "caso": "V05"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -211,11 +327,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V09"
         },
         {
           "categoria": "I",
@@ -232,18 +348,23 @@
   ],
   "vistas": [
     {
+      "id": "ing",
+      "titulo": "1. Se indexa contenido validado",
+      "texto": "Antes de entrar a la base, el documento se valida y se indexa con los permisos de su origen."
+    },
+    {
       "id": "rec",
-      "titulo": "1. Se recupera contenido autorizado",
+      "titulo": "2. Se recupera contenido autorizado",
       "texto": "El orquestador consulta el índice y filtra por los permisos del usuario."
     },
     {
       "id": "pro",
-      "titulo": "2. Se separan instrucciones y datos",
+      "titulo": "3. Se separan instrucciones y datos",
       "texto": "El contenido recuperado se marca como dato y no puede introducir instrucciones."
     },
     {
       "id": "sal",
-      "titulo": "3. Se valida la salida",
+      "titulo": "4. Se valida la salida",
       "texto": "La respuesta del modelo se valida antes de llegar al consumidor."
     }
   ]

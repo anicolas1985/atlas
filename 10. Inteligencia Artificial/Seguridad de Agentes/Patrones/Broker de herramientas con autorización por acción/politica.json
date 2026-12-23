@@ -38,6 +38,94 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Argumentos con esquema estricto",
+      "ruta": "agents.argument_validation",
+      "operador": "eq",
+      "valor": "strict-schema",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Permisos delegados como intersección con los del usuario",
+      "ruta": "agents.delegated_permissions",
+      "operador": "eq",
+      "valor": "intersection-with-user",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Denegar por defecto",
+      "ruta": "agents.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Denegar ante un error de la política",
+      "ruta": "agents.on_policy_error",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Aprobación ligada al digest de la acción",
+      "ruta": "approval.bound_to_request_digest",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Aprobación de un solo uso",
+      "ruta": "approval.single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vigencia corta de la aprobación (hipótesis de laboratorio)",
+      "ruta": "approval.ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        600
+      ]
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "approval.approver_differs_from_requester",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Credencial acotada por llamada",
+      "ruta": "downstream.credential",
+      "operador": "eq",
+      "valor": "per-call-scoped",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "La API autoriza por su cuenta",
+      "ruta": "downstream.authorizes_independently",
+      "operador": "es_verdadero",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Rechazo genérico hacia el agente",
+      "ruta": "responses.rejection_detail",
+      "operador": "eq",
+      "valor": "generic"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "tool",
+        "decision",
+        "reason_code",
+        "approval_ref",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

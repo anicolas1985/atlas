@@ -6,11 +6,23 @@ modelsc:
   allowed_sources: explicit
   unsafe_deserialization: deny
   network: restricted
+  approved_digest_required: true
+  signature_required: true
+  publisher_identity_pinned: true
+  format_check: content
+  load_by_verified_digest: true
+sandbox:
+  network: none
+  secrets_mounted: false
+responses:
+  rejection_detail: generic
 audit:
   fields:
   - timestamp
   - correlation_id
   - subject_ref
+  - model_ref
+  - digest
   - decision
   - reason_code
   - policy_version

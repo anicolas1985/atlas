@@ -6,13 +6,29 @@ agents:
   tool_allowlist: read_ticket
   max_steps: 10
   write_requires: explicit-approval
+  argument_validation: strict-schema
+  delegated_permissions: intersection-with-user
+  default_decision: deny
+  on_policy_error: deny
+approval:
+  bound_to_request_digest: true
+  single_use: true
+  ttl_seconds: 300
+  approver_differs_from_requester: true
+downstream:
+  credential: per-call-scoped
+  authorizes_independently: true
+responses:
+  rejection_detail: generic
 audit:
   fields:
   - timestamp
   - correlation_id
   - subject_ref
+  - tool
   - decision
   - reason_code
+  - approval_ref
   - policy_version
   exclude:
   - credentials

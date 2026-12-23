@@ -6,11 +6,25 @@ datasets:
   acl: required
   version_pin: true
   retention: purpose-defined
+  versions_immutable: true
+  digest_recomputed_by_pipeline: true
+  classification_required: true
+lineage:
+  record_transformations: true
+quality:
+  anomaly_check: true
+  block_on_anomaly: true
+training:
+  record_dataset_digest: true
+responses:
+  rejection_detail: generic
 audit:
   fields:
   - timestamp
   - correlation_id
   - subject_ref
+  - dataset_ref
+  - digest
   - decision
   - reason_code
   - policy_version

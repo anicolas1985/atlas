@@ -16,6 +16,30 @@
         {
           "nombre": "Retención definida por propósito",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Versiones inmutables",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Digest recalculado en el pipeline",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Procedencia y linaje registrados",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Controles de calidad y anomalías",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Clasificación en el manifiesto",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -31,6 +55,10 @@
         {
           "nombre": "Versión fijada del dataset",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Versión registrada por ejecución",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -46,6 +74,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -58,13 +90,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no habla de datasets ni de propósito de uso (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas. Cobertura parcial: no dice que la lista se ligue a un propósito; eso es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "asegurar controles de infraestructura suficientes para impedir que el modelo acceda a fuentes de datos no previstas. Cobertura parcial: habla del acceso del modelo, no de la lista de lectores de cada dataset (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
         }
       ],
       "caracter": "advisory",
@@ -81,13 +118,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no nombra datasets ni entrenamientos; verificar el digest antes de empezar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: determinar y documentar los tipos de cambio sujetos a control de configuración, revisar y aprobar o rechazar los cambios propuestos con atención al impacto de seguridad y privacidad, y conservar los registros de esos cambios. Cobertura parcial: habla de cambios de configuración del sistema, no de versiones de datos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "usar control de versiones de datos (DVC) para rastrear los cambios en los datasets y detectar manipulación; el versionado es clave para mantener la integridad del modelo (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
         }
       ],
       "caracter": "advisory",
@@ -104,7 +146,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12: gestionar y conservar la información del sistema y la que este produce según las leyes, políticas, normas y requisitos operativos aplicables. Cobertura parcial: no fija plazos; el plazo ligado al propósito es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,8 +164,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no dice qué excluir; la exclusión sale de la hoja de Logging (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "por lo general no deberían registrarse directamente los tokens de acceso, los valores de identificación de sesión, las contraseñas ni las claves y otros secretos primarios, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no habla de pipelines de datos; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -132,6 +179,180 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Versiones inmutables",
+      "valor": "una versión publicada no se sobrescribe",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no habla de versiones de datos; la inmutabilidad de lo ya publicado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "usar control de versiones de datos (DVC) para rastrear los cambios en los datasets y detectar manipulación. Cobertura parcial: no dice que una versión publicada sea inmutable (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "un cambio de contenido crea una versión nueva con otro digest; el identificador de una versión publicada nunca apunta a otro contenido",
+      "riesgo_laxo": "Se reemplaza el contenido de una versión aprobada y quien la usa no lo nota.",
+      "riesgo_estricto": "Cada corrección obliga a publicar una versión nueva y a promoverla."
+    },
+    {
+      "nombre": "Digest recalculado en el pipeline",
+      "valor": "calculado por el pipeline sobre lo recibido",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no dice quién calcula el digest; que lo recalcule el pipeline y no el dueño es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "verificar la legitimidad de los datos en todas las etapas del desarrollo del modelo. Cobertura parcial: no habla de digests (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el pipeline calcula el digest del contenido que recibe y lo compara con el del manifiesto; no acepta el declarado sin comprobarlo",
+      "riesgo_laxo": "El manifiesto declara un digest que no corresponde al contenido y la comprobación posterior da por bueno lo alterado.",
+      "riesgo_estricto": "Recalcular sobre datasets grandes consume tiempo y almacenamiento de paso."
+    },
+    {
+      "nombre": "Procedencia y linaje registrados",
+      "valor": "origen y cada transformación",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SR-4: documentar, monitorear y mantener la procedencia válida de los sistemas, los componentes y los datos asociados que defina la organización. Cobertura parcial: habla de componentes y datos asociados de un sistema, no de linaje de datasets de entrenamiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "rastrear los orígenes y las transformaciones de los datos con herramientas como CycloneDX o ML-BOM y verificar la legitimidad de los datos en todas las etapas. Cobertura parcial: no fija qué campos lleva el linaje (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada versión registra su origen y cada transformación que la produjo; una transformación sin traza detiene la versión",
+      "riesgo_laxo": "No se puede rastrear de dónde vino un dato envenenado ni qué lo tocó.",
+      "riesgo_estricto": "Registrar cada transformación añade trabajo a los pipelines y almacenamiento de metadatos."
+    },
+    {
+      "nombre": "Controles de calidad y anomalías",
+      "valor": "bloquear la versión ante una anomalía",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas de información que defina la organización. Cobertura parcial: habla de entradas de un sistema, no de datos de entrenamiento; la detección de anomalías es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "aplicar técnicas de detección de anomalías para filtrar datos adversarios y limitar con sandboxing la exposición del modelo a fuentes de datos no verificadas. Cobertura parcial: no define umbrales ni qué es una anomalía (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "las comprobaciones de distribución y valores atípicos corren antes de aprobar la versión y una anomalía la detiene",
+      "riesgo_laxo": "Datos envenenados o con sesgos pasan a la versión aprobada.",
+      "riesgo_estricto": "Un umbral muy sensible bloquea versiones legítimas y genera revisiones manuales."
+    },
+    {
+      "nombre": "Versión registrada por ejecución",
+      "valor": "dataset, digest y ejecución",
+      "componente": "Entrenamiento o inferencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra datasets ni ejecuciones de entrenamiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "rastrear los orígenes y las transformaciones de los datos y usar el control de versiones para detectar manipulación. Cobertura parcial: no habla de ligar cada ejecución a su versión (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cada ejecución registra la referencia del dataset, su digest y la ejecución, para saber qué datos produjeron qué modelo",
+      "riesgo_laxo": "No se puede saber qué datos produjeron un modelo ni retirar los afectados por una versión mala.",
+      "riesgo_estricto": "El registro por ejecución añade metadatos a cada trabajo de entrenamiento."
+    },
+    {
+      "nombre": "Clasificación en el manifiesto",
+      "valor": "obligatoria antes de aprobar",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-2: categorizar el sistema y la información que procesa, almacena y transmite, y documentar el resultado y su justificación. Cobertura parcial: habla de categorizar sistemas, no datasets; clasificar cada dataset en su manifiesto es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el manifiesto trae la clasificación del dataset y la lista de lectores se define según ella",
+      "riesgo_laxo": "Un dataset con datos sensibles se lee con la misma lista que uno público.",
+      "riesgo_estricto": "Pedir clasificación a cada dataset retrasa los experimentos pequeños."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "timestamp, correlation_id, subject_ref, dataset_ref, digest, decision, reason_code y policy_version",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra la referencia al dataset ni su digest (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "cada evento debe registrar cuándo, dónde, quién y qué, y un identificador de interacción que enlace los eventos de una misma interacción. Cobertura parcial: no habla de decisiones de un pipeline de datos (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada decisión del pipeline deja un evento con los ocho campos, enlazado por correlation_id",
+      "riesgo_laxo": "No se puede reconstruir quién aprobó o rechazó qué versión.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el cuidado con lo que contienen."
+    },
+    {
+      "nombre": "Respuesta de rechazo genérica",
+      "valor": "código y correlation_id, sin el motivo",
+      "componente": "Pipeline de preparación",
+      "fundamento": [
+        {
+          "marco": "OWASP Error Handling Cheat Sheet",
+          "clausula": "ante un error inesperado la aplicación devuelve una respuesta genérica y los detalles del error se registran en el servidor para su investigación, sin devolverlos a quien llama. Cobertura parcial: habla de errores de aplicaciones web y de APIs; aplicarlo a los rechazos de un pipeline es una extensión del patrón (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "a quien entrega o pide el dataset solo le llega el rechazo y el correlation_id; el motivo detallado queda en el registro",
+      "riesgo_laxo": "Quien intenta colar datos aprende qué comprobación lo detuvo y la esquiva.",
+      "riesgo_estricto": "Un rechazo opaco dificulta depurar; el motivo está en el registro con el correlation_id."
     }
   ]
 }

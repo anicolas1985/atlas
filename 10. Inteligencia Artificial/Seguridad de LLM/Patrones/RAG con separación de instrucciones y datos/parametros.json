@@ -10,12 +10,28 @@
       ],
       "pruebas": [
         {
-          "nombre": "Permisos de recuperación obligatorios",
+          "nombre": "Documento sin permiso",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Delimitación de instrucciones y datos",
+          "nombre": "Instrucción en un documento",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Documento a indexar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Permisos al indexar",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Demasiados fragmentos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Error genérico",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -29,12 +45,16 @@
       ],
       "pruebas": [
         {
-          "nombre": "Esquema de salida por lista permitida",
+          "nombre": "Salida fuera del esquema",
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Sin acceso a herramientas en el ejemplo",
+          "nombre": "Intento de acción",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Referencias no autorizadas",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -48,8 +68,12 @@
       ],
       "pruebas": [
         {
-          "nombre": "Datos excluidos del registro",
+          "nombre": "Registro sin datos sensibles",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Evento con campos mínimos",
+          "enlace": "Validacion.md#v09"
         }
       ]
     }
@@ -62,13 +86,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas de acceso lógico a la información y a los recursos del sistema; AC-4: hacer cumplir las autorizaciones que controlan el flujo de información dentro del sistema y entre sistemas conectados. Cobertura parcial: ninguno nombra la recuperación de documentos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-4: Information Flow Enforcement",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Top 10 para LLM · LLM08:2025 Vector and Embedding Weaknesses",
+          "clausula": "implementar controles de acceso de grano fino y almacenes de vectores y embeddings que respeten los permisos, con partición lógica y de acceso de los conjuntos de datos entre clases de usuarios o grupos; en entornos con varios inquilinos describe el riesgo de fuga de contexto entre usuarios (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
         }
       ],
       "caracter": "advisory",
@@ -84,8 +108,13 @@
       "componente": "Orquestador y validador",
       "fundamento": [
         {
+          "marco": "OWASP Top 10 para LLM · LLM01:2025 Prompt Injection",
+          "clausula": "segregar e identificar el contenido externo: separar y marcar con claridad el contenido no confiable para limitar su influencia; la hoja dice que RAG y el ajuste fino no mitigan por completo la inyección de instrucciones y que no está claro que existan métodos infalibles de prevención (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10: comprobar la validez de las entradas del sistema. Cobertura parcial: no habla de delimitar instrucciones y datos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -102,8 +131,18 @@
       "componente": "Modelo y consumidor",
       "fundamento": [
         {
+          "marco": "OWASP Top 10 para LLM · LLM05:2025 Improper Output Handling",
+          "clausula": "tratar al modelo como a cualquier otro usuario y validar lo que sale hacia las funciones de respaldo; el riesgo es la validación, el saneamiento y el manejo insuficientes de la salida antes de pasarla a otros componentes (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM01:2025 Prompt Injection",
+          "clausula": "definir los formatos de salida esperados y usar código determinista para validar que se cumplen (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-15: Information Output Filtering",
+          "clausula": "SI-15: validar la salida de los programas para asegurar que es coherente con el contenido esperado; detectar contenido extraño e impedir que se muestre (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -120,8 +159,13 @@
       "componente": "Modelo y consumidor",
       "fundamento": [
         {
+          "marco": "OWASP Top 10 para LLM · LLM06:2025 Excessive Agency",
+          "clausula": "limitar las extensiones que el agente puede llamar al mínimo necesario; si el sistema no necesita una capacidad, no debe ofrecerse al agente. La inyección de instrucciones es uno de los disparadores comunes de las acciones dañinas (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, que permite solo los accesos autorizados necesarios para las tareas asignadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -138,17 +182,140 @@
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección Data to exclude: por lo general no deberían registrarse directamente los valores de identificación de sesión, los tokens de acceso, las contraseñas de autenticación ni las claves de cifrado y otros secretos primarios, sino eliminarse, enmascararse, aplicarles hash o cifrarse (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de la sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Validación de documentos al indexar",
+      "valor": "fuentes verificadas y sin contenido oculto",
+      "componente": "Orquestador y validador",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM08:2025 Vector and Embedding Weaknesses",
+          "clausula": "implementar canalizaciones de validación de datos para las fuentes de conocimiento, auditar la integridad de la base en busca de códigos ocultos y de envenenamiento de datos, y aceptar datos solo de fuentes confiables y verificadas; en un escenario, el texto oculto (blanco sobre blanco) en un currículum inyecta instrucciones y se mitiga con herramientas de extracción que ignoren el formato y detecten contenido oculto, y validando los documentos antes de agregarlos (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM01:2025 Prompt Injection",
+          "clausula": "escenario de inyección intencional: un atacante modifica un documento de un repositorio usado por una aplicación RAG y, al recuperarse, las instrucciones maliciosas alteran la salida (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "los documentos se aceptan solo de fuentes verificadas y tras extraer el texto sin formato oculto",
+      "riesgo_laxo": "Un documento manipulado entra a la base y contamina las respuestas.",
+      "riesgo_estricto": "Rechazar todo formato complejo deja fuera documentos legítimos."
+    },
+    {
+      "nombre": "Permisos asignados al indexar",
+      "valor": "heredados del origen",
+      "componente": "Orquestador y validador",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM08:2025 Vector and Embedding Weaknesses",
+          "clausula": "etiquetar y clasificar los datos de la base de conocimiento para controlar los niveles de acceso y evitar errores de correspondencia; y mantener la partición lógica y de acceso entre clases de usuarios o grupos (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el documento se indexa con los permisos de su origen y sin permiso asignado no se indexa",
+      "riesgo_laxo": "Un documento queda legible para quien no podía leerlo en su origen.",
+      "riesgo_estricto": "Documentos sin metadato de permisos quedan sin indexar hasta que se corrijan."
+    },
+    {
+      "nombre": "Máximo de fragmentos por consulta",
+      "valor": "5 fragmentos",
+      "componente": "Orquestador y validador",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM10:2025 Unbounded Consumption",
+          "clausula": "aplicar validación estricta para que las entradas no superen límites de tamaño razonables; entre los ataques figura enviar entradas que exceden la ventana de contexto. Cobertura parcial: no habla de fragmentos recuperados ni da un valor; 5 es hipótesis de laboratorio (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "acotado según la ventana de contexto del modelo y el tamaño de los fragmentos",
+      "riesgo_laxo": "Un contexto enorme agota la ventana o el costo y diluye los permisos.",
+      "riesgo_estricto": "Pocos fragmentos pierden contexto útil para responder."
+    },
+    {
+      "nombre": "Referencias a documentos autorizados",
+      "valor": "solo documentos que el usuario puede ver",
+      "componente": "Modelo y consumidor",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM · LLM01:2025 Prompt Injection",
+          "clausula": "especificar formatos de salida claros, solicitar el razonamiento y las citas de las fuentes, y usar código determinista para validar el cumplimiento del formato. Cobertura parcial: no dice que cada cita deba ser de un documento autorizado (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM08:2025 Vector and Embedding Weaknesses",
+          "clausula": "los permisos de acceso desalineados pueden dar acceso no autorizado a embeddings con información sensible (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada referencia de la respuesta apunta a un documento que el usuario puede ver y que se recuperó para esa consulta",
+      "riesgo_laxo": "La respuesta delata la existencia o el contenido de un documento que el usuario no puede ver.",
+      "riesgo_estricto": "Una comprobación estricta rechaza respuestas con referencias legítimas que cambiaron de permiso."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "timestamp, correlation_id, subject_ref, decision, reason_code y policy_version",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra correlation_id, reason_code ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM · LLM08:2025 Vector and Embedding Weaknesses",
+          "clausula": "mantener registros detallados e inmutables de las actividades de recuperación para detectar sospechas y responder con rapidez. Cobertura parcial: pide inmutabilidad, que este patrón no parametriza (contrastada con el texto de OWASP Top 10 para aplicaciones con LLM 2025 leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "cada consulta deja un evento correlacionado con los seis campos mínimos, sin el contenido de la pregunta ni del documento",
+      "riesgo_laxo": "No se puede reconstruir quién recuperó qué ni por qué se rechazó.",
+      "riesgo_estricto": "Más campos aumentan el volumen y la sensibilidad del registro."
+    },
+    {
+      "nombre": "Error genérico al usuario",
+      "valor": "mensaje sin detalle del motivo",
+      "componente": "Orquestador y validador",
+      "fundamento": [
+        {
+          "marco": "OWASP Error Handling Cheat Sheet",
+          "clausula": "objetivo: ante un error inesperado la aplicación devuelve una respuesta genérica y los detalles del error se registran en el servidor para investigarlos, sin devolverlos al usuario; la respuesta no debe incluir contenido que revele detalles de implementación. Cobertura parcial: habla de errores inesperados, no de rechazos de validación; que el mensaje no diga qué regla se activó es criterio del patrón; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "ante un rechazo, el usuario recibe un mensaje genérico y el motivo detallado queda solo en el registro",
+      "riesgo_laxo": "El mensaje de error enseña qué regla evadir.",
+      "riesgo_estricto": "Un mensaje demasiado vago dificulta que el usuario corrija una consulta legítima."
     }
   ]
 }

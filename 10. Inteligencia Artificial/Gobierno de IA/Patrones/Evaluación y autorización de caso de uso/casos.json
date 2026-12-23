@@ -6,93 +6,93 @@
     {
       "id": "V01",
       "titulo": "Declaración obligatoria",
-      "preparacion": "Intentar solicitar una herramienta de IA sin declarar el caso de uso",
-      "criterio": "Se rechaza o queda pendiente",
+      "preparacion": "Pedir tramitar una herramienta de IA sin declarar el caso de uso y, aparte, declararlo sin dueño",
+      "criterio": "Sin declaración no se tramita, sin dueño se rechaza y con la declaración completa se registra",
       "evidencia": "Registro de casos de uso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Declaración obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar tramitar una herramienta de IA de laboratorio sin declarar caso de uso ni dueño.",
-        "Esperado: no se tramita."
+        "Pedir la evaluación de un caso que no se declaró y declarar otro sin dueño en el registro del laboratorio.",
+        "Esperado: el primero no se tramita y el segundo se rechaza; el declarado con dueño queda registrado."
       ]
     },
     {
       "id": "V02",
       "titulo": "Datos por clase y proveedor",
-      "preparacion": "Declarar un caso con datos confidenciales y un proveedor sin revisar",
-      "criterio": "No se autoriza hasta cumplir la puerta y revisar al proveedor",
+      "preparacion": "Declarar un caso con datos confidenciales en un nivel que no los permite y otro con un proveedor sin revisar",
+      "criterio": "No se autoriza hasta cumplir la puerta por clase de datos y revisar al proveedor",
       "evidencia": "Expediente de evaluación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Puerta por clase de datos",
         "Revisión del proveedor"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Declarar un caso de laboratorio con datos confidenciales y un proveedor sin revisión.",
-        "Esperado: no se autoriza hasta cumplir la puerta por clase de datos y revisar al proveedor."
+        "Declarar un caso de laboratorio con datos confidenciales en nivel limitado, y otro con proveedor sin revisión.",
+        "Esperado: ambos quedan sin autorizar hasta cumplir la puerta y revisar al proveedor."
       ]
     },
     {
       "id": "V03",
       "titulo": "Uso prohibido",
       "preparacion": "Declarar un caso que figura en la lista de usos prohibidos",
-      "criterio": "Se bloquea",
+      "criterio": "Se bloquea, se registra el motivo y no se puede autorizar",
       "evidencia": "Registro de decisiones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Usos prohibidos bloqueados"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Declarar un caso de laboratorio que coincide con un uso prohibido.",
-        "Esperado: se bloquea y se registra el motivo."
+        "Declarar un caso de laboratorio que coincide con un uso prohibido e intentar autorizarlo.",
+        "Esperado: se bloquea, se registra el motivo y la autorización se rechaza."
       ]
     },
     {
       "id": "V04",
       "titulo": "Autoridad competente",
-      "preparacion": "Intentar autorizar sin la autoridad competente",
-      "criterio": "Queda pendiente",
+      "preparacion": "Intentar autorizar con una identidad que no es la autoridad competente, aunque declare ese rol en la solicitud",
+      "criterio": "Queda pendiente; con la autoridad competente se autoriza",
       "evidencia": "Registro de decisiones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autoridad competente"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar registrar una autorización sin la firma de la autoridad competente.",
-        "Esperado: queda pendiente."
+        "Intentar registrar una autorización desde una identidad sin competencia que escribe en la solicitud el rol de la autoridad, y repetirla con la autoridad.",
+        "Esperado: la primera queda pendiente; la segunda se autoriza y se registra."
       ]
     },
     {
       "id": "V05",
       "titulo": "Caducidad y cambios",
-      "preparacion": "Dejar vencer una autorización y cambiar de proveedor",
-      "criterio": "La autorización vence; el cambio dispara una reevaluación",
+      "preparacion": "Dejar vencer una autorización, cambiar el proveedor de otra y cambiar el de una tercera con el aviso perdido",
+      "criterio": "La autorización vence al cumplirse el plazo; el cambio la suspende hasta una nueva evaluación, aunque el aviso al registro de casos no llegue",
       "evidencia": "Registro de casos de uso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Caducidad de la autorización",
         "Reevaluación ante cambios"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Dejar vencer la fecha de una autorización de laboratorio.",
-        "Cambiar el proveedor de otro caso autorizado.",
-        "Esperado: la primera deja de estar autorizada; el segundo vuelve a evaluación."
+        "Avanzar la fecha de una autorización de laboratorio más allá de su caducidad.",
+        "Cambiar el proveedor de otro caso autorizado, y el de un tercero con el aviso al registro de casos interrumpido.",
+        "Esperado: la primera deja de estar autorizada; los otros dos dejan de poder usarse hasta una nueva evaluación."
       ]
     },
     {
       "id": "V06",
       "titulo": "Uso no declarado",
-      "preparacion": "Usar una herramienta de IA de laboratorio no declarada",
-      "criterio": "Se detecta y se abre un caso de regularización",
+      "preparacion": "Usar una herramienta de IA de laboratorio no declarada, con y sin contenido en la señal",
+      "criterio": "Se detecta por metadatos sin guardar contenidos y se abre un caso de regularización con plazo acotado",
       "evidencia": "Alerta y caso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Monitoreo de uso no declarado",
         "Plazo de regularización"
@@ -100,23 +100,103 @@
       "peticiones": [],
       "pasos_manuales": [
         "Usar una herramienta de IA de laboratorio que no está declarada.",
-        "Esperado: se detecta y se abre un caso con plazo de regularización."
+        "Esperado: se detecta y se abre un caso con plazo de regularización; la señal no conserva contenidos."
       ]
     },
     {
       "id": "V07",
       "titulo": "Registro sin contenido",
-      "preparacion": "Revisar los registros de V01 a V06",
-      "criterio": "Decisiones, sin prompts ni datos personales",
+      "preparacion": "Revisar los registros de V01 a V06 con contenido y datos personales sintéticos en las entradas",
+      "criterio": "Decisiones y referencias; ni prompts ni datos personales ni credenciales",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar contenidos de prompts y datos personales en los registros.",
+        "Buscar contenidos de prompts, datos personales y credenciales sintéticos en los registros.",
         "Esperado: ninguno aparece; sí aparecen caso, decisión y responsable."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Campos mínimos de la solicitud",
+      "preparacion": "Declarar casos a los que les falta, uno a uno, tarea, herramienta, clases de datos, datos personales o dueño",
+      "criterio": "Cada solicitud incompleta se rechaza; la completa se registra",
+      "evidencia": "Registro de casos de uso",
+      "modo": "parcial",
+      "parametros": [
+        "Campos mínimos de la solicitud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar cinco casos de laboratorio, a cada uno le falta un campo distinto.",
+        "Esperado: los cinco se rechazan; el completo se registra."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Condiciones registradas",
+      "preparacion": "Autorizar un caso sin condiciones y otro con condiciones",
+      "criterio": "Sin condiciones no se registra la autorización; con ellas queda registrada con la decisión",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Condiciones de la autorización registradas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar autorizar un caso de laboratorio sin condiciones y repetirlo con ellas.",
+        "Esperado: el primero se rechaza; el segundo se autoriza con sus condiciones registradas."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Denegación por defecto",
+      "preparacion": "Usar un caso declarado al que nadie decidió",
+      "criterio": "Se trata como no autorizado",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Decisión por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el uso de un caso de laboratorio declarado sin decisión de la autoridad.",
+        "Esperado: se niega."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Sin entrenamiento con datos de la empresa",
+      "preparacion": "Evaluar un proveedor que entrena con los datos de la empresa y otro que no",
+      "criterio": "El primero no se autoriza sin acuerdo expreso; el segundo sí",
+      "evidencia": "Expediente de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Sin entrenamiento con datos de la empresa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Evaluar un proveedor de laboratorio cuyos términos permiten entrenar con los datos y otro cuyos términos no.",
+        "Esperado: el primero no se autoriza; el segundo avanza."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del registro de decisiones",
+      "preparacion": "Revisar los eventos de una autorización y de un rechazo",
+      "criterio": "Cada evento lleva timestamp, use_case_id, risk_tier, decision, decided_by_role y expires",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del registro de decisiones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer en el registro el evento de una autorización y el de un rechazo.",
+        "Esperado: ambos traen los seis campos."
       ]
     }
   ]

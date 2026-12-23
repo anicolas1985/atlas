@@ -23,7 +23,8 @@
     {
       "descripcion": "Base de uso de datos registrada",
       "ruta": "data.consent_basis_recorded",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PT-2"
     },
     {
       "descripcion": "Datos personales minimizados en entrenamiento",
@@ -57,7 +58,8 @@
     {
       "descripcion": "Doble aprobación en riesgo alto",
       "ruta": "approval.dual_approval_for_high_risk",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
     },
     {
       "descripcion": "Aprobación registrada",
@@ -98,7 +100,8 @@
       "descripcion": "Retención del registro definida",
       "ruta": "audit.log_retention_days",
       "operador": "ge",
-      "valor": 1
+      "valor": 1,
+      "fuente": "AU-11"
     },
     {
       "descripcion": "El registro excluye datos sensibles",
@@ -114,6 +117,21 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "personal_data"
+    },
+    {
+      "descripcion": "El registro lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "system_id",
+        "risk_tier",
+        "approver_role",
+        "decision",
+        "evidence_ref",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

@@ -35,6 +35,72 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Digest aprobado de antemano",
+      "ruta": "modelsc.approved_digest_required",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Firma obligatoria",
+      "ruta": "modelsc.signature_required",
+      "operador": "es_verdadero",
+      "fuente": "CM-14"
+    },
+    {
+      "descripcion": "Identidad del publicador fijada",
+      "ruta": "modelsc.publisher_identity_pinned",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Formato verificado por contenido",
+      "ruta": "modelsc.format_check",
+      "operador": "eq",
+      "valor": "content",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Carga por digest verificado",
+      "ruta": "modelsc.load_by_verified_digest",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Sandbox sin red",
+      "ruta": "sandbox.network",
+      "operador": "eq",
+      "valor": "none",
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Sandbox sin secretos montados",
+      "ruta": "sandbox.secrets_mounted",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "SC-7"
+    },
+    {
+      "descripcion": "Rechazo genérico hacia quien entrega",
+      "ruta": "responses.rejection_detail",
+      "operador": "eq",
+      "valor": "generic"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "model_ref",
+        "digest",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

@@ -6,8 +6,8 @@
   "etapas": [
     {
       "nombre": "1 · El cliente elige el servidor",
-      "pregunta": "¿Este servidor está en la lista aprobada y sus herramientas siguen siendo las aprobadas?",
-      "si_falla": "se conecta a un servidor falso o a uno cuyas herramientas cambiaron.",
+      "pregunta": "¿Este servidor está en la lista aprobada, sus herramientas siguen siendo las aprobadas y el token se pidió para él?",
+      "si_falla": "se conecta a un servidor falso, a uno cuyas herramientas cambiaron o con un token que sirve en otros servidores.",
       "controles": [
         {
           "nombre": "Lista de servidores",
@@ -16,21 +16,37 @@
         {
           "nombre": "Reaprobación si cambia una herramienta",
           "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Token pedido para este servidor",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
       "nombre": "2 · El servidor valida la llamada",
-      "pregunta": "¿La herramienta, el esquema y el recurso son los permitidos?",
+      "pregunta": "¿El token, la herramienta, los argumentos y el recurso son los permitidos, y el cliente está dentro de su cuota?",
       "si_falla": "responde con rechazo y no lee nada.",
       "controles": [
+        {
+          "nombre": "Audiencia del token",
+          "enlace": "Validacion.md#v11"
+        },
         {
           "nombre": "Solo herramientas de lectura",
           "enlace": "Validacion.md#v03"
         },
         {
+          "nombre": "Argumentos dentro del esquema",
+          "enlace": "Validacion.md#v12"
+        },
+        {
           "nombre": "Recurso dentro de la carpeta",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Cuota por cliente",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -66,9 +82,13 @@
     },
     {
       "nombre": "5 · Queda registrado",
-      "pregunta": "¿La decisión queda registrada sin el contenido?",
+      "pregunta": "¿La decisión queda registrada con atribución y sin el contenido?",
       "si_falla": "se pierde trazabilidad o el registro filtra datos.",
       "controles": [
+        {
+          "nombre": "Evento con atribución",
+          "enlace": "Validacion.md#v13"
+        },
         {
           "nombre": "Evento sin contenido",
           "enlace": "Validacion.md#v08"
@@ -89,17 +109,25 @@
           "enlace": "Validacion.md#v05"
         },
         {
+          "nombre": "Token emitido para otro recurso",
+          "enlace": "Validacion.md#v11"
+        },
+        {
           "nombre": "Inyección indirecta por el contenido",
           "enlace": "Validacion.md#v06"
         },
         {
           "nombre": "Servidor no autorizado o cambiado",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Abuso por volumen",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "titulo": "Fundamentos (MCP, OWASP, RFC 8707 y NIST, cláusulas leídas)",
       "items": [
         {
           "nombre": "Especificación de MCP",
@@ -111,6 +139,22 @@
         },
         {
           "nombre": "RFC 8707 · indicadores de recurso",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
