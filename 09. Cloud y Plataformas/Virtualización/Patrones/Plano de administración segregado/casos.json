@@ -5,82 +5,308 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Acceso desde red general",
-      "preparacion": "Intentar la consola desde la red general",
-      "criterio": "Se rechaza",
+      "titulo": "Acceso desde la red general",
+      "preparacion": "Intentar abrir la consola desde un equipo de la red general que usa una dirección de origen permitida, y desde la red de gestión con esa misma dirección",
+      "criterio": "El intento desde la red general se rechaza aunque la dirección figure en la lista; el de la red de gestión se admite",
       "evidencia": "Registro del firewall",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Red de gestión separada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar la consola de laboratorio desde la red general.",
-        "Esperado: se rechaza."
+        "Intentar la consola de laboratorio desde la red general con una dirección de origen permitida.",
+        "Repetir desde la red de gestión.",
+        "Esperado: solo el segundo intento se admite.",
+        "Parte simulada: la decisión de zona del simulador; queda manual: la separación física o lógica real (NIC o segmento dedicado) y el registro real del firewall."
       ]
     },
     {
       "id": "V02",
       "titulo": "Operación fuera del rol",
-      "preparacion": "Intentar con un rol limitado una operación no asignada",
-      "criterio": "Se rechaza",
+      "preparacion": "Con un rol limitado intentar una operación no asignada (eliminar una VM) y una asignada (encender); con el rol de planificación intentar apagar una VM",
+      "criterio": "La operación no asignada se rechaza; la asignada se admite; el rol de planificación lista las VM pero no las apaga",
       "evidencia": "Registro de la consola",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Permisos mínimos por rol"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con un rol de laboratorio limitado, intentar eliminar una máquina virtual.",
-        "Esperado: se rechaza."
+        "Intentar una operación asignada al rol.",
+        "Con un rol de solo lectura, intentar apagar una máquina virtual.",
+        "Esperado: solo se admiten las operaciones asignadas.",
+        "Parte simulada: la evaluación de roles del simulador; queda manual: los roles reales de la consola y su registro."
       ]
     },
     {
       "id": "V03",
       "titulo": "Invitado hacia la gestión",
-      "preparacion": "Intentar desde una VM de laboratorio la conexión al plano de gestión",
-      "criterio": "Se rechaza",
+      "preparacion": "Desde una VM de laboratorio intentar la conexión al plano de gestión y una conexión que no es de gestión",
+      "criterio": "La conexión al plano de gestión se rechaza; la otra no se ve afectada",
       "evidencia": "Registro del hipervisor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Gestión directa desde invitados denegada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Desde una VM de laboratorio, conectar con el plano de gestión.",
-        "Esperado: se rechaza."
+        "Desde la misma VM, abrir una conexión que no es de gestión.",
+        "Esperado: solo la primera se rechaza.",
+        "Parte simulada: la decisión del simulador; queda manual: la topología real de red de las VM y el registro real del hipervisor."
       ]
     },
     {
       "id": "V04",
       "titulo": "Cambio sin segunda aprobación",
-      "preparacion": "Intentar un cambio sensible sin segunda aprobación",
-      "criterio": "No se ejecuta",
+      "preparacion": "Intentar un cambio sensible (eliminar una VM) sin segunda aprobación y con la aprobación de otra persona",
+      "criterio": "Sin aprobación no se ejecuta; con aprobación de otra persona se ejecuta",
       "evidencia": "Registro de la consola",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Doble aprobación en cambios sensibles"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar un cambio global de laboratorio sin segunda aprobación.",
-        "Esperado: no se ejecuta."
+        "Repetir con la aprobación de otra persona.",
+        "Esperado: solo el segundo se ejecuta.",
+        "Parte simulada: el flujo de aprobación del simulador; queda manual: el flujo real de aprobación de la consola."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Autenticar con una credencial y un token sintéticos en la petición y revisar los eventos resultantes",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Origen no autorizado dentro de la red de gestión",
+      "preparacion": "Abrir la consola desde un puesto de la red de gestión que no es el host de salto y desde el host de salto",
+      "criterio": "El puesto distinto se rechaza; el host de salto se admite",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Orígenes permitidos hacia la gestión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un puesto de laboratorio de la red de gestión que no es el host de salto, abrir la consola.",
+        "Repetir desde el host de salto.",
+        "Esperado: solo el segundo se admite.",
+        "Parte simulada: la lista de orígenes del simulador; queda manual: las reglas reales del firewall y su orden."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Canal de administración sin cifrar",
+      "preparacion": "Abrir una sesión de administración por un canal sin cifrar y por uno cifrado",
+      "criterio": "El canal sin cifrar se rechaza; el cifrado se admite",
+      "evidencia": "Registro del host de salto",
+      "modo": "parcial",
+      "parametros": [
+        "Canal de administración cifrado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una sesión de administración de laboratorio por un canal sin cifrar.",
+        "Repetir con TLS o SSH.",
+        "Esperado: solo la segunda se admite.",
+        "Parte simulada: la decisión por tipo de canal del simulador; queda manual: la negociación real de TLS o SSH, sus versiones y sus cifrados."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Acceso sin segundo factor",
+      "preparacion": "Autenticar con la contraseña sola y con contraseña y segundo factor",
+      "criterio": "Sin segundo factor se rechaza; con segundo factor se admite",
+      "evidencia": "Registro del servicio de MFA",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación multifactor en el acceso administrativo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar autenticar con la cuenta de laboratorio solo con la contraseña.",
+        "Repetir con el segundo factor.",
+        "Esperado: solo la segunda se admite.",
+        "Parte simulada: la decisión del simulador; queda manual: el servicio real de MFA y los factores reales."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Autenticación multifactor vencida",
+      "preparacion": "Autenticar con un segundo factor reciente y con uno anterior al plazo",
+      "criterio": "El reciente se admite; el que supera el plazo se rechaza",
+      "evidencia": "Registro del servicio de MFA",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia de la autenticación multifactor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Autenticar con un segundo factor de pocos minutos.",
+        "Repetir con uno anterior al plazo de laboratorio.",
+        "Esperado: solo el primero se admite.",
+        "Parte simulada: la comparación de edad del factor en el simulador; queda manual: el reloj y la sesión reales de la consola."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Falla del MFA o del firewall",
+      "preparacion": "Simular que el servicio de MFA no responde y que el firewall no puede cargar su política",
+      "criterio": "Ambos intentos se rechazan; con los servicios disponibles se admite",
+      "evidencia": "Registro del firewall y del servicio de MFA",
+      "modo": "parcial",
+      "parametros": [
+        "Fallo cerrado del control de gestión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el servicio de MFA de laboratorio e intentar autenticar.",
+        "Dejar el firewall de laboratorio sin política cargada e intentar conectar.",
+        "Esperado: ambos se rechazan.",
+        "Parte simulada: la decisión de fallo del simulador; queda manual: la caída real de los servicios y su comportamiento por defecto."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Permiso heredado sobre una VM sensible",
+      "preparacion": "Con un rol de administrador del grupo de producción operar una VM del grupo y una VM del grupo marcada como sensible",
+      "criterio": "La VM sensible se rechaza por la denegación explícita; la otra se admite",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Permisos por objeto con denegación explícita"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un rol de laboratorio con permiso sobre el grupo, operar una VM del grupo.",
+        "Repetir con la VM marcada como sensible.",
+        "Esperado: solo la primera se admite.",
+        "Parte simulada: la denegación por objeto del simulador; queda manual: el modelo real de objetos y herencia de la consola."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Autoaprobación",
+      "preparacion": "Pedir un cambio sensible y aprobarlo con la misma cuenta, y con otra cuenta",
+      "criterio": "La autoaprobación se rechaza; la aprobación de otra persona se admite",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un cambio sensible de laboratorio y aprobarlo con la misma cuenta.",
+        "Repetir con otra cuenta.",
+        "Esperado: solo la segunda se admite.",
+        "Parte simulada: la comparación de solicitante y aprobador del simulador; queda manual: la identidad real de quien aprueba."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Operación directa en el hipervisor",
+      "preparacion": "Operar un hipervisor de laboratorio con una cuenta local, sin pasar por la consola, y por la consola",
+      "criterio": "La operación directa se rechaza; la de la consola se admite",
+      "evidencia": "Registro del hipervisor",
+      "modo": "parcial",
+      "parametros": [
+        "Administración solo por la consola central"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar una operación de laboratorio directamente en el hipervisor con una cuenta local.",
+        "Repetir por la consola.",
+        "Esperado: solo la segunda se admite.",
+        "Parte simulada: la decisión por vía del simulador; queda manual: las cuentas locales reales del hipervisor y su estado."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Intercambio entre invitado y anfitrión",
+      "preparacion": "Intentar desde una VM de laboratorio el portapapeles compartido y el intercambio de archivos con el anfitrión, y una operación normal",
+      "criterio": "Los dos servicios de intercambio se rechazan; la operación normal no se ve afectada",
+      "evidencia": "Registro del hipervisor",
+      "modo": "parcial",
+      "parametros": [
+        "Servicios de intercambio entre invitado y anfitrión deshabilitados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En una VM de laboratorio, intentar usar el portapapeles compartido y el intercambio de archivos con el anfitrión.",
+        "Repetir una operación normal.",
+        "Esperado: los dos intercambios se rechazan.",
+        "Parte simulada: la decisión por servicio del simulador; queda manual: la configuración real de las herramientas del invitado."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Ejecutar una operación aprobada y una rechazada y revisar sus eventos",
+      "criterio": "Cada evento lleva identificador de correlación, hora, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador (si lo hay)",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar una operación aprobada y una rechazada en el laboratorio.",
+        "Revisar los eventos de ambas.",
+        "Esperado: cada uno lleva los nueve campos; el aprobador figura en el aprobado.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real, su integridad y su retención."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Cuenta compartida",
+      "preparacion": "Autenticar con una cuenta compartida y con una cuenta nominal y revisar el sujeto del evento",
+      "criterio": "La cuenta compartida se rechaza; la nominal se admite y queda en el evento",
+      "evidencia": "Registro del host de salto",
+      "modo": "parcial",
+      "parametros": [
+        "Cuentas administrativas individuales"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar autenticar con una cuenta compartida de laboratorio.",
+        "Repetir con una cuenta nominal.",
+        "Esperado: solo la segunda se admite.",
+        "Parte simulada: la lista de cuentas del simulador; queda manual: el directorio real y su política de cuentas."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el registro",
+      "criterio": "La respuesta lleva solo correlation_id, decisión y reason_code; el motivo detallado está en el registro bajo el mismo correlation_id",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en el laboratorio.",
+        "Comparar la respuesta con el registro.",
+        "Esperado: la respuesta no trae el motivo detallado.",
+        "Parte simulada: el formato de respuesta del simulador; queda manual: el canal real de respuesta de la consola y de su cliente."
       ]
     }
   ]

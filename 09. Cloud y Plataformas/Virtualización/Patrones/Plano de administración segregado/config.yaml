@@ -4,9 +4,22 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 virtualization:
   management_network: separate
+  allowed_sources:
+  - jump-host
+  management_channel: encrypted
+  individual_accounts: true
+  mfa: required
+  mfa_max_age_minutes: 15
+  fail_mode: closed
   rbac: least-privilege
+  object_permissions: granular-with-deny
+  central_admin_only: true
   direct_guest_management: deny
+  guest_host_services: disabled
   dual_approval: true
+  approver_must_differ: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -15,6 +28,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens

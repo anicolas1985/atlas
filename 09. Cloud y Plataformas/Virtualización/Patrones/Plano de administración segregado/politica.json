@@ -41,6 +41,107 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Orígenes permitidos hacia la gestión",
+      "ruta": "virtualization.allowed_sources",
+      "operador": "subconjunto",
+      "valor": [
+        "jump-host"
+      ],
+      "fuente": "SC-7(5)"
+    },
+    {
+      "descripcion": "Canal de administración cifrado",
+      "ruta": "virtualization.management_channel",
+      "operador": "eq",
+      "valor": "encrypted",
+      "fuente": "AC-17(2)"
+    },
+    {
+      "descripcion": "Cuentas administrativas individuales",
+      "ruta": "virtualization.individual_accounts",
+      "operador": "es_verdadero",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Autenticación multifactor en el acceso administrativo",
+      "ruta": "virtualization.mfa",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2(1)"
+    },
+    {
+      "descripcion": "Vigencia de la autenticación multifactor (hipótesis de laboratorio)",
+      "ruta": "virtualization.mfa_max_age_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Fallo cerrado del control de gestión",
+      "ruta": "virtualization.fail_mode",
+      "operador": "eq",
+      "valor": "closed",
+      "fuente": "SC-24"
+    },
+    {
+      "descripcion": "Permisos por objeto con denegación explícita",
+      "ruta": "virtualization.object_permissions",
+      "operador": "eq",
+      "valor": "granular-with-deny",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Administración solo por la consola central",
+      "ruta": "virtualization.central_admin_only",
+      "operador": "es_verdadero",
+      "fuente": "AC-17(3)"
+    },
+    {
+      "descripcion": "Servicios de intercambio entre invitado y anfitrión deshabilitados",
+      "ruta": "virtualization.guest_host_services",
+      "operador": "eq",
+      "valor": "disabled",
+      "fuente": "CM-7"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "virtualization.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva el sujeto, la decisión y el motivo",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El evento lleva la operación, el objeto y el aprobador",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-12"
     }
   ]
 }

@@ -1,6 +1,44 @@
 {
   "componentes": [
     {
+      "nombre": "Host de salto",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Canal de administración cifrado",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cuentas administrativas individuales",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "MFA y roles",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autenticación multifactor en el acceso administrativo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Vigencia de la autenticación multifactor",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
       "nombre": "Consola y firewall de gestión",
       "artefactos": [
         {
@@ -20,6 +58,30 @@
         {
           "nombre": "Doble aprobación en cambios sensibles",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Orígenes permitidos hacia la gestión",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Fallo cerrado del control de gestión",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Permisos por objeto con denegación explícita",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Administración solo por la consola central",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -35,6 +97,10 @@
         {
           "nombre": "Gestión directa desde invitados denegada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Servicios de intercambio entre invitado y anfitrión deshabilitados",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -50,6 +116,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -61,22 +131,185 @@
       "componente": "Consola y firewall de gestión",
       "fundamento": [
         {
+          "marco": "NIST SP 800-125",
+          "clausula": "Una opción es una red de gestión dedicada, separada de todas las demás redes y accesible solo para administradores autorizados; si la administración remota está habilitada, el acceso a todas las interfaces remotas debería restringirse con un firewall (sección 4.1). Cobertura parcial: lo presenta como una opción («one option»), no como obligación (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
+          "marco": "NIST SP 800-125A Rev. 1",
+          "clausula": "La protección de las funciones de administración del hipervisor debería asegurarse con una NIC física dedicada o, si no es viable, con un segmento de red virtual dedicado y controles de tráfico con un firewall (HY-SR-20, sección 7.2). Cobertura parcial: el patrón ubica la consola, no solo la interfaz del hipervisor, en esa red (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces gestionadas del sistema y conectarse a redes externas solo por interfaces gestionadas con dispositivos de protección de frontera. Cobertura parcial: no menciona redes de gestión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-17: Remote Access",
+          "clausula": "AC-17: establecer restricciones de uso y requisitos de conexión para cada tipo de acceso remoto y autorizarlo antes de permitir la conexión. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la gestión usa una red propia, accesible solo desde estaciones autorizadas",
-      "riesgo_laxo": "La consola queda al alcance de equipos comprometidos.",
-      "riesgo_estricto": "Una red separada requiere puestos y rutas específicos."
+      "recomendado": "la gestión usa una red propia (NIC dedicada o segmento virtual exclusivo) y la consola no es alcanzable desde la red general ni desde las redes de las VM, aunque la dirección de origen figure en la lista de permitidos",
+      "riesgo_laxo": "La consola queda al alcance de equipos comprometidos, entre ellos una VM de un servidor web.",
+      "riesgo_estricto": "Una red separada requiere puestos y rutas específicos y un plan de operación cuando esa red falla (dominio 06)."
+    },
+    {
+      "nombre": "Orígenes permitidos hacia la gestión",
+      "valor": "solo el host de salto",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-125A Rev. 1",
+          "clausula": "El firewall debería aplicar controles de tráfico que designen las subredes desde las que se permite el tráfico entrante a la interfaz de gestión (HY-SR-20, sección 7.2). Cobertura parcial: habla de subredes, no de un host de salto único (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "Si la administración remota está habilitada, el acceso a todas las interfaces remotas debería restringirse con un firewall (sección 4.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de red por defecto y permitirlo por excepción. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17(3): enrutar los accesos remotos por puntos de control de acceso de red autorizados y gestionados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el firewall de gestión admite solo el host de salto (y los orígenes que el dueño apruebe por escrito); el resto se deniega por defecto",
+      "riesgo_laxo": "Cualquier equipo de la red de gestión llega a la consola, y un puesto comprometido salta el host de salto.",
+      "riesgo_estricto": "Cada origen nuevo exige un cambio de regla; una lista desactualizada bloquea a quien opera."
+    },
+    {
+      "nombre": "Canal de administración cifrado",
+      "valor": "cifrado obligatorio",
+      "componente": "Host de salto",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "Las comunicaciones de gestión que viajan por redes no confiables deben cifrarse con métodos aprobados por FIPS, con la propia solución o con una VPN; para la administración remota debería protegerse la confidencialidad de las comunicaciones (resumen ejecutivo y sección 4.1). Cobertura parcial: la fuente exige el cifrado en redes no confiables; aplicarlo también dentro de la red de gestión es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
+          "marco": "NIST SP 800-125A Rev. 1",
+          "clausula": "Comunicarse con el hipervisor por un protocolo seguro como TLS o SSH es una práctica genérica de administración que el documento no desarrolla (sección 7). Cobertura parcial: no da requisitos de versión ni de cifrados (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17(2): implementar mecanismos criptográficos que protejan la confidencialidad y la integridad de las sesiones de acceso remoto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "toda sesión de administración usa TLS o SSH con módulos aprobados; la versión mínima y los cifrados los fija el dueño según el requisito aplicable (SP 800-52 no se leyó)",
+      "riesgo_laxo": "Un tercero en la red lee credenciales y comandos de administración, o los altera.",
+      "riesgo_estricto": "Los equipos o herramientas antiguos que no soportan el cifrado exigido quedan sin acceso."
+    },
+    {
+      "nombre": "Cuentas administrativas individuales",
+      "valor": "una cuenta por persona",
+      "componente": "Host de salto",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identidad con los procesos que actúan en su nombre. Cobertura parcial: no habla de cuentas administrativas de hipervisores (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: definir y documentar los tipos de cuentas permitidos y los expresamente prohibidos; y, si hay cuentas compartidas o de grupo, cambiar sus autenticadores cuando salen personas del grupo. Cobertura parcial: la norma admite cuentas compartidas si se gestionan; prohibirlas en este patrón es criterio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "cada administrador usa su cuenta nominal; no se permiten cuentas compartidas para operar la virtualización",
+      "riesgo_laxo": "Una acción sensible no se atribuye a una persona y una baja de personal no revoca el acceso.",
+      "riesgo_estricto": "Las cuentas de servicio y de emergencia necesitan un tratamiento aparte (dominio 04) que el patrón no resuelve."
+    },
+    {
+      "nombre": "Autenticación multifactor en el acceso administrativo",
+      "valor": "requerida",
+      "componente": "MFA y roles",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(1): implementar autenticación multifactor para el acceso a cuentas privilegiadas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "La mayoría del software de hipervisor solo usa contraseñas, lo que puede ser débil para algunas políticas y puede requerir controles compensatorios, como un sistema de autenticación separado para el host donde está la gestión; algunos hipervisores ofrecen autenticación con token de hardware (sección 4.1). Cobertura parcial: describe el estado de 2011 y no usa el término multifactor (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "toda sesión de administración exige un segundo factor además de la contraseña, antes de llegar a la consola",
+      "riesgo_laxo": "Una contraseña robada o adivinada basta para tomar la gestión del hipervisor.",
+      "riesgo_estricto": "Un segundo factor perdido o un servicio de MFA caído impide operar; se necesita un procedimiento de recuperación y una vía de emergencia auditada."
+    },
+    {
+      "nombre": "Vigencia de la autenticación multifactor",
+      "valor": "15 minutos",
+      "componente": "MFA y roles",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminar automáticamente una sesión de usuario tras una condición o un plazo que define la organización. Cobertura parcial: no fija el plazo ni habla de la antigüedad del segundo factor; los 15 minutos son hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(1): implementar autenticación multifactor para el acceso a cuentas privilegiadas. Cobertura parcial: no dice cuánto tiempo vale una autenticación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "una autenticación con MFA vale hasta 15 minutos en laboratorio; pasado ese plazo, una sesión nueva o una operación sensible exigen autenticar de nuevo",
+      "riesgo_laxo": "Una sesión robada o abandonada se reutiliza durante horas.",
+      "riesgo_estricto": "Autenticar de nuevo a cada paso cansa y empuja a los equipos a automatizar el segundo factor."
+    },
+    {
+      "nombre": "Fallo cerrado del control de gestión",
+      "valor": "denegar ante fallo",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-24: ante los fallos que la organización indica en los componentes que indica, fallar a un estado conocido definido y conservar la información de estado. Cobertura parcial: no dice cuál estado conocido; denegar el acceso es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de red por defecto y permitirlo por excepción. Cobertura parcial: habla de reglas, no de la falla de la propia política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "si el servicio de MFA no responde o el firewall de gestión no puede cargar su política, el acceso se deniega; no se omite el control",
+      "riesgo_laxo": "Una caída del MFA o de la política abre la consola justo cuando nadie la vigila.",
+      "riesgo_estricto": "Una falla del MFA bloquea a los administradores; se necesita una vía de emergencia auditada fuera de este patrón."
     },
     {
       "nombre": "Permisos mínimos por rol",
@@ -85,21 +318,77 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados necesarios para las tareas asignadas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2: Account Management",
+          "clausula": "AC-2: especificar los usuarios autorizados, la pertenencia a grupos y roles y los privilegios de cada cuenta. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "El acceso al sistema de gestión de la virtualización debería restringirse a administradores autorizados; algunos sistemas permiten niveles distintos, como acceso de solo lectura, control de ciertos invitados o control total (sección 4.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "cada administrador tiene solo los permisos de su función",
-      "riesgo_laxo": "Una cuenta comprometida controla todo.",
-      "riesgo_estricto": "Demasiados roles complican la operación."
+      "recomendado": "cada administrador tiene solo los permisos de su función; hay roles de solo lectura para auditoría y planificación",
+      "riesgo_laxo": "Una cuenta comprometida controla todo el hipervisor.",
+      "riesgo_estricto": "Demasiados roles complican la operación y se acaban concediendo permisos amplios «por si acaso»."
+    },
+    {
+      "nombre": "Permisos por objeto con denegación explícita",
+      "valor": "granulares, con denegación",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-125A Rev. 1",
+          "clausula": "El control de acceso para la administración de VM debería ser granular, tanto en la asignación de permisos como en el objeto (una VM o una agrupación lógica), y debería permitir denegar el permiso sobre objetos concretos de un grupo, por ejemplo VM con cargas de cierta sensibilidad, aunque se tenga permiso sobre el grupo (HY-SR-18, sección 6.5). Cobertura parcial: describe la capacidad que debe tener la solución; que el patrón la active y la pruebe es criterio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el rol se asigna por objeto o grupo de VM y las VM de cargas sensibles tienen una denegación explícita que prevalece sobre el permiso heredado",
+      "riesgo_laxo": "Un administrador del hipervisor opera sobre una VM sensible solo por heredar el permiso del grupo.",
+      "riesgo_estricto": "Muchos objetos y denegaciones son difíciles de auditar y fáciles de configurar mal."
+    },
+    {
+      "nombre": "Administración solo por la consola central",
+      "valor": "solo consola central",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-125A Rev. 1",
+          "clausula": "La administración de todos los hipervisores de la empresa debería hacerse de forma central con un sistema de gestión de virtualización empresarial, y las configuraciones de referencia deben gestionarse y aplicarse a través de él (HY-SR-19, sección 7.1). Cobertura parcial: la fuente da la razón de la uniformidad de la configuración; no prohíbe las cuentas locales, que el patrón limita por criterio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/a/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "Es importante proteger cada interfaz de gestión del hipervisor, local o remota (sección 4.1). Cobertura parcial: pide proteger cada interfaz, no cerrarlas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17(3): enrutar los accesos remotos por puntos de control de acceso de red autorizados y gestionados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "las operaciones sobre el hipervisor pasan por la consola central (rol, aprobación y registro); el acceso directo con cuentas locales queda deshabilitado, salvo una vía de emergencia auditada",
+      "riesgo_laxo": "Una cuenta local salta el rol, la doble aprobación y el registro de la consola.",
+      "riesgo_estricto": "Si la consola central cae, no hay forma de operar los hipervisores; la vía de emergencia debe existir y estar auditada."
     },
     {
       "nombre": "Gestión directa desde invitados denegada",
@@ -107,13 +396,18 @@
       "componente": "Hipervisor y VM",
       "fundamento": [
         {
+          "marco": "NIST SP 800-125",
+          "clausula": "Si un atacante escapa de un SO invitado y llega al hipervisor, podría comprometerlo y controlar todos sus invitados; el hipervisor es un único punto de falla de seguridad para todos ellos (sección 3.1). Cobertura parcial: describe la amenaza; la regla «sin ruta al plano de gestión» es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces gestionadas del sistema. Cobertura parcial: no habla de invitados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-39: Process Isolation",
+          "clausula": "SC-39: mantener un dominio de ejecución separado para cada proceso en ejecución. Cobertura parcial: habla de procesos, no de VM (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -121,8 +415,31 @@
       "revision": "revisada",
       "prueba": "V03",
       "recomendado": "las máquinas invitadas no tienen ruta ni credenciales hacia el plano de gestión",
-      "riesgo_laxo": "Un invitado comprometido toma el hipervisor.",
+      "riesgo_laxo": "Un invitado comprometido toma el hipervisor y todas las VM del clúster.",
       "riesgo_estricto": "Algunas integraciones de herramientas del invitado necesitan canales acotados."
+    },
+    {
+      "nombre": "Servicios de intercambio entre invitado y anfitrión deshabilitados",
+      "valor": "deshabilitados",
+      "componente": "Hipervisor y VM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "Deberían deshabilitarse los servicios del hipervisor, como compartir portapapeles o archivos entre el SO invitado y el SO anfitrión, salvo que se necesiten; cada uno puede ser un vector de ataque (sección 4.1). Las herramientas de invitado pueden servir de vector y el hipervisor de tipo bare metal no las ofrece (sección 3.1). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades esenciales y prohibir o restringir las funciones, puertos, protocolos y servicios que se indican. Cobertura parcial: no habla de hipervisores (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "el portapapeles, el intercambio de archivos y otras herramientas de invitado que cruzan al anfitrión están apagados; cada excepción se justifica y se acota",
+      "riesgo_laxo": "Un invitado comprometido usa el canal de intercambio para llegar al anfitrión.",
+      "riesgo_estricto": "Se pierde comodidad y algunas herramientas de gestión del invitado dejan de funcionar."
     },
     {
       "nombre": "Doble aprobación en cambios sensibles",
@@ -131,16 +448,62 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: identificar y documentar las tareas que requieren separación de deberes y definir autorizaciones de acceso que la apoyen. Cobertura parcial: no exige una segunda aprobación; qué cambios son sensibles y cuántas aprobaciones se piden son criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "operaciones destructivas o de configuración global exigen una segunda aprobación",
-      "riesgo_laxo": "Un cambio erróneo o malicioso de una persona afecta a todo.",
-      "riesgo_estricto": "Retrasa cambios urgentes; se prevé una vía auditada."
+      "recomendado": "las operaciones destructivas o de configuración global (eliminar una VM, cambiar la configuración global) exigen una segunda aprobación antes de ejecutarse",
+      "riesgo_laxo": "Un cambio erróneo o malicioso de una persona afecta a todo el clúster.",
+      "riesgo_estricto": "Retrasa cambios urgentes; se prevé una vía de emergencia auditada que el patrón no modela."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "obligatorio",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las tareas que requieren separación de deberes y definir autorizaciones de acceso que la apoyen. Cobertura parcial: no dice que quien pide no pueda aprobar; es la forma habitual de aplicarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "la aprobación la da una persona distinta de quien solicita el cambio, con su propia cuenta y su propio segundo factor",
+      "riesgo_laxo": "Una sola persona pide y aprueba su propio cambio, y la doble aprobación no protege.",
+      "riesgo_estricto": "Con un equipo pequeño no siempre hay un segundo administrador disponible."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "9 campos, con operación, objeto y aprobador",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: que los registros establezcan qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de las personas, sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que se auditan. Cobertura parcial: qué decisiones auditar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-125",
+          "clausula": "Se debería vigilar el hipervisor ante señales de compromiso, entre otras formas analizando sus registros de forma continua (sección 4.1). Cobertura parcial: no dice qué campos llevan los registros (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/125/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "cada decisión de la consola deja un evento con identificador de correlación, hora, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador",
+      "riesgo_laxo": "No se puede reconstruir quién hizo qué sobre qué VM ni quién lo aprobó.",
+      "riesgo_estricto": "Más campos son más datos que proteger y retener."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -149,16 +512,34 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: que los registros establezcan qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad asociada. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de las sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Consola y firewall de gestión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información explotable, y revelarlos solo a quien se defina. Cobertura parcial: no habla de consolas de gestión ni dice cuánto detalle devuelven los productos de virtualización (no se leyó); el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "el rechazo vuelve con correlation_id, decisión y reason_code; el motivo detallado (regla del firewall, rol evaluado) va solo al registro",
+      "riesgo_laxo": "El origen aprende qué regla o qué rol lo bloqueó y ajusta el ataque.",
+      "riesgo_estricto": "El administrador necesita un paso más (consultar el registro con el correlation_id) para entender el rechazo."
     }
   ]
 }
