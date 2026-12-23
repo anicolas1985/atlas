@@ -1,6 +1,6 @@
 """ESCRITO A MANO (no lo genera build_pruebas.py). Cohortes, ejercicios, personas y reportes sintéticos.
 
-Qué se ejecuta aquí: el criterio de aceptación de V01 a V16 contra una «plataforma de ejercicios y canal de reporte» simulada que escucha
+Qué se ejecuta aquí: el criterio de aceptación de V01 a V17 contra una «plataforma de ejercicios y canal de reporte» simulada que escucha
 en 127.0.0.1 y lee sus valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). NINGUNA prueba envía un
 correo, un mensaje ni un phishing real, ni toca un directorio, una plataforma de formación o una persona: los ejercicios, las cohortes, los
 mensajes, los reportes y los nombres son diccionarios y números en memoria con nombres sintéticos; «enviar» agrega un registro a una lista.
@@ -17,7 +17,7 @@ Siguen manuales: el directorio y la carga real de la cohorte (V01), el formulari
 (V03, V14), el registro y sus copias (V04), la agrupación real de cohortes pequeñas (V05), el informe y el almacén de la referencia seudónima (V06),
 el proceso formal de Recursos Humanos (V07), la revisión legal real (V08), la redacción y publicación del aviso (V09), el correo real y la
 creación de la marca (V10), la herramienta real de respuesta a incidentes (V11, V12), la asignación real de roles (V13, V15) y el canal de
-respuesta real (V16).
+respuesta real (V16), el registro real y su integridad (V17).
 
 Cada prueba comprueba dos cosas: el conjunto conforme cumple el criterio del caso y cada variante defectuosa lo incumple (si no,
 la prueba no detectaría el defecto).
@@ -497,6 +497,22 @@ def crit_v16(cfg):
         s.cerrar()
 
 
+def crit_v17(cfg):
+    s = Sim(cfg)
+    try:
+        listo(s)
+        enviar(s)
+        enviar(s, dest=EXTERNA)
+        ev = eventos(s)
+        aprobacion = ev[1]  # avisar, aprobar, enviar, enviar
+        envios = ev[2:]
+        return (set(CAMPOS) - {"subject_ref"} <= set(aprobacion) and aprobacion["approver_ref"] == "luis"
+                and len(envios) == 2 and all(set(CAMPOS) - {"approver_ref"} <= set(e) for e in envios)
+                and envios[0]["subject_ref"] == seudonimo(COHORTE[0]))
+    finally:
+        s.cerrar()
+
+
 SIN_APROBADOR = [c for c in CFG["audit"]["fields"] if c != "approver_ref"]
 CRITERIOS = {
     "V01": (crit_v01, [con(CFG, "awareness.scope", "all")]),
@@ -516,6 +532,7 @@ CRITERIOS = {
     "V14": (crit_v14, [con(CFG, "awareness.retention_days", 3650)]),
     "V15": (crit_v15, [con(CFG, "awareness.results_access", "all")]),
     "V16": (crit_v16, [con(CFG, "response.detail", "full")]),
+    "V17": (crit_v17, [con(CFG, "audit.fields", [c for c in CAMPOS if c != k]) for k in CAMPOS]),
 }
 DEFECTUOSAS = [(v, i) for v, (_, vs) in CRITERIOS.items() for i in range(len(vs))]
 CASOS = {c["id"] for c in json.loads((Path(__file__).resolve().parent.parent / "casos.json").read_text(encoding="utf8"))["casos"]}

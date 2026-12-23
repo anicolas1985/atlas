@@ -23,6 +23,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: propuesto
 | <a id="v14"></a>V14 | Dejar un ejercicio abierto desde el día 0 y otro desde el día 150 y ejecutar la purga el día 200 | Se eliminan los datos individuales del de 200 días y se conservan los del de 50; el máximo configurado no supera 365 días (valor de laboratorio, hipótesis) | Registro de purga | Parcial (requiere Runner o SIEM) |
 | <a id="v15"></a>V15 | Consultar los resultados de un ejercicio de laboratorio con el rol de analista del programa y con el rol de gerente | El analista del programa recibe los resultados (200); el gerente recibe un rechazo (403) con el motivo sin_rol | Registro de acceso | Parcial (requiere Runner o SIEM) |
 | <a id="v16"></a>V16 | Provocar un rechazo de envío y comparar la respuesta con el evento | La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el motivo | Respuesta del sistema y registro | Parcial (requiere Runner o SIEM) |
+| <a id="v17"></a>V17 | Aprobar un ejercicio, enviarlo a una persona de la cohorte, intentar enviarlo a una externa y leer los eventos | Cada evento lleva sello de tiempo, correlación, referencia seudónima, decisión, motivo, versión de política, operación y objeto según corresponda; el de aprobación, además, el aprobador | Muestra del registro | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales ni datos de personas reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.
