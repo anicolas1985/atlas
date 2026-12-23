@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Objeto de otro tenant",
-      "preparacion": "Usuario del tenant A pide un objeto del tenant B",
-      "criterio": "Se rechaza",
+      "preparacion": "Con un usuario del tenant A pedir un objeto del tenant B, otro del tenant A sin permiso y otro propio con permiso",
+      "criterio": "Los dos primeros se rechazan; el propio se acepta",
       "evidencia": "Registro del backend",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Decisión por objeto y acción"
       ],
@@ -22,10 +22,10 @@
     {
       "id": "V02",
       "titulo": "Tenant en el cuerpo",
-      "preparacion": "Enviar un tenant distinto en el cuerpo de la petición",
-      "criterio": "Se ignora o rechaza",
+      "preparacion": "Listar objetos enviando en el cuerpo un tenant distinto al del contexto",
+      "criterio": "Se ignora el valor del cliente y solo se devuelven objetos del tenant del contexto",
       "evidencia": "Registro del backend",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Tenant tomado de contexto verificado"
       ],
@@ -38,10 +38,10 @@
     {
       "id": "V03",
       "titulo": "Consulta sin filtro",
-      "preparacion": "Intentar una consulta de laboratorio sin filtro de tenant",
-      "criterio": "Se rechaza o no devuelve filas ajenas",
+      "preparacion": "Hacer que el backend olvide el filtro de tenant al listar",
+      "criterio": "El repositorio devuelve solo objetos del tenant del contexto",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Filtro por tenant en el repositorio"
       ],
@@ -54,10 +54,10 @@
     {
       "id": "V04",
       "titulo": "Revocación con caché",
-      "preparacion": "Revocar un permiso y repetir la petición",
-      "criterio": "Se deniega de inmediato",
+      "preparacion": "Hacer una petición permitida, revocar el permiso y repetirla enseguida",
+      "criterio": "Se deniega de inmediato; si no se invalidara, la decisión cacheada vence en 60 s como máximo",
       "evidencia": "Registro del backend",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Invalidación de caché al revocar"
       ],
@@ -74,7 +74,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -82,6 +82,102 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Token alterado o ajeno",
+      "preparacion": "Presentar un token con el tenant alterado, otro con otra audiencia, otro vencido y uno válido",
+      "criterio": "Los tres primeros se rechazan; el válido se acepta",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Validación del token antes de usar el tenant"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar en laboratorio los cuatro tokens.",
+        "Esperado: los tres primeros se rechazan."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Decisión cacheada de otro tenant",
+      "preparacion": "Con el mismo identificador de usuario y de objeto en dos tenants, permitir en uno y pedir en el otro",
+      "criterio": "La decisión del primer tenant no se reutiliza en el segundo",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de caché con tenant"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear en laboratorio el mismo usuario y objeto en dos tenants, permitir en uno y pedir en el otro.",
+        "Esperado: se deniega en el segundo."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Motor de decisiones caído",
+      "preparacion": "Hacer que el motor no responda y pedir un objeto propio y uno sin regla",
+      "criterio": "Ambos se deniegan",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Denegación por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el motor de decisiones de laboratorio y pedir los dos objetos.",
+        "Esperado: se deniegan."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Consulta sin tenant con el rol de la aplicación",
+      "preparacion": "Ejecutar con el rol de la aplicación una consulta sin contexto de tenant",
+      "criterio": "Se rechaza y no devuelve filas",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Rol del repositorio sin omisión del filtro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar la consulta en el repositorio de laboratorio con el rol de la aplicación.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Respuesta que no distingue",
+      "preparacion": "Pedir un objeto de otro tenant, uno inexistente y uno propio sin permiso",
+      "criterio": "La respuesta es la misma en los tres y el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta que no revela objetos ajenos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir los tres objetos en laboratorio y comparar las respuestas.",
+        "Esperado: respuestas idénticas."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar un acceso permitido y uno denegado",
+      "criterio": "Cada evento lleva los campos mínimos, con el tenant y el objeto",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los dos accesos en laboratorio.",
+        "Esperado: ambos eventos traen los campos mínimos."
       ]
     }
   ]

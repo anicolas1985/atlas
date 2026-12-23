@@ -5,42 +5,46 @@
       "ruta": "authorization.default",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "OWASP API1"
+      "fuente": "OWASP Authorization, «Deny by Default»"
     },
     {
       "descripcion": "Decisión por objeto",
       "ruta": "authorization.per_object_check",
       "operador": "es_verdadero",
-      "fuente": "OWASP API1"
+      "fuente": "OWASP Authorization (comprobación en cada petición para el objeto específico)"
     },
     {
       "descripcion": "El tenant sale de contexto verificado",
       "ruta": "authorization.tenant_source",
       "operador": "eq",
-      "valor": "verified-context"
+      "valor": "verified-context",
+      "fuente": "OWASP Multi-Tenant, secciones 1 y «Do's and Don'ts», en parte"
     },
     {
       "descripcion": "El tenant no se toma de la petición",
       "ruta": "authorization.tenant_from_request_allowed",
       "operador": "eq",
-      "valor": false
+      "valor": false,
+      "fuente": "OWASP Multi-Tenant, sección 1, en parte; el patrón es más estricto"
     },
     {
       "descripcion": "Filtro por tenant obligatorio",
       "ruta": "repository.tenant_filter_required",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-3"
+      "fuente": "OWASP Multi-Tenant, secciones 2 y 3"
     },
     {
       "descripcion": "El rol de la aplicación no omite el filtro",
       "ruta": "repository.app_role_can_bypass_filter",
       "operador": "eq",
-      "valor": false
+      "valor": false,
+      "fuente": "OWASP Multi-Tenant, sección 2"
     },
     {
       "descripcion": "Invalidación al revocar",
       "ruta": "cache.invalidate_on_revocation",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Vencimiento de caché acotado",
@@ -49,7 +53,8 @@
       "valor": [
         0,
         300
-      ]
+      ],
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -65,6 +70,42 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El token se valida antes de usar el tenant",
+      "ruta": "authorization.token_validation",
+      "operador": "eq",
+      "valor": "signature-issuer-audience-expiry",
+      "fuente": "RFC 8725 3.3, 3.8 y 3.9, en parte; la vigencia es criterio del patrón"
+    },
+    {
+      "descripcion": "Respuesta que no distingue ajeno de inexistente",
+      "ruta": "authorization.denied_response",
+      "operador": "eq",
+      "valor": "not-found",
+      "fuente": "OWASP Multi-Tenant, sección 3 (ejemplo), en parte"
+    },
+    {
+      "descripcion": "La clave de la caché incluye el tenant",
+      "ruta": "cache.key_includes_tenant",
+      "operador": "es_verdadero",
+      "fuente": "OWASP Multi-Tenant, sección 4"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "tenant",
+        "object_id"
+      ],
+      "fuente": "OWASP Multi-Tenant, sección 8; NIST AU-3, en parte"
     }
   ]
 }

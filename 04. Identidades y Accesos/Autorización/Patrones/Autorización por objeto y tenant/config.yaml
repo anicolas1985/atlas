@@ -7,11 +7,14 @@ authorization:
   per_object_check: true
   tenant_source: verified-context
   tenant_from_request_allowed: false
+  token_validation: signature-issuer-audience-expiry
+  denied_response: not-found
 repository:
   tenant_filter_required: true
   app_role_can_bypass_filter: false
 cache:
   invalidate_on_revocation: true
+  key_includes_tenant: true
   max_ttl_seconds: 60
 audit:
   fields:
