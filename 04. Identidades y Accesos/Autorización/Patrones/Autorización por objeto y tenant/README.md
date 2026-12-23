@@ -245,9 +245,10 @@ flowchart LR
   gsp2[" "]:::sep
   g2_1["OWASP · Multi-Tenant Security y Authorization Cheat Sheets"]:::fund
   g2_2["OWASP API1:2023 BOLA (marco del riesgo)"]:::fund
-  g2_3["NIST SP 800-53 · AC-3, AU-3"]:::fund
-  g2_4["IETF RFC 8725 · 3.3, 3.8, 3.9"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
+  g2_3["NIST SP 800-53 Rev.5 · AC-3"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · AU-3"]:::fund
+  g2_5["IETF RFC 8725 · 3.3, 3.8, 3.9"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -264,6 +265,7 @@ flowchart LR
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autorizaci%C3%B3n/Patrones/Autorizaci%C3%B3n%20por%20objeto%20y%20tenant/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autorizaci%C3%B3n/Patrones/Autorizaci%C3%B3n%20por%20objeto%20y%20tenant/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_4 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autorizaci%C3%B3n/Patrones/Autorizaci%C3%B3n%20por%20objeto%20y%20tenant/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autorizaci%C3%B3n/Patrones/Autorizaci%C3%B3n%20por%20objeto%20y%20tenant/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Tenant confiable** — _¿De dónde sale el tenant?_<br>Si falla: el cliente elige su tenant.
@@ -290,7 +292,7 @@ flowchart LR
 
 **Riesgos cubiertos:** [Acceso a objetos de otro tenant (BOLA)](Validacion.md#v01) · [Tenant elegido por el cliente](Validacion.md#v02) · [Token alterado o ajeno](Validacion.md#v06) · [Consulta sin filtro de tenant](Validacion.md#v03) · [Caché con permisos revocados](Validacion.md#v04) · [Caché compartida entre tenants](Validacion.md#v07) · [Fallo del motor que concede](Validacion.md#v08)
 
-**Fundamentos (NIST SP 800-53, RFC 8725 y hojas de OWASP; cláusulas leídas):** [OWASP · Multi-Tenant Security y Authorization Cheat Sheets](README.md#estándares-y-fundamentos-técnicos) · [OWASP API1:2023 BOLA (marco del riesgo)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-3, AU-3](README.md#estándares-y-fundamentos-técnicos) · [IETF RFC 8725 · 3.3, 3.8, 3.9](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST SP 800-53, RFC 8725 y hojas de OWASP; cláusulas leídas):** [OWASP · Multi-Tenant Security y Authorization Cheat Sheets](README.md#estándares-y-fundamentos-técnicos) · [OWASP API1:2023 BOLA (marco del riesgo)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [IETF RFC 8725 · 3.3, 3.8, 3.9](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->

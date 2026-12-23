@@ -262,7 +262,7 @@ flowchart LR
   g2_2["RFC 9700 · 2.1, 2.1.1 y 4.4"]:::fund
   g2_3["RFC 6749 · 4.1.2"]:::fund
   g2_4["RFC 8725 · 3.8 y 3.10"]:::fund
-  g2_5["NIST SP 800-53 · AU-3"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · AU-3"]:::fund
   g2_6["OWASP Logging Cheat Sheet · Data to exclude"]:::fund
   gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5 ~~~ g2_6
  end
@@ -312,7 +312,7 @@ flowchart LR
 
 **Riesgos cubiertos:** [Emisor falso](Validacion.md#v01) · [Código interceptado](Validacion.md#v03) · [Token ajeno o vencido](Validacion.md#v04) · [Toma de cuenta por correo](Validacion.md#v05) · [Confusión de emisor](Validacion.md#v08) · [CSRF de inicio de sesión](Validacion.md#v07) · [Código reutilizado](Validacion.md#v09) · [Claves de otro origen](Validacion.md#v10)
 
-**Fundamentos (OpenID Connect Core, RFC 9700, RFC 6749, RFC 8725, NIST SP 800-53 y hoja de Logging contrastados con su texto):** [OpenID Connect Core 1.0 · 3.1.3.7 y 5.7](README.md#estándares-y-fundamentos-técnicos) · [RFC 9700 · 2.1, 2.1.1 y 4.4](README.md#estándares-y-fundamentos-técnicos) · [RFC 6749 · 4.1.2](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · 3.8 y 3.10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (OpenID Connect Core, RFC 9700, RFC 6749, RFC 8725, NIST SP 800-53 y hoja de Logging contrastados con su texto):** [OpenID Connect Core 1.0 · 3.1.3.7 y 5.7](README.md#estándares-y-fundamentos-técnicos) · [RFC 9700 · 2.1, 2.1.1 y 4.4](README.md#estándares-y-fundamentos-técnicos) · [RFC 6749 · 4.1.2](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · 3.8 y 3.10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->

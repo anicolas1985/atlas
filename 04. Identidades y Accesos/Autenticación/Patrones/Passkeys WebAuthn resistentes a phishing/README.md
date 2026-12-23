@@ -250,9 +250,11 @@ flowchart LR
   direction TB
   gsp2[" "]:::sep
   g2_1["W3C WebAuthn Level 3 · 6.1.1, 7.2, 13.4.3, 13.4.9, 15.1"]:::fund
-  g2_2["NIST SP 800-53 · IA-2(8), SC-23, AU-3"]:::fund
-  g2_3["OWASP · Session Management, Logging y Authentication"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+  g2_2["NIST SP 800-53 Rev.5 · IA-2(8)"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · SC-23"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · AU-3"]:::fund
+  g2_5["OWASP · Session Management, Logging y Authentication"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -267,6 +269,8 @@ flowchart LR
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autenticaci%C3%B3n/Patrones/Passkeys%20WebAuthn%20resistentes%20a%20phishing/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autenticaci%C3%B3n/Patrones/Passkeys%20WebAuthn%20resistentes%20a%20phishing/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autenticaci%C3%B3n/Patrones/Passkeys%20WebAuthn%20resistentes%20a%20phishing/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autenticaci%C3%B3n/Patrones/Passkeys%20WebAuthn%20resistentes%20a%20phishing/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Autenticaci%C3%B3n/Patrones/Passkeys%20WebAuthn%20resistentes%20a%20phishing/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Desafío** — _¿El desafío es único y vence?_<br>Si falla: repetición de aserciones.
@@ -293,7 +297,7 @@ flowchart LR
 
 **Riesgos cubiertos:** [Phishing con retransmisión](Validacion.md#v02) · [Repetición de aserción](Validacion.md#v01) · [Desafío predecible o sin vencimiento](Validacion.md#v06) · [Autenticador clonado](Validacion.md#v08) · [Robo de sesión](Validacion.md#v04) · [Fijación de sesión](Validacion.md#v09)
 
-**Fundamentos (WebAuthn L3, NIST SP 800-53 y hojas de OWASP, cláusulas leídas):** [W3C WebAuthn Level 3 · 6.1.1, 7.2, 13.4.3, 13.4.9, 15.1](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · IA-2(8), SC-23, AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP · Session Management, Logging y Authentication](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (WebAuthn L3, NIST SP 800-53 y hojas de OWASP, cláusulas leídas):** [W3C WebAuthn Level 3 · 6.1.1, 7.2, 13.4.3, 13.4.9, 15.1](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-2(8)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SC-23](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP · Session Management, Logging y Authentication](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->

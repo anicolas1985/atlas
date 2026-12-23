@@ -266,10 +266,20 @@ flowchart LR
  subgraph G2["Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; hoja de Logging con su texto)"]
   direction TB
   gsp2[" "]:::sep
-  g2_1["NIST SP 800-53 · IA-2(1), AC-2, AC-5, AC-6, AC-6(9), AC-12, AC-17"]:::fund
-  g2_2["NIST SP 800-53 · IA-5, AU-3, AU-5, AU-9, AU-14"]:::fund
-  g2_3["OWASP Logging Cheat Sheet · Data to exclude"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+  g2_1["NIST SP 800-53 Rev.5 · IA-2(1)"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-2"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · AC-5"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · AC-6"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · AC-6(9)"]:::fund
+  g2_6["NIST SP 800-53 Rev.5 · AC-12"]:::fund
+  g2_7["NIST SP 800-53 Rev.5 · AC-17"]:::fund
+  g2_8["NIST SP 800-53 Rev.5 · IA-5"]:::fund
+  g2_9["NIST SP 800-53 Rev.5 · AU-3"]:::fund
+  g2_10["NIST SP 800-53 Rev.5 · AU-5"]:::fund
+  g2_11["NIST SP 800-53 Rev.5 · AU-9"]:::fund
+  g2_12["NIST SP 800-53 Rev.5 · AU-14"]:::fund
+  g2_13["OWASP Logging Cheat Sheet · Data to exclude"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5 ~~~ g2_6 ~~~ g2_7 ~~~ g2_8 ~~~ g2_9 ~~~ g2_10 ~~~ g2_11 ~~~ g2_12 ~~~ g2_13
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -286,6 +296,16 @@ flowchart LR
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_6 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_7 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_8 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_9 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_10 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_11 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_12 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_13 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Accesos%20Privilegiados/Patrones/Sesi%C3%B3n%20administrativa%20intermediada%20por%20PAM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Verificar a la persona** — _¿Se autenticó con un factor fuerte?_<br>Si falla: identidad suplantada.
@@ -315,7 +335,7 @@ flowchart LR
 
 **Riesgos cubiertos:** [Credencial compartida](Validacion.md#v03) · [Suplantación de administrador](Validacion.md#v01) · [Sesión sin atribución](Validacion.md#v04) · [Puerta trasera de emergencia](Validacion.md#v05) · [Autoaprobación](Validacion.md#v07) · [Credencial copiada o reutilizada](Validacion.md#v09) · [Sesión que no termina](Validacion.md#v10) · [Grabación borrada o ausente](Validacion.md#v12)
 
-**Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; hoja de Logging con su texto):** [NIST SP 800-53 · IA-2(1), AC-2, AC-5, AC-6, AC-6(9), AC-12, AC-17](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · IA-5, AU-3, AU-5, AU-9, AU-14](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; hoja de Logging con su texto):** [NIST SP 800-53 Rev.5 · IA-2(1)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-2](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6(9)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-12](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-17](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-9](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-14](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->

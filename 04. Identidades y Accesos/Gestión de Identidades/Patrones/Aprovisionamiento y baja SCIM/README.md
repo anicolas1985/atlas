@@ -248,9 +248,13 @@ flowchart LR
   direction TB
   gsp2[" "]:::sep
   g2_1["IETF RFC 7644 · 2, 3.6, 7.2, 7.4 y RFC 7643 · 4.1.1"]:::fund
-  g2_2["NIST SP 800-53 · AC-2, AC-2(3), AC-5, PS-4, AU-3"]:::fund
-  g2_3["OWASP · Logging Cheat Sheet"]:::fund
-  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3
+  g2_2["NIST SP 800-53 Rev.5 · AC-2"]:::fund
+  g2_3["NIST SP 800-53 Rev.5 · AC-2(3)"]:::fund
+  g2_4["NIST SP 800-53 Rev.5 · AC-5"]:::fund
+  g2_5["NIST SP 800-53 Rev.5 · PS-4"]:::fund
+  g2_6["NIST SP 800-53 Rev.5 · AU-3"]:::fund
+  g2_7["OWASP · Logging Cheat Sheet"]:::fund
+  gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4 ~~~ g2_5 ~~~ g2_6 ~~~ g2_7
  end
  G1 ~~~ G2
  classDef amen fill:#fff4e5,stroke:#f59e0b,color:#7a3e05
@@ -266,6 +270,10 @@ flowchart LR
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_4 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_5 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_6 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
+ click g2_7 "https://github.com/anicolas1985/atlas/blob/main/04.%20Identidades%20y%20Accesos/Gesti%C3%B3n%20de%20Identidades/Patrones/Aprovisionamiento%20y%20baja%20SCIM/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
 ```
 
 - **1 · Evento confiable** — _¿El evento viene de la fuente y no se repite?_<br>Si falla: bajas falsas o reactivaciones.
@@ -293,7 +301,7 @@ flowchart LR
 
 **Riesgos cubiertos:** [Cuenta de ex empleado activa](Validacion.md#v04) · [Reactivación por evento repetido](Validacion.md#v01) · [Evento falso de la fuente](Validacion.md#v06) · [Petición SCIM no autenticada](Validacion.md#v07) · [Sesión que sobrevive a la baja](Validacion.md#v03) · [Cuentas huérfanas](Validacion.md#v02) · [Baja fallida sin aviso](Validacion.md#v09)
 
-**Fundamentos (NIST SP 800-53, RFC 7643 y 7644, hoja de Logging de OWASP; cláusulas leídas):** [IETF RFC 7644 · 2, 3.6, 7.2, 7.4 y RFC 7643 · 4.1.1](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-2, AC-2(3), AC-5, PS-4, AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP · Logging Cheat Sheet](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST SP 800-53, RFC 7643 y 7644, hoja de Logging de OWASP; cláusulas leídas):** [IETF RFC 7644 · 2, 3.6, 7.2, 7.4 y RFC 7643 · 4.1.1](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-2](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-2(3)](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · PS-4](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [OWASP · Logging Cheat Sheet](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->

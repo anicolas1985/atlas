@@ -327,7 +327,7 @@ flowchart LR
   direction TB
   gsp2[" "]:::sep
   g2_1["NIST SP 800-207 · Zero Trust"]:::fund
-  g2_2["NIST SP 800-53 · AC-3"]:::fund
+  g2_2["NIST SP 800-53 Rev.5 · AC-3"]:::fund
   g2_3["RFC 8725 · secciones 3.8 y 3.9"]:::fund
   g2_4["OWASP Logging Cheat Sheet · Data to exclude"]:::fund
   gsp2 ~~~ g2_1 ~~~ g2_2 ~~~ g2_3 ~~~ g2_4
@@ -336,7 +336,7 @@ flowchart LR
   direction TB
   gsp3[" "]:::sep
   g3_1["NIST SP 800-207 · Zero Trust"]:::fund
-  g3_2["NIST SP 800-53 · AC-3"]:::fund
+  g3_2["NIST SP 800-53 Rev.5 · AC-3"]:::fund
   g3_3["RFC 8725 · secciones 3.8 y 3.9"]:::fund
   g3_4["OWASP Logging Cheat Sheet · Data to exclude"]:::fund
   gsp3 ~~~ g3_1 ~~~ g3_2 ~~~ g3_3 ~~~ g3_4
@@ -393,9 +393,9 @@ flowchart LR
 
 **Amenazas cubiertas:** [Sesión robada desde otro dispositivo](Validacion.md#v02) · [Acceso directo al recurso](Validacion.md#v03) · [Señales manipuladas o ausentes](Validacion.md#v04) · [Decisiones antiguas](Validacion.md#v05) · [Token vencido o de otro destinatario](Validacion.md#v08) · [Atestación de postura vencida](Validacion.md#v09) · [Cuenta robada con riesgo alto](Validacion.md#v12) · [Identidad de servicio demasiado amplia](Validacion.md#v13) · [Sesión antigua](Validacion.md#v07)
 
-**Fundamentos (NIST SP 800-207, SP 800-53, RFC 8725 y hoja de Logging contrastados con su texto):** [NIST SP 800-207 · Zero Trust](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · secciones 3.8 y 3.9](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST SP 800-207, SP 800-53, RFC 8725 y hoja de Logging contrastados con su texto):** [NIST SP 800-207 · Zero Trust](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · secciones 3.8 y 3.9](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
 
-**Fundamentos (NIST SP 800-207, SP 800-53, RFC 8725 y hoja de Logging contrastados con su texto):** [NIST SP 800-207 · Zero Trust](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · secciones 3.8 y 3.9](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
+**Fundamentos (NIST SP 800-207, SP 800-53, RFC 8725 y hoja de Logging contrastados con su texto):** [NIST SP 800-207 · Zero Trust](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [RFC 8725 · secciones 3.8 y 3.9](README.md#estándares-y-fundamentos-técnicos) · [OWASP Logging Cheat Sheet · Data to exclude](README.md#estándares-y-fundamentos-técnicos)
 
 </details>
 <!-- /atlas:diagrama -->
