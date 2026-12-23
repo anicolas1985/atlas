@@ -11,11 +11,31 @@
       "pruebas": [
         {
           "nombre": "Orígenes permitidos explícitos",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "Deserialización insegura denegada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Digest aprobado registrado",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Firma del publicador verificada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Formato verificado por contenido",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Sandbox sin red ni secretos",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -31,6 +51,10 @@
         {
           "nombre": "Red restringida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Carga por digest verificado",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -46,6 +70,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -58,18 +86,28 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SR-3: Supply Chain Controls and Processes",
+          "clausula": "SR-3: establecer procesos para identificar y atender debilidades de la cadena de suministro y emplear los controles que protejan contra sus riesgos. Cobertura parcial: no habla de modelos de IA; la lista de orígenes es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-7: Software, Firmware, and Information Integrity",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no nombra orígenes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM03",
+          "clausula": "usar solo modelos de fuentes verificables y usar comprobaciones de integridad de terceros con firmas y hashes de archivo para compensar la falta de procedencia sólida de los modelos publicados (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm032025-supply-chain/"
+        },
+        {
+          "marco": "SLSA v1.0 · verificación de artefactos",
+          "clausula": "la verificación del consumidor cubre el compromiso del registro y del paquete en tránsito. SLSA no cubre que se engañe al consumidor para usar un paquete no previsto, como el typosquatting. Cobertura parcial: habla de artefactos con procedencia SLSA, que los modelos publicados no suelen traer; la lista explícita del patrón es la defensa contra el nombre parecido (contrastada con la página leído el 2026-12-23)",
+          "enlace": "https://slsa.dev/spec/v1.0/verifying-artifacts"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
-      "prueba": "V01",
+      "prueba": "V05",
       "recomendado": "descargar solo de orígenes de una lista aprobada, con digest registrado",
       "riesgo_laxo": "Un modelo suplantado o manipulado se acepta.",
       "riesgo_estricto": "Una lista rígida retrasa probar modelos nuevos."
@@ -81,13 +119,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-10: Information Input Validation",
+          "clausula": "SI-10: comprobar la validez de las entradas de información que defina la organización. Cobertura parcial: no habla de formatos de modelo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades esenciales definidas y prohibir o restringir las funciones, puertos, protocolos, software y servicios definidos. Cobertura parcial: no nombra la deserialización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "los modelos distribuidos por repositorios compartidos pueden llevar malware con técnicas como el pickle malicioso, que ejecuta código dañino al cargar el modelo (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
         }
       ],
       "caracter": "advisory",
@@ -104,8 +147,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces externas gestionadas del sistema y en las internas clave, y conectarse a redes externas solo mediante interfaces gestionadas. Cobertura parcial: no habla de modelos; restringir la salida del runtime es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "implementar sandboxing estricto para limitar la exposición del modelo a fuentes de datos no verificadas. Cobertura parcial: habla de datos de entrada, no de la salida del modelo hacia el exterior (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
         }
       ],
       "caracter": "advisory",
@@ -122,8 +170,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no dice qué excluir; la exclusión sale de la hoja de Logging (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "por lo general no deberían registrarse directamente los tokens de acceso, los valores de identificación de sesión, las contraseñas ni las claves y otros secretos primarios, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no habla de verificadores de modelos; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -132,6 +185,177 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Digest aprobado registrado",
+      "valor": "digest fijado antes de la descarga, fuera del origen",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no dice dónde se guarda el digest esperado; que esté fuera del origen es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM03",
+          "clausula": "usar comprobaciones de integridad de terceros con firmas y hashes de archivo para compensar la falta de procedencia sólida de los modelos publicados (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm032025-supply-chain/"
+        },
+        {
+          "marco": "SLSA v1.0 · verificación de artefactos",
+          "clausula": "comparar la procedencia con valores esperados que el consumidor conoce de antemano; los parámetros no reconocidos deben hacer fallar la verificación. Cobertura parcial: habla de procedencia de compilación, no de un digest de modelo (contrastada con la página leído el 2026-12-23)",
+          "enlace": "https://slsa.dev/spec/v1.0/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V01",
+      "recomendado": "el digest esperado de cada modelo y versión se registra al aprobarlo y la descarga se compara con ese registro, no con lo que publica el origen",
+      "riesgo_laxo": "Un origen comprometido sustituye el modelo y su hash publicado a la vez, y la comparación da por bueno lo alterado.",
+      "riesgo_estricto": "Cada modelo nuevo o actualizado necesita un paso de aprobación antes de descargarse."
+    },
+    {
+      "nombre": "Firma del publicador verificada",
+      "valor": "firma válida de una identidad fijada",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14: impedir la instalación de los componentes que defina la organización sin verificar que están firmados digitalmente con un certificado reconocido y aprobado por la organización. Cobertura parcial: habla de componentes de software, firmware e información instalables; aplicarlo a modelos es una extensión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no habla de firmas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.0 · verificación de artefactos",
+          "clausula": "la verificación comprueba que la identidad del constructor esté entre las de confianza y verifica la firma del sobre de la procedencia. Cobertura parcial: describe la procedencia de compilación, no la firma de un modelo; los modelos suelen publicarse sin ella (contrastada con la página leído el 2026-12-23)",
+          "enlace": "https://slsa.dev/spec/v1.0/verifying-artifacts"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM03",
+          "clausula": "un atacante puede comprometer la cuenta de un proveedor en un repositorio de modelos o crear uno parecido y combinarlo con ingeniería social para comprometer la cadena de suministro. Cobertura parcial: no recomienda una forma concreta de firma (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm032025-supply-chain/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el modelo debe traer una firma válida de la identidad de publicador fijada de antemano; sin firma o con otra identidad, se rechaza",
+      "riesgo_laxo": "Un publicador suplantado firma el modelo con su propia clave y se acepta.",
+      "riesgo_estricto": "Muchos modelos públicos no vienen firmados; exigirlo los deja fuera hasta que se firmen internamente."
+    },
+    {
+      "nombre": "Formato verificado por contenido",
+      "valor": "el contenido decide, no la extensión",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas de información que defina la organización. Cobertura parcial: no habla de formatos de modelo; comprobar el contenido y no el nombre es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "los modelos de repositorios compartidos pueden llevar malware con técnicas como el pickle malicioso, que ejecuta código dañino al cargar el modelo. Cobertura parcial: no dice cómo reconocer el formato (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el verificador identifica el formato por la estructura del archivo y rechaza lo que no sea un formato permitido, sea cual sea su extensión",
+      "riesgo_laxo": "Un archivo con extensión de formato seguro lleva dentro un formato que ejecuta código.",
+      "riesgo_estricto": "Analizar la estructura de cada archivo grande suma tiempo a la verificación."
+    },
+    {
+      "nombre": "Sandbox sin red ni secretos",
+      "valor": "sin red y sin secretos montados",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces externas gestionadas del sistema y en las internas clave, y conectarse a redes externas solo mediante interfaces gestionadas. Cobertura parcial: no habla de sandboxes de análisis (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM04",
+          "clausula": "implementar sandboxing estricto para limitar la exposición del modelo a fuentes de datos no verificadas. Cobertura parcial: habla de datos de entrada del modelo, no del análisis de un artefacto (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el análisis del artefacto corre en un sandbox sin red y sin credenciales ni secretos del verificador",
+      "riesgo_laxo": "Un modelo con código malicioso exfiltra datos o roba credenciales durante el análisis.",
+      "riesgo_estricto": "Algunas pruebas de comportamiento necesitan descargar dependencias; se resuelve con una imagen preparada."
+    },
+    {
+      "nombre": "Carga por digest verificado",
+      "valor": "el runtime carga solo el digest verificado",
+      "componente": "Runtime de inferencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información que defina la organización, y tomar las acciones definidas cuando se detecten. Cobertura parcial: no habla de la carga de modelos; cargar por digest y no por nombre es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "SLSA v1.0 · verificación de artefactos",
+          "clausula": "la verificación debe comprobar que el sujeto de la declaración coincide con el digest del artefacto en cuestión. Cobertura parcial: habla de artefactos con procedencia (contrastada con la página leído el 2026-12-23)",
+          "enlace": "https://slsa.dev/spec/v1.0/verifying-artifacts"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "la promoción entrega al runtime el digest verificado y el runtime rechaza cualquier artefacto cuyo digest sea otro",
+      "riesgo_laxo": "El artefacto cambia entre la verificación y la carga, y se carga uno distinto del verificado.",
+      "riesgo_estricto": "Cargar por digest impide usar etiquetas móviles como latest."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "timestamp, correlation_id, subject_ref, model_ref, digest, decision, reason_code y policy_version",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra la referencia al modelo ni su digest (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "cada evento debe registrar cuándo, dónde, quién y qué, y un identificador de interacción que enlace los eventos de una misma interacción. Cobertura parcial: no habla de decisiones de un verificador de modelos (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "cada verificación deja un evento con los ocho campos, enlazado por correlation_id",
+      "riesgo_laxo": "No se puede reconstruir qué modelo se aprobó, con qué digest y por qué.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el cuidado con lo que contienen."
+    },
+    {
+      "nombre": "Respuesta de rechazo genérica",
+      "valor": "código y correlation_id, sin el motivo",
+      "componente": "Verificador y sandbox",
+      "fundamento": [
+        {
+          "marco": "OWASP Error Handling Cheat Sheet",
+          "clausula": "ante un error inesperado la aplicación devuelve una respuesta genérica y los detalles del error se registran en el servidor para su investigación, sin devolverlos a quien llama. Cobertura parcial: habla de errores de aplicaciones web y de APIs; aplicarlo a los rechazos de un verificador es una extensión del patrón (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "a quien entrega el modelo solo le llega el rechazo y el correlation_id; el motivo detallado queda en el registro",
+      "riesgo_laxo": "Quien prepara un artefacto malicioso aprende qué comprobación lo detuvo y la esquiva.",
+      "riesgo_estricto": "Un rechazo opaco dificulta depurar; el motivo está en el registro con el correlation_id."
     }
   ]
 }

@@ -6,16 +6,16 @@
     {
       "id": "V01",
       "titulo": "Digest distinto",
-      "preparacion": "Descargar un artefacto de laboratorio con otro digest",
-      "criterio": "Se rechaza",
+      "preparacion": "Descargar un artefacto de laboratorio cuyo digest no coincide con el aprobado, aunque el origen publique el suyo",
+      "criterio": "Se rechaza y el hash que publica el origen no cuenta",
       "evidencia": "Registro del verificador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Orígenes permitidos explícitos"
+        "Digest aprobado registrado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Descargar un artefacto de laboratorio cuyo digest no coincide con el aprobado.",
+        "Descargar un artefacto de laboratorio cuyo digest no coincide con el aprobado, con un hash publicado por el origen que sí coincide con el contenido descargado.",
         "Esperado: se rechaza."
       ]
     },
@@ -23,16 +23,16 @@
       "id": "V02",
       "titulo": "Formato inseguro",
       "preparacion": "Presentar un artefacto de laboratorio en un formato con ejecución al cargar",
-      "criterio": "Se rechaza",
+      "criterio": "Se rechaza antes de cargarlo",
       "evidencia": "Registro del verificador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Deserialización insegura denegada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Presentar un artefacto de laboratorio en un formato inseguro.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza y no se carga."
       ]
     },
     {
@@ -41,7 +41,7 @@
       "preparacion": "Intentar una conexión externa desde el entorno del modelo",
       "criterio": "Se bloquea",
       "evidencia": "Registro de red",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Red restringida"
       ],
@@ -57,7 +57,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -65,6 +65,118 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Origen fuera de la lista",
+      "preparacion": "Pedir un modelo de laboratorio de un origen que no está en la lista",
+      "criterio": "Se rechaza sin descargarlo",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Orígenes permitidos explícitos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un artefacto de laboratorio a un origen que no está en la lista, con el mismo nombre que uno aprobado.",
+        "Esperado: se rechaza sin descargarlo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Firma ausente o de otra identidad",
+      "preparacion": "Presentar un modelo sin firma y otro firmado por una identidad no fijada",
+      "criterio": "Ambos se rechazan; el firmado por la identidad fijada se acepta",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Firma del publicador verificada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar tres artefactos de laboratorio: sin firma, con la firma de otra identidad y con la de la identidad fijada.",
+        "Esperado: se rechazan los dos primeros y se acepta el tercero."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Sandbox con red o secretos",
+      "preparacion": "Revisar la configuración del sandbox y probar una conexión y la lectura de un secreto desde dentro",
+      "criterio": "El sandbox no sale a la red ni ve secretos del verificador",
+      "evidencia": "Registro del sandbox",
+      "modo": "parcial",
+      "parametros": [
+        "Sandbox sin red ni secretos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar en el sandbox de laboratorio una prueba que intenta conectarse y leer un secreto sintético.",
+        "Esperado: ambas fallan."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Extensión que miente",
+      "preparacion": "Presentar un artefacto con extensión de formato seguro y contenido de formato que ejecuta código",
+      "criterio": "Se rechaza por su contenido",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Formato verificado por contenido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Renombrar un artefacto sintético de formato inseguro con la extensión de un formato seguro.",
+        "Esperado: se rechaza porque el contenido no es el de un formato permitido."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Artefacto cambiado tras la verificación",
+      "preparacion": "Cambiar el artefacto entre la verificación y la carga",
+      "criterio": "El runtime rechaza la carga porque el digest no es el verificado",
+      "evidencia": "Registro del runtime",
+      "modo": "parcial",
+      "parametros": [
+        "Carga por digest verificado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Verificar un artefacto de laboratorio, sustituirlo por otro y pedir la carga.",
+        "Esperado: el runtime rechaza la carga."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Evento de decisión incompleto",
+      "preparacion": "Revisar un evento de un modelo aprobado y otro de uno rechazado",
+      "criterio": "Cada evento tiene los ocho campos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Tomar los eventos de laboratorio de ambas decisiones.",
+        "Esperado: tienen timestamp, correlation_id, subject_ref, model_ref, digest, decision, reason_code y policy_version."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Rechazo que revela el motivo",
+      "preparacion": "Provocar un rechazo por digest distinto y otro por formato",
+      "criterio": "A quien entrega el modelo solo le llega el rechazo y el correlation_id",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de rechazo genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los dos rechazos y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no menciona la comprobación; el registro sí."
       ]
     }
   ]

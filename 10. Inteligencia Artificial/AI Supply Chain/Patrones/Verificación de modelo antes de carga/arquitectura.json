@@ -66,7 +66,18 @@
       "campos": "modelo, sha256, firma",
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica el publicador y el hash",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un publicador suplantado entrega un modelo firmado con su propia clave",
+          "mitigacion": "Verificar la firma contra una identidad de publicador fijada de antemano",
+          "parametros": [
+            "Firma del publicador verificada"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -81,10 +92,10 @@
       "stride": [
         {
           "categoria": "T",
-          "amenaza": "El modelo descargado no coincide con el aprobado",
-          "mitigacion": "Comparar el digest con el aprobado",
+          "amenaza": "El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado",
+          "mitigacion": "Comparar el digest con el aprobado de antemano, registrado fuera del origen",
           "parametros": [
-            "Orígenes permitidos explícitos"
+            "Digest aprobado registrado"
           ],
           "caso": "V01"
         },
@@ -110,7 +121,18 @@
       "campos": "extensión, contenido",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza pickle y formatos ejecutables",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un archivo con extensión de formato seguro contiene un formato que ejecuta código al cargarlo",
+          "mitigacion": "Identificar el formato por su contenido y rechazar lo que no sea un formato permitido",
+          "parametros": [
+            "Formato verificado por contenido"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -122,7 +144,18 @@
       "campos": "modelo, entradas de prueba",
       "clasificacion": "🔒 interno",
       "validacion": "El sandbox no tiene red ni secretos",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El modelo analizado se conecta al exterior o lee credenciales del verificador durante el análisis",
+          "mitigacion": "Sandbox sin red y sin secretos montados",
+          "parametros": [
+            "Sandbox sin red ni secretos"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -151,7 +184,16 @@
           "parametros": [
             "Orígenes permitidos explícitos"
           ],
-          "caso": "V01"
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El artefacto cambia entre la verificación y la carga",
+          "mitigacion": "El runtime carga solo el digest verificado",
+          "parametros": [
+            "Carga por digest verificado"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -172,9 +214,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de rechazo genérica"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -194,11 +236,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V10"
         },
         {
           "categoria": "I",
