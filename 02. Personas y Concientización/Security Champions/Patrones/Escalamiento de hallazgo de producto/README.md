@@ -14,7 +14,7 @@
 | Última revisión | 2026-12-23, propuesta ampliada sin revisión humana independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Ticket autenticado con evidencia redactada, ruta de escalamiento, severidad y plazo de respuesta, autoridad de aceptación con motivo y vencimiento, backlog con responsable, plazo y criterio de cierre previo, y cierre con retest independiente |
+| Alcance | Ruta de escalamiento, validación de evidencia, autoridad de aceptación, backlog con responsable y cierre con retest |
 | Fuera de alcance | Gestión de riesgos corporativos, el programa de champions (selección, formación e incentivos) y las herramientas reales de tickets y de gestión de vulnerabilidades |
 
 ## Aplicabilidad
