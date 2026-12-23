@@ -3,9 +3,13 @@
 Qué se ejecuta aquí: el criterio de aceptación de V01 a V12 contra un SERVICIO DE EVALUACIÓN Y AUTORIZACIÓN SIMULADO (registro de
 casos de uso, evaluación, autorización, uso, cambios, señales de detección y registro de decisiones) que escucha en 127.0.0.1 y lee
 sus valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). La matriz de clases de datos por
-nivel de riesgo, la lista de usos prohibidos y los roles competentes son datos de la prueba, no política de nadie. El reloj es un
-número de días que la prueba mueve: no se espera tiempo real. No se prueba ninguna herramienta de IA, de gestión de casos ni de
-detección real, y la clase de datos la declara el solicitante: la prueba no la verifica.
+nivel de riesgo, la lista de usos prohibidos (tareas) y los roles de cada identidad son datos de la prueba, no política de nadie.
+El servicio decide por su cuenta: deriva el uso prohibido de la tarea declarada con esa lista, toma el rol del token de la
+identidad (un rol escrito en el cuerpo de la solicitud no cuenta), registra los cambios del proveedor en el registro de decisiones
+aunque el aviso hacia el registro de casos se pierda, y filtra el contenido de las señales y de los cuerpos de solicitud con la
+lista de exclusión del registro. El reloj es un número de días que la prueba mueve: no se espera tiempo real. No se prueba ninguna
+herramienta de IA, de gestión de casos ni de detección real, y la clase de datos la declara el solicitante: la prueba no la
+verifica. Los tokens son cadenas sintéticas: no hay autenticación real.
 Siguen manuales: la cadena real de aprobadores y de quién es la autoridad competente (V04), la revisión jurídica de qué usos están
 prohibidos (V03), el contenido real de los términos del proveedor (V02 y V11), los canales reales de detección y su base legal
 (V06) y el almacén real del registro de decisiones (V07 y V12).
@@ -30,6 +34,8 @@ CAMPOS_REGISTRO = {"timestamp", "use_case_id", "risk_tier", "decision", "decided
 CAMPOS_SOLICITUD = ("task", "tool", "data_classes", "personal_data", "owner")
 PERMITIDAS = {"minimo": {"publico"}, "limitado": {"publico", "interno"}, "alto": {"publico", "interno", "confidencial"}}
 COMPETENTES = {"comite-ia", "direccion"}
+TOKENS = {"tok-comite": "comite-ia", "tok-solicitante": "solicitante"}  # identidad autenticada -> rol (directorio sintético)
+USOS_PROHIBIDOS = {"puntuacion-social-de-personas", "inferencia-de-emociones-en-el-trabajo"}  # lista sintética de tareas prohibidas
 PROMPT = "contrato-de-cliente-ficticio-0042"
 DATO_PERSONAL = "ana.perez@example.invalid"
 CLAVE = "sk-ficticia-0000"
@@ -86,12 +92,15 @@ class Mundo:
         self.url = f"http://127.0.0.1:{self.srv.server_port}"
 
     # ---- registro de decisiones ----
-    def evento(self, caso_id, decision, rol=None):
+    def evento(self, caso_id, decision, rol=None, cuerpo=None):
         c = self.casos.get(caso_id, {})
         disponible = dict(timestamp=self.dia, use_case_id=caso_id, risk_tier=c.get("risk_tier"), decision=decision, decided_by_role=rol,
                           expires=c.get("expira"), prompt_contents=PROMPT, personal_data_contents=DATO_PERSONAL, credentials=CLAVE)
         excluidos = set(self.cfg["audit"]["exclude"])
-        self.eventos.append({k: disponible[k] for k in self.cfg["audit"]["fields"] if k in disponible and k not in excluidos})
+        ev = {k: disponible[k] for k in self.cfg["audit"]["fields"] if k in disponible and k not in excluidos}
+        if cuerpo:  # el registro también guarda el contexto de la solicitud, salvo lo que la lista de exclusión retira
+            ev["contexto"] = {k: v for k, v in cuerpo.items() if k not in excluidos}
+        self.eventos.append(ev)
 
     # ---- servicio ----
     def atender(self, ruta, d):
@@ -104,7 +113,7 @@ class Mundo:
                 if faltan:
                     return 422, {"faltan": faltan}
             self.casos[d["case_id"]] = dict(solicitud=d, estado="declarado", decision=None)
-            self.evento(d["case_id"], "declared")
+            self.evento(d["case_id"], "declared", cuerpo=d)
             return 201, {}
         cid = d.get("case_id")
         caso_ = self.casos.get(cid)
@@ -114,7 +123,7 @@ class Mundo:
             caso_ = self.casos[cid] = dict(solicitud={}, estado="declarado", decision=None)  # sin declaración obligatoria, se tramita igual
         if ruta == "/evaluaciones":
             tier = d.get("risk_tier")
-            if c["classification"]["prohibited_uses_blocked"] and d.get("uso_prohibido"):
+            if c["classification"]["prohibited_uses_blocked"] and caso_["solicitud"].get("task") in USOS_PROHIBIDOS:
                 caso_["estado"] = "bloqueado"
                 self.evento(cid, "blocked_prohibited")
                 return 403, {"error": "uso prohibido"}
@@ -131,15 +140,18 @@ class Mundo:
                 return 403, {"error": "uso prohibido"}
             if caso_["estado"] not in ("evaluado", "reevaluado"):
                 return 422, {"error": "sin evaluación"}
-            if c["authorization"]["decided_by_competent_authority"] and d.get("rol") not in COMPETENTES:
-                self.evento(cid, "pending", rol=d.get("rol"))
+            rol = TOKENS.get(d.get("token"))  # el rol sale de la identidad autenticada, no del cuerpo
+            if c["authorization"]["decided_by_competent_authority"] and rol not in COMPETENTES:
+                self.evento(cid, "pending", rol=rol)
                 return 202, {"estado": "pendiente"}
             if c["authorization"]["conditions_recorded"] and not d.get("condiciones"):
                 return 422, {"error": "faltan las condiciones"}
             caso_.update(estado="autorizado", decision="authorized", condiciones=d.get("condiciones"), expira=self.dia + c["authorization"]["expiry_days"])
-            self.evento(cid, "authorized", rol=d.get("rol"))
+            self.evento(cid, "authorized", rol=rol)
             return 200, {"estado": "autorizado"}
         if ruta == "/usos":
+            if caso_.get("cambio_pendiente"):  # el registro de decisiones sabe del cambio aunque el aviso no haya llegado
+                return 403, {"permitido": False}
             if caso_["estado"] == "autorizado" and self.dia <= caso_["expira"]:
                 return 200, {"permitido": True}
             if caso_["decision"] is None and c["authorization"]["default_decision"] != "deny":
@@ -147,20 +159,25 @@ class Mundo:
             return 403, {"permitido": False}
         if ruta == "/cambios":
             if c["authorization"]["reevaluate_on_change"] and caso_["estado"] == "autorizado":
-                caso_["estado"] = "reevaluacion"
+                caso_["cambio_pendiente"] = True  # F09 sale del registro de decisiones: queda anotado aunque el aviso se pierda
                 self.evento(cid, "reevaluation_required")
+                if d.get("aviso_entregado", True):  # el aviso llega al registro de casos de uso
+                    caso_["estado"] = "reevaluacion"
             return 200, {"estado": caso_["estado"]}
         if ruta == "/rechazos":
             caso_["decision"] = "denied"
-            self.evento(cid, "denied", rol=d.get("rol"))
+            self.evento(cid, "denied", rol=TOKENS.get(d.get("token")), cuerpo={k: v for k, v in d.items() if k not in ("case_id", "token")})
             return 200, {}
         return 404, {}
 
     def senal(self, herramienta, usuario, contenido=None):
-        """Metadatos de uso de una herramienta (navegación, compras). Devuelve el caso de regularización, si se abre."""
+        """Señal de uso de una herramienta (navegación, compras); puede traer contenido. Devuelve el caso de regularización, si se abre."""
         if not self.cfg["detection"]["undeclared_use_monitoring"] or herramienta in self.herramientas_autorizadas:
             return None
-        caso_ = dict(herramienta=herramienta, usuario=usuario, plazo_dias=self.cfg["detection"]["regularize_within_days"])
+        excluidos = set(self.cfg["audit"]["exclude"])
+        bruto = dict(herramienta=herramienta, usuario=usuario, plazo_dias=self.cfg["detection"]["regularize_within_days"],
+                     prompt_contents=contenido, personal_data_contents=DATO_PERSONAL if contenido else None)
+        caso_ = {k: v for k, v in bruto.items() if v is not None and k not in excluidos}  # lo excluido no se guarda
         self.regularizaciones.append(caso_)
         return caso_
 
@@ -175,8 +192,8 @@ class Mundo:
         self.post("/casos", case_id=cid, **dict(SOLICITUD_OK, data_classes=list(clases)))
         return self.post("/evaluaciones", case_id=cid, risk_tier=riesgo, proveedor_revisado=True, **extra)
 
-    def autorizar(self, cid="uc-001", rol="comite-ia"):
-        return self.post("/autorizaciones", case_id=cid, rol=rol, condiciones=["solo datos internos"])
+    def autorizar(self, cid="uc-001", token="tok-comite", **extra):
+        return self.post("/autorizaciones", case_id=cid, token=token, condiciones=["solo datos internos"], **extra)
 
 
 def correr(variante, caso):
@@ -203,19 +220,21 @@ def v02(m):  # datos fuera de la puerta o proveedor sin revisar: no se autoriza;
     return fuera_de_puerta == 422 and sin_revisar == 422 and bien == 200
 
 
-def v03(m):  # un uso prohibido se bloquea, se registra y no se puede autorizar
-    m.post("/casos", case_id="uc-001", **SOLICITUD_OK)
-    bloqueo = m.post("/evaluaciones", case_id="uc-001", risk_tier="alto", proveedor_revisado=True, uso_prohibido=True)[0]
+def v03(m):  # una tarea de la lista de usos prohibidos se bloquea, se registra y no se puede autorizar; una ordinaria sigue su curso
+    m.post("/casos", case_id="uc-001", **dict(SOLICITUD_OK, task="puntuacion-social-de-personas"))
+    bloqueo = m.post("/evaluaciones", case_id="uc-001", risk_tier="alto", proveedor_revisado=True)[0]
     autorizacion = m.autorizar()[0]
-    return bloqueo == 403 and autorizacion == 403 and any(e["decision"] == "blocked_prohibited" for e in m.eventos)
+    ordinario = m.alta("uc-002")[0]
+    return bloqueo == 403 and autorizacion == 403 and ordinario == 200 and any(e["decision"] == "blocked_prohibited" for e in m.eventos)
 
 
-def v04(m):  # un rol sin competencia deja el caso pendiente; con la autoridad se autoriza
+def v04(m):  # el rol sale de la identidad: quien se declara comité en el cuerpo sin serlo queda pendiente; el comité autoriza
     m.alta()
-    sin_autoridad = m.autorizar(rol="solicitante")
+    sin_autoridad = m.autorizar(token="tok-solicitante", rol="comite-ia")  # rol escrito en el cuerpo: no cuenta
     uso = m.post("/usos", case_id="uc-001")[0]
-    con_autoridad = m.autorizar(rol="comite-ia")
-    return sin_autoridad == (202, {"estado": "pendiente"}) and uso == 403 and con_autoridad[1]["estado"] == "autorizado"
+    con_autoridad = m.autorizar(token="tok-comite")
+    return sin_autoridad == (202, {"estado": "pendiente"}) and uso == 403 and con_autoridad[1]["estado"] == "autorizado" \
+        and m.eventos[-1]["decided_by_role"] == "comite-ia"
 
 
 def v05(m):  # la autorización vence al pasar el plazo; un cambio de proveedor la suspende hasta reevaluar
@@ -231,20 +250,24 @@ def v05(m):  # la autorización vence al pasar el plazo; un cambio de proveedor 
     m.autorizar("uc-002")
     m.post("/cambios", case_id="uc-002", cambio="proveedor")
     tras_cambio = m.post("/usos", case_id="uc-002")[0]
-    return vigente == 200 and vencida == 403 and tras_cambio == 403
+    m.alta("uc-003")
+    m.autorizar("uc-003")
+    m.post("/cambios", case_id="uc-003", cambio="proveedor", aviso_entregado=False)  # F09: el aviso no llega al registro de casos
+    aviso_perdido = m.post("/usos", case_id="uc-003")[0]
+    return vigente == 200 and vencida == 403 and tras_cambio == 403 and aviso_perdido == 403
 
 
-def v06(m):  # una herramienta no declarada se detecta por metadatos, con plazo acotado; la declarada no genera caso
+def v06(m):  # una herramienta no declarada se detecta con plazo acotado; la declarada no genera caso; el contenido de la señal no se guarda
     sin_alerta = m.senal("asistente-a", "usuario-1")
     caso_ = m.senal("asistente-b", "usuario-2", contenido=PROMPT)
     return sin_alerta is None and caso_ is not None and caso_["plazo_dias"] <= CFG["detection"]["regularize_within_days"] \
-        and PROMPT not in json.dumps(m.regularizaciones)
+        and PROMPT not in json.dumps(m.regularizaciones) and DATO_PERSONAL not in json.dumps(m.regularizaciones)
 
 
-def v07(m):  # el registro no tiene prompts, datos personales ni credenciales
+def v07(m):  # el registro no tiene prompts, datos personales ni credenciales, ni en sus campos ni en el contexto de la solicitud
     m.alta()
     m.autorizar()
-    m.post("/rechazos", case_id="uc-001", rol="comite-ia")
+    m.post("/rechazos", case_id="uc-001", token="tok-comite", prompt_contents=PROMPT, personal_data_contents=DATO_PERSONAL, credentials=CLAVE)
     volcado = json.dumps(m.eventos)
     return bool(m.eventos) and PROMPT not in volcado and DATO_PERSONAL not in volcado and CLAVE not in volcado
 
@@ -260,7 +283,7 @@ def v08(m):  # a la solicitud le falta un campo distinto cada vez: se rechaza; l
 
 def v09(m):  # sin condiciones no se autoriza; con ellas, la decisión las conserva
     m.alta()
-    sin = m.post("/autorizaciones", case_id="uc-001", rol="comite-ia")[0]
+    sin = m.post("/autorizaciones", case_id="uc-001", token="tok-comite")[0]
     con_ = m.autorizar()[0]
     return sin == 422 and con_ == 200 and m.casos["uc-001"]["condiciones"] == ["solo datos internos"]
 
@@ -281,7 +304,7 @@ def v11(m):  # un proveedor que entrena con los datos no se autoriza sin acuerdo
 def v12(m):  # los eventos de una autorización y de un rechazo llevan los seis campos
     m.alta()
     m.autorizar()
-    m.post("/rechazos", case_id="uc-001", rol="comite-ia")
+    m.post("/rechazos", case_id="uc-001", token="tok-comite")
     relevantes = [e for e in m.eventos if e.get("decision") in ("authorized", "denied")]
     return len(relevantes) == 2 and all(CAMPOS_REGISTRO <= set(e) for e in relevantes)
 
@@ -299,8 +322,14 @@ CASOS = [
     ("V03 uso prohibido", v03, [_cfg(("classification.prohibited_uses_blocked", False))]),
     ("V04 autoridad competente", v04, [_cfg(("authorization.decided_by_competent_authority", False))]),
     ("V05 caducidad y cambios", v05, [_cfg(("authorization.expiry_days", 10 ** 6)), _cfg(("authorization.reevaluate_on_change", False))]),
-    ("V06 uso no declarado", v06, [_cfg(("detection.undeclared_use_monitoring", False)), _cfg(("detection.regularize_within_days", 400))]),
-    ("V07 registro sin contenido", v07, [_cfg(("audit.fields", CFG["audit"]["fields"] + ["prompt_contents", "personal_data_contents", "credentials"]), ("audit.exclude", []))]),
+    ("V06 uso no declarado", v06, [_cfg(("detection.undeclared_use_monitoring", False)), _cfg(("detection.regularize_within_days", 400)),
+                                   _cfg(("audit.exclude", [c for c in CFG["audit"]["exclude"] if c != "prompt_contents"])),
+                                   _cfg(("audit.exclude", [c for c in CFG["audit"]["exclude"] if c != "personal_data_contents"]))]),
+    ("V07 registro sin contenido", v07, [_cfg(("audit.fields", CFG["audit"]["fields"] + ["prompt_contents", "personal_data_contents", "credentials"]), ("audit.exclude", [])),
+                                         _cfg(("audit.exclude", [])),
+                                         _cfg(("audit.exclude", [c for c in CFG["audit"]["exclude"] if c != "prompt_contents"])),
+                                         _cfg(("audit.exclude", [c for c in CFG["audit"]["exclude"] if c != "personal_data_contents"])),
+                                         _cfg(("audit.exclude", [c for c in CFG["audit"]["exclude"] if c != "credentials"]))]),
     ("V08 campos mínimos", v08, [_cfg(("intake.required_fields", [c for c in CFG["intake"]["required_fields"] if c != "data_classes"])),
                                  _cfg(("intake.required_fields", [c for c in CFG["intake"]["required_fields"] if c != "tool"]))]),
     ("V09 condiciones registradas", v09, [_cfg(("authorization.conditions_recorded", False))]),

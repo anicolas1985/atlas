@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Verificador y sandbox<br/>digest, formato, licencia"
+          "nombre": "🛡 Verificador y sandbox<br/>origen, firma, digest y formato"
         },
         {
           "id": "FMT",
@@ -67,17 +67,7 @@
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica el publicador y el hash",
       "confidencial": false,
-      "stride": [
-        {
-          "categoria": "S",
-          "amenaza": "Un publicador suplantado entrega un modelo firmado con su propia clave",
-          "mitigacion": "Verificar la firma contra una identidad de publicador fijada de antemano",
-          "parametros": [
-            "Firma del publicador verificada"
-          ],
-          "caso": "V06"
-        }
-      ]
+      "sin_stride": "El flujo ocurre dentro de la zona del registro de terceros, que ya es no confiable: el registro entrega su propia firma y su propio hash, sin secretos ni credenciales del verificador. La identidad que declara el publicador solo se puede comprobar al cruzar al verificador, así que la suplantación del publicador se analiza en F01 (V06)."
     },
     {
       "id": "F01",
@@ -88,8 +78,17 @@
       "interfaz": "Descarga autenticada de artefacto",
       "campos": "model_id, version, digest, format, license_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El verificador comprueba hash, origen, licencia y formato, y evalúa riesgos antes de cargar.",
+      "validacion": "El verificador comprueba origen, firma, digest y formato, y evalúa riesgos antes de cargar.",
       "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un publicador suplantado entrega un modelo firmado con su propia clave",
+          "mitigacion": "Verificar la firma contra una identidad de publicador fijada de antemano",
+          "parametros": [
+            "Firma del publicador verificada"
+          ],
+          "caso": "V06"
+        },
         {
           "categoria": "T",
           "amenaza": "El modelo descargado no coincide con el aprobado, y el origen comprometido publica un hash que coincide con lo alterado",
@@ -107,6 +106,15 @@
             "Deserialización insegura denegada"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un archivo con extensión de formato seguro contiene un formato que ejecuta código al cargarlo",
+          "mitigacion": "Identificar el formato por su contenido y rechazar lo que no sea un formato permitido",
+          "parametros": [
+            "Formato verificado por contenido"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -122,17 +130,7 @@
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza pickle y formatos ejecutables",
       "confidencial": false,
-      "stride": [
-        {
-          "categoria": "E",
-          "amenaza": "Un archivo con extensión de formato seguro contiene un formato que ejecuta código al cargarlo",
-          "mitigacion": "Identificar el formato por su contenido y rechazar lo que no sea un formato permitido",
-          "parametros": [
-            "Formato verificado por contenido"
-          ],
-          "caso": "V08"
-        }
-      ]
+      "sin_stride": "El flujo ocurre dentro del verificador, entre dos componentes de la misma zona, sobre el artefacto que ya cruzó en F01; no lleva identidad, secretos ni datos sensibles y no es administrativo. La amenaza de un formato disfrazado se analiza en F01 (V08)."
     },
     {
       "id": "F07",

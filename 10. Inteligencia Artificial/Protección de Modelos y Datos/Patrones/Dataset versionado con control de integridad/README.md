@@ -45,10 +45,10 @@ Cada versión tiene hash, procedencia y dueño.
 flowchart LR
  subgraph DUE["Dueño de datos<br/>&nbsp;"]
   A["👤 Dueño de datos<br/>origen y propósito"]
-  VER[("🏷️ Versión y hash del dataset")]
  end
  subgraph PIP["Pipeline de preparación<br/>&nbsp;"]
   B["🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"]
+  VER[("🏷️ Versión y hash del dataset")]
  end
  A -->|"F05 · versionar y calcular hash"| VER
  A -->|"F01 · manifiesto del dataset 🔒"| B
@@ -136,14 +136,14 @@ La misma arquitectura como secuencia, agrupada por vista y generada desde los fl
 sequenceDiagram
  autonumber
  participant n_A as 👤 Dueño de datos<br/>origen y propósito
- participant n_VER as 🏷️ Versión y hash del dataset
  participant n_B as 🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia
+ participant n_VER as 🏷️ Versión y hash del dataset
  participant n_PRO as 🧬 Procedencia y linaje
  participant n_CAL as 📊 Controles de calidad<br/>y anomalías
  participant n_C as ⚙️ Entrenamiento o inferencia<br/>versión exacta
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
- Note over n_A,n_B: 1. El dueño entrega una versión del dataset
+ Note over n_A,n_VER: 1. El dueño entrega una versión del dataset
  n_A->>n_VER: F05 · versionar y calcular hash
  n_A->>n_B: F01 · manifiesto del dataset 🔒
  n_B->>n_A: F03 · resultado
@@ -332,8 +332,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F01 | E · Elevación de privilegios | Acceso al dataset sin autorización | Lista de acceso obligatoria | Lista de control de acceso obligatoria | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 | F01 | T · Manipulación | El manifiesto declara un digest que no corresponde al contenido entregado | El pipeline recalcula el digest sobre lo que recibe | Digest recalculado en el pipeline | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
 | F01 | I · Divulgación de información | Un dataset con datos sensibles entra sin clasificación y se lee con la misma lista que uno público | Clasificación obligatoria en el manifiesto | Clasificación en el manifiesto | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
-| F06 | R · Repudio | No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron | Linaje registrado en cada transformación | Procedencia y linaje registrados | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
-| F07 | T · Manipulación | Datos envenenados o alterados pasan a la versión aprobada | Controles de calidad y anomalías antes de aprobar | Controles de calidad y anomalías | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
+| F01 | T · Manipulación | Datos envenenados o alterados pasan a la versión aprobada | Controles de calidad y anomalías antes de aprobar | Controles de calidad y anomalías | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
+| F02 | R · Repudio | No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron | Linaje registrado en cada transformación | Procedencia y linaje registrados | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F02 | R · Repudio | No se sabe qué datos produjeron qué modelo | Registrar la versión y el digest usados por ejecución | Versión registrada por ejecución | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
 | F02 | I · Divulgación de información | Los datos se conservan más allá de su propósito | Retención por propósito | Retención definida por propósito | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F02 | T · Manipulación | El entrenamiento usa un dataset distinto del aprobado | Verificar la versión exacta y su digest antes de empezar | Versión fijada del dataset | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
@@ -342,9 +342,16 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Los siete flujos llevan análisis STRIDE y ninguno se declara «sin análisis»: F05 y F01 cruzan de la zona del dueño, no confiable, al pipeline (F01 con datos confidenciales); F06 y F07 ocurren dentro del pipeline, pero la integridad y la procedencia de los datos son el activo del patrón y un dato envenenado entra o se detecta ahí; F02 lleva el dataset aprobado al entrenamiento; F03 devuelve la respuesta al dueño; F04 lleva datos al registro.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Cinco flujos llevan análisis STRIDE y dos se declaran «sin análisis» con su razón (campo `sin_stride` de `arquitectura.json`). F05 y F01 cruzan de la zona del dueño, no confiable, al pipeline: el nodo de versión y hash está en el pipeline porque es el pipeline quien impone la inmutabilidad y recalcula el digest (F01 lleva además datos confidenciales y la amenaza de datos envenenados que pasan a la versión aprobada, V08). F02 lleva el dataset aprobado al entrenamiento y allí se analiza la falta de linaje (V07). F03 devuelve la respuesta al dueño; F04 lleva datos al registro. F06 (linaje) y F07 (controles de calidad) ocurren dentro del pipeline, con clasificación interna y sin identidad ni secretos: se declaran sin análisis y sus amenazas se analizan en F02 y F01. Riesgo residual: el control de calidad (V08) y el linaje (V07) dependen de lo que el pipeline sepa detectar y registrar, y no se analizan como flujos propios.
 
 **Filas que comparten parámetro.** «Versión fijada del dataset» (V02) respalda F01 T (alteración tras la aprobación) y F02 T (el entrenamiento usa otro dataset). «Versión registrada por ejecución» (V09) respalda ahora F02 R; antes lo hacía «Versión fijada del dataset». «Respuesta de rechazo genérica» (V12) respalda F03 I; antes lo hacía «Datos excluidos del registro», que ahora solo respalda la fila I de F04. «Campos del evento de decisión» (V11) respalda F04 R.
+
+### Flujos sin análisis STRIDE
+
+| Flujo | Razón declarada en `arquitectura.json` | Riesgo residual |
+|---|---|---|
+| F06 · registrar linaje | El flujo ocurre dentro del pipeline, entre dos componentes de la misma zona, con clasificación interna: lleva origen y transformaciones, sin identidad, secretos ni datos sensibles, y no es administrativo. El riesgo de no poder rastrear un dato envenenado se analiza en F02, donde el dataset aprobado llega al entrenamiento y hace falta su linaje (V07). | El linaje solo cubre lo que el pipeline registra; una transformación fuera del pipeline no deja traza |
+| F07 · controles de calidad | El flujo ocurre dentro del pipeline, con clasificación interna: lleva estadísticas de distribución y valores atípicos, sin identidad ni secretos, y no es administrativo. La amenaza de datos envenenados que pasan a la versión aprobada se analiza en F01, donde el contenido no confiable entra al pipeline (V08). | Los controles de calidad detectan lo que saben detectar; el patrón no define umbrales ni técnicas |
 
 ## Detalle de interfaces y datos
 
@@ -446,8 +453,8 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 
 | Script | Qué hace | Estado |
 |---|---|---|
-| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Ejecutado sin conexión el 2026-12-23: 30 verificaciones pasan (14 reglas, 12 de parámetro a caso y 4 de coherencia). En copias con un valor relajado cada vez, una por regla, falla una regla por cada modificación: 14 de 14. |
-| [`pruebas/test_dataset_simulado.py`](pruebas/test_dataset_simulado.py) | Escrito a mano, no generado. Levanta un pipeline de datos simulado en 127.0.0.1 (publicación de versiones, lectura con lista de acceso, entrenamiento con versión fijada, revisión de retención y registro de decisiones) que lee `config.yaml`; los datasets son listas cortas de números inventados, la «anomalía» es un valor fuera de un rango fijo y el entrenamiento solo verifica la versión y anota la ejecución. Comprueba por HTTP el criterio de V01 a V12; cada prueba exige que las variantes defectuosas (lista de acceso ausente, versión sin fijar, retención sin fin, registro con tokens o credenciales, versión sobrescribible, digest tomado del manifiesto, transformación sin traza, sin comprobación de anomalías o sin detener la versión, ejecución sin digest, manifiesto sin clasificación, evento sin campos, rechazo con motivo) incumplan el criterio. | Ejecutado sin conexión el 2026-12-23: 29 pruebas pasan (12 del conjunto conforme, 16 variantes defectuosas que incumplen el criterio y la comprobación de que el servicio escucha solo en 127.0.0.1). No hay almacén de datos, herramienta de versionado ni pipeline reales. |
+| [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Propuesto, sintético, no ejecutado. El script define 30 verificaciones (14 reglas, 12 de parámetro a caso y 4 de coherencia); se prevé que cada copia con un valor relajado, una por regla, haga fallar una regla (14 de 14). |
+| [`pruebas/test_dataset_simulado.py`](pruebas/test_dataset_simulado.py) | Escrito a mano, no generado. Levanta un pipeline de datos simulado en 127.0.0.1 (publicación de versiones, lectura con lista de acceso, entrenamiento con versión fijada, revisión de retención y registro de decisiones) que lee `config.yaml`; los datasets son listas cortas de números inventados, la «anomalía» es un valor fuera de un rango fijo, el entrenamiento solo verifica la versión y anota la ejecución, y la revisión de retención compara la fecha de vencimiento de cada dataset con un reloj que mueve la prueba y programa el retiro solo de los vencidos. Comprueba por HTTP el criterio de V01 a V12; cada prueba exige que las variantes defectuosas (lista de acceso ausente, versión sin fijar, retención sin fin, registro con tokens o credenciales, versión sobrescribible, digest tomado del manifiesto, transformación sin traza, sin comprobación de anomalías o sin detener la versión, ejecución sin digest, manifiesto sin clasificación, evento sin campos, rechazo con motivo) incumplan el criterio. | Propuesto, sintético, no ejecutado. El script define el conjunto conforme, que debe cumplir el criterio de cada caso, y 16 variantes defectuosas, cada una de las cuales debe incumplirlo, más la comprobación de que el servicio escucha solo en 127.0.0.1. No hay almacén de datos, herramienta de versionado ni pipeline reales. |
 
 Casos que siguen en parte manuales contra un entorno real (modo «Parcial»): la lista real de lectores y su administración (V01), el almacenamiento real y su verificación (V02, V05 y V06), el programador real de retiros y la decisión sobre el propósito (V03), los controles de calidad con datos reales (V08), la clasificación acordada con el dueño (V10) y el almacén real del registro (V04, V11 y V12). En V07 y V09 queda manual la revisión del linaje y de las ejecuciones reales. No se ejecutó nada contra un entorno real.
 
@@ -474,6 +481,7 @@ python3 -m pytest pruebas/test_dataset_simulado.py -v   # offline, simulador en 
 - **Retención:** el plazo lo define cada propósito; ninguna fuente leída da un valor.
 - **Datos personales:** el patrón pide clasificar; la base de uso y la minimización son del patrón de gobernanza de IA, y la privacidad diferencial queda fuera.
 - **Valores y ejecución:** ninguna prueba se ejecutó contra un entorno real; el simulador es un modelo.
+- **Parámetros compartidos con otros patrones:** «Respuesta de rechazo genérica», «Campos del evento de decisión» y «Datos excluidos del registro» se repiten, con el mismo valor, en varios patrones y aportan 3 de los 12 parámetros de este; los otros 9 son propios del patrón. Cada uno tiene su amenaza, su flujo y su caso aquí, pero la hoja de Error Handling y la de Logging de OWASP hablan de aplicaciones web y de registros en general, y su uso como fuente sigue abierto en ADR-009; hasta que se decida, esos parámetros no deben leerse como profundidad propia del patrón.
 - **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus flujos y pruebas con otro criterio que `arquitectura.json` y `casos.json`. No se alinearon para no romper sus enlaces e IDs.
 
 ## Adopción

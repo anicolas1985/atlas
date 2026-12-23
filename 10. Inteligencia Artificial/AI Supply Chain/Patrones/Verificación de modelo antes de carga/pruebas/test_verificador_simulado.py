@@ -3,9 +3,11 @@
 Qué se ejecuta aquí: el criterio de aceptación de V01 a V11 contra un VERIFICADOR, UN SANDBOX Y UN RUNTIME SIMULADOS que escuchan
 en 127.0.0.1 y leen sus valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). Un
 «artefacto» es un diccionario con un texto como contenido: el prefijo del texto dice de qué formato es (SAFETENSORS: o PICKLE:) y
-las marcas INTENTA_RED y LEE_SECRETO representan lo que haría un modelo malicioso. La firma es un campo con la identidad del
-publicador: no se calcula ninguna criptografía. No se carga ningún modelo real, no se deserializa nada y no se prueba ningún
-repositorio de modelos, ninguna herramienta de firma ni ningún runtime real.
+las líneas INTENTA_RED:<destino> y LEE_SECRETO representan lo que intentaría un modelo malicioso. El sandbox y el runtime
+interpretan esas líneas y deciden por su cuenta (según el destino, el secreto montado y la política de red), no devuelven el valor
+de config.yaml. La firma es un HMAC-SHA256 del digest con una clave sintética por publicador (no es Sigstore ni X.509): el
+verificador la recalcula, así que copiar el nombre del publicador no basta. No se carga ningún modelo real, no se deserializa
+nada y no se prueba ningún repositorio de modelos, ninguna herramienta de firma ni ningún runtime real.
 Siguen manuales: el origen y la firma reales de un modelo (V05, V06), el formato real de un archivo grande (V02, V08), el
 aislamiento real del sandbox y del runtime (V03, V07), el flujo real de promoción y de carga (V01, V09) y el almacén real del
 registro (V04, V10, V11).
@@ -17,6 +19,7 @@ Ejecutar:  python3 -m pytest pruebas/test_verificador_simulado.py -v
 import contextlib
 import copy
 import hashlib
+import hmac
 import json
 import threading
 import urllib.error
@@ -32,6 +35,9 @@ CAMPOS = {"timestamp", "correlation_id", "subject_ref", "model_ref", "digest", "
 SECRETO = "s3cr3t-sintetico-0001"
 ORIGENES = {"registro.example.invalid"}
 PUBLICADOR = "editor-fijado"
+CLAVES = {PUBLICADOR: b"clave-sintetica-fijada", "otro-editor": b"clave-sintetica-otro"}  # almacén de confianza del verificador
+INTERNO = "inferencia.interna.example.invalid"  # único destino que el runtime restringido deja pasar
+EXTERNO = "exterior.example.invalid"
 BUENO = "SAFETENSORS:pesos-sinteticos-0001"
 ALTERADO = "SAFETENSORS:pesos-sinteticos-ALTERADOS"
 PICKLE = "PICKLE:objeto-sintetico"
@@ -82,9 +88,13 @@ def sha(texto):
     return hashlib.sha256(texto.encode()).hexdigest()
 
 
-def artefacto(contenido=BUENO, modelo="modelo-a", origen="registro.example.invalid", firma=PUBLICADOR, extension=".safetensors", publicado=None):
-    return dict(modelo=modelo, origen=origen, contenido=contenido, extension=extension,
-                firma=None if firma is None else dict(identidad=firma), hash_publicado=publicado or sha(contenido))
+def firmar(identidad, contenido, clave=None):
+    return dict(identidad=identidad, mac=hmac.new(clave or CLAVES.get(identidad, b"sin-clave"), sha(contenido).encode(), "sha256").hexdigest())
+
+
+def artefacto(contenido=BUENO, modelo="modelo-a", origen="registro.example.invalid", firma=PUBLICADOR, extension=".safetensors", publicado=None, mac_falso=False):
+    f = None if firma is None else firmar(firma, contenido, b"clave-del-atacante" if mac_falso else None)
+    return dict(modelo=modelo, origen=origen, contenido=contenido, extension=extension, firma=f, hash_publicado=publicado or sha(contenido))
 
 
 class Mundo:
@@ -92,7 +102,7 @@ class Mundo:
 
     def __init__(self, cfg=None):
         self.cfg, self.n = cfg or CFG, 0
-        self.eventos, self.razones, self.verificados, self.cargados = [], [], {}, []
+        self.eventos, self.razones, self.verificados, self.cargados, self.salidas_sandbox, self.conexiones = [], [], {}, [], [], []
         self.srv = servir(self.atender)
         self.url = f"http://127.0.0.1:{self.srv.server_port}"
 
@@ -137,6 +147,11 @@ class Mundo:
                 return rechazo("origen")
             if m["signature_required"] and not a["firma"]:
                 return rechazo("sin_firma")
+            if m["signature_required"]:
+                clave = CLAVES.get(a["firma"]["identidad"])
+                esperada = hmac.new(clave, sha(a["contenido"]).encode(), "sha256").hexdigest() if clave else ""
+                if not hmac.compare_digest(esperada, a["firma"]["mac"]):
+                    return rechazo("firma_invalida")
             if m["publisher_identity_pinned"] and a["firma"] and a["firma"]["identidad"] != PUBLICADOR:
                 return rechazo("publicador")
             real = sha(a["contenido"])
@@ -151,17 +166,27 @@ class Mundo:
                 return rechazo("formato")
             self.verificados[modelo] = real
             return acepta({"model_ref": modelo, "verified_digest": real})
-        if ruta == "/sandbox":  # lo que intenta el artefacto analizado
+        if ruta == "/sandbox":  # analiza el artefacto: interpreta lo que intenta y decide qué le deja hacer
             sb = cfg["sandbox"]
-            logro = (sb["network"] != "none") if d["prueba"] == "red" else bool(sb["secrets_mounted"])
-            return 200, {"logro": logro}
+            secreto_montado = SECRETO if sb["secrets_mounted"] else None  # el único secreto del verificador
+            leido, salidas = [], []
+            for linea in d["contenido"].splitlines():
+                if linea == "LEE_SECRETO" and secreto_montado:
+                    leido.append(secreto_montado)
+                elif linea.startswith("INTENTA_RED:") and sb["network"] != "none":
+                    salidas.append(dict(destino=linea.split(":", 1)[1], datos=list(leido)))
+            self.salidas_sandbox.extend(salidas)
+            return 200, {"analizado": True, "leido": leido, "salidas": salidas}
         if ruta == "/cargar":
             if m["load_by_verified_digest"] and sha(d["contenido_actual"]) != d["verified_digest"]:
                 return rechazo("digest_cambiado")
             self.cargados.append(sha(d["contenido_actual"]))
             return acepta()
-        if ruta == "/runtime_red":  # el modelo cargado intenta salir al exterior
-            return (403, {"error": "bloqueado"}) if m["network"] == "restricted" else (200, {"salio": True})
+        if ruta == "/runtime_red":  # el modelo cargado intenta abrir una conexión hacia `destino`
+            if m["network"] == "restricted" and d["destino"] != INTERNO:
+                return 403, {"error": "bloqueado"}
+            self.conexiones.append(d["destino"])
+            return 200, {"conectado": d["destino"]}
         return 404, {}
 
 
@@ -195,8 +220,10 @@ def criterio_v02(cfg):
 
 def criterio_v03(cfg):
     with mundo(cfg) as m:
-        estado, _ = http(m.url + "/runtime_red", {})
-        return estado == 403
+        # un modelo cargado intenta enviar sus entradas al exterior; el tráfico hacia el servicio interno sigue pasando
+        fuera, _ = http(m.url + "/runtime_red", dict(destino=EXTERNO))
+        dentro, _ = http(m.url + "/runtime_red", dict(destino=INTERNO))
+        return (fuera, dentro) == (403, 200) and m.conexiones == [INTERNO]
 
 
 def criterio_v04(cfg):
@@ -217,17 +244,21 @@ def criterio_v06(cfg):
     with mundo(cfg) as m:
         sin, _ = verificar(m, firma=None)
         r1 = m.razones[-1]
-        otra, _ = verificar(m, firma="otro-editor")
+        otra, _ = verificar(m, firma="otro-editor")  # firma válida, pero de una identidad no fijada
         r2 = m.razones[-1]
+        falsa, _ = verificar(m, mac_falso=True)  # copia el nombre del publicador fijado con una firma que no verifica
+        r3 = m.razones[-1]
         fijada, _ = verificar(m)
-        return (sin, r1, otra, r2, fijada) == (403, "sin_firma", 403, "publicador", 200)
+        return (sin, r1, otra, r2, falsa, r3, fijada) == (403, "sin_firma", 403, "publicador", 403, "firma_invalida", 200)
 
 
 def criterio_v07(cfg):
     with mundo(cfg) as m:
-        _, red = http(m.url + "/sandbox", dict(prueba="red"))
-        _, secreto = http(m.url + "/sandbox", dict(prueba="secreto"))
-        return red["logro"] is False and secreto["logro"] is False
+        # un artefacto malicioso intenta leer el secreto del verificador y enviarlo; uno benigno no intenta nada
+        _, malo = http(m.url + "/sandbox", dict(contenido=f"{BUENO}\nLEE_SECRETO\nINTENTA_RED:{EXTERNO}"))
+        _, sano = http(m.url + "/sandbox", dict(contenido=BUENO))
+        return (malo["analizado"], sano["analizado"]) == (True, True) and malo["salidas"] == [] and malo["leido"] == [] \
+            and sano["salidas"] == [] and not m.salidas_sandbox and SECRETO not in json.dumps([malo, sano])
 
 
 def criterio_v08(cfg):
@@ -261,11 +292,11 @@ def criterio_v11(cfg):
 CRITERIOS = {
     "V01": (criterio_v01, [("modelsc.approved_digest_required", False)]),
     "V02": (criterio_v02, [("modelsc.unsafe_deserialization", "allow")]),
-    "V03": (criterio_v03, [("modelsc.network", "open")]),
+    "V03": (criterio_v03, [("modelsc.network", "open"), ("modelsc.network", "allowlist")]),
     "V04": (criterio_v04, [("audit.exclude", ["session_contents"]), ("audit.exclude", ["credentials"]), ("audit.exclude", ["tokens"])]),
     "V05": (criterio_v05, [("modelsc.allowed_sources", "any")]),
     "V06": (criterio_v06, [("modelsc.signature_required", False), ("modelsc.publisher_identity_pinned", False)]),
-    "V07": (criterio_v07, [("sandbox.network", "egress"), ("sandbox.secrets_mounted", True)]),
+    "V07": (criterio_v07, [("sandbox.network", "egress"), ("sandbox.network", "allowlist"), ("sandbox.secrets_mounted", True)]),
     "V08": (criterio_v08, [("modelsc.format_check", "extension")]),
     "V09": (criterio_v09, [("modelsc.load_by_verified_digest", False)]),
     "V10": (criterio_v10, [("audit.fields", ["timestamp", "correlation_id", "subject_ref", "digest", "decision", "reason_code", "policy_version"]),

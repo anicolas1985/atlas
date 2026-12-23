@@ -115,7 +115,7 @@
       "vista": "eva",
       "interfaz": "Evaluación",
       "campos": "clasificación, riesgo",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "Datos sensibles requieren control adicional",
       "stride": [
         {
@@ -272,7 +272,7 @@
       "vista": "eva",
       "interfaz": "Revisión del proveedor",
       "campos": "términos de uso, uso de datos para entrenar",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "Sin revisión del proveedor no se autoriza",
       "stride": [
         {
@@ -297,7 +297,7 @@
       "tipo": "telemetria",
       "interfaz": "Señales",
       "campos": "herramienta, usuario, fecha; sin contenido",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "Solo metadatos; sin contenidos de prompts",
       "stride": [
         {
@@ -324,8 +324,18 @@
       "campos": "caso, fecha de caducidad, cambio",
       "clasificacion": "🔒 interno",
       "validacion": "Reabre la evaluación del caso",
-      "sin_stride": "Aviso interno entre los dos registros de la misma zona, sin identidad de persona, datos ni credenciales: solo el identificador del caso y una fecha. La caducidad y la reevaluación se analizan en F04, donde se decide, y se prueban en V05.",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El aviso de caducidad o de cambio no llega al registro de casos de uso y el caso sigue en uso sin reevaluarse",
+          "mitigacion": "Cada uso se comprueba contra el registro de decisiones, que anota el cambio aunque el aviso se pierda",
+          "parametros": [
+            "Reevaluación ante cambios"
+          ],
+          "caso": "V05"
+        }
+      ]
     }
   ],
   "vistas": [

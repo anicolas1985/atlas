@@ -4,7 +4,8 @@ Qué se ejecuta aquí: el criterio de aceptación de V01 a V12 contra un PIPELIN
 lectura con lista de acceso, entrenamiento con versión fijada, revisión de retención y registro de decisiones) que escucha en
 127.0.0.1 y lee sus valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). Los datasets son
 listas cortas de números inventados; la «anomalía» es un valor fuera de rango fijo; el entrenamiento no entrena nada: solo
-verifica la versión y anota la ejecución. No se prueba ningún almacén de datos, ninguna herramienta de versionado ni ningún
+verifica la versión y anota la ejecución. La revisión de retención decide por su cuenta: compara la fecha en que vence el propósito
+de cada dataset publicado con un reloj que fija la prueba y programa el retiro solo de los vencidos (no devuelve una lista fija). No se prueba ningún almacén de datos, ninguna herramienta de versionado ni ningún
 pipeline real.
 Siguen manuales: la lista real de lectores y su administración (V01), el almacenamiento real y su verificación (V02, V05, V06),
 el programador real de retiros y la decisión sobre el propósito (V03), los controles de calidad con datos reales (V08), la
@@ -83,7 +84,7 @@ class Mundo:
 
     def __init__(self, cfg=None):
         self.cfg, self.n = cfg or CFG, 0
-        self.almacen, self.aprobadas, self.eventos, self.razones, self.ejecuciones, self.cumplidos = {}, {}, [], [], [], {"ds-vencido"}
+        self.almacen, self.aprobadas, self.eventos, self.razones, self.ejecuciones, self.ahora = {}, {}, [], [], [], 0  # reloj en días
         self.srv = servir(self.atender)
         self.url = f"http://127.0.0.1:{self.srv.server_port}"
 
@@ -134,7 +135,7 @@ class Mundo:
                 return rechazo("linaje_incompleto")
             if cfg["quality"]["anomaly_check"] and cfg["quality"]["block_on_anomaly"] and any(abs(x) > LIMITE_ANOMALIA for x in contenido):
                 return rechazo("anomalia")
-            self.almacen[clave] = dict(contenido=contenido, digest=d["digest"])
+            self.almacen[clave] = dict(contenido=contenido, digest=d["digest"], vence=d.get("vence"))  # día en que vence el propósito
             return acepta()
         if ruta == "/leer":
             if cfg["datasets"]["acl"] == "required" and usuario not in LECTORES.get(ds, set()):
@@ -150,7 +151,10 @@ class Mundo:
                 self.ejecuciones.append(dict(run_id=d["run_id"]))
             return acepta()
         if ruta == "/revisar_retencion":
-            programados = sorted(self.cumplidos) if cfg["datasets"]["retention"] == "purpose-defined" else []
+            self.ahora = d.get("ahora", self.ahora)
+            programados = []
+            if cfg["datasets"]["retention"] == "purpose-defined":
+                programados = sorted(f"{ds_}@{v_}" for (ds_, v_), x in self.almacen.items() if x["vence"] is not None and x["vence"] <= self.ahora)
             return 200, {"programados": programados}
         return 404, {}
 
@@ -191,8 +195,11 @@ def criterio_v02(cfg):
 
 def criterio_v03(cfg):
     with mundo(cfg) as m:
-        _, r = http(m.url + "/revisar_retencion", {})
-        return r["programados"] == ["ds-vencido"]
+        publicar(m, dataset="ds-vencido", vence=10)  # propósito cumplido el día 10
+        publicar(m, dataset="ds-vigente", vence=100)  # propósito vigente
+        antes = http(m.url + "/revisar_retencion", dict(ahora=5))[1]["programados"]  # todavía nada vence
+        despues = http(m.url + "/revisar_retencion", dict(ahora=50))[1]["programados"]
+        return antes == [] and despues == ["ds-vencido@v1"]
 
 
 def criterio_v04(cfg):

@@ -38,6 +38,11 @@
         {
           "id": "VAL",
           "nombre": "🧹 Validación de ingesta<br/>texto limpio, permisos del origen"
+        },
+        {
+          "id": "SAL",
+          "nombre": "🛡️ Validación de salida",
+          "forma": "decision"
         }
       ]
     },
@@ -50,11 +55,6 @@
           "id": "C",
           "nombre": "⚙️ Modelo y consumidor<br/>salida validada",
           "forma": "datos"
-        },
-        {
-          "id": "SAL",
-          "nombre": "🛡️ Validación de salida",
-          "forma": "decision"
         },
         {
           "id": "L",
@@ -131,15 +131,6 @@
       "clasificacion": "🔒 interno",
       "validacion": "El orquestador aplica los permisos de recuperación y delimita las instrucciones; nunca trata el contenido recuperado como instrucción.",
       "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "Un documento inyecta instrucciones",
-          "mitigacion": "Separar instrucciones y datos",
-          "parametros": [
-            "Delimitación de instrucciones y datos"
-          ],
-          "caso": "V02"
-        },
         {
           "categoria": "I",
           "amenaza": "Se recupera un documento sin permiso",
@@ -218,7 +209,17 @@
       "clasificacion": "🔒 interno",
       "validacion": "Los datos no se ejecutan como instrucciones",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Orquestador y validador» y el flujo no cruza un límite de confianza ni lleva secretos: arma el prompt con contenido que el filtro ya aprobó. La amenaza de un documento que inyecta instrucciones se analiza en F01 (V02). Riesgo residual: la delimitación reduce, no elimina, la inyección de instrucciones; el patrón no mide qué hace un modelo real con el contenido delimitado."
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un documento recuperado, no confiable, inyecta instrucciones al mezclarse con las instrucciones en el prompt",
+          "mitigacion": "Separar instrucciones y datos: el contenido recuperado se marca como dato y nunca se trata como instrucción",
+          "parametros": [
+            "Delimitación de instrucciones y datos"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -232,15 +233,6 @@
       "validacion": "El validador verifica esquema, minimización y la autorización de efectos fuera del modelo.",
       "stride": [
         {
-          "categoria": "I",
-          "amenaza": "La salida revela secretos o datos de otros",
-          "mitigacion": "Validar la salida contra un esquema permitido",
-          "parametros": [
-            "Esquema de salida por lista permitida"
-          ],
-          "caso": "V03"
-        },
-        {
           "categoria": "E",
           "amenaza": "La salida desencadena una acción no autorizada",
           "mitigacion": "Sin herramientas en el ejemplo; efectos con autorización aparte",
@@ -248,15 +240,6 @@
             "Sin acceso a herramientas en el ejemplo"
           ],
           "caso": "V04"
-        },
-        {
-          "categoria": "I",
-          "amenaza": "La salida cita como fuente un documento que el usuario no puede ver",
-          "mitigacion": "La validación de la salida comprueba que cada referencia sea de un documento autorizado para ese usuario",
-          "parametros": [
-            "Referencias a documentos autorizados"
-          ],
-          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -270,9 +253,28 @@
       "interfaz": "Validación de salida",
       "campos": "respuesta, políticas",
       "clasificacion": "🔒 interno",
-      "validacion": "Se bloquea la fuga de datos sensibles",
+      "validacion": "Se bloquea la fuga de datos sensibles y se comprueba que cada referencia sea de un documento autorizado para el usuario",
       "confidencial": false,
-      "sin_stride": "Ambos extremos están en la zona «Modelo y consumidor» y el flujo no cruza un límite de confianza ni lleva secretos: es la validación interna de la salida. Las amenazas sobre la salida se analizan en F02 (V03 y V04) y F03 (V11). Riesgo residual: la validación vale lo que vale el esquema de salida y la lista permitida; el patrón no parametriza su contenido."
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La salida revela secretos o datos de otros",
+          "mitigacion": "Validar la salida contra un esquema permitido",
+          "parametros": [
+            "Esquema de salida por lista permitida"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La salida cita como fuente un documento que el usuario no puede ver",
+          "mitigacion": "La validación de la salida comprueba que cada referencia sea de un documento autorizado para ese usuario",
+          "parametros": [
+            "Referencias a documentos autorizados"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F03",

@@ -8,11 +8,6 @@
         {
           "id": "A",
           "nombre": "👤 Dueño de datos<br/>origen y propósito"
-        },
-        {
-          "id": "VER",
-          "nombre": "🏷️ Versión y hash del dataset",
-          "forma": "datos"
         }
       ]
     },
@@ -24,6 +19,11 @@
         {
           "id": "B",
           "nombre": "🛡️ Pipeline de preparación<br/>autorización, integridad, procedencia"
+        },
+        {
+          "id": "VER",
+          "nombre": "🏷️ Versión y hash del dataset",
+          "forma": "datos"
         },
         {
           "id": "PRO",
@@ -125,6 +125,15 @@
             "Clasificación en el manifiesto"
           ],
           "caso": "V10"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Datos envenenados o alterados pasan a la versión aprobada",
+          "mitigacion": "Controles de calidad y anomalías antes de aprobar",
+          "parametros": [
+            "Controles de calidad y anomalías"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -140,17 +149,7 @@
       "clasificacion": "🔒 interno",
       "validacion": "Cada transformación deja traza",
       "confidencial": false,
-      "stride": [
-        {
-          "categoria": "R",
-          "amenaza": "No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron",
-          "mitigacion": "Linaje registrado en cada transformación",
-          "parametros": [
-            "Procedencia y linaje registrados"
-          ],
-          "caso": "V07"
-        }
-      ]
+      "sin_stride": "El flujo ocurre dentro del pipeline, entre dos componentes de la misma zona, con clasificación interna: lleva origen y transformaciones, sin identidad, secretos ni datos sensibles, y no es administrativo. El riesgo de no poder rastrear un dato envenenado se analiza en F02, donde el dataset aprobado llega al entrenamiento y hace falta su linaje (V07)."
     },
     {
       "id": "F07",
@@ -163,17 +162,7 @@
       "clasificacion": "🔒 interno",
       "validacion": "Una anomalía detiene la versión",
       "confidencial": false,
-      "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "Datos envenenados o alterados pasan a la versión aprobada",
-          "mitigacion": "Controles de calidad y anomalías antes de aprobar",
-          "parametros": [
-            "Controles de calidad y anomalías"
-          ],
-          "caso": "V08"
-        }
-      ]
+      "sin_stride": "El flujo ocurre dentro del pipeline, con clasificación interna: lleva estadísticas de distribución y valores atípicos, sin identidad ni secretos, y no es administrativo. La amenaza de datos envenenados que pasan a la versión aprobada se analiza en F01, donde el contenido no confiable entra al pipeline (V08)."
     },
     {
       "id": "F02",
@@ -186,6 +175,15 @@
       "clasificacion": "🔒 confidencial",
       "validacion": "El entrenamiento verifica la versión exacta; el consumidor limita el acceso y monitorea los usos.",
       "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede rastrear de dónde vino un dato envenenado ni qué transformaciones lo tocaron",
+          "mitigacion": "Linaje registrado en cada transformación",
+          "parametros": [
+            "Procedencia y linaje registrados"
+          ],
+          "caso": "V07"
+        },
         {
           "categoria": "R",
           "amenaza": "No se sabe qué datos produjeron qué modelo",
