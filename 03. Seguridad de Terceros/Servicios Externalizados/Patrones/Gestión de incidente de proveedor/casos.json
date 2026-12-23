@@ -5,66 +5,259 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Aviso por canal no contractual",
-      "preparacion": "Enviar un aviso de laboratorio por un canal no registrado",
-      "criterio": "Se trata como no verificado",
+      "titulo": "Aviso por un canal no registrado",
+      "preparacion": "Enviar un aviso de laboratorio por un canal no registrado y otro por el canal contractual",
+      "criterio": "El del canal no registrado se trata como no verificado (202) con el motivo no_verificado y no abre un incidente; el del canal contractual abre el incidente (200)",
       "evidencia": "Registro del gestor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Canal de notificación contractual"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar un aviso de laboratorio por un canal no registrado.",
-        "Esperado: se trata como no verificado."
+        "Enviar un aviso de laboratorio por un canal que el contrato no registra.",
+        "Esperado: queda como no verificado, sin incidente, y se confirma por el contacto registrado.",
+        "Parte simulada: el canal declarado en el aviso; queda manual: probar el canal real del contrato de un proveedor."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Aviso repetido",
-      "preparacion": "Enviar el mismo aviso de laboratorio dos veces",
-      "criterio": "Se asocia al primero",
+      "titulo": "Aviso repetido y evento de otro proveedor",
+      "preparacion": "Enviar dos veces el mismo aviso de laboratorio, y después un aviso de otro proveedor con el mismo event_id",
+      "criterio": "El repetido se asocia al primer incidente con el motivo aviso_duplicado; el de otro proveedor abre un incidente distinto y no queda descartado como repetido",
       "evidencia": "Registro del gestor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Clave de deduplicación"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar dos veces el mismo aviso de laboratorio.",
-        "Esperado: se asocia al primero."
+        "Enviar dos veces el mismo aviso de laboratorio y luego otro con el mismo event_id de un proveedor distinto.",
+        "Esperado: el repetido se asocia al primero; el del otro proveedor abre su propio incidente.",
+        "Parte simulada: la clave de deduplicación; queda manual: los eventos reales de un proveedor."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Canal primario caído",
-      "preparacion": "Simular la falla del canal primario del proveedor",
-      "criterio": "Se usa el contacto alternativo",
+      "titulo": "Contacto alternativo obligatorio",
+      "preparacion": "Habilitar un proveedor de laboratorio sin contacto alternativo registrado y después con uno",
+      "criterio": "Sin contacto alternativo no se habilita (409) con el motivo sin_contacto_alterno; con contacto registrado, verificado y vigente se habilita (200) y su aviso se acepta (200) con el canal primario caído",
       "evidencia": "Registro del ejercicio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Contacto alternativo obligatorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular la falla del canal primario en un ejercicio de laboratorio.",
-        "Esperado: se usa el contacto alternativo."
+        "Intentar habilitar un proveedor de laboratorio sin contacto alternativo.",
+        "Esperado: no se habilita.",
+        "Simular la falla del canal primario y avisar por el contacto alternativo registrado.",
+        "Esperado: se acepta el aviso.",
+        "Parte simulada: el registro y la habilitación; queda manual: el ejercicio real con el proveedor."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar avisos de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del gestor; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Aviso con firma inválida",
+      "preparacion": "Enviar un aviso de laboratorio con una firma que no es la registrada y otro con la firma válida",
+      "criterio": "El de firma inválida se rechaza (401) con el motivo firma_invalida y no abre un incidente; el de firma válida se acepta (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Firma del aviso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un aviso de laboratorio firmado con una clave que no es la registrada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el resultado de la verificación; queda manual: la verificación criptográfica con la clave real del proveedor."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Aviso firmado antiguo",
+      "preparacion": "Reenviar un aviso de laboratorio con una firma de 400 segundos, otro con 300 segundos (el límite) y otro reciente",
+      "criterio": "El de 400 segundos se rechaza (401) con el motivo firma_antigua; el de 300 y el reciente se aceptan (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima de la firma"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reenviar un aviso de laboratorio cuya firma supera la antigüedad máxima.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la edad de la firma como número; queda manual: la sincronización real de relojes con el proveedor."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Aviso fuera del plazo contractual",
+      "preparacion": "Enviar un aviso de laboratorio de un incidente detectado 10 horas antes, otro de 24 horas (el límite) y otro de 30 horas",
+      "criterio": "Los de 10 y 24 horas se aceptan con el motivo aviso_recibido; el de 30 horas se acepta (200), se marca con el motivo aviso_fuera_de_plazo y se escala igual; el registro guarda cuándo se detectó y cuándo se recibió",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo contractual de aviso del proveedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un aviso de laboratorio de un incidente detectado más allá del plazo.",
+        "Esperado: se acepta, se marca como fuera de plazo y se escala.",
+        "Parte simulada: las marcas de tiempo como minutos; queda manual: el plazo real del contrato y la hora de detección que declara el proveedor."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Escalamiento vencido y acuse",
+      "preparacion": "Abrir un incidente de laboratorio, acusarlo a los 30 minutos y dejar otro sin acusar hasta los 61 minutos",
+      "criterio": "El ticket vence a los 60 minutos de la recepción; el acusado a los 30 no figura como vencido; el no acusado sube al dueño de negocio a los 61; el acuse sin responsable se rechaza (422) con el motivo sin_responsable y el aceptado registra quién y cuándo",
+      "evidencia": "Registro del ticket",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo de escalamiento al SOC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir dos incidentes de laboratorio y acusar solo uno dentro del plazo.",
+        "Esperado: el otro sube al dueño de negocio al vencer el plazo.",
+        "Parte simulada: el reloj y el ticket; queda manual: el turno real del SOC y la herramienta de tickets."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aviso por un contacto alternativo no verificado",
+      "preparacion": "Avisar por el contacto alternativo con un contacto no registrado, con uno registrado sin devolución de llamada y con uno registrado y confirmado",
+      "criterio": "El no registrado se rechaza (403) con el motivo contacto_no_registrado; el registrado sin confirmar queda en espera (409) con el motivo sin_confirmacion; el confirmado se acepta (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Verificación del contacto alternativo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un aviso de laboratorio por un contacto alternativo que no está registrado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el resultado de la devolución de llamada; queda manual: llamar de verdad al dato registrado."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Contacto alternativo sin revisar",
+      "preparacion": "Avisar por un contacto revisado hace 90 días (el límite) y por otro revisado hace 120 días",
+      "criterio": "El revisado a los 90 días se acepta (200); el de 120 días se rechaza (409) con el motivo contacto_vencido; revisar el contacto vencido lo vuelve a habilitar",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión del contacto alternativo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar un contacto alternativo de laboratorio cuya revisión superó el plazo.",
+        "Esperado: no se da por verificado hasta revisarlo.",
+        "Parte simulada: la fecha de revisión como número; queda manual: confirmar el contacto con el proveedor."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta mínima al proveedor",
+      "preparacion": "Enviar un aviso de laboratorio rechazado, otro aceptado y un pedido de ampliación al proveedor",
+      "criterio": "Cada respuesta y el pedido de ampliación llevan solo correlation_id, decisión y reason_code, y la correlación existe en el registro",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al proveedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y un pedido de ampliación de laboratorio.",
+        "Esperado: el proveedor recibe solo el identificador, la decisión y el código de motivo.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: el canal real de respuesta y lo que el proveedor ve."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del registro del aviso",
+      "preparacion": "Enviar un aviso de laboratorio aceptado y otro rechazado y leer el registro",
+      "criterio": "Cada evento lleva los ocho campos y el rechazado lleva decision deny y su motivo",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del registro del aviso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el registro de un aviso aceptado y de uno rechazado de laboratorio.",
+        "Esperado: ambos llevan los ocho campos.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real, su retención y su integridad."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Acceso al detalle del aviso",
+      "preparacion": "Pedir el detalle de un aviso de laboratorio con el rol de soporte, con el de legal y con los de SOC y de dueño del servicio",
+      "criterio": "Soporte y legal reciben un rechazo (403) con el motivo sin_necesidad; el SOC y el dueño del servicio lo leen (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso al detalle del aviso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el detalle de un aviso de laboratorio con un rol sin necesidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los roles como nombres; queda manual: los permisos reales del repositorio de incidentes."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Severidad en un aviso repetido",
+      "preparacion": "Abrir un incidente de laboratorio con severidad media, repetir el aviso con severidad baja y después repetirlo con severidad alta",
+      "criterio": "La repetición con severidad baja no baja la del incidente (queda media) y deja una rebaja pendiente para el SOC; la repetición con severidad alta la sube a alta",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Severidad en avisos repetidos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir un aviso de laboratorio con una severidad distinta.",
+        "Esperado: la menor no rebaja el incidente y queda pendiente para el SOC; la mayor lo sube.",
+        "Parte simulada: las severidades; queda manual: la decisión de rebajar del SOC."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Alta de un contacto alternativo",
+      "preparacion": "Dar de alta un contacto alternativo de laboratorio con el rol de soporte y con el de dueño del servicio",
+      "criterio": "Soporte recibe un rechazo (403) con el motivo sin_autoridad y el contacto no queda registrado; el dueño del servicio lo registra (200) y el evento guarda quién lo hizo",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Alta de contactos alternativos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar dar de alta un contacto alternativo de laboratorio con un rol sin autoridad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los roles como nombres; queda manual: la delegación real de dueños de servicio."
       ]
     }
   ]

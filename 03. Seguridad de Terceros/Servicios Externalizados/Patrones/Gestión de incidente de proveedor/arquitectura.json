@@ -3,11 +3,16 @@
     {
       "id": "PRV",
       "nombre": "Proveedor SaaS (tercero)",
-      "tipo": "terceros",
+      "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
           "nombre": "👤 Proveedor SaaS<br/>notifica el evento"
+        },
+        {
+          "id": "ALT",
+          "nombre": "☎ Contacto alternativo del proveedor",
+          "forma": "doc"
         }
       ]
     },
@@ -18,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Gestor del servicio<br/>autenticidad, duplicado, SLA"
+          "nombre": "🛡 Gestor del servicio<br/>autenticidad, duplicado, plazo"
         },
         {
           "id": "AUT",
@@ -27,8 +32,13 @@
         },
         {
           "id": "DED",
-          "nombre": "🔁 Deduplicación por event_id",
+          "nombre": "🔁 Deduplicación por proveedor y event_id",
           "forma": "decision"
+        },
+        {
+          "id": "CON",
+          "nombre": "📇 Registro de contactos del proveedor",
+          "forma": "datos"
         }
       ]
     },
@@ -39,13 +49,8 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ SOC y dueño de negocio<br/>correlación y plazo",
+          "nombre": "⚙ SOC y dueño de negocio<br/>correlación y plazo",
           "forma": "datos"
-        },
-        {
-          "id": "ALT",
-          "nombre": "☎️ Contacto alternativo",
-          "forma": "doc"
         }
       ]
     },
@@ -56,7 +61,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -67,12 +72,32 @@
       "id": "F05",
       "de": "A",
       "a": "AUT",
-      "etiqueta": "webhook o canal contractual",
+      "etiqueta": "webhook o canal contractual firmado",
       "vista": "not",
       "interfaz": "Notificación autenticada",
-      "campos": "event_id, vendor_id, firma",
+      "campos": "event_id, vendor_id, severity, detected_at, firma",
       "clasificacion": "🔒 confidencial",
-      "validacion": "Se rechaza una firma inválida",
+      "validacion": "Se verifica la firma con la clave registrada del proveedor y su antigüedad; sin firma válida y reciente se rechaza.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el proveedor con una firma que no es la registrada",
+          "mitigacion": "Verificar la firma con la clave registrada del proveedor",
+          "parametros": [
+            "Firma del aviso"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Se reenvía un aviso firmado antiguo como si fuera nuevo",
+          "mitigacion": "Aceptar la firma solo dentro de una ventana corta",
+          "parametros": [
+            "Antigüedad máxima de la firma"
+          ],
+          "caso": "V06"
+        }
+      ],
       "confidencial": true
     },
     {
@@ -82,14 +107,14 @@
       "etiqueta": "notificación del proveedor",
       "vista": "ges",
       "interfaz": "Webhook HTTPS autenticado o canal contractual",
-      "campos": "event_id, vendor_id, service_id, severity, occurred_at",
+      "campos": "event_id, vendor_id, service_id, severity, detected_at, received_at",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El gestor comprueba proveedor, integridad, duplicado y SLA.",
+      "validacion": "El gestor comprueba proveedor, canal, duplicado y plazo contractual; lo que llega por otro canal queda como no verificado.",
       "stride": [
         {
           "categoria": "S",
           "amenaza": "Un tercero falsifica una notificación del proveedor",
-          "mitigacion": "Canal contractual autenticado",
+          "mitigacion": "Canal contractual autenticado; lo que llega por otro canal se trata como no verificado",
           "parametros": [
             "Canal de notificación contractual"
           ],
@@ -98,11 +123,20 @@
         {
           "categoria": "D",
           "amenaza": "La misma notificación llega varias veces",
-          "mitigacion": "Deduplicación por event_id",
+          "mitigacion": "Deduplicación por proveedor y event_id",
           "parametros": [
             "Clave de deduplicación"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El proveedor afirma que avisó a tiempo y no hay registro de cuándo detectó el incidente ni de cuándo se recibió el aviso",
+          "mitigacion": "Registrar cuándo se detectó y cuándo se recibió, y marcar el aviso fuera de plazo sin descartarlo",
+          "parametros": [
+            "Plazo contractual de aviso del proveedor"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": true
@@ -114,9 +148,29 @@
       "etiqueta": "asociar avisos repetidos",
       "vista": "ges",
       "interfaz": "Proceso interno",
-      "campos": "event_id",
+      "campos": "vendor_id, event_id, severity",
       "clasificacion": "🔒 interno",
-      "validacion": "El mismo evento no genera incidentes nuevos",
+      "validacion": "El mismo evento del mismo proveedor no genera incidentes nuevos y una repetición no rebaja la severidad.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El event_id de un proveedor coincide con el de otro y su aviso se descarta como repetido",
+          "mitigacion": "La clave incluye al proveedor",
+          "parametros": [
+            "Clave de deduplicación"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un aviso repetido con una severidad menor rebaja el incidente",
+          "mitigacion": "Se conserva la severidad mayor; la rebaja la decide el SOC",
+          "parametros": [
+            "Severidad en avisos repetidos"
+          ],
+          "caso": "V14"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -127,10 +181,30 @@
       "vista": "not",
       "tipo": "identidad",
       "interfaz": "Canal alternativo",
-      "campos": "contacto, evento",
-      "clasificacion": "🔒 interno",
-      "validacion": "Se usa solo si el canal primario no responde",
-      "confidencial": false
+      "campos": "contacto_ref, event_id, severity, confirmación",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Se acepta de un contacto registrado, vigente y confirmado por devolución de llamada.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el contacto alternativo del proveedor",
+          "mitigacion": "Contacto registrado y confirmado por devolución de llamada al dato registrado",
+          "parametros": [
+            "Verificación del contacto alternativo"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El canal primario del proveedor no responde y no hay otro camino",
+          "mitigacion": "Contacto alternativo registrado antes de habilitar el servicio",
+          "parametros": [
+            "Contacto alternativo obligatorio"
+          ],
+          "caso": "V03"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F02",
@@ -139,27 +213,50 @@
       "etiqueta": "escalamiento",
       "vista": "esc",
       "interfaz": "Ticket de escalamiento",
-      "campos": "incident_id, event_ref, owner, due_at",
-      "clasificacion": "🔒 interno",
-      "validacion": "El SOC correlaciona y el dueño valida el impacto; el plazo depende del contrato.",
+      "campos": "incident_id, event_ref, severity, owner, due_at",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El SOC correlaciona y el dueño valida el impacto; el ticket lleva un plazo de acuse y el detalle lo leen solo ellos.",
       "stride": [
         {
           "categoria": "D",
-          "amenaza": "El canal primario del proveedor no responde",
-          "mitigacion": "Contacto alternativo",
+          "amenaza": "El aviso queda sin atender y vence el plazo sin que nadie lo note",
+          "mitigacion": "Plazo de acuse en el ticket; vencido, sube al dueño de negocio",
           "parametros": [
-            "Contacto alternativo obligatorio"
+            "Plazo de escalamiento al SOC"
           ],
-          "caso": "V03"
+          "caso": "V08"
         },
         {
-          "categoria": "R",
-          "amenaza": "No se sabe cuándo se avisó",
-          "mitigacion": "Registro con tiempos",
+          "categoria": "I",
+          "amenaza": "Un rol sin necesidad lee el detalle del aviso del proveedor",
+          "mitigacion": "Detalle solo para el SOC y el dueño del servicio",
           "parametros": [
-            "Clave de deduplicación"
+            "Acceso al detalle del aviso"
           ],
-          "caso": "V02"
+          "caso": "V13"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "B",
+      "etiqueta": "acuse y validación de impacto",
+      "vista": "esc",
+      "interfaz": "Acuse del ticket",
+      "campos": "incident_id, actor_ref, ack_at",
+      "clasificacion": "🔒 interno",
+      "validacion": "El acuse lleva a quien lo da y cuándo; sin responsable no se acepta.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Nadie acusa el ticket y no se sabe quién tomó el aviso ni cuándo",
+          "mitigacion": "Acuse con responsable y hora",
+          "parametros": [
+            "Plazo de escalamiento al SOC"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -177,12 +274,35 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela al proveedor por qué falló la validación o qué sabe la organización",
+          "mitigacion": "Respuesta mínima; el motivo detallado queda solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al proveedor"
           ],
-          "caso": "V04"
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "pedido de ampliación",
+      "vista": "ges",
+      "interfaz": "Pedido por el canal contractual",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El pedido pide lo que falta con un código y no cuenta lo que la organización ya sabe.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El pedido de ampliación revela al proveedor qué sabe la organización del incidente o de sus sistemas",
+          "mitigacion": "Pedido mínimo con identificador y código de motivo",
+          "parametros": [
+            "Respuesta mínima al proveedor"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -195,18 +315,18 @@
       "vista": "esc",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó sobre un aviso y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del registro del aviso"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -219,23 +339,60 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "C",
+      "a": "CON",
+      "etiqueta": "alta y revisión de contactos",
+      "vista": "adm",
+      "interfaz": "Alta del contacto alternativo",
+      "campos": "contacto_ref, vendor_id, actor_ref, revisado_dia",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo el dueño del servicio da de alta o cambia un contacto, y cada contacto se revisa dentro del plazo.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un contacto desactualizado se acepta como si siguiera siendo del proveedor",
+          "mitigacion": "Revisión periódica; un contacto vencido no se da por verificado",
+          "parametros": [
+            "Revisión del contacto alternativo"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien no es dueño del servicio da de alta o cambia el contacto alternativo",
+          "mitigacion": "Alta solo por el dueño del servicio, con registro de quién lo hizo",
+          "parametros": [
+            "Alta de contactos alternativos"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
     }
   ],
   "vistas": [
     {
       "id": "not",
       "titulo": "1. El proveedor notifica",
-      "texto": "La notificación llega por el canal del contrato y se autentica; si el canal primario falla se usa el alternativo."
+      "texto": "La notificación llega por el canal del contrato con firma y se autentica; si el canal primario falla se usa el contacto alternativo, verificado."
     },
     {
       "id": "ges",
       "titulo": "2. El gestor valida y deduplica",
-      "texto": "Comprueba proveedor, integridad y SLA, y asocia avisos repetidos al mismo evento."
+      "texto": "Comprueba proveedor, canal, firma, plazo contractual y duplicados, asocia avisos repetidos al mismo evento y responde al proveedor lo mínimo."
     },
     {
       "id": "esc",
       "titulo": "3. Se escala con plazo contractual",
-      "texto": "El SOC correlaciona y el dueño de negocio valida el impacto; el plazo lo fija el contrato."
+      "texto": "El SOC acusa y correlaciona y el dueño de negocio valida el impacto; si nadie acusa a tiempo, sube."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Se mantienen los contactos",
+      "texto": "El dueño del servicio da de alta y revisa los contactos alternativos del proveedor."
     }
   ]
 }

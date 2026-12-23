@@ -8,18 +8,95 @@
       "fuente": "SR-8"
     },
     {
+      "descripcion": "Firma del aviso",
+      "ruta": "vendorincident.signature",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-9"
+    },
+    {
+      "descripcion": "Antigüedad máxima de la firma",
+      "ruta": "vendorincident.signature_max_age_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        900
+      ]
+    },
+    {
       "descripcion": "Clave de deduplicación",
       "ruta": "vendorincident.dedup_key",
       "operador": "eq",
-      "valor": "event_id",
-      "fuente": "IR-4"
+      "valor": "vendor_id+event_id",
+      "fuente": "IR-5"
+    },
+    {
+      "descripcion": "Severidad en avisos repetidos",
+      "ruta": "vendorincident.severity_on_repeat",
+      "operador": "eq",
+      "valor": "keep-highest"
+    },
+    {
+      "descripcion": "Plazo contractual de aviso del proveedor",
+      "ruta": "vendorincident.vendor_notice_max_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ],
+      "fuente": "SR-8"
+    },
+    {
+      "descripcion": "Plazo de escalamiento al SOC",
+      "ruta": "vendorincident.escalation_max_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        240
+      ]
     },
     {
       "descripcion": "Contacto alternativo obligatorio",
       "ruta": "vendorincident.fallback_contact",
       "operador": "eq",
       "valor": "required",
-      "fuente": "IR-6"
+      "fuente": "SR-8"
+    },
+    {
+      "descripcion": "Verificación del contacto alternativo",
+      "ruta": "vendorincident.fallback_verification",
+      "operador": "eq",
+      "valor": "callback-registered"
+    },
+    {
+      "descripcion": "Revisión del contacto alternativo",
+      "ruta": "vendorincident.fallback_review_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "Alta de contactos alternativos",
+      "ruta": "vendorincident.fallback_edit",
+      "operador": "eq",
+      "valor": "service-owner",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Acceso al detalle del aviso",
+      "ruta": "vendorincident.notice_access",
+      "operador": "eq",
+      "valor": "need-to-know",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Respuesta mínima al proveedor",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -28,13 +105,30 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
