@@ -6,7 +6,26 @@ patching:
   deployment_ring: test-first
   rollback: defined
   sla: risk-based
+  sla_critical_days: 14
   verify_effective_version: true
+  verify_signature: true
+  change_authorization: required
+  canary_percent: 5
+  canary_min_hosts: 1
+  observation_hours: 24
+  maintenance_window: enforced
+  window_start: '02:00'
+  window_end: '04:00'
+  approver_must_differ: true
+  emergency_path: canary-and-approval
+  emergency_canary_minutes: 30
+  grace_days: 30
+  force_after_grace: true
+  reboot_pending: not-applied
+  retest_before_close: true
+  monitor_interval_hours: 24
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -15,6 +34,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens

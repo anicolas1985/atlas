@@ -1,25 +1,60 @@
 {
   "historia": {
     "problema": "Se aplica un parche crítico a todos los servidores a la vez. Rompe la verificación de salud de un servicio clave y todo cae en cadena. Al mismo tiempo, doscientos hosts nunca recibieron la actualización porque la tarea «se envió» pero no se comprobó que se instaló.",
-    "idea": "El orquestador comprueba el origen y la aplicabilidad del parche y lo despliega por anillos: primero un grupo de prueba, luego los demás. Tras instalar, un verificador comprueba la versión efectiva y la salud; solo entonces se cierra. Existe una reversión definida, y los plazos dependen del riesgo."
+    "idea": "El orquestador comprueba la firma del parche y la orden de cambio, y pide la aprobación de otra persona para los grupos críticos. Lo despliega por anillos: primero un canario pequeño, que se observa un tiempo antes de ampliar, y siempre dentro de la ventana aprobada. Tras instalar, un verificador comprueba la versión efectiva, el reinicio y la salud, y solo un retest correcto cierra la tarea; después el host se vuelve a comprobar. Existe una reversión definida, los plazos dependen del riesgo y una emergencia acelera el calendario sin omitir el canario."
   },
   "etapas": [
     {
       "nombre": "1 · Verificar el parche",
-      "pregunta": "¿Es auténtico y aplicable?",
-      "si_falla": "parches falsos.",
+      "pregunta": "¿Es auténtico y está autorizado?",
+      "si_falla": "parches falsos u órdenes forjadas.",
       "controles": [
         {
-          "nombre": "Despliegue por anillos",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Firma e integridad del parche verificadas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Orden de cambio autorizada",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
-      "nombre": "2 · Desplegar con red de seguridad",
-      "pregunta": "¿Hay reversión?",
+      "nombre": "2 · Aprobar y programar",
+      "pregunta": "¿Quién lo aprueba y cuándo se instala?",
+      "si_falla": "autoaprobación, emergencias abusadas o reinicios en horario productivo.",
+      "controles": [
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Ruta de emergencia con canario y aprobación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Ventana de mantenimiento aprobada",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "3 · Desplegar con red de seguridad",
+      "pregunta": "¿Hay canario, observación y reversión?",
       "si_falla": "caídas masivas.",
       "controles": [
+        {
+          "nombre": "Despliegue por anillos",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Tamaño del anillo canario",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Observación mínima antes de avanzar",
+          "enlace": "Validacion.md#v09"
+        },
         {
           "nombre": "Reversión definida",
           "enlace": "Validacion.md#v02"
@@ -27,18 +62,30 @@
       ]
     },
     {
-      "nombre": "3 · Comprobar el resultado",
-      "pregunta": "¿Quedó instalado?",
+      "nombre": "4 · Comprobar el resultado",
+      "pregunta": "¿Quedó instalado y surtió efecto?",
       "si_falla": "falsa sensación de seguridad.",
       "controles": [
         {
           "nombre": "Verificación de la versión efectiva",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Reinicio pendiente cuenta como no aplicado",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Retest antes del cierre",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Monitoreo posterior al cierre",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
-      "nombre": "4 · Cumplir plazos",
+      "nombre": "5 · Cumplir plazos",
       "pregunta": "¿A tiempo?",
       "si_falla": "ventana de exposición.",
       "controles": [
@@ -47,8 +94,27 @@
           "enlace": "Validacion.md#v03"
         },
         {
+          "nombre": "Instalación forzada tras el período de gracia",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Dejar evidencia",
+      "pregunta": "¿Se puede reconstruir qué pasó sin exponer secretos?",
+      "si_falla": "sin trazabilidad o con secretos en el registro.",
+      "controles": [
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v17"
+        },
+        {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v18"
         }
       ]
     }
@@ -59,31 +125,139 @@
       "items": [
         {
           "nombre": "Un parche falso o alterado se instala",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una orden de cambio forjada o ajena dispara un despliegue",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Quien solicita un grupo crítico se aprueba a sí mismo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Se declara una emergencia para saltarse el canario",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Un parche defectuoso llega a todos los hosts a la vez",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Un parche rompe un servicio crítico",
+          "nombre": "El canario mal dimensionado propaga el fallo o no detecta nada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Se amplía antes de que aparezcan los fallos diferidos",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un parche rompe un servicio crítico y no se puede deshacer",
           "enlace": "Validacion.md#v02"
         },
         {
+          "nombre": "El parche reinicia servicios fuera de la ventana aprobada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
           "nombre": "Se declara aplicado un parche que no se instaló",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Se da por efectivo un parche que espera un reinicio",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Se cierra sin comprobar que la vulnerabilidad desapareció",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Un parche se desinstala después del cierre y nadie lo ve",
+          "enlace": "Validacion.md#v16"
         },
         {
           "nombre": "Vulnerabilidades sin parchear por demasiado tiempo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Un host rezagado nunca recibe el parche rutinario",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "No se puede demostrar qué se desplegó ni quién lo aprobó",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-40 Rev. 4 con el texto del PDF)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-2",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-2(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7(15)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-14",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

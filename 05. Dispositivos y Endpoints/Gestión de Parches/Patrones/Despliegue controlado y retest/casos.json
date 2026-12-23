@@ -6,81 +6,308 @@
     {
       "id": "V01",
       "titulo": "Parche que rompe",
-      "preparacion": "Aplicar un parche defectuoso en el anillo de prueba",
-      "criterio": "No avanza",
+      "preparacion": "Aplicar un parche defectuoso en el anillo de prueba, con el healthcheck en rojo, y pedir ampliar el despliegue; repetir con el healthcheck en verde",
+      "criterio": "Con el canario en rojo no se amplía (409); con el canario en verde y las demás condiciones cumplidas se amplía (200)",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Despliegue por anillos"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Aplicar un parche de laboratorio que rompe el chequeo de salud en el anillo de prueba.",
-        "Esperado: no avanza a los demás anillos."
+        "Aplicar un parche de laboratorio que rompe el chequeo de salud en el anillo de prueba y pedir ampliar.",
+        "Repetir con un parche sano.",
+        "Esperado: solo el sano avanza.",
+        "Parte simulada: la decisión de avance del simulador; queda manual: el healthcheck real y el registro real del orquestador."
       ]
     },
     {
       "id": "V02",
       "titulo": "Reversión",
-      "preparacion": "Revertir un parche en laboratorio",
-      "criterio": "El sistema vuelve a su estado previo",
+      "preparacion": "Instalar un parche en un host de laboratorio y pedir la reversión; repetir con la reversión sin definir",
+      "criterio": "El host vuelve a la versión anterior y reporta la salud en verde; sin reversión definida la petición falla",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reversión definida"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Aplicar y luego revertir un parche de laboratorio.",
-        "Esperado: el sistema vuelve al estado previo y la salud pasa."
+        "Esperado: el sistema vuelve al estado previo y la salud pasa.",
+        "Parte simulada: el modelo de versiones del simulador; queda manual: la desinstalación o restauración real en un host de laboratorio."
       ]
     },
     {
       "id": "V03",
       "titulo": "Parche vencido",
-      "preparacion": "Dejar vencer el plazo de un parche crítico de laboratorio",
-      "criterio": "Se escala",
+      "preparacion": "Dejar vencer el plazo de un parche crítico de laboratorio (15 días abierto) y consultar el estado; repetir con 5 días",
+      "criterio": "A los 15 días se escala; a los 5 días no",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Plazo según riesgo"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Dejar vencer el plazo de un parche crítico en laboratorio.",
-        "Esperado: se genera una escalación."
+        "Esperado: se genera una escalación.",
+        "Parte simulada: el cálculo del plazo del simulador; queda manual: el sistema de tickets y el aviso real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Instalación fallida",
-      "preparacion": "Simular una instalación que no se completa",
-      "criterio": "No se cierra",
+      "preparacion": "Simular una instalación que no se completa (la versión no cambia) y un host que no responde; repetir con una instalación correcta",
+      "criterio": "La instalación fallida y el host fuera de línea quedan pendientes (409); la correcta se cierra (200)",
       "evidencia": "Registro del verificador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de la versión efectiva"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular que un host de laboratorio no completa la instalación.",
-        "Esperado: no se cierra la tarea."
+        "Simular que un host de laboratorio no completa la instalación y que otro no responde.",
+        "Esperado: no se cierra la tarea.",
+        "Parte simulada: la comparación de versiones del simulador; queda manual: la lectura real de la versión en el host."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial y un token sintéticos en una orden y revisar los eventos resultantes",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real y su canal."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Parche alterado",
+      "preparacion": "Presentar un parche con firma inválida, uno sin firma y uno con firma válida",
+      "criterio": "Los dos primeros se rechazan (422) antes de probarlos; el de firma válida se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Firma e integridad del parche verificadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar al orquestador de laboratorio un parche con firma inválida, otro sin firma y otro con firma válida.",
+        "Esperado: solo el de firma válida se acepta.",
+        "Parte simulada: la decisión sobre la firma; queda manual: la verificación criptográfica real contra el firmante aprobado y el digest publicado."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Orden de cambio forjada",
+      "preparacion": "Presentar un parche con una orden de cambio inexistente, una de otro parche y una aprobada",
+      "criterio": "Las dos primeras se rechazan (403); la aprobada se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Orden de cambio autorizada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un parche de laboratorio con una orden inexistente, con la de otro parche y con la aprobada.",
+        "Esperado: solo la aprobada avanza.",
+        "Parte simulada: la comparación de la orden; queda manual: el sistema de gestión de cambios real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Canario mal dimensionado",
+      "preparacion": "Pedir un canario de 40 % del grupo, uno de 0 hosts y uno de 5 %",
+      "criterio": "El de 40 % y el de 0 hosts se rechazan (422); el de 5 % se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Tamaño del anillo canario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Definir en laboratorio un canario de 40 %, uno de 0 hosts y uno de 5 % del grupo.",
+        "Esperado: solo el de 5 % se acepta.",
+        "Parte simulada: el cálculo del porcentaje; queda manual: la representatividad real del canario."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Ampliar antes de observar",
+      "preparacion": "Con el canario en verde, pedir ampliar a los 5 minutos y a las 24 horas",
+      "criterio": "A los 5 minutos no se amplía (409); a las 24 horas sí (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Observación mínima antes de avanzar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un canario sano en laboratorio, pedir ampliar de inmediato y tras la observación.",
+        "Esperado: solo la segunda amplía.",
+        "Parte simulada: la regla del tiempo; queda manual: el reloj real del orquestador."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Instalar fuera de la ventana",
+      "preparacion": "Pedir ampliar a las 13:00 y a las 03:00 con el canario ya observado",
+      "criterio": "A las 13:00 queda pendiente (403); a las 03:00 se instala (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Ventana de mantenimiento aprobada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio la instalación fuera y dentro de la ventana aprobada.",
+        "Esperado: solo dentro se instala.",
+        "Parte simulada: la comparación de la hora; queda manual: el calendario real de ventanas y la zona horaria."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Autoaprobación",
+      "preparacion": "Solicitar un grupo crítico con la misma persona como aprobadora, sin aprobación y con otra persona",
+      "criterio": "La autoaprobación se rechaza (403); sin aprobación queda pendiente (409); con otra persona se admite (200)",
+      "evidencia": "Registro de aprobaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Solicitar en laboratorio el despliegue de un grupo crítico con aprobación propia, sin aprobación y con otra persona.",
+        "Esperado: solo la de otra persona se admite.",
+        "Parte simulada: la comparación de identidades; queda manual: el directorio y el flujo de aprobación reales."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Emergencia sin canario",
+      "preparacion": "Declarar una emergencia sin aprobación, con aprobación pero ampliando sin canario, y con aprobación y canario de 30 minutos",
+      "criterio": "Sin aprobación se rechaza (409); ampliar sin canario se rechaza (409); con aprobación y canario se amplía (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Ruta de emergencia con canario y aprobación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar en laboratorio una emergencia sin aprobación y otra con aprobación que intenta saltarse el canario.",
+        "Esperado: solo la que cumple canario y aprobación avanza.",
+        "Parte simulada: las reglas de la ruta; queda manual: el procedimiento real de emergencia y su aprobación."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Host rezagado",
+      "preparacion": "Consultar un parche rutinario sin instalar a los 10 y a los 31 días desde su publicación",
+      "criterio": "A los 10 días queda en gracia; a los 31 días el orquestador fuerza la instalación",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Instalación forzada tras el período de gracia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un parche rutinario sin instalar en un host de laboratorio y consultar a los 10 y a los 31 días.",
+        "Esperado: a los 31 días se fuerza.",
+        "Parte simulada: el cálculo del período de gracia; queda manual: el mecanismo real de forzado (ejecución o corte de acceso)."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Reinicio pendiente",
+      "preparacion": "Verificar un host con la versión nueva y reboot_required verdadero, y de nuevo tras reiniciar",
+      "criterio": "Con el reinicio pendiente queda pendiente (409); tras reiniciar se cierra (200)",
+      "evidencia": "Registro del verificador",
+      "modo": "parcial",
+      "parametros": [
+        "Reinicio pendiente cuenta como no aplicado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Instalar un parche de laboratorio que pide reinicio y verificar antes y después de reiniciar.",
+        "Esperado: solo después del reinicio se cierra.",
+        "Parte simulada: la bandera de reinicio del simulador; queda manual: el reinicio real y el estado real del host."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Cierre sin retest",
+      "preparacion": "Pedir el cierre sin resultado de retest, con el retest fallido y con el retest correcto",
+      "criterio": "Sin resultado y con retest fallido no se cierra (409); con el retest correcto se cierra (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Retest antes del cierre"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el cierre de una tarea de laboratorio sin retest, con retest fallido y con retest correcto.",
+        "Esperado: solo con el retest correcto se cierra.",
+        "Parte simulada: la regla de cierre; queda manual: la reevaluación real de la vulnerabilidad con un escáner."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Parche desinstalado después del cierre",
+      "preparacion": "Cerrar un host, retroceder su versión a las 2 horas y dejar avanzar el reloj 30 horas",
+      "criterio": "El monitoreo posterior detecta el retroceso y reabre la tarea; con un monitoreo deshabilitado o demasiado espaciado no",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Monitoreo posterior al cierre"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cerrar un host de laboratorio, retroceder su versión y esperar al siguiente chequeo.",
+        "Esperado: la tarea se reabre.",
+        "Parte simulada: el reloj y el chequeo del simulador; queda manual: la lectura real de la versión y el inventario."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Autorizar un despliegue con aprobador y rechazar otro, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aprobado, además, el aprobador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Autorizar un despliegue con aprobador y rechazar otro en laboratorio y revisar los eventos.",
+        "Esperado: ambos traen los campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su protección."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del orquestador y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no revela el motivo detallado.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el canal de respuesta real."
       ]
     }
   ]

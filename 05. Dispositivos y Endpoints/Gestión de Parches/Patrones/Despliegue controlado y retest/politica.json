@@ -22,10 +22,124 @@
       "fuente": "SI-2"
     },
     {
+      "descripcion": "Plazo para parches críticos",
+      "ruta": "patching.sla_critical_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        14
+      ],
+      "fuente": "SI-2(3)"
+    },
+    {
       "descripcion": "Verificación de la versión efectiva",
       "ruta": "patching.verify_effective_version",
       "operador": "es_verdadero",
+      "fuente": "SI-2(2)"
+    },
+    {
+      "descripcion": "Firma e integridad del parche verificadas",
+      "ruta": "patching.verify_signature",
+      "operador": "es_verdadero",
+      "fuente": "SI-7(15)"
+    },
+    {
+      "descripcion": "Orden de cambio autorizada",
+      "ruta": "patching.change_authorization",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Tamaño del anillo canario",
+      "ruta": "patching.canary_percent",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Canario con al menos un host",
+      "ruta": "patching.canary_min_hosts",
+      "operador": "ge",
+      "valor": 1
+    },
+    {
+      "descripcion": "Observación mínima antes de avanzar",
+      "ruta": "patching.observation_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ]
+    },
+    {
+      "descripcion": "Ventana de mantenimiento aprobada",
+      "ruta": "patching.maintenance_window",
+      "operador": "eq",
+      "valor": "enforced",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "patching.approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Ruta de emergencia con canario y aprobación",
+      "ruta": "patching.emergency_path",
+      "operador": "eq",
+      "valor": "canary-and-approval",
       "fuente": "SI-2"
+    },
+    {
+      "descripcion": "Canario de emergencia de minutos a horas",
+      "ruta": "patching.emergency_canary_minutes",
+      "operador": "entre",
+      "valor": [
+        10,
+        240
+      ]
+    },
+    {
+      "descripcion": "Período de gracia acotado",
+      "ruta": "patching.grace_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Instalación forzada tras el período de gracia",
+      "ruta": "patching.force_after_grace",
+      "operador": "es_verdadero",
+      "fuente": "SI-2"
+    },
+    {
+      "descripcion": "Reinicio pendiente cuenta como no aplicado",
+      "ruta": "patching.reboot_pending",
+      "operador": "eq",
+      "valor": "not-applied",
+      "fuente": "SI-2(2)"
+    },
+    {
+      "descripcion": "Retest antes del cierre",
+      "ruta": "patching.retest_before_close",
+      "operador": "es_verdadero",
+      "fuente": "RA-5"
+    },
+    {
+      "descripcion": "Monitoreo posterior al cierre",
+      "ruta": "patching.monitor_interval_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        24
+      ],
+      "fuente": "CA-7"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -41,6 +155,36 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El evento lleva el sujeto, la decisión y el motivo",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El evento lleva la operación, el objeto y el aprobador",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     }
   ]
 }
