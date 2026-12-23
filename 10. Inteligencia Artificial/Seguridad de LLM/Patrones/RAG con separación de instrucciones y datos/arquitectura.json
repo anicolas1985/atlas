@@ -230,7 +230,7 @@
       "interfaz": "Inferencia y salida validada",
       "campos": "output_type, source_refs, tool_calls, validation",
       "clasificacion": "🔒 interno",
-      "validacion": "El validador verifica esquema, minimización y la autorización de efectos fuera del modelo.",
+      "validacion": "Solo llega al consumidor la salida que aprobó la validación de salida (F08, F11); el esquema, la minimización y la autorización de efectos se verifican allí, fuera del modelo.",
       "stride": [
         {
           "categoria": "E",
@@ -275,6 +275,19 @@
           "caso": "V11"
         }
       ]
+    },
+    {
+      "id": "F11",
+      "de": "SAL",
+      "a": "B",
+      "etiqueta": "salida aprobada",
+      "vista": "sal",
+      "interfaz": "Entrega de la salida aprobada",
+      "campos": "respuesta aprobada, source_refs, validation",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo la respuesta que aprobó la validación de salida (F08) sigue hacia el consumidor (F02) y hacia el usuario (F03).",
+      "confidencial": false,
+      "sin_stride": "El flujo ocurre dentro de la zona del orquestador y validador, entre dos componentes de la misma zona, sin identidad, secretos ni canal administrativo. Lo que se analiza de la salida (fuga y referencias no autorizadas) se analiza en F08, antes de este flujo; la entrega al consumidor, en F02."
     },
     {
       "id": "F03",

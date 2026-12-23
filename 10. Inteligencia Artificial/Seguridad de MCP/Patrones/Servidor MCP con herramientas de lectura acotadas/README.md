@@ -536,7 +536,7 @@ Ninguna de estas diferencias es un defecto del servidor de ATLAS: es un servidor
 - **Emisión del token:** el patrón exige validar la audiencia en el servidor y pedir el token con el recurso; que el servidor de autorización la restrinja de verdad, la validez de la firma y el emisor del token quedan fuera (federación y OAuth son otro patrón).
 - **Esquema de cada herramienta:** F06 queda sin análisis STRIDE y la calidad de la validación depende de ese esquema, que no se parametriza.
 - **Lista de rutas permitidas:** F07 queda sin análisis STRIDE; el canal que edita la lista no está modelado.
-- **Estados HTTP de laboratorio:** los 403 de V02 y el 400 de V03 son una convención de este patrón; la especificación define -32602 para una herramienta desconocida y no fija el estado HTTP (ver `Validacion.md`).
+- **Estados HTTP de laboratorio:** los 403 de V02 y el 400 de V03 son una convención de este patrón; la página Tools de la especificación MCP (versión 2025-06-18, leída el 2026-12-23) usa -32602 en su ejemplo de error de protocolo por herramienta desconocida y no menciona un estado HTTP para ese error (no se revisó la sección de transporte) (ver `Validacion.md`).
 - **Especificación en evolución:** el protocolo MCP cambia; las cláusulas se leyeron en la versión 2026-07-28. Hay que contrastarlas con la versión vigente cuando cambie.
 - **Un valor sin respaldo:** «Cambio de definición de herramientas» sigue como hipótesis declarada (V09): la especificación leída no pide reaprobar.
 - **Valores:** 256 KiB, 5000 ms y 60 por minuto son hipótesis de laboratorio; las cláusulas leídas piden acotar, no dan cifras. Ninguna prueba se ejecutó contra un entorno real.

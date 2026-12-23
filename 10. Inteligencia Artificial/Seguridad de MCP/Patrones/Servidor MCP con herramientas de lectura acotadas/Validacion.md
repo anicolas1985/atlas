@@ -22,6 +22,6 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: propuesto
 | <a id="v13"></a>V13 | Revisar el evento de una lectura permitida y el de una rechazada | Cada evento trae timestamp, request_id, client_id, herramienta, referencia del recurso, decisión, reason_code y policy_version | Muestra de eventos | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
-Los estados HTTP que piden V02 (403) y V03 (400) son una convención de laboratorio de este patrón, no del protocolo: la especificación de MCP define el código JSON-RPC -32602 para una herramienta desconocida y no fija el estado HTTP. Quien use otro estado debe ajustar el criterio, no el control.
+Los estados HTTP que piden V02 (403) y V03 (400) son una convención de laboratorio de este patrón, no del protocolo: la página Tools de la especificación MCP (versión 2025-06-18, leída el 2026-12-23) usa -32602 en su ejemplo de error de protocolo por herramienta desconocida y no menciona un estado HTTP para ese error (no se revisó la sección de transporte). Quien use otro estado debe ajustar el criterio, no el control.
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

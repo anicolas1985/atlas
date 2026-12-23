@@ -5,8 +5,7 @@ escuchan en 127.0.0.1 y leen sus valores de config.yaml, y contra variantes defe
 comprobación omitida). Los tokens son registros en una tabla (sin firma ni JWT real), el servidor de autorización es una función
 y el reloj es un número que la prueba mueve (un token con `exp` vence cuando el reloj lo alcanza). El servidor habla JSON-RPC 2.0 sobre HTTP con el método tools/call, pero no
 implementa el protocolo MCP completo (sin initialize, sin negociación de capacidades, sin _meta): es un modelo del comportamiento
-que el patrón exige. Los estados HTTP de V02 (403) y de V03 (400) son convención de este laboratorio: la especificación define el
-código JSON-RPC -32602 para una herramienta desconocida y no fija el estado HTTP. No se prueba el servidor MCP de ATLAS ni ningún SDK.
+que el patrón exige. Los estados HTTP de V02 (403) y de V03 (400) son convención de este laboratorio: la página Tools de la especificación MCP (versión 2025-06-18, leída el 2026-12-23) usa -32602 en su ejemplo de error de protocolo por herramienta desconocida y no menciona un estado HTTP para ese error (no se revisó la sección de transporte). No se prueba el servidor MCP de ATLAS ni ningún SDK.
 V02 cubre el recorrido con «..», con separadores, con codificación porcentual (simple y doble), con ruta absoluta y con NUL;
 V06 cubre un documento que contiene el delimitador de cierre (el servidor lo neutraliza).
 Siguen manuales: lo que hace un modelo real con un documento que le da órdenes (V06), el cliente real y su interfaz de

@@ -140,23 +140,26 @@ flowchart LR
  end
  B -->|"F02 · salida validada"| C
  C -->|"F08 · validar la salida"| SAL
+ SAL -->|"F11 · salida aprobada"| B
  B -.->|"F04 · decisión y correlación"| L
  style ORQ fill:#fff4e5,stroke:#f59e0b,stroke-width:1.5px,color:#1f2937
  style MOD fill:#ecfdf5,stroke:#22c55e,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
  linkStyle 1 stroke:#2563eb,stroke-width:1.6px
- linkStyle 2 stroke:#d97706,stroke-width:1.6px
+ linkStyle 2 stroke:#2563eb,stroke-width:1.6px
+ linkStyle 3 stroke:#d97706,stroke-width:1.6px
 ```
 
 **Qué viaja en estos flujos**
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F02 | Orquestador y validador → Modelo y consumidor | Inferencia y salida validada | output_type, source_refs, tool_calls, validation | 🔒 interno | El validador verifica esquema, minimización y la autorización de efectos fuera del modelo. |
+| F02 | Orquestador y validador → Modelo y consumidor | Inferencia y salida validada | output_type, source_refs, tool_calls, validation | 🔒 interno | Solo llega al consumidor la salida que aprobó la validación de salida (F08, F11); el esquema, la minimización y la autorización de efectos se verifican allí, fuera del modelo. |
 | F08 | Modelo y consumidor → Validación de salida | Validación de salida | respuesta, políticas | 🔒 interno | Se bloquea la fuga de datos sensibles y se comprueba que cada referencia sea de un documento autorizado para el usuario |
+| F11 | Validación de salida → Orquestador y validador | Entrega de la salida aprobada | respuesta aprobada, source_refs, validation | 🔒 interno | Solo la respuesta que aprobó la validación de salida (F08) sigue hacia el consumidor (F02) y hacia el usuario (F03). |
 | F04 | Orquestador y validador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 
-_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F10 se detallan en «Detalle de interfaces y datos»._
+_Zonas: 🟥 Zona no confiable · 🟧 Borde · 🟩 Aplicación. Flechas: línea continua = flujo de la petición · línea punteada naranja = telemetría; 🔒 = el flujo transporta algo confidencial. Los códigos F01–F11 se detallan en «Detalle de interfaces y datos»._
 <!-- /atlas:arquitectura -->
 
 ## Secuencia de extremo a extremo
@@ -197,6 +200,7 @@ sequenceDiagram
  Note over n_B,n_L: 4. Se valida la salida
  n_B->>n_C: F02 · salida validada
  n_C->>n_SAL: F08 · validar la salida
+ n_SAL->>n_B: F11 · salida aprobada
  n_B-->>n_L: F04 · decisión y correlación
  end
 ```
@@ -369,13 +373,13 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F09 (documento nuevo) trae contenido no confiable a la base y F10 (indexación) le asigna permisos; F01 (consulta y contexto) y F03 (resultado) cruzan entre el usuario y el orquestador; F05 (búsqueda) y F06 (candidatos) mueven contenido entre el índice, que está en la zona no confiable, y el filtro de permisos, que es el punto donde se decide qué puede ver el usuario; F07 arma el prompt con el contenido recuperado, no confiable, y las instrucciones: aunque sus dos extremos están en la zona del orquestador, ahí actúa la delimitación y por eso lleva la fila de inyección (V02), que antes estaba en F01; F08 lleva la salida del modelo, no confiable, al validador, que está en la zona del orquestador (antes estaba en la del modelo, lo que hacía que la salida no cruzara ningún límite), y lleva las filas de fuga (V03) y de referencias (V11) que estaban en F02; F02 (salida validada) lleva la respuesta al consumidor y F04 (evento) lleva datos al registro. Ningún flujo se declara sin análisis.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** F09 (documento nuevo) trae contenido no confiable a la base y F10 (indexación) le asigna permisos; F01 (consulta y contexto) y F03 (resultado) cruzan entre el usuario y el orquestador; F05 (búsqueda) y F06 (candidatos) mueven contenido entre el índice, que está en la zona no confiable, y el filtro de permisos, que es el punto donde se decide qué puede ver el usuario; F07 arma el prompt con el contenido recuperado, no confiable, y las instrucciones: aunque sus dos extremos están en la zona del orquestador, ahí actúa la delimitación y por eso lleva la fila de inyección (V02), que antes estaba en F01; F08 lleva la salida del modelo, no confiable, al validador, que está en la zona del orquestador (antes estaba en la del modelo, lo que hacía que la salida no cruzara ningún límite), y lleva las filas de fuga (V03) y de referencias (V11) que estaban en F02; F02 (salida validada) lleva al consumidor, que comparte nodo con el modelo, la respuesta que ya aprobó la validación (F08, y F11 la devuelve al orquestador); F04 (evento) lleva datos al registro. Un solo flujo se declara sin análisis: F11, entre dos componentes de la misma zona.
 
 **Filas que comparten parámetro.** «Permisos de recuperación obligatorios» (V01) respalda F01 I, F05 E y F06 I: la consulta con permisos del usuario, la búsqueda que los aplica y el filtro que descarta lo no autorizado. «Validación de documentos al indexar» (V06) respalda las dos filas de F09 (texto oculto y fuente no verificada). «Datos excluidos del registro» (V05) respalda ahora solo la fila I de F04; la fila I de F03 (el mensaje que revela el motivo) pasa a «Error genérico al usuario» (V10), y la fila R de F04 a «Campos del evento de decisión» (V09). F09 y F10 son flujos nuevos: el patrón hablaba de «permisos por documento» en el índice pero ningún flujo decía cómo entraban los documentos ni quién les asignaba los permisos.
 
 ### Flujos sin análisis STRIDE
 
-Ninguno. F07 y F08 se declaraban aquí; la revisión de la tanda 1 mostró que la razón de F08 contradecía su propia fila de interfaces («Se bloquea la fuga de datos sensibles») y descansaba en poner el validador de salida en la zona del modelo, y que la delimitación que prueba V02 actúa en F07 y no en F01. Riesgos residuales que se conservan: la delimitación reduce, no elimina, la inyección de instrucciones, y el patrón no mide qué hace un modelo real con el contenido delimitado (F07); la validación vale lo que vale el esquema de salida y la lista permitida, cuyo contenido el patrón no parametriza (F08).
+Uno: F11 (salida aprobada, del validador al orquestador), porque ocurre dentro de la zona del orquestador y validador sin identidad ni secretos que cruzar; la fuga y las referencias se analizan en F08 y la entrega en F02. Antes, F02 (salida validada) iba antes de la validación de F08 y la salida validada no tenía flujo de vuelta; F11 cierra ese orden. El patrón no modela el flujo del prompt hacia el modelo: el nodo C reúne al modelo y al consumidor. F07 y F08 se declaraban aquí; la revisión de la tanda 1 mostró que la razón de F08 contradecía su propia fila de interfaces («Se bloquea la fuga de datos sensibles») y descansaba en poner el validador de salida en la zona del modelo, y que la delimitación que prueba V02 actúa en F07 y no en F01. Riesgos residuales que se conservan: la delimitación reduce, no elimina, la inyección de instrucciones, y el patrón no mide qué hace un modelo real con el contenido delimitado (F07); la validación vale lo que vale el esquema de salida y la lista permitida, cuyo contenido el patrón no parametriza (F08).
 
 ## Detalle de interfaces y datos
 
@@ -390,8 +394,9 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | F05 | Orquestador y validador → Índice vectorial | Consulta vectorial | embedding, filtros | 🔒 interno | El índice respeta permisos por documento |
 | F06 | Índice vectorial → Filtro de permisos | Filtrado | documento, permisos | 🔒 interno | Se descarta lo que el usuario no puede ver |
 | F07 | Filtro de permisos → Etiquetado de contenido recuperado | Armado de prompt | instrucciones, datos | 🔒 interno | Los datos no se ejecutan como instrucciones |
-| F02 | Orquestador y validador → Modelo y consumidor | Inferencia y salida validada | output_type, source_refs, tool_calls, validation | 🔒 interno | El validador verifica esquema, minimización y la autorización de efectos fuera del modelo. |
+| F02 | Orquestador y validador → Modelo y consumidor | Inferencia y salida validada | output_type, source_refs, tool_calls, validation | 🔒 interno | Solo llega al consumidor la salida que aprobó la validación de salida (F08, F11); el esquema, la minimización y la autorización de efectos se verifican allí, fuera del modelo. |
 | F08 | Modelo y consumidor → Validación de salida | Validación de salida | respuesta, políticas | 🔒 interno | Se bloquea la fuga de datos sensibles y se comprueba que cada referencia sea de un documento autorizado para el usuario |
+| F11 | Validación de salida → Orquestador y validador | Entrega de la salida aprobada | respuesta aprobada, source_refs, validation | 🔒 interno | Solo la respuesta que aprobó la validación de salida (F08) sigue hacia el consumidor (F02) y hacia el usuario (F03). |
 | F03 | Orquestador y validador → Usuario y documentos recuperados | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 | F04 | Orquestador y validador → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política | 🔒 interno | El registro valida identidad, integridad y minimización. |
 <!-- /atlas:interfaces -->
@@ -501,7 +506,7 @@ python3 -m pytest pruebas/test_rag_simulado.py -v   # offline, orquestador simul
 - **Fuga por el contenido legítimo:** si el usuario puede ver un documento, el modelo puede resumirlo; el patrón no cubre minimización ni enmascarado dentro de documentos autorizados.
 - **Inversión de embeddings y envenenamiento entre inquilinos:** LLM08 los describe; el patrón no los parametriza.
 - **Inmutabilidad del registro:** LLM08 pide registros inmutables; el patrón solo fija los campos y las exclusiones.
-- **Flujos sin análisis STRIDE:** ninguno; los riesgos residuales de F07 y F08 están en la sección «Flujos sin análisis STRIDE».
+- **Flujos sin análisis STRIDE:** F11; los riesgos residuales de F07 y F08 están en la sección «Flujos sin análisis STRIDE».
 - **Valores:** 5 fragmentos es hipótesis de laboratorio. Las cláusulas de OWASP Top 10 para LLM 2025, NIST SP 800-53 (OSCAL 5.2.0) y las hojas de Logging y Error Handling se contrastaron con su texto el 2026-12-23. Ninguna prueba se ejecutó contra un entorno real.
 - **Supuestos:** el índice guarda los permisos de cada documento y el orquestador conoce los permisos del usuario.
 - **`Baseline.md` y `contrato.json`:** son el material original; `contrato.json` numera sus flujos y pruebas con otro criterio que `arquitectura.json` y `casos.json`. No se alinearon para no romper sus enlaces e IDs.
