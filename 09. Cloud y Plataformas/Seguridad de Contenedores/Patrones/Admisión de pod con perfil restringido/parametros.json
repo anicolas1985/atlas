@@ -20,6 +20,50 @@
         {
           "nombre": "Excepciones explícitas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Modo enforce activo",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cuentas de controladores sin exención",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Etiquetas de namespace solo por la plataforma",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Nivel por defecto del controlador",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Respuesta de rechazo mínima",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Avisos y auditoría al mismo nivel",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Contenedor como root",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Escalada de privilegios",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Perfil seccomp",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Capacidades de Linux",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Volúmenes del host",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -35,6 +79,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Métricas de admisión vigiladas",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -46,22 +98,42 @@
       "componente": "Pod Security Admission",
       "fundamento": [
         {
+          "marco": "Kubernetes · Pod Security Standards",
+          "clausula": "La política Restricted aplica las prácticas actuales de endurecimiento de pods a costa de cierta compatibilidad e incluye todo lo de Baseline; Baseline no admite contenedores privilegiados, espacios de nombres del host ni volúmenes hostPath; Restricted agrega, entre otros, no ejecutar como root, descartar todas las capacidades, perfil seccomp definido y un conjunto limitado de tipos de volumen. La página redacta los controles con «should» (deberían imponerse o prohibirse). (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        },
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "Pod Security admission aplica las restricciones por namespace cuando se crean los pods, según el nivel (privileged, baseline o restricted) que fija una etiqueta del namespace, y el modo enforce rechaza el pod que viola la política. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Donde no se confía del todo en quien puede crear pods, hay que imponer el estándar Baseline o Restricted, con Pod Security admission u otro mecanismo; quien puede ejecutar pods privilegiados puede usar ese acceso para llegar al nodo y escalar privilegios. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el mínimo privilegio, de modo que los usuarios y los procesos que actúan en su nombre tengan solo los accesos necesarios. Cobertura parcial: no habla de contenedores; que el nivel sea restricted es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para ofrecer solo las capacidades que la organización defina como esenciales y prohibir o restringir las funciones, puertos, protocolos, software y servicios que defina. Cobertura parcial: no nombra privilegios de contenedor (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-190",
+          "clausula": "Un contenedor en modo privilegiado accede a todos los dispositivos del host y puede actuar como parte del SO del host (sección 3.4.3). Las organizaciones deberían automatizar el cumplimiento de la configuración del runtime, aplicarlo de forma continua y usar al menos los perfiles seccomp por defecto del runtime (sección 4.4.3). Cobertura parcial: no nombra el nivel restricted de Kubernetes (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/190/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "aplicar el perfil restringido por defecto; los namespaces menos restrictivos son excepciones",
-      "riesgo_laxo": "Un pod con privilegios escapa al nodo.",
-      "riesgo_estricto": "Aplicaciones antiguas fallan y requieren adaptación."
+      "recomendado": "aplicar el nivel restricted en modo enforce por defecto en los namespaces de carga; los menos restrictivos son excepciones con responsable",
+      "riesgo_laxo": "Un pod con privilegios, con root o con hostPath escapa al nodo y alcanza a los demás pods.",
+      "riesgo_estricto": "Aplicaciones antiguas que corren como root o piden capacidades fallan y requieren adaptación; la página de Pod Security Standards reconoce el costo de compatibilidad."
     },
     {
       "nombre": "Versión de política fijada",
@@ -69,40 +141,70 @@
       "componente": "Pod Security Admission",
       "fundamento": [
         {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "La etiqueta de versión de cada modo fija la política a la que acompañó una menor concreta de Kubernetes (por ejemplo v1.38) o la deja en latest. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "Kubernetes · configurar el controlador de admisión",
+          "clausula": "Cuando no se pone la etiqueta de versión, el valor por defecto del controlador es latest. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/"
+        },
+        {
+          "marco": "Kubernetes · Pod Security Standards",
+          "clausula": "En Kubernetes v1.25 la política Restricted pasó a usar el campo pod.spec.os.name y relaja controles propios de Linux (escalada de privilegios, seccomp y capacidades) para los pods de Windows; si hay nodos con kubelets anteriores a v1.24, que no aplican el campo, Restricted debería fijarse a una versión anterior a v1.25. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-2: Baseline Configuration",
+          "clausula": "CM-2: mantener bajo control de configuración una línea base actual y revisarla y actualizarla cuando se instalan o actualizan componentes. Cobertura parcial: no habla de versiones de una política de admisión; fijar la versión y revisarla al actualizar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "fijar la versión de la política a una menor soportada y revisarla al actualizar",
-      "riesgo_laxo": "Una actualización cambia el comportamiento sin aviso.",
-      "riesgo_estricto": "Una versión antigua pierde nuevas protecciones."
+      "recomendado": "fijar la versión de cada modo a una menor soportada y revisarla al actualizar el clúster",
+      "riesgo_laxo": "Una actualización cambia la política sin aviso: la propia página documenta que Restricted cambió en v1.25 para los pods de Windows.",
+      "riesgo_estricto": "Una versión antigua pierde protecciones nuevas y exige revisar la etiqueta en cada actualización."
     },
     {
       "nombre": "Excepciones explícitas",
-      "valor": "con responsable y vencimiento",
+      "valor": "con responsable y vencimiento (90 días en el laboratorio)",
       "componente": "Pod Security Admission",
       "fundamento": [
         {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "Las exenciones deben enumerarse de forma explícita; las solicitudes que cumplen un criterio de exención (usuario, runtime class o namespace) se ignoran por completo, sin enforce, audit ni warn. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "Kubernetes · configurar el controlador de admisión",
+          "clausula": "Las exenciones se declaran en la configuración del controlador de admisión (usernames, runtimeClasses y namespaces), que se pasa al kube-apiserver. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-6: identificar, documentar y aprobar las desviaciones de la configuración establecida y vigilar y controlar los cambios. Cobertura parcial: no dice que cada desviación lleve responsable ni vencimiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios sujetos a control de configuración, conservar el registro de las decisiones y vigilar esas actividades. Cobertura parcial: no habla de exenciones de admisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: documentar un plan de acción con hitos para corregir las debilidades detectadas. Cobertura parcial: la analogía con una exención con fecha límite es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada excepción se declara por namespace, con responsable y fecha límite",
-      "riesgo_laxo": "Se acumulan excepciones permanentes.",
-      "riesgo_estricto": "Exigir formalidad retrasa casos urgentes."
+      "recomendado": "cada exención se declara por namespace o usuario, con responsable y fecha límite; sin ellas no se aplica; el máximo de 90 días es hipótesis de laboratorio",
+      "riesgo_laxo": "Se acumulan exenciones permanentes y el control se salta sin que nadie lo vea.",
+      "riesgo_estricto": "Exigir formalidad retrasa casos urgentes; se compensa con un máximo corto renovable."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -111,16 +213,195 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad. Cobertura parcial: dice qué debe contener un registro, no qué excluir; la guía advierte que registrar entradas puede revelar datos que luego hay que proteger (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible del manifiesto",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Modo enforce activo",
+      "valor": "enforce",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "El modo enforce rechaza el pod que viola la política; los modos audit y warn solo agregan una anotación de auditoría o un aviso al usuario y permiten la creación; un namespace puede configurar cualquiera de los modos o todos. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "NIST SP 800-190",
+          "clausula": "Las organizaciones deberían usar herramientas o procesos que evalúen de forma continua la configuración y la apliquen de manera activa (sección 4.4.3). Cobertura parcial: no distingue modos de un controlador de admisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/190/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "todo namespace de carga lleva el modo enforce; warn y audit complementan, no sustituyen",
+      "riesgo_laxo": "Un namespace con solo aviso o auditoría deja pasar pods que violan el nivel.",
+      "riesgo_estricto": "Los despliegues no conformes fallan en lugar de avisar; se mitiga con warn y audit antes de activar enforce."
+    },
+    {
+      "nombre": "Cuentas de controladores sin exención",
+      "valor": "ninguna cuenta de controlador exenta",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "Casi todos los pods los crea un controlador a partir de un recurso de carga; exentar a un usuario final solo lo exime al crear pods directamente, y las cuentas de servicio de los controladores (como la del controlador de ReplicaSet) no deberían exentarse, porque eso exime implícitamente a cualquier usuario que pueda crear el recurso de carga. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio a usuarios y procesos. Cobertura parcial: no habla de exenciones de admisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "no exentar cuentas de servicio de controladores; si una exención es inevitable, acotarla por namespace y vencimiento",
+      "riesgo_laxo": "Cualquiera que pueda crear un Deployment crea pods sin pasar por el perfil.",
+      "riesgo_estricto": "Algunos controladores del sistema necesitan crear pods privilegiados; se resuelve con un namespace exento y documentado, no con la cuenta del controlador."
+    },
+    {
+      "nombre": "Etiquetas de namespace solo por la plataforma",
+      "valor": "solo administración de plataforma",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Quien puede hacer patch de objetos Namespace (con un RoleBinding de namespace a un Role con ese permiso) puede modificar las etiquetas de ese namespace; en clústeres con Pod Security Admission eso puede permitir configurarlo con una política más permisiva que la prevista por los administradores. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "El nivel y el modo de cada namespace los definen etiquetas del propio namespace. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y aplicar restricciones de acceso lógico a los cambios del sistema, de modo que solo personas calificadas y autorizadas inicien cambios. Cobertura parcial: no habla de etiquetas de namespace (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(1): autorizar el acceso a las funciones de seguridad solo a las funciones definidas; la guía incluye configurar autorizaciones y eventos a auditar. Cobertura parcial: no nombra Kubernetes (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "ningún rol de equipo recibe patch ni update sobre Namespace; la plataforma cambia las etiquetas con revisión",
+      "riesgo_laxo": "Un equipo baja el nivel de su propio namespace a privileged y se salta el control.",
+      "riesgo_estricto": "Todo cambio de etiqueta pasa por la plataforma, lo que retrasa a los equipos."
+    },
+    {
+      "nombre": "Nivel por defecto del controlador",
+      "valor": "restricted",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · configurar el controlador de admisión",
+          "clausula": "El controlador permite fijar valores por defecto para los modos cuya etiqueta no está puesta; el nivel por defecto es privileged y la versión por defecto es latest. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/configure-pod-container/enforce-standards-admission-controller/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: establecer la configuración de los componentes en el modo más restrictivo compatible con los requisitos operativos. Cobertura parcial: no habla de admisión de pods (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "configurar el nivel por defecto del controlador en restricted y exentar de forma explícita los namespaces de infraestructura que lo necesiten",
+      "riesgo_laxo": "Un namespace nuevo sin etiqueta queda sin límites hasta que alguien recuerde etiquetarlo.",
+      "riesgo_estricto": "Todo lo que se cree sin etiqueta debe cumplir restricted y los namespaces de infraestructura necesitan una exención documentada."
+    },
+    {
+      "nombre": "Respuesta de rechazo mínima",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información explotable. Cobertura parcial: no habla de admisión; la respuesta del patrón por un canal aparte es criterio del patrón y la API de Kubernetes devuelve por sí misma el motivo del rechazo (no se leyó cuánto detalle) (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "la respuesta al origen lleva correlation_id, decisión y reason_code; el detalle de los campos incumplidos va solo al registro",
+      "riesgo_laxo": "El origen no confiable recibe el manifiesto o datos internos que no necesita para corregir.",
+      "riesgo_estricto": "El equipo necesita un paso más para ver el detalle (el registro con el correlation_id)."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido de AU-3. Cobertura parcial: no dice qué tipos de evento auditar en admisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "cada decisión, permitida o denegada, deja timestamp, correlation_id, namespace, subject_ref, decisión, reason_code y policy_version",
+      "riesgo_laxo": "Una decisión no se puede reconstruir: no se sabe sobre qué namespace, para quién ni con qué versión de la política.",
+      "riesgo_estricto": "Más volumen de registro; se acota registrando identificadores y no el contenido."
+    },
+    {
+      "nombre": "Avisos y auditoría al mismo nivel",
+      "valor": "warn y audit en restricted",
+      "componente": "Pod Security Admission",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "Los modos audit y warn se aplican también a los recursos de carga (Deployment, Job) para detectar violaciones pronto, mientras que enforce solo se aplica a los pods resultantes; audit agrega una anotación al evento del registro de auditoría y warn muestra un aviso al usuario. (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "poner warn y audit en el mismo nivel y versión que enforce, de modo que la plantilla no conforme se vea al crear la carga",
+      "riesgo_laxo": "El defecto de una plantilla aparece cuando el pod falla al crearse, lejos de quien lo escribió, y sin anotación de auditoría.",
+      "riesgo_estricto": "Más avisos en los despliegues; se mitiga corrigiendo las plantillas."
+    },
+    {
+      "nombre": "Métricas de admisión vigiladas",
+      "valor": "pod_security_errors_total y pod_security_exemptions_total con alerta",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · Pod Security Admission",
+          "clausula": "El kube-apiserver expone pod_security_errors_total (errores que impiden la evaluación normal; los no fatales pueden hacer que se aplique el último perfil restricted), pod_security_evaluations_total y pod_security_exemptions_total (solicitudes exentas). Cobertura parcial: la página lista las métricas; alertar sobre ellas es criterio del patrón (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-admission/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "alertar cuando aumenten las exenciones o los errores de evaluación y revisar su causa",
+      "riesgo_laxo": "Una exención nueva o un error de evaluación pasa sin que nadie lo vea, porque la solicitud exenta no deja otro rastro.",
+      "riesgo_estricto": "Alertas ruidosas si hay muchas exenciones legítimas; se acota con un umbral por namespace."
     }
   ]
 }
