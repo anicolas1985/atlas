@@ -23,11 +23,11 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Laboratorio aislado<br/>sin red a producción, datos sintéticos"
+          "nombre": "🛡 Laboratorio aislado<br/>sin red a producción, datos sintéticos"
         },
         {
           "id": "APR",
-          "nombre": "🧑‍🎓 Aprendiz<br/>aplica cambios",
+          "nombre": "🧑🎓 Aprendiz<br/>aplica cambios",
           "forma": "actor"
         },
         {
@@ -44,7 +44,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Evaluador de competencia<br/>reproduce y califica",
+          "nombre": "⚙ Evaluador de competencia<br/>reproduce y califica",
           "forma": "datos"
         },
         {
@@ -55,13 +55,25 @@
       ]
     },
     {
+      "id": "REG",
+      "nombre": "Registro de formación",
+      "tipo": "datos",
+      "nodos": [
+        {
+          "id": "CAL",
+          "nombre": "🗂 Registro de formación<br/>calificaciones con referencia seudónima",
+          "forma": "datos"
+        }
+      ]
+    },
+    {
       "id": "OPS",
       "nombre": "Observabilidad segregada",
       "tipo": "observabilidad",
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -77,7 +89,18 @@
       "interfaz": "Publicación de imagen",
       "campos": "image_digest, origen",
       "clasificacion": "🔒 interno",
-      "validacion": "Se verifica el digest y la ausencia de datos reales",
+      "validacion": "Se compara el digest con el aprobado y se verifica la ausencia de datos reales",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se publica o se sustituye una imagen distinta de la verificada",
+          "mitigacion": "Comparar el digest con el aprobado antes de publicar",
+          "parametros": [
+            "Imagen verificada por digest"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -92,15 +115,6 @@
       "validacion": "El instructor verifica aislamiento, origen de la imagen e inexistencia de datos reales.",
       "stride": [
         {
-          "categoria": "E",
-          "amenaza": "El entorno de práctica alcanza producción",
-          "mitigacion": "Red aislada",
-          "parametros": [
-            "Red aislada del laboratorio"
-          ],
-          "caso": "V01"
-        },
-        {
           "categoria": "I",
           "amenaza": "Se usan datos reales en el ejercicio",
           "mitigacion": "Datos sintéticos",
@@ -108,6 +122,15 @@
             "Datos sintéticos"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El laboratorio se arma con una imagen que no es la publicada",
+          "mitigacion": "Comparar el digest de la imagen con el publicado al preparar",
+          "parametros": [
+            "Imagen verificada por digest"
+          ],
+          "caso": "V05"
         }
       ],
       "confidencial": false
@@ -122,6 +145,26 @@
       "campos": "destino bloqueado, registro",
       "clasificacion": "🔒 interno",
       "validacion": "Todo intento de salida se bloquea y se registra",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El entorno de práctica alcanza producción",
+          "mitigacion": "Red aislada",
+          "parametros": [
+            "Red aislada del laboratorio"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un intento de salida no queda registrado y no se puede reconstruir",
+          "mitigacion": "Registrar cada intento de salida bloqueado",
+          "parametros": [
+            "Intentos de salida registrados"
+          ],
+          "caso": "V06"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -130,10 +173,31 @@
       "a": "B",
       "etiqueta": "cambios de hardening",
       "vista": "prac",
+      "tipo": "identidad",
       "interfaz": "Entrega de cambios",
-      "campos": "lab_id, cambios",
+      "campos": "lab_id, aprendiz_ref, cambios",
       "clasificacion": "🔒 interno",
-      "validacion": "Los cambios se aplican solo en el laboratorio",
+      "validacion": "Los cambios se aplican solo en el laboratorio y solo con una sesión del aprendiz autenticada",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Otra persona entrega cambios en nombre del aprendiz",
+          "mitigacion": "Exigir la autenticación del aprendiz con su cuenta de laboratorio",
+          "parametros": [
+            "Aprendiz autenticado"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los cambios y las credenciales del ejercicio quedan en un laboratorio que se reutiliza",
+          "mitigacion": "Destruir el laboratorio al terminar o al vencer su plazo",
+          "parametros": [
+            "Destrucción del laboratorio al terminar"
+          ],
+          "caso": "V11"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -145,25 +209,25 @@
       "interfaz": "Entrega de cambios y resultado",
       "campos": "lab_id, test_id, result, evidence_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El evaluador reproduce la prueba en la misma versión antes de aceptar.",
+      "validacion": "El evaluador reproduce la prueba en la misma versión antes de aceptar, y no es el aprendiz evaluado.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "Se acepta un resultado sin reproducirlo",
           "mitigacion": "Reproducción obligatoria",
           "parametros": [
-            "Rúbrica versionada"
+            "Reproducción antes de aceptar"
           ],
-          "caso": "V03"
+          "caso": "V07"
         },
         {
           "categoria": "T",
-          "amenaza": "Se cambia la rúbrica para aprobar",
-          "mitigacion": "Rúbrica versionada",
+          "amenaza": "El aprendiz califica su propio resultado",
+          "mitigacion": "El evaluador es una persona distinta del aprendiz",
           "parametros": [
-            "Rúbrica versionada"
+            "Evaluación independiente"
           ],
-          "caso": "V03"
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -178,7 +242,59 @@
       "campos": "rubric_version, criterios",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza un resultado sin versión de rúbrica",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se cambia la rúbrica para aprobar",
+          "mitigacion": "Rúbrica versionada",
+          "parametros": [
+            "Rúbrica versionada"
+          ],
+          "caso": "V03"
+        }
+      ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "CAL",
+      "etiqueta": "registrar la calificación",
+      "vista": "eval",
+      "interfaz": "Alta y consulta del registro de formación",
+      "campos": "learner_ref, lab_id, rubric_version, resultado, evaluador_ref",
+      "clasificacion": "🔒 datos personales de empleados",
+      "validacion": "El registro solo lo lee quien lo necesita, guarda la referencia seudónima, se purga al vencer su retención y toda corrección lleva motivo y segunda persona.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un compañero o un jefe sin necesidad lee las calificaciones de un empleado",
+          "mitigacion": "Acceso mínimo al registro",
+          "parametros": [
+            "Registro de formación con acceso mínimo"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los registros de formación de un empleado se conservan sin límite",
+          "mitigacion": "Purgar el registro al vencer la retención",
+          "parametros": [
+            "Retención del registro de formación"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una calificación se cambia sin motivo ni segunda persona",
+          "mitigacion": "Corrección con motivo y segunda revisión",
+          "parametros": [
+            "Calificación corregida con segunda revisión"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F03",
@@ -196,9 +312,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -211,7 +327,7 @@
       "vista": "eval",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, versión de política",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
@@ -220,9 +336,9 @@
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
           "mitigacion": "Evento correlacionado por decisión",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V16"
         },
         {
           "categoria": "I",
@@ -232,6 +348,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro identifica al aprendiz con su nombre y lo expone a quien lee los registros",
+          "mitigacion": "Referencia seudónima en lugar del nombre",
+          "parametros": [
+            "Referencia seudónima del aprendiz"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -241,17 +366,17 @@
     {
       "id": "prep",
       "titulo": "1. Se prepara el laboratorio sintético",
-      "texto": "El instructor publica una imagen de origen conocido, con datos sintéticos, en una red aislada."
+      "texto": "El instructor publica una imagen de origen conocido, con datos sintéticos, y arma con ella un laboratorio en una red aislada."
     },
     {
       "id": "prac",
       "titulo": "2. El aprendiz aplica los cambios",
-      "texto": "El aprendiz endurece el sistema dentro del laboratorio; no hay conectividad hacia producción."
+      "texto": "El aprendiz, autenticado, endurece el sistema dentro del laboratorio; no hay conectividad hacia producción y cada intento de salida se registra."
     },
     {
       "id": "eval",
-      "titulo": "3. Se evalúa con rúbrica y se reproduce",
-      "texto": "El evaluador reproduce las pruebas en la misma versión y califica con una rúbrica versionada."
+      "titulo": "3. Se evalúa con rúbrica, se reproduce y se registra",
+      "texto": "Una persona distinta del aprendiz reproduce las pruebas en la misma versión y califica con una rúbrica versionada; la calificación se guarda con una referencia seudónima y acceso mínimo."
     }
   ]
 }

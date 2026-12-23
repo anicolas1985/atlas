@@ -4,8 +4,21 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 training:
   network: isolated
+  egress_attempts: logged
   dataset: synthetic
+  image_verification: digest
   rubric: versioned
+  reproduce_before_accept: true
+  evaluator_independent: true
+  learner_auth: required
+  learner_reference: pseudonym
+  teardown: required
+  lab_max_hours: 8
+  records_access: least-privilege
+  records_retention_days: 365
+  grade_change: second-review
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +27,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
   exclude:
   - credentials
   - tokens

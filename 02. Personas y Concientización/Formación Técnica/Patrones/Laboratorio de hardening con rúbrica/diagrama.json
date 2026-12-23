@@ -1,25 +1,18 @@
 {
   "historia": {
     "problema": "Para practicar hardening, un instructor usa una copia de un servidor de producción con datos reales. Un aprendiz deja un servicio abierto en la red y la copia queda alcanzable desde producción; además, los datos de clientes quedaron en manos de todos los asistentes.",
-    "idea": "El instructor prepara un laboratorio aislado con datos sintéticos y una imagen de origen conocido. El aprendiz entrega los cambios; el evaluador reproduce las pruebas en la misma versión y califica con una rúbrica versionada antes de aceptar el resultado."
+    "idea": "El instructor prepara un laboratorio aislado con datos sintéticos y una imagen de origen conocido. El aprendiz, autenticado, entrega los cambios; una persona distinta reproduce las pruebas en la misma versión y califica con una rúbrica versionada. La calificación se guarda con una referencia seudónima, con acceso mínimo y con retención limitada, y el laboratorio se destruye al terminar."
   },
   "etapas": [
     {
-      "nombre": "1 · Aislar",
-      "pregunta": "¿Alcanza producción?",
-      "si_falla": "daño real.",
+      "nombre": "1 · Preparar",
+      "pregunta": "¿La imagen y los datos son los aprobados?",
+      "si_falla": "datos reales o imagen ajena.",
       "controles": [
         {
-          "nombre": "Red aislada del laboratorio",
-          "enlace": "Validacion.md#v01"
-        }
-      ]
-    },
-    {
-      "nombre": "2 · Sintetizar",
-      "pregunta": "¿Hay datos reales?",
-      "si_falla": "exposición.",
-      "controles": [
+          "nombre": "Imagen verificada por digest",
+          "enlace": "Validacion.md#v05"
+        },
         {
           "nombre": "Datos sintéticos",
           "enlace": "Validacion.md#v02"
@@ -27,24 +20,93 @@
       ]
     },
     {
-      "nombre": "3 · Evaluar",
-      "pregunta": "¿Con qué criterio?",
-      "si_falla": "evaluación arbitraria.",
+      "nombre": "2 · Aislar",
+      "pregunta": "¿Alcanza producción?",
+      "si_falla": "daño real.",
       "controles": [
         {
-          "nombre": "Rúbrica versionada",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Red aislada del laboratorio",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Intentos de salida registrados",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Destrucción del laboratorio al terminar",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
+      "nombre": "3 · Practicar",
+      "pregunta": "¿Quién entrega y qué se le responde?",
+      "si_falla": "entrega ajena o pistas para esquivar.",
+      "controles": [
+        {
+          "nombre": "Aprendiz autenticado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Evaluar",
+      "pregunta": "¿Con qué criterio y quién califica?",
+      "si_falla": "evaluación arbitraria o autoaprobada.",
+      "controles": [
+        {
+          "nombre": "Rúbrica versionada",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Reproducción antes de aceptar",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Evaluación independiente",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
       "pregunta": "¿Qué se demostró?",
-      "si_falla": "sin evidencia.",
+      "si_falla": "sin evidencia o con secretos y nombres.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Referencia seudónima del aprendiz",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Conservar",
+      "pregunta": "¿Quién lo lee, cuánto se guarda y quién lo corrige?",
+      "si_falla": "datos de empleados expuestos o alterados.",
+      "controles": [
+        {
+          "nombre": "Registro de formación con acceso mínimo",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Retención del registro de formación",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Calificación corregida con segunda revisión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -63,16 +125,32 @@
         },
         {
           "nombre": "Se acepta un resultado sin reproducirlo",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v07"
         },
         {
           "nombre": "Se cambia la rúbrica para aprobar",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El aprendiz califica su propio resultado",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una imagen distinta de la verificada llega al laboratorio",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Un empleado sin necesidad lee las calificaciones de otro",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Una calificación se cambia sin motivo ni segunda persona",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-50 Rev. 1 y 800-181 Rev. 1 con el texto del PDF)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-7",
@@ -80,6 +158,10 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AT-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AT-4",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -91,7 +173,51 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · AT-4",
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-50 Rev. 1 · 2.7.2, 3.1.2.4 y 2.4.1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-181 Rev. 1 · 2.3 y 3.3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
