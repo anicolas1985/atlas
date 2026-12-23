@@ -99,7 +99,7 @@
       "fundamento": [
         {
           "marco": "Kubernetes · Pod Security Standards",
-          "clausula": "La política Restricted aplica las prácticas actuales de endurecimiento de pods a costa de cierta compatibilidad e incluye todo lo de Baseline; Baseline no admite contenedores privilegiados, espacios de nombres del host ni volúmenes hostPath; Restricted agrega, entre otros, no ejecutar como root, descartar todas las capacidades, perfil seccomp definido y un conjunto limitado de tipos de volumen. La página redacta los controles con «should» (deberían imponerse o prohibirse). (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "clausula": "La política Restricted aplica las prácticas actuales de endurecimiento de pods a costa de cierta compatibilidad e incluye todo lo de Baseline; Baseline no admite contenedores privilegiados, espacios de nombres del host ni volúmenes hostPath; Restricted agrega, entre otros, no ejecutar como root, descartar todas las capacidades, perfil seccomp definido y un conjunto limitado de tipos de volumen. La introducción de cada nivel dice que los controles «should be enforced/disallowed» (deberían imponerse o prohibirse), pero varias filas de controles de Restricted usan «must» (por ejemplo, compartir los espacios de nombres del host debe prohibirse, los contenedores deben descartar todas las capacidades y el perfil seccomp debe fijarse de forma explícita) y la de escalada de privilegios usa «should not». (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
           "enlace": "https://kubernetes.io/docs/concepts/security/pod-security-standards/"
         },
         {
@@ -124,7 +124,7 @@
         },
         {
           "marco": "NIST SP 800-190",
-          "clausula": "Un contenedor en modo privilegiado accede a todos los dispositivos del host y puede actuar como parte del SO del host (sección 3.4.3). Las organizaciones deberían automatizar el cumplimiento de la configuración del runtime, aplicarlo de forma continua y usar al menos los perfiles seccomp por defecto del runtime (sección 4.4.3). Cobertura parcial: no nombra el nivel restricted de Kubernetes (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov)",
+          "clausula": "Un contenedor en modo privilegiado accede a todos los dispositivos del host y puede actuar como parte del SO del host (sección 3.4.3). Las organizaciones deberían automatizar el cumplimiento de la configuración del runtime, aplicarlo de forma continua y usar al menos los perfiles seccomp por defecto del runtime (sección 4.4.3). Cobertura parcial: no nombra el nivel restricted de Kubernetes (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov, alojado en nvlpubs.nist.gov, host no registrado en sources.json)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/190/final"
         }
       ],
@@ -192,15 +192,10 @@
           "marco": "NIST SP 800-53 Rev.5",
           "clausula": "CM-3: revisar y aprobar o rechazar los cambios sujetos a control de configuración, conservar el registro de las decisiones y vigilar esas actividades. Cobertura parcial: no habla de exenciones de admisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: documentar un plan de acción con hitos para corregir las debilidades detectadas. Cobertura parcial: la analogía con una exención con fecha límite es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
       "recomendado": "cada exención se declara por namespace o usuario, con responsable y fecha límite; sin ellas no se aplica; el máximo de 90 días es hipótesis de laboratorio",
       "riesgo_laxo": "Se acumulan exenciones permanentes y el control se salta sin que nadie lo vea.",
@@ -236,7 +231,7 @@
         },
         {
           "marco": "NIST SP 800-190",
-          "clausula": "Las organizaciones deberían usar herramientas o procesos que evalúen de forma continua la configuración y la apliquen de manera activa (sección 4.4.3). Cobertura parcial: no distingue modos de un controlador de admisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov)",
+          "clausula": "Las organizaciones deberían usar herramientas o procesos que evalúen de forma continua la configuración y la apliquen de manera activa (sección 4.4.3). Cobertura parcial: no distingue modos de un controlador de admisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov, alojado en nvlpubs.nist.gov, host no registrado en sources.json)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/190/final"
         }
       ],

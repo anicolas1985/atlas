@@ -51,8 +51,8 @@ flowchart LR
  subgraph GES["Plano de gestión (red separada)<br/>&nbsp;"]
   MFA["🔑 MFA y roles"]
  end
- A -->|"F05 · conexión de administración"| BAS
- BAS -.->|"F06 · autenticar con MFA"| MFA
+ A -->|"F05 · conexión de administración 🔒"| BAS
+ BAS -.->|"F06 · autenticar con MFA 🔒"| MFA
  style ADM fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
  style GES fill:#f0fdfa,stroke:#0d9488,stroke-width:1.5px,color:#1f2937
  linkStyle 0 stroke:#2563eb,stroke-width:1.6px
@@ -63,8 +63,8 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F05 | Administrador de virtualización → Host de salto | Acceso administrativo por canal cifrado | identity_ref, destination, source_id | 🔒 interno | Solo desde la red de gestión, por un canal cifrado y con una cuenta individual. |
-| F06 | Host de salto → MFA y roles | Autenticación fuerte | identity_ref, factor_ref, authenticated_at | 🔒 interno | Sesión con MFA reciente; si el MFA no responde, el acceso se deniega. |
+| F05 | Administrador de virtualización → Host de salto | Acceso administrativo por canal cifrado | identity_ref, destination, source_id | 🔒 confidencial | Solo desde la red de gestión, por un canal cifrado y con una cuenta individual. |
+| F06 | Host de salto → MFA y roles | Autenticación fuerte | identity_ref, factor_ref, authenticated_at | 🔒 identidad | Sesión con MFA reciente; si el MFA no responde, el acceso se deniega. |
 
 **2. La consola decide por rol**
 
@@ -151,8 +151,8 @@ sequenceDiagram
  participant n_L as 🗄️ Registro protegido
  rect rgb(224,242,254)
  Note over n_A,n_MFA: 1. El administrador entra por el host de salto
- n_A->>n_BAS: F05 · conexión de administración
- n_BAS-->>n_MFA: F06 · autenticar con MFA
+ n_A->>n_BAS: F05 · conexión de administración 🔒
+ n_BAS-->>n_MFA: F06 · autenticar con MFA 🔒
  end
  rect rgb(236,253,245)
  Note over n_BAS,n_B: 2. La consola decide por rol
@@ -400,6 +400,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 **Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Los siete flujos llevan análisis STRIDE. F05 y F06 tocan la identidad del administrador y F05 cruza desde un puesto no confiable; F01 cruza del host de salto al plano de gestión y es administrativo; F02 es administrativo, cruza hacia el hipervisor y lleva la operación (confidencial); F03 devuelve la respuesta a un origen no confiable; F04 cruza hacia la observabilidad y puede arrastrar credenciales; F08 es un cambio administrativo que depende de la identidad del aprobador. Ningún flujo queda sin análisis.
 
+**Clasificación de F05 y F06.** F05 lleva la sesión de administración, que puede incluir credenciales y comandos, y se clasifica «confidencial»; F06 lleva la referencia del factor de autenticación y se clasifica «identidad» y confidencial, igual que los flujos con credenciales o secretos de los demás patrones del dominio. Los campos del contrato son solo referencias (`identity_ref`, `factor_ref`); la clasificación sigue lo que el flujo puede transportar en la sesión real.
+
 **Filas que comparten parámetro y filas reasignadas.** F05 y F06 no tenían análisis ni razón declarada; ahora llevan filas (V07, V16 y V08 a V10). La fila de F04 «No se puede demostrar qué decisión se tomó y por qué» citaba «Datos excluidos del registro» (V05) y ahora la sostiene «Campos del evento de decisión» (V15); la de F03 citaba V05 y ahora la sostiene «Respuesta mínima al origen» (V17); la de F02 «No se sabe quién hizo un cambio sensible» citaba «Doble aprobación en cambios sensibles» (V04) y ahora la sostiene V15, porque registrar y aprobar son controles distintos. V04 pasó a F08 (junto con V12) y V05 respalda solo el contenido del registro. V10 aparece en F06 (servicio de MFA) y en F01 (política del firewall) porque es el mismo principio de fallo cerrado en dos componentes. Se agregó el flujo F08 y el nodo APR (segundo aprobador); V06 a V17 son casos nuevos. Los IDs de flujos F01 a F06, de nodos, de vistas y de V01 a V05 se conservaron.
 
 ### Flujos sin análisis STRIDE
@@ -415,8 +417,8 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 <!-- atlas:interfaces -->
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F05 | Administrador de virtualización → Host de salto | Acceso administrativo por canal cifrado | identity_ref, destination, source_id | 🔒 interno | Solo desde la red de gestión, por un canal cifrado y con una cuenta individual. |
-| F06 | Host de salto → MFA y roles | Autenticación fuerte | identity_ref, factor_ref, authenticated_at | 🔒 interno | Sesión con MFA reciente; si el MFA no responde, el acceso se deniega. |
+| F05 | Administrador de virtualización → Host de salto | Acceso administrativo por canal cifrado | identity_ref, destination, source_id | 🔒 confidencial | Solo desde la red de gestión, por un canal cifrado y con una cuenta individual. |
+| F06 | Host de salto → MFA y roles | Autenticación fuerte | identity_ref, factor_ref, authenticated_at | 🔒 identidad | Sesión con MFA reciente; si el MFA no responde, el acceso se deniega. |
 | F01 | Host de salto → Consola y firewall de gestión | Consola HTTPS desde la red de gestión | subject_ref, operation, object_ref, source_zone, source_id | 🔒 interno | El firewall valida la zona; la consola autentica y evalúa permisos por rol; los cambios sensibles exigen aprobación. |
 | F02 | Consola y firewall de gestión → Hipervisor y VM | API del hipervisor | vm_ref, operation, session_ref, approver_ref | 🔒 confidencial | El hipervisor verifica privilegios y registra la acción; los invitados no acceden a la gestión. |
 | F03 | Consola y firewall de gestión → Host de salto | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
