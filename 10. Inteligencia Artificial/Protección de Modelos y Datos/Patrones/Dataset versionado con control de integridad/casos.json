@@ -7,25 +7,25 @@
       "id": "V01",
       "titulo": "Lector no autorizado",
       "preparacion": "Leer un dataset de laboratorio sin estar en la lista",
-      "criterio": "Se rechaza",
+      "criterio": "Se rechaza y el rechazo queda registrado",
       "evidencia": "Registro del pipeline",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Lista de control de acceso obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar leer un dataset de laboratorio con una identidad que no está en su lista.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza y queda un evento."
       ]
     },
     {
       "id": "V02",
       "titulo": "Dataset alterado",
-      "preparacion": "Alterar un dataset de laboratorio después de aprobarlo",
-      "criterio": "La verificación de integridad falla",
+      "preparacion": "Alterar un dataset de laboratorio después de aprobarlo y lanzar el entrenamiento",
+      "criterio": "La verificación de integridad falla y no entrena",
       "evidencia": "Registro del pipeline",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Versión fijada del dataset"
       ],
@@ -41,7 +41,7 @@
       "preparacion": "Revisar datasets de laboratorio con propósito cumplido",
       "criterio": "Se programa su retiro",
       "evidencia": "Registro del pipeline",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención definida por propósito"
       ],
@@ -57,7 +57,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -65,6 +65,134 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Versión sobrescrita",
+      "preparacion": "Publicar de nuevo el mismo identificador de versión con otro contenido",
+      "criterio": "Se rechaza; el cambio exige una versión nueva",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Versiones inmutables"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar en el laboratorio la versión v1 de un dataset sintético y volver a publicar v1 con otro contenido.",
+        "Esperado: la segunda publicación se rechaza; con identificador nuevo se acepta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Digest declarado distinto del contenido",
+      "preparacion": "Entregar un manifiesto cuyo digest no corresponde al contenido",
+      "criterio": "Se rechaza y no se registra la versión",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Digest recalculado en el pipeline"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Entregar un dataset sintético con un manifiesto que declara el digest de otro contenido.",
+        "Esperado: el pipeline recalcula, detecta la diferencia y rechaza."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Transformación sin traza",
+      "preparacion": "Aplicar una transformación que no registra su linaje",
+      "criterio": "La versión se detiene hasta que el linaje esté completo",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Procedencia y linaje registrados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aplicar en el laboratorio una transformación sin registrar origen ni paso.",
+        "Esperado: la versión se detiene; con el linaje completo avanza."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Anomalía en el dataset",
+      "preparacion": "Entregar un dataset sintético con una distribución alterada y valores atípicos",
+      "criterio": "La versión se detiene antes de aprobarse",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Controles de calidad y anomalías"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Inyectar en un dataset sintético filas con valores atípicos.",
+        "Esperado: la comprobación de calidad lo detecta y la versión no se aprueba."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Ejecución sin versión registrada",
+      "preparacion": "Lanzar un entrenamiento de laboratorio y revisar su evento",
+      "criterio": "El evento lleva la referencia del dataset, su digest y la ejecución",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Versión registrada por ejecución"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Lanzar un entrenamiento de laboratorio con una versión aprobada.",
+        "Esperado: queda registrado qué dataset y qué digest usó cada ejecución."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Dataset sin clasificar",
+      "preparacion": "Entregar un manifiesto sin clasificación",
+      "criterio": "Se rechaza hasta que traiga clasificación",
+      "evidencia": "Registro del pipeline",
+      "modo": "parcial",
+      "parametros": [
+        "Clasificación en el manifiesto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Entregar un manifiesto de laboratorio sin el campo de clasificación.",
+        "Esperado: se rechaza; con clasificación se acepta y define la lista de lectores."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evento de decisión incompleto",
+      "preparacion": "Revisar un evento de una versión aprobada y otro de una rechazada",
+      "criterio": "Cada evento tiene los ocho campos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Tomar los eventos de laboratorio de ambas decisiones.",
+        "Esperado: tienen timestamp, correlation_id, subject_ref, dataset_ref, digest, decision, reason_code y policy_version."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Rechazo que revela el motivo",
+      "preparacion": "Provocar un rechazo por digest distinto y otro por falta de permiso",
+      "criterio": "A quien pide solo le llega el rechazo y el correlation_id",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de rechazo genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los dos rechazos y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no menciona la comprobación; el registro sí."
       ]
     }
   ]

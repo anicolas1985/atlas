@@ -5,32 +5,63 @@
   },
   "etapas": [
     {
-      "nombre": "1 · Autorizar",
-      "pregunta": "¿Quién lee y para qué?",
-      "si_falla": "accesos amplios.",
+      "nombre": "1 · Versionar y fijar",
+      "pregunta": "¿Esta versión es inmutable y su digest es el del contenido?",
+      "si_falla": "un contenido distinto del aprobado se hace pasar por la versión.",
+      "controles": [
+        {
+          "nombre": "Versiones inmutables",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Digest recalculado en el pipeline",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Autorizar y clasificar",
+      "pregunta": "¿Quién puede leerlo y de qué clase es?",
+      "si_falla": "lecturas no autorizadas o datos sensibles con permisos de datos públicos.",
       "controles": [
         {
           "nombre": "Lista de control de acceso obligatoria",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Clasificación en el manifiesto",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "nombre": "2 · Fijar",
-      "pregunta": "¿Qué versión exacta?",
-      "si_falla": "datos que cambian en silencio.",
+      "nombre": "3 · Preparar y validar",
+      "pregunta": "¿Qué le pasó al dato y se ve normal?",
+      "si_falla": "datos envenenados sin rastro ni detección.",
+      "controles": [
+        {
+          "nombre": "Procedencia y linaje registrados",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Controles de calidad y anomalías",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Usar la versión exacta",
+      "pregunta": "¿Se entrena con lo aprobado y queda constancia?",
+      "si_falla": "se entrena con datos distintos y no se sabe con cuáles.",
       "controles": [
         {
           "nombre": "Versión fijada del dataset",
           "enlace": "Validacion.md#v02"
-        }
-      ]
-    },
-    {
-      "nombre": "3 · Limitar la vida",
-      "pregunta": "¿Hasta cuándo?",
-      "si_falla": "datos conservados de más.",
-      "controles": [
+        },
+        {
+          "nombre": "Versión registrada por ejecución",
+          "enlace": "Validacion.md#v09"
+        },
         {
           "nombre": "Retención definida por propósito",
           "enlace": "Validacion.md#v03"
@@ -38,10 +69,18 @@
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué datos produjeron qué modelo?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "5 · Responder y registrar",
+      "pregunta": "¿Qué se dice a quien pide y qué queda escrito?",
+      "si_falla": "se aprenden las comprobaciones y no hay trazabilidad.",
       "controles": [
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -54,26 +93,50 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Alteración del dataset tras la aprobación",
-          "enlace": "Validacion.md#v02"
-        },
-        {
           "nombre": "Acceso al dataset sin autorización",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "No se sabe qué datos produjeron qué modelo",
+          "nombre": "Alteración del dataset tras la aprobación",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Los datos se conservan más allá de su propósito",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Versión sobrescrita con otro contenido",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Digest declarado distinto del contenido",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Dato envenenado sin rastro",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Datos anómalos en la versión aprobada",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "No se sabe qué datos produjeron qué modelo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Dataset sensible sin clasificar",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP LLM04 y hojas de OWASP con su texto)",
       "items": [
+        {
+          "nombre": "OWASP Top 10 para LLM · LLM04 Data and Model Poisoning",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -92,6 +155,22 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SR-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-2",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
