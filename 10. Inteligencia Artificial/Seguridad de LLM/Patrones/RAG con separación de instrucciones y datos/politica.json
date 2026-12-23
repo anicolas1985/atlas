@@ -29,6 +29,44 @@
       "fuente": "AC-6"
     },
     {
+      "descripcion": "Máximo de fragmentos por consulta acotado",
+      "ruta": "rag.max_retrieved_chunks",
+      "operador": "entre",
+      "valor": [
+        1,
+        20
+      ]
+    },
+    {
+      "descripcion": "Los documentos se validan al indexar",
+      "ruta": "rag.validate_on_ingest",
+      "operador": "es_verdadero",
+      "fuente": "OWASP LLM08"
+    },
+    {
+      "descripcion": "Hay fuentes verificadas definidas",
+      "ruta": "rag.trusted_sources",
+      "operador": "no_vacio",
+      "fuente": "OWASP LLM08"
+    },
+    {
+      "descripcion": "Los permisos se heredan del origen al indexar",
+      "ruta": "rag.permissions_on_index",
+      "operador": "eq",
+      "valor": "inherit_from_source",
+      "fuente": "OWASP LLM08"
+    },
+    {
+      "descripcion": "Las referencias de la salida son de documentos autorizados",
+      "ruta": "rag.source_refs_authorized_only",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Error genérico al usuario",
+      "ruta": "rag.generic_error_to_user",
+      "operador": "es_verdadero"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
@@ -42,6 +80,20 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

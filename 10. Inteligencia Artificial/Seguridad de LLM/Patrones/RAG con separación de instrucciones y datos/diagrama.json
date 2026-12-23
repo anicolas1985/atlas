@@ -5,18 +5,37 @@
   },
   "etapas": [
     {
-      "nombre": "1 · Recuperar con permisos",
+      "nombre": "1 · Indexar con validación",
+      "pregunta": "¿El documento viene de una fuente verificada, sin contenido oculto y con los permisos de su origen?",
+      "si_falla": "contenido manipulado o expuesto entra a la base.",
+      "controles": [
+        {
+          "nombre": "Validación de documentos al indexar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Permisos asignados al indexar",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Recuperar con permisos",
       "pregunta": "¿Qué puede ver el usuario?",
       "si_falla": "documentos no autorizados.",
       "controles": [
         {
           "nombre": "Permisos de recuperación obligatorios",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Máximo de fragmentos por consulta",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
-      "nombre": "2 · Separar",
+      "nombre": "3 · Separar",
       "pregunta": "¿Instrucción o dato?",
       "si_falla": "inyección de instrucciones.",
       "controles": [
@@ -27,24 +46,36 @@
       ]
     },
     {
-      "nombre": "3 · Validar la salida",
+      "nombre": "4 · Validar la salida",
       "pregunta": "¿Qué sale?",
       "si_falla": "fuga por la respuesta.",
       "controles": [
         {
           "nombre": "Esquema de salida por lista permitida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Referencias a documentos autorizados",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Error genérico al usuario",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "nombre": "4 · Limitar efectos",
-      "pregunta": "¿Puede actuar?",
-      "si_falla": "acciones inducidas.",
+      "nombre": "5 · Limitar efectos y registrar",
+      "pregunta": "¿Puede actuar y queda constancia sin datos sensibles?",
+      "si_falla": "acciones inducidas o un registro que filtra secretos.",
       "controles": [
         {
           "nombre": "Sin acceso a herramientas en el ejemplo",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Evento con campos mínimos",
+          "enlace": "Validacion.md#v09"
         },
         {
           "nombre": "Datos excluidos del registro",
@@ -72,6 +103,14 @@
         {
           "nombre": "La salida desencadena una acción no autorizada",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Un documento manipulado entra a la base",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Un documento se indexa con permisos de más",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -96,6 +135,14 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP Top 10 para LLM 2025",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
