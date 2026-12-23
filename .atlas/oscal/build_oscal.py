@@ -12,6 +12,9 @@ SALIDA = os.path.join(RAIZ, ".atlas", "oscal", "atlas-component-definition.json"
 NS = uuid.UUID("6f1c2d3e-0a1b-4c5d-8e9f-a0b1c2d3e4f5")
 CATALOGO = "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json"
 CTRL = re.compile(r"\b([A-Z]{2}-\d+(?:\(\d+\))?)\b")
+ID = r"[A-Z]{2}-\d+(?:\(\d+\))?"
+# «NIST SP 800-53 [Rev.5] · AC-6» o una lista «· IA-2(8), SC-23 y AU-3». Se acepta con o sin «Rev.5».
+LISTA = re.compile(r"800-53(?:\s+Rev\.\s?5)?\s*·\s*(" + ID + r"(?:\s*(?:,|;|\sy\s|\se\s|\so\s)\s*" + ID + r")*)")
 FIJA = "2026-12-07T00:00:00Z"  # fecha fija: la salida no depende del reloj
 
 
@@ -23,6 +26,23 @@ def control_id(c):
     """AC-6(1) -> ac-6.1 (forma de identificador OSCAL)."""
     m = re.fullmatch(r"([A-Z]{2})-(\d+)(?:\((\d+)\))?", c)
     return f"{m[1].lower()}-{m[2]}" + (f".{m[3]}" if m[3] else "")
+
+
+def cadenas(nodo):
+    """Todas las cadenas de un JSON, recursivamente."""
+    if isinstance(nodo, str):
+        yield nodo
+    elif isinstance(nodo, dict):
+        for v in nodo.values():
+            yield from cadenas(v)
+    elif isinstance(nodo, list):
+        for v in nodo:
+            yield from cadenas(v)
+
+
+def controles_en_texto(texto):
+    """Controles NIST de una etiqueta de diagrama, en el formato con o sin «Rev.5» y en listas."""
+    return {c for m in LISTA.finditer(texto) for c in re.findall(ID, m[1])}
 
 
 def leer(ruta):
@@ -41,7 +61,8 @@ def controles_de(carpeta):
     ids = set(reglas)
     ruta = os.path.join(carpeta, "diagrama.json")
     if os.path.exists(ruta):
-        ids |= set(re.findall(r"800-53 Rev\.5 · ([A-Z]{2}-\d+(?:\(\d+\))?)", json.dumps(leer(ruta), ensure_ascii=False)))
+        for t in cadenas(leer(ruta)):
+            ids |= controles_en_texto(t)
     return {c: reglas.get(c, []) for c in sorted(ids)}
 
 
