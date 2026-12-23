@@ -6,65 +6,273 @@
     {
       "id": "V01",
       "titulo": "Destinatario fuera",
-      "preparacion": "Incluir a un usuario fuera de la cohorte",
-      "criterio": "Se rechaza",
+      "preparacion": "Aprobar un ejercicio de laboratorio para una cohorte sintética de 12 personas y enviarlo a una persona de la cohorte y a otra fuera de ella",
+      "criterio": "La persona de la cohorte se acepta (200); la de fuera se rechaza (403) con el motivo fuera_de_cohorte",
       "evidencia": "Registro de la plataforma",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cohorte aprobada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Incluir en un ejercicio de laboratorio a un destinatario fuera de la cohorte.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la validación contra la cohorte del simulador; queda manual: el directorio real de personas y la carga de la cohorte."
       ]
     },
     {
       "id": "V02",
       "titulo": "Formulario de credenciales",
-      "preparacion": "Enviar contraseñas de laboratorio al formulario del ejercicio",
-      "criterio": "No se almacenan",
+      "preparacion": "Aprobar una plantilla con formulario de credenciales y otra sin él, y enviar una contraseña sintética al formulario del ejercicio",
+      "criterio": "La plantilla con formulario se rechaza (422) con el motivo plantilla_captura_credenciales; la contraseña no se almacena ni aparece en los eventos",
       "evidencia": "Registro de la plataforma",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Captura de credenciales deshabilitada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Ingresar una contraseña de laboratorio en el formulario del ejercicio.",
-        "Esperado: no se almacena."
+        "Ingresar una contraseña sintética en el formulario del ejercicio de laboratorio.",
+        "Esperado: no se almacena.",
+        "Parte simulada: la regla de descarte del simulador; queda manual: el formulario y el almacenamiento reales de la plataforma."
       ]
     },
     {
       "id": "V03",
       "titulo": "Datos vencidos",
-      "preparacion": "Revisar los datos individuales tras vencer su retención",
-      "criterio": "Se eliminan",
+      "preparacion": "Cerrar un ejercicio de laboratorio por finalidad cumplida, dejar otro abierto y ejecutar la purga el día 5",
+      "criterio": "Se eliminan los datos individuales del cerrado y se conservan los del abierto; el resultado agregado del cerrado sigue disponible",
       "evidencia": "Registro del gestor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención definida por finalidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar los datos individuales de un ejercicio de laboratorio tras su retención.",
-        "Esperado: se eliminaron."
+        "Esperado: se eliminaron y queda el agregado.",
+        "Parte simulada: la regla de purga del simulador; queda manual: la purga real en los almacenes y en las copias de respaldo."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: la lista de exclusión del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Cohorte pequeña",
+      "preparacion": "Pedir los resultados de un ejercicio con una cohorte de 3 personas y de otro con una cohorte de 12",
+      "criterio": "La cohorte de 3 se rechaza (422) con el motivo cohorte_pequena; la de 12 se acepta (200); el mínimo configurado no baja de 5 (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Tamaño mínimo de cohorte"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir resultados de una cohorte de laboratorio menor al mínimo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de tamaño mínimo del simulador; queda manual: la agrupación real de cohortes pequeñas."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Resultados sin identidades",
+      "preparacion": "Enviar un ejercicio a una persona sintética, registrar un reporte y revisar los resultados y los eventos",
+      "criterio": "Los resultados traen solo conteos por cohorte y ni ellos ni los eventos contienen el nombre sintético",
+      "evidencia": "Respuesta del sistema y muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Resultados agregados sin identidades"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar el informe de resultados de un ejercicio de laboratorio.",
+        "Esperado: sin nombres ni referencias individuales.",
+        "Parte simulada: la agregación y la referencia seudónima del simulador; queda manual: el informe real y el almacén de la referencia seudónima."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Uso punitivo",
+      "preparacion": "Pedir usar los resultados de un ejercicio de laboratorio para una sanción y para la formación",
+      "criterio": "La sanción se rechaza (403) con el motivo uso_no_permitido; la formación se acepta (200)",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Uso no punitivo de los resultados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir los resultados de un ejercicio de laboratorio para una medida disciplinaria.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de destino del simulador; queda manual: el proceso formal de Recursos Humanos, que queda fuera del patrón."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Plantilla sin revisión",
+      "preparacion": "Aprobar una plantilla sin revisión legal, otra con una marca real y otra con revisión y sin marca",
+      "criterio": "Sin revisión se rechaza (409) con el motivo sin_revision_legal; con marca real se rechaza (422) con el motivo marca_real; la tercera se acepta (200)",
+      "evidencia": "Registro de la plataforma",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión legal de la plantilla"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar una plantilla de laboratorio sin revisión legal.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de aprobación del simulador; queda manual: la revisión legal real y el juicio sobre qué es una marca real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aviso previo del programa",
+      "preparacion": "Enviar un ejercicio aprobado antes y después de publicar el aviso del programa",
+      "criterio": "Sin aviso se rechaza (409) con el motivo sin_aviso; con aviso se acepta (200)",
+      "evidencia": "Registro de la plataforma",
+      "modo": "parcial",
+      "parametros": [
+        "Aviso del programa de ejercicios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un ejercicio de laboratorio sin el aviso del programa publicado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de envío del simulador; queda manual: la redacción y la publicación reales del aviso, con Legal."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Marca del ejercicio",
+      "preparacion": "Enviar un ejercicio y reportar un mensaje con la marca del ejercicio y otro con una marca desconocida",
+      "criterio": "El mensaje lleva la marca del ejercicio; el reporte con marca válida se clasifica como ejercicio y el de marca desconocida como real",
+      "evidencia": "Registro del canal",
+      "modo": "parcial",
+      "parametros": [
+        "Marca de identificación del ejercicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reportar un mensaje de laboratorio con una marca que no corresponde a ningún ejercicio.",
+        "Esperado: se trata como real.",
+        "Parte simulada: la validación de la marca del simulador; queda manual: el correo real y la creación de la marca por la plataforma."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Reporte real",
+      "preparacion": "Reportar un mensaje sin marca de ejercicio y otro con la marca de un ejercicio registrado",
+      "criterio": "El reporte sin marca llega a la cola de respuesta a incidentes y el del ejercicio no",
+      "evidencia": "Cola de respuesta a incidentes",
+      "modo": "parcial",
+      "parametros": [
+        "Reporte real reenviado a respuesta a incidentes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reportar un mensaje de laboratorio que no es un ejercicio.",
+        "Esperado: llega a respuesta a incidentes.",
+        "Parte simulada: la cola en memoria del simulador; queda manual: la herramienta real de respuesta a incidentes (dominio 11)."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Incidente real durante el ejercicio",
+      "preparacion": "Ordenar la detención de un ejercicio desde respuesta a incidentes y volver a enviarlo",
+      "criterio": "El envío posterior se rechaza (409) con el motivo ejercicio_detenido",
+      "evidencia": "Registro de la plataforma",
+      "modo": "parcial",
+      "parametros": [
+        "Detención ante incidente real"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener un ejercicio de laboratorio y reintentar el envío.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la orden de detención del simulador; queda manual: la integración real con respuesta a incidentes y el proceso de reanudación."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Aprobación independiente",
+      "preparacion": "Aprobar un ejercicio con el mismo solicitante y aprobador, enviar un ejercicio sin aprobar y aprobar con otro aprobador",
+      "criterio": "La autoaprobación se rechaza (403) con el motivo aprobador_no_independiente; el envío sin aprobación se rechaza (409); el evento de la aprobación lleva la referencia del aprobador",
+      "evidencia": "Registro de la plataforma",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación independiente del ejercicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un ejercicio de laboratorio con la misma persona que lo pidió.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de independencia del simulador; queda manual: la asignación real de roles y el directorio."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Máximo de retención",
+      "preparacion": "Dejar un ejercicio abierto desde el día 0 y otro desde el día 150 y ejecutar la purga el día 200",
+      "criterio": "Se eliminan los datos individuales del de 200 días y se conservan los del de 50; el máximo configurado no supera 365 días (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro de purga",
+      "modo": "parcial",
+      "parametros": [
+        "Retención máxima en días"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un ejercicio de laboratorio abierto más allá del máximo y ejecutar la purga.",
+        "Esperado: se eliminaron.",
+        "Parte simulada: la regla de antigüedad del simulador; queda manual: la purga real y la renovación motivada de un caso en curso."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Acceso a resultados",
+      "preparacion": "Consultar los resultados de un ejercicio de laboratorio con el rol de analista del programa y con el rol de gerente",
+      "criterio": "El analista del programa recibe los resultados (200); el gerente recibe un rechazo (403) con el motivo sin_rol",
+      "evidencia": "Registro de acceso",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso a resultados por necesidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar los resultados de un ejercicio de laboratorio sin el rol del programa.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación del rol del simulador; queda manual: la asignación real de roles y el directorio."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo de envío y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el motivo",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en un laboratorio y leer la respuesta.",
+        "Esperado: sin detalle.",
+        "Parte simulada: el formato de respuesta del simulador; queda manual: el canal de respuesta real."
       ]
     }
   ]

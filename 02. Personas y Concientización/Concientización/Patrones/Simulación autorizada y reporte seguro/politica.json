@@ -5,14 +5,14 @@
       "ruta": "awareness.scope",
       "operador": "eq",
       "valor": "approved-cohort",
-      "fuente": "AT-2"
+      "fuente": "AT-2(1)"
     },
     {
       "descripcion": "Captura de credenciales deshabilitada",
       "ruta": "awareness.credential_collection",
       "operador": "eq",
       "valor": "disabled",
-      "fuente": "AT-2(3)"
+      "fuente": "AT-2(1)"
     },
     {
       "descripcion": "Retención definida por finalidad",
@@ -22,19 +22,133 @@
       "fuente": "AT-4"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Retención máxima en días",
+      "ruta": "awareness.retention_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ],
+      "fuente": "SI-12(3)"
+    },
+    {
+      "descripcion": "Tamaño mínimo de cohorte",
+      "ruta": "awareness.cohort_min_size",
+      "operador": "ge",
+      "valor": 5,
+      "fuente": "SI-12(1)"
+    },
+    {
+      "descripcion": "Resultados agregados sin identidades",
+      "ruta": "awareness.results",
+      "operador": "eq",
+      "valor": "aggregate-only",
+      "fuente": "SI-12(1)"
+    },
+    {
+      "descripcion": "Uso no punitivo de los resultados",
+      "ruta": "awareness.punitive_use",
+      "operador": "eq",
+      "valor": "disabled",
+      "fuente": "SP 800-50 Rev.1 2.7.2"
+    },
+    {
+      "descripcion": "Revisión legal de la plantilla",
+      "ruta": "awareness.template_legal_review",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SP 800-50 Rev.1 2.7.2"
+    },
+    {
+      "descripcion": "Sin marcas reales en la plantilla",
+      "ruta": "awareness.real_brands",
+      "operador": "eq",
+      "valor": "forbidden",
+      "fuente": "SP 800-50 Rev.1 2.7.2"
+    },
+    {
+      "descripcion": "Aviso del programa de ejercicios",
+      "ruta": "awareness.program_notice",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "PT-5"
+    },
+    {
+      "descripcion": "Marca de identificación del ejercicio",
+      "ruta": "awareness.exercise_marker",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IR-6"
+    },
+    {
+      "descripcion": "Reporte real reenviado a respuesta a incidentes",
+      "ruta": "awareness.real_report_forwarding",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IR-6"
+    },
+    {
+      "descripcion": "Detención ante incidente real",
+      "ruta": "awareness.stop_on_real_incident",
+      "operador": "es_verdadero",
+      "fuente": "IR-4"
+    },
+    {
+      "descripcion": "Aprobación independiente del ejercicio",
+      "ruta": "awareness.approval",
+      "operador": "eq",
+      "valor": "independent",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Acceso a resultados por necesidad",
+      "ruta": "awareness.results_access",
+      "operador": "eq",
+      "valor": "analyst-only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
-      ]
+        "tokens",
+        "session_contents"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro guarda una referencia seudónima",
+      "ruta": "audit.subject_ref",
+      "operador": "eq",
+      "valor": "pseudonym",
+      "fuente": "SI-12(1)"
+    },
+    {
+      "descripcion": "El registro guarda quién aprobó",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "decision",
+        "reason_code",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
