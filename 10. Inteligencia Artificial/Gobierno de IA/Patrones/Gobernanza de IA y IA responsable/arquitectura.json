@@ -66,6 +66,17 @@
           "forma": "actor"
         }
       ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro de auditoría",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄 Registro de auditoría<br/>referencias, sin datos personales"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -144,6 +155,24 @@
             "Datos excluidos del registro de auditoría"
           ],
           "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Datos personales entran al entrenamiento sin base de uso registrada ni minimización",
+          "mitigacion": "Registrar la base de uso y minimizar los datos personales antes de aceptar el expediente",
+          "parametros": [
+            "Base de uso y minimización de datos personales"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un modelo frágil llega a la puerta porque el expediente no incluye pruebas de robustez",
+          "mitigacion": "La puerta rechaza el expediente sin pruebas de robustez",
+          "parametros": [
+            "Pruebas de robustez"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": true
@@ -222,6 +251,73 @@
           "mitigacion": "Supervisión humana con capacidad de suspender",
           "parametros": [
             "Supervisión humana"
+          ],
+          "caso": "V08"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "G",
+      "a": "L",
+      "etiqueta": "aprobación y evidencia",
+      "vista": "op",
+      "tipo": "telemetria",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "timestamp, system_id, risk_tier, approver_role, decision, evidence_ref, policy_version",
+      "clasificacion": "🔒 interno",
+      "validacion": "El evento lleva referencias a la evidencia, no la evidencia; sin datos personales ni de entrenamiento; se conserva durante el período definido.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede reconstruir quién aprobó qué, con qué nivel de riesgo y con qué evidencia",
+          "mitigacion": "Cada evento lleva los siete campos mínimos",
+          "parametros": [
+            "Campos del registro de auditoría"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro copia datos personales o contenido de entrenamiento",
+          "mitigacion": "Excluir ese contenido del registro; guardar solo referencias a la evidencia",
+          "parametros": [
+            "Datos excluidos del registro de auditoría"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La evidencia de una aprobación ya no existe cuando llega una auditoría",
+          "mitigacion": "Conservar el registro durante el período de retención definido",
+          "parametros": [
+            "Retención del registro"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "H",
+      "a": "L",
+      "etiqueta": "suspensión registrada",
+      "vista": "op",
+      "tipo": "telemetria",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "timestamp, system_id, approver_role (rol de quien suspende), decision, evidence_ref, policy_version",
+      "clasificacion": "🔒 interno",
+      "validacion": "Toda suspensión queda con quién la hizo, cuándo y sobre qué sistema.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una persona suspende una decisión automatizada y no queda quién lo hizo ni por qué",
+          "mitigacion": "La suspensión genera un evento con los campos mínimos",
+          "parametros": [
+            "Supervisión humana",
+            "Campos del registro de auditoría"
           ],
           "caso": "V08"
         }

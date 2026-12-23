@@ -10,11 +10,11 @@
       ],
       "pruebas": [
         {
-          "nombre": "Registro con dueño",
+          "nombre": "Sistema sin registro",
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Nivel de riesgo asignado",
+          "nombre": "Sin nivel de riesgo",
           "enlace": "Validacion.md#v02"
         }
       ]
@@ -29,8 +29,16 @@
       ],
       "pruebas": [
         {
-          "nombre": "Expediente completo",
+          "nombre": "Expediente incompleto",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Datos personales sin base",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Sin pruebas de robustez",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -48,7 +56,7 @@
           "enlace": "Validacion.md#v04"
         },
         {
-          "nombre": "Doble aprobación",
+          "nombre": "Doble aprobación en riesgo alto",
           "enlace": "Validacion.md#v05"
         }
       ]
@@ -84,6 +92,14 @@
         {
           "nombre": "Auditoría sin datos sensibles",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Retención del registro",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Campos del registro",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -95,13 +111,23 @@
       "componente": "Evaluación de riesgo",
       "fundamento": [
         {
-          "marco": "NIST AI RMF 1.0",
-          "clausula": "función Govern (correspondencia temática, sin contrastar)",
+          "marco": "NIST AI RMF 1.0 · Govern 1.6",
+          "clausula": "existen mecanismos para inventariar los sistemas de IA, dotados de recursos según las prioridades de riesgo de la organización (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 2.1",
+          "clausula": "los roles, las responsabilidades y las líneas de comunicación para mapear, medir y gestionar los riesgos de IA están documentados y son claros para las personas y los equipos. Cobertura parcial: no dice que cada sistema deba tener un dueño nombrado (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 1.1",
+          "clausula": "los propósitos previstos y los contextos de uso se entienden y se documentan (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
           "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V01",
       "recomendado": "todo sistema de IA se registra con un dueño antes de evaluarse",
       "riesgo_laxo": "Sistemas sin registro operan fuera de gobierno.",
@@ -113,13 +139,23 @@
       "componente": "Evaluación de riesgo",
       "fundamento": [
         {
+          "marco": "NIST AI RMF 1.0 · Govern 1.3",
+          "clausula": "hay procesos para determinar el nivel de actividades de gestión de riesgo que hace falta según la tolerancia al riesgo de la organización (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 5.1",
+          "clausula": "se determinan la probabilidad y la magnitud de cada impacto identificado, beneficioso o dañino, según el uso previsto y los usos pasados de sistemas similares. Cobertura parcial: no define niveles de riesgo; los define la organización (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
           "marco": "Reglamento (UE) 2024/1689",
-          "clausula": "gestión de riesgo (artículo sin contrastar; la aplicabilidad depende del caso)",
+          "clausula": "gestión de riesgo (artículo sin contrastar: eur-lex.europa.eu no devolvió contenido legible desde el entorno de redacción el 2026-12-23; la aplicabilidad depende del caso)",
           "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
         },
         {
           "marco": "ISO/IEC 42001:2023",
-          "clausula": "evaluación de impacto (cláusula sin contrastar)",
+          "clausula": "evaluación de impacto (cláusula sin contrastar: norma de pago, no se leyó su texto)",
           "enlace": "https://www.iso.org/standard/81230.html"
         }
       ],
@@ -136,8 +172,18 @@
       "componente": "Datos y desarrollo",
       "fundamento": [
         {
+          "marco": "NIST AI RMF 1.0 · Map 2.3",
+          "clausula": "se identifican y documentan consideraciones de integridad científica y de pruebas, entre ellas la recolección y selección de datos (disponibilidad, representatividad, idoneidad). Cobertura parcial: no pide documentar el origen y la base de uso de cada conjunto (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Map 4.1",
+          "clausula": "se aplican y documentan enfoques para mapear los riesgos tecnológicos y legales de los componentes, incluido el uso de datos de terceros (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
           "marco": "Reglamento (UE) 2024/1689",
-          "clausula": "gobernanza de datos (artículo sin contrastar)",
+          "clausula": "gobernanza de datos (artículo sin contrastar: eur-lex.europa.eu no devolvió contenido legible desde el entorno de redacción el 2026-12-23; la aplicabilidad depende del caso)",
           "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
         }
       ],
@@ -152,9 +198,15 @@
       "nombre": "Pruebas de sesgo",
       "valor": "antes del despliegue y cada 90 días",
       "componente": "Datos y desarrollo",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0 · Measure 2.11",
+          "clausula": "la equidad y el sesgo, según se identificaron en la función Map, se evalúan y los resultados se documentan. Cobertura parcial: no fija una frecuencia; cada 90 días es hipótesis de laboratorio (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "previas al despliegue y periódicas; la frecuencia es criterio del dueño (hipótesis de laboratorio)",
       "riesgo_laxo": "Un sesgo nuevo opera meses sin detectarse.",
@@ -166,13 +218,18 @@
       "componente": "Puerta de aprobación",
       "fundamento": [
         {
-          "marco": "NIST AI RMF 1.0",
-          "clausula": "funciones Govern y Manage (sin contrastar)",
+          "marco": "NIST AI RMF 1.0 · Manage 1.1",
+          "clausula": "se determina si el sistema de IA cumple sus propósitos y objetivos y si su desarrollo o despliegue debe continuar (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Govern 2.3",
+          "clausula": "la dirección ejecutiva de la organización asume la responsabilidad de las decisiones sobre los riesgos del desarrollo y el despliegue de sistemas de IA. Cobertura parcial: no habla de una puerta con registro; que sea obligatoria y registrada es criterio del patrón (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
           "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "ningún despliegue sin aprobación registrada con evidencia",
       "riesgo_laxo": "Despliegues informales sin responsable.",
@@ -182,9 +239,15 @@
       "nombre": "Doble aprobación en riesgo alto",
       "valor": "activa",
       "componente": "Puerta de aprobación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación; la guía dice que reduce el riesgo de actividad maliciosa sin colusión. Cobertura parcial: no habla de aprobar sistemas de IA ni fija dos personas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "los sistemas de riesgo alto requieren que aprueben dos personas independientes",
       "riesgo_laxo": "Un solo actor aprueba un sistema de alto impacto.",
@@ -196,13 +259,18 @@
       "componente": "Monitoreo y supervisión",
       "fundamento": [
         {
-          "marco": "NIST AI RMF 1.0",
-          "clausula": "función Measure (sin contrastar)",
+          "marco": "NIST AI RMF 1.0 · Measure 2.4",
+          "clausula": "el funcionamiento y el comportamiento del sistema de IA y sus componentes se monitorean cuando está en producción (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Measure 3.1",
+          "clausula": "hay enfoques, personal y documentación para identificar y seguir de forma regular los riesgos existentes, no previstos y emergentes. Cobertura parcial: no da una métrica ni un umbral; PSI 0,2 es una heurística de industria y hipótesis de laboratorio (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
           "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "umbral definido por el dueño según el sistema; 0,2 es una heurística habitual de industria, no un requisito normativo (hipótesis)",
       "riesgo_laxo": "La degradación se detecta tarde.",
@@ -214,8 +282,18 @@
       "componente": "Monitoreo y supervisión",
       "fundamento": [
         {
+          "marco": "NIST AI RMF 1.0 · Map 3.5",
+          "clausula": "los procesos de supervisión humana se definen, evalúan y documentan según las políticas de la función Govern (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Manage 2.4",
+          "clausula": "hay mecanismos y responsabilidades asignadas para reemplazar, desconectar o desactivar los sistemas de IA que muestren un desempeño o unos resultados incoherentes con el uso previsto (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
           "marco": "Reglamento (UE) 2024/1689",
-          "clausula": "supervisión humana (artículo sin contrastar)",
+          "clausula": "supervisión humana (artículo sin contrastar: eur-lex.europa.eu no devolvió contenido legible desde el entorno de redacción el 2026-12-23; la aplicabilidad depende del caso)",
           "enlace": "https://eur-lex.europa.eu/eli/reg/2024/1689/oj"
         }
       ],
@@ -230,9 +308,15 @@
       "nombre": "Datos excluidos del registro de auditoría",
       "valor": "contenido de entrenamiento y datos personales",
       "componente": "Registro de auditoría",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección Data to exclude: por lo general no deberían registrarse directamente los datos personales sensibles ni la información comercialmente sensible, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no nombra el contenido de los conjuntos de entrenamiento; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leída el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "el registro guarda referencias a la evidencia, no los datos",
       "riesgo_laxo": "El registro se vuelve otra copia de datos sensibles.",
@@ -242,13 +326,83 @@
       "nombre": "Retención del registro",
       "valor": "365 días",
       "componente": "Registro de auditoría",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: conservar los registros de auditoría durante un período definido por la organización para apoyar investigaciones posteriores y cumplir los requisitos de conservación. Cobertura parcial: no da un valor; 365 días es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V09",
       "recomendado": "según requisitos aplicables y riesgo (criterio a resolver por el responsable)",
       "riesgo_laxo": "Se pierde la evidencia antes de una auditoría.",
       "riesgo_estricto": "Retener de más amplía la exposición de datos."
+    },
+    {
+      "nombre": "Pruebas de robustez",
+      "valor": "antes del despliegue",
+      "componente": "Datos y desarrollo",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0 · Measure 2.5",
+          "clausula": "se demuestra que el sistema que se va a desplegar es válido y confiable, y se documentan las limitaciones de generalización más allá de las condiciones en que se desarrolló (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST AI RMF 1.0 · Measure 2.6",
+          "clausula": "el sistema se evalúa de forma regular en cuanto a riesgos de seguridad y se demuestra que es seguro. Cobertura parcial: no nombra pruebas de robustez ni fija su alcance (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "la puerta exige pruebas de robustez en el expediente antes de aprobar",
+      "riesgo_laxo": "Un modelo frágil llega a producción y falla ante entradas fuera de lo visto.",
+      "riesgo_estricto": "Exigir un conjunto de pruebas amplio para casos de bajo impacto frena proyectos pequeños."
+    },
+    {
+      "nombre": "Base de uso y minimización de datos personales",
+      "valor": "base registrada y datos mínimos",
+      "componente": "Datos y desarrollo",
+      "fundamento": [
+        {
+          "marco": "NIST AI RMF 1.0 · Measure 2.10",
+          "clausula": "el riesgo de privacidad del sistema de IA, según se identificó en la función Map, se examina y se documenta (contrastada con el texto del AI RMF 1.0 leído el 2026-12-23 en el AI RMF Knowledge Base del NIST (airc.nist.gov))",
+          "enlace": "https://www.nist.gov/itl/ai-risk-management-framework"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-2: determinar y documentar la autoridad que permite el tratamiento de datos personales y restringir el tratamiento a lo autorizado. Cobertura parcial: no habla de datos de entrenamiento ni de minimizar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "si el entrenamiento usa datos personales, el expediente registra la base de uso y demuestra que solo se usan los datos necesarios",
+      "riesgo_laxo": "Datos personales sin base de uso ni minimización entran al entrenamiento.",
+      "riesgo_estricto": "Exigir la base de uso aun para datos anonimizados demora el expediente sin reducir el riesgo."
+    },
+    {
+      "nombre": "Campos del registro de auditoría",
+      "valor": "timestamp, system_id, risk_tier, approver_role, decision, evidence_ref y policy_version",
+      "componente": "Registro de auditoría",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra el nivel de riesgo, la referencia a la evidencia ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada aprobación, despliegue y suspensión lleva los siete campos mínimos",
+      "riesgo_laxo": "No se puede reconstruir quién aprobó qué ni con qué evidencia.",
+      "riesgo_estricto": "Más campos aumentan el volumen y la sensibilidad del registro."
     }
   ]
 }
