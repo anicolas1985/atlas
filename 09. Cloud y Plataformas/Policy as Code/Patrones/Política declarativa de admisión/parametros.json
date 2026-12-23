@@ -12,6 +12,10 @@
         {
           "nombre": "Modo de aplicación en laboratorio",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -31,6 +35,34 @@
         {
           "nombre": "Pruebas de política obligatorias",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aprobación del cambio de la política por otra persona",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Firma verificada del paquete de política",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Canal autenticado con el motor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Objeto evaluado tomado de la solicitud",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Acción si falta el parámetro de la política",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Excepción con alcance, responsable y vencimiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobación de excepciones por otra persona",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -46,6 +78,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Versión de política y regla en cada decisión",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Registro de solo adición",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -58,21 +98,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6: establecer y documentar ajustes de configuración que reflejen el modo más restrictivo coherente con los requisitos operativos, e identificar, documentar y aprobar las desviaciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de modos de auditoría frente a imposición de una política",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades definidas como esenciales y prohibir o restringir las funciones, puertos, protocolos, software o servicios definidos (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de políticas declarativas; el patrón la usa para respaldar que lo prohibido se impida y no solo se anote",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "cada vínculo de la política declara una o más acciones de validación: Deny hace que el fallo deniegue la solicitud, Warn lo informa al cliente como advertencia y Audit lo incluye en el evento de auditoría; Deny y Warn no deben usarse juntos. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe las acciones, no recomienda cuánto tiempo conviene usar Warn o Audit",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "imponer la regla en laboratorio antes de generalizar; modo auditoría solo temporal",
-      "riesgo_laxo": "Una regla en modo auditoría nunca bloquea.",
-      "riesgo_estricto": "Imponer sin ensayar rompe despliegues legítimos."
+      "recomendado": "imponer la regla (acción Deny o equivalente) en laboratorio antes de generalizar; Warn o Audit solo como ensayo previo, sin plazo medido en este patrón",
+      "riesgo_laxo": "Con solo Warn o Audit la regla nunca bloquea: el objeto prohibido se admite y queda anotado.",
+      "riesgo_estricto": "Imponer sin ensayar rompe despliegues legítimos; el ensayo previo con Warn o Audit se compensa con el esfuerzo de leer sus avisos."
     },
     {
       "nombre": "Denegación por defecto para esta regla",
@@ -81,34 +126,54 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-11: Developer Testing and Evaluation",
+          "clausula": "SC-24: fallar a un estado conocido ante las fallas indicadas conservando la información de estado definida (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: la organización define qué fallas y qué estado; no dice que el estado sea denegar. SI-17 (procedimientos a prueba de fallos) no se cita",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "failurePolicy define cómo se tratan las configuraciones erróneas y las expresiones que dan error: Ignore deja pasar la solicitud y Fail la rechaza; el valor por defecto es Fail. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        },
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "la política de autorización de la propia API de OPA se escribe con default allow := false para rechazar por defecto, y una decisión indefinida o distinta de true rechaza la solicitud. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe la autorización de la API de OPA, no el comportamiento de un punto de aplicación cuando OPA no responde",
+          "enlace": "https://www.openpolicyagent.org/docs/security"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "si el motor falla o no hay decisión, esta regla deniega",
-      "riesgo_laxo": "Una caída del motor deja pasar lo prohibido.",
-      "riesgo_estricto": "Una denegación por caída bloquea despliegues legítimos."
+      "recomendado": "si el motor falla, no responde o la expresión da error, esta regla deniega (failurePolicy Fail o equivalente); un cambio a Ignore solo con aprobación y plazo",
+      "riesgo_laxo": "Una caída del motor o un error de la expresión deja pasar lo prohibido.",
+      "riesgo_estricto": "Una denegación por caída bloquea despliegues legítimos mientras el motor no responde; se acota a esta regla y no a toda la admisión."
     },
     {
       "nombre": "Pruebas de política obligatorias",
-      "valor": "requeridas",
+      "valor": "requeridas, con casos que permiten y que deniegan",
       "componente": "Motor de políticas",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar los cambios propuestos con consideración explícita de su impacto en seguridad y privacidad, aprobarlos o rechazarlos, documentarlos y retener sus registros (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). CM-3(2): probar, validar y documentar los cambios antes de finalizarlos. Cobertura parcial: hablan de cambios al sistema, no de pruebas de reglas; aplicarlas a la política es interpretación del patrón",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-11: exigir al desarrollador, en todas las etapas posteriores al diseño, un plan de evaluación continua, pruebas y evidencia de su ejecución, y corregir los fallos encontrados (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona pruebas de reglas de política",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "opa test ejecuta reglas con prefijo test_; un test que da indefinido o un valor distinto de true se reporta FAIL; si se escribe mal un nombre o no se ejecuta ningún test, opa test sigue pasando salvo que se use --fail-on-empty, útil en CI/CD para asegurar que los tests se ejecutan; el reporte de cobertura marca las líneas no evaluadas. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23. Cobertura parcial: el ejemplo de la página prueba un caso permitido y uno denegado, pero la página no exige que toda regla tenga ambos",
+          "enlace": "https://www.openpolicyagent.org/docs/policy-testing"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada regla tiene casos que permiten y que deniegan, y se ejecutan en cada cambio",
-      "riesgo_laxo": "Una regla errónea no se detecta.",
-      "riesgo_estricto": "Mantener casos requiere esfuerzo."
+      "recomendado": "cada regla tiene al menos un caso que permite y uno que deniega, el pipeline las ejecuta en cada cambio y falla si no se ejecuta ninguna prueba",
+      "riesgo_laxo": "Una regla errónea, o una que siempre permite, no se detecta; un conjunto de pruebas vacío pasa en verde.",
+      "riesgo_estricto": "Mantener casos que permiten y que deniegan para cada regla requiere esfuerzo en cada cambio."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,16 +182,246 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: el registro debe permitir establecer qué tipo de evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de quienes o lo que está asociado (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: dice qué contener, no qué excluir",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "el input de una consulta puede contener información sensible (usuarios, contraseñas) que debe quitarse o modificarse antes de subir los registros de decisión; por defecto OPA consulta data.system.log.mask antes de codificar y subir cada evento, y la política devuelve punteros JSON a los campos que borra o modifica. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23. Cobertura parcial: OPA ofrece el mecanismo, no define qué se considera sensible",
+          "enlace": "https://www.openpolicyagent.org/docs/management-decision-logs"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible del objeto",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Aprobación del cambio de la política por otra persona",
+      "valor": "aprobación de otra persona antes de activar",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios configurados bajo control, documentar la decisión y retener el registro (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico asociadas a los cambios del sistema (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dicen que quien propone el cambio no pueda aprobarlo; esa regla es de ingeniería del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "la política de admisión es parte del plano de control del clúster y hay que escribirla y desplegarla con mucho cuidado. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: advierte del riesgo, no define un flujo de aprobación",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el cambio de la política lo aprueba una persona distinta de quien lo propone, antes de activarlo, y el evento nombra a ambas",
+      "riesgo_laxo": "Quien escribe la regla puede relajarla o retirarla sin que nadie más lo vea.",
+      "riesgo_estricto": "Cada cambio espera a un segundo aprobador; una corrección urgente tarda más (el patrón no modela una vía de emergencia)."
+    },
+    {
+      "nombre": "Firma verificada del paquete de política",
+      "valor": "firma obligatoria",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "OPA admite firmar los paquetes de políticas (archivo .signatures.json con los hashes de los ficheros) y, si el paquete está configurado para verificar firmas, solo lo activa si la verificación tiene éxito con una clave configurada fuera de banda; si falla, sigue con el paquete anterior e informa el fallo de activación. Un bloque signing activa la exigencia: con solo una lista de claves, un paquete sin firma se activa igual. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe el mecanismo de OPA; el patrón no es específico de OPA",
+          "enlace": "https://www.openpolicyagent.org/docs/management-bundles"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-14: impedir la instalación de los componentes indicados sin verificar que están firmados digitalmente con un certificado reconocido y aprobado por la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: habla de instalar componentes; tratar un paquete de política como componente es interpretación del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el motor activa un paquete de política solo si su firma verifica con una clave configurada fuera de banda; si no verifica, conserva la versión anterior y alerta",
+      "riesgo_laxo": "Un paquete alterado en el almacén o en tránsito se activa como si fuera la política aprobada.",
+      "riesgo_estricto": "Gestionar las claves de firma y su rotación suma trabajo; una clave perdida impide publicar cambios."
+    },
+    {
+      "nombre": "Versión de política y regla en cada decisión",
+      "valor": "policy_version y rule_id en cada evento",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, su origen, el resultado y la identidad asociada (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona la versión de la política ni la regla que decidió; esos campos son criterio del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "cada evento de decisión incluye un decision_id único, la ruta de la política consultada, la entrada, el resultado, la revisión del paquete que produjo la decisión (bundles.revision) y la marca de tiempo. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://www.openpolicyagent.org/docs/management-decision-logs"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "el evento de auditoría de la API puede llevar anotaciones de la política cuya clave lleva como prefijo el nombre de la política, y el mensaje de rechazo nombra la política y el vínculo que denegó. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada decisión deja un evento con identificador de correlación, versión de la política y regla que decidió, fijados por el motor y no por el solicitante",
+      "riesgo_laxo": "No se puede reconstruir qué política y qué regla decidieron; una investigación depende de la memoria del equipo.",
+      "riesgo_estricto": "Más campos que mantener y proteger; el evento sigue sin credenciales, tokens ni contenido del objeto."
+    },
+    {
+      "nombre": "Canal autenticado con el motor",
+      "valor": "token o TLS de cliente",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "por defecto OPA no autentica ni autoriza; para exponerlo como servicio recomienda TLS, autenticación del cliente (token de portador o certificado de cliente) y una política de autorización que al menos exija una identidad, y enlazar a localhost cuando no deba ser accesible desde fuera de la máquina. cláusula contrastada con la fuente: página leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://www.openpolicyagent.org/docs/security"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida, según defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo autenticar al cliente del motor",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "la política de admisión se evalúa dentro del servidor de la API (declarativa y en proceso, alternativa a los webhooks de validación), por lo que ese caso no cruza una red entre el punto de aplicación y el motor. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el motor solo responde a clientes autenticados y la respuesta llega al punto de aplicación por un canal con TLS; si el motor es interno al punto de aplicación, el parámetro no aplica",
+      "riesgo_laxo": "Cualquiera que alcance el motor consulta las reglas, suplanta al solicitante o responde por el motor.",
+      "riesgo_estricto": "Gestionar certificados o tokens del motor suma trabajo y una rotación fallida lo deja inalcanzable (entonces actúa la denegación por defecto)."
+    },
+    {
+      "nombre": "Objeto evaluado tomado de la solicitud",
+      "valor": "objeto de la solicitud; versión fijada por el motor",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "las expresiones de validación acceden al objeto de la solicitud entrante (variable object, nula en DELETE), al objeto anterior (oldObject), a los atributos de la solicitud y a los parámetros de la política, no a datos que declare quien la envía. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe qué variables hay, no formula la regla de no confiar en datos declarados",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: verificar la validez de las entradas de información indicadas por la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice qué entradas ni contra qué fuente verificarlas",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el motor evalúa el objeto que el punto de aplicación está a punto de admitir, y la versión de la política la fija el motor; los campos que el solicitante declare sobre sí mismo no cambian la decisión",
+      "riesgo_laxo": "Un solicitante declara que el objeto es privado, o pide una versión anterior de la política, y la regla evalúa lo que él dice.",
+      "riesgo_estricto": "El punto de aplicación debe entregar el objeto completo al motor; objetos grandes aumentan la latencia."
+    },
+    {
+      "nombre": "Acción si falta el parámetro de la política",
+      "valor": "deny",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "parameterNotFoundAction es obligatorio en el vínculo: Allow trata la ausencia de parámetros como validación exitosa y Deny aplica la failurePolicy de la política; si se omite, el vínculo puede considerarse inválido o dar un comportamiento inesperado. La variable params es nula si no hay parámetro vinculado, y la página recomienda comprobar que hay uno cuando la política lo necesita. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "si la política necesita un parámetro y no está, la solicitud se deniega; la regla comprueba que el parámetro existe antes de usarlo",
+      "riesgo_laxo": "Un parámetro que falta se interpreta como cumplido y la regla se desactiva sin que nadie lo vea.",
+      "riesgo_estricto": "Una ausencia accidental del parámetro bloquea despliegues legítimos hasta que se restaura."
+    },
+    {
+      "nombre": "Excepción con alcance, responsable y vencimiento",
+      "valor": "máximo 30 días, un recurso o espacio de nombres, con responsable",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: identificar, documentar y aprobar las desviaciones de los ajustes establecidos (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija plazos ni vencimiento; los 30 días son hipótesis de laboratorio",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "el vínculo acota a qué recursos aplica una política mediante selectores de espacio de nombres y de objeto, y las condiciones de coincidencia excluyen solicitudes concretas. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe el alcance de un vínculo, no un proceso de excepciones con responsable ni vencimiento",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "toda excepción nombra un responsable, abarca un recurso o un espacio de nombres y vence; una vencida no se aplica",
+      "riesgo_laxo": "Una excepción sin vencimiento o de alcance amplio se vuelve una exención permanente de la regla.",
+      "riesgo_estricto": "Excepciones cortas obligan a renovarlas con frecuencia y pueden empujar a los equipos a pedir alcances amplios."
+    },
+    {
+      "nombre": "Aprobación de excepciones por otra persona",
+      "valor": "aprobador distinto del solicitante",
+      "componente": "Motor de políticas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las tareas que deben separarse y definir autorizaciones de acceso que sostengan la separación de funciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que quien pide una excepción no pueda aprobarla; es la forma habitual de aplicarlo",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "quien pide una excepción no la aprueba; el evento nombra a solicitante y aprobador",
+      "riesgo_laxo": "Una persona se concede a sí misma la exención de una regla que debía alcanzarla.",
+      "riesgo_estricto": "Un equipo pequeño puede no tener un segundo aprobador disponible y la excepción se retrasa."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Punto de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para actuar sin revelar información explotable, y mostrarlos solo a quienes la organización defina (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de políticas de admisión",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes: Validating Admission Policy",
+          "clausula": "el mensaje de rechazo nombra la política y el vínculo y puede componerse con una expresión de mensaje que incluye valores de los parámetros; el autor de la política decide cuánto detalle devuelve. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: no recomienda un nivel mínimo de detalle",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el origen recibe solo el identificador de correlación, la decisión y un código de motivo; el detalle (regla, valor del parámetro) queda en el registro bajo el mismo identificador",
+      "riesgo_laxo": "El mensaje revela la regla y sus umbrales y ayuda a construir un objeto que la esquive.",
+      "riesgo_estricto": "El equipo que despliega ve menos detalle y debe consultar el registro para corregir."
+    },
+    {
+      "nombre": "Registro de solo adición",
+      "valor": "solo adición",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados, y alertar ante su detección (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: «solo adición» es la forma que elige el patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "los eventos de decisión solo admiten adición; los intentos de editar o borrar se rechazan y dejan su propio evento",
+      "riesgo_laxo": "Quien tiene acceso al registro borra o reescribe la decisión que lo comprometía.",
+      "riesgo_estricto": "Corregir un evento erróneo exige agregar una corrección en lugar de editarlo."
     }
   ]
 }

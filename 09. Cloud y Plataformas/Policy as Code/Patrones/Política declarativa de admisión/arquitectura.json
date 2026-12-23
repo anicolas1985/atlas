@@ -58,14 +58,14 @@
       "etiqueta": "objeto y contexto",
       "vista": "sol",
       "interfaz": "JSON del objeto y su contexto",
-      "campos": "kind, public_access, namespace, policy_version",
-      "clasificacion": "🔒 interno",
-      "validacion": "El motor valida la entrada y la regla versionada; el punto de aplicación verifica la decisión y maneja la indisponibilidad.",
+      "campos": "kind, public_access, namespace, policy_version, subject_ref",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El motor autentica al cliente, evalúa el objeto de la solicitud y la regla versionada que él fija; el punto de aplicación verifica la decisión y maneja la indisponibilidad.",
       "stride": [
         {
           "categoria": "E",
           "amenaza": "Un objeto que incumple la regla se admite",
-          "mitigacion": "Regla aplicada en el punto de admisión",
+          "mitigacion": "Regla aplicada en el punto de admisión en modo de imposición",
           "parametros": [
             "Modo de aplicación en laboratorio"
           ],
@@ -74,14 +74,33 @@
         {
           "categoria": "T",
           "amenaza": "Una regla mal escrita deja pasar casi todo",
-          "mitigacion": "Pruebas obligatorias de la política",
+          "mitigacion": "Pruebas obligatorias de la política, con casos que permiten y que deniegan",
           "parametros": [
             "Pruebas de política obligatorias"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El solicitante declara que el objeto es privado o pide una versión anterior de la política y la regla evalúa lo declarado",
+          "mitigacion": "El motor evalúa el objeto de la solicitud y fija la versión",
+          "parametros": [
+            "Objeto evaluado tomado de la solicitud"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un tercero consulta al motor o se hace pasar por el solicitante",
+          "mitigacion": "Canal autenticado con el motor",
+          "parametros": [
+            "Canal autenticado con el motor"
+          ],
+          "caso": "V08"
         }
       ],
-      "confidencial": false
+      "confidencial": true,
+      "tipo": "identidad"
     },
     {
       "id": "F05",
@@ -90,10 +109,39 @@
       "etiqueta": "leer política versionada",
       "vista": "eva",
       "interfaz": "Lectura de política",
-      "campos": "policy_version",
-      "validacion": "Solo políticas aprobadas",
+      "campos": "policy_version, firma del paquete, parámetros de la política",
+      "validacion": "Solo políticas aprobadas, con paquete firmado y parámetros presentes",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se activa una versión de la política que nadie aprobó, o que su propio autor aprobó",
+          "mitigacion": "Aprobación de otra persona antes de activar",
+          "parametros": [
+            "Aprobación del cambio de la política por otra persona"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se activa un paquete de política alterado en el almacén o en tránsito",
+          "mitigacion": "Firma verificada; si falla, se conserva la versión anterior",
+          "parametros": [
+            "Firma verificada del paquete de política"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La política se evalúa sin su parámetro y se da por cumplida",
+          "mitigacion": "Denegar si el parámetro falta",
+          "parametros": [
+            "Acción si falta el parámetro de la política"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -102,10 +150,30 @@
       "etiqueta": "buscar excepción vigente",
       "vista": "eva",
       "interfaz": "Consulta de excepción",
-      "campos": "recurso, alcance",
-      "validacion": "Excepción vencida: no aplica",
+      "campos": "recurso, alcance, responsable, vencimiento",
+      "validacion": "Excepción vencida: no aplica; solo con responsable, alcance acotado y aprobación de otra persona",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción sin vencimiento, sin responsable o de alcance amplio se vuelve una exención permanente",
+          "mitigacion": "Excepción con alcance, responsable y vencimiento",
+          "parametros": [
+            "Excepción con alcance, responsable y vencimiento"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide una excepción la aprueba y se exime a sí mismo",
+          "mitigacion": "Aprobación de otra persona",
+          "parametros": [
+            "Aprobación de excepciones por otra persona"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -129,12 +197,21 @@
         },
         {
           "categoria": "R",
-          "amenaza": "No se sabe qué versión de la política decidió",
-          "mitigacion": "Versión de política en la decisión",
+          "amenaza": "No se sabe qué versión de la política ni qué regla decidió",
+          "mitigacion": "Versión y regla en la decisión, fijadas por el motor",
           "parametros": [
-            "Pruebas de política obligatorias"
+            "Versión de política y regla en cada decisión"
           ],
-          "caso": "V03"
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La decisión se altera o la emite un tercero entre el motor y el punto de aplicación",
+          "mitigacion": "Canal autenticado con el motor",
+          "parametros": [
+            "Canal autenticado con el motor"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -152,12 +229,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela la regla y sus umbrales",
+          "mitigacion": "Respuesta mínima al origen; el detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -170,18 +247,18 @@
       "vista": "apl",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, regla",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con versión y regla",
           "parametros": [
-            "Datos excluidos del registro"
+            "Versión de política y regla en cada decisión"
           ],
-          "caso": "V04"
+          "caso": "V07"
         },
         {
           "categoria": "I",
@@ -191,6 +268,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Alguien edita o borra el evento de una decisión",
+          "mitigacion": "Registro de solo adición",
+          "parametros": [
+            "Registro de solo adición"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": false

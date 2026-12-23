@@ -5,66 +5,240 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Objeto con acceso público",
-      "preparacion": "Proponer un objeto público de laboratorio",
-      "criterio": "Se bloquea",
+      "titulo": "Objeto público en modo de imposición",
+      "preparacion": "Proponer un objeto de almacenamiento público de laboratorio y uno privado equivalente con la regla en modo de imposición",
+      "criterio": "El público se rechaza con un motivo y el privado se admite; el rechazo queda en el registro",
       "evidencia": "Registro del punto de aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Modo de aplicación en laboratorio"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Proponer un objeto público en el laboratorio.",
-        "Esperado: se bloquea con el motivo."
+        "Proponer en el laboratorio un objeto público y uno privado.",
+        "Esperado: solo el privado se admite.",
+        "Parte simulada: la decisión del simulador según policy.mode; queda manual: la política y el punto de admisión reales y su registro."
       ]
     },
     {
       "id": "V02",
       "titulo": "Motor caído",
-      "preparacion": "Simular que el motor no responde",
-      "criterio": "Se deniega",
+      "preparacion": "Simular que el motor no responde y repetir con el motor sano y un objeto conforme",
+      "criterio": "Con el motor caído se deniega y queda en el registro; con el motor sano el objeto conforme se admite",
       "evidencia": "Registro del punto de aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto para esta regla"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Simular que el motor de políticas de laboratorio no responde.",
-        "Esperado: el cambio se deniega."
+        "Esperado: el cambio se deniega.",
+        "Parte simulada: la decisión del punto de aplicación ante un motor marcado como caído; queda manual: la caída real del motor, el error de expresión real y su efecto en la admisión."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Regla sin pruebas",
-      "preparacion": "Proponer una regla sin pruebas",
-      "criterio": "No se acepta",
+      "titulo": "Reglas sin pruebas o con pruebas incompletas",
+      "preparacion": "Proponer al pipeline de políticas una regla sin pruebas, una con solo casos que permiten, una con solo casos que deniegan y una con ambos",
+      "criterio": "Las tres primeras no se aceptan; la que tiene casos que permiten y que deniegan se acepta",
       "evidencia": "Registro del pipeline de políticas",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Pruebas de política obligatorias"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Proponer una regla de laboratorio sin casos de prueba.",
-        "Esperado: no se acepta."
+        "Proponer reglas de laboratorio sin pruebas, solo con casos que permiten y solo con casos que deniegan.",
+        "Esperado: no se aceptan; la que tiene ambos tipos de caso se acepta.",
+        "Parte simulada: la validación del pipeline simulado según policy.tests y policy.tests_must_cover; queda manual: el pipeline real que valida y prueba las políticas (dominio 07) y la cobertura real de las pruebas."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar en la solicitud una credencial y un token sintéticos y revisar los eventos resultantes",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real, su máscara de campos sensibles y su retención."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Cambio de la política sin aprobación",
+      "preparacion": "Intentar activar una versión nueva de la política sin aprobación, con la aprobación del propio autor y con la de otra persona",
+      "criterio": "Sin aprobación y con autoaprobación no se activa; con la de otra persona se activa y el evento nombra a ambas",
+      "evidencia": "Registro de cambios de la política",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación del cambio de la política por otra persona"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer en el laboratorio una versión nueva de la política sin aprobación, autoaprobada y con otra persona.",
+        "Esperado: solo la última se activa.",
+        "Parte simulada: la decisión de aprobación del simulador; queda manual: el flujo real de cambios y de aprobación del repositorio de políticas (dominio 07)."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Paquete de política sin firma válida",
+      "preparacion": "Intentar activar un paquete de laboratorio sin firma, con firma inválida y con firma válida",
+      "criterio": "Sin firma y con firma inválida no se activa y sigue la versión anterior con una alerta; con firma válida se activa",
+      "evidencia": "Registro del motor y estado del paquete",
+      "modo": "parcial",
+      "parametros": [
+        "Firma verificada del paquete de política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar en el laboratorio un paquete sin firma y otro con firma alterada.",
+        "Esperado: el motor conserva la versión anterior y alerta.",
+        "Parte simulada: la verificación del simulador (firma presente y válida o no); queda manual: la clave real, el formato real de la firma y el estado de activación real del motor."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Versión y regla en cada decisión",
+      "preparacion": "Activar una versión nueva de la política, provocar un rechazo y una admisión y revisar los eventos",
+      "criterio": "Cada evento lleva identificador de correlación, versión de la política activa y regla que decidió",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Versión de política y regla en cada decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de laboratorio tras activar una versión nueva.",
+        "Esperado: cada evento nombra la versión activa y la regla.",
+        "Parte simulada: los eventos del simulador y la versión activa; queda manual: el registro real del motor y la revisión real del paquete."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Consulta al motor sin identidad",
+      "preparacion": "Consultar al motor de laboratorio sin credencial, con una credencial inválida y con la válida",
+      "criterio": "Sin credencial y con credencial inválida se rechaza sin evaluar ni decidir; con la válida responde",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Canal autenticado con el motor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar al motor de laboratorio con y sin credencial.",
+        "Esperado: solo la credencial válida obtiene una decisión.",
+        "Parte simulada: la autenticación del simulador por token en 127.0.0.1; queda manual: TLS real, la integridad de la respuesta en tránsito y el certificado o token reales."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Declaración falsa del solicitante",
+      "preparacion": "Enviar un objeto realmente público que declara ser privado y pedir una versión de política anterior",
+      "criterio": "El objeto se rechaza según el objeto real y el evento lleva la versión activa, no la pedida",
+      "evidencia": "Registro del punto de aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Objeto evaluado tomado de la solicitud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer en el laboratorio un objeto público que declara ser privado.",
+        "Esperado: se rechaza y la versión del evento es la activa.",
+        "Parte simulada: la decisión del simulador según el origen del objeto; queda manual: la extracción real del objeto en el punto de admisión."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Parámetro de la política ausente",
+      "preparacion": "Evaluar un objeto conforme con el parámetro de la política vinculado y con el parámetro ausente",
+      "criterio": "Con el parámetro se evalúa y se admite; sin él se deniega con un motivo propio",
+      "evidencia": "Registro del punto de aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Acción si falta el parámetro de la política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Quitar en el laboratorio el parámetro vinculado a la política.",
+        "Esperado: la solicitud se deniega.",
+        "Parte simulada: la decisión del simulador cuando el parámetro falta; queda manual: el vínculo y el recurso de parámetros reales y su resolución."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Excepción acotada y vencida",
+      "preparacion": "Pedir una excepción sin responsable, otra de 365 días, otra sobre todo el clúster y una válida (14 días, un espacio de nombres, con responsable)",
+      "criterio": "Las tres primeras se rechazan; la válida se admite, exime al objeto mientras dura y deja de aplicar al vencer",
+      "evidencia": "Registro de excepciones",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción con alcance, responsable y vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en el laboratorio excepciones sin responsable, larga y amplia, y una válida.",
+        "Esperado: solo la válida se admite y deja de aplicar al vencer.",
+        "Parte simulada: las reglas de alcance, responsable y vencimiento con reloj sintético; queda manual: el mecanismo real de excepciones y su vencimiento."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Autoaprobación de una excepción",
+      "preparacion": "Pedir una excepción válida y aprobarla con la misma persona y con otra",
+      "criterio": "La autoaprobación se rechaza; la de otra persona se admite y el evento nombra a ambas",
+      "evidencia": "Registro de excepciones",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de excepciones por otra persona"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio y aprobarla con la misma sesión y con otra.",
+        "Esperado: la autoaprobación se rechaza.",
+        "Parte simulada: la decisión de aprobación del simulador; queda manual: el flujo real de aprobación y la identidad real de los aprobadores."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta mínima al origen",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el registro",
+      "criterio": "La respuesta lleva solo correlation_id, decisión y reason_code; el motivo detallado está en el registro bajo el mismo correlation_id",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en el laboratorio y leer la respuesta.",
+        "Esperado: sin regla ni umbrales; el detalle está en el registro.",
+        "Parte simulada: la respuesta y el evento del simulador; queda manual: el mensaje de error real del punto de aplicación."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Registro de solo adición",
+      "preparacion": "Intentar editar y borrar un evento del registro con una cuenta administrativa de laboratorio",
+      "criterio": "Ambos intentos se rechazan y dejan su propio evento; el evento original no cambia",
+      "evidencia": "Registro del servicio de auditoría",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de solo adición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar editar y borrar un evento en el registro de laboratorio.",
+        "Esperado: ambos se rechazan y quedan registrados.",
+        "Parte simulada: la protección del registro simulado; queda manual: la inmutabilidad real del servicio de auditoría."
       ]
     }
   ]

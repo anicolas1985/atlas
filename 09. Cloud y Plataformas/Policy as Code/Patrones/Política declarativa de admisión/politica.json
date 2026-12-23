@@ -12,7 +12,7 @@
       "ruta": "policy.default",
       "operador": "eq",
       "valor": "deny-for-this-rule",
-      "fuente": "SA-11"
+      "fuente": "SC-24"
     },
     {
       "descripcion": "Pruebas de política obligatorias",
@@ -22,19 +22,134 @@
       "fuente": "CM-3"
     },
     {
+      "descripcion": "Las pruebas cubren casos que permiten y que deniegan",
+      "ruta": "policy.tests_must_cover",
+      "operador": "contiene_todos",
+      "valor": [
+        "allow",
+        "deny"
+      ],
+      "fuente": "CM-3"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Aprobación del cambio de la política por otra persona",
+      "ruta": "policy.change.approval",
+      "operador": "es_verdadero",
+      "valor": true,
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El aprobador del cambio de la política es otra persona",
+      "ruta": "policy.change.approver_must_differ",
+      "operador": "es_verdadero",
+      "valor": true,
+      "fuente": "CM-5"
+    },
+    {
+      "descripcion": "Firma verificada del paquete de política",
+      "ruta": "policy.bundle.signature",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "El evento lleva la versión de la política",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "policy_version",
+        "rule_id",
+        "correlation_id"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Canal autenticado con el motor",
+      "ruta": "engine.auth",
+      "operador": "en",
+      "valor": [
+        "token",
+        "tls"
+      ]
+    },
+    {
+      "descripcion": "El objeto evaluado sale de la solicitud",
+      "ruta": "policy.input_source",
+      "operador": "eq",
+      "valor": "admission-request",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "La versión de la política la fija el motor",
+      "ruta": "policy.version_source",
+      "operador": "eq",
+      "valor": "engine"
+    },
+    {
+      "descripcion": "Acción si falta el parámetro de la política",
+      "ruta": "policy.missing_parameter",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Vencimiento máximo de una excepción (días)",
+      "ruta": "exceptions.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ],
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "La excepción exige responsable",
+      "ruta": "exceptions.owner_required",
+      "operador": "es_verdadero",
+      "valor": true,
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "La excepción se limita a un recurso o espacio de nombres",
+      "ruta": "exceptions.scope_limit",
+      "operador": "eq",
+      "valor": "single-resource-or-namespace",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Aprobación de excepciones por otra persona",
+      "ruta": "exceptions.approver_must_differ",
+      "operador": "es_verdadero",
+      "valor": true,
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Registro de solo adición",
+      "ruta": "audit.protection",
+      "operador": "eq",
+      "valor": "append-only",
+      "fuente": "AU-9"
     }
   ]
 }
