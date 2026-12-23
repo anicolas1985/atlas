@@ -22,12 +22,103 @@
       "fuente": "CA-5"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Vencimiento máximo de la excepción heredada (valor de laboratorio)",
+      "ruta": "tls.legacy_exception_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ],
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Nombre contra el nombre esperado",
+      "ruta": "tls.name_check",
+      "operador": "eq",
+      "valor": "expected-name",
+      "fuente": "RFC 9525"
+    },
+    {
+      "descripcion": "Señal de degradación respetada",
+      "ruta": "tls.downgrade_signal",
+      "operador": "eq",
+      "valor": "abort",
+      "fuente": "RFC 8446"
+    },
+    {
+      "descripcion": "Sin retroceso a texto claro",
+      "ruta": "tls.plaintext_fallback",
+      "operador": "eq",
+      "valor": "forbidden",
+      "fuente": "RFC 9325"
+    },
+    {
+      "descripcion": "Nombre de servidor no reconocido",
+      "ruta": "tls.unrecognized_name",
+      "operador": "eq",
+      "valor": "abort",
+      "fuente": "RFC 9325"
+    },
+    {
+      "descripcion": "Comodines acotados",
+      "ruta": "tls.wildcard",
+      "operador": "eq",
+      "valor": "leftmost-single-label",
+      "fuente": "RFC 9525"
+    },
+    {
+      "descripcion": "Comprobación de revocación",
+      "ruta": "tls.revocation_check",
+      "operador": "eq",
+      "valor": "hard-fail",
+      "fuente": "SP 800-52r2"
+    },
+    {
+      "descripcion": "Almacén de confianza acotado",
+      "ruta": "tls.trust_anchors",
+      "operador": "subconjunto",
+      "valor": [
+        "lab-root-ca",
+        "lab-intermediate-ca"
+      ],
+      "fuente": "SC-17"
+    },
+    {
+      "descripcion": "Prueba de posesión de la clave",
+      "ruta": "tls.server_key_proof",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RFC 8446"
+    },
+    {
+      "descripcion": "0-RTT desactivado",
+      "ruta": "tls.early_data",
+      "operador": "eq",
+      "valor": "disabled",
+      "fuente": "SP 800-52r2"
+    },
+    {
+      "descripcion": "Claves de sesión fuera del registro",
+      "ruta": "tls.session_key_logging",
+      "operador": "eq",
+      "valor": "disabled",
+      "fuente": "SC-12"
+    },
+    {
+      "descripcion": "Error de conexión genérico",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "generic",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de la sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
+        "tokens",
+        "session_contents"
       ]
     },
     {
@@ -35,6 +126,28 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro no guarda tokens",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "tokens"
+    },
+    {
+      "descripcion": "Campos del evento TLS",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "tls_version",
+        "server_name"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

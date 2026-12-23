@@ -60,6 +60,28 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Gobierno de excepciones",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADMN",
+          "nombre": "🧑‍💼 Responsable de excepciones<br/>aprueba y vence"
+        }
+      ]
+    },
+    {
+      "id": "REV",
+      "nombre": "Servicio de revocación",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "REVN",
+          "nombre": "📡 OCSP o CRL<br/>estado del certificado"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -70,19 +92,10 @@
       "etiqueta": "handshake TLS",
       "vista": "hel",
       "interfaz": "TLS 1.3",
-      "campos": "server_name, supported_versions, key_share",
+      "campos": "server_name, supported_versions, key_share, early_data",
       "clasificacion": "🔒 interno",
-      "validacion": "El cliente valida cadena, nombre, vigencia y política de confianza; el servidor demuestra posesión de la clave.",
+      "validacion": "El cliente fija la versión, aborta ante la señal de degradación, no cae a texto claro, valida cadena y nombre del certificado y exige la prueba de posesión; el servidor aborta ante un nombre que no sirve y rechaza los datos tempranos.",
       "stride": [
-        {
-          "categoria": "S",
-          "amenaza": "Un impostor presenta un certificado de otro nombre",
-          "mitigacion": "Validar el nombre del certificado",
-          "parametros": [
-            "Verificación del par obligatoria"
-          ],
-          "caso": "V02"
-        },
         {
           "categoria": "T",
           "amenaza": "Degradación a una versión antigua",
@@ -91,6 +104,60 @@
             "Versión preferida TLS 1.3"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un atacante activo fuerza TLS 1.2 aunque ambos extremos hablan TLS 1.3",
+          "mitigacion": "El cliente aborta ante la señal de degradación",
+          "parametros": [
+            "Señal de degradación respetada"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un atacante quita la actualización a TLS y la conversación sigue en texto claro",
+          "mitigacion": "Sin retroceso a texto claro",
+          "parametros": [
+            "Sin retroceso a texto claro"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un atacante repite los datos tempranos de una conexión reanudada",
+          "mitigacion": "El servidor no acepta 0-RTT",
+          "parametros": [
+            "0-RTT desactivado"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un servicio ajeno responde con su certificado por defecto a un nombre que no sirve",
+          "mitigacion": "El servidor aborta con unrecognized_name",
+          "parametros": [
+            "Nombre de servidor no reconocido"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un impostor presenta un certificado de otro nombre",
+          "mitigacion": "Validar el nombre del certificado contra el nombre esperado",
+          "parametros": [
+            "Nombre del certificado contra el nombre esperado"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un certificado comodín avala un servidor de otro nivel del dominio",
+          "mitigacion": "Comodines de una sola etiqueta",
+          "parametros": [
+            "Comodines acotados"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": false
@@ -102,9 +169,20 @@
       "etiqueta": "presentar certificado y cadena",
       "vista": "val",
       "interfaz": "Certificado",
-      "campos": "cadena, SAN, validez",
+      "campos": "cadena, SAN, validez, prueba de posesión",
       "clasificacion": "🔒 interno",
-      "validacion": "Se rechaza un certificado vencido o de otra CA",
+      "validacion": "El servidor presenta la cadena y demuestra la posesión de la clave; se rechaza un certificado vencido o de otra CA.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien presenta el certificado público de otro servidor sin tener su clave",
+          "mitigacion": "Exigir la prueba de posesión de la clave",
+          "parametros": [
+            "Prueba de posesión de la clave del servidor"
+          ],
+          "caso": "V12"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -116,7 +194,50 @@
       "interfaz": "Comprobación de confianza",
       "campos": "CA raíz, revocación",
       "clasificacion": "🔒 interno",
-      "validacion": "Solo CA del almacén permitido",
+      "validacion": "Solo las CA del almacén son de confianza y se comprueba la revocación de cada certificado de la cadena.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "El cliente acepta cualquier certificado porque la verificación está desactivada",
+          "mitigacion": "La verificación del par es obligatoria",
+          "parametros": [
+            "Verificación del par obligatoria"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una CA que no debería ser de confianza emite un certificado que el cliente acepta",
+          "mitigacion": "Almacén de confianza acotado a las CA aprobadas",
+          "parametros": [
+            "Almacén de confianza acotado"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "REVN",
+      "etiqueta": "consultar la revocación",
+      "vista": "val",
+      "interfaz": "OCSP o CRL",
+      "campos": "número de serie, estado, firma del respondedor",
+      "clasificacion": "🔒 interno",
+      "validacion": "El cliente comprueba el estado de cada certificado de la cadena; un estado revocado o desconocido se rechaza.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un certificado robado y revocado se sigue aceptando porque la consulta falla o se bloquea",
+          "mitigacion": "Comprobar la revocación y fallar cerrado",
+          "parametros": [
+            "Comprobación de revocación"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -126,10 +247,11 @@
       "etiqueta": "comparar nombre con SAN",
       "vista": "val",
       "interfaz": "Comprobación de nombre",
-      "campos": "host, SAN",
+      "campos": "host esperado, SAN",
       "clasificacion": "🔒 interno",
-      "validacion": "Si el nombre no coincide se rechaza",
-      "confidencial": false
+      "validacion": "Si el nombre no coincide se rechaza.",
+      "confidencial": false,
+      "sin_stride": "La comparación ocurre dentro del cliente, en la misma zona que el handshake, y no recibe datos de otro límite de confianza: el certificado que llega del servidor se analiza en F01 (nombre y comodines, V05 y V09). Riesgo residual: un error de la biblioteca TLS en la comparación (mayúsculas, comodines, Common Name) no tiene fila propia; lo cubren V05 y V09 con un cliente simulado y queda manual probar la biblioteca real."
     },
     {
       "id": "F02",
@@ -147,18 +269,9 @@
           "amenaza": "Las claves de sesión quedan en los registros",
           "mitigacion": "No registrar claves de sesión",
           "parametros": [
-            "Excepciones heredadas explícitas"
+            "Claves de sesión fuera del registro"
           ],
-          "caso": "V03"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Una excepción heredada se vuelve permanente",
-          "mitigacion": "Excepción con vencimiento",
-          "parametros": [
-            "Excepciones heredadas explícitas"
-          ],
-          "caso": "V03"
+          "caso": "V14"
         }
       ],
       "confidencial": true
@@ -168,7 +281,7 @@
       "de": "B",
       "a": "A",
       "etiqueta": "resultado",
-      "vista": "val",
+      "vista": "dat",
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
@@ -179,9 +292,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Error de conexión genérico"
           ],
-          "caso": "V04"
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -192,29 +305,70 @@
       "a": "L",
       "etiqueta": "decisión y correlación",
       "vista": "dat",
-      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, tls_version, server_name",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento TLS"
           ],
-          "caso": "V04"
+          "caso": "V16"
         },
         {
           "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "amenaza": "El registro guarda credenciales, tokens o contenido de la sesión",
+          "mitigacion": "Excluir credenciales, tokens y contenido de la sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "ADMN",
+      "a": "C",
+      "etiqueta": "registro de una excepción heredada",
+      "vista": "exc",
+      "tipo": "identidad",
+      "interfaz": "Registro de excepciones por la consola de gobierno",
+      "campos": "responsable, motivo, fecha límite, sistema",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una excepción exige responsable, motivo y una fecha límite que no pase del máximo; cada alta o renovación deja un evento.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción heredada se vuelve permanente",
+          "mitigacion": "Excepción con responsable, motivo y vencimiento",
+          "parametros": [
+            "Excepciones heredadas explícitas"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se concede una excepción con un plazo tan largo que equivale a una permanente",
+          "mitigacion": "Plazo máximo de la excepción",
+          "parametros": [
+            "Vencimiento máximo de la excepción heredada"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una excepción se concede sin que quede quién la aprobó",
+          "mitigacion": "Evento con la referencia del sujeto",
+          "parametros": [
+            "Campos del evento TLS"
+          ],
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -235,6 +389,11 @@
       "id": "dat",
       "titulo": "3. Se protege el canal",
       "texto": "Con las claves derivadas, los datos viajan cifrados y autenticados."
+    },
+    {
+      "id": "exc",
+      "titulo": "4. Se gobiernan las excepciones",
+      "texto": "Una versión antigua solo se admite con una excepción registrada, con responsable, motivo y fecha límite."
     }
   ]
 }

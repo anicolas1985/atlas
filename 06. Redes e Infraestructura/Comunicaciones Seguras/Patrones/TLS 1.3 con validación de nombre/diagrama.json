@@ -1,50 +1,109 @@
 {
   "historia": {
     "problema": "Un servicio interno se conecta a otro con TLS pero configurado con «no verificar certificado» porque «daba error en pruebas». Un atacante en la red presenta un certificado cualquiera y el servicio le entrega las credenciales: el cifrado protegía contra espías, pero no contra un impostor.",
-    "idea": "El cliente exige TLS 1.3 y valida la cadena, el nombre y la vigencia contra un conjunto de confianza definido; el servidor prueba posesión de la clave. Las versiones antiguas solo se admiten como excepción explícita y con vencimiento."
+    "idea": "El cliente exige TLS 1.3 y valida la cadena, la revocación, el nombre y la vigencia contra un almacén de confianza acotado; el servidor prueba posesión de la clave. Las versiones antiguas solo se admiten como excepción explícita, con responsable y con vencimiento, y nunca ante una señal de degradación."
   },
   "etapas": [
     {
       "nombre": "1 · Negociar",
-      "pregunta": "¿Qué versión?",
-      "si_falla": "degradación.",
+      "pregunta": "¿Qué versión y con qué señales?",
+      "si_falla": "degradación, texto claro o datos tempranos repetidos.",
       "controles": [
         {
           "nombre": "Versión preferida TLS 1.3",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Señal de degradación respetada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin retroceso a texto claro",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "0-RTT desactivado",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Nombre de servidor no reconocido",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "2 · Verificar al servidor",
       "pregunta": "¿Es quien dice ser?",
-      "si_falla": "impostores.",
+      "si_falla": "impostores o certificados de otro nombre.",
       "controles": [
         {
           "nombre": "Verificación del par obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Nombre del certificado contra el nombre esperado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Comodines acotados",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Prueba de posesión de la clave del servidor",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "nombre": "3 · Excepciones",
+      "nombre": "3 · Confiar en la cadena",
+      "pregunta": "¿Quién avala el certificado?",
+      "si_falla": "CA no previstas o certificados revocados.",
+      "controles": [
+        {
+          "nombre": "Almacén de confianza acotado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Comprobación de revocación",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Excepciones",
       "pregunta": "¿Hay heredados?",
       "si_falla": "excepciones permanentes.",
       "controles": [
         {
           "nombre": "Excepciones heredadas explícitas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Vencimiento máximo de la excepción heredada",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué se conectó?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "5 · Registrar y responder",
+      "pregunta": "¿Qué se conectó y qué se dice?",
+      "si_falla": "sin trazabilidad, secretos en el registro o errores que enseñan al atacante.",
       "controles": [
+        {
+          "nombre": "Campos del evento TLS",
+          "enlace": "Validacion.md#v16"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Claves de sesión fuera del registro",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Error de conexión genérico",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -55,15 +114,23 @@
       "items": [
         {
           "nombre": "Un impostor presenta un certificado de otro nombre",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "Degradación a una versión antigua",
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Un atacante fuerza TLS 1.2 con una excepción vigente",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Un certificado robado y revocado se sigue aceptando",
+          "enlace": "Validacion.md#v10"
+        },
+        {
           "nombre": "Las claves de sesión quedan en los registros",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v14"
         },
         {
           "nombre": "Una excepción heredada se vuelve permanente",
@@ -72,7 +139,7 @@
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; RFC y SP 800-52r2 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-8",
@@ -87,7 +154,39 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-52 Rev.2 · versiones, validación de la ruta, almacén de confianza (3.1, 4.5.1, 4.5.2, 3.6)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 8446 (TLS 1.3), RFC 9325 (recomendaciones) y RFC 9525 (identidad del servicio)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

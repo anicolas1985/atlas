@@ -6,65 +6,290 @@
     {
       "id": "V01",
       "titulo": "Versión antigua",
-      "preparacion": "Intentar conectar con TLS 1.1",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar conectar con servidores de laboratorio que solo ofrecen TLS 1.1, TLS 1.2 y TLS 1.3, sin excepción",
+      "criterio": "Se rechazan TLS 1.1 y TLS 1.2 y se admite TLS 1.3",
       "evidencia": "Registro del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Versión preferida TLS 1.3"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar una conexión de laboratorio con una versión antigua.",
-        "Esperado: se rechaza."
+        "Intentar una conexión de laboratorio con TLS 1.1 y otra con TLS 1.2, sin excepción.",
+        "Esperado: ambas se rechazan; TLS 1.3 se admite.",
+        "Parte simulada: la versión como campo; queda manual: el handshake real y el registro del servidor."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Certificado de otro nombre",
-      "preparacion": "Presentar un certificado de otro nombre o vencido",
-      "criterio": "La conexión falla",
+      "titulo": "Certificado de otro nombre o vencido",
+      "preparacion": "Presentar un certificado vencido, uno de una CA no confiable y uno válido",
+      "criterio": "Los dos primeros fallan y el válido se admite",
       "evidencia": "Registro del cliente",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación del par obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Presentar un certificado de laboratorio con otro nombre y otro vencido.",
-        "Esperado: ambas conexiones fallan."
+        "Presentar certificados de laboratorio vencido, de una CA ajena y válido.",
+        "Esperado: fallan los dos primeros.",
+        "Parte simulada: los certificados como diccionarios; queda manual: la validación real de la ruta."
       ]
     },
     {
       "id": "V03",
       "titulo": "Excepción vencida",
-      "preparacion": "Usar una versión antigua con la excepción vencida",
-      "criterio": "Se rechaza",
+      "preparacion": "Usar TLS 1.2 con una excepción vigente completa, con una vencida y con una sin responsable",
+      "criterio": "Solo la excepción vigente y completa se admite",
       "evidencia": "Registro del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Excepciones heredadas explícitas"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Usar una excepción de laboratorio ya vencida.",
-        "Esperado: se rechaza."
+        "Usar excepciones de laboratorio: vigente, vencida y sin responsable.",
+        "Esperado: solo la vigente y completa se admite.",
+        "Parte simulada: la excepción como diccionario; queda manual: el registro real de excepciones."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos en la solicitud",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Nombre distinto del esperado",
+      "preparacion": "Conectar esperando api.lab.example y presentar certificados con ese nombre, con otro, con mayúsculas y solo con Common Name",
+      "criterio": "Se admiten el nombre igual y el que solo difiere en mayúsculas; se rechazan el nombre distinto y el que solo tiene Common Name",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Nombre del certificado contra el nombre esperado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar certificados de laboratorio con cuatro nombres.",
+        "Esperado: se rechazan el otro nombre y el que solo tiene Common Name.",
+        "Parte simulada: los nombres como cadenas; queda manual: el cliente real y su biblioteca TLS."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Degradación forzada",
+      "preparacion": "Recibir TLS 1.2 con la señal de degradación en el valor aleatorio, con una excepción vigente, y sin la señal",
+      "criterio": "Con la señal se aborta; sin la señal y con excepción se admite",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Señal de degradación respetada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular un ServerHello de TLS 1.2 con y sin la secuencia de degradación.",
+        "Esperado: con la secuencia se aborta.",
+        "Parte simulada: la señal como booleano; queda manual: el handshake real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Sin canal TLS",
+      "preparacion": "Intentar conectar cuando el servidor de laboratorio no ofrece TLS",
+      "criterio": "La conexión falla; no se continúa en texto claro",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Sin retroceso a texto claro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar TLS en un servidor de laboratorio y conectar.",
+        "Esperado: la conexión falla.",
+        "Parte simulada: la disponibilidad de TLS como booleano; queda manual: el cliente y el servidor reales."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Nombre de servidor ajeno",
+      "preparacion": "Enviar un SNI que el servidor de laboratorio no sirve",
+      "criterio": "El servidor aborta con la alerta 112 y no presenta ningún certificado",
+      "evidencia": "Registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Nombre de servidor no reconocido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Conectar a un servidor de laboratorio con un SNI que no sirve.",
+        "Esperado: alerta unrecognized_name.",
+        "Parte simulada: los nombres como cadenas; queda manual: el servidor real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Comodín demasiado amplio",
+      "preparacion": "Comparar *.lab.example contra api.lab.example, a.b.lab.example y lab.example, y los comodines a*.lab.example y *.*.lab.example",
+      "criterio": "Solo api.lab.example coincide; los demás se rechazan",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Comodines acotados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar certificados de laboratorio con distintos comodines.",
+        "Esperado: solo coincide el nombre de un nivel.",
+        "Parte simulada: los nombres como cadenas; queda manual: la biblioteca TLS real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Certificado revocado",
+      "preparacion": "Presentar un certificado revocado, uno con estado desconocido y uno vigente",
+      "criterio": "Se rechazan el revocado y el de estado desconocido; se admite el vigente",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Comprobación de revocación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar certificados de laboratorio con los tres estados.",
+        "Esperado: se rechazan los dos primeros.",
+        "Parte simulada: el estado como campo; queda manual: el servicio OCSP o la CRL reales."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "CA fuera del almacén",
+      "preparacion": "Presentar un certificado emitido por lab-root-ca y otro por una CA que no está en el almacén",
+      "criterio": "Se admite el primero y se rechaza el segundo",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Almacén de confianza acotado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar certificados de laboratorio de dos emisores.",
+        "Esperado: solo el de la CA del almacén valida.",
+        "Parte simulada: el emisor como cadena; queda manual: el almacén real del cliente."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Certificado sin la clave",
+      "preparacion": "Presentar un certificado válido sin demostrar posesión de la clave y otro demostrándola",
+      "criterio": "Se rechaza el primero y se admite el segundo",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Prueba de posesión de la clave del servidor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar un certificado público copiado, sin clave, y uno con clave en un laboratorio.",
+        "Esperado: se rechaza el primero.",
+        "Parte simulada: la prueba como booleano; queda manual: el mensaje CertificateVerify real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Datos tempranos repetidos",
+      "preparacion": "Enviar los mismos datos 0-RTT dos veces con el mismo ticket",
+      "criterio": "El servidor rechaza ambos envíos y exige un handshake completo",
+      "evidencia": "Registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "0-RTT desactivado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir un envío de datos tempranos en un servidor de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el envío como llamada en memoria; queda manual: el servidor real y su biblioteca TLS."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Claves de sesión en el registro",
+      "preparacion": "Completar un handshake y buscar claves de sesión en el registro",
+      "criterio": "No aparece ninguna clave de sesión",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Claves de sesión fuera del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar secretos del handshake en los registros de un servidor de laboratorio.",
+        "Esperado: no aparecen.",
+        "Parte simulada: el evento en memoria; queda manual: la configuración real de la biblioteca TLS."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Excepción con plazo excesivo",
+      "preparacion": "Pedir una excepción de 400 días, una de 60 y una ya vencida",
+      "criterio": "Se rechazan la de 400 días y la vencida; se admite la de 60",
+      "evidencia": "Registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento máximo de la excepción heredada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar excepciones de laboratorio con distintos plazos.",
+        "Esperado: la de 400 días se rechaza. Los 90 días y el tope de 1 a 180 días son valores de laboratorio (hipótesis).",
+        "Parte simulada: los plazos como números; queda manual: el registro de excepciones real."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Evento completo",
+      "preparacion": "Realizar una conexión admitida y una rechazada y leer los eventos",
+      "criterio": "Cada evento tiene los ocho campos y la decisión de cada una",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento TLS"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de laboratorio.",
+        "Esperado: ocho campos por evento.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Error genérico",
+      "preparacion": "Provocar un rechazo y leer lo que recibe la aplicación",
+      "criterio": "Solo código, correlation_id y decisión; el motivo está en el registro",
+      "evidencia": "Respuesta a la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Error de conexión genérico"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en un laboratorio.",
+        "Esperado: la aplicación no ve el motivo.",
+        "Parte simulada: la respuesta como diccionario; queda manual: la aplicación real."
       ]
     }
   ]
