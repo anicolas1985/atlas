@@ -1,50 +1,108 @@
 {
   "historia": {
     "problema": "Un champion detecta una falla en el flujo de pago y, por presión de la fecha de entrega, la marca como aceptada en el ticket. Nadie con autoridad lo vio. Tras el lanzamiento, la falla se explota.",
-    "idea": "El champion valida evidencia y alcance y escala por un ticket autenticado a la arquitectura de seguridad y al dueño del riesgo. Ellos definen el tratamiento y la aceptación recae en la autoridad delegada. El backlog exige responsable y criterio de cierre, y se cierra solo con un nuevo test."
+    "idea": "El champion, autenticado, valida la evidencia y escala por un ticket con evidencia redactada a la arquitectura de seguridad y al dueño del riesgo. La arquitectura fija la severidad y responde dentro de un plazo; la aceptación recae en la autoridad delegada, con motivo y vencimiento. El backlog exige responsable, plazo y un criterio de cierre fijado antes de corregir, y se cierra solo con el resultado de un retest ejecutado por otra persona."
   },
   "etapas": [
     {
       "nombre": "1 · Validar",
-      "pregunta": "¿Hay evidencia?",
-      "si_falla": "falsos hallazgos.",
+      "pregunta": "¿Quién abre el ticket y con qué evidencia?",
+      "si_falla": "ticket ajeno o con secretos.",
       "controles": [
         {
-          "nombre": "Ruta de escalamiento",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Ticket autenticado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Evidencia sin secretos ni datos reales",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
       "nombre": "2 · Escalar",
-      "pregunta": "¿A quién?",
-      "si_falla": "hallazgos ignorados.",
+      "pregunta": "¿Llega a quien decide y a tiempo?",
+      "si_falla": "hallazgo enterrado o rebajado.",
       "controles": [
         {
           "nombre": "Ruta de escalamiento",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Severidad fijada por la arquitectura de seguridad",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Plazo de respuesta a la escalación",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "3 · Decidir",
-      "pregunta": "¿Quién acepta?",
-      "si_falla": "aceptaciones sin autoridad.",
+      "pregunta": "¿Quién acepta, por qué y hasta cuándo?",
+      "si_falla": "riesgo aceptado sin autoridad ni fin.",
       "controles": [
         {
           "nombre": "Aceptación por autoridad delegada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Aceptación con motivo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Vencimiento de la aceptación",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "nombre": "4 · Cerrar",
-      "pregunta": "¿Se probó?",
-      "si_falla": "cierres falsos.",
+      "nombre": "4 · Corregir",
+      "pregunta": "¿Quién corrige y contra qué criterio?",
+      "si_falla": "hallazgo sin dueño o con criterio movible.",
       "controles": [
+        {
+          "nombre": "Responsable y plazo del hallazgo",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Criterio de cierre fijado antes de corregir",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Verificar",
+      "pregunta": "¿Quién prueba y qué demuestra?",
+      "si_falla": "cierre sin verificar.",
+      "controles": [
+        {
+          "nombre": "Retest independiente",
+          "enlace": "Validacion.md#v13"
+        },
         {
           "nombre": "Cierre con nueva prueba",
           "enlace": "Validacion.md#v03"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Registrar",
+      "pregunta": "¿Qué se decidió y qué se devuelve?",
+      "si_falla": "sin evidencia o con secretos.",
+      "controles": [
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -58,30 +116,38 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Un hallazgo queda sin registro",
-          "enlace": "Validacion.md#v01"
-        },
-        {
-          "nombre": "La aceptación se hace en el equipo de producto",
+          "nombre": "La aceptación la concede la célula de producto o el champion",
           "enlace": "Validacion.md#v02"
         },
         {
           "nombre": "Se cierra sin verificar",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La evidencia del hallazgo lleva secretos o datos reales",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La célula rebaja la severidad para llegar a la fecha",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una aceptación sin vencimiento concede un permiso permanente",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El criterio de cierre se cambia después de corregir",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Quien corrigió ejecuta el retest y lo da por bueno",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; OWASP Security Champions Guide con el texto de su repositorio)",
       "items": [
-        {
-          "nombre": "NIST SP 800-53 Rev.5 · PM-15",
-          "enlace": "README.md#estándares-y-fundamentos-técnicos"
-        },
-        {
-          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
-          "enlace": "README.md#estándares-y-fundamentos-técnicos"
-        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · RA-7",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -91,7 +157,43 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OWASP Security Champions Guide · Trust your champions",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
