@@ -165,6 +165,8 @@ class Estado:
         sol, apr = b["solicitante"], b.get("aprobador")
         if self.h["exception_reason"] == "required" and not b.get("motivo"):
             return self._rechazo(422, sol, "sin_motivo", "la excepción no tiene motivo", operacion="excepcion", objeto=b["control"])
+        if self.h["exception_approver_must_differ"] and not apr:
+            return self._rechazo(409, sol, "sin_aprobador", "la excepción no tiene aprobador", operacion="excepcion", objeto=b["control"])
         if self.h["exception_approver_must_differ"] and apr == sol:
             return self._rechazo(403, sol, "autoaprobacion", "el aprobador es el solicitante", operacion="excepcion", objeto=b["control"], aprobador=apr)
         if not b.get("dias") or b["dias"] > self.h["exception_max_days"]:
@@ -312,8 +314,9 @@ def crit_v08(cfg):
     try:
         sin_motivo = codigo(s, "excepcion", control="ssh_root_login", solicitante="ana", aprobador="luis", dias=30)
         propia = codigo(s, "excepcion", control="ssh_root_login", solicitante="ana", aprobador="ana", motivo="m", dias=30)
+        sin_aprobador = codigo(s, "excepcion", control="ssh_root_login", solicitante="ana", motivo="m", dias=30)
         completa = codigo(s, "excepcion", control="ssh_root_login", solicitante="ana", aprobador="luis", motivo="m", dias=30)
-        return (sin_motivo, propia, completa) == (422, 403, 200)
+        return (sin_motivo, propia, sin_aprobador, completa) == (422, 403, 409, 200)
     finally:
         s.cerrar()
 

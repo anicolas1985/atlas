@@ -153,7 +153,7 @@ class Estado:
         requerido = p["emergency_canary_minutes"] if emergencia else p["observation_hours"] * 60
         if minutos < requerido:
             return self._rechazo(409, "orquestador", "observacion_insuficiente", f"{minutos} min de {requerido}", operacion="ampliar")
-        if p["maintenance_window"] == "enforced" and not emergencia and not (_minutos(p["window_start"]) <= _minutos(hora) < _minutos(p["window_end"])):
+        if p["maintenance_window"] == "enforced" and not (_minutos(p["window_start"]) <= _minutos(hora) < _minutos(p["window_end"])):
             return self._rechazo(403, "orquestador", "fuera_de_ventana", f"{hora} no está en la ventana", operacion="ampliar")
         return self._admitido("orquestador", "ampliado", operacion="ampliar")
 
@@ -394,15 +394,16 @@ def crit_v12(cfg):
     try:
         sin_apr = codigo(s, "solicitar", grupo="normal", solicitante="ana", emergencia=True)
         con_apr = codigo(s, "solicitar", grupo="normal", solicitante="ana", aprobador="luis", emergencia=True)
-        sin_canario = codigo(s, "ampliar", emergencia=True, minutos_observados=30, hora="13:00")
+        sin_canario = codigo(s, "ampliar", emergencia=True, minutos_observados=30, hora="03:00")
         s2 = Sim(cfg)
         try:
             s2.llamar("solicitar", grupo="normal", solicitante="ana", aprobador="luis", emergencia=True)
             canario_ok(s2)
-            con_canario = codigo(s2, "ampliar", emergencia=True, minutos_observados=30, hora="13:00")
+            fuera = codigo(s2, "ampliar", emergencia=True, minutos_observados=30, hora="13:00")
+            con_canario = codigo(s2, "ampliar", emergencia=True, minutos_observados=30, hora="03:00")
         finally:
             s2.cerrar()
-        return sin_apr == 409 and con_apr == 200 and sin_canario == 409 and con_canario == 200
+        return sin_apr == 409 and con_apr == 200 and sin_canario == 409 and fuera == 403 and con_canario == 200
     finally:
         s.cerrar()
 

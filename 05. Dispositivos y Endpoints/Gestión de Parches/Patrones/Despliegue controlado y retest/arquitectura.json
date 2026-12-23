@@ -76,7 +76,7 @@
       "campos": "cve, parche, severidad",
       "clasificacion": "🔒 interno",
       "validacion": "Se verifica la fuente del boletín",
-      "sin_stride": "Flujo informativo entre dos nodos de la misma zona, sin identidades ni secretos: el boletín solo ordena la prioridad y no instala nada. Lo que importa de un boletín falso se analiza donde se actúa: la firma del parche en F01 y la aprobación en F06.",
+      "sin_stride": "El boletín es un aviso externo sin identidades ni secretos y no instala nada: solo ordena la prioridad. Cruza de una fuente externa a una zona no confiable, pero la acción se decide más adelante. Lo que importa de un boletín falso se analiza donde se actúa: la firma del parche en F01 y la aprobación en F06.",
       "confidencial": false
     },
     {
@@ -206,8 +206,8 @@
           "caso": "V02"
         },
         {
-          "categoria": "R",
-          "amenaza": "Se declara aplicado un parche que no se instaló",
+          "categoria": "T",
+          "amenaza": "Se informa como aplicado un parche que el host no instaló",
           "mitigacion": "Verificar la versión efectiva; un host que no responde queda pendiente",
           "parametros": [
             "Verificación de la versión efectiva"
@@ -215,8 +215,8 @@
           "caso": "V04"
         },
         {
-          "categoria": "R",
-          "amenaza": "Se da por efectivo un parche que espera un reinicio",
+          "categoria": "E",
+          "amenaza": "Un host con reinicio pendiente sigue ejecutando el código vulnerable y se da por protegido",
           "mitigacion": "Contar el reinicio pendiente como no aplicado",
           "parametros": [
             "Reinicio pendiente cuenta como no aplicado"
@@ -233,8 +233,8 @@
           "caso": "V10"
         },
         {
-          "categoria": "D",
-          "amenaza": "Vulnerabilidades sin parchear por demasiado tiempo",
+          "categoria": "E",
+          "amenaza": "Una vulnerabilidad sin parchear a tiempo sigue explotable y permite elevar privilegios",
           "mitigacion": "Plazo según severidad con escalación al vencer",
           "parametros": [
             "Plazo según riesgo"
@@ -242,8 +242,8 @@
           "caso": "V03"
         },
         {
-          "categoria": "D",
-          "amenaza": "Un host rezagado nunca recibe el parche rutinario",
+          "categoria": "E",
+          "amenaza": "Un host rezagado conserva una vulnerabilidad explotable que permite elevar privilegios",
           "mitigacion": "Forzar la instalación al terminar el período de gracia",
           "parametros": [
             "Instalación forzada tras el período de gracia"
