@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Se contrata un SaaS crítico con un cuestionario autocompletado por el proveedor. Un año después falla durante dos días y nadie sabe si existe un plan de recuperación; el informe de seguridad que presentó tenía tres años de antigüedad.",
-    "idea": "El solicitante y el proveedor aportan cuestionario y evidencia con acceso restringido. El evaluador verifica alcance, vigencia, independencia y responsabilidad compartida según la criticidad. El informe de condiciones llega a Compras, que comprueba que se cumplan antes de adjudicar."
+    "idea": "El proveedor, autenticado, aporta cuestionario y evidencia con acceso restringido, y el listado de sus subencargados. El evaluador fija la profundidad según la criticidad, verifica vigencia, independencia, alcance y responsabilidad compartida, y guarda la evidencia con huella y versión. El informe de condiciones llega a Compras, que comprueba que se cumplan antes de adjudicar; solo el rol que corresponde a la criticidad aprueba y toda excepción lleva motivo y vencimiento."
   },
   "etapas": [
     {
@@ -17,34 +17,85 @@
     },
     {
       "nombre": "2 · Pedir evidencia",
-      "pregunta": "¿Vigente e independiente?",
-      "si_falla": "evidencia vencida.",
+      "pregunta": "¿De quién, vigente, independiente y de qué alcance?",
+      "si_falla": "evidencia ajena, vencida o autodeclarada.",
       "controles": [
+        {
+          "nombre": "Canal autenticado del proveedor",
+          "enlace": "Validacion.md#v07"
+        },
         {
           "nombre": "Vigencia de la evidencia",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Independencia de la evidencia",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Alcance de la evidencia",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Listado de subencargados",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
     {
-      "nombre": "3 · Condicionar",
-      "pregunta": "¿Qué falta?",
+      "nombre": "3 · Resguardar",
+      "pregunta": "¿Quién la lee y se puede cambiar?",
+      "si_falla": "informes expuestos o sustituidos.",
+      "controles": [
+        {
+          "nombre": "Acceso restringido a la evidencia",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Integridad de la evidencia guardada",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Condicionar",
+      "pregunta": "¿Qué falta y quién lo aprueba?",
       "si_falla": "riesgos ignorados.",
       "controles": [
         {
+          "nombre": "Evidencia de recuperación del servicio crítico",
+          "enlace": "Validacion.md#v11"
+        },
+        {
           "nombre": "Aprobación delegada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Vencimiento de la aprobación extraordinaria",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Motivo de la aprobación extraordinaria",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "nombre": "4 · Adjudicar",
-      "pregunta": "¿Se cumplió?",
+      "nombre": "5 · Adjudicar",
+      "pregunta": "¿Se cumplió y queda registro?",
       "si_falla": "contratar sin condiciones.",
       "controles": [
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Respuesta mínima al solicitante y proveedor",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -54,12 +105,36 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "La evidencia es antigua o no independiente",
+          "nombre": "La evidencia es antigua",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "La evidencia es una autodeclaración que se presenta como independiente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La evidencia describe otro alcance",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Alguien se hace pasar por el proveedor",
+          "enlace": "Validacion.md#v07"
         },
         {
           "nombre": "Se evalúa a todos con la misma profundidad",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un rol sin necesidad lee los informes del proveedor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "El informe guardado se sustituye después de decidir",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "El proveedor omite subencargados",
+          "enlace": "Validacion.md#v10"
         },
         {
           "nombre": "Se adjudica sin cumplir las condiciones",
@@ -67,12 +142,28 @@
         },
         {
           "nombre": "No hay evidencia de recuperación del servicio crítico",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una excepción sin vencimiento es un permiso permanente",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Una excepción sin motivo ni aprobador",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "La respuesta revela el motivo detallado al proveedor",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-161, CSF 2.0, DORA, NIS2, EBA, CSA y OSA con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SR-6",
@@ -80,6 +171,10 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · RA-3(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-9",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -91,7 +186,63 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · SR-5",
+          "nombre": "NIST SP 800-53 Rev.5 · RA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-161 Rev.1 · SR-6 (guía C-SCRM)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.SC-04 e ID.RA-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "DORA · artículos 28 y 29",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIS2 · artículo 21",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "EBA GL/2019/02 · apartados 64 a 72",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "CSA CCM y STAR",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OSA SP-042",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

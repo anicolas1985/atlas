@@ -5,7 +5,7 @@
   "capability": "Evaluación de Proveedores",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
@@ -18,10 +18,15 @@
         "vendor_id": "V-001",
         "service_id": "S-01",
         "data_class": "restricted",
-        "subprocessor_ref": "SP-01"
+        "subprocessor_ref": "SP-01",
+        "evidence_id": "E-01",
+        "emisor": "tercero-sintetico",
+        "fecha_emisión": "2030-01-01",
+        "tipo_evidencia": "tercero",
+        "alcance": "servicio"
       },
       "validate_at": "Evaluador de terceros",
-      "validation": "Evaluador verifica alcance, vigencia, independencia de evidencia y responsabilidades"
+      "validation": "El evaluador verifica el canal autenticado, el alcance, la vigencia, la independencia de la evidencia y la responsabilidad compartida."
     },
     {
       "id": "F02",
@@ -35,25 +40,26 @@
         "status": "conditional"
       },
       "validate_at": "Decisión de contratación",
-      "validation": "Compras verifica condiciones antes de adjudicación"
+      "validation": "Compras verifica las condiciones antes de adjudicar."
     },
     {
       "id": "F03",
       "from": "Evaluador de terceros",
       "to": "Solicitante y proveedor",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Solicitante y proveedor",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Evaluador de terceros",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
@@ -61,7 +67,89 @@
         "decision": "deny",
         "policy_version": "example-v1"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "Solicitante y proveedor",
+      "to": "Subencargados declarados",
+      "interface": "Declaración",
+      "example": {
+        "subprocessor_ref": "SP-01",
+        "país": "ES",
+        "servicio": "hosting"
+      },
+      "validate_at": "Subencargados declarados",
+      "validation": "Se exige el listado completo, con país y servicio de cada subencargado"
+    },
+    {
+      "id": "F06",
+      "from": "Evaluador de terceros",
+      "to": "Nivel por criticidad",
+      "interface": "Clasificación",
+      "example": {
+        "data_class": "restricted",
+        "impacto": "alto"
+      },
+      "validate_at": "Nivel por criticidad",
+      "validation": "El nivel fija la profundidad de la evaluación y lo determinan la clase de dato y el impacto, no lo que pida el solicitante"
+    },
+    {
+      "id": "F07",
+      "from": "Evaluador de terceros",
+      "to": "Evidencia vigente e independiente",
+      "interface": "Revisión de evidencia",
+      "example": {
+        "informe": "informe-sintetico",
+        "fecha": "2030-01-01",
+        "emisor": "tercero-sintetico"
+      },
+      "validate_at": "Evidencia vigente e independiente",
+      "validation": "Se rechaza evidencia vencida o no independiente"
+    },
+    {
+      "id": "F08",
+      "from": "Evaluador de terceros",
+      "to": "Repositorio de evidencia",
+      "interface": "Repositorio con acceso restringido",
+      "example": {
+        "evidence_id": "E-01",
+        "versión": 2,
+        "huella": "synthetic-hash",
+        "vendor_id": "V-001",
+        "rol": "evaluador"
+      },
+      "validate_at": "Repositorio de evidencia",
+      "validation": "Solo el evaluador y el auditor leen la evidencia; reemplazarla exige una versión nueva con su huella."
+    },
+    {
+      "id": "F09",
+      "from": "Evaluador de terceros",
+      "to": "Aprobador delegado",
+      "interface": "Solicitud de aprobación",
+      "example": {
+        "vendor_id": "V-001",
+        "nivel": "profundo",
+        "condiciones_pendientes": 1,
+        "solicitante_ref": "synthetic-role"
+      },
+      "validate_at": "Aprobador delegado",
+      "validation": "Aprueba el rol que corresponde a la criticidad; el solicitante no se aprueba a sí mismo."
+    },
+    {
+      "id": "F10",
+      "from": "Aprobador delegado",
+      "to": "Decisión de contratación",
+      "interface": "Excepción aprobada",
+      "example": {
+        "vendor_id": "V-001",
+        "motivo": "urgencia acordada",
+        "aprobador_ref": "synthetic-role",
+        "vence_dia": 30
+      },
+      "validate_at": "Decisión de contratación",
+      "validation": "Solo el comité la da, con motivo y vencimiento; vencida, vuelven las condiciones."
     }
   ],
   "configuration": {
@@ -70,26 +158,109 @@
     "parameters": {
       "tier": "criticality-based",
       "evidence_freshness": "contextual",
-      "approval": "delegated"
+      "evidence_max_age_days": 365,
+      "evidence_independence": "third-party",
+      "evidence_scope": "matches-service",
+      "provider_auth": "required",
+      "evidence_access": "need-to-know",
+      "evidence_integrity": "hash-and-version",
+      "subprocessors": "complete-list",
+      "recovery_evidence": "required",
+      "approval": "delegated",
+      "conditions_before_award": "required",
+      "exception_reason": "required",
+      "exception_max_days": 90
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Evaluar un proveedor crítico de laboratorio con el nivel básico, otro con el nivel profundo y uno no crítico con el nivel básico",
+      "expected": "El crítico con nivel básico se rechaza (422); el crítico con nivel profundo y el no crítico con nivel básico se aceptan (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "No existe evidencia de recuperación del servicio crítico",
-      "expected": "Condicionar aprobación o elevar riesgo; no marcar control verificado",
+      "stimulus": "Presentar evidencia de laboratorio de 400 días, otra de 365 días (el límite) y otra de 200 días de un servicio crítico",
+      "expected": "La de 400 días se rechaza (422) con el motivo evidencia_vencida; la de 365 y la de 200 días se aceptan (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Adjudicar un proveedor crítico de laboratorio con una condición pendiente, y después, ya cumplida, por un rol sin autoridad y por el comité",
+      "expected": "Con la condición pendiente se bloquea (409) con el motivo condiciones_pendientes; cumplida, compras recibe un rechazo (403) y el comité adjudica (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Aportar una autodeclaración y un informe de tercero para un servicio crítico, y una autodeclaración para uno no crítico",
+      "expected": "La autodeclaración de un servicio crítico se rechaza (422); el informe de tercero y la autodeclaración de un servicio no crítico se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Aportar una evidencia que describe otro servicio y otra que describe el servicio contratado",
+      "expected": "La de otro alcance se rechaza (422) con el motivo alcance_distinto; la del servicio se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Aportar evidencia sin sesión del proveedor y con una sesión válida",
+      "expected": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Leer una evidencia guardada con el rol ventas y con el rol evaluador",
+      "expected": "Ventas recibe un rechazo (403); el evaluador la lee (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Reemplazar una evidencia guardada sin versión nueva y con una versión nueva, y verificar un contenido alterado y el original",
+      "expected": "Sin versión nueva se rechaza (409); con una versión nueva se acepta (200) y la decisión queda por revisar; el contenido alterado no coincide con la huella y el original sí",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Declarar un subencargado sin país, una lista vacía y una lista completa",
+      "expected": "Sin país se rechaza (422) y la lista vacía se rechaza (422); la completa se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Pedir el informe de condiciones de un proveedor crítico sin evidencia de recuperación y adjudicar; cerrar la condición y volver a adjudicar",
+      "expected": "El informe queda condicionada con la condición restore-evidence; adjudicar se rechaza (409) con el motivo sin_evidencia_recuperacion; cerrada la condición se adjudica (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir una excepción a 365 días y otra a 30 días; consultarla a los 10 y a los 31 días y adjudicar en esos días con una condición pendiente",
+      "expected": "La de 365 días se rechaza (422); la de 30 días se acepta; a los 10 días está vigente y se adjudica (200); a los 31 días está vencida y se bloquea (409) con el motivo excepcion_vencida",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Pedir al comité una excepción sin motivo y otra con motivo",
+      "expected": "Sin motivo se rechaza (422); con motivo se acepta (200) y el evento lleva al aprobador",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aprobar una excepción con el comité y rechazar una adjudicación de compras, y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aprobado, además, el aprobador",
       "status": "not_run"
     }
   ]

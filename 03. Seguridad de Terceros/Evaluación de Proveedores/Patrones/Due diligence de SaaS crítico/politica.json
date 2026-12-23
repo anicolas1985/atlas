@@ -5,7 +5,7 @@
       "ruta": "vendor.tier",
       "operador": "eq",
       "valor": "criticality-based",
-      "fuente": "SR-6"
+      "fuente": "RA-9"
     },
     {
       "descripcion": "Vigencia de la evidencia",
@@ -15,10 +15,26 @@
       "fuente": "SR-6"
     },
     {
+      "descripcion": "Antigüedad máxima de la evidencia",
+      "ruta": "vendor.evidence_max_age_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
       "descripcion": "Aprobación delegada",
       "ruta": "vendor.approval",
       "operador": "eq",
       "valor": "delegated",
+      "fuente": "SA-4"
+    },
+    {
+      "descripcion": "Condiciones verificadas antes de adjudicar",
+      "ruta": "vendor.conditions_before_award",
+      "operador": "eq",
+      "valor": "required",
       "fuente": "SA-4"
     },
     {
@@ -35,6 +51,92 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Independencia de la evidencia",
+      "ruta": "vendor.evidence_independence",
+      "operador": "eq",
+      "valor": "third-party",
+      "fuente": "SR-6"
+    },
+    {
+      "descripcion": "Alcance de la evidencia",
+      "ruta": "vendor.evidence_scope",
+      "operador": "eq",
+      "valor": "matches-service"
+    },
+    {
+      "descripcion": "Canal autenticado del proveedor",
+      "ruta": "vendor.provider_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-8"
+    },
+    {
+      "descripcion": "Acceso restringido a la evidencia",
+      "ruta": "vendor.evidence_access",
+      "operador": "eq",
+      "valor": "need-to-know",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Integridad de la evidencia guardada",
+      "ruta": "vendor.evidence_integrity",
+      "operador": "eq",
+      "valor": "hash-and-version",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Listado de subencargados",
+      "ruta": "vendor.subprocessors",
+      "operador": "eq",
+      "valor": "complete-list"
+    },
+    {
+      "descripcion": "Evidencia de recuperación del servicio crítico",
+      "ruta": "vendor.recovery_evidence",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Respuesta mínima al solicitante y proveedor",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Vencimiento de la aprobación extraordinaria",
+      "ruta": "vendor.exception_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "Motivo de la aprobación extraordinaria",
+      "ruta": "vendor.exception_reason",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RA-7"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
