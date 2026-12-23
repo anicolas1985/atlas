@@ -4,33 +4,37 @@
       "descripcion": "Desafío de al menos 16 bytes",
       "ruta": "webauthn.challenge_bytes_min",
       "operador": "ge",
-      "valor": 16
+      "valor": 16,
+      "fuente": "WebAuthn 13.4.3"
     },
     {
       "descripcion": "Desafío de un solo uso",
       "ruta": "webauthn.challenge_single_use",
       "operador": "es_verdadero",
-      "fuente": "NIST IA-2(8)"
+      "fuente": "NIST IA-2(8) y WebAuthn 13.4.3, en parte; descartarlo tras usarlo es criterio del patrón"
     },
     {
       "descripcion": "Vencimiento del desafío acotado",
       "ruta": "webauthn.challenge_ttl_seconds",
       "operador": "entre",
       "valor": [
-        30,
+        300,
         600
-      ]
+      ],
+      "fuente": "WebAuthn 13.4.3 y 15.1 (rango recomendado de 300 a 600 s)"
     },
     {
       "descripcion": "Orígenes explícitos",
       "ruta": "webauthn.allowed_origins_explicit",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "WebAuthn 13.4.9"
     },
     {
       "descripcion": "Sin origen comodín",
       "ruta": "webauthn.wildcard_origin_allowed",
       "operador": "eq",
-      "valor": false
+      "valor": false,
+      "fuente": "WebAuthn 13.4.9"
     },
     {
       "descripcion": "Verificación de usuario según política",
@@ -45,12 +49,13 @@
       "descripcion": "Cookie Secure",
       "ruta": "session.cookie_secure",
       "operador": "es_verdadero",
-      "fuente": "NIST SC-23"
+      "fuente": "OWASP Session Management; NIST SC-23, en parte"
     },
     {
       "descripcion": "Cookie HttpOnly",
       "ruta": "session.cookie_httponly",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "OWASP Session Management"
     },
     {
       "descripcion": "Cookie SameSite",
@@ -59,12 +64,14 @@
       "valor": [
         "Lax",
         "Strict"
-      ]
+      ],
+      "fuente": "OWASP Session Management"
     },
     {
       "descripcion": "Sesión nueva al autenticar",
       "ruta": "session.rotate_on_auth",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "OWASP Session Management"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -80,6 +87,42 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Contador que no crece se rechaza",
+      "ruta": "webauthn.signcount_regression",
+      "operador": "eq",
+      "valor": "reject-and-log",
+      "fuente": "WebAuthn 6.1.1: es una señal; rechazar es decisión del patrón"
+    },
+    {
+      "descripcion": "Respuesta de error genérica",
+      "ruta": "webauthn.generic_error_to_user",
+      "operador": "es_verdadero",
+      "fuente": "OWASP Authentication, en parte"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "NIST AU-3, en parte"
+    },
+    {
+      "descripcion": "El registro excluye los identificadores de sesión",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_ids"
+      ],
+      "fuente": "OWASP Logging «Data to exclude»"
     }
   ]
 }

@@ -20,6 +20,22 @@
         {
           "nombre": "Verificación de usuario",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Longitud mínima del desafío",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Vigencia del desafío",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Tratamiento del contador de firmas",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Respuesta de error genérica",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -35,6 +51,10 @@
         {
           "nombre": "Cookie de sesión segura",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Sesión nueva al autenticar",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -50,6 +70,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -57,93 +81,211 @@
   "parametros": [
     {
       "nombre": "Desafío de un solo uso",
-      "valor": "único, aleatorio y con vencimiento corto",
+      "valor": "generado en el servidor, comparado con el guardado y descartado tras usarse",
       "componente": "Relying Party",
       "fundamento": [
         {
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "sección 13.4.3: los desafíos deben generarse de forma aleatoria por la Relying Party en un entorno de confianza, el valor devuelto por el cliente debe coincidir con el generado, y la Relying Party debería guardarlo temporalmente hasta terminar la operación; sección 7.2: verificar que C.challenge sea la codificación base64url del desafío emitido. Cobertura parcial: la especificación no dice «un solo uso»; descartarlo tras usarlo es criterio del patrón (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-2(8): acceso a cuentas resistente a repetición",
+          "clausula": "IA-2(8): implementar autenticación resistente a la repetición; la guía incluye entre las técnicas los protocolos con nonces o desafíos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "desafío aleatorio de al menos 16 bytes, de un solo uso y con vencimiento de minutos",
+      "recomendado": "el desafío se genera en el servidor, se guarda hasta terminar la ceremonia, se compara con el devuelto y se descarta al usarlo o al vencer",
       "riesgo_laxo": "Una aserción capturada se puede reproducir.",
-      "riesgo_estricto": "Vencimientos muy cortos fallan con usuarios lentos o con mala conexión."
+      "riesgo_estricto": "Guardar el estado del desafío exige almacenamiento compartido entre instancias del servidor."
     },
     {
       "nombre": "Verificación de origen y rpId",
-      "valor": "estricta",
+      "valor": "estricta, sin comodines",
       "componente": "Relying Party",
       "fundamento": [
         {
-          "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API2:2023 Broken Authentication",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa2-broken-authentication/"
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "sección 7.2: verificar que C.origin sea un origen esperado por la Relying Party y que rpIdHash sea el SHA-256 del RP ID esperado; sección 13.4.9: la Relying Party debe validar el origen y no debe aceptar valores inesperados, porque podría permitir a un sitio malicioso obtener credenciales válidas; un sitio servido solo en https://example.org debería exigir que el origen sea exactamente ese (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "aceptar solo el origen y el rpId esperados, sin comodines",
+      "recomendado": "aceptar solo los orígenes y el RP ID esperados, comparados de forma exacta y sin comodines",
       "riesgo_laxo": "Un dominio parecido o un subdominio no esperado obtiene una sesión válida.",
       "riesgo_estricto": "Un origen demasiado estricto rompe aplicaciones con varios dominios legítimos; se declaran explícitamente."
     },
     {
       "nombre": "Verificación de usuario",
-      "valor": "requerida según política",
+      "valor": "exigida cuando la política lo pide; presencia siempre",
       "componente": "Relying Party",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-2: identificación y autenticación",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "sección 7.2: verificar siempre que la bandera UP esté activa; la verificación de usuario debería exigirse si y solo si pkOptions.userVerification es «required», y entonces verificar la bandera UV; en otro caso se ignora el valor de UV. Cobertura parcial: la especificación no dice qué acciones la exigen; eso es criterio del patrón (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "exigir verificación de usuario (biometría o PIN local) para acciones de riesgo; presencia mínima para las demás",
-      "riesgo_laxo": "Quien tenga el dispositivo desbloqueado accede.",
+      "recomendado": "comprobar siempre la presencia de usuario (UP) y exigir la verificación de usuario (UV) en las acciones que la política defina",
+      "riesgo_laxo": "Quien tenga el dispositivo desbloqueado accede a las acciones que la exigen.",
       "riesgo_estricto": "Pedirla siempre degrada la experiencia y empuja al usuario a alternativas más débiles."
     },
     {
       "nombre": "Cookie de sesión segura",
-      "valor": "Secure, HttpOnly y SameSite; sesión nueva",
+      "valor": "Secure, HttpOnly y SameSite explícito",
       "componente": "Sesión de aplicación",
       "fundamento": [
         {
+          "marco": "OWASP Session Management Cheat Sheet",
+          "clausula": "secciones «Secure Attribute» y «HttpOnly Attribute»: son obligatorios, el primero para que la cookie solo viaje por una conexión cifrada y el segundo para que los scripts no la lean; sección «SameSite Attribute»: la cookie de sesión debe fijar SameSite=Strict (preferido) o SameSite=Lax de forma explícita y no depender del valor por defecto del navegador (contrastada con la hoja de Session Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-23: autenticidad de la sesión",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación; la guía menciona la protección contra el secuestro de sesión. Cobertura parcial: no habla de atributos de cookie (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "cookie con Secure, HttpOnly y SameSite, y un identificador de sesión nuevo tras autenticar",
-      "riesgo_laxo": "Una cookie robada o fijada da acceso completo.",
+      "recomendado": "cookie con Secure, HttpOnly y SameSite explícito (Strict preferido, Lax si hacen falta navegaciones entre sitios)",
+      "riesgo_laxo": "Una cookie robada da acceso completo mientras la sesión dure.",
       "riesgo_estricto": "SameSite estricto rompe flujos entre sitios legítimos; se evalúa por caso."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "tokens, identificadores de sesión y credenciales",
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: no se registran directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino que se eliminan, enmascaran, aplican hash o cifran (los identificadores de sesión pueden sustituirse por un hash si hace falta seguir eventos de una sesión). Cobertura parcial: no nombra las aserciones WebAuthn (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca tokens, identificadores de sesión ni credenciales",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Longitud mínima del desafío",
+      "valor": "16 bytes aleatorios o más",
+      "componente": "Relying Party",
+      "fundamento": [
+        {
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "sección 13.4.3: los desafíos deben tener entropía suficiente para que adivinarlos sea inviable y, por eso, deberían tener al menos 16 bytes (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "desafío aleatorio de al menos 16 bytes",
+      "riesgo_laxo": "Un desafío corto o predecible se adivina y permite preparar aserciones.",
+      "riesgo_estricto": "Ninguno relevante: el costo de más bytes es mínimo."
+    },
+    {
+      "nombre": "Vigencia del desafío",
+      "valor": "300 s",
+      "componente": "Relying Party",
+      "fundamento": [
+        {
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "sección 13.4.3: los desafíos deberían valer un tiempo parecido al límite superior del rango recomendado para el tiempo de espera de una ceremonia; sección 15.1: el rango recomendado es de 300000 a 600000 ms y el valor por defecto recomendado, 300000 ms. Cobertura parcial: el valor de 300 s es el de la especificación como valor por defecto; el patrón no fija otro (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "entre 300 y 600 segundos",
+      "riesgo_laxo": "Una aserción o un desafío capturados siguen sirviendo durante más tiempo.",
+      "riesgo_estricto": "Vencimientos más cortos que el rango recomendado fallan con usuarios lentos o con mala conexión."
+    },
+    {
+      "nombre": "Tratamiento del contador de firmas",
+      "valor": "rechazar y registrar si no crece",
+      "componente": "Relying Party",
+      "fundamento": [
+        {
+          "marco": "W3C WebAuthn Level 3",
+          "clausula": "secciones 6.1.1 y 7.2: si el contador guardado o el recibido es distinto de cero y el recibido no es mayor, puede existir un autenticador clonado, o un fallo, o una condición de carrera; es una señal y no una prueba, y si se rechaza la ceremonia o se actualiza el contador es decisión de la Relying Party según su riesgo. Cobertura parcial: rechazar y registrar es la decisión del patrón, no una exigencia de la especificación (contrastada con el texto de WebAuthn Level 3 leído el 2026-12-22)",
+          "enlace": "https://www.w3.org/TR/webauthn-3/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "rechazar la aserción cuando el contador no crece (si alguno es distinto de cero), registrar el motivo y revisar el caso",
+      "riesgo_laxo": "Un autenticador clonado sigue autenticando sin que nadie lo note.",
+      "riesgo_estricto": "Falsos rechazos por condiciones de carrera o autenticadores que no mantienen el contador; la especificación pide evaluar el riesgo propio."
+    },
+    {
+      "nombre": "Sesión nueva al autenticar",
+      "valor": "identificador nuevo tras la aserción",
+      "componente": "Sesión de aplicación",
+      "fundamento": [
+        {
+          "marco": "OWASP Session Management Cheat Sheet",
+          "clausula": "sección «Renew the Session ID After Any Privilege Level Change»: la aplicación debe renovar el identificador de sesión tras cualquier cambio de nivel de privilegio, en particular durante la autenticación, y destruir el identificador anterior; es obligatorio para prevenir la fijación de sesión (contrastada con la hoja de Session Management de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "emitir un identificador de sesión nuevo al autenticar y destruir el anterior",
+      "riesgo_laxo": "Un identificador impuesto antes de autenticar pasa a ser una sesión autenticada.",
+      "riesgo_estricto": "Pérdida de datos de la sesión anónima al renovarla; se migran los necesarios."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "identificadores, decisión, motivo y versión de la política",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `correlation_id`, `reason_code` ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "cada decisión lleva timestamp, correlation_id, subject_ref, decision, reason_code y policy_version",
+      "riesgo_laxo": "No se puede demostrar cómo se autenticó una sesión.",
+      "riesgo_estricto": "Más volumen de registro; se acota con la exclusión de tokens y credenciales."
+    },
+    {
+      "nombre": "Respuesta de error genérica",
+      "valor": "sin detalle de la validación",
+      "componente": "Relying Party",
+      "fundamento": [
+        {
+          "marco": "OWASP Authentication Cheat Sheet",
+          "clausula": "sección «Authentication Responses»: en cualquier mecanismo de autenticación la aplicación debe responder con un mensaje de error genérico, ya sea que el identificador o la contraseña sean incorrectos, que la cuenta no exista o que esté bloqueada o deshabilitada, para no crear un factor de discrepancia que permita enumerar usuarios. Cobertura parcial: no menciona aserciones WebAuthn; extender el mensaje único a los rechazos por origen, desafío o contador es criterio del patrón (contrastada con la hoja de Authentication de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authentication_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el cliente recibe un único mensaje de autenticación fallida; el motivo detallado va al registro",
+      "riesgo_laxo": "La respuesta dice a quien prueba aserciones ajenas qué comprobación falló (origen, desafío, contador, verificación).",
+      "riesgo_estricto": "Un usuario legítimo no sabe por qué falla y depende del soporte."
     }
   ]
 }

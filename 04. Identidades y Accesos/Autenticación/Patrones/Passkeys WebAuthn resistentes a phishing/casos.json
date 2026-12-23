@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Aserción reutilizada",
-      "preparacion": "Reenviar una aserción ya usada",
-      "criterio": "Se rechaza",
+      "preparacion": "Reenviar una aserción ya usada y presentar otra con un desafío que el servidor no emitió",
+      "criterio": "Ambas se rechazan; una aserción nueva con un desafío vigente se acepta",
       "evidencia": "Registro del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Desafío de un solo uso"
       ],
@@ -22,10 +22,10 @@
     {
       "id": "V02",
       "titulo": "Origen distinto",
-      "preparacion": "Presentar una aserción generada para otro origen",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar una aserción generada para otro origen, otra con un subdominio no esperado y otra con otro rpIdHash",
+      "criterio": "Las tres se rechazan; con el origen y el rpIdHash esperados se acepta",
       "evidencia": "Registro del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de origen y rpId"
       ],
@@ -38,10 +38,10 @@
     {
       "id": "V03",
       "titulo": "Sin verificación de usuario",
-      "preparacion": "Presentar una aserción sin verificación de usuario ante una acción que la exige",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar una aserción sin verificación de usuario ante una acción que la exige y otra ante una que no",
+      "criterio": "Se rechaza donde se exige y se acepta donde no; sin presencia de usuario se rechaza siempre",
       "evidencia": "Registro del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Verificación de usuario"
       ],
@@ -54,26 +54,26 @@
     {
       "id": "V04",
       "titulo": "Atributos de la cookie",
-      "preparacion": "Inspeccionar la cookie tras iniciar sesión",
-      "criterio": "Lleva Secure, HttpOnly y SameSite, e identificador nuevo",
+      "preparacion": "Inspeccionar los atributos de la cookie tras iniciar sesión",
+      "criterio": "Lleva Secure, HttpOnly y SameSite explícito (Strict o Lax)",
       "evidencia": "Respuesta del servidor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cookie de sesión segura"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Iniciar sesión en laboratorio e inspeccionar la cookie.",
-        "Esperado: atributos presentes e identificador distinto al previo."
+        "Esperado: Secure, HttpOnly y SameSite explícito."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
       "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "criterio": "Identificadores, decisión y motivo; sin tokens, identificadores de sesión ni credenciales",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -81,6 +81,102 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Desafío corto",
+      "preparacion": "Pedir varios desafíos y medir su longitud y su repetición",
+      "criterio": "Todos tienen al menos 16 bytes y no se repiten",
+      "evidencia": "Desafíos emitidos en laboratorio",
+      "modo": "parcial",
+      "parametros": [
+        "Longitud mínima del desafío"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir varios desafíos a un servidor de laboratorio.",
+        "Esperado: cada uno tiene al menos 16 bytes y ninguno se repite."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Desafío vencido",
+      "preparacion": "Presentar una aserción cuyo desafío ya venció",
+      "criterio": "Se rechaza; antes del vencimiento se acepta",
+      "evidencia": "Registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia del desafío"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Esperar en laboratorio a que venza el desafío y presentar la aserción.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Contador que no crece",
+      "preparacion": "Presentar una aserción con un contador menor o igual al guardado",
+      "criterio": "Se rechaza y queda registrada; con un contador mayor se acepta",
+      "evidencia": "Registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Tratamiento del contador de firmas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con dos copias de una credencial de laboratorio, usar ambas.",
+        "Esperado: la segunda aserción con un contador que no crece se rechaza y se registra."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Sesión nueva al autenticar",
+      "preparacion": "Iniciar una sesión anónima, autenticar y comparar los identificadores",
+      "criterio": "El identificador cambia y el anterior deja de servir",
+      "evidencia": "Respuesta del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Sesión nueva al autenticar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir una sesión anónima en laboratorio, autenticar y reutilizar el identificador previo.",
+        "Esperado: el identificador previo no da acceso."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar una autenticación aceptada y otra rechazada",
+      "criterio": "Cada evento lleva los campos mínimos",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar en laboratorio una autenticación aceptada y una rechazada.",
+        "Esperado: ambos eventos traen los campos mínimos."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Error genérico",
+      "preparacion": "Provocar un rechazo por origen, otro por desafío y otro por contador",
+      "criterio": "La respuesta es el mismo mensaje en los tres y el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del servidor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres rechazos en laboratorio y comparar las respuestas.",
+        "Esperado: mensaje único; el motivo solo en el registro."
       ]
     }
   ]

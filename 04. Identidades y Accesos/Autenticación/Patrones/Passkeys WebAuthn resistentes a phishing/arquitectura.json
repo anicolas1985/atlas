@@ -66,7 +66,27 @@
       "campos": "challenge aleatorio, vigencia",
       "clasificacion": "🔒 interno",
       "validacion": "El challenge es de un solo uso y expira",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un desafío corto o predecible permite adivinarlo o precalcular aserciones",
+          "mitigacion": "Generar el desafío en el servidor con al menos 16 bytes aleatorios",
+          "parametros": [
+            "Longitud mínima del desafío"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un desafío que no vence permite capturar una aserción y usarla mucho después",
+          "mitigacion": "Vencimiento acotado del desafío",
+          "parametros": [
+            "Vigencia del desafío"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -78,7 +98,8 @@
       "campos": "challenge, rp_id, origen",
       "clasificacion": "🔒 interno",
       "validacion": "El navegador solo firma para el RP ID correcto",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "El navegador y el autenticador están en la misma zona «Dispositivo del usuario», no confiable y fuera del control de la Relying Party: el flujo no cruza un límite que el patrón gobierne. La ligazón de la firma al RP ID la aplica el cliente y el autenticador; la Relying Party no puede probarla y la compensa verificando origen y rpIdHash en F01 (V02). Riesgo residual: un autenticador defectuoso que no haga cumplir el alcance de la credencial; WebAuthn lo cita como motivo de la validación de origen en la Relying Party."
     },
     {
       "id": "F01",
@@ -94,7 +115,7 @@
         {
           "categoria": "S",
           "amenaza": "Sitio falso que retransmite el inicio de sesión",
-          "mitigacion": "Origen y rpId verificados por el servidor",
+          "mitigacion": "Origen y rpIdHash verificados por el servidor",
           "parametros": [
             "Verificación de origen y rpId"
           ],
@@ -108,6 +129,15 @@
             "Desafío de un solo uso"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una aserción sin verificación de usuario se acepta para una acción que la exige",
+          "mitigacion": "Comprobar la bandera de verificación de usuario cuando la política la exige",
+          "parametros": [
+            "Verificación de usuario"
+          ],
+          "caso": "V03"
         }
       ],
       "confidencial": false
@@ -121,8 +151,19 @@
       "interfaz": "Verificación",
       "campos": "credential_id, firma, contador",
       "clasificacion": "🔒 interno",
-      "validacion": "Se rechaza un contador no creciente",
-      "confidencial": false
+      "validacion": "Si el contador guardado o el recibido es distinto de cero y el recibido no es mayor, se trata como señal de un autenticador clonado: se rechaza y se registra.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un autenticador clonado firma con un contador que no crece",
+          "mitigacion": "Comparar el contador con el último guardado y rechazar y registrar si no crece",
+          "parametros": [
+            "Tratamiento del contador de firmas"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -136,22 +177,22 @@
       "validacion": "La aplicación verifica la sesión y la autorización; nunca recibe la clave privada.",
       "stride": [
         {
-          "categoria": "S",
-          "amenaza": "Robo o fijación de la cookie de sesión",
-          "mitigacion": "Cookie Secure, HttpOnly y SameSite; sesión nueva tras autenticar",
+          "categoria": "I",
+          "amenaza": "Robo de la cookie de sesión por un script o por una conexión sin cifrar",
+          "mitigacion": "Cookie Secure, HttpOnly y SameSite explícito",
           "parametros": [
             "Cookie de sesión segura"
           ],
           "caso": "V04"
         },
         {
-          "categoria": "E",
-          "amenaza": "Sesión sin verificación de usuario cuando la política la exige",
-          "mitigacion": "Exigir verificación de usuario según el riesgo",
+          "categoria": "S",
+          "amenaza": "Fijación de la sesión: el atacante impone un identificador antes de autenticar",
+          "mitigacion": "Identificador de sesión nuevo tras autenticar",
           "parametros": [
-            "Verificación de usuario"
+            "Sesión nueva al autenticar"
           ],
-          "caso": "V03"
+          "caso": "V09"
         }
       ],
       "confidencial": true
@@ -172,9 +213,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V05"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -194,16 +235,16 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar cómo se autenticó cada sesión",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V10"
         },
         {
           "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "amenaza": "El registro guarda tokens, identificadores de sesión o credenciales",
+          "mitigacion": "Excluir credenciales, tokens y contenido de sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -211,6 +252,19 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "alta de la clave pública",
+      "vista": "reg",
+      "interfaz": "HTTPS, registro WebAuthn",
+      "campos": "credentialId, attestationObject, clientDataJSON",
+      "clasificacion": "🔒 interno; la clave privada nunca viaja",
+      "validacion": "El servidor guarda solo la clave pública, ligada al usuario y al RP ID.",
+      "confidencial": false,
+      "sin_stride": "El alta de passkeys está fuera del alcance del patrón (ficha: «Registro y recuperación de credenciales»); el flujo se muestra solo para decir qué guarda el servidor. Riesgo residual que este patrón no cubre: el registro de un autenticador ajeno por un interno o por ingeniería social y la recuperación débil, que anulan la resistencia al phishing (OSA SP-033, T-PA-009 y T-PA-006)."
     }
   ],
   "vistas": [
