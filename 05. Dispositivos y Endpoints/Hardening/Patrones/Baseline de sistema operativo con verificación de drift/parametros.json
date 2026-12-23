@@ -16,6 +16,10 @@
         {
           "nombre": "Verificación de la configuración efectiva",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Servicios innecesarios deshabilitados",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -31,6 +35,22 @@
         {
           "nombre": "Reversión obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Línea base firmada y versionada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Prueba de acceso antes de confirmar el cambio",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Solo versión aprobada de la línea base",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -46,6 +66,56 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Repositorio de configuración",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Revisión independiente del cambio de línea base",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Verificador de drift",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Excepciones con vencimiento",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Excepción aprobada y con motivo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Antigüedad máxima de la verificación de drift",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Diferencia no clasificada cuenta como drift",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Plazo de remediación del drift",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -57,22 +127,27 @@
       "componente": "Host y verificador",
       "fundamento": [
         {
+          "marco": "NIST SP 800-123",
+          "clausula": "Si el servidor no se va a administrar de forma remota, se indica deshabilitar la posibilidad de que las cuentas de administrador o root inicien sesión desde la red (sección 4.2.2). Cobertura parcial: la condición es que no haya administración remota; el patrón fija «no» para el acceso directo de root por SSH aunque haya administración remota, que pasa por cuentas nominales con elevación (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/123/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6: establecer y documentar los valores de configuración de los componentes con el modo más restrictivo compatible con los requisitos operativos, e implementarlos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6(2): Non-privileged Access for Nonsecurity Functions",
+          "clausula": "AC-6(2): exigir que quienes tienen cuentas con acceso a funciones privilegiadas usen cuentas o roles sin privilegios para las funciones que no son de seguridad. Cobertura parcial: no habla del inicio de sesión directo de root; sostiene la elevación desde una cuenta nominal (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "el acceso directo del superusuario por SSH está deshabilitado en la línea base",
-      "riesgo_laxo": "Un atacante prueba contraseñas contra la cuenta más poderosa.",
-      "riesgo_estricto": "Impedirlo obliga a usar cuentas nominales con elevación, lo que es el comportamiento deseado."
+      "recomendado": "el acceso directo del superusuario por SSH está deshabilitado en la línea base y quien necesita privilegios eleva desde una cuenta nominal",
+      "riesgo_laxo": "Un atacante prueba contraseñas contra la cuenta más poderosa y no queda rastro de quién la usó.",
+      "riesgo_estricto": "Impedirlo obliga a usar cuentas nominales con elevación, que es el comportamiento deseado; las herramientas que dependen de root directo deben migrarse."
     },
     {
       "nombre": "Verificación de la configuración efectiva",
@@ -81,16 +156,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6(1): gestionar, aplicar y verificar los valores de configuración con mecanismos automatizados. Cobertura parcial: no distingue el archivo de la configuración efectiva del servicio; es la premisa del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "El monitoreo de la configuración consiste en determinar si los sistemas están configurados de acuerdo con las líneas base acordadas y si los componentes son coherentes con el inventario (sección 2.3.10); identifica configuraciones erróneas y cambios no autorizados, y las herramientas automatizadas ayudan a detectar cuándo el sistema se aparta de la línea base aprobada (sección 2.2.4). Cobertura parcial: no dice que se lea la configuración efectiva del servicio en lugar del archivo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el verificador consulta la configuración efectiva del servicio, no solo el archivo",
-      "riesgo_laxo": "El archivo dice una cosa y el servicio hace otra.",
-      "riesgo_estricto": "Requiere herramientas que consulten el servicio."
+      "recomendado": "el verificador consulta la configuración efectiva del servicio (lo que el proceso en ejecución usa), no solo el archivo",
+      "riesgo_laxo": "El archivo dice una cosa y el servicio hace otra: un cambio en tiempo de ejecución pasa inadvertido.",
+      "riesgo_estricto": "Requiere herramientas que consulten el servicio y permisos para ejecutarlas en cada host."
     },
     {
       "nombre": "Reversión obligatoria",
@@ -98,17 +178,27 @@
       "componente": "Gestor de configuración",
       "fundamento": [
         {
+          "marco": "NIST SP 800-128",
+          "clausula": "El procedimiento de control de cambios de configuración incluye, entre otros elementos, requisitos de reversión de los cambios si surgen problemas (sección 3.1.1), y las versiones anteriores de las líneas base aprobadas se conservan y quedan disponibles para su revisión o reversión (sección 2.3.7). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-70 Rev. 4 (retirada)",
+          "clausula": "Se recomienda con insistencia respaldar la configuración del producto antes de aplicar las recomendaciones de una lista de verificación, y el campo de capacidad de reversión indica si el resultado puede deshacerse (sección 4.4). Cobertura parcial: la publicación está retirada y reemplazada por la Rev. 5, de la que solo se leyó el resumen (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/70/r4/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados, documentar las decisiones y retener los registros de los cambios. Cobertura parcial: no habla de reversión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "cada cambio de línea base tiene reversión probada",
-      "riesgo_laxo": "Un endurecimiento que rompe un servicio no se puede deshacer.",
-      "riesgo_estricto": "Mantener reversión añade trabajo."
+      "recomendado": "cada cambio de línea base conserva la configuración anterior y tiene una reversión probada",
+      "riesgo_laxo": "Un endurecimiento que rompe un servicio no se puede deshacer y la configuración anterior se pierde.",
+      "riesgo_estricto": "Mantener la reversión añade trabajo y almacenamiento."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,16 +207,312 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Línea base firmada y versionada",
+      "valor": "firmada y versionada",
+      "componente": "Gestor de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "Cuando se establece una nueva línea base se entiende que todos los cambios respecto de la anterior están aprobados, y las versiones anteriores se conservan para revisión o reversión (sección 2.3.7). Cobertura parcial: no menciona la firma; exigirla es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-2: desarrollar, documentar y mantener bajo control de configuración una línea base actual del sistema, y revisarla y actualizarla. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en el software, el firmware y la información. Cobertura parcial: habla de integridad en general; la firma de la línea base es una aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el gestor solo obtiene una línea base con firma válida de un firmante aprobado y con una versión identificada",
+      "riesgo_laxo": "Una línea base alterada en el repositorio o en tránsito se aplica a toda la flota.",
+      "riesgo_estricto": "La rotación o revocación de claves puede bloquear líneas base legítimas; hace falta un procedimiento de excepción."
+    },
+    {
+      "nombre": "Revisión independiente del cambio de línea base",
+      "valor": "obligatoria",
+      "componente": "Repositorio de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "El procedimiento de control de cambios incluye, entre otros elementos, el establecimiento de un grupo que apruebe los cambios (por ejemplo una junta de control de configuración) y requisitos de prueba de los cambios que se le presentan (sección 3.1.1); el control de cambios incluye la propuesta, la justificación, la implementación, la prueba, la revisión y la disposición de los cambios (sección 2.3.8). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar y aprobar o rechazar los cambios controlados, con consideración explícita de su impacto en seguridad y privacidad. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que requieren separación de deberes y definir las autorizaciones de acceso que la respalden. Cobertura parcial: no dice que quien propone un cambio no pueda aprobarlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "todo cambio de línea base pasa por una revisión de una persona distinta de su autor, y sin esa revisión no se publica una versión aprobada",
+      "riesgo_laxo": "Una sola persona cambia y aprueba la línea base y una cuenta comprometida debilita la flota entera.",
+      "riesgo_estricto": "Exigir otra persona retrasa los cambios urgentes si no hay revisores disponibles; la solución es más revisores, no relajar la regla."
+    },
+    {
+      "nombre": "Excepciones con vencimiento",
+      "valor": "máximo 90 días",
+      "componente": "Verificador de drift",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: identificar, documentar y aprobar las desviaciones de los valores de configuración establecidos, según los criterios de la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "Las desviaciones respecto de las configuraciones seguras comunes se tratan con métodos aceptables para evaluarlas, aprobarlas, documentarlas y justificarlas, y con los controles que mitigan el riesgo de la desviación (sección 3.1.1). Cobertura parcial: no fija vencimiento; limitar la vida de la excepción es criterio del patrón y los 90 días son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "una excepción vence como máximo a los 90 días (valor de laboratorio) y, vencida, la diferencia vuelve a contar como drift",
+      "riesgo_laxo": "Una excepción permanente debilita el host y nadie la revisa.",
+      "riesgo_estricto": "Vencimientos muy cortos generan trámites repetidos y fatiga de aprobación."
+    },
+    {
+      "nombre": "Excepción aprobada y con motivo",
+      "valor": "aprobador distinto y motivo obligatorio",
+      "componente": "Verificador de drift",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: identificar, documentar y aprobar las desviaciones de los valores de configuración establecidos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-70 Rev. 4 (retirada)",
+          "clausula": "Todas las desviaciones respecto de los valores de la lista de verificación deberían documentarse para consulta futura, con la razón, el efecto de conservar el valor y el efecto de desviarse (sección 4.3). Cobertura parcial: la publicación está retirada y reemplazada por la Rev. 5, de la que solo se leyó el resumen; no habla de quién aprueba (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/70/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que requieren separación de deberes. Cobertura parcial: no dice que quien pide la excepción no pueda aprobarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "una excepción lleva motivo y la aprueba una persona distinta de quien la pide; sin ambos no se registra",
+      "riesgo_laxo": "Quien necesita saltarse un control se concede la excepción a sí mismo, sin justificación.",
+      "riesgo_estricto": "Exigir aprobador y motivo retrasa las excepciones legítimas; se resuelve con un trámite ágil, no sin trámite."
+    },
+    {
+      "nombre": "Prueba de acceso antes de confirmar el cambio",
+      "valor": "obligatoria",
+      "componente": "Gestor de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-70 Rev. 4 (retirada)",
+          "clausula": "Antes de aplicar una lista de verificación que altera valores del producto conviene probarla en sistemas no críticos, en un entorno controlado cuya configuración coincida con la de despliegue, porque un cambio de seguridad puede afectar la funcionalidad o la usabilidad, y hay que documentar los resultados de la prueba (sección 4.3). Cobertura parcial: la publicación está retirada y reemplazada por la Rev. 5; no habla de una prueba de acceso administrativo antes de confirmar (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/70/r4/final"
+        },
+        {
+          "marco": "NIST SP 800-123",
+          "clausula": "Conviene mantener un servidor de prueba para probar los valores de configuración antes de aplicarlos a los servidores de producción (sección 6.2.3). Cobertura parcial: no habla de confirmar el cambio con una prueba de acceso (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/123/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3(2): probar, validar y documentar los cambios del sistema antes de finalizar su implementación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "antes de confirmar un cambio, el gestor comprueba que el acceso administrativo legítimo sigue funcionando; si no, el cambio se revierte solo",
+      "riesgo_laxo": "Un endurecimiento deja al administrador fuera del host y hay que recuperar el acceso por la consola.",
+      "riesgo_estricto": "La prueba añade una espera y requiere una segunda vía de acceso; un mecanismo de confirmación por tiempo la evita."
+    },
+    {
+      "nombre": "Antigüedad máxima de la verificación de drift",
+      "valor": "24 horas",
+      "componente": "Verificador de drift",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "La estrategia de monitoreo de la configuración se basa en la tolerancia al riesgo y los requisitos de seguridad de la organización, e incluye un calendario de monitoreo y de reportes con evaluaciones programadas y ad hoc (sección 3.1.1). Cobertura parcial: no fija frecuencia; las 24 horas son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: desarrollar e implementar una estrategia de monitoreo continuo con métricas, frecuencias de monitoreo y de evaluación definidas por la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "un host cuya última verificación tiene más de 24 horas (valor de laboratorio) se considera no conforme, aunque no haya fallado nada",
+      "riesgo_laxo": "Un host sin verificar o inaccesible se asume conforme y el drift crece sin que se vea.",
+      "riesgo_estricto": "Un plazo muy corto marca como no conformes a los equipos que están apagados o de viaje; hay que distinguir ese caso."
+    },
+    {
+      "nombre": "Diferencia no clasificada cuenta como drift",
+      "valor": "toda diferencia se clasifica; sin clase, drift",
+      "componente": "Verificador de drift",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "El monitoreo identifica componentes no descubiertos o no documentados, configuraciones erróneas y cambios no autorizados, y las herramientas automatizadas facilitan la documentación de las desviaciones respecto de la línea base (sección 2.2.4). Cobertura parcial: no dice cómo tratar una diferencia sin clasificar (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6(2): tomar las acciones que defina la organización ante cambios no autorizados de los valores de configuración. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada diferencia entre el host y la línea base se clasifica como conforme, excepción vigente o drift; una diferencia que no se puede clasificar cuenta como drift",
+      "riesgo_laxo": "Un valor que la línea base no contempla se descarta como ruido y el drift se acumula.",
+      "riesgo_estricto": "Clasificar todo genera falsos positivos al principio; se resuelven ampliando la línea base, no ignorando."
+    },
+    {
+      "nombre": "Plazo de remediación del drift",
+      "valor": "7 días",
+      "componente": "Verificador de drift",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6(2): tomar las acciones que defina la organización ante cambios no autorizados de los valores de configuración. Cobertura parcial: no fija plazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "El monitoreo detecta cuándo el sistema no es coherente con la línea base aprobada y cuándo son necesarias acciones de remediación (sección 2.2.4). Cobertura parcial: no fija plazo; los 7 días son hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada drift abre una tarea con responsable y fecha de vencimiento a 7 días como máximo (valor de laboratorio); vencida, se escala",
+      "riesgo_laxo": "Un drift detectado queda sin dueño ni plazo y la desviación se vuelve permanente.",
+      "riesgo_estricto": "Plazos muy cortos que el equipo no puede cumplir se ignoran; se ajustan según la severidad."
+    },
+    {
+      "nombre": "Solo versión aprobada de la línea base",
+      "valor": "versión aprobada vigente",
+      "componente": "Gestor de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-128",
+          "clausula": "Cuando se establece una nueva línea base se entiende que todos los cambios respecto de la anterior están aprobados, y las versiones anteriores se conservan para revisión o reversión (sección 2.3.7). Cobertura parcial: conservar versiones anteriores no implica prohibir aplicarlas; que el gestor solo aplique la vigente es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/128/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-2: mantener bajo control de configuración una línea base actual y revisarla y actualizarla. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el gestor solo lee y aplica la versión de línea base marcada como aprobada y vigente; una versión anterior o sin aprobar se rechaza",
+      "riesgo_laxo": "Se aplica una versión anterior más débil o un borrador sin aprobar, por error o por un ataque de degradación.",
+      "riesgo_estricto": "Las reversiones legítimas a una versión anterior pasan por el trámite de reversión, no por la lectura directa."
+    },
+    {
+      "nombre": "Servicios innecesarios deshabilitados",
+      "valor": "telnet y ftp deshabilitados",
+      "componente": "Host y verificador",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-123",
+          "clausula": "Al configurar el sistema operativo se deben quitar todos los servicios, aplicaciones y protocolos de red que no se necesitan y deshabilitar los que no se puedan quitar; entre los que normalmente deberían quitarse si no se requieren figuran los servicios de archivos compartidos (como FTP) y los programas de control remoto que no cifran de forma robusta (como Telnet) (sección 4.2.1). Cobertura parcial: quitar es preferible a deshabilitar porque un servicio deshabilitado puede habilitarse por error; el patrón mide que no esté activo y la lista de dos servicios es hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/123/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: configurar el sistema para que proporcione solo las capacidades esenciales definidas y prohibir o restringir las funciones, puertos, protocolos, software y servicios que defina la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "los servicios de la lista de la línea base (telnet y ftp en el laboratorio) no están activos en la configuración efectiva del host",
+      "riesgo_laxo": "Un servicio innecesario reaparece activo y abre una vía de acceso que la línea base no preveía.",
+      "riesgo_estricto": "Quitar servicios puede romper una aplicación heredada que dependía de ellos; se resuelve con una excepción con vencimiento."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "9 campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los tipos de eventos definidos, con el contenido definido en AU-3. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador",
+      "riesgo_laxo": "Sin sujeto, operación u objeto no se reconstruye quién cambió qué ni quién aprobó la excepción.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos de más."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Gestor de configuración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información explotable, y revelarlos solo a quien se defina. Cobertura parcial: no habla de gestores de configuración; el canal de respuesta mínimo es decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el rechazo vuelve al origen solo con el identificador de correlación, la decisión y un código de motivo; el detalle queda en el registro",
+      "riesgo_laxo": "La respuesta revela qué regla, qué firma o qué control falló y ayuda a quien prueba el sistema.",
+      "riesgo_estricto": "Menos detalle en la respuesta obliga a consultar el registro para diagnosticar."
     }
   ]
 }

@@ -12,7 +12,7 @@
       "ruta": "hardening.validation",
       "operador": "eq",
       "valor": "sshd-effective-config",
-      "fuente": "CM-6"
+      "fuente": "CM-6(1)"
     },
     {
       "descripcion": "Reversión obligatoria",
@@ -20,6 +20,92 @@
       "operador": "eq",
       "valor": "required",
       "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Línea base firmada y versionada",
+      "ruta": "hardening.baseline_signature",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Revisión independiente del cambio de línea base",
+      "ruta": "hardening.baseline_review",
+      "operador": "eq",
+      "valor": "independent",
+      "fuente": "CM-5"
+    },
+    {
+      "descripcion": "Solo versión aprobada de la línea base",
+      "ruta": "hardening.approved_version_only",
+      "operador": "es_verdadero",
+      "fuente": "CM-2"
+    },
+    {
+      "descripcion": "Excepciones con vencimiento",
+      "ruta": "hardening.exception_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ],
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Excepción con motivo",
+      "ruta": "hardening.exception_reason",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Excepción con aprobador distinto del solicitante",
+      "ruta": "hardening.exception_approver_must_differ",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Prueba de acceso antes de confirmar el cambio",
+      "ruta": "hardening.access_check_before_commit",
+      "operador": "es_verdadero",
+      "fuente": "CM-3(2)"
+    },
+    {
+      "descripcion": "Antigüedad máxima de la verificación de drift",
+      "ruta": "hardening.max_verification_age_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        24
+      ],
+      "fuente": "CA-7"
+    },
+    {
+      "descripcion": "Diferencia no clasificada cuenta como drift",
+      "ruta": "hardening.unclassified_difference",
+      "operador": "eq",
+      "valor": "drift",
+      "fuente": "CM-6(2)"
+    },
+    {
+      "descripcion": "Plazo de remediación del drift",
+      "ruta": "hardening.remediation_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        7
+      ],
+      "fuente": "CM-6(2)"
+    },
+    {
+      "descripcion": "Servicios innecesarios deshabilitados",
+      "ruta": "hardening.disabled_services",
+      "operador": "contiene_todos",
+      "valor": [
+        "telnet",
+        "ftp"
+      ],
+      "fuente": "CM-7"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -35,6 +121,36 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El evento lleva el sujeto, la decisión y el motivo",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "El evento lleva la operación, el objeto y el aprobador",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-12"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     }
   ]
 }

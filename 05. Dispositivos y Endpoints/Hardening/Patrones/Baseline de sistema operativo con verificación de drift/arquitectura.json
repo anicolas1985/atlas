@@ -22,7 +22,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Gestor de configuración<br/>compatibilidad, excepciones, reversión"
+          "nombre": "🛡 Gestor de configuración<br/>compatibilidad, excepciones, reversión"
         },
         {
           "id": "BAS",
@@ -38,9 +38,16 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Host y verificador<br/>configuración efectiva",
+          "nombre": "⚙ Host y verificador<br/>configuración efectiva",
           "forma": "datos"
-        },
+        }
+      ]
+    },
+    {
+      "id": "VER",
+      "nombre": "Verificación y registro",
+      "tipo": "datos",
+      "nodos": [
         {
           "id": "DRI",
           "nombre": "🔎 Verificador de drift",
@@ -53,7 +60,7 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -66,11 +73,23 @@
       "a": "REV",
       "etiqueta": "cambio de baseline",
       "vista": "def",
+      "tipo": "identidad",
       "interfaz": "Pull request",
-      "campos": "cambios, versión",
-      "clasificacion": "🔒 interno",
-      "validacion": "Se exige revisión independiente",
-      "confidencial": false
+      "campos": "cambios, versión, autor_ref, revisor_ref",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Se exige revisión independiente: el revisor es distinto del autor.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien propone un cambio de línea base lo aprueba él mismo",
+          "mitigacion": "Revisión de una persona distinta del autor antes de publicar la versión",
+          "parametros": [
+            "Revisión independiente del cambio de línea base"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F01",
@@ -79,27 +98,18 @@
       "etiqueta": "línea base versionada",
       "vista": "def",
       "interfaz": "Obtención de configuración firmada y versionada",
-      "campos": "baseline_id, host_id, setting, value",
+      "campos": "baseline_id, host_id, setting, value, firma",
       "clasificacion": "🔒 interno",
-      "validacion": "El gestor comprueba compatibilidad, autorización y excepción, y prepara la reversión.",
+      "validacion": "El gestor comprueba firma, versión, compatibilidad, autorización y excepción, y prepara la reversión.",
       "stride": [
         {
           "categoria": "T",
           "amenaza": "Una línea base alterada se aplica",
-          "mitigacion": "Configuración firmada y versionada",
+          "mitigacion": "Obtener solo una línea base con firma válida y versión identificada",
           "parametros": [
-            "Reversión obligatoria"
+            "Línea base firmada y versionada"
           ],
-          "caso": "V03"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Una excepción permanente debilita el host",
-          "mitigacion": "Excepciones con vencimiento",
-          "parametros": [
-            "Reversión obligatoria"
-          ],
-          "caso": "V03"
+          "caso": "V05"
         }
       ],
       "confidencial": false
@@ -113,7 +123,18 @@
       "interfaz": "Lectura de baseline",
       "campos": "baseline_version",
       "clasificacion": "🔒 interno",
-      "validacion": "Se aplica solo una versión aprobada",
+      "validacion": "Se aplica solo una versión aprobada y vigente.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se aplica una versión anterior más débil o un borrador sin aprobar",
+          "mitigacion": "Leer solo la versión marcada como aprobada y vigente",
+          "parametros": [
+            "Solo versión aprobada de la línea base"
+          ],
+          "caso": "V13"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -123,27 +144,45 @@
       "etiqueta": "aplicación y verificación",
       "vista": "apl",
       "interfaz": "Configuración y comprobación local",
-      "campos": "host_id, setting, observed, result",
+      "campos": "host_id, setting, observed, result, acceso_ok",
       "clasificacion": "🔒 interno",
-      "validacion": "El verificador usa la configuración efectiva y prueba el acceso legítimo para no bloquearlo.",
+      "validacion": "El gestor prueba el acceso legítimo antes de confirmar y conserva la versión anterior para revertir.",
       "stride": [
         {
           "categoria": "E",
           "amenaza": "Se reintroduce el acceso directo de root",
-          "mitigacion": "Verificar la configuración efectiva",
+          "mitigacion": "Línea base con acceso directo de root denegado y elevación desde cuentas nominales",
           "parametros": [
-            "Verificación de la configuración efectiva"
+            "Acceso directo de root denegado"
           ],
-          "caso": "V02"
+          "caso": "V01"
         },
         {
           "categoria": "D",
           "amenaza": "Una configuración endurecida bloquea el acceso legítimo",
-          "mitigacion": "Probar el acceso antes de cerrar",
+          "mitigacion": "Probar el acceso antes de confirmar y revertir solo si falla",
+          "parametros": [
+            "Prueba de acceso antes de confirmar el cambio"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un cambio que rompe un servicio no se puede deshacer",
+          "mitigacion": "Conservar la configuración anterior y revertir",
           "parametros": [
             "Reversión obligatoria"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un servicio innecesario permanece activo en el host",
+          "mitigacion": "Mantener deshabilitados los servicios de la lista de la línea base",
+          "parametros": [
+            "Servicios innecesarios deshabilitados"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -155,9 +194,38 @@
       "etiqueta": "medir contra el baseline",
       "vista": "dri",
       "interfaz": "Verificación de configuración",
-      "campos": "host, controles",
+      "campos": "host, controles, observado, esperado",
       "clasificacion": "🔒 interno",
-      "validacion": "Cada diferencia se clasifica",
+      "validacion": "Cada diferencia se clasifica; una diferencia sin clasificar cuenta como drift y un host sin verificación reciente es no conforme.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El archivo dice «no» pero el servicio en ejecución usa otro valor y nadie lo ve",
+          "mitigacion": "Verificar la configuración efectiva del servicio",
+          "parametros": [
+            "Verificación de la configuración efectiva"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un host sin verificar o inaccesible se asume conforme",
+          "mitigacion": "Marcar no conforme el host con verificación vencida",
+          "parametros": [
+            "Antigüedad máxima de la verificación de drift"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una diferencia que la línea base no contempla se descarta como ruido",
+          "mitigacion": "Clasificar cada diferencia y contar como drift la que no tenga clase",
+          "parametros": [
+            "Diferencia no clasificada cuenta como drift"
+          ],
+          "caso": "V11"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -166,10 +234,54 @@
       "a": "EXC",
       "etiqueta": "¿hay excepción vigente?",
       "vista": "dri",
+      "tipo": "identidad",
       "interfaz": "Consulta de excepción",
-      "campos": "control, vencimiento",
+      "campos": "control, vencimiento, aprobador_ref, motivo",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Una excepción vencida cuenta como drift; una excepción exige motivo y aprobador distinto del solicitante.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una excepción permanente debilita el host",
+          "mitigacion": "Excepciones con vencimiento máximo; vencida, vuelve a ser drift",
+          "parametros": [
+            "Excepciones con vencimiento"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Quien necesita saltarse un control se concede la excepción a sí mismo o sin motivo",
+          "mitigacion": "Exigir motivo y un aprobador distinto del solicitante",
+          "parametros": [
+            "Excepción aprobada y con motivo"
+          ],
+          "caso": "V08"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "DRI",
+      "a": "B",
+      "etiqueta": "drift y remediación",
+      "vista": "dri",
+      "interfaz": "Orden de remediación",
+      "campos": "host, control, responsable_ref, vence_dia",
       "clasificacion": "🔒 interno",
-      "validacion": "Una excepción vencida cuenta como drift",
+      "validacion": "Cada drift abre una tarea con responsable y plazo; vencida, se escala.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un drift detectado queda sin dueño ni plazo",
+          "mitigacion": "Abrir una tarea con responsable y vencimiento acotado",
+          "parametros": [
+            "Plazo de remediación del drift"
+          ],
+          "caso": "V12"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -188,9 +300,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -203,18 +315,18 @@
       "vista": "dri",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operación, objeto, aprobador_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué se cambió, quién lo aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión con nueve campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         },
         {
           "categoria": "I",

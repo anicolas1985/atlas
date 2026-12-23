@@ -1,25 +1,45 @@
 {
   "historia": {
     "problema": "Un administrador habilita el acceso directo de root por SSH «un momento» para resolver un incidente y lo olvida. Meses después, un atacante prueba contraseñas contra esa cuenta: el archivo de configuración fuente decía «no», pero la configuración efectiva del servicio no.",
-    "idea": "Una línea base versionada se aplica desde un repositorio por un gestor de configuración que comprueba compatibilidad, autorización y excepciones, y prepara la reversión. El verificador consulta la configuración efectiva del servicio, no solo el archivo fuente, y detecta cuando algo se desvía."
+    "idea": "Una línea base versionada y firmada se cambia solo por revisión de otra persona y se aplica desde un repositorio por un gestor de configuración que lee solo la versión aprobada, prueba el acceso antes de confirmar y conserva la reversión. El verificador consulta la configuración efectiva del servicio, no solo el archivo, clasifica cada diferencia como conforme, excepción vigente o drift, y marca no conforme al host que no se verifica a tiempo. Las excepciones llevan motivo, aprobador distinto y vencimiento, y cada drift abre una tarea con responsable y plazo."
   },
   "etapas": [
     {
       "nombre": "1 · Definir la línea base",
-      "pregunta": "¿Qué debe cumplirse?",
-      "si_falla": "configuración inconsistente.",
+      "pregunta": "¿Qué debe cumplirse y quién lo aprobó?",
+      "si_falla": "configuración inconsistente o cambiada por una sola persona.",
       "controles": [
         {
           "nombre": "Acceso directo de root denegado",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Servicios innecesarios deshabilitados",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Revisión independiente del cambio de línea base",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Línea base firmada y versionada",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
       "nombre": "2 · Aplicar",
-      "pregunta": "¿Se puede deshacer?",
-      "si_falla": "endurecimientos que rompen.",
+      "pregunta": "¿Se puede deshacer y no bloquea el acceso?",
+      "si_falla": "endurecimientos que rompen o versiones no aprobadas.",
       "controles": [
+        {
+          "nombre": "Solo versión aprobada de la línea base",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Prueba de acceso antes de confirmar el cambio",
+          "enlace": "Validacion.md#v09"
+        },
         {
           "nombre": "Reversión obligatoria",
           "enlace": "Validacion.md#v03"
@@ -28,23 +48,58 @@
     },
     {
       "nombre": "3 · Verificar",
-      "pregunta": "¿Qué dice la configuración efectiva?",
+      "pregunta": "¿Qué dice la configuración efectiva y cuándo se midió?",
       "si_falla": "desviaciones invisibles.",
       "controles": [
         {
           "nombre": "Verificación de la configuración efectiva",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Antigüedad máxima de la verificación de drift",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Diferencia no clasificada cuenta como drift",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué desvío hubo?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "4 · Gestionar excepciones y drift",
+      "pregunta": "¿Quién aprobó la desviación y cuándo se corrige?",
+      "si_falla": "excepciones permanentes y drift sin dueño.",
       "controles": [
+        {
+          "nombre": "Excepciones con vencimiento",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Excepción aprobada y con motivo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Plazo de remediación del drift",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Qué desvío hubo y sin exponer qué?",
+      "si_falla": "sin trazabilidad o con secretos en el registro.",
+      "controles": [
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -54,28 +109,104 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "Una línea base alterada se aplica",
-          "enlace": "Validacion.md#v03"
-        },
-        {
-          "nombre": "Una excepción permanente debilita el host",
-          "enlace": "Validacion.md#v03"
-        },
-        {
           "nombre": "Se reintroduce el acceso directo de root",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un servicio innecesario permanece activo",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Quien propone un cambio de línea base lo aprueba él mismo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una línea base alterada se aplica",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Se aplica una versión anterior o sin aprobar",
+          "enlace": "Validacion.md#v13"
         },
         {
           "nombre": "Una configuración endurecida bloquea el acceso legítimo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Un cambio que rompe un servicio no se puede deshacer",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El archivo dice «no» pero el servicio usa otro valor",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Un host sin verificar se asume conforme",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Una diferencia sin clasificar se descarta como ruido",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Una excepción permanente debilita el host",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una excepción se concede a sí mismo o sin motivo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un drift detectado queda sin dueño ni plazo",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "No se puede demostrar qué se cambió ni quién lo aprobó",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-123, 800-128 y 800-70 Rev. 4 con el texto del PDF)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-7",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -83,7 +214,27 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
