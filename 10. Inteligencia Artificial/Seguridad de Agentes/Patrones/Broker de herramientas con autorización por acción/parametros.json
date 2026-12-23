@@ -20,6 +20,49 @@
         {
           "nombre": "Escrituras con aprobación explícita",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aprobación ligada a la acción",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Validación de argumentos",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Identidad delegada sin ampliar permisos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Credencial acotada por llamada",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "API de negocio",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autorización propia de la API",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -35,6 +78,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -47,13 +94,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas. Cobertura parcial: no habla de agentes de IA ni de herramientas; que la lista sea corta es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "limitar a lo mínimo necesario las extensiones que el agente puede invocar y las funciones que cada una implementa, y evitar las extensiones abiertas (ejecutar un comando, descargar una URL) a favor de funciones granulares (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
         }
       ],
       "caracter": "advisory",
@@ -70,8 +122,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-5: Denial-of-service Protection",
+          "clausula": "SC-5: proteger contra los efectos de los eventos de denegación de servicio que defina la organización, o limitarlos. Cobertura parcial: habla de denegación de servicio, no de bucles de un agente ni de presupuestos de acciones; el valor 10 es hipótesis de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "registrar y monitorear la actividad de las extensiones y limitar la tasa de acciones no previene la agencia excesiva, pero limita el daño y da tiempo a detectarlo. Cobertura parcial: no fija un número de pasos (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
         }
       ],
       "caracter": "advisory",
@@ -88,13 +145,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no habla de aprobar acciones de un agente; que toda escritura pase por una persona es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "exigir que una persona apruebe las acciones de alto impacto antes de ejecutarlas, en un sistema aguas abajo o en la propia extensión. Cobertura parcial: no dice que toda escritura sea de alto impacto (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
         }
       ],
       "caracter": "advisory",
@@ -111,8 +173,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no dice qué excluir; la exclusión sale de la hoja de Logging (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "por lo general no deberían registrarse directamente los tokens de acceso, los valores de identificación de sesión, las contraseñas ni las claves y otros secretos primarios, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no habla de brokers de herramientas; uso de la hoja sujeto a ADR-009 (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -121,6 +188,208 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Aprobación ligada a la acción",
+      "valor": "digest de la acción, un solo uso, 300 s",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "una aplicación o extensión que no verifica ni aprueba de forma independiente las acciones de alto impacto es una causa de agencia excesiva; la aprobación humana debe darse antes de ejecutar la acción. Cobertura parcial: no dice cómo se liga la aprobación a una acción concreta ni cuánto dura; el digest, el uso único y los 300 s son criterio y hipótesis de laboratorio (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no habla de aprobaciones puntuales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada aprobación vale para una sola acción con sus argumentos exactos, se usa una vez y vence pronto",
+      "riesgo_laxo": "Una aprobación se reutiliza para otra acción o mucho después, y la persona aprobó algo distinto de lo que se ejecuta.",
+      "riesgo_estricto": "Un vencimiento corto obliga a pedir de nuevo la aprobación en tareas lentas."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "persona distinta de quien pide",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no habla de aprobar acciones de un agente; que el aprobador sea otra persona que la delegante es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "quien delega la tarea o el propio agente no puede aprobar su acción de escritura",
+      "riesgo_laxo": "El agente, o quien lo invoca, se autoaprueba y la aprobación no separa funciones.",
+      "riesgo_estricto": "Exigir otra persona demora tareas de equipos pequeños; puede haber una regla para riesgo bajo."
+    },
+    {
+      "nombre": "Validación de argumentos",
+      "valor": "esquema estricto y alcance del usuario",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas de información que defina la organización. Cobertura parcial: no dice cómo es el esquema de cada herramienta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "evitar las extensiones abiertas y usar extensiones con funcionalidad granular, y aplicar las recomendaciones de ASVS con foco en la sanitización de entradas. Cobertura parcial: no fija un formato de esquema (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "cada herramienta declara sus argumentos y el broker rechaza campos desconocidos y recursos fuera del alcance del usuario",
+      "riesgo_laxo": "El agente pide una herramienta permitida con argumentos que apuntan a otros recursos.",
+      "riesgo_estricto": "Un esquema muy cerrado exige actualizarlo con cada cambio de la herramienta."
+    },
+    {
+      "nombre": "Identidad delegada sin ampliar permisos",
+      "valor": "intersección con los permisos del usuario",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas. Cobertura parcial: no define cómo se calcula la delegación; intersectar los permisos del agente con los del usuario es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "rastrear la autorización y el alcance de seguridad del usuario para que las acciones en su nombre se ejecuten aguas abajo en el contexto de ese usuario y con el mínimo privilegio (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "los permisos efectivos del agente son la intersección entre los suyos y los de la persona que delega",
+      "riesgo_laxo": "El agente alcanza lo que la persona no puede.",
+      "riesgo_estricto": "Un usuario con pocos permisos no puede delegar tareas que el agente sí podría hacer."
+    },
+    {
+      "nombre": "Credencial acotada por llamada",
+      "valor": "una acción y un recurso, con vencimiento",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas. Cobertura parcial: no habla de credenciales por llamada (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "limitar los permisos de las extensiones sobre otros sistemas a lo mínimo necesario y no usar una identidad genérica de privilegios altos para operar en nombre de un usuario (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "Especificación de MCP · buenas prácticas de seguridad",
+          "clausula": "el servidor no debe aceptar tokens que no se emitieron para él ni pasarlos sin cambios a la API aguas abajo. Cobertura parcial: describe servidores MCP, no brokers de herramientas; el principio de no reenviar el token se aplica por analogía (contrastada con la versión draft de la página leído el 2026-12-23)",
+          "enlace": "https://modelcontextprotocol.io/specification/draft/basic/security_best_practices"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el broker pide a la API una credencial de una acción y un recurso, con vencimiento; no reenvía el token del usuario ni usa una cuenta de servicio amplia",
+      "riesgo_laxo": "Una credencial amplia o reenviada deja que una llamada alcance más de lo pedido.",
+      "riesgo_estricto": "Emitir una credencial por llamada añade una consulta al emisor y latencia."
+    },
+    {
+      "nombre": "Autorización propia de la API",
+      "valor": "la API decide por su cuenta",
+      "componente": "API de negocio",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "implementar la autorización en los sistemas aguas abajo en lugar de depender de que el LLM decida si una acción está permitida, y aplicar el principio de mediación completa. Cobertura parcial: habla de no confiar en el LLM; extenderlo a no confiar solo en el broker es criterio del patrón (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la API de negocio valida por su cuenta al principal y el recurso aunque el broker ya haya autorizado",
+      "riesgo_laxo": "Un fallo del broker concede todo.",
+      "riesgo_estricto": "La API duplica una comprobación que el broker ya hizo."
+    },
+    {
+      "nombre": "Denegar por defecto",
+      "valor": "denegar si no hay regla o si la política falla",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "OWASP Top 10 para LLM 2025 · LLM06",
+          "clausula": "aplicar el principio de mediación completa: todas las solicitudes a los sistemas aguas abajo se validan contra políticas de seguridad. Cobertura parcial: no dice qué hacer si la política no responde; denegar es criterio del patrón (contrastada con el texto de la entrada leído el 2026-12-23)",
+          "enlace": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no fija el resultado por defecto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "sin regla que lo permita, y ante un error de la política, la acción se deniega",
+      "riesgo_laxo": "Una falla de la política deja pasar acciones sin evaluar.",
+      "riesgo_estricto": "Una política caída detiene al agente; se compensa con alta disponibilidad de la política."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "timestamp, correlation_id, subject_ref, tool, decision, reason_code, approval_ref y policy_version",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben permitir establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra la herramienta, la referencia a la aprobación ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "cada evento debe registrar cuándo, dónde, quién y qué, y un identificador de interacción que enlace los eventos de una misma interacción. Cobertura parcial: no habla de decisiones de un broker (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja un evento con los ocho campos, enlazado por correlation_id con la solicitud y la aprobación",
+      "riesgo_laxo": "No se puede reconstruir quién pidió qué ni quién lo aprobó.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el cuidado con los datos que contienen."
+    },
+    {
+      "nombre": "Respuesta de rechazo genérica",
+      "valor": "código y correlation_id, sin el motivo",
+      "componente": "Broker de permisos y aprobación",
+      "fundamento": [
+        {
+          "marco": "OWASP Error Handling Cheat Sheet",
+          "clausula": "ante un error inesperado la aplicación devuelve una respuesta genérica y los detalles del error se registran en el servidor para su investigación, sin devolverlos a quien llama. Cobertura parcial: habla de errores de aplicaciones web y de APIs; aplicarlo a los rechazos de un broker es una extensión del patrón (contrastada con la hoja leído el 2026-12-23)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Error_Handling_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "al agente solo le llega el rechazo y el correlation_id; el motivo detallado queda en el registro",
+      "riesgo_laxo": "El agente, o el texto que lo induce, aprende qué regla frenó la acción y reformula el intento.",
+      "riesgo_estricto": "Un rechazo opaco dificulta depurar; el motivo está en el registro con el correlation_id."
     }
   ]
 }

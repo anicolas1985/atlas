@@ -6,12 +6,16 @@
   "etapas": [
     {
       "nombre": "1 · Limitar herramientas",
-      "pregunta": "¿Qué puede usar?",
-      "si_falla": "herramientas peligrosas.",
+      "pregunta": "¿Qué puede usar y con qué argumentos?",
+      "si_falla": "herramientas peligrosas o argumentos fuera de alcance.",
       "controles": [
         {
           "nombre": "Lista de herramientas permitidas",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Validación de argumentos",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -27,21 +31,67 @@
       ]
     },
     {
-      "nombre": "3 · Aprobar escrituras",
-      "pregunta": "¿Quién autoriza?",
-      "si_falla": "cambios no autorizados.",
+      "nombre": "3 · Autorizar por acción",
+      "pregunta": "¿Con los permisos de quién y qué dice la política?",
+      "si_falla": "el agente alcanza más que la persona o la política falla abierta.",
       "controles": [
         {
-          "nombre": "Escrituras con aprobación explícita",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Identidad delegada sin ampliar permisos",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Quién pidió qué?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "4 · Aprobar escrituras",
+      "pregunta": "¿Quién autoriza y para qué acción?",
+      "si_falla": "cambios no autorizados o aprobaciones reutilizadas.",
       "controles": [
+        {
+          "nombre": "Escrituras con aprobación explícita",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Aprobación ligada a la acción",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Ejecutar con credencial acotada",
+      "pregunta": "¿Con qué credencial y quién decide en la API?",
+      "si_falla": "una credencial amplia o un fallo del broker conceden todo.",
+      "controles": [
+        {
+          "nombre": "Credencial acotada por llamada",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Autorización propia de la API",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Responder y registrar",
+      "pregunta": "¿Qué se dice al agente y qué queda escrito?",
+      "si_falla": "el agente aprende las reglas y no hay trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Respuesta de rechazo genérica",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -67,13 +117,37 @@
         },
         {
           "nombre": "Un fallo del broker concede todo",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Argumentos que apuntan a otros recursos",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El agente actúa con más permisos que la persona",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aprobación reutilizada o autoaprobación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Credencial amplia o reenviada",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP LLM06 y hojas de OWASP con su texto)",
       "items": [
+        {
+          "nombre": "OWASP Top 10 para LLM · LLM06 Excessive Agency",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Especificación de MCP · buenas prácticas de seguridad",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -88,6 +162,14 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

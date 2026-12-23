@@ -90,6 +90,15 @@
             "Límite de pasos"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El agente pide una herramienta permitida con argumentos que apuntan a otros recursos o a campos no previstos",
+          "mitigacion": "Validar los argumentos contra un esquema estricto y contra el alcance de la persona",
+          "parametros": [
+            "Validación de argumentos"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -103,8 +112,20 @@
       "interfaz": "Contexto de delegación",
       "campos": "sub, permisos",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El agente no hereda más que el usuario",
-      "confidencial": true
+      "validacion": "El broker toma la identidad de la persona del contexto de delegación y calcula los permisos efectivos como la intersección con los del agente.",
+      "confidencial": true,
+      "tipo": "identidad",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El agente actúa con más permisos que la persona que delega",
+          "mitigacion": "Permisos efectivos como intersección entre los del agente y los de la persona",
+          "parametros": [
+            "Identidad delegada sin ampliar permisos"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -116,7 +137,18 @@
       "campos": "acción, parámetros, datos",
       "clasificacion": "🔒 interno",
       "validacion": "Denegar por defecto",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La política no responde, falla o no tiene regla y el broker permite la acción",
+          "mitigacion": "Denegar si no hay regla que permita y ante un error de la política",
+          "parametros": [
+            "Denegar por defecto"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -128,7 +160,18 @@
       "campos": "acción, impacto",
       "clasificacion": "🔒 interno",
       "validacion": "Aprueba una persona, no el agente",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La persona aprueba un resumen que no coincide con la acción que se ejecuta",
+          "mitigacion": "El resumen lo arma el broker con los argumentos reales y la aprobación queda ligada al digest de la acción",
+          "parametros": [
+            "Aprobación ligada a la acción"
+          ],
+          "caso": "V05"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -153,11 +196,20 @@
         {
           "categoria": "E",
           "amenaza": "Un fallo del broker concede todo",
-          "mitigacion": "Autorización propia de la API",
+          "mitigacion": "Autorización propia de la API sobre el principal y el recurso",
           "parametros": [
-            "Escrituras con aprobación explícita"
+            "Autorización propia de la API"
           ],
-          "caso": "V03"
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La llamada lleva una credencial amplia o el token de la persona y alcanza más de lo pedido",
+          "mitigacion": "Credencial de una acción y un recurso, con vencimiento",
+          "parametros": [
+            "Credencial acotada por llamada"
+          ],
+          "caso": "V09"
         }
       ],
       "confidencial": true
@@ -178,9 +230,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de rechazo genérica"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -200,11 +252,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -214,6 +266,39 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "decisión de la persona aprobadora",
+      "vista": "aut",
+      "tipo": "identidad",
+      "interfaz": "Decisión de aprobación",
+      "campos": "approval_id, request_digest, approver_ref, decisión, expires_at",
+      "clasificacion": "🔒 interno",
+      "validacion": "El broker acepta la aprobación solo si coincide con el digest de la acción, no se usó antes, no venció y la firma una persona distinta de quien pidió la acción.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La aprobación se reutiliza para otra acción, se repite o se usa después de vencida",
+          "mitigacion": "Aprobación ligada al digest de la acción, de un solo uso y con vencimiento",
+          "parametros": [
+            "Aprobación ligada a la acción"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Quien pidió la acción, o el propio agente, se hace pasar por la persona aprobadora",
+          "mitigacion": "Aprobador distinto del solicitante, identificado por el contexto de delegación",
+          "parametros": [
+            "Aprobador distinto del solicitante"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
