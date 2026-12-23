@@ -384,7 +384,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio.** Se analizan los flujos que cruzan un límite de confianza (de la célula de producto a la arquitectura de seguridad y a la autoridad), los que tocan la identidad del champion o de la autoridad (F05, F06), los que llevan evidencia sensible de una falla (F05) y los que son decisiones administrativas sobre el riesgo (F09, F02).
+**Criterio.** Se analizan los flujos que cruzan un límite de confianza (de la célula de producto a la arquitectura de seguridad y a la autoridad), los que tocan la identidad del champion o de la autoridad (F05, F06), los que llevan evidencia sensible de una falla (F05) los que son decisiones administrativas sobre el riesgo (F09, F02) y el resultado del retest (F08), porque ese resultado decide el cierre del hallazgo y es donde se verifica que no lo ejecutó quien corrigió.
 
 **Etiquetas STRIDE.** La fila de F01 «El hallazgo escalado queda sin respuesta» se etiqueta como denegación de servicio por el efecto sobre el proceso (el hallazgo no se atiende), no sobre un servicio técnico. La de F09 «Una aceptación sin vencimiento concede un permiso permanente» sigue el criterio de otros patrones de ATLAS para las excepciones sin vencimiento y se etiqueta como elevación.
 
@@ -392,7 +392,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 ### Flujos sin análisis STRIDE
 
-**F07 (Backlog de producto → Retest independiente, «solicitar retest»).** La orden viaja entre dos componentes de la misma zona («Backlog y verificación»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de la orden, que el retest repita el criterio de cierre y lo ejecute una persona distinta de quien corrigió, se analiza en F08, donde llega el resultado con el ejecutor (V03 y V13). **Riesgo residual:** una orden alterada hace probar otra cosa; F08 compara el criterio del resultado con el del ticket, pero no hay un caso sobre la orden misma.
+**F07 (Backlog de producto → Retest independiente, «solicitar retest»).** La orden viaja entre dos componentes de la misma zona («Backlog y verificación»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de la orden, que el retest repita el criterio de cierre y lo ejecute una persona distinta de quien corrigió, se analiza en F08, que sí lleva STRIDE aunque también sea un flujo dentro de la misma zona: su resultado decide el cierre y trae el ejecutor (V03 y V13). La diferencia es que F08 es la evidencia que autoriza el cierre y F07 solo la pide. **Riesgo residual:** una orden alterada hace probar otra cosa; F08 compara el criterio del resultado con el del ticket, pero no hay un caso sobre la orden misma.
 
 ## Detalle de interfaces y datos
 

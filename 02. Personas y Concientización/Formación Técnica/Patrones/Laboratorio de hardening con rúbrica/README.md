@@ -403,13 +403,13 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro identifica al aprendiz con su nombre y lo expone a quien lee los registros | Referencia seudónima en lugar del nombre | Referencia seudónima del aprendiz | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio.** Se analizan los flujos que cruzan un límite de confianza (instructor hacia imagen y laboratorio, aprendiz hacia laboratorio, laboratorio hacia producción), los que tocan la identidad del aprendiz, los que llevan datos personales de empleados (F09, F04) y los administrativos (la publicación de la imagen y la lectura de la rúbrica).
+**Criterio.** Se analizan los flujos que cruzan un límite de confianza (instructor hacia imagen y laboratorio, aprendiz hacia laboratorio, laboratorio hacia producción), los que tocan la identidad del aprendiz, los que llevan datos personales de empleados (F09, F04) los administrativos (la publicación de la imagen) y los que protegen la integridad de un artefacto del que depende la calificación (la rúbrica que lee el evaluador, F08).
 
 **Filas reasignadas y nuevas.** La fila de F01 «El entorno de práctica alcanza producción» (V01) se movió a F06, que es el flujo donde la red decide qué sale. La fila de F02 «Se cambia la rúbrica para aprobar» se movió a F08, que es donde se lee la rúbrica, y sigue en V03. La fila de F02 «Se acepta un resultado sin reproducirlo» citaba «Rúbrica versionada» (V03), que verifica otra cosa; ahora la sostiene «Reproducción antes de aceptar» (V07). Las filas de F03 y F04 citaban «Datos excluidos del registro» (V04) para tres amenazas distintas: la respuesta con detalle pasó a «Respuesta mínima al origen» (V15) y la falta de rastro de la decisión a «Campos del evento de decisión» (V16); V04 queda con las credenciales y los tokens. Son nuevas las filas de F05 (imagen alterada), F06 (intento de salida sin registro), F07 (suplantación y laboratorio que se reutiliza), F02 (autoevaluación), F04 (nombre del aprendiz en el registro) y las tres de F09 (acceso, retención y corrección del registro de formación).
 
 ### Flujos sin análisis STRIDE
 
-Ninguno. F05, F06, F07 y F08 estaban sin análisis en la versión anterior y ahora lo tienen: F05 es una publicación administrativa de la que depende todo el laboratorio, F06 es el límite hacia producción, F07 lleva la identidad del aprendiz y F08 lee el artefacto que decide la calificación. F09 es nuevo y lleva datos personales de empleados.
+Ninguno. F05, F06, F07 y F08 estaban sin análisis en la versión anterior y ahora lo tienen: F05 es una publicación administrativa de la que depende todo el laboratorio, F06 es el límite hacia producción, F07 lleva la identidad del aprendiz y F08 es una lectura, no una operación administrativa: se analiza por la integridad de la rúbrica (amenaza T), porque una rúbrica alterada decide la calificación. F09 es nuevo y lleva datos personales de empleados.
 
 ## Detalle de interfaces y datos
 
@@ -546,7 +546,7 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1
 ## Riesgo residual y límites
 
 - **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0; NIST SP 800-50 Rev. 1 y SP 800-181 Rev. 1 con el PDF que enlazan sus páginas de csrc.nist.gov, alojado en nvlpubs.nist.gov (host no registrado en `sources.json`; ver «Qué respalda cada cita y qué falta»). El RGPD no se pudo leer y no se cita. CIS Controls v8.1, la referencia de `contrato.json`, solo tiene página pública sin el texto de los safeguards. OWASP API Security no aplica a este patrón, que no es una API.
-- **Valores:** el plazo de 8 horas del laboratorio, los 365 días de retención, el tope de 730 y todos los valores de `config.yaml` son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
+- **Valores:** el plazo de 8 horas del laboratorio, los 365 días de retención, el tope de 730 días de retención, el tope de 24 horas de plazo del laboratorio que exige la prueba V11 (`MAX_PLAZO_H`) y todos los valores de `config.yaml` son hipótesis de laboratorio; los fija el dueño según el riesgo y los requisitos aplicables.
 - **Ejecución:** ninguna prueba se ejecutó contra un entorno real; el simulador es un modelo y no toca ninguna máquina ni a ninguna persona.
 - **Contenido de los ejercicios:** el patrón no define qué se practica ni la rúbrica; usa «rúbrica versionada» como contenedor. Una rúbrica mal hecha mide mal aunque esté versionada.
 - **Qué prueba el aislamiento:** el simulador solo comprueba que la configuración lo active; que la red real del laboratorio no tenga ruta a producción (por ejemplo por un recurso compartido o una credencial reutilizada) se verifica con la regla de red real (V01 y V06).
