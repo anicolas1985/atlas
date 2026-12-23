@@ -17,13 +17,25 @@
       ]
     },
     {
+      "id": "PRV",
+      "nombre": "Proveedor (tercero)",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "PCO",
+          "nombre": "📄 Contrapropuesta del proveedor",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
       "id": "REV",
       "nombre": "Revisión de cláusulas",
       "tipo": "borde",
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Revisión de cláusulas<br/>exigibilidad y cobertura"
+          "nombre": "🛡 Revisión de cláusulas<br/>exigibilidad y cobertura"
         },
         {
           "id": "COB",
@@ -39,18 +51,54 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Expediente de contrato<br/>matriz y versión final",
-          "forma": "datos"
-        },
-        {
-          "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "⚙ Expediente de contrato<br/>matriz y versión final",
           "forma": "datos"
         },
         {
           "id": "FIN",
           "nombre": "🔎 Verificación de versión final",
           "forma": "decision"
+        },
+        {
+          "id": "FIR",
+          "nombre": "✍ Habilitación de la firma",
+          "forma": "decision"
+        },
+        {
+          "id": "REN",
+          "nombre": "🔁 Revisión en renovación o cambio de alcance",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "ACC",
+      "nombre": "Consulta, edición y aprobación",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "LEC",
+          "nombre": "👤 Lector del expediente<br/>legal, seguridad, compras, auditoría"
+        },
+        {
+          "id": "LEG",
+          "nombre": "👤 Responsable legal<br/>del catálogo"
+        },
+        {
+          "id": "APR",
+          "nombre": "👤 Aprobador de la firma<br/>legal, seguridad, dueño"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
+          "id": "L",
+          "nombre": "🗄 Registro protegido",
+          "forma": "datos"
         }
       ]
     }
@@ -66,7 +114,41 @@
       "campos": "requirement_id, cláusula tipo",
       "clasificacion": "🔒 interno",
       "validacion": "Se parte de cláusulas aprobadas",
+      "sin_stride": "Lectura interna de un catálogo de cláusulas aprobadas, entre dos componentes de la zona «Seguridad y legal»: no cruza un límite de confianza, no lleva identidad, secretos ni datos sensibles y no decide ningún parámetro; quién edita el catálogo se trata en F10 y qué se aparta de él, en F08. Riesgo residual: la lectura no tiene un control propio; V15 y V17 prueban la desviación y la edición, y ningún caso prueba que el contrato parta de la versión vigente del catálogo.",
       "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "LEG",
+      "a": "CAT",
+      "etiqueta": "edición del catálogo",
+      "vista": "red",
+      "tipo": "identidad",
+      "interfaz": "Edición del catálogo",
+      "campos": "actor_ref, clause_id, version, cambio",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo el responsable legal edita una cláusula aprobada; cada cambio crea una versión y el evento guarda quién lo hizo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien no es responsable legal edita una cláusula aprobada del catálogo",
+          "mitigacion": "Solo el responsable legal edita y el evento guarda quién",
+          "parametros": [
+            "Edición del catálogo"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un cambio del catálogo queda sin registro de quién lo hizo ni de qué versión",
+          "mitigacion": "Evento con los ocho campos por cada cambio",
+          "parametros": [
+            "Campos del registro"
+          ],
+          "caso": "V20"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F01",
@@ -96,6 +178,47 @@
             "Derechos de auditoría revisados"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un plazo de notificación sin máximo numérico no se puede exigir ni medir",
+          "mitigacion": "El plazo lleva un máximo de horas y un plazo mayor se rechaza",
+          "parametros": [
+            "Plazo máximo de notificación del proveedor"
+          ],
+          "caso": "V05"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "PCO",
+      "a": "B",
+      "etiqueta": "contrapropuesta de cláusulas",
+      "vista": "neg",
+      "interfaz": "Contrapropuesta del proveedor",
+      "campos": "contract_id, clause_id, texto, motivo_desviación",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una cláusula distinta del catálogo solo entra con motivo y con la aprobación de legal y de seguridad.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El proveedor devuelve el texto con una cláusula suavizada o eliminada y la desviación entra sin aprobación",
+          "mitigacion": "Una desviación del catálogo exige motivo y la aprobación de legal y de seguridad",
+          "parametros": [
+            "Desviación del catálogo"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién aceptó una desviación ni con qué motivo",
+          "mitigacion": "Registrar la decisión con los campos del evento",
+          "parametros": [
+            "Campos del registro"
+          ],
+          "caso": "V20"
         }
       ],
       "confidencial": false
@@ -110,6 +233,62 @@
       "campos": "requirement_id, clause_ref",
       "clasificacion": "🔒 interno",
       "validacion": "Un requisito sin cláusula se señala",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un subcontratista cambia sin aviso y los requisitos de seguridad no llegan hasta él",
+          "mitigacion": "Señalar el contrato sin condiciones de subcontratación ni traslado de requisitos",
+          "parametros": [
+            "Condiciones de subcontratación"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los datos se tratan o se guardan en un país no pactado",
+          "mitigacion": "Señalar el contrato sin ubicación de datos ni aviso de cambio",
+          "parametros": [
+            "Ubicación de datos y servicios"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Sin requisitos de seguridad exigibles, los datos y sistemas quedan sin protección contractual",
+          "mitigacion": "Señalar el contrato sin requisitos de seguridad de datos y sistemas",
+          "parametros": [
+            "Requisitos de seguridad de datos y sistemas"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "En un incidente el proveedor no asiste o cobra la asistencia",
+          "mitigacion": "Señalar el contrato sin obligación de asistencia en incidentes",
+          "parametros": [
+            "Asistencia del proveedor en incidentes"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La organización no puede terminar el contrato ante un incumplimiento de seguridad",
+          "mitigacion": "Señalar el contrato sin derechos de terminación",
+          "parametros": [
+            "Derechos de terminación"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Personal del proveedor conserva credenciales o privilegios tras dejar su puesto",
+          "mitigacion": "Señalar el contrato sin requisitos de personal externo cuando hay acceso",
+          "parametros": [
+            "Requisitos de personal externo"
+          ],
+          "caso": "V12"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -140,20 +319,17 @@
             "Plan de salida exigido si es crítico"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La organización no puede acceder a sus datos ni recuperarlos al terminar el contrato",
+          "mitigacion": "Garantía contractual de acceso y devolución de datos",
+          "parametros": [
+            "Acceso y devolución de datos al terminar"
+          ],
+          "caso": "V09"
         }
       ],
-      "confidencial": false
-    },
-    {
-      "id": "F07",
-      "de": "C",
-      "a": "FIN",
-      "etiqueta": "comparar versión final con la matriz",
-      "vista": "cie",
-      "interfaz": "Verificación",
-      "campos": "contract_id, versión",
-      "clasificacion": "🔒 interno",
-      "validacion": "Una cláusula eliminada bloquea la firma",
       "confidencial": false
     },
     {
@@ -169,15 +345,71 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué falló la validación o qué cláusulas se aceptarían",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V19"
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "C",
+      "a": "FIN",
+      "etiqueta": "comparar versión final con la matriz",
+      "vista": "cie",
+      "interfaz": "Verificación",
+      "campos": "contract_id, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una cláusula eliminada bloquea la firma",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La versión final pierde una cláusula en la última ronda y nadie lo advierte",
+          "mitigacion": "Comparar la versión final con la matriz antes de la firma",
+          "parametros": [
+            "Verificación de la versión final"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "APR",
+      "a": "FIR",
+      "etiqueta": "aprobación de la firma",
+      "vista": "cie",
+      "tipo": "identidad",
+      "interfaz": "Aprobación de la firma",
+      "campos": "actor_ref, contract_id, versión, rol, decisión",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La firma exige la aprobación de legal y de seguridad, y la del dueño del servicio si es crítico, sobre una versión final verificada.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se firma sin la aprobación que corresponde a la criticidad del servicio",
+          "mitigacion": "La firma exige legal y seguridad, y el dueño del servicio si es crítico",
+          "parametros": [
+            "Aprobación de la firma"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién aprobó la firma ni con qué versión",
+          "mitigacion": "Evento con los ocho campos por cada aprobación",
+          "parametros": [
+            "Campos del registro"
+          ],
+          "caso": "V20"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F04",
@@ -194,11 +426,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del registro"
           ],
-          "caso": "V04"
+          "caso": "V20"
         },
         {
           "categoria": "I",
@@ -211,23 +443,85 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F12",
+      "de": "C",
+      "a": "REN",
+      "etiqueta": "renovación o cambio de alcance",
+      "vista": "vig",
+      "interfaz": "Revisión de requisitos",
+      "campos": "contract_id, evento, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una renovación o un cambio de alcance deja la revisión de requisitos pendiente hasta que seguridad y legal la hagan.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El contrato se renueva o cambia de alcance sin revisar los requisitos",
+          "mitigacion": "Una renovación o un cambio de alcance deja la revisión pendiente",
+          "parametros": [
+            "Revisión en renovación o cambio de alcance"
+          ],
+          "caso": "V18"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "LEC",
+      "a": "C",
+      "etiqueta": "consulta del expediente",
+      "vista": "acc",
+      "tipo": "identidad",
+      "interfaz": "Consulta autorizada",
+      "campos": "actor_ref, rol, consulta",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo legal, seguridad, compras y auditoría leen el expediente.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un rol sin necesidad lee contratos y matrices, que muestran qué exige la organización, qué falta y qué plazos pactó",
+          "mitigacion": "Acceso al expediente según la necesidad del rol",
+          "parametros": [
+            "Acceso al expediente"
+          ],
+          "caso": "V16"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
     {
       "id": "red",
       "titulo": "1. Se redactan las cláusulas",
-      "texto": "Seguridad y Legal parten del catálogo y definen plazos, auditoría y salida."
+      "texto": "Seguridad y Legal parten del catálogo, que solo edita el responsable legal, y definen plazos, auditoría, subcontratación, ubicación, datos, asistencia, terminación, personal y salida."
+    },
+    {
+      "id": "neg",
+      "titulo": "2. Se negocia con el proveedor",
+      "texto": "El proveedor, un tercero fuera del límite de confianza, devuelve una contrapropuesta; una cláusula distinta del catálogo solo entra con motivo y con la aprobación de legal y de seguridad."
     },
     {
       "id": "rev",
-      "titulo": "2. Se revisa exigibilidad y cobertura",
-      "texto": "Legal valida que sea exigible; seguridad, que cubra el requisito."
+      "titulo": "3. Se revisa exigibilidad y cobertura",
+      "texto": "Legal valida que sea exigible; seguridad, que cubra el requisito. Un requisito sin cláusula se señala."
     },
     {
       "id": "cie",
-      "titulo": "3. Se verifica la versión final",
-      "texto": "Compras comprueba que la versión firmada conserve cada cláusula de la matriz."
+      "titulo": "4. Se verifica la versión final y se firma",
+      "texto": "Compras comprueba que la versión final conserve cada cláusula de la matriz y la firma exige la aprobación que corresponde a la criticidad."
+    },
+    {
+      "id": "vig",
+      "titulo": "5. Se mantiene vigente",
+      "texto": "Una renovación o un cambio de alcance deja la revisión de requisitos pendiente."
+    },
+    {
+      "id": "acc",
+      "titulo": "6. Se consulta el expediente",
+      "texto": "Solo los roles que lo necesitan leen contratos y matrices."
     }
   ]
 }
