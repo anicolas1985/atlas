@@ -4,93 +4,247 @@
   "pattern": "Firewall entre zona de aplicación y datos",
   "capability": "Segmentación",
   "source": {
-    "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/41/r1/final",
+    "mapping": "reference related to scenario; clauses read are listed in README.md"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
       "id": "F01",
-      "from": "Aplicación origen",
-      "to": "Firewall de zona",
+      "from": "👤 Aplicación origen",
+      "to": "🛡️ Firewall de zona",
       "interface": "TCP sobre red controlada",
       "example": {
-        "src_zone": "app",
-        "dst_zone": "data",
-        "dst_port": "5432",
-        "protocol": "tcp",
-        "flow_ref": "F-01"
+        "src_zone": "synthetic",
+        "dst_zone": "synthetic",
+        "dst_port": "synthetic",
+        "protocol": "synthetic",
+        "ip_version": "synthetic",
+        "flow_ref": "synthetic"
       },
-      "validate_at": "Firewall de zona",
-      "validation": "Firewall evalúa regla explícita por origen, destino, dirección y vigencia"
+      "validate_at": "🛡️ Firewall de zona",
+      "validation": "El firewall evalúa una regla explícita por origen, destino, puerto, versión de IP y vigencia; deniega lo demás y si no puede cargar las reglas."
     },
     {
       "id": "F02",
-      "from": "Firewall de zona",
-      "to": "Base de datos",
+      "from": "🛡️ Firewall de zona",
+      "to": "⚙️ Base de datos",
       "interface": "TCP permitido y TLS de aplicación",
       "example": {
-        "src": "app-subnet",
-        "dst": "db-endpoint",
-        "port": "5432",
-        "decision": "allow"
+        "src": "synthetic",
+        "dst": "synthetic",
+        "port": "synthetic",
+        "decision": "synthetic",
+        "transporte": "synthetic",
+        "rol": "synthetic"
       },
-      "validate_at": "Base de datos",
-      "validation": "DB autentica cliente y limita rol; permitir red no concede acceso a datos"
+      "validate_at": "⚙️ Base de datos",
+      "validation": "La base autentica al cliente, limita el rol y exige TLS; permitir red no concede acceso a datos."
     },
     {
       "id": "F03",
-      "from": "Firewall de zona",
-      "to": "Aplicación origen",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Firewall de zona",
+      "to": "👤 Aplicación origen",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Aplicación origen",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Firewall de zona",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Firewall de zona",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic",
+        "timestamp": "synthetic",
+        "actor_ref": "synthetic",
+        "decisión": "synthetic",
+        "versión de política": "synthetic",
+        "regla": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "📜 Reglas explícitas",
+      "to": "🛡️ Firewall de zona",
+      "interface": "Política de red",
+      "example": {
+        "reglas": "synthetic",
+        "versión": "synthetic"
+      },
+      "validate_at": "🛡️ Firewall de zona",
+      "validation": "Se aplican solo reglas aprobadas y vigentes."
+    },
+    {
+      "id": "F06",
+      "from": "⚙️ Base de datos",
+      "to": "🛡️ Autenticación de la base",
+      "interface": "Autenticación de base",
+      "example": {
+        "usuario": "synthetic",
+        "método": "synthetic"
+      },
+      "validate_at": "🛡️ Autenticación de la base",
+      "validation": "Sin credenciales, se rechaza."
+    },
+    {
+      "id": "F07",
+      "from": "🧑‍💼 Administrador y aprobador",
+      "to": "🛡️ Firewall de zona",
+      "interface": "Consola de administración del firewall",
+      "example": {
+        "autor": "synthetic",
+        "aprobación": "synthetic",
+        "regla": "synthetic",
+        "motivo": "synthetic",
+        "fecha de revisión": "synthetic"
+      },
+      "validate_at": "🛡️ Firewall de zona",
+      "validation": "Un cambio exige aprobación registrada; una regla sin revisión en el plazo deja de aplicarse."
+    },
+    {
+      "id": "F08",
+      "from": "⚙️ Base de datos",
+      "to": "🛡️ Firewall de zona",
+      "interface": "TCP iniciado desde la zona de datos",
+      "example": {
+        "src_zone": "synthetic",
+        "dst_zone": "synthetic",
+        "dst_port": "synthetic",
+        "protocol": "synthetic"
+      },
+      "validate_at": "🛡️ Firewall de zona",
+      "validation": "La zona de datos no inicia conexiones; solo contesta las que recibe."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Firewall de zona",
     "parameters": {
-      "default_action": "deny",
-      "allow": "app-to-db-5432",
-      "log": "denies-and-contextual-allows"
+      "segmentation": {
+        "default_action": "deny",
+        "allow": "app-to-db-5432",
+        "log": "denies-and-contextual-allows",
+        "source_check": "interface-bound",
+        "rule_max_age_days": 180,
+        "change_control": "approved-and-logged",
+        "egress_from_data": "deny",
+        "ipv6": "blocked",
+        "failure_mode": "closed",
+        "alert_after_denials": 10
+      },
+      "database": {
+        "authentication": "required",
+        "role": "least-privilege",
+        "transport": "tls-required"
+      },
+      "response": {
+        "detail": "generic"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar conectar al puerto de la base desde un equipo de laboratorio que no es la aplicación, y desde la aplicación",
+      "expected": "Se deniega y se registra la del equipo; se permite la de la aplicación",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Equipo de usuario intenta conectar al puerto de base",
-      "expected": "Denegar y registrar flujo",
+      "stimulus": "Intentar un puerto no declarado desde la aplicación, y una regla nueva con origen o puerto «cualquiera»",
+      "expected": "Se deniega el puerto no declarado y se rechaza la regla con «cualquiera»",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Conectar a la base sin credenciales desde la zona permitida, y con credenciales",
+      "expected": "Sin credenciales se rechaza; con credenciales se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar varias denegaciones seguidas y un permiso contextual",
+      "expected": "Cada denegación y cada permiso contextual quedan registrados",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Presentar la dirección de la aplicación desde una interfaz de otra zona, y desde la de la aplicación",
+      "expected": "Se deniega la primera y se permite la segunda",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Usar una regla revisada hace 30 días y otra hace 400 días",
+      "expected": "La primera se aplica; la segunda se deniega y se notifica",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir un cambio de regla sin aprobación y otro aprobado",
+      "expected": "El primero se rechaza; el segundo se aplica y deja un evento con su autor",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Intentar una conexión iniciada desde la zona de datos hacia otra zona y hacia fuera",
+      "expected": "Ambas se deniegan",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Intentar el puerto de la base por IPv6 y por IPv4 desde la aplicación",
+      "expected": "IPv6 se deniega; IPv4 se permite",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Simular un firewall sin reglas cargadas e intentar la conexión permitida",
+      "expected": "Se deniega aunque la regla de permiso exista",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Realizar una conexión permitida, una denegada y un cambio de regla y leer los eventos",
+      "expected": "Cada evento tiene los siete campos y la regla aplicada",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar una denegación y leer lo que recibe el origen",
+      "expected": "Solo código, correlation_id y decisión; la regla está en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Conectar con el rol de la aplicación y pedir una operación de administración del esquema",
+      "expected": "La operación de administración se rechaza; la consulta ordinaria se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Conectar a la base desde la zona permitida sin TLS y con TLS",
+      "expected": "Sin TLS se rechaza; con TLS se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Provocar 10 denegaciones seguidas desde un mismo origen y 3 desde otro",
+      "expected": "Se genera una sola alerta para el primero y ninguna para el segundo",
       "status": "not_run"
     }
   ]

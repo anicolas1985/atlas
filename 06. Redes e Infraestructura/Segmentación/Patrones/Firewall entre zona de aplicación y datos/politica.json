@@ -5,7 +5,7 @@
       "ruta": "segmentation.default_action",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "SC-7"
+      "fuente": "SC-7(5)"
     },
     {
       "descripcion": "Regla explícita app a base",
@@ -15,13 +15,6 @@
       "fuente": "CM-7"
     },
     {
-      "descripcion": "Autenticación propia de la base",
-      "ruta": "database.authentication",
-      "operador": "eq",
-      "valor": "required",
-      "fuente": "IA-5"
-    },
-    {
       "descripcion": "Registro de denegaciones",
       "ruta": "segmentation.log",
       "operador": "eq",
@@ -29,12 +22,96 @@
       "fuente": "AU-12"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Origen validado por interfaz",
+      "ruta": "segmentation.source_check",
+      "operador": "eq",
+      "valor": "interface-bound",
+      "fuente": "SP 800-41r1"
+    },
+    {
+      "descripcion": "Vigencia de la regla (valor de laboratorio)",
+      "ruta": "segmentation.rule_max_age_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ],
+      "fuente": "SP 800-41r1"
+    },
+    {
+      "descripcion": "Cambio de regla con aprobación y rastro",
+      "ruta": "segmentation.change_control",
+      "operador": "eq",
+      "valor": "approved-and-logged",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Salida desde la zona de datos denegada",
+      "ruta": "segmentation.egress_from_data",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-7(5)"
+    },
+    {
+      "descripcion": "IPv6 y túneles bloqueados mientras no se usen",
+      "ruta": "segmentation.ipv6",
+      "operador": "eq",
+      "valor": "blocked",
+      "fuente": "SP 800-41r1"
+    },
+    {
+      "descripcion": "Fallo cerrado del firewall",
+      "ruta": "segmentation.failure_mode",
+      "operador": "eq",
+      "valor": "closed",
+      "fuente": "SC-24"
+    },
+    {
+      "descripcion": "Alerta ante denegaciones repetidas (valor de laboratorio)",
+      "ruta": "segmentation.alert_after_denials",
+      "operador": "entre",
+      "valor": [
+        3,
+        100
+      ],
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Autenticación propia de la base",
+      "ruta": "database.authentication",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Rol de base con privilegio mínimo",
+      "ruta": "database.role",
+      "operador": "eq",
+      "valor": "least-privilege",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Conexión a la base cifrada",
+      "ruta": "database.transport",
+      "operador": "eq",
+      "valor": "tls-required",
+      "fuente": "SC-8"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "generic",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de la sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
+        "tokens",
+        "session_contents"
       ]
     },
     {
@@ -42,6 +119,27 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro no guarda tokens",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "tokens"
+    },
+    {
+      "descripcion": "Campos del evento del firewall",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "rule_id"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

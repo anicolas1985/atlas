@@ -6,8 +6,19 @@ segmentation:
   default_action: deny
   allow: app-to-db-5432
   log: denies-and-contextual-allows
+  source_check: interface-bound
+  rule_max_age_days: 180
+  change_control: approved-and-logged
+  egress_from_data: deny
+  ipv6: blocked
+  failure_mode: closed
+  alert_after_denials: 10
 database:
   authentication: required
+  role: least-privilege
+  transport: tls-required
+response:
+  detail: generic
 audit:
   fields:
   - timestamp
@@ -16,6 +27,7 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - rule_id
   exclude:
   - credentials
   - tokens
