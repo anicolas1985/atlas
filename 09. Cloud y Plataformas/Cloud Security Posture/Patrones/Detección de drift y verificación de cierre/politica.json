@@ -35,6 +35,130 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Antigüedad máxima del reporte",
+      "ruta": "posture.max_report_age_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        48
+      ],
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Fuente de inventario autenticada",
+      "ruta": "posture.source_auth",
+      "operador": "eq",
+      "valor": "per-account-credential",
+      "fuente": "IA-9"
+    },
+    {
+      "descripcion": "Credencial del evaluador de solo lectura",
+      "ruta": "posture.evaluator_access",
+      "operador": "eq",
+      "valor": "read_only",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Excepciones con responsable, aprobador y vencimiento",
+      "ruta": "exceptions.required_fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "owner",
+        "approver",
+        "expires_at"
+      ],
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Vencimiento máximo de las excepciones",
+      "ruta": "exceptions.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "exceptions.approver_must_differ",
+      "operador": "eq",
+      "valor": true,
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Cambios de la línea base revisados y versionados",
+      "ruta": "baseline.change_control",
+      "operador": "eq",
+      "valor": "reviewed_versioned",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos de un registro",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "account_ref",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "baseline_version"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Cada hallazgo lleva dueño",
+      "ruta": "posture.finding_owner",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Plazo máximo de remediación",
+      "ruta": "posture.owner_deadline_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "Frecuencia de evaluación continua",
+      "ruta": "posture.evaluation_interval_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        48
+      ],
+      "fuente": "RA-5"
+    },
+    {
+      "descripcion": "Latido de la evaluación",
+      "ruta": "monitoring.heartbeat_alert_after_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        96
+      ],
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "La respuesta al origen solo lleva el código de motivo",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Hallazgos visibles solo al dueño y a seguridad",
+      "ruta": "posture.finding_visibility",
+      "operador": "eq",
+      "valor": "owner_and_security",
+      "fuente": "AC-3"
     }
   ]
 }

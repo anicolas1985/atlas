@@ -6,14 +6,36 @@ posture:
   scan_scope: all-authorized-accounts
   missing_data: unknown
   retest: required
+  max_report_age_hours: 24
+  source_auth: per-account-credential
+  evaluator_access: read_only
+  finding_owner: required
+  owner_deadline_days: 30
+  evaluation_interval_hours: 24
+  finding_visibility: owner_and_security
+exceptions:
+  required_fields:
+  - owner
+  - approver
+  - expires_at
+  max_days: 90
+  approver_must_differ: true
+baseline:
+  change_control: reviewed_versioned
+monitoring:
+  heartbeat_alert_after_hours: 48
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
   - correlation_id
+  - account_ref
   - subject_ref
   - decision
   - reason_code
   - policy_version
+  - baseline_version
   exclude:
   - credentials
   - tokens
