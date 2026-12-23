@@ -8,11 +8,40 @@
       "fuente": "AC-19"
     },
     {
+      "descripcion": "Solo aplicaciones autorizadas",
+      "ruta": "byod.authorized_apps",
+      "operador": "no_vacio"
+    },
+    {
       "descripcion": "Recolección de datos personales mínima",
       "ruta": "byod.personal_data_collection",
       "operador": "eq",
       "valor": "minimized",
       "fuente": "PT-2"
+    },
+    {
+      "descripcion": "Campos recolectados acotados",
+      "ruta": "byod.collected_fields",
+      "operador": "subconjunto",
+      "valor": [
+        "device_ref",
+        "os_version",
+        "compliance",
+        "app_id"
+      ],
+      "fuente": "PT-2"
+    },
+    {
+      "descripcion": "No se recolecta ubicación, contactos, fotos, aplicaciones personales ni navegación",
+      "ruta": "byod.never_collect",
+      "operador": "contiene_todos",
+      "valor": [
+        "location",
+        "contacts",
+        "personal_apps",
+        "photos",
+        "browsing"
+      ]
     },
     {
       "descripcion": "Borrado selectivo de datos laborales",
@@ -27,6 +56,96 @@
       "operador": "eq",
       "valor": "restricted",
       "fuente": "AC-4"
+    },
+    {
+      "descripcion": "Datos del contenedor cifrados con clave gestionada",
+      "ruta": "byod.container_encryption",
+      "operador": "eq",
+      "valor": "managed-key",
+      "fuente": "AC-19(5)"
+    },
+    {
+      "descripcion": "Autenticación multifactor",
+      "ruta": "byod.mfa",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2(2)"
+    },
+    {
+      "descripcion": "Versión mínima numérica del laboratorio",
+      "ruta": "byod.min_os_major",
+      "operador": "ge",
+      "valor": 14
+    },
+    {
+      "descripcion": "Dispositivos con root o jailbreak bloqueados",
+      "ruta": "byod.block_rooted",
+      "operador": "es_verdadero",
+      "fuente": "AC-20(1)"
+    },
+    {
+      "descripcion": "Política aplicada antes de abrir los datos",
+      "ruta": "byod.policy_before_open",
+      "operador": "es_verdadero",
+      "fuente": "CM-6"
+    },
+    {
+      "descripcion": "Revocación del acceso inmediata",
+      "ruta": "byod.access_revocation",
+      "operador": "eq",
+      "valor": "immediate",
+      "fuente": "AC-2(3)"
+    },
+    {
+      "descripcion": "Confirmación del borrado requerida",
+      "ruta": "byod.wipe_confirmation",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Plazo de escalado del borrado sin confirmar",
+      "ruta": "byod.wipe_confirm_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        7
+      ]
+    },
+    {
+      "descripcion": "Orden de borrado solo de roles autorizados",
+      "ruta": "byod.wipe_authorized_roles",
+      "operador": "no_vacio",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Aviso de privacidad aceptado antes del alta",
+      "ruta": "byod.privacy_notice",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "PT-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "device_ref",
+        "operation"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
