@@ -5,30 +5,32 @@
       "ruta": "provisioning.idempotency_key",
       "operador": "eq",
       "valor": "event_id",
-      "fuente": "NIST AC-2"
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Orden por fecha efectiva",
       "ruta": "provisioning.order_by",
       "operador": "eq",
-      "valor": "effective_at"
+      "valor": "effective_at",
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Se autentica la fuente",
       "ruta": "provisioning.authenticate_source",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Confirmación de la baja",
       "ruta": "deprovisioning.confirmation_required",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-2"
+      "fuente": "RFC 7644 3.6 y RFC 7643 4.1.1, en parte; exigir la confirmación es criterio del patrón"
     },
     {
       "descripcion": "Se revocan sesiones",
       "ruta": "deprovisioning.revoke_sessions",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-12"
+      "fuente": "NIST PS-4, en parte"
     },
     {
       "descripcion": "Reintentos acotados",
@@ -37,18 +39,20 @@
       "valor": [
         1,
         10
-      ]
+      ],
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Alerta ante fallo",
       "ruta": "deprovisioning.alert_on_failure",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "criterio del patrón (hipótesis)"
     },
     {
       "descripcion": "Reconciliación obligatoria",
       "ruta": "reconciliation.required",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-2(3)"
+      "fuente": "NIST AC-2(3) y AC-2, en parte"
     },
     {
       "descripcion": "Reconciliación al menos semanal",
@@ -57,7 +61,8 @@
       "valor": [
         1,
         168
-      ]
+      ],
+      "fuente": "criterio del patrón; AC-2(3) pide un plazo sin valor"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -73,6 +78,72 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Se exige autenticar al cliente SCIM",
+      "ruta": "scim.require_client_auth",
+      "operador": "es_verdadero",
+      "fuente": "RFC 7644, sección 2"
+    },
+    {
+      "descripcion": "Vida acotada del token del cliente SCIM",
+      "ruta": "scim.token_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        60,
+        3600
+      ],
+      "fuente": "RFC 7644 7.4 exige vida limitada sin valor; 1 hora es hipótesis de laboratorio"
+    },
+    {
+      "descripcion": "TLS obligatorio en SCIM",
+      "ruta": "scim.require_tls",
+      "operador": "es_verdadero",
+      "fuente": "RFC 7644, sección 7.2"
+    },
+    {
+      "descripcion": "TLS 1.2 o superior",
+      "ruta": "scim.min_tls_version",
+      "operador": "en",
+      "valor": [
+        "1.2",
+        "1.3"
+      ],
+      "fuente": "RFC 7644, sección 7.2"
+    },
+    {
+      "descripcion": "Los cambios sensibles piden aprobación",
+      "ruta": "approval.sensitive_change_requires_approval",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-2 y AC-5, en parte"
+    },
+    {
+      "descripcion": "El aprobador es distinto del solicitante",
+      "ruta": "approval.approver_differs_from_requester",
+      "operador": "es_verdadero",
+      "fuente": "NIST AC-5, en parte"
+    },
+    {
+      "descripcion": "Respuesta de error genérica",
+      "ruta": "provisioning.generic_error_to_source",
+      "operador": "es_verdadero",
+      "fuente": "criterio del patrón (hipótesis)"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "event_id",
+        "person_ref"
+      ],
+      "fuente": "NIST AU-3, en parte"
     }
   ]
 }

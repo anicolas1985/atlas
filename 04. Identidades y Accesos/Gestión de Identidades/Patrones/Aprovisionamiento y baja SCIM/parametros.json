@@ -20,6 +20,22 @@
         {
           "nombre": "Reconciliación obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Autenticación de la fuente de eventos",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Reintentos acotados y alerta",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Aprobación de cambios sensibles",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta de error genérica",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -35,6 +51,14 @@
         {
           "nombre": "Revocación de sesiones separada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Autenticación del cliente SCIM",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Canal cifrado en SCIM",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -50,6 +74,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -57,85 +85,94 @@
   "parametros": [
     {
       "nombre": "Idempotencia por identificador de evento",
-      "valor": "obligatoria",
+      "valor": "obligatoria, con orden por fecha efectiva",
       "componente": "Orquestador IAM",
-      "fundamento": [
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2: gestión de cuentas",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        }
-      ],
+      "fundamento": [],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "cada evento tiene un identificador único; un duplicado no tiene efecto y un evento anterior al último aplicado no lo revierte",
-      "riesgo_laxo": "Un reenvío reactiva cuentas dadas de baja.",
-      "riesgo_estricto": "Guardar el historial de eventos exige almacenamiento y retención."
+      "recomendado": "cada evento tiene un identificador único; un duplicado no tiene efecto y un evento con fecha efectiva anterior a la del último aplicado a esa persona no lo revierte",
+      "riesgo_laxo": "Un reenvío o un evento tardío reactiva cuentas dadas de baja.",
+      "riesgo_estricto": "Guardar el historial de eventos exige almacenamiento y retención; un evento legítimo con fecha efectiva anterior queda descartado y requiere revisión."
     },
     {
       "nombre": "Reconciliación obligatoria",
-      "valor": "periódica",
+      "valor": "periódica, cada 24 h",
       "componente": "Orquestador IAM",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2(3): deshabilitar cuentas",
+          "clausula": "AC-2(3): deshabilitar las cuentas dentro de un plazo definido por la organización cuando ya no estén asociadas a un usuario o individuo, entre otros casos; AC-2: revisar las cuentas para comprobar que cumplen los requisitos de gestión. Cobertura parcial: ninguno nombra la comparación con una fuente autoritativa; el intervalo de 24 horas es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "comparar periódicamente las cuentas de cada aplicación con la fuente autoritativa y tratar las diferencias",
+      "recomendado": "comparar periódicamente las cuentas de cada aplicación con la fuente autoritativa y deshabilitar o tratar las que no tengan persona activa",
       "riesgo_laxo": "Cuentas huérfanas que sobreviven a una baja fallida.",
       "riesgo_estricto": "Reconciliaciones muy frecuentes cargan las aplicaciones; la frecuencia se ajusta por riesgo."
     },
     {
       "nombre": "Revocación de sesiones separada",
-      "valor": "explícita",
+      "valor": "explícita y verificada",
       "componente": "Aplicación SCIM",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-12: terminación de sesión",
+          "clausula": "PS-4: al terminar el empleo de una persona, deshabilitar su acceso al sistema y terminar o revocar los autenticadores y credenciales asociados. Cobertura parcial: no nombra sesiones ni tokens; AC-12 trata la terminación automática de sesiones tras un período o ante eventos, no tras deshabilitar una cuenta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "IETF RFC 7643 (SCIM, esquema)",
+          "clausula": "sección 4.1.1: «active» indica el estado administrativo del usuario y su significado definitivo lo determina el proveedor de servicio; el ejemplo típico es que «false» implica que la cuenta está suspendida. No dice que se cierren las sesiones, y por eso el patrón las revoca aparte (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7643"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la baja incluye la revocación de sesiones y tokens como paso explícito y verificado",
+      "recomendado": "la baja incluye la revocación de sesiones y tokens como paso explícito, y se verifica en la aplicación que ya no sirven",
       "riesgo_laxo": "Una cuenta deshabilitada conserva sesiones válidas.",
       "riesgo_estricto": "Cerrar sesiones de golpe puede perder trabajo; se avisa cuando es posible."
     },
     {
       "nombre": "Confirmación de la baja",
-      "valor": "requerida del destino",
+      "valor": "lectura del recurso tras la baja",
       "componente": "Orquestador IAM",
       "fundamento": [
         {
+          "marco": "IETF RFC 7644 (SCIM, protocolo)",
+          "clausula": "sección 3.6: tras un DELETE el proveedor puede no borrar el recurso pero debe devolver 404 en todas las operaciones sobre él; RFC 7643, sección 4.1.1: «active» en falso indica cuenta suspendida. Cobertura parcial: ninguno exige que el cliente confirme; leer el recurso y exigir 404 o «active» en falso es criterio del patrón (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-2: gestión de cuentas",
+          "clausula": "PS-4: deshabilitar el acceso al terminar el empleo. Cobertura parcial: no dice cómo comprobar que se deshabilitó (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "la baja se da por completa solo con confirmación de la aplicación; si responde con error, se reintenta y se alerta",
+      "recomendado": "la baja se da por completa solo si la lectura posterior del recurso devuelve 404 o «active» en falso; si la aplicación responde con error o no cambia, queda pendiente",
       "riesgo_laxo": "Se declara baja una cuenta que sigue activa.",
       "riesgo_estricto": "Aplicaciones lentas retrasan el cierre del proceso; se reintenta sin bloquear a las demás."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: no se registran directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino que se eliminan, enmascaran, aplican hash o cifran. Cobertura parcial: no nombra los atributos de una persona (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "marco": "IETF RFC 7644 (SCIM, protocolo)",
+          "clausula": "sección 7.2: los recursos SCIM contienen información sensible, incluidas contraseñas; sección 7.5.1: aplicar las consideraciones de privacidad de RFC 7643. Cobertura parcial: no habla del registro (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
         }
       ],
       "caracter": "advisory",
@@ -144,6 +181,114 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Autenticación de la fuente de eventos",
+      "valor": "evento firmado por la fuente",
+      "componente": "Orquestador IAM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el orquestador acepta solo eventos cuya firma o credencial de la fuente verifica, y rechaza el resto",
+      "riesgo_laxo": "Un evento falso da de baja a personas o da de alta cuentas.",
+      "riesgo_estricto": "Una rotación de claves de la fuente mal coordinada detiene los eventos legítimos."
+    },
+    {
+      "nombre": "Autenticación del cliente SCIM",
+      "valor": "token de vida limitada sobre TLS",
+      "componente": "Aplicación SCIM",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 7644 (SCIM, protocolo)",
+          "clausula": "sección 2: el proveedor SCIM debe poder asociar al cliente autenticado con una política de control de acceso; sección 7.4: los tokens bearer deben tener una vida limitada y contener entropía suficiente, y deben intercambiarse por TLS. Cobertura parcial: no fija el valor de la vida; 1 hora es hipótesis de laboratorio (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la aplicación rechaza las peticiones SCIM sin token o con un token vencido; el token del orquestador vence en una hora o menos",
+      "riesgo_laxo": "Una petición anónima o un token robado y de larga vida crea o da de baja cuentas.",
+      "riesgo_estricto": "Tokens muy cortos obligan a renovar a menudo y fallan si el emisor de tokens no está disponible."
+    },
+    {
+      "nombre": "Canal cifrado en SCIM",
+      "valor": "TLS 1.2 o superior",
+      "componente": "Aplicación SCIM",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 7644 (SCIM, protocolo)",
+          "clausula": "sección 7.2: los clientes y los proveedores SCIM deben exigir un mecanismo de seguridad en la capa de transporte; el proveedor debe soportar TLS 1.2 y el cliente debe comprobar la identidad del servidor (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7644"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "la aplicación solo acepta SCIM por TLS 1.2 o superior y el orquestador verifica la identidad del servidor",
+      "riesgo_laxo": "Los datos de la persona y los tokens se leen o se alteran en la red.",
+      "riesgo_estricto": "Aplicaciones antiguas sin TLS 1.2 quedan fuera y necesitan un proceso alterno."
+    },
+    {
+      "nombre": "Reintentos acotados y alerta ante fallo",
+      "valor": "hasta 5 reintentos y alerta",
+      "componente": "Orquestador IAM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "ante un error de la aplicación, reintentar un número acotado de veces; si se agotan, dejar la baja pendiente y alertar",
+      "riesgo_laxo": "Una baja fallida queda sin atender y sin aviso, o se reintenta sin límite y satura la aplicación.",
+      "riesgo_estricto": "Pocos reintentos generan alertas por fallos transitorios."
+    },
+    {
+      "nombre": "Aprobación de cambios sensibles",
+      "valor": "por un rol distinto al solicitante",
+      "componente": "Orquestador IAM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar los deberes que requieren separación y definir autorizaciones de acceso que la respalden; AC-2: exigir aprobaciones para las solicitudes de creación de cuentas. Cobertura parcial: ninguno define qué cambios son sensibles ni exige que el aprobador sea otro rol en el flujo de aprovisionamiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "un cambio sensible solo se ejecuta con la aprobación de una persona o rol distinto del solicitante",
+      "riesgo_laxo": "Quien pide un cambio sensible lo aprueba y obtiene privilegios sin control.",
+      "riesgo_estricto": "Esperar al aprobador retrasa cambios urgentes; se define un plazo y un suplente."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "identificadores, decisión, motivo y versión de la política",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `event_id`, `person_ref`, `reason_code` ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada alta, cambio, baja, rechazo y reconciliación lleva timestamp, correlation_id, subject_ref, decision, reason_code, policy_version, event_id y person_ref",
+      "riesgo_laxo": "No se puede demostrar cuándo se dio de baja a una persona ni en qué aplicaciones.",
+      "riesgo_estricto": "Más volumen y más datos de personas en el registro; se acota con referencias en lugar de atributos."
+    },
+    {
+      "nombre": "Respuesta de error genérica",
+      "valor": "sin detalle de la validación",
+      "componente": "Orquestador IAM",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "la fuente recibe un único mensaje de evento rechazado; el motivo detallado va al registro",
+      "riesgo_laxo": "Quien prueba eventos falsos aprende qué comprobación falló (firma, orden, regla).",
+      "riesgo_estricto": "Quien opera la fuente depende del registro para diagnosticar rechazos."
     }
   ]
 }
