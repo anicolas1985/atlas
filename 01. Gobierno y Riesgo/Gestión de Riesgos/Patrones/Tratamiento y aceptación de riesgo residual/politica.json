@@ -5,6 +5,25 @@
       "ruta": "risk.scale",
       "operador": "eq",
       "valor": "approved",
+      "fuente": "PM-9"
+    },
+    {
+      "descripcion": "Una escala por evaluación",
+      "ruta": "risk.scale_per_assessment",
+      "operador": "eq",
+      "valor": "single"
+    },
+    {
+      "descripcion": "Dueño del riesgo",
+      "ruta": "risk.owner",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Severidad según el activo",
+      "ruta": "risk.severity_source",
+      "operador": "eq",
+      "valor": "asset-criticality",
       "fuente": "RA-3"
     },
     {
@@ -12,6 +31,51 @@
       "ruta": "risk.acceptance_authority",
       "operador": "eq",
       "valor": "delegated",
+      "fuente": "PM-10"
+    },
+    {
+      "descripcion": "Autoridad para un riesgo crítico",
+      "ruta": "risk.authority_by_severity.critical",
+      "operador": "eq",
+      "valor": "risk-committee"
+    },
+    {
+      "descripcion": "Autoridad para un riesgo alto",
+      "ruta": "risk.authority_by_severity.high",
+      "operador": "eq",
+      "valor": "director"
+    },
+    {
+      "descripcion": "Autoridad para un riesgo medio",
+      "ruta": "risk.authority_by_severity.medium",
+      "operador": "eq",
+      "valor": "domain-lead"
+    },
+    {
+      "descripcion": "Autoridad para un riesgo bajo",
+      "ruta": "risk.authority_by_severity.low",
+      "operador": "eq",
+      "valor": "service-owner"
+    },
+    {
+      "descripcion": "Aprobador autenticado",
+      "ruta": "risk.approver_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Separación entre solicitante y aprobador",
+      "ruta": "risk.separation_of_duties",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Justificación de la aceptación",
+      "ruta": "risk.acceptance_justification",
+      "operador": "eq",
+      "valor": "required",
       "fuente": "RA-7"
     },
     {
@@ -22,19 +86,104 @@
       "fuente": "RA-7"
     },
     {
+      "descripcion": "Plazo máximo de la aceptación",
+      "ruta": "risk.max_acceptance_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ]
+    },
+    {
+      "descripcion": "Efecto de la expiración",
+      "ruta": "risk.on_expiry",
+      "operador": "eq",
+      "valor": "reopen"
+    },
+    {
+      "descripcion": "Aviso previo a la expiración",
+      "ruta": "risk.expiry_notice_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ]
+    },
+    {
+      "descripcion": "Reevaluación ante cambios",
+      "ruta": "risk.reassess_on_change",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RA-3"
+    },
+    {
+      "descripcion": "Delegación registrada y vigente",
+      "ruta": "risk.delegation",
+      "operador": "eq",
+      "valor": "registered-and-current",
+      "fuente": "PM-10"
+    },
+    {
+      "descripcion": "Otorgamiento de la delegación",
+      "ruta": "risk.delegation_issuer",
+      "operador": "eq",
+      "valor": "risk-executive",
+      "fuente": "PM-29"
+    },
+    {
+      "descripcion": "Vencimiento máximo de la delegación",
+      "ruta": "risk.delegation_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Respuesta mínima al dueño del servicio",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los nueve campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }

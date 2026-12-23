@@ -4,8 +4,28 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 risk:
   scale: approved
+  scale_per_assessment: single
+  owner: required
+  severity_source: asset-criticality
   acceptance_authority: delegated
+  authority_by_severity:
+    critical: risk-committee
+    high: director
+    medium: domain-lead
+    low: service-owner
+  approver_auth: required
+  separation_of_duties: required
+  acceptance_justification: required
   expiry: mandatory-if-accepted
+  max_acceptance_days: 180
+  on_expiry: reopen
+  expiry_notice_days: 30
+  reassess_on_change: required
+  delegation: registered-and-current
+  delegation_issuer: risk-executive
+  delegation_max_days: 365
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +34,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  append_only: true

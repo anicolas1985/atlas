@@ -6,65 +6,324 @@
     {
       "id": "V01",
       "titulo": "Escala ajena",
-      "preparacion": "Evaluar un riesgo de laboratorio con una escala no aprobada",
-      "criterio": "Se rechaza",
+      "preparacion": "Evaluar un riesgo de laboratorio con una escala no aprobada y otro con una escala aprobada",
+      "criterio": "La escala no aprobada se rechaza (422) con el motivo escala_no_aprobada; la aprobada se acepta (200)",
       "evidencia": "Registro de evaluación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Escala de riesgo aprobada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar un riesgo de laboratorio con una escala no aprobada.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de escalas aprobadas del simulador; queda manual: quién aprueba una escala real y cómo se versiona."
       ]
     },
     {
       "id": "V02",
       "titulo": "Aceptación sin autoridad",
-      "preparacion": "Aceptar un riesgo crítico de laboratorio sin autoridad",
-      "criterio": "Se rechaza",
+      "preparacion": "Aceptar un riesgo crítico con un director, un riesgo alto con un responsable de dominio y el riesgo crítico con el comité de riesgos",
+      "criterio": "El director sobre el crítico y el responsable de dominio sobre el alto se rechazan (403) con el motivo sin_autoridad; el comité acepta el crítico (200)",
       "evidencia": "Registro del tratamiento",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autoridad de aceptación delegada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar aceptar un riesgo crítico de laboratorio sin la autoridad correspondiente.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la correspondencia severidad a rol de config.yaml; queda manual: la delegación real del comité y quién ocupa cada rol."
       ]
     },
     {
       "id": "V03",
       "titulo": "Aceptación sin fecha",
-      "preparacion": "Aceptar un riesgo de laboratorio sin fecha de expiración",
-      "criterio": "Se rechaza",
+      "preparacion": "Aceptar un riesgo de laboratorio sin fecha de expiración y otro con 30 días",
+      "criterio": "Sin fecha se rechaza (422) con el motivo sin_fecha; con 30 días se acepta (200)",
       "evidencia": "Registro del tratamiento",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Expiración de la aceptación"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Aceptar un riesgo de laboratorio sin fecha de expiración.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la fecha como número de días; queda manual: el calendario real y la zona horaria del registro."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos aceptaciones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Escalas mezcladas",
+      "preparacion": "Evaluar con el impacto en una escala aprobada y la probabilidad en otra escala aprobada, y con las dos en la misma escala",
+      "criterio": "La mezcla se rechaza (422) con el motivo escalas_mezcladas; las dos en la misma escala se aceptan (200)",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Una escala por evaluación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Evaluar un riesgo de laboratorio con el impacto y la probabilidad en escalas distintas.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación del identificador de escala; queda manual: si una correspondencia aprobada entre escalas permite comparar."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Riesgo sin dueño",
+      "preparacion": "Evaluar un riesgo sobre un activo sin dueño y otro sobre un activo con dueño",
+      "criterio": "El activo sin dueño se rechaza (422) con el motivo sin_dueno; el activo con dueño se acepta (200)",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Dueño del riesgo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Evaluar un riesgo de laboratorio sobre un activo sin dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el inventario del simulador; queda manual: que el dueño del inventario real sea el correcto."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Severidad declarada a la baja",
+      "preparacion": "Evaluar un activo crítico con la severidad declarada baja por el dueño y pedir a un director que acepte el riesgo",
+      "criterio": "La evaluación devuelve severidad crítica (200) y el director recibe un rechazo (403) con el motivo sin_autoridad",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Severidad según el activo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Evaluar un activo crítico de laboratorio con la severidad declarada baja.",
+        "Esperado: la severidad es la del inventario.",
+        "Parte simulada: la criticidad del inventario del simulador; queda manual: cómo se clasifica un activo real y quién valida el inventario."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Auto-aceptación",
+      "preparacion": "Aceptar un riesgo con quien lo pidió, que es también dueño del activo, y con otra persona con la misma autoridad",
+      "criterio": "Quien lo pidió recibe un rechazo (403) con el motivo auto_aceptacion; la otra persona acepta (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Separación entre solicitante y aprobador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar que el solicitante acepte su propio riesgo de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación entre el solicitante, el dueño y el aprobador; queda manual: la independencia real entre ambos y los conflictos de interés."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Plazo excesivo",
+      "preparacion": "Aceptar un riesgo a 400 días, a 180 días (el máximo) y a 90 días",
+      "criterio": "Los 400 días se rechazan (422) con el motivo plazo_excesivo; los 180 y los 90 días se aceptan (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo máximo de la aceptación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aceptar un riesgo de laboratorio con un plazo mayor que el máximo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el plazo como número de días; queda manual: cómo se decide el máximo para cada severidad."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Aceptación vencida",
+      "preparacion": "Aceptar un riesgo por 30 días, consultar su estado a los 20 y a los 31 días y volver a aceptarlo",
+      "criterio": "A los 20 días sigue aceptado; a los 31 días queda por reevaluar; una nueva aceptación se acepta (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Efecto de la expiración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar una aceptación de laboratorio pasada su fecha de expiración.",
+        "Esperado: el riesgo queda por reevaluar.",
+        "Parte simulada: el reloj del simulador como número de días; queda manual: el efecto real sobre los sistemas que dependen de la excepción."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Aviso previo",
+      "preparacion": "Aceptar un riesgo por 30 días y otro por 90 días y pedir los avisos al día 10",
+      "criterio": "Solo el riesgo que vence en 20 días aparece en los avisos; el que vence en 80 días no",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Aviso previo a la expiración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir los avisos de expiración de un laboratorio con dos aceptaciones.",
+        "Esperado: solo avisa la que vence pronto.",
+        "Parte simulada: la lista de avisos del simulador; queda manual: que el aviso llegue a una persona real y que lo atienda."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Aceptación sin justificación",
+      "preparacion": "Aceptar un riesgo sin justificación y otro con justificación",
+      "criterio": "Sin justificación se rechaza (422) con el motivo sin_justificacion; con justificación se acepta (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Justificación de la aceptación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aceptar un riesgo de laboratorio sin justificación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la presencia de un texto; queda manual: que la justificación sea cierta y suficiente."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Cambio que reabre la aceptación",
+      "preparacion": "Aceptar dos riesgos y comunicar un aumento de criticidad en uno y un cambio menor en el otro",
+      "criterio": "El de criticidad más alta queda por reevaluar; el del cambio menor sigue aceptado",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Reevaluación ante cambios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comunicar un cambio relevante sobre una aceptación de laboratorio.",
+        "Esperado: la aceptación se reabre.",
+        "Parte simulada: los tipos de cambio del simulador; queda manual: las fuentes reales de cambios (inventario, vulnerabilidades) y quién decide qué es relevante."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Delegación sin registro o vencida",
+      "preparacion": "Aceptar un riesgo alto con una persona sin delegación que dice ser del comité, con una delegación vencida y con una vigente",
+      "criterio": "Sin delegación se rechaza (403) con el motivo sin_delegacion; la vencida se rechaza (403) con el motivo delegacion_vencida; la vigente se acepta (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Delegación registrada y vigente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aceptar un riesgo de laboratorio con una delegación vencida.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro de delegaciones del simulador; queda manual: la delegación real y su vigencia en el directorio de la organización."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar una aceptación rechazada y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al dueño del servicio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en el laboratorio y leer la respuesta que recibe el dueño.",
+        "Esperado: no trae el detalle del umbral.",
+        "Parte simulada: la respuesta del simulador; queda manual: el canal real de respuesta al dueño."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Evento de decisión",
+      "preparacion": "Rechazar una aceptación por falta de autoridad, aceptarla con el comité y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto, y el aprobador; el aceptado lleva decisión allow y el rechazado deny",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer los eventos de una aceptación rechazada y de una aceptada.",
+        "Esperado: los dos llevan los campos y el aprobador.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real, su retención y su integridad."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Aprobador sin sesión",
+      "preparacion": "Aceptar un riesgo sin sesión del aprobador y con una sesión válida",
+      "criterio": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión válida se acepta (200)",
+      "evidencia": "Registro del tratamiento",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aceptar un riesgo de laboratorio sin una sesión del aprobador.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la bandera de sesión del simulador; queda manual: la autenticación real del aprobador y su sesión."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Registro editado",
+      "preparacion": "Aceptar un riesgo, intentar cambiar la decisión de su evento a deny y leer los eventos",
+      "criterio": "La edición se rechaza (409) con el motivo registro_inmutable, el evento original sigue con la decisión allow y el intento queda registrado",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de decisiones sin edición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar editar el evento de una aceptación de laboratorio.",
+        "Esperado: se rechaza y el original no cambia.",
+        "Parte simulada: el registro del simulador en memoria; queda manual: los permisos y la inmutabilidad reales del almacén de registros."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Delegación mal otorgada",
+      "preparacion": "Delegar con un director, con la función ejecutiva a 1000 días, sin vencimiento y a 30 días, y aceptar con la delegación nueva",
+      "criterio": "El director recibe un rechazo (403) con el motivo sin_autoridad_para_delegar; 1000 días y sin vencimiento se rechazan (422); 30 días se acepta (200) y la persona acepta un riesgo alto (200)",
+      "evidencia": "Registro de delegaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Otorgamiento de la delegación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar que un director otorgue una delegación en el laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de personas de la función ejecutiva del simulador; queda manual: quién es la función ejecutiva real y cómo se acredita."
       ]
     }
   ]

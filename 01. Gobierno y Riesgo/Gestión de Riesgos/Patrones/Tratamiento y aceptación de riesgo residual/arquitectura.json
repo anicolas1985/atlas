@@ -8,11 +8,6 @@
         {
           "id": "A",
           "nombre": "👤 Dueño de servicio<br/>describe el escenario"
-        },
-        {
-          "id": "AS",
-          "nombre": "🗂️ Inventario de activos<br/>criticidad y dueño",
-          "forma": "datos"
         }
       ]
     },
@@ -23,7 +18,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Evaluación de riesgo<br/>escala, activo, controles"
+          "nombre": "🛡 Evaluación de riesgo<br/>escala, activo, controles"
         },
         {
           "id": "ESC",
@@ -33,6 +28,10 @@
         {
           "id": "AU",
           "nombre": "✅ Autoridad de aceptación<br/>delegada por severidad"
+        },
+        {
+          "id": "RX",
+          "nombre": "👤 Función ejecutiva de riesgo<br/>otorga las delegaciones"
         }
       ]
     },
@@ -42,18 +41,28 @@
       "tipo": "datos",
       "nodos": [
         {
+          "id": "AS",
+          "nombre": "🗂 Inventario de activos<br/>criticidad y dueño",
+          "forma": "datos"
+        },
+        {
           "id": "C",
-          "nombre": "⚙️ Registro y tratamiento<br/>tratamiento y aceptación",
+          "nombre": "⚙ Registro y tratamiento<br/>tratamiento y aceptación",
+          "forma": "datos"
+        },
+        {
+          "id": "DEL",
+          "nombre": "📜 Registro de delegaciones<br/>persona, rol y vencimiento",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         },
         {
           "id": "EXP",
-          "nombre": "⏱️ Alerta de expiración",
+          "nombre": "⏱ Alerta de expiración",
           "forma": "decision"
         }
       ]
@@ -69,7 +78,27 @@
       "interfaz": "Consulta de inventario",
       "campos": "asset_id, criticidad, dueño",
       "clasificacion": "🔒 interno",
-      "validacion": "El evaluador comprueba que el activo exista y tenga dueño",
+      "validacion": "El evaluador comprueba que el activo exista y tenga dueño; la criticidad la fija el inventario y no lo que declare el dueño del servicio.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El dueño declara una criticidad o una severidad menor que la del inventario para que lo acepte una autoridad inferior",
+          "mitigacion": "La severidad sale de la criticidad del activo en el inventario",
+          "parametros": [
+            "Severidad según el activo"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El activo no tiene dueño y nadie responde por el riesgo",
+          "mitigacion": "Dueño obligatorio del activo",
+          "parametros": [
+            "Dueño del riesgo"
+          ],
+          "caso": "V06"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -93,13 +122,22 @@
           "caso": "V01"
         },
         {
+          "categoria": "T",
+          "amenaza": "El impacto y la probabilidad se miden en escalas distintas y se combinan",
+          "mitigacion": "Una escala por evaluación",
+          "parametros": [
+            "Una escala por evaluación"
+          ],
+          "caso": "V05"
+        },
+        {
           "categoria": "R",
           "amenaza": "El riesgo no tiene dueño",
           "mitigacion": "Dueño obligatorio del servicio",
           "parametros": [
-            "Escala de riesgo aprobada"
+            "Dueño del riesgo"
           ],
-          "caso": "V01"
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -114,6 +152,7 @@
       "campos": "impacto, probabilidad, versión de escala",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza una escala no aprobada",
+      "sin_stride": "La lectura viaja entre dos componentes de la misma zona («Gestión de riesgos»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de esta lectura, que la evaluación use una escala aprobada y la misma para impacto y probabilidad, se prueba donde llega la evaluación, en F01 (V01 y V05). Riesgo residual: una escala aprobada que alguien modifica sin cambiar su versión pasaría la lectura sin un control en este flujo; ningún caso prueba el proceso real de aprobación de la escala.",
       "confidencial": false
     },
     {
@@ -125,7 +164,36 @@
       "interfaz": "Solicitud de aceptación",
       "campos": "risk_id, riesgo residual, tratamiento",
       "clasificacion": "🔒 interno",
-      "validacion": "La autoridad verifica que su delegación cubra esa severidad",
+      "validacion": "La autoridad verifica que su delegación cubra esa severidad, esté vigente y que no haya pedido la aceptación ella misma.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por la autoridad de aceptación",
+          "mitigacion": "Sesión autenticada del aprobador; el rol sale del registro de delegaciones",
+          "parametros": [
+            "Aprobador autenticado"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Acepta quien no tiene una delegación registrada o la tiene vencida",
+          "mitigacion": "Delegación registrada y vigente para esa severidad",
+          "parametros": [
+            "Delegación registrada y vigente"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien pidió la aceptación la aprueba él mismo",
+          "mitigacion": "El aprobador es distinto del solicitante y del dueño del riesgo",
+          "parametros": [
+            "Separación entre solicitante y aprobador"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -137,7 +205,7 @@
       "interfaz": "Flujo de tratamiento",
       "campos": "risk_id, residual_rating, treatment, acceptance_expiry",
       "clasificacion": "🔒 interno",
-      "validacion": "El dueño y la autoridad verifican el riesgo residual y la fecha de expiración.",
+      "validacion": "El dueño y la autoridad verifican el riesgo residual, la justificación y la fecha de expiración.",
       "stride": [
         {
           "categoria": "E",
@@ -156,6 +224,24 @@
             "Expiración de la aceptación"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La fecha de expiración es tan lejana que equivale a una aceptación permanente",
+          "mitigacion": "Plazo máximo de la aceptación",
+          "parametros": [
+            "Plazo máximo de la aceptación"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se sabe por qué se aceptó el riesgo",
+          "mitigacion": "Justificación obligatoria de quien aprueba",
+          "parametros": [
+            "Justificación de la aceptación"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -169,7 +255,50 @@
       "interfaz": "Evento programado",
       "campos": "risk_id, acceptance_expiry",
       "clasificacion": "🔒 interno",
-      "validacion": "Toda aceptación tiene fecha; sin fecha, el registro la rechaza",
+      "validacion": "Toda aceptación tiene fecha; sin fecha, el registro la rechaza. Vencida, la aceptación deja de valer.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una aceptación vencida sigue valiendo y el riesgo queda aceptado sin que nadie lo decida",
+          "mitigacion": "Al vencer, el riesgo vuelve a evaluación",
+          "parametros": [
+            "Efecto de la expiración"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El aviso previo no sale y la aceptación vence sin que nadie la revise",
+          "mitigacion": "Aviso con tiempo antes del vencimiento",
+          "parametros": [
+            "Aviso previo a la expiración"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "A",
+      "a": "C",
+      "etiqueta": "informar un cambio relevante",
+      "vista": "seguim",
+      "interfaz": "Aviso de cambio",
+      "campos": "risk_id, tipo de cambio, actor_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio relevante (criticidad del activo, explotación activa) reabre la aceptación; uno menor no.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una aceptación sigue vigente sobre un riesgo que ya no es el que se aceptó",
+          "mitigacion": "Un cambio relevante reabre la aceptación",
+          "parametros": [
+            "Reevaluación ante cambios"
+          ],
+          "caso": "V13"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -185,12 +314,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué falló la validación y qué umbral decide la autoridad",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al dueño del servicio"
           ],
-          "caso": "V04"
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -203,18 +332,18 @@
       "vista": "seguim",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref, approver_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién la aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los nueve campos y el aprobador",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V16"
         },
         {
           "categoria": "I",
@@ -224,6 +353,47 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra la decisión después de tomada",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V18"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "RX",
+      "a": "DEL",
+      "etiqueta": "otorgar una delegación",
+      "vista": "deleg",
+      "interfaz": "Alta de delegación",
+      "campos": "persona, rol, vencimiento, emisor_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo la función ejecutiva de riesgo otorga una delegación, y lleva un vencimiento dentro del máximo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien que no es la función ejecutiva se otorga o amplía una delegación",
+          "mitigacion": "Solo la función ejecutiva de riesgo otorga delegaciones",
+          "parametros": [
+            "Otorgamiento de la delegación"
+          ],
+          "caso": "V19"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La delegación no tiene vencimiento y queda como un permiso permanente",
+          "mitigacion": "Vencimiento obligatorio y máximo",
+          "parametros": [
+            "Otorgamiento de la delegación"
+          ],
+          "caso": "V19"
         }
       ],
       "confidencial": false
@@ -233,17 +403,22 @@
     {
       "id": "eval",
       "titulo": "1. Se evalúa el riesgo con una escala única",
-      "texto": "El dueño describe el escenario sobre un activo del inventario y el evaluador lo mide con la escala aprobada, considerando los controles existentes."
+      "texto": "El dueño describe el escenario sobre un activo del inventario y el evaluador lo mide con la escala aprobada, considerando los controles existentes; la severidad sale del inventario."
     },
     {
       "id": "trata",
       "titulo": "2. Se trata o se acepta con autoridad",
-      "texto": "El riesgo residual se acepta solo por la autoridad que corresponde a su severidad y siempre con fecha de expiración."
+      "texto": "El riesgo residual se acepta solo por la autoridad que corresponde a su severidad, con delegación vigente, con justificación y siempre con fecha de expiración."
     },
     {
       "id": "seguim",
       "titulo": "3. Seguimiento y expiración",
-      "texto": "El registro conserva decisión y fecha; al acercarse la expiración se vuelve a evaluar."
+      "texto": "El registro conserva decisión y fecha; al acercarse la expiración se avisa, al vencer o ante un cambio relevante se vuelve a evaluar."
+    },
+    {
+      "id": "deleg",
+      "titulo": "4. Se delega la autoridad de aceptación",
+      "texto": "La función ejecutiva de riesgo otorga las delegaciones con un vencimiento; solo acepta quien tiene una delegación vigente."
     }
   ]
 }
