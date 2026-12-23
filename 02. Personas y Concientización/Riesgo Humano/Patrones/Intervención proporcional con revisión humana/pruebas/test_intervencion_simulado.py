@@ -132,7 +132,7 @@ class Estado:
         s = self.senales[b["signal_id"]]
         if self.h["reviewer_independent"] and b.get("conflicto"):
             return self._rechazo(409, s["sujeto"], "conflicto_de_interes", "el analista declara un conflicto", operacion="corroborar", objeto=b["signal_id"])
-        if self.h["human_review"] == "required" and b.get("evidencias", 0) < 2:
+        if self.h["human_review"] == "required" and b.get("evidencias", 0) < self.h["min_evidence"]:
             s["estado"] = "pide_contexto"
             return self._admitido(s["sujeto"], "pide_contexto", extra_resp={"estado": "pide_contexto"}, operacion="corroborar", objeto=b["signal_id"])
         s["corroborada"], s["estado"] = True, "expediente"
@@ -451,7 +451,7 @@ CRITERIOS = {
     "V04": (crit_v04, [con(CFG, "audit.exclude", []), con(CFG, "audit.exclude", ["credentials"]), con(CFG, "audit.exclude", ["tokens"]),
                        con(CFG, "audit.exclude", ["credentials", "tokens"])]),
     "V05": (crit_v05, [con(CFG, "humanrisk.purpose_required", False)]),
-    "V06": (crit_v06, [con(CFG, "humanrisk.human_review", "none")]),
+    "V06": (crit_v06, [con(CFG, "humanrisk.human_review", "none"), con(CFG, "humanrisk.min_evidence", 1), con(CFG, "humanrisk.min_evidence", 3)]),
     "V07": (crit_v07, [con(CFG, "humanrisk.reviewer_independent", False)]),
     "V08": (crit_v08, [con(CFG, "humanrisk.allowed_actions", CFG["humanrisk"]["allowed_actions"] + ["disciplina"])]),
     "V09": (crit_v09, [con(CFG, "audit.subject_ref", "name")]),
