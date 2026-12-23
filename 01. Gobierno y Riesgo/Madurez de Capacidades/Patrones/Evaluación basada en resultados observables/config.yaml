@@ -4,8 +4,25 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 maturity:
   rubric_version: required
+  rubric_change_approval: committee
   sample_scope: declared
+  sample_lock: after-start
+  sample_chosen_by: evaluator
   missing_evidence: not-demonstrated
+  evidence_layers: required
+  evidence_integrity: hash-at-upload
+  sensitive_evidence: by-reference
+  level_cap: weakest-layer
+  assessor_independence: independent
+  claimant_auth: required
+  approver_separation: required
+  approver_auth: required
+  level_change: new-evidence-only
+  level_evidence_refs: required
+  gap_requires: owner-and-due-date
+  level_validity_days: 365
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +31,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  append_only: true

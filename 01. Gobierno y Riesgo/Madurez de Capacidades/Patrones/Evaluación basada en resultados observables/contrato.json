@@ -4,11 +4,24 @@
   "pattern": "Evaluación basada en resultados observables",
   "capability": "Madurez de Capacidades",
   "source": {
-    "url": "https://www.nist.gov/cyberframework",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-55 v1 y CSF 2.0 con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
+    {
+      "id": "F05",
+      "from": "Dueño de capacidad",
+      "to": "Evidencias protegidas",
+      "interface": "Carga de evidencia",
+      "example": {
+        "evidence_ref": "E-001",
+        "capa": "operation",
+        "período": "2030-Q1"
+      },
+      "validate_at": "Evidencias protegidas",
+      "validation": "Se separan diseño, implantación y resultado; la evidencia lleva su huella y la sensible se guarda por referencia."
+    },
     {
       "id": "F01",
       "from": "Dueño de capacidad",
@@ -21,7 +34,45 @@
         "period": "2030-Q1"
       },
       "validate_at": "Evaluador independiente",
-      "validation": "Evaluador distingue diseño, implantación y resultado operativo"
+      "validation": "El evaluador distingue diseño, implantación y resultado operativo."
+    },
+    {
+      "id": "F06",
+      "from": "Evaluador independiente",
+      "to": "Rúbrica versionada",
+      "interface": "Lectura de rúbrica",
+      "example": {
+        "rubric_version": "R-1",
+        "criterios": "criterios-sintéticos"
+      },
+      "validate_at": "Rúbrica versionada",
+      "validation": "Se rechaza una evaluación sin versión"
+    },
+    {
+      "id": "F07",
+      "from": "Evaluador independiente",
+      "to": "Muestra y período declarados",
+      "interface": "Definición de muestra",
+      "example": {
+        "alcance": "servidores-sintéticos",
+        "período": "2030-Q1",
+        "criterio": "aleatorio"
+      },
+      "validate_at": "Muestra y período declarados",
+      "validation": "La muestra se declara antes de evaluar y no cambia una vez iniciada la evaluación."
+    },
+    {
+      "id": "F09",
+      "from": "Comité de madurez",
+      "to": "Rúbrica versionada",
+      "interface": "Alta de versión de rúbrica",
+      "example": {
+        "rubric_version": "R-2",
+        "contenido": "criterios-sintéticos",
+        "emisor_ref": "synthetic-role"
+      },
+      "validate_at": "Rúbrica versionada",
+      "validation": "Solo el comité publica una versión, y una versión publicada no se reescribe."
     },
     {
       "id": "F02",
@@ -31,36 +82,84 @@
       "example": {
         "assessment_id": "M-001",
         "level": "not-demonstrated",
-        "gap_ref": "G-001"
+        "gap_ref": "G-001",
+        "evidence_refs": [
+          "E-001"
+        ],
+        "rubric_version": "R-1"
       },
       "validate_at": "Registro de brechas",
-      "validation": "Revisor confirma evidencia y rúbrica versionada"
+      "validation": "El revisor confirma la evidencia y la rúbrica versionada."
+    },
+    {
+      "id": "F08",
+      "from": "Revisor y aprobador del nivel",
+      "to": "Registro de brechas",
+      "interface": "Aprobación del nivel",
+      "example": {
+        "assessment_id": "M-001",
+        "revisor_ref": "synthetic-role",
+        "decisión": "approve"
+      },
+      "validate_at": "Registro de brechas",
+      "validation": "El revisor entra con una sesión, es distinto del evaluador y no integra el equipo de la capacidad."
+    },
+    {
+      "id": "F10",
+      "from": "Dueño de capacidad",
+      "to": "Revisor y aprobador del nivel",
+      "interface": "Solicitud de reevaluación",
+      "example": {
+        "assessment_id": "M-001",
+        "evidence_ref nueva": "E-002",
+        "nivel pedido": "operational"
+      },
+      "validate_at": "Revisor y aprobador del nivel",
+      "validation": "La impugnación se acepta solo con evidencia nueva y abre una reevaluación; no cambia el nivel."
+    },
+    {
+      "id": "F11",
+      "from": "Registro de brechas",
+      "to": "Vigencia del nivel",
+      "interface": "Evento programado",
+      "example": {
+        "assessment_id": "M-001",
+        "vigencia": "2031-01-01"
+      },
+      "validate_at": "Vigencia del nivel",
+      "validation": "Todo nivel aprobado tiene una vigencia; vencida, el nivel deja de figurar como aprobado."
     },
     {
       "id": "F03",
       "from": "Evaluador independiente",
       "to": "Dueño de capacidad",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Dueño de capacidad",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Evaluador independiente",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "aprobar",
+        "object_ref": "M-001",
+        "approver_ref": "synthetic-role"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
   "configuration": {
@@ -68,27 +167,150 @@
     "location": "Evaluador independiente",
     "parameters": {
       "rubric_version": "required",
+      "rubric_change_approval": "committee",
       "sample_scope": "declared",
-      "missing_evidence": "not-demonstrated"
+      "sample_lock": "after-start",
+      "sample_chosen_by": "evaluator",
+      "missing_evidence": "not-demonstrated",
+      "evidence_layers": "required",
+      "evidence_integrity": "hash-at-upload",
+      "sensitive_evidence": "by-reference",
+      "level_cap": "weakest-layer",
+      "assessor_independence": "independent",
+      "claimant_auth": "required",
+      "approver_separation": "required",
+      "approver_auth": "required",
+      "level_change": "new-evidence-only",
+      "level_evidence_refs": "required",
+      "gap_requires": "owner-and-due-date",
+      "level_validity_days": 365
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Evaluar una capacidad de laboratorio sin versión de rúbrica, con una versión inexistente y con una versión registrada",
+      "expected": "Sin versión se rechaza (422) con el motivo sin_version, una versión inexistente también (422) y la registrada se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Solo hay diagrama sin prueba de operación",
-      "expected": "No asignar nivel operativo",
+      "stimulus": "Evaluar sin muestra declarada, evaluar con muestra y pedir un cambio de la muestra una vez iniciada la evaluación",
+      "expected": "Sin muestra se rechaza (422) con el motivo sin_muestra; el cambio de muestra iniciada la evaluación se rechaza (409) con el motivo muestra_fija",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Evaluar una capacidad de laboratorio sin evidencia y otra con evidencia de las tres capas",
+      "expected": "Sin evidencia el nivel es not-demonstrated (200); con las tres capas el nivel es operational",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Revisar los registros de los demás casos tras enviar una credencial, un token y un contenido de sesión de laboratorio",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Subir una evidencia de laboratorio, subirla de nuevo con el mismo contenido y con otro contenido",
+      "expected": "El mismo contenido se acepta (200); otro contenido se rechaza (409) con el motivo evidencia_alterada y el almacén conserva la huella original",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Subir evidencia sin capa, con una capa que no existe y con la capa de operación",
+      "expected": "Sin capa (422, sin_capa) y con una capa que no existe (422) se rechazan; con la capa de operación se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Evaluar una capacidad que afirma nivel operativo con evidencia de diseño e implantación, solo de diseño y de las tres capas",
+      "expected": "Con diseño e implantación el nivel es implemented, solo con diseño es designed y con las tres capas es operational",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Evaluar una capacidad de laboratorio con un evaluador del equipo del dueño y con uno ajeno",
+      "expected": "El evaluador del equipo se rechaza (403) con el motivo evaluador_no_independiente; el ajeno se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Evaluar con una muestra elegida por el dueño y con otra elegida por el evaluador",
+      "expected": "La muestra del dueño se rechaza (403) con el motivo muestra_del_evaluado; la del evaluador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Enviar una autoevaluación de laboratorio sin sesión del declarante y con sesión",
+      "expected": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Aprobar el nivel con el evaluador que lo calificó, con un integrante del equipo del dueño y con un revisor independiente",
+      "expected": "El evaluador y el integrante del equipo se rechazan (403) con el motivo auto_aprobacion; el revisor independiente aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Aprobar el nivel sin sesión del revisor, con credenciales de laboratorio en la petición, y con sesión",
+      "expected": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Impugnar un nivel de laboratorio sin evidencia nueva y con evidencia nueva",
+      "expected": "Sin evidencia nueva se rechaza (422) con el motivo sin_evidencia_nueva y el nivel no cambia; con evidencia nueva se acepta (200), el estado pasa a por_reevaluar y el nivel sigue igual hasta la reevaluación",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Evaluar una capacidad de laboratorio y consultar la ficha del nivel",
+      "expected": "La ficha lleva las referencias de las tres evidencias y la versión de la rúbrica",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Registrar una brecha de laboratorio sin dueño, otra sin plazo y otra completa",
+      "expected": "Sin dueño (422, brecha_sin_dueno) y sin plazo (422, brecha_sin_plazo) se rechazan; la completa se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Aprobar un nivel de laboratorio y consultarlo el último día de vigencia y al día siguiente",
+      "expected": "El último día de vigencia el estado es aprobado; al día siguiente pasa a por_reevaluar; la vigencia de config.yaml está entre 1 y 730 días",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Publicar una versión de rúbrica de laboratorio sin ser el comité, publicar una versión nueva como comité y reescribir una versión ya publicada",
+      "expected": "Sin ser el comité se rechaza (403, sin_autoridad_para_rubrica); la versión nueva se acepta (200); reescribir una publicada se rechaza (409, version_existente) y la rúbrica original no cambia",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Intentar editar una decisión ya registrada",
+      "expected": "La edición se rechaza (409) con el motivo registro_inmutable; la decisión original no cambia",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Provocar un rechazo de laboratorio y leer la respuesta que recibe el dueño",
+      "expected": "La respuesta lleva solo correlation_id, decision y reason_code, y coinciden con el evento del registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V20",
+      "stimulus": "Rechazar una aprobación y aprobarla después, y leer los dos eventos",
+      "expected": "Los dos eventos llevan los nueve campos de config.yaml, el aprobador y la decisión que corresponde",
+      "status": "not_run"
+    },
+    {
+      "id": "V21",
+      "stimulus": "Subir una evidencia de laboratorio que contiene una credencial y un token sintéticos y consultar el almacén",
+      "expected": "El almacén guarda la referencia y la huella; no contiene la credencial ni el token",
       "status": "not_run"
     }
   ]

@@ -15,11 +15,119 @@
       "fuente": "CA-2"
     },
     {
+      "descripcion": "La muestra no cambia una vez iniciada la evaluación",
+      "ruta": "maturity.sample_lock",
+      "operador": "eq",
+      "valor": "after-start"
+    },
+    {
       "descripcion": "Evidencia no presentada = no demostrado",
       "ruta": "maturity.missing_evidence",
       "operador": "eq",
       "valor": "not-demonstrated",
       "fuente": "CA-2"
+    },
+    {
+      "descripcion": "Integridad de la evidencia",
+      "ruta": "maturity.evidence_integrity",
+      "operador": "eq",
+      "valor": "hash-at-upload",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Evidencia separada por capa",
+      "ruta": "maturity.evidence_layers",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "Nivel limitado por la evidencia más débil",
+      "ruta": "maturity.level_cap",
+      "operador": "eq",
+      "valor": "weakest-layer"
+    },
+    {
+      "descripcion": "Independencia del evaluador",
+      "ruta": "maturity.assessor_independence",
+      "operador": "eq",
+      "valor": "independent",
+      "fuente": "CA-2(1)"
+    },
+    {
+      "descripcion": "Muestra fuera del control del evaluado",
+      "ruta": "maturity.sample_chosen_by",
+      "operador": "eq",
+      "valor": "evaluator"
+    },
+    {
+      "descripcion": "Declarante autenticado",
+      "ruta": "maturity.claimant_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Revisor distinto del evaluador",
+      "ruta": "maturity.approver_separation",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Aprobador autenticado",
+      "ruta": "maturity.approver_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Cambio de nivel solo con evidencia nueva",
+      "ruta": "maturity.level_change",
+      "operador": "eq",
+      "valor": "new-evidence-only"
+    },
+    {
+      "descripcion": "Nivel con evidencia citada",
+      "ruta": "maturity.level_evidence_refs",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "Brecha con dueño y plazo",
+      "ruta": "maturity.gap_requires",
+      "operador": "eq",
+      "valor": "owner-and-due-date",
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Vigencia del nivel",
+      "ruta": "maturity.level_validity_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Aprobación de cambios de rúbrica",
+      "ruta": "maturity.rubric_change_approval",
+      "operador": "eq",
+      "valor": "committee"
+    },
+    {
+      "descripcion": "Evidencia sensible por referencia",
+      "ruta": "maturity.sensitive_evidence",
+      "operador": "eq",
+      "valor": "by-reference"
+    },
+    {
+      "descripcion": "Respuesta mínima al evaluado",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -28,13 +136,37 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los nueve campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }
