@@ -46,6 +46,8 @@ RETENCION_MIN, RETENCION_MAX = 7, 90
 RELOJ_INICIAL = 5000  # hora del resolver (segundos sintéticos)
 PROTOCOLOS = {"do53": ("udp53", "tcp53"), "dot": ("dot853",), "doh": ("doh-known",), "doq": ("doq853",)}
 
+SIN_PROXY = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # ignora HTTP_PROXY: solo 127.0.0.1
+
 
 def con(cfg, ruta, valor):
     d = copy.deepcopy(cfg)
@@ -257,7 +259,7 @@ class Sim:
         req = urllib.request.Request(f"http://127.0.0.1:{self.srv.server_address[1]}/{op}", json.dumps(cuerpo).encode(),
                                      {"Content-Type": "application/json"})
         try:
-            with urllib.request.urlopen(req) as r:
+            with SIN_PROXY.open(req) as r:
                 return r.status, json.loads(r.read())
         except urllib.error.HTTPError as e:
             return e.code, json.loads(e.read())
@@ -543,5 +545,15 @@ def test_el_simulador_solo_escucha_en_loopback():
     s = Sim(CFG)
     try:
         assert s.srv.server_address[0] == "127.0.0.1"
+    finally:
+        s.cerrar()
+
+
+def test_el_cliente_ignora_el_proxy_del_entorno(monkeypatch):
+    monkeypatch.setenv("HTTP_PROXY", "http://10.255.255.1:3128")
+    monkeypatch.setenv("http_proxy", "http://10.255.255.1:3128")
+    s = Sim(CFG)
+    try:
+        assert s.llamar("interno")[0] == 200
     finally:
         s.cerrar()
