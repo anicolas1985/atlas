@@ -6,65 +6,285 @@
     {
       "id": "V01",
       "titulo": "Subencargado omitido",
-      "preparacion": "Cargar un servicio de laboratorio sin sus subencargados",
-      "criterio": "Se señala la omisión",
+      "preparacion": "Importar un servicio crítico de laboratorio sin la lista de subencargados y después con ella",
+      "criterio": "Sin la lista se rechaza (422) con el motivo subencargados_omitidos; con ella se acepta (200) y el mapa incluye la plataforma del subencargado",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Profundidad incluyendo subencargados"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Cargar un servicio crítico de laboratorio sin sus subencargados.",
-        "Esperado: se señala la omisión."
+        "Importar un servicio crítico de laboratorio sin sus subencargados y luego con uno.",
+        "Esperado: el primero se rechaza; el segundo entra y el mapa muestra la plataforma del subencargado.",
+        "Parte simulada: el criterio de aceptación del motor; queda manual: el inventario contractual real y los subencargados reales de cada proveedor."
       ]
     },
     {
       "id": "V02",
       "titulo": "Cambio de proveedor",
-      "preparacion": "Cambiar el proveedor de un servicio de laboratorio",
-      "criterio": "Dispara la revisión",
+      "preparacion": "Cambiar el proveedor de un servicio de laboratorio y después revisar el mapa",
+      "criterio": "El cambio deja el servicio con revisión pendiente (motivo revision_disparada) y la revisión la limpia",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Revisión ante cambios"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cambiar el proveedor de un servicio de laboratorio.",
-        "Esperado: se dispara la revisión del mapa."
+        "Esperado: el servicio queda con la revisión pendiente.",
+        "Revisar el mapa del servicio.",
+        "Esperado: la revisión pendiente se limpia.",
+        "Parte simulada: el disparo y la limpieza; queda manual: el cambio real de proveedor o de contrato y quién lo comunica."
       ]
     },
     {
       "id": "V03",
       "titulo": "Alternativa sin prueba",
-      "preparacion": "Declarar una alternativa de laboratorio sin evidencia",
-      "criterio": "No se considera",
+      "preparacion": "Declarar una alternativa de laboratorio sin evidencia de prueba y después con evidencia",
+      "criterio": "Sin evidencia se rechaza (409) con el motivo sin_evidencia y no cuenta; con evidencia vigente y plataforma independiente se acepta (200)",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Evidencia de alternativa exigida"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Declarar una alternativa de laboratorio sin evidencia de prueba.",
-        "Esperado: no se considera válida."
+        "Esperado: no se considera válida.",
+        "Declararla con evidencia de una prueba reciente.",
+        "Esperado: se acepta.",
+        "Parte simulada: el criterio; queda manual: la prueba real de la alternativa."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Importar servicios de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del motor; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Misma plataforma con dos nombres",
+      "preparacion": "Importar dos servicios críticos de laboratorio cuya plataforma tiene nombres distintos pero un identificador común, y un tercero con un nombre que no está en el registro",
+      "criterio": "Los dos se agrupan bajo el identificador PLT-01 y se marcan como concentración; el nombre desconocido se rechaza (422) con el motivo plataforma_sin_id",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Identificador canónico de plataforma"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Importar dos servicios de laboratorio que dicen AWS y Amazon Web Services.",
+        "Esperado: se marcan como concentración sobre la misma plataforma.",
+        "Importar uno con una plataforma que no está en el registro.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro sintético de alias; queda manual: el registro real de plataformas y quién lo mantiene."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Umbral de concentración",
+      "preparacion": "Importar un servicio crítico sobre una plataforma, después un segundo crítico sobre la misma y un tercero no crítico",
+      "criterio": "Con uno no hay concentración; con dos críticos se marca PLT-01 con ambos; el no crítico no cuenta",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Umbral de concentración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Importar un servicio crítico de laboratorio y consultar la concentración.",
+        "Esperado: ninguna.",
+        "Importar un segundo crítico sobre la misma plataforma y uno no crítico.",
+        "Esperado: se marca la plataforma con los dos críticos; el no crítico no cuenta.",
+        "Parte simulada: el cálculo; queda manual: la decisión de riesgo sobre qué es crítico y qué umbral aceptar."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Prueba de alternativa antigua",
+      "preparacion": "Declarar una alternativa con una prueba de 365 días (el límite), otra de 400 días y otra reciente",
+      "criterio": "La de 365 días se acepta (200); la de 400 se rechaza (409) con el motivo prueba_vencida; la reciente se acepta (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima de la prueba de la alternativa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar alternativas de laboratorio con pruebas de 365, 400 y 10 días de antigüedad.",
+        "Esperado: la de 400 se rechaza; las otras se aceptan.",
+        "Parte simulada: el criterio de antigüedad; queda manual: la prueba real y su resultado."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Alternativa sobre la misma plataforma",
+      "preparacion": "Declarar una alternativa sobre la plataforma del servicio, otra sobre la de un subencargado y otra sobre una plataforma distinta",
+      "criterio": "Las dos primeras se rechazan (409) con el motivo alternativa_no_independiente; la tercera se acepta (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Independencia de la alternativa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar alternativas de laboratorio sobre la plataforma del servicio, sobre la de un subencargado y sobre otra.",
+        "Esperado: solo la última se acepta.",
+        "Parte simulada: la comparación de identificadores; queda manual: la independencia técnica real (centros de datos, redes, identidades)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Dependencia sin propietario",
+      "preparacion": "Importar un servicio de laboratorio sin propietario y después con él",
+      "criterio": "Sin propietario se rechaza (422) con el motivo sin_propietario; con propietario se acepta (200) y el mapa lo muestra",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Propietario por dependencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Importar un servicio de laboratorio sin propietario.",
+        "Esperado: se rechaza.",
+        "Importarlo con propietario.",
+        "Esperado: se acepta y el mapa muestra al propietario.",
+        "Parte simulada: el criterio; queda manual: que el propietario nombrado exista y confirme la dependencia."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Origen de la relación",
+      "preparacion": "Importar servicios de laboratorio sin origen, con un origen que no es válido, declarado y verificado",
+      "criterio": "Sin origen o con uno inválido se rechaza (422) con el motivo sin_origen; declarada y verificada se aceptan (200) y el mapa conserva el origen de cada una",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Origen de la relación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Importar servicios de laboratorio sin origen, con un origen inválido, declarado y verificado.",
+        "Esperado: los dos primeros se rechazan; el mapa muestra el origen de los otros.",
+        "Parte simulada: el registro del origen; queda manual: la verificación real de una relación declarada."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta mínima al origen",
+      "preparacion": "Importar un servicio de laboratorio rechazado, otro aceptado y pedir una edición con un rol sin autoridad",
+      "criterio": "Cada respuesta lleva solo correlation_id, decisión y reason_code, y la correlación existe en el registro",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo, una aceptación y una edición rechazada.",
+        "Esperado: cada respuesta lleva solo correlation_id, decisión y reason_code.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el canal real de respuesta."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del evento",
+      "preparacion": "Importar un servicio de laboratorio aceptado y otro rechazado y leer el registro",
+      "criterio": "Cada evento lleva los ocho campos y el rechazado lleva decision deny y su motivo",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Importar un servicio aceptado y otro rechazado.",
+        "Esperado: cada evento lleva los ocho campos.",
+        "Parte simulada: el registro del motor; queda manual: el registro real y su retención."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Acceso al mapa",
+      "preparacion": "Pedir el mapa y las concentraciones de laboratorio con los roles de soporte, de legal, de gestión de riesgos y de dueño del servicio",
+      "criterio": "Soporte y legal reciben un rechazo (403) con el motivo sin_necesidad; gestión de riesgos y el dueño del servicio lo leen (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso al mapa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el mapa con cada rol.",
+        "Esperado: solo gestión de riesgos y el dueño del servicio lo leen.",
+        "Parte simulada: la regla por rol; queda manual: los permisos reales."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Edición del inventario",
+      "preparacion": "Cambiar la criticidad de un servicio de laboratorio con el rol de soporte y con el de dueño del servicio",
+      "criterio": "Soporte recibe un rechazo (403) con el motivo sin_autoridad y la criticidad no cambia; el dueño del servicio la cambia (200) y el evento guarda quién lo hizo",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Edición del inventario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar la criticidad con el rol de soporte y con el de dueño.",
+        "Esperado: solo el dueño la cambia y el evento dice quién.",
+        "Parte simulada: la regla por rol; queda manual: las delegaciones reales."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Aceptación de una concentración",
+      "preparacion": "Aceptar una concentración de laboratorio sin motivo, sin responsable, con 365 días, y después con motivo, responsable y 180 días; consultar a los 100 y a los 181 días",
+      "criterio": "Los tres primeros se rechazan (422) con los motivos sin_motivo, sin_responsable y vencimiento_excesivo; la completa se acepta (200); a los 100 días la concentración figura como aceptada y a los 181 vuelve a marcarse con el motivo aceptacion_vencida",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento de la aceptación de una concentración"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aceptar una concentración de laboratorio con cada defecto y después completa.",
+        "Esperado: solo la completa se acepta.",
+        "Consultar a los 100 y a los 181 días.",
+        "Esperado: aceptada a los 100; marcada de nuevo a los 181.",
+        "Parte simulada: el vencimiento; queda manual: la decisión de la persona responsable y el comité."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Mapa sin revisar",
+      "preparacion": "Consultar la vigencia del mapa de un servicio de laboratorio a los 90 días (el límite) y a los 120, y revisarlo",
+      "criterio": "A los 90 días es vigente (200); a los 120 se rechaza (409) con el motivo mapa_vencido; tras revisarlo vuelve a ser vigente (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima del mapa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la vigencia a los 90 y a los 120 días y revisar el mapa.",
+        "Esperado: vigente a los 90; vencido a los 120; vigente tras la revisión.",
+        "Parte simulada: el criterio; queda manual: la revisión real de la gobernanza."
       ]
     }
   ]

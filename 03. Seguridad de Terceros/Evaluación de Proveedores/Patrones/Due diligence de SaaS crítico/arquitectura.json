@@ -18,11 +18,11 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Evaluador de terceros<br/>criticidad, vigencia, independencia"
+          "nombre": "🛡 Evaluador de terceros<br/>criticidad, vigencia, independencia"
         },
         {
           "id": "TIE",
-          "nombre": "🏷️ Nivel por criticidad",
+          "nombre": "🏷 Nivel por criticidad",
           "forma": "decision"
         },
         {
@@ -33,24 +33,41 @@
       ]
     },
     {
+      "id": "AUTZ",
+      "nombre": "Aprobación delegada",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "APR",
+          "nombre": "✅ Aprobador delegado<br/>según la criticidad",
+          "forma": "decision"
+        }
+      ]
+    },
+    {
       "id": "CON",
       "nombre": "Contratación",
       "tipo": "datos",
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Decisión de contratación<br/>condiciones antes de adjudicar",
+          "nombre": "⚙ Decisión de contratación<br/>condiciones antes de adjudicar",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         },
         {
           "id": "SUB",
           "nombre": "🔗 Subencargados declarados",
           "forma": "doc"
+        },
+        {
+          "id": "REP",
+          "nombre": "📁 Repositorio de evidencia<br/>acceso restringido",
+          "forma": "datos"
         }
       ]
     }
@@ -65,7 +82,18 @@
       "interfaz": "Declaración",
       "campos": "subprocessor_ref, país, servicio",
       "clasificacion": "🔒 interno",
-      "validacion": "Se exige el listado completo",
+      "validacion": "Se exige el listado completo, con país y servicio de cada subencargado",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El proveedor omite subencargados o los declara sin país ni servicio",
+          "mitigacion": "Exigir el listado completo con país y servicio por subencargado",
+          "parametros": [
+            "Listado de subencargados"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -75,27 +103,68 @@
       "etiqueta": "evidencia del proveedor",
       "vista": "sol",
       "interfaz": "Cuestionario y evidencias con acceso restringido",
-      "campos": "vendor_id, service_id, data_class, subprocessor_ref",
-      "clasificacion": "🔒 interno",
-      "validacion": "El evaluador verifica alcance, vigencia, independencia de la evidencia y responsabilidad compartida.",
+      "campos": "vendor_id, service_id, data_class, subprocessor_ref, evidence_id, emisor, fecha_emisión, tipo_evidencia, alcance",
+      "clasificacion": "🔒 confidencial (informes bajo confidencialidad)",
+      "validacion": "El evaluador verifica el canal autenticado, el alcance, la vigencia, la independencia de la evidencia y la responsabilidad compartida.",
       "stride": [
         {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el proveedor al aportar cuestionario o evidencia",
+          "mitigacion": "Canal autenticado con cuenta nominal del proveedor",
+          "parametros": [
+            "Canal autenticado del proveedor"
+          ],
+          "caso": "V07"
+        },
+        {
           "categoria": "T",
-          "amenaza": "La evidencia es antigua o no independiente",
-          "mitigacion": "Vigencia de la evidencia contextual",
+          "amenaza": "La evidencia es antigua",
+          "mitigacion": "Vigencia máxima de la evidencia según la criticidad",
           "parametros": [
             "Vigencia de la evidencia"
           ],
           "caso": "V02"
         },
         {
-          "categoria": "I",
-          "amenaza": "Se evalúa a todos con la misma profundidad",
-          "mitigacion": "Clasificación por criticidad",
+          "categoria": "T",
+          "amenaza": "La evidencia es una autodeclaración que se presenta como independiente",
+          "mitigacion": "Evidencia de un tercero independiente para un servicio crítico",
           "parametros": [
-            "Nivel por criticidad"
+            "Independencia de la evidencia"
           ],
-          "caso": "V01"
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia describe otro alcance y se acepta como respaldo del servicio",
+          "mitigacion": "Verificar que el alcance sea el del servicio contratado",
+          "parametros": [
+            "Alcance de la evidencia"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F03",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "resultado",
+      "vista": "sol",
+      "interfaz": "Respuesta por canal autenticado",
+      "campos": "correlation_id, decisión, reason_code",
+      "clasificacion": "🔒 interno",
+      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta revela al proveedor el motivo detallado de la decisión y los hallazgos internos de riesgo",
+          "mitigacion": "Mensaje mínimo al solicitante y proveedor; motivo detallado solo en el registro",
+          "parametros": [
+            "Respuesta mínima al solicitante y proveedor"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -109,7 +178,18 @@
       "interfaz": "Clasificación",
       "campos": "data_class, impacto en el negocio",
       "clasificacion": "🔒 interno",
-      "validacion": "El nivel fija la profundidad de la evaluación",
+      "validacion": "El nivel fija la profundidad de la evaluación y lo determinan la clase de dato y el impacto, no lo que pida el solicitante",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se evalúa a todos con la misma profundidad o se rebaja la criticidad, y el proveedor crítico recibe una revisión básica",
+          "mitigacion": "El evaluador fija el nivel según la clase de dato y el impacto",
+          "parametros": [
+            "Nivel por criticidad"
+          ],
+          "caso": "V01"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -122,6 +202,63 @@
       "campos": "informe, fecha, emisor",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza evidencia vencida o no independiente",
+      "sin_stride": "La revisión viaja entre dos componentes de la misma zona («Evaluación de terceros»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de esta revisión, que la evidencia esté vigente, sea independiente y cubra el servicio, se analiza donde la evidencia entra, en F01, que cruza el límite del proveedor (V02, V05 y V06), y su resguardo en F08 (V08 y V09). Riesgo residual: un evaluador que acepta evidencia vencida o ajena pasaría la revisión sin un control en este flujo; F02 deja el resultado y sus condiciones en el informe que Compras verifica, pero ningún caso prueba el juicio del evaluador sobre la evidencia real.",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "REP",
+      "etiqueta": "guardar y consultar evidencia",
+      "vista": "eva",
+      "interfaz": "Repositorio con acceso restringido",
+      "campos": "evidence_id, versión, huella, vendor_id, rol",
+      "clasificacion": "🔒 confidencial (informes bajo confidencialidad)",
+      "validacion": "Solo el evaluador y el auditor leen la evidencia; reemplazarla exige una versión nueva con su huella.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un rol sin necesidad lee los informes de seguridad del proveedor",
+          "mitigacion": "Acceso solo para quien necesita la evidencia",
+          "parametros": [
+            "Acceso restringido a la evidencia"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El informe guardado se sustituye después de decidir, sin dejar rastro",
+          "mitigacion": "Huella y versión por informe; reemplazar deja la decisión por revisar",
+          "parametros": [
+            "Integridad de la evidencia guardada"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "APR",
+      "etiqueta": "solicitar aprobación por criticidad",
+      "vista": "dec",
+      "tipo": "identidad",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "vendor_id, nivel, condiciones_pendientes, solicitante_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Aprueba el rol que corresponde a la criticidad; el solicitante no se aprueba a sí mismo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Aprueba un rol sin autoridad para esa criticidad",
+          "mitigacion": "Aprobación por el rol que corresponde a la criticidad",
+          "parametros": [
+            "Aprobación delegada"
+          ],
+          "caso": "V03"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -147,34 +284,43 @@
         {
           "categoria": "R",
           "amenaza": "No hay evidencia de recuperación del servicio crítico",
-          "mitigacion": "Evidencia de recuperación exigida",
+          "mitigacion": "Evidencia de recuperación exigida: sin ella queda una condición pendiente",
           "parametros": [
-            "Vigencia de la evidencia"
+            "Evidencia de recuperación del servicio crítico"
           ],
-          "caso": "V02"
+          "caso": "V11"
         }
       ],
       "confidencial": false
     },
     {
-      "id": "F03",
-      "de": "B",
-      "a": "A",
-      "etiqueta": "resultado",
-      "vista": "sol",
-      "interfaz": "Respuesta por canal autenticado",
-      "campos": "correlation_id, decisión, reason_code",
+      "id": "F10",
+      "de": "APR",
+      "a": "C",
+      "etiqueta": "aprobación extraordinaria con plazo",
+      "vista": "dec",
+      "interfaz": "Excepción aprobada",
+      "campos": "vendor_id, motivo, aprobador_ref, vence_dia",
       "clasificacion": "🔒 interno",
-      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "validacion": "Solo el comité la da, con motivo y vencimiento; vencida, vuelven las condiciones.",
       "stride": [
         {
-          "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "categoria": "E",
+          "amenaza": "Una excepción sin vencimiento se convierte en un permiso permanente",
+          "mitigacion": "Vencimiento máximo; vencida, no se adjudica con condiciones pendientes",
           "parametros": [
-            "Datos excluidos del registro"
+            "Vencimiento de la aprobación extraordinaria"
           ],
-          "caso": "V04"
+          "caso": "V13"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Se aprueba una excepción sin motivo y después no se sabe quién la dio ni por qué",
+          "mitigacion": "Exigir motivo y registrar a quien aprueba",
+          "parametros": [
+            "Motivo de la aprobación extraordinaria"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -194,11 +340,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con los nueve campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -217,17 +363,17 @@
     {
       "id": "sol",
       "titulo": "1. El proveedor aporta evidencia",
-      "texto": "Cuestionario y evidencia con acceso restringido, más el listado de subencargados."
+      "texto": "El proveedor, autenticado, aporta cuestionario y evidencia con acceso restringido, más el listado de subencargados; recibe un resultado mínimo."
     },
     {
       "id": "eva",
       "titulo": "2. Se evalúa según la criticidad",
-      "texto": "El evaluador fija la profundidad, verifica vigencia e independencia de la evidencia y la responsabilidad compartida."
+      "texto": "El evaluador fija la profundidad, verifica vigencia, independencia y alcance de la evidencia y la guarda con huella y versión."
     },
     {
       "id": "dec",
       "titulo": "3. Se condiciona la adjudicación",
-      "texto": "Las condiciones se verifican antes de adjudicar; todo queda registrado."
+      "texto": "Las condiciones se verifican antes de adjudicar, aprueba el rol que corresponde a la criticidad y toda excepción lleva motivo y vencimiento; todo queda registrado."
     }
   ]
 }

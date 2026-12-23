@@ -5,7 +5,7 @@
       "ruta": "vendormap.dependency_depth",
       "operador": "eq",
       "valor": "include-subprocessors",
-      "fuente": "SR-3"
+      "fuente": "SR-6"
     },
     {
       "descripcion": "Revisión ante cambios",
@@ -19,7 +19,93 @@
       "ruta": "vendormap.alternative_evidence",
       "operador": "eq",
       "valor": "required",
-      "fuente": "CP-2"
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "Identificador canónico de plataforma",
+      "ruta": "vendormap.canonical_platform_id",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Umbral de concentración",
+      "ruta": "vendormap.concentration_max_critical_services",
+      "operador": "entre",
+      "valor": [
+        1,
+        3
+      ]
+    },
+    {
+      "descripcion": "Antigüedad máxima de la prueba de la alternativa",
+      "ruta": "vendormap.alternative_test_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ],
+      "fuente": "CP-4"
+    },
+    {
+      "descripcion": "Independencia de la alternativa",
+      "ruta": "vendormap.alternative_independent",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CP-8(2)"
+    },
+    {
+      "descripcion": "Propietario por dependencia",
+      "ruta": "vendormap.owner_per_dependency",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SA-9"
+    },
+    {
+      "descripcion": "Origen de la relación",
+      "ruta": "vendormap.relation_source",
+      "operador": "eq",
+      "valor": "record-origin"
+    },
+    {
+      "descripcion": "Acceso al mapa",
+      "ruta": "vendormap.map_access",
+      "operador": "eq",
+      "valor": "need-to-know",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Edición del inventario",
+      "ruta": "vendormap.inventory_edit",
+      "operador": "eq",
+      "valor": "service-owner",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Vencimiento de la aceptación de una concentración",
+      "ruta": "vendormap.concentration_acceptance_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ],
+      "fuente": "PM-30"
+    },
+    {
+      "descripcion": "Antigüedad máxima del mapa",
+      "ruta": "vendormap.map_max_age_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ],
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -28,13 +114,30 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

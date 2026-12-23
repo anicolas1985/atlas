@@ -5,7 +5,20 @@ environment: synthetic_lab
 vendor:
   tier: criticality-based
   evidence_freshness: contextual
+  evidence_max_age_days: 365
+  evidence_independence: third-party
+  evidence_scope: matches-service
+  provider_auth: required
+  evidence_access: need-to-know
+  evidence_integrity: hash-and-version
+  subprocessors: complete-list
+  recovery_evidence: required
   approval: delegated
+  conditions_before_award: required
+  exception_reason: required
+  exception_max_days: 90
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +27,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens

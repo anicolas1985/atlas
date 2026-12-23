@@ -5,7 +5,19 @@ environment: synthetic_lab
 vendormap:
   dependency_depth: include-subprocessors
   review: on-change
+  map_max_age_days: 90
   alternative_evidence: required
+  alternative_test_max_days: 365
+  alternative_independent: required
+  canonical_platform_id: required
+  concentration_max_critical_services: 1
+  concentration_acceptance_max_days: 180
+  owner_per_dependency: required
+  relation_source: record-origin
+  map_access: need-to-know
+  inventory_edit: service-owner
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +26,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
   exclude:
   - credentials
   - tokens

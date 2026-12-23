@@ -5,66 +5,362 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Contrato sin plazo",
-      "preparacion": "Revisar un contrato de laboratorio sin plazo de notificación",
-      "criterio": "Se señala",
-      "evidencia": "Registro de la revisión",
-      "modo": "manual",
+      "titulo": "Contrato sin plazo de notificación",
+      "preparacion": "Revisar un contrato de laboratorio sin plazo de notificación y después con él",
+      "criterio": "Sin plazo se rechaza (422) con el motivo sin_plazo_notificacion; con plazo se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
       "parametros": [
         "Plazo de notificación definido en el contrato"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar un contrato de laboratorio sin plazo de notificación.",
-        "Esperado: se señala la brecha."
+        "Revisar un contrato de laboratorio sin plazo de notificación y luego con uno.",
+        "Esperado: el primero se rechaza; el segundo pasa.",
+        "Parte simulada: el criterio del revisor; queda manual: el texto real del contrato y su canal de notificación."
       ]
     },
     {
       "id": "V02",
       "titulo": "Sin derecho de auditar",
-      "preparacion": "Revisar un contrato de laboratorio sin derechos de auditoría",
-      "criterio": "Se señala",
-      "evidencia": "Registro de la revisión",
-      "modo": "manual",
+      "preparacion": "Revisar un contrato de laboratorio sin derecho de auditoría ni evidencia equivalente, y después con el derecho y con evidencia equivalente",
+      "criterio": "Sin ninguno de los dos se rechaza (422) con el motivo sin_auditoria; con el derecho o con evidencia equivalente se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
       "parametros": [
         "Derechos de auditoría revisados"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar un contrato de laboratorio sin derechos de auditoría.",
-        "Esperado: se señala la brecha."
+        "Revisar un contrato de laboratorio sin derecho de auditoría ni evidencia equivalente.",
+        "Esperado: se rechaza.",
+        "Revisarlo con el derecho y luego con evidencia equivalente.",
+        "Esperado: pasan los dos.",
+        "Parte simulada: el criterio; queda manual: si la cláusula real es exigible y si la evidencia equivalente es suficiente."
       ]
     },
     {
       "id": "V03",
-      "titulo": "Contrato sin salida",
-      "preparacion": "Revisar un contrato crítico de laboratorio sin plan de salida",
-      "criterio": "Se bloquea",
-      "evidencia": "Registro de la revisión",
-      "modo": "manual",
+      "titulo": "Contrato crítico sin plan de salida",
+      "preparacion": "Revisar un contrato crítico de laboratorio sin plan de salida, uno no crítico sin él y uno crítico con él",
+      "criterio": "El crítico sin plan se bloquea (422) con el motivo sin_salida; el no crítico y el crítico con plan se aceptan (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
       "parametros": [
         "Plan de salida exigido si es crítico"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar un contrato crítico de laboratorio sin plan de salida.",
-        "Esperado: se bloquea."
+        "Esperado: se bloquea.",
+        "Revisar uno no crítico sin plan y uno crítico con plan.",
+        "Esperado: pasan.",
+        "Parte simulada: el criterio; queda manual: el contenido del plan, la prueba de la salida (dominio 13) y qué servicio es crítico."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar contratos de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del revisor; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Plazo de notificación sin máximo",
+      "preparacion": "Revisar un contrato de laboratorio con un plazo de 96 horas, uno sin cifra y uno de 24 horas",
+      "criterio": "El de 96 horas se rechaza (422) con el motivo plazo_excesivo; el que no tiene cifra se rechaza con el motivo sin_plazo_notificacion; el de 24 horas se acepta (200); el máximo de config.yaml no pasa de 72 horas",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo máximo de notificación del proveedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio con un plazo de notificación de 96 horas, uno sin cifra y uno de 24 horas.",
+        "Esperado: los dos primeros se rechazan; el tercero pasa.",
+        "Parte simulada: el criterio; queda manual: el máximo real que fija la organización según sus obligaciones y el momento desde el que corre el plazo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Subcontratación sin condiciones",
+      "preparacion": "Revisar un contrato de laboratorio sin condiciones de subcontratación, otro con ellas pero sin traslado de requisitos y otro completo",
+      "criterio": "Sin condiciones se rechaza (422) con el motivo sin_subcontratacion; sin traslado de requisitos se rechaza con el motivo sin_traslado_requisitos; el completo se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Condiciones de subcontratación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin condiciones de subcontratación y otro sin traslado de requisitos a los subcontratistas.",
+        "Esperado: los dos se rechazan.",
+        "Revisar uno completo.",
+        "Esperado: pasa.",
+        "Parte simulada: el criterio; queda manual: el aviso operativo de un cambio de subencargado y su vínculo con la debida diligencia y el mapa de dependencia (otros patrones)."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Ubicación de datos sin aviso de cambio",
+      "preparacion": "Revisar un contrato de laboratorio sin ubicación de datos, otro con ubicación pero sin aviso de cambio y otro completo",
+      "criterio": "Sin ubicación se rechaza (422) con el motivo sin_ubicacion; sin aviso de cambio se rechaza con el motivo sin_aviso_ubicacion; el completo se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Ubicación de datos y servicios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin ubicación de datos y otro con ubicación pero sin aviso de cambio.",
+        "Esperado: los dos se rechazan.",
+        "Revisar uno completo.",
+        "Esperado: pasa.",
+        "Parte simulada: el criterio; queda manual: las ubicaciones reales y las normas de datos aplicables."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Sin requisitos de seguridad de datos",
+      "preparacion": "Revisar un contrato de laboratorio sin requisitos de seguridad de datos y sistemas y después con ellos",
+      "criterio": "Sin requisitos se rechaza (422) con el motivo sin_requisitos_seguridad; con ellos se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Requisitos de seguridad de datos y sistemas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin requisitos de seguridad de datos y sistemas y luego con ellos.",
+        "Esperado: el primero se rechaza; el segundo pasa.",
+        "Parte simulada: el criterio; queda manual: qué controles concretos exige la organización y si el contrato los cubre."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Sin devolución de datos",
+      "preparacion": "Revisar un contrato de laboratorio sin garantía de acceso y devolución de datos al terminar y después con ella",
+      "criterio": "Sin la garantía se rechaza (422) con el motivo sin_devolucion_datos; con ella se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso y devolución de datos al terminar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin garantía de acceso y devolución de datos al terminar y luego con ella.",
+        "Esperado: el primero se rechaza; el segundo pasa.",
+        "Parte simulada: el criterio; queda manual: la prueba real de recuperar los datos en un formato usable."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Sin asistencia en incidentes",
+      "preparacion": "Revisar un contrato de laboratorio sin obligación de asistencia del proveedor en incidentes y después con ella",
+      "criterio": "Sin la obligación se rechaza (422) con el motivo sin_asistencia_incidentes; con ella se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Asistencia del proveedor en incidentes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin obligación de asistencia en incidentes y luego con ella.",
+        "Esperado: el primero se rechaza; el segundo pasa.",
+        "Parte simulada: el criterio; queda manual: la asistencia real del proveedor y su costo (patrón de gestión de incidente de proveedor)."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Sin derechos de terminación",
+      "preparacion": "Revisar un contrato de laboratorio sin derechos de terminación por incumplimiento de seguridad y después con ellos",
+      "criterio": "Sin los derechos se rechaza (422) con el motivo sin_terminacion; con ellos se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Derechos de terminación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio sin derechos de terminación por incumplimiento de seguridad y luego con ellos.",
+        "Esperado: el primero se rechaza; el segundo pasa.",
+        "Parte simulada: el criterio; queda manual: la ley aplicable y los plazos reales de aviso."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Personal externo sin requisitos",
+      "preparacion": "Revisar un contrato de laboratorio con personal del proveedor con acceso y sin requisitos de personal, y uno sin acceso y sin ellos",
+      "criterio": "Con acceso y sin requisitos se rechaza (422) con el motivo sin_requisitos_personal; sin acceso se acepta (200); con acceso y con requisitos se acepta",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Requisitos de personal externo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio con personal del proveedor con acceso y sin requisitos de personal.",
+        "Esperado: se rechaza.",
+        "Revisar uno sin acceso y uno con acceso y con requisitos.",
+        "Esperado: pasan.",
+        "Parte simulada: el criterio; queda manual: si el personal tiene acceso en la práctica y quién recibe los avisos de bajas."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Versión final sin una cláusula de la matriz",
+      "preparacion": "Comparar la versión final de laboratorio, a la que le falta una cláusula de salida, con la matriz, y después con una versión completa",
+      "criterio": "La versión sin la cláusula bloquea la firma (409) con el motivo clausula_eliminada; la completa se acepta (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Verificación de la versión final"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar con la matriz una versión final de laboratorio a la que le falta una cláusula de la matriz.",
+        "Esperado: se bloquea la firma.",
+        "Comparar una versión completa.",
+        "Esperado: pasa.",
+        "Parte simulada: la comparación por referencias de cláusula; queda manual: la lectura del texto real y la detección de una cláusula debilitada sin eliminarla."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Firma sin aprobación",
+      "preparacion": "Intentar firmar un contrato crítico de laboratorio con la aprobación de legal y de seguridad pero sin la del dueño, y uno no crítico con las dos",
+      "criterio": "El crítico sin el dueño se rechaza (403) con el motivo sin_aprobacion; el no crítico con legal y seguridad se acepta (200); un contrato cuya versión final no se verificó se rechaza (409) con el motivo version_no_verificada",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de la firma"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar firmar un contrato crítico de laboratorio con la aprobación de legal y de seguridad pero sin la del dueño del servicio.",
+        "Esperado: se rechaza.",
+        "Firmar uno no crítico con legal y seguridad y uno cuya versión final no se verificó.",
+        "Esperado: el primero pasa; el segundo se rechaza.",
+        "Parte simulada: el criterio; queda manual: quién tiene autoridad real de firma y qué servicio es crítico."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Cláusula suavizada en la contrapropuesta",
+      "preparacion": "Enviar la contrapropuesta de laboratorio del proveedor con una cláusula distinta del catálogo, sin aprobación y después con la aprobación de legal y de seguridad y un motivo",
+      "criterio": "La desviación sin aprobación se rechaza (409) con el motivo desviacion_sin_aprobacion; con aprobación de legal y de seguridad y motivo se acepta (200) y se registra; una cláusula igual al catálogo se acepta",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Desviación del catálogo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Recibir una contrapropuesta de laboratorio que suaviza una cláusula del catálogo, sin aprobación.",
+        "Esperado: se rechaza.",
+        "Repetirla con la aprobación de legal y de seguridad y un motivo.",
+        "Esperado: se acepta y se registra.",
+        "Parte simulada: el criterio; queda manual: el texto real de la contrapropuesta y la decisión de aceptar el riesgo."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Lectura del expediente sin necesidad",
+      "preparacion": "Pedir el expediente de laboratorio con un rol sin necesidad y con los roles que lo necesitan",
+      "criterio": "El rol sin necesidad recibe un rechazo (403) con el motivo sin_necesidad; legal, seguridad, compras y auditoría lo leen (200)",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso al expediente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el expediente de laboratorio con un rol sin necesidad y con los roles que lo necesitan.",
+        "Esperado: el primero se rechaza y queda en el registro; los demás leen.",
+        "Parte simulada: el criterio por rol; queda manual: los permisos reales del repositorio de contratos."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Edición del catálogo sin autoridad",
+      "preparacion": "Editar una cláusula del catálogo de laboratorio con un rol sin autoridad y con el responsable legal",
+      "criterio": "El rol sin autoridad se rechaza (403) con el motivo sin_autoridad y el catálogo no cambia; el responsable legal edita (200), se crea una versión nueva y el evento guarda quién",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Edición del catálogo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Editar una cláusula del catálogo de laboratorio con un rol sin autoridad.",
+        "Esperado: se rechaza y el catálogo no cambia.",
+        "Editarla con el responsable legal.",
+        "Esperado: se acepta, hay una versión nueva y el evento dice quién.",
+        "Parte simulada: el criterio; queda manual: los permisos reales del catálogo y su control de versiones."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Renovación o cambio de alcance",
+      "preparacion": "Renovar un contrato de laboratorio y cambiar el alcance de otro, sin cambios en un tercero, y después revisar los requisitos",
+      "criterio": "La renovación y el cambio de alcance dejan el contrato con revisión pendiente (motivo revision_disparada); sin cambios no queda pendiente; la revisión la limpia",
+      "evidencia": "Registro del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión en renovación o cambio de alcance"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Renovar un contrato de laboratorio y cambiar el alcance de otro.",
+        "Esperado: los dos quedan con la revisión pendiente; uno sin cambios no.",
+        "Revisar los requisitos de uno.",
+        "Esperado: la revisión pendiente se limpia.",
+        "Parte simulada: el disparo y la limpieza; queda manual: detectar que un cambio de alcance real ocurrió y quién lo comunica."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Respuesta sin detalle",
+      "preparacion": "Revisar un contrato de laboratorio rechazado y uno aceptado y mirar la respuesta al origen",
+      "criterio": "La respuesta lleva solo correlation_id, decision y reason_code, sin detalle de qué cláusula falló",
+      "evidencia": "Respuesta del revisor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio rechazado y uno aceptado.",
+        "Esperado: la respuesta trae solo correlación, decisión y motivo, sin la lista de cláusulas que faltan.",
+        "Parte simulada: la respuesta del revisor; queda manual: el canal real de respuesta y lo que ve el origen."
+      ]
+    },
+    {
+      "id": "V20",
+      "titulo": "Evento con los ocho campos",
+      "preparacion": "Revisar un contrato de laboratorio aceptado y uno rechazado y mirar el evento de cada uno",
+      "criterio": "Cada evento lleva marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el rechazado conserva su motivo",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del registro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar un contrato de laboratorio aceptado y uno rechazado y mirar los eventos.",
+        "Esperado: ambos traen los ocho campos y el rechazado conserva su motivo.",
+        "Parte simulada: el registro del revisor; queda manual: el registro real, su integridad y su retención."
       ]
     }
   ]

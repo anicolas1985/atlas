@@ -5,13 +5,28 @@
   "capability": "Servicios Externalizados",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
-      "id": "F01",
+      "id": "F05",
       "from": "Proveedor SaaS",
+      "to": "Canal contractual autenticado",
+      "interface": "Notificación autenticada",
+      "example": {
+        "event_id": "EV-01",
+        "vendor_id": "V-001",
+        "severity": "high",
+        "detected_at": "2030-01-01T00:00:00Z",
+        "firma": "synthetic-signature"
+      },
+      "validate_at": "Canal contractual autenticado",
+      "validation": "Se verifica la firma con la clave registrada del proveedor y su antigüedad; sin firma válida y reciente se rechaza."
+    },
+    {
+      "id": "F01",
+      "from": "Canal contractual autenticado",
       "to": "Gestor del servicio",
       "interface": "Webhook HTTPS autenticado o canal contractual",
       "example": {
@@ -19,10 +34,38 @@
         "vendor_id": "V-001",
         "service_id": "S-01",
         "severity": "high",
-        "occurred_at": "2030-01-01T00:00:00Z"
+        "detected_at": "2030-01-01T00:00:00Z",
+        "received_at": "2030-01-01T10:00:00Z"
       },
       "validate_at": "Gestor del servicio",
-      "validation": "Gestor comprueba proveedor, integridad, duplicado y SLA"
+      "validation": "El gestor comprueba proveedor, canal, duplicado y plazo contractual; lo que llega por otro canal queda como no verificado."
+    },
+    {
+      "id": "F06",
+      "from": "Gestor del servicio",
+      "to": "Deduplicación por proveedor y event_id",
+      "interface": "Proceso interno",
+      "example": {
+        "vendor_id": "V-001",
+        "event_id": "EV-01",
+        "severity": "high"
+      },
+      "validate_at": "Deduplicación por proveedor y event_id",
+      "validation": "El mismo evento del mismo proveedor no genera incidentes nuevos y una repetición no rebaja la severidad."
+    },
+    {
+      "id": "F07",
+      "from": "Contacto alternativo del proveedor",
+      "to": "Gestor del servicio",
+      "interface": "Canal alternativo",
+      "example": {
+        "contacto_ref": "C-01",
+        "event_id": "EV-01",
+        "severity": "high",
+        "confirmación": "callback-done"
+      },
+      "validate_at": "Gestor del servicio",
+      "validation": "Se acepta de un contacto registrado, vigente y confirmado por devolución de llamada."
     },
     {
       "id": "F02",
@@ -32,37 +75,83 @@
       "example": {
         "incident_id": "I-001",
         "event_ref": "EV-01",
-        "owner": "service-manager",
-        "due_at": "2030-01-01T01:00:00Z"
+        "severity": "high",
+        "owner": "service-owner",
+        "due_at": "2030-01-01T11:00:00Z"
       },
       "validate_at": "SOC y dueño de negocio",
-      "validation": "SOC correlaciona y dueño valida impacto; plazo depende de contrato"
+      "validation": "El SOC correlaciona y el dueño valida el impacto; el ticket lleva un plazo de acuse y el detalle lo leen solo ellos."
+    },
+    {
+      "id": "F08",
+      "from": "SOC y dueño de negocio",
+      "to": "Gestor del servicio",
+      "interface": "Acuse del ticket",
+      "example": {
+        "incident_id": "I-001",
+        "actor_ref": "synthetic-role",
+        "ack_at": "2030-01-01T10:30:00Z"
+      },
+      "validate_at": "Gestor del servicio",
+      "validation": "El acuse lleva a quien lo da y cuándo; sin responsable no se acepta."
     },
     {
       "id": "F03",
       "from": "Gestor del servicio",
       "to": "Proveedor SaaS",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Proveedor SaaS",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
+    },
+    {
+      "id": "F09",
+      "from": "Gestor del servicio",
+      "to": "Proveedor SaaS",
+      "interface": "Pedido por el canal contractual",
+      "example": {
+        "correlation_id": "R-02",
+        "decision": "deny",
+        "reason_code": "missing-information"
+      },
+      "validate_at": "Proveedor SaaS",
+      "validation": "El pedido pide lo que falta con un código y no cuenta lo que la organización ya sabe."
     },
     {
       "id": "F04",
       "from": "Gestor del servicio",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "notify",
+        "object_ref": "EV-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F10",
+      "from": "SOC y dueño de negocio",
+      "to": "Registro de contactos del proveedor",
+      "interface": "Alta del contacto alternativo",
+      "example": {
+        "contacto_ref": "C-01",
+        "vendor_id": "V-001",
+        "actor_ref": "service-owner",
+        "revisado_dia": 0
+      },
+      "validate_at": "Registro de contactos del proveedor",
+      "validation": "Solo el dueño del servicio da de alta o cambia un contacto, y cada contacto se revisa dentro del plazo."
     }
   ],
   "configuration": {
@@ -70,27 +159,108 @@
     "location": "Gestor del servicio",
     "parameters": {
       "notification_channel": "contractual",
-      "dedup_key": "event_id",
-      "fallback_contact": "required"
+      "signature": "required",
+      "signature_max_age_seconds": 300,
+      "dedup_key": "vendor_id+event_id",
+      "severity_on_repeat": "keep-highest",
+      "vendor_notice_max_hours": 24,
+      "escalation_max_minutes": 60,
+      "fallback_contact": "required",
+      "fallback_verification": "callback-registered",
+      "fallback_review_days": 90,
+      "fallback_edit": "service-owner",
+      "notice_access": "need-to-know"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar un aviso de laboratorio por un canal no registrado y otro por el canal contractual",
+      "expected": "El del canal no registrado se trata como no verificado (202) con el motivo no_verificado y no abre un incidente; el del canal contractual abre el incidente (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Canal primario del proveedor no responde",
-      "expected": "Activar canal alternativo documentado y registrar demora",
+      "stimulus": "Enviar dos veces el mismo aviso de laboratorio, y después un aviso de otro proveedor con el mismo event_id",
+      "expected": "El repetido se asocia al primer incidente con el motivo aviso_duplicado; el de otro proveedor abre un incidente distinto y no queda descartado como repetido",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Habilitar un proveedor de laboratorio sin contacto alternativo registrado y después con uno",
+      "expected": "Sin contacto alternativo no se habilita (409) con el motivo sin_contacto_alterno; con contacto registrado, verificado y vigente se habilita (200) y su aviso se acepta (200) con el canal primario caído",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar avisos de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar un aviso de laboratorio con una firma que no es la registrada y otro con la firma válida",
+      "expected": "El de firma inválida se rechaza (401) con el motivo firma_invalida y no abre un incidente; el de firma válida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Reenviar un aviso de laboratorio con una firma de 400 segundos, otro con 300 segundos (el límite) y otro reciente",
+      "expected": "El de 400 segundos se rechaza (401) con el motivo firma_antigua; el de 300 y el reciente se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Enviar un aviso de laboratorio de un incidente detectado 10 horas antes, otro de 24 horas (el límite) y otro de 30 horas",
+      "expected": "Los de 10 y 24 horas se aceptan con el motivo aviso_recibido; el de 30 horas se acepta (200), se marca con el motivo aviso_fuera_de_plazo y se escala igual; el registro guarda cuándo se detectó y cuándo se recibió",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Abrir un incidente de laboratorio, acusarlo a los 30 minutos y dejar otro sin acusar hasta los 61 minutos",
+      "expected": "El ticket vence a los 60 minutos de la recepción; el acusado a los 30 no figura como vencido; el no acusado sube al dueño de negocio a los 61; el acuse sin responsable se rechaza (422) con el motivo sin_responsable y el aceptado registra quién y cuándo",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Avisar por el contacto alternativo con un contacto no registrado, con uno registrado sin devolución de llamada y con uno registrado y confirmado",
+      "expected": "El no registrado se rechaza (403) con el motivo contacto_no_registrado; el registrado sin confirmar queda en espera (409) con el motivo sin_confirmacion; el confirmado se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Avisar por un contacto revisado hace 90 días (el límite) y por otro revisado hace 120 días",
+      "expected": "El revisado a los 90 días se acepta (200); el de 120 días se rechaza (409) con el motivo contacto_vencido; revisar el contacto vencido lo vuelve a habilitar",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Enviar un aviso de laboratorio rechazado, otro aceptado y un pedido de ampliación al proveedor",
+      "expected": "Cada respuesta y el pedido de ampliación llevan solo correlation_id, decisión y reason_code, y la correlación existe en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Enviar un aviso de laboratorio aceptado y otro rechazado y leer el registro",
+      "expected": "Cada evento lleva los ocho campos y el rechazado lleva decision deny y su motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir el detalle de un aviso de laboratorio con el rol de soporte, con el de legal y con los de SOC y de dueño del servicio",
+      "expected": "Soporte y legal reciben un rechazo (403) con el motivo sin_necesidad; el SOC y el dueño del servicio lo leen (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Abrir un incidente de laboratorio con severidad media, repetir el aviso con severidad baja y después repetirlo con severidad alta",
+      "expected": "La repetición con severidad baja no baja la del incidente (queda media) y deja una rebaja pendiente para el SOC; la repetición con severidad alta la sube a alta",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Dar de alta un contacto alternativo de laboratorio con el rol de soporte y con el de dueño del servicio",
+      "expected": "Soporte recibe un rechazo (403) con el motivo sin_autoridad y el contacto no queda registrado; el dueño del servicio lo registra (200) y el evento guarda quién lo hizo",
       "status": "not_run"
     }
   ]

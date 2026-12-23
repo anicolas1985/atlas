@@ -5,7 +5,7 @@
   "capability": "Riesgo de Terceros",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
@@ -13,15 +13,71 @@
       "id": "F01",
       "from": "Inventario contractual",
       "to": "Motor de relaciones",
-      "interface": "Import estructurado de servicios",
+      "interface": "Importación estructurada de servicios",
       "example": {
         "vendor_id": "V-001",
         "service_id": "S-01",
         "depends_on": "shared-cloud",
-        "criticality": "high"
+        "criticality": "high",
+        "owner_ref": "service-owner"
       },
       "validate_at": "Motor de relaciones",
-      "validation": "Motor verifica identificadores, relaciones y propietario; no asumir independencia"
+      "validation": "El motor verifica identificadores, relaciones, subencargados y propietario; no asume independencia."
+    },
+    {
+      "id": "F08",
+      "from": "Declaración de subencargados del proveedor",
+      "to": "Motor de relaciones",
+      "interface": "Declaración del proveedor",
+      "example": {
+        "vendor_id": "V-001",
+        "subencargados": [
+          "V-008"
+        ],
+        "origen": "declared",
+        "declared_at": "2030-01-01T00:00:00Z"
+      },
+      "validate_at": "Motor de relaciones",
+      "validation": "La relación se guarda como declarada hasta que la organización la verifica; el mapa muestra el origen."
+    },
+    {
+      "id": "F05",
+      "from": "Motor de relaciones",
+      "to": "Subencargados y plataformas",
+      "interface": "Resolución de relaciones",
+      "example": {
+        "vendor_id": "V-001",
+        "depends_on": "shared-cloud",
+        "platform_id": "PLT-01"
+      },
+      "validate_at": "Subencargados y plataformas",
+      "validation": "No se asume independencia entre proveedores; cada plataforma se resuelve a su identificador canónico."
+    },
+    {
+      "id": "F06",
+      "from": "Subencargados y plataformas",
+      "to": "Detección de concentración",
+      "interface": "Cálculo de grafo",
+      "example": {
+        "dependency_id": "D-01",
+        "affected_services": "S-01,S-02"
+      },
+      "validate_at": "Detección de concentración",
+      "validation": "Dos servicios críticos sobre la misma plataforma se agrupan para su evaluación."
+    },
+    {
+      "id": "F11",
+      "from": "Detección de concentración",
+      "to": "Gestión de riesgos",
+      "interface": "Concentración y aceptación",
+      "example": {
+        "dependency_id": "D-01",
+        "affected_services": "S-01,S-02",
+        "accepted_by": "synthetic-role",
+        "expires_at": "2030-06-30"
+      },
+      "validate_at": "Gestión de riesgos",
+      "validation": "Más de un servicio crítico sobre la misma plataforma se marca; una aceptación lleva motivo, responsable y vencimiento."
     },
     {
       "id": "F02",
@@ -34,33 +90,78 @@
         "alternative_status": "untested"
       },
       "validate_at": "Gestión de riesgos",
-      "validation": "Dueño confirma dependencia y recuperabilidad"
+      "validation": "El dueño confirma la dependencia y la recuperabilidad."
+    },
+    {
+      "id": "F07",
+      "from": "Gestión de riesgos",
+      "to": "Alternativa con evidencia de prueba",
+      "interface": "Consulta de alternativa",
+      "example": {
+        "alternative_status": "tested",
+        "evidencia": "TEST-01",
+        "platform_id": "PLT-03"
+      },
+      "validate_at": "Alternativa con evidencia de prueba",
+      "validation": "Una alternativa sin prueba vigente o sobre la misma plataforma no cuenta."
     },
     {
       "id": "F03",
       "from": "Motor de relaciones",
       "to": "Inventario contractual",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Inventario contractual",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
+    },
+    {
+      "id": "F09",
+      "from": "Lector del mapa",
+      "to": "Gestión de riesgos",
+      "interface": "Consulta autorizada",
+      "example": {
+        "actor_ref": "synthetic-role",
+        "rol": "risk",
+        "consulta": "map"
+      },
+      "validate_at": "Gestión de riesgos",
+      "validation": "Solo gestión de riesgos y el dueño del servicio leen el mapa."
+    },
+    {
+      "id": "F10",
+      "from": "Dueño del servicio",
+      "to": "Inventario contractual",
+      "interface": "Edición del inventario",
+      "example": {
+        "actor_ref": "service-owner",
+        "service_id": "S-01",
+        "criticality": "high",
+        "cambio": "criticality"
+      },
+      "validate_at": "Inventario contractual",
+      "validation": "Solo el dueño del servicio edita dependencias y criticidad; el evento guarda quién lo hizo."
     },
     {
       "id": "F04",
       "from": "Motor de relaciones",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "import",
+        "object_ref": "S-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
   "configuration": {
@@ -69,26 +170,114 @@
     "parameters": {
       "dependency_depth": "include-subprocessors",
       "review": "on-change",
-      "alternative_evidence": "required"
+      "map_max_age_days": 90,
+      "alternative_evidence": "required",
+      "alternative_test_max_days": 365,
+      "alternative_independent": "required",
+      "canonical_platform_id": "required",
+      "concentration_max_critical_services": 1,
+      "concentration_acceptance_max_days": 180,
+      "owner_per_dependency": "required",
+      "relation_source": "record-origin",
+      "map_access": "need-to-know",
+      "inventory_edit": "service-owner"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Importar un servicio crítico de laboratorio sin la lista de subencargados y después con ella",
+      "expected": "Sin la lista se rechaza (422) con el motivo subencargados_omitidos; con ella se acepta (200) y el mapa incluye la plataforma del subencargado",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Dos proveedores dependen de la misma plataforma",
-      "expected": "Mostrar concentración común; no contar como redundancia independiente",
+      "stimulus": "Cambiar el proveedor de un servicio de laboratorio y después revisar el mapa",
+      "expected": "El cambio deja el servicio con revisión pendiente (motivo revision_disparada) y la revisión la limpia",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Declarar una alternativa de laboratorio sin evidencia de prueba y después con evidencia",
+      "expected": "Sin evidencia se rechaza (409) con el motivo sin_evidencia y no cuenta; con evidencia vigente y plataforma independiente se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Importar servicios de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Importar dos servicios críticos de laboratorio cuya plataforma tiene nombres distintos pero un identificador común, y un tercero con un nombre que no está en el registro",
+      "expected": "Los dos se agrupan bajo el identificador PLT-01 y se marcan como concentración; el nombre desconocido se rechaza (422) con el motivo plataforma_sin_id",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Importar un servicio crítico sobre una plataforma, después un segundo crítico sobre la misma y un tercero no crítico",
+      "expected": "Con uno no hay concentración; con dos críticos se marca PLT-01 con ambos; el no crítico no cuenta",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Declarar una alternativa con una prueba de 365 días (el límite), otra de 400 días y otra reciente",
+      "expected": "La de 365 días se acepta (200); la de 400 se rechaza (409) con el motivo prueba_vencida; la reciente se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Declarar una alternativa sobre la plataforma del servicio, otra sobre la de un subencargado y otra sobre una plataforma distinta",
+      "expected": "Las dos primeras se rechazan (409) con el motivo alternativa_no_independiente; la tercera se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Importar un servicio de laboratorio sin propietario y después con él",
+      "expected": "Sin propietario se rechaza (422) con el motivo sin_propietario; con propietario se acepta (200) y el mapa lo muestra",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Importar servicios de laboratorio sin origen, con un origen que no es válido, declarado y verificado",
+      "expected": "Sin origen o con uno inválido se rechaza (422) con el motivo sin_origen; declarada y verificada se aceptan (200) y el mapa conserva el origen de cada una",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Importar un servicio de laboratorio rechazado, otro aceptado y pedir una edición con un rol sin autoridad",
+      "expected": "Cada respuesta lleva solo correlation_id, decisión y reason_code, y la correlación existe en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Importar un servicio de laboratorio aceptado y otro rechazado y leer el registro",
+      "expected": "Cada evento lleva los ocho campos y el rechazado lleva decision deny y su motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Pedir el mapa y las concentraciones de laboratorio con los roles de soporte, de legal, de gestión de riesgos y de dueño del servicio",
+      "expected": "Soporte y legal reciben un rechazo (403) con el motivo sin_necesidad; gestión de riesgos y el dueño del servicio lo leen (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Cambiar la criticidad de un servicio de laboratorio con el rol de soporte y con el de dueño del servicio",
+      "expected": "Soporte recibe un rechazo (403) con el motivo sin_autoridad y la criticidad no cambia; el dueño del servicio la cambia (200) y el evento guarda quién lo hizo",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aceptar una concentración de laboratorio sin motivo, sin responsable, con 365 días, y después con motivo, responsable y 180 días; consultar a los 100 y a los 181 días",
+      "expected": "Los tres primeros se rechazan (422) con los motivos sin_motivo, sin_responsable y vencimiento_excesivo; la completa se acepta (200); a los 100 días la concentración figura como aceptada y a los 181 vuelve a marcarse con el motivo aceptacion_vencida",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Consultar la vigencia del mapa de un servicio de laboratorio a los 90 días (el límite) y a los 120, y revisarlo",
+      "expected": "A los 90 días es vigente (200); a los 120 se rechaza (409) con el motivo mapa_vencido; tras revisarlo vuelve a ser vigente (200)",
       "status": "not_run"
     }
   ]

@@ -1,9 +1,21 @@
 {
   "zonas": [
     {
+      "id": "PRV",
+      "nombre": "Proveedores y subencargados (terceros)",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "DEC",
+          "nombre": "📄 Declaración de subencargados del proveedor",
+          "forma": "doc"
+        }
+      ]
+    },
+    {
       "id": "INV",
       "nombre": "Inventario contractual",
-      "tipo": "no_confiable",
+      "tipo": "datos",
       "nodos": [
         {
           "id": "A",
@@ -18,7 +30,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Motor de relaciones<br/>identificadores, relaciones"
+          "nombre": "🛡 Motor de relaciones<br/>identificadores, relaciones"
         },
         {
           "id": "SUB",
@@ -27,7 +39,7 @@
         },
         {
           "id": "CON",
-          "nombre": "⚠️ Detección de concentración",
+          "nombre": "⚠ Detección de concentración",
           "forma": "decision"
         }
       ]
@@ -39,17 +51,39 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Gestión de riesgos<br/>dependencias y alternativas",
+          "nombre": "⚙ Gestión de riesgos<br/>dependencias y alternativas",
           "forma": "datos"
         },
         {
           "id": "ALT",
           "nombre": "🛟 Alternativa con evidencia de prueba",
           "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "ACC",
+      "nombre": "Consulta y edición",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "LEC",
+          "nombre": "👤 Lector del mapa<br/>riesgos, soporte"
         },
         {
+          "id": "OWN",
+          "nombre": "👤 Dueño del servicio"
+        }
+      ]
+    },
+    {
+      "id": "OPS",
+      "nombre": "Observabilidad segregada",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -63,9 +97,9 @@
       "etiqueta": "importación de servicios",
       "vista": "imp",
       "interfaz": "Importación estructurada de servicios",
-      "campos": "vendor_id, service_id, depends_on, criticality",
+      "campos": "vendor_id, service_id, depends_on, criticality, owner_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El motor verifica identificadores, relaciones y propietario; no asume independencia.",
+      "validacion": "El motor verifica identificadores, relaciones, subencargados y propietario; no asume independencia.",
       "stride": [
         {
           "categoria": "T",
@@ -77,13 +111,54 @@
           "caso": "V01"
         },
         {
-          "categoria": "I",
+          "categoria": "T",
           "amenaza": "Faltan los subencargados del mapa",
-          "mitigacion": "Incluir subencargados",
+          "mitigacion": "Rechazar un servicio crítico que llega sin la lista de subencargados",
           "parametros": [
             "Profundidad incluyendo subencargados"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una dependencia queda sin propietario y nadie responde por ella",
+          "mitigacion": "Exigir un propietario nombrado para importar la dependencia",
+          "parametros": [
+            "Propietario por dependencia"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "DEC",
+      "a": "B",
+      "etiqueta": "declaración de subencargados",
+      "vista": "imp",
+      "interfaz": "Declaración del proveedor",
+      "campos": "vendor_id, subencargados, origen, declared_at",
+      "clasificacion": "🔒 interno",
+      "validacion": "La relación se guarda como declarada hasta que la organización la verifica; el mapa muestra el origen.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El proveedor declara menos subencargados de los que usa, o una relación declarada se toma por verificada",
+          "mitigacion": "Guardar el origen de cada relación y mostrarlo en el mapa",
+          "parametros": [
+            "Origen de la relación"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién declaró una relación ni cuándo",
+          "mitigacion": "Registrar la declaración con los campos del evento",
+          "parametros": [
+            "Campos del registro"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -95,9 +170,20 @@
       "etiqueta": "resolver subencargados",
       "vista": "gra",
       "interfaz": "Resolución de relaciones",
-      "campos": "vendor_id, depends_on",
+      "campos": "vendor_id, depends_on, platform_id",
       "clasificacion": "🔒 interno",
-      "validacion": "No se asume independencia entre proveedores",
+      "validacion": "No se asume independencia entre proveedores; cada plataforma se resuelve a su identificador canónico.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La misma plataforma con dos nombres cuenta como dos y la concentración no se detecta",
+          "mitigacion": "Resolver cada plataforma a un identificador canónico y rechazar el nombre que no está en el registro",
+          "parametros": [
+            "Identificador canónico de plataforma"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -109,7 +195,40 @@
       "interfaz": "Cálculo de grafo",
       "campos": "dependency_id, affected_services",
       "clasificacion": "🔒 interno",
-      "validacion": "Dos proveedores sobre la misma plataforma se marcan como concentración",
+      "validacion": "Dos servicios críticos sobre la misma plataforma se agrupan para su evaluación.",
+      "sin_stride": "Cálculo determinista dentro del motor sobre el grafo ya resuelto en F05: no cruza un límite de confianza, no lleva identidad, secretos ni datos sensibles y no decide ningún parámetro; el umbral que decide qué se marca se aplica en F11. Riesgo residual: el cálculo del grafo no tiene un control propio en este flujo; V05 y V06 prueban la resolución de plataformas y el umbral, y ningún caso prueba el cálculo con un grafo real.",
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "CON",
+      "a": "C",
+      "etiqueta": "concentración detectada",
+      "vista": "gra",
+      "interfaz": "Concentración y aceptación",
+      "campos": "dependency_id, affected_services, accepted_by, expires_at",
+      "clasificacion": "🔒 interno",
+      "validacion": "Más de un servicio crítico sobre la misma plataforma se marca; una aceptación lleva motivo, responsable y vencimiento.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Dos proveedores dependen de la misma plataforma y caen juntos",
+          "mitigacion": "Detección de concentración sobre el grafo con un umbral fijo",
+          "parametros": [
+            "Umbral de concentración"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una concentración se acepta sin motivo, sin responsable o sin vencimiento",
+          "mitigacion": "La aceptación exige motivo, responsable y un vencimiento máximo, y al vencer vuelve a marcarse",
+          "parametros": [
+            "Vencimiento de la aceptación de una concentración"
+          ],
+          "caso": "V15"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -124,22 +243,22 @@
       "validacion": "El dueño confirma la dependencia y la recuperabilidad.",
       "stride": [
         {
-          "categoria": "D",
-          "amenaza": "Dos proveedores dependen de la misma plataforma",
-          "mitigacion": "Detección de concentración",
+          "categoria": "T",
+          "amenaza": "El mapa no refleja un cambio de proveedor, contrato o arquitectura",
+          "mitigacion": "Un cambio deja el servicio con la revisión pendiente",
           "parametros": [
             "Revisión ante cambios"
           ],
           "caso": "V02"
         },
         {
-          "categoria": "D",
-          "amenaza": "La alternativa nunca se probó",
-          "mitigacion": "Evidencia de alternativa exigida",
+          "categoria": "T",
+          "amenaza": "El mapa pasa meses sin revisarse y da falsa tranquilidad",
+          "mitigacion": "El mapa vence si supera su antigüedad máxima",
           "parametros": [
-            "Evidencia de alternativa exigida"
+            "Antigüedad máxima del mapa"
           ],
-          "caso": "V03"
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -151,9 +270,38 @@
       "etiqueta": "exigir alternativa probada",
       "vista": "rie",
       "interfaz": "Consulta de alternativa",
-      "campos": "alternative_status, evidencia",
+      "campos": "alternative_status, evidencia, platform_id",
       "clasificacion": "🔒 interno",
-      "validacion": "Una alternativa sin prueba no cuenta",
+      "validacion": "Una alternativa sin prueba vigente o sobre la misma plataforma no cuenta.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "La alternativa nunca se probó",
+          "mitigacion": "Evidencia de alternativa exigida",
+          "parametros": [
+            "Evidencia de alternativa exigida"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La prueba de la alternativa es tan antigua que ya no demuestra nada",
+          "mitigacion": "Antigüedad máxima de la prueba",
+          "parametros": [
+            "Antigüedad máxima de la prueba de la alternativa"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La alternativa depende de la misma plataforma que el servicio y cae junto con él",
+          "mitigacion": "La alternativa no puede compartir plataforma, directa o por un subencargado",
+          "parametros": [
+            "Independencia de la alternativa"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -169,15 +317,72 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué falló la validación o qué plataformas se conocen",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "LEC",
+      "a": "C",
+      "etiqueta": "consulta del mapa",
+      "vista": "acc",
+      "tipo": "identidad",
+      "interfaz": "Consulta autorizada",
+      "campos": "actor_ref, rol, consulta",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo gestión de riesgos y el dueño del servicio leen el mapa.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un rol sin necesidad lee el mapa, que revela puntos únicos de falla y relaciones con proveedores",
+          "mitigacion": "Acceso al mapa según la necesidad del rol",
+          "parametros": [
+            "Acceso al mapa"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F10",
+      "de": "OWN",
+      "a": "A",
+      "etiqueta": "alta o cambio de dependencias",
+      "vista": "acc",
+      "tipo": "identidad",
+      "interfaz": "Edición del inventario",
+      "campos": "actor_ref, service_id, criticality, cambio",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "Solo el dueño del servicio edita dependencias y criticidad; el evento guarda quién lo hizo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien no es dueño del servicio cambia su criticidad o sus dependencias",
+          "mitigacion": "Solo el dueño del servicio edita y el evento guarda quién",
+          "parametros": [
+            "Edición del inventario"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un cambio del inventario queda sin registro de quién lo hizo",
+          "mitigacion": "Evento con los ocho campos por cada cambio",
+          "parametros": [
+            "Campos del registro"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": true
     },
     {
       "id": "F04",
@@ -194,11 +399,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del registro"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -217,17 +422,22 @@
     {
       "id": "imp",
       "titulo": "1. Se importa el inventario contractual",
-      "texto": "Servicios, proveedores y relaciones, con identificador y propietario."
+      "texto": "Servicios, proveedores y relaciones, con identificador, propietario y origen; el proveedor declara sus subencargados y esa declaración no se da por verificada."
     },
     {
       "id": "gra",
       "titulo": "2. Se construye el grafo",
-      "texto": "El motor une subencargados y plataformas y detecta quién cae junto."
+      "texto": "El motor resuelve cada plataforma a un identificador canónico, une subencargados y plataformas y detecta quién cae junto."
     },
     {
       "id": "rie",
       "titulo": "3. Se evalúa la recuperabilidad",
-      "texto": "El dueño confirma cada dependencia y si existe alternativa con evidencia de prueba."
+      "texto": "El dueño confirma cada dependencia y si existe una alternativa con evidencia de prueba vigente y sobre otra plataforma; el mapa se revisa ante cambios y vence si no se toca."
+    },
+    {
+      "id": "acc",
+      "titulo": "4. Se consulta y se edita el mapa",
+      "texto": "Solo los roles que lo necesitan leen el mapa y solo el dueño del servicio edita el inventario."
     }
   ]
 }

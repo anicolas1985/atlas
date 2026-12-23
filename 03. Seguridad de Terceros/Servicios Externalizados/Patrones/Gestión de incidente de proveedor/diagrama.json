@@ -1,47 +1,98 @@
 {
   "historia": {
     "problema": "Un proveedor SaaS sufre una brecha. Avisa por correo a una persona que ya no trabaja en la organización. El mismo aviso llega tres veces por distintos canales y nadie lo asocia. Pasan cinco días hasta que alguien nota el impacto.",
-    "idea": "El proveedor notifica por un webhook autenticado o por el canal del contrato. El gestor comprueba el proveedor, la integridad, los duplicados y el SLA. Se escala al SOC y al dueño de negocio, con el plazo que fija el contrato; si el canal primario no responde, se usa un contacto alternativo."
+    "idea": "El proveedor, un tercero fuera del límite de confianza, notifica por un webhook firmado o por el canal del contrato. El gestor comprueba el canal, la firma y su antigüedad, asocia los avisos repetidos por proveedor y evento sin rebajar la severidad, y marca el aviso que llega fuera del plazo del contrato. Escala al SOC con un plazo de acuse y sube al dueño de negocio si nadie lo acusa; si el canal primario no responde, acepta un contacto alternativo registrado, vigente y confirmado por devolución de llamada. Al proveedor le responde lo mínimo y cada decisión deja un evento sin credenciales ni tokens."
   },
   "etapas": [
     {
       "nombre": "1 · Recibir",
-      "pregunta": "¿Es auténtico?",
-      "si_falla": "avisos falsos.",
+      "pregunta": "¿Es auténtico y reciente?",
+      "si_falla": "avisos falsos o repetidos.",
       "controles": [
         {
           "nombre": "Canal de notificación contractual",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Firma del aviso",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Antigüedad máxima de la firma",
+          "enlace": "Validacion.md#v06"
         }
       ]
     },
     {
       "nombre": "2 · Deduplicar",
-      "pregunta": "¿Ya lo teníamos?",
-      "si_falla": "duplicación.",
+      "pregunta": "¿Ya lo teníamos y con qué severidad?",
+      "si_falla": "duplicación o severidad rebajada.",
       "controles": [
         {
           "nombre": "Clave de deduplicación",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Severidad en avisos repetidos",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
       "nombre": "3 · Escalar",
-      "pregunta": "¿Cuánto tiempo hay?",
-      "si_falla": "plazos perdidos.",
+      "pregunta": "¿Cuánto tiempo hay y quién lo ve?",
+      "si_falla": "plazos perdidos o detalle expuesto.",
       "controles": [
         {
-          "nombre": "Contacto alternativo obligatorio",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Plazo contractual de aviso del proveedor",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Plazo de escalamiento al SOC",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Acceso al detalle del aviso",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Cuándo avisaron?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "4 · Contacto alternativo",
+      "pregunta": "¿Hay otro camino verificado?",
+      "si_falla": "sin canal o con un contacto falso.",
       "controles": [
+        {
+          "nombre": "Contacto alternativo obligatorio",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Verificación del contacto alternativo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Revisión del contacto alternativo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Alta de contactos alternativos",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Registrar",
+      "pregunta": "¿Cuándo avisaron y qué se decidió?",
+      "si_falla": "sin trazabilidad o con secretos en el registro.",
+      "controles": [
+        {
+          "nombre": "Respuesta mínima al proveedor",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Campos del registro del aviso",
+          "enlace": "Validacion.md#v12"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -58,28 +109,52 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Se reenvía un aviso firmado antiguo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
           "nombre": "La misma notificación llega varias veces",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Un aviso repetido rebaja la severidad",
+          "enlace": "Validacion.md#v14"
         },
         {
           "nombre": "El canal primario del proveedor no responde",
           "enlace": "Validacion.md#v03"
         },
         {
+          "nombre": "Alguien se hace pasar por el contacto alternativo",
+          "enlace": "Validacion.md#v09"
+        },
+        {
           "nombre": "No se sabe cuándo se avisó",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El aviso queda sin atender",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un rol sin necesidad lee el detalle del aviso",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-161, CSF 2.0, DORA, NIS2, EBA y OSA con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SR-8",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · IR-6",
+          "nombre": "NIST SP 800-53 Rev.5 · IR-6(3)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -87,7 +162,71 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4(10)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · IR-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-161 Rev.1 · guía C-SCRM de IR-6(3), IR-5, IA-9, AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.SC-08 y RS.MA",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "DORA · artículos 17, 18 y 30",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIS2 · artículo 23",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "EBA GL/2019/02 · apartado 75",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OSA SP-042 y SP-036",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

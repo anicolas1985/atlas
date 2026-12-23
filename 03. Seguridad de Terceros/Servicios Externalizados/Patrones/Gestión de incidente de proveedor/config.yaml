@@ -4,8 +4,19 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 vendorincident:
   notification_channel: contractual
-  dedup_key: event_id
+  signature: required
+  signature_max_age_seconds: 300
+  dedup_key: vendor_id+event_id
+  severity_on_repeat: keep-highest
+  vendor_notice_max_hours: 24
+  escalation_max_minutes: 60
   fallback_contact: required
+  fallback_verification: callback-registered
+  fallback_review_days: 90
+  fallback_edit: service-owner
+  notice_access: need-to-know
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +25,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
   exclude:
   - credentials
   - tokens

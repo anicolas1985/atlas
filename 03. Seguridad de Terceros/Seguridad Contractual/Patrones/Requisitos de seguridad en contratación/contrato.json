@@ -5,10 +5,36 @@
   "capability": "Seguridad Contractual",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
+    {
+      "id": "F05",
+      "from": "Seguridad y legal",
+      "to": "Catálogo de cláusulas",
+      "interface": "Lectura de catálogo",
+      "example": {
+        "requirement_id": "REQ-01",
+        "clause_type": "incident-notice"
+      },
+      "validate_at": "Catálogo de cláusulas",
+      "validation": "Se parte de cláusulas aprobadas"
+    },
+    {
+      "id": "F10",
+      "from": "Responsable legal",
+      "to": "Catálogo de cláusulas",
+      "interface": "Edición del catálogo",
+      "example": {
+        "actor_ref": "legal-owner",
+        "clause_id": "CL-12",
+        "version": "v2",
+        "cambio": "text"
+      },
+      "validate_at": "Catálogo de cláusulas",
+      "validation": "Solo el responsable legal edita una cláusula aprobada; cada cambio crea una versión y el evento guarda quién lo hizo."
+    },
     {
       "id": "F01",
       "from": "Seguridad y legal",
@@ -21,7 +47,33 @@
         "service_scope": "S-01"
       },
       "validate_at": "Revisión de cláusulas",
-      "validation": "Legal valida exigibilidad; seguridad valida cobertura y evidencia técnica"
+      "validation": "Legal valida la exigibilidad; seguridad valida cobertura y evidencia técnica."
+    },
+    {
+      "id": "F08",
+      "from": "Contrapropuesta del proveedor",
+      "to": "Revisión de cláusulas",
+      "interface": "Contrapropuesta del proveedor",
+      "example": {
+        "contract_id": "C-001",
+        "clause_id": "CL-12",
+        "texto": "synthetic-clause-text",
+        "motivo_desviacion": "vendor-counterproposal"
+      },
+      "validate_at": "Revisión de cláusulas",
+      "validation": "Una cláusula distinta del catálogo solo entra con motivo y con la aprobación de legal y de seguridad."
+    },
+    {
+      "id": "F06",
+      "from": "Revisión de cláusulas",
+      "to": "Cobertura de requisitos",
+      "interface": "Matriz de cobertura",
+      "example": {
+        "requirement_id": "REQ-01",
+        "clause_ref": "section-7"
+      },
+      "validate_at": "Cobertura de requisitos",
+      "validation": "Un requisito sin cláusula se señala"
     },
     {
       "id": "F02",
@@ -35,33 +87,91 @@
         "status": "reviewed"
       },
       "validate_at": "Expediente de contrato",
-      "validation": "Compras comprueba versión final y aprobación"
+      "validation": "Compras comprueba la versión final y la aprobación."
     },
     {
       "id": "F03",
       "from": "Revisión de cláusulas",
       "to": "Seguridad y legal",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Seguridad y legal",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
+    },
+    {
+      "id": "F07",
+      "from": "Expediente de contrato",
+      "to": "Verificación de versión final",
+      "interface": "Verificación",
+      "example": {
+        "contract_id": "C-001",
+        "version": "final-1"
+      },
+      "validate_at": "Verificación de versión final",
+      "validation": "Una cláusula eliminada bloquea la firma"
+    },
+    {
+      "id": "F09",
+      "from": "Aprobador de la firma",
+      "to": "Habilitación de la firma",
+      "interface": "Aprobación de la firma",
+      "example": {
+        "actor_ref": "synthetic-role",
+        "contract_id": "C-001",
+        "version": "final-1",
+        "rol": "legal",
+        "decision": "approve"
+      },
+      "validate_at": "Habilitación de la firma",
+      "validation": "La firma exige la aprobación de legal y de seguridad, y la del dueño del servicio si es crítico, sobre una versión final verificada."
     },
     {
       "id": "F04",
       "from": "Revisión de cláusulas",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "revisar",
+        "object_ref": "C-001"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F12",
+      "from": "Expediente de contrato",
+      "to": "Revisión en renovación o cambio de alcance",
+      "interface": "Revisión de requisitos",
+      "example": {
+        "contract_id": "C-001",
+        "evento": "renewal",
+        "version": "final-1"
+      },
+      "validate_at": "Revisión en renovación o cambio de alcance",
+      "validation": "Una renovación o un cambio de alcance deja la revisión de requisitos pendiente hasta que seguridad y legal la hagan."
+    },
+    {
+      "id": "F11",
+      "from": "Lector del expediente",
+      "to": "Expediente de contrato",
+      "interface": "Consulta autorizada",
+      "example": {
+        "actor_ref": "synthetic-role",
+        "rol": "audit",
+        "consulta": "expediente"
+      },
+      "validate_at": "Expediente de contrato",
+      "validation": "Solo legal, seguridad, compras y auditoría leen el expediente."
     }
   ],
   "configuration": {
@@ -69,27 +179,143 @@
     "location": "Revisión de cláusulas",
     "parameters": {
       "notification_deadline": "contract-defined",
+      "notification_max_hours": 24,
       "audit_rights": "reviewed",
-      "exit_plan": "required-if-critical"
+      "exit_plan": "required-if-critical",
+      "subcontracting": "authorization-or-notice",
+      "data_location": "specified-with-change-notice",
+      "data_security": "required",
+      "data_return": "required",
+      "incident_assistance": "required",
+      "termination_rights": "required",
+      "personnel_notice": "required-if-access",
+      "final_version_check": "required",
+      "signoff": "legal-security-owner-if-critical",
+      "catalog_deviation": "approved-with-reason",
+      "contract_access": "need-to-know",
+      "catalog_edit": "legal-owner",
+      "review": "on-renewal-or-scope-change"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Revisar un contrato de laboratorio sin plazo de notificación y después con él",
+      "expected": "Sin plazo se rechaza (422) con el motivo sin_plazo_notificacion; con plazo se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Contrato final elimina cláusula de salida",
-      "expected": "Detectar discrepancia y elevar antes de aprobación",
+      "stimulus": "Revisar un contrato de laboratorio sin derecho de auditoría ni evidencia equivalente, y después con el derecho y con evidencia equivalente",
+      "expected": "Sin ninguno de los dos se rechaza (422) con el motivo sin_auditoria; con el derecho o con evidencia equivalente se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Revisar un contrato crítico de laboratorio sin plan de salida, uno no crítico sin él y uno crítico con él",
+      "expected": "El crítico sin plan se bloquea (422) con el motivo sin_salida; el no crítico y el crítico con plan se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Revisar contratos de laboratorio, uno rechazado y uno aceptado, que traen una credencial, un token y contenido de sesión sintéticos, y revisar el registro",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Revisar un contrato de laboratorio con un plazo de 96 horas, uno sin cifra y uno de 24 horas",
+      "expected": "El de 96 horas se rechaza (422) con el motivo plazo_excesivo; el que no tiene cifra se rechaza con el motivo sin_plazo_notificacion; el de 24 horas se acepta (200); el máximo de config.yaml no pasa de 72 horas",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Revisar un contrato de laboratorio sin condiciones de subcontratación, otro con ellas pero sin traslado de requisitos y otro completo",
+      "expected": "Sin condiciones se rechaza (422) con el motivo sin_subcontratacion; sin traslado de requisitos se rechaza con el motivo sin_traslado_requisitos; el completo se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Revisar un contrato de laboratorio sin ubicación de datos, otro con ubicación pero sin aviso de cambio y otro completo",
+      "expected": "Sin ubicación se rechaza (422) con el motivo sin_ubicacion; sin aviso de cambio se rechaza con el motivo sin_aviso_ubicacion; el completo se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Revisar un contrato de laboratorio sin requisitos de seguridad de datos y sistemas y después con ellos",
+      "expected": "Sin requisitos se rechaza (422) con el motivo sin_requisitos_seguridad; con ellos se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Revisar un contrato de laboratorio sin garantía de acceso y devolución de datos al terminar y después con ella",
+      "expected": "Sin la garantía se rechaza (422) con el motivo sin_devolucion_datos; con ella se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Revisar un contrato de laboratorio sin obligación de asistencia del proveedor en incidentes y después con ella",
+      "expected": "Sin la obligación se rechaza (422) con el motivo sin_asistencia_incidentes; con ella se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Revisar un contrato de laboratorio sin derechos de terminación por incumplimiento de seguridad y después con ellos",
+      "expected": "Sin los derechos se rechaza (422) con el motivo sin_terminacion; con ellos se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Revisar un contrato de laboratorio con personal del proveedor con acceso y sin requisitos de personal, y uno sin acceso y sin ellos",
+      "expected": "Con acceso y sin requisitos se rechaza (422) con el motivo sin_requisitos_personal; sin acceso se acepta (200); con acceso y con requisitos se acepta",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Comparar la versión final de laboratorio, a la que le falta una cláusula de salida, con la matriz, y después con una versión completa",
+      "expected": "La versión sin la cláusula bloquea la firma (409) con el motivo clausula_eliminada; la completa se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Intentar firmar un contrato crítico de laboratorio con la aprobación de legal y de seguridad pero sin la del dueño, y uno no crítico con las dos",
+      "expected": "El crítico sin el dueño se rechaza (403) con el motivo sin_aprobacion; el no crítico con legal y seguridad se acepta (200); un contrato cuya versión final no se verificó se rechaza (409) con el motivo version_no_verificada",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Enviar la contrapropuesta de laboratorio del proveedor con una cláusula distinta del catálogo, sin aprobación y después con la aprobación de legal y de seguridad y un motivo",
+      "expected": "La desviación sin aprobación se rechaza (409) con el motivo desviacion_sin_aprobacion; con aprobación de legal y de seguridad y motivo se acepta (200) y se registra; una cláusula igual al catálogo se acepta",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Pedir el expediente de laboratorio con un rol sin necesidad y con los roles que lo necesitan",
+      "expected": "El rol sin necesidad recibe un rechazo (403) con el motivo sin_necesidad; legal, seguridad, compras y auditoría lo leen (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Editar una cláusula del catálogo de laboratorio con un rol sin autoridad y con el responsable legal",
+      "expected": "El rol sin autoridad se rechaza (403) con el motivo sin_autoridad y el catálogo no cambia; el responsable legal edita (200), se crea una versión nueva y el evento guarda quién",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Renovar un contrato de laboratorio y cambiar el alcance de otro, sin cambios en un tercero, y después revisar los requisitos",
+      "expected": "La renovación y el cambio de alcance dejan el contrato con revisión pendiente (motivo revision_disparada); sin cambios no queda pendiente; la revisión la limpia",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Revisar un contrato de laboratorio rechazado y uno aceptado y mirar la respuesta al origen",
+      "expected": "La respuesta lleva solo correlation_id, decision y reason_code, sin detalle de qué cláusula falló",
+      "status": "not_run"
+    },
+    {
+      "id": "V20",
+      "stimulus": "Revisar un contrato de laboratorio aceptado y uno rechazado y mirar el evento de cada uno",
+      "expected": "Cada evento lleva marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el rechazado conserva su motivo",
       "status": "not_run"
     }
   ]

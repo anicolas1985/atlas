@@ -8,6 +8,15 @@
       "fuente": "SR-8"
     },
     {
+      "descripcion": "Plazo máximo de notificación del proveedor",
+      "ruta": "contract.notification_max_hours",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ]
+    },
+    {
       "descripcion": "Derechos de auditoría revisados",
       "ruta": "contract.audit_rights",
       "operador": "eq",
@@ -22,19 +31,128 @@
       "fuente": "SA-4"
     },
     {
+      "descripcion": "Condiciones de subcontratación",
+      "ruta": "contract.subcontracting",
+      "operador": "eq",
+      "valor": "authorization-or-notice",
+      "fuente": "SR-3(3)"
+    },
+    {
+      "descripcion": "Ubicación de datos y servicios",
+      "ruta": "contract.data_location",
+      "operador": "eq",
+      "valor": "specified-with-change-notice",
+      "fuente": "SA-9(5)"
+    },
+    {
+      "descripcion": "Requisitos de seguridad de datos y sistemas",
+      "ruta": "contract.data_security",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SA-9"
+    },
+    {
+      "descripcion": "Acceso y devolución de datos al terminar",
+      "ruta": "contract.data_return",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Asistencia del proveedor en incidentes",
+      "ruta": "contract.incident_assistance",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Derechos de terminación",
+      "ruta": "contract.termination_rights",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Requisitos de personal externo",
+      "ruta": "contract.personnel_notice",
+      "operador": "eq",
+      "valor": "required-if-access",
+      "fuente": "PS-7"
+    },
+    {
+      "descripcion": "Verificación de la versión final",
+      "ruta": "contract.final_version_check",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Aprobación de la firma",
+      "ruta": "contract.signoff",
+      "operador": "eq",
+      "valor": "legal-security-owner-if-critical"
+    },
+    {
+      "descripcion": "Desviación del catálogo",
+      "ruta": "contract.catalog_deviation",
+      "operador": "eq",
+      "valor": "approved-with-reason"
+    },
+    {
+      "descripcion": "Acceso al expediente",
+      "ruta": "contract.contract_access",
+      "operador": "eq",
+      "valor": "need-to-know",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Edición del catálogo",
+      "ruta": "contract.catalog_edit",
+      "operador": "eq",
+      "valor": "legal-owner",
+      "fuente": "AC-6"
+    },
+    {
+      "descripcion": "Revisión en renovación o cambio de alcance",
+      "ruta": "contract.review",
+      "operador": "eq",
+      "valor": "on-renewal-or-scope-change",
+      "fuente": "SR-2"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los ocho campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

@@ -6,65 +6,256 @@
     {
       "id": "V01",
       "titulo": "Proveedor crítico sin profundidad",
-      "preparacion": "Evaluar un proveedor crítico de laboratorio con el nivel básico",
-      "criterio": "Se rechaza",
+      "preparacion": "Evaluar un proveedor crítico de laboratorio con el nivel básico, otro con el nivel profundo y uno no crítico con el nivel básico",
+      "criterio": "El crítico con nivel básico se rechaza (422); el crítico con nivel profundo y el no crítico con nivel básico se aceptan (200)",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Nivel por criticidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Evaluar un proveedor crítico de laboratorio con el nivel básico.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la regla de criticidad (clase de dato e impacto) del simulador; queda manual: cómo se clasifica un proveedor real y quién valida la clasificación."
       ]
     },
     {
       "id": "V02",
       "titulo": "Evidencia vencida",
-      "preparacion": "Presentar evidencia de laboratorio vencida",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar evidencia de laboratorio de 400 días, otra de 365 días (el límite) y otra de 200 días de un servicio crítico",
+      "criterio": "La de 400 días se rechaza (422) con el motivo evidencia_vencida; la de 365 y la de 200 días se aceptan (200)",
       "evidencia": "Registro del evaluador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Vigencia de la evidencia"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Presentar una evidencia de laboratorio fuera de su vigencia.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la antigüedad como número de días; queda manual: leer la fecha real de emisión del informe y su periodo de cobertura."
       ]
     },
     {
       "id": "V03",
       "titulo": "Adjudicación con condiciones pendientes",
-      "preparacion": "Adjudicar con una condición pendiente",
-      "criterio": "Se bloquea",
+      "preparacion": "Adjudicar un proveedor crítico de laboratorio con una condición pendiente, y después, ya cumplida, por un rol sin autoridad y por el comité",
+      "criterio": "Con la condición pendiente se bloquea (409) con el motivo condiciones_pendientes; cumplida, compras recibe un rechazo (403) y el comité adjudica (200)",
       "evidencia": "Registro de contratación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación delegada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar adjudicar un contrato de laboratorio con una condición pendiente.",
-        "Esperado: se bloquea."
+        "Esperado: se bloquea.",
+        "Parte simulada: los roles y las condiciones del simulador; queda manual: la delegación real del comité y cómo Compras verifica cada condición."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Evidencia no independiente",
+      "preparacion": "Aportar una autodeclaración y un informe de tercero para un servicio crítico, y una autodeclaración para uno no crítico",
+      "criterio": "La autodeclaración de un servicio crítico se rechaza (422); el informe de tercero y la autodeclaración de un servicio no crítico se aceptan (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Independencia de la evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aportar una autodeclaración del proveedor para un servicio crítico de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la marca del tipo de evidencia; queda manual: comprobar quién emitió el informe real y que sea independiente de verdad."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Evidencia de otro alcance",
+      "preparacion": "Aportar una evidencia que describe otro servicio y otra que describe el servicio contratado",
+      "criterio": "La de otro alcance se rechaza (422) con el motivo alcance_distinto; la del servicio se acepta (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance de la evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aportar una evidencia de laboratorio que cubre otro servicio del proveedor.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la marca del alcance; queda manual: leer el alcance de un informe real contra el servicio contratado."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Proveedor sin sesión",
+      "preparacion": "Aportar evidencia sin sesión del proveedor y con una sesión válida",
+      "criterio": "Sin sesión se rechaza (401); con sesión válida se acepta (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Canal autenticado del proveedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aportar una evidencia de laboratorio sin sesión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la marca de sesión; queda manual: la autenticación real del portal y las cuentas del proveedor."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Lectura de evidencia sin necesidad",
+      "preparacion": "Leer una evidencia guardada con el rol ventas y con el rol evaluador",
+      "criterio": "Ventas recibe un rechazo (403); el evaluador la lee (200)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Acceso restringido a la evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer una evidencia de laboratorio con un rol sin necesidad.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los roles del simulador; queda manual: los permisos reales del repositorio."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Evidencia reemplazada sin versión nueva",
+      "preparacion": "Reemplazar una evidencia guardada sin versión nueva y con una versión nueva, y verificar un contenido alterado y el original",
+      "criterio": "Sin versión nueva se rechaza (409); con una versión nueva se acepta (200) y la decisión queda por revisar; el contenido alterado no coincide con la huella y el original sí",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Integridad de la evidencia guardada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reemplazar una evidencia de laboratorio sin una versión nueva.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la huella y la versión en memoria; queda manual: la integridad y el control de versiones reales del repositorio."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Subencargados incompletos",
+      "preparacion": "Declarar un subencargado sin país, una lista vacía y una lista completa",
+      "criterio": "Sin país se rechaza (422) y la lista vacía se rechaza (422); la completa se acepta (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Listado de subencargados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar subencargados de laboratorio sin país.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el contenido mínimo del listado; queda manual: detectar un subencargado que el proveedor no declara, contrastando sus informes y su documentación."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Servicio crítico sin evidencia de recuperación",
+      "preparacion": "Pedir el informe de condiciones de un proveedor crítico sin evidencia de recuperación y adjudicar; cerrar la condición y volver a adjudicar",
+      "criterio": "El informe queda condicionada con la condición restore-evidence; adjudicar se rechaza (409) con el motivo sin_evidencia_recuperacion; cerrada la condición se adjudica (200)",
+      "evidencia": "Registro del evaluador",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia de recuperación del servicio crítico"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el informe de condiciones de un proveedor crítico de laboratorio sin evidencia de recuperación.",
+        "Esperado: condicionada; no se adjudica.",
+        "Parte simulada: la condición pendiente; queda manual: leer y juzgar la evidencia de recuperación real del proveedor."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Respuesta mínima al proveedor",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al solicitante y proveedor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo de laboratorio y leer la respuesta.",
+        "Esperado: solo identificador, decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: el canal real de respuesta al proveedor."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Excepción sin vencimiento",
+      "preparacion": "Pedir una excepción a 365 días y otra a 30 días; consultarla a los 10 y a los 31 días y adjudicar en esos días con una condición pendiente",
+      "criterio": "La de 365 días se rechaza (422); la de 30 días se acepta; a los 10 días está vigente y se adjudica (200); a los 31 días está vencida y se bloquea (409) con el motivo excepcion_vencida",
+      "evidencia": "Registro de contratación",
+      "modo": "parcial",
+      "parametros": [
+        "Vencimiento de la aprobación extraordinaria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio con un vencimiento excesivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el reloj en días del simulador; queda manual: los plazos y alertas reales de Compras."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Excepción sin motivo",
+      "preparacion": "Pedir al comité una excepción sin motivo y otra con motivo",
+      "criterio": "Sin motivo se rechaza (422); con motivo se acepta (200) y el evento lleva al aprobador",
+      "evidencia": "Registro de excepciones",
+      "modo": "parcial",
+      "parametros": [
+        "Motivo de la aprobación extraordinaria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una excepción de laboratorio sin motivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el motivo como campo obligatorio; queda manual: la calidad real del motivo."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Aprobar una excepción con el comité y rechazar una adjudicación de compras, y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto; el aprobado, además, el aprobador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de dos decisiones de laboratorio.",
+        "Esperado: los nueve campos, con el aprobador en la decisión aprobada.",
+        "Parte simulada: el registro del simulador; queda manual: el registro real y su retención."
       ]
     }
   ]
