@@ -108,7 +108,7 @@
         },
         {
           "marco": "Kubernetes: Validating Admission Policy",
-          "clausula": "cada vínculo de la política declara una o más acciones de validación: Deny hace que el fallo deniegue la solicitud, Warn lo informa al cliente como advertencia y Audit lo incluye en el evento de auditoría; Deny y Warn no deben usarse juntos. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe las acciones, no recomienda cuánto tiempo conviene usar Warn o Audit",
+          "clausula": "cada vínculo de la política declara una o más acciones de validación: Deny hace que el fallo deniegue la solicitud, Warn lo informa al cliente como advertencia y Audit lo incluye en el evento de auditoría; la página dice que Deny y Warn no pueden usarse juntos porque la combinación duplica sin necesidad el fallo de validación en el cuerpo de la respuesta y en las cabeceras de advertencia. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe las acciones, no recomienda cuánto tiempo conviene usar Warn o Audit",
           "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
         }
       ],
@@ -238,7 +238,7 @@
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V06",
       "recomendado": "el motor activa un paquete de política solo si su firma verifica con una clave configurada fuera de banda; si no verifica, conserva la versión anterior y alerta",
       "riesgo_laxo": "Un paquete alterado en el almacén o en tránsito se activa como si fuera la política aprobada.",
@@ -284,7 +284,7 @@
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida, según defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo autenticar al cliente del motor",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida, según defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo autenticar al cliente del motor; la integridad de la respuesta y la identidad del servidor se cubren con el parámetro «TLS con verificación del servidor»",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
@@ -301,13 +301,36 @@
       "riesgo_estricto": "Gestionar certificados o tokens del motor suma trabajo y una rotación fallida lo deja inalcanzable (entonces actúa la denegación por defecto)."
     },
     {
+      "nombre": "TLS con verificación del servidor",
+      "valor": "TLS entre el punto de aplicación y el motor, con el certificado del servidor verificado",
+      "componente": "Punto de aplicación",
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el punto de aplicación habla con el motor solo por TLS y verifica la identidad del servidor; el token del cliente nunca viaja sin TLS",
+      "riesgo_laxo": "Sin TLS el token viaja en claro y un tercero puede leer, alterar o emitir la decisión que el punto de aplicación obedece; con TLS sin verificar el servidor, un impostor lo hace igual.",
+      "riesgo_estricto": "Hay que emitir, distribuir y renovar certificados del motor; un certificado vencido corta la admisión (y, con la denegación por defecto, bloquea cambios legítimos).",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida, según defina la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo; verificar la identidad del servidor con un certificado es la forma que elige el patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Open Policy Agent (documentación)",
+          "clausula": "para exponer OPA como servicio la página recomienda TLS y autenticación del cliente por token de portador o certificado de cliente, y dice que la autenticación del cliente debería resolverse con TLS. cláusula contrastada con la fuente: página Security leída en openpolicyagent.org (host registrado en sources.json) el 2026-12-23. Cobertura parcial: no dice que el cliente deba verificar la identidad del servidor; esa parte es del patrón",
+          "enlace": "https://www.openpolicyagent.org/docs/security"
+        }
+      ]
+    },
+    {
       "nombre": "Objeto evaluado tomado de la solicitud",
       "valor": "objeto de la solicitud; versión fijada por el motor",
       "componente": "Motor de políticas",
       "fundamento": [
         {
           "marco": "Kubernetes: Validating Admission Policy",
-          "clausula": "las expresiones de validación acceden al objeto de la solicitud entrante (variable object, nula en DELETE), al objeto anterior (oldObject), a los atributos de la solicitud y a los parámetros de la política, no a datos que declare quien la envía. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe qué variables hay, no formula la regla de no confiar en datos declarados",
+          "clausula": "las expresiones de validación acceden al objeto de la solicitud entrante (variable object, nula en DELETE), al objeto anterior (oldObject), a los atributos de la solicitud y a los parámetros de la política. cláusula contrastada con la fuente: página leída en kubernetes.io (host registrado en sources.json) el 2026-12-23. Cobertura parcial: describe qué variables hay; no dice que no deban evaluarse datos que declare quien envía la solicitud. Esa regla (no evaluar lo que declara el solicitante) es del patrón, no de la página, y el objeto de la solicitud lo envía el propio solicitante",
           "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/validating-admission-policy/"
         },
         {
@@ -317,7 +340,7 @@
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V09",
       "recomendado": "el motor evalúa el objeto que el punto de aplicación está a punto de admitir, y la versión de la política la fija el motor; los campos que el solicitante declare sobre sí mismo no cambian la decisión",
       "riesgo_laxo": "Un solicitante declara que el objeto es privado, o pide una versión anterior de la política, y la regla evalúa lo que él dice.",

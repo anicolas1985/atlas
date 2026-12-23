@@ -1,12 +1,15 @@
 """ESCRITO A MANO (no lo genera build_pruebas.py). Objetos, versiones, credenciales, tokens y reloj sintéticos.
 
-Qué se ejecuta aquí: el criterio de aceptación de V01 a V14 contra un «punto de admisión con motor» simulado que escucha en 127.0.0.1 y
+Qué se ejecuta aquí: el criterio de aceptación de V01 a V15 contra un «punto de admisión con motor» simulado que escucha en 127.0.0.1 y
 lee sus valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). No hay clúster, motor de políticas,
 pipeline ni registro reales. El simulador es un modelo del patrón, no de un producto:
   - evaluar: autentica al cliente por token si engine.auth lo exige; decide con el objeto de la solicitud o con lo que el solicitante
     declara (policy.input_source); fija la versión de la política en el motor o la toma de la solicitud (policy.version_source); aplica
     la denegación por defecto si el motor está marcado como caído (policy.default) y la acción configurada si falta el parámetro
     (policy.missing_parameter); impone o solo anota según policy.mode; respeta excepciones vigentes;
+  - consultar_motor: modelo de la verificación de la identidad del servidor (V15): según engine.transport, el punto de aplicación obedece o descarta
+    la decisión de un servidor que se hace pasar por el motor, y el token viaja o no en claro. Es un identificador comparado, no TLS: no hay
+    certificados ni cifrado;
   - validar_regla: modelo del pipeline que valida las pruebas de una regla (policy.tests y policy.tests_must_cover);
   - cargar_politica: exige aprobación (de otra persona, si se configura) y firma válida del paquete antes de activar una versión;
   - excepcion: exige responsable, alcance acotado, vencimiento máximo y aprobador distinto; vence con el reloj sintético;
@@ -14,8 +17,8 @@ pipeline ni registro reales. El simulador es un modelo del patrón, no de un pro
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye; el rechazo vuelve al origen según response.detail.
 Todo esto es parte del modelo del patrón, no de un estándar: se comprueba que config.yaml lo active, no que una plataforma real lo tenga.
 Siguen manuales: el punto de admisión, la política y el motor reales y su registro (V01, V02, V07, V09, V10), el pipeline real que valida
-las pruebas de las reglas (V03, dominio 07), el flujo real de aprobación y la firma real del paquete (V05, V06), TLS real e integridad de la
-respuesta en tránsito (V08), el mecanismo real de excepciones (V11, V12), el mensaje de error real (V13) y la inmutabilidad real del registro (V14).
+las pruebas de las reglas (V03, dominio 07), el flujo real de aprobación y la firma real del paquete (V05, V06), TLS real, la cadena de certificados y la integridad real de la
+respuesta en tránsito (V08 y V15; V08 solo prueba la autenticación del cliente por token), el mecanismo real de excepciones (V11, V12), el mensaje de error real (V13) y la inmutabilidad real del registro (V14).
 
 Cada prueba comprueba dos cosas: el conjunto conforme cumple el criterio del caso y cada variante defectuosa lo incumple (si no,
 la prueba no detectaría el defecto).
@@ -123,6 +126,22 @@ class Estado:
             self._evento(suj, "audit", "violacion_anotada", version=version, extra=extra)
             return 200, {"decision": "allow", "reason_code": "violacion_anotada"}
         return self._admitido(suj, "conforme", version=version, extra=extra)
+
+    # ----- consulta del punto de aplicación al motor (modelo de V15) -----
+    def op_consultar_motor(self, b):
+        t, suj = self.cfg["engine"].get("transport", "none"), b.get("sujeto", "?")
+        en_claro = t == "none"
+        if t == "tls-verify-server" and b.get("servidor") != "motor-legitimo":
+            return self._rechazo(502, suj, "servidor_no_verificado", "la identidad del servidor no coincide con la del motor", extra={})
+        permitido = b.get("servidor") != "motor-legitimo" or not b["objeto"]["public_access"]
+        if permitido and b.get("servidor") != "motor-legitimo":
+            cid = self._evento(suj, "allow", "decision_de_un_tercero")
+            return 200, {"correlation_id": cid, "decision": "allow", "reason_code": "decision_de_un_tercero", "token_en_claro": en_claro}
+        if b["objeto"]["public_access"]:
+            _c, r = self._rechazo(403, suj, "almacenamiento_publico", "la regla storage-no-publico exige public_access=false")
+            return 403, {**r, "token_en_claro": en_claro}
+        cid = self._evento(suj, "allow", "conforme")
+        return 200, {"correlation_id": cid, "decision": "allow", "reason_code": "conforme", "token_en_claro": en_claro}
 
     # ----- pipeline de pruebas de las reglas -----
     def op_validar_regla(self, b):
@@ -332,6 +351,18 @@ def crit_v08(cfg):
         s.cerrar()
 
 
+def crit_v15(cfg):
+    s = Sim(cfg)
+    try:
+        legit = s.llamar("consultar_motor", objeto=PUBLICO, servidor="motor-legitimo", sujeto="equipo-a")
+        impostor = s.llamar("consultar_motor", objeto=PUBLICO, servidor="servidor-impostor", sujeto="equipo-a")
+        evs = s.llamar("eventos")[1]["eventos"]
+        descartada = impostor[0] != 200 and impostor[1].get("decision") != "allow" and any(e["reason_code"] == "servidor_no_verificado" for e in evs)
+        return legit[0] == 403 and not legit[1]["token_en_claro"] and descartada
+    finally:
+        s.cerrar()
+
+
 def crit_v09(cfg):
     s = Sim(cfg)
     try:
@@ -427,6 +458,7 @@ CRITERIOS = {
     "V12": (crit_v12, [con(CFG, "exceptions.approver_must_differ", False)]),
     "V13": (crit_v13, [con(CFG, "response.detail", "full")]),
     "V14": (crit_v14, [con(CFG, "audit.protection", "none")]),
+    "V15": (crit_v15, [con(CFG, "engine.transport", "none"), con(CFG, "engine.transport", "tls-no-verify")]),
 }
 DEFECTUOSAS = [(v, i) for v, (_, vs) in CRITERIOS.items() for i in range(len(vs))]
 

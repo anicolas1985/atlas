@@ -29,6 +29,10 @@
           "id": "EXC",
           "nombre": "📝 Excepción acotada",
           "forma": "doc"
+        },
+        {
+          "id": "APR",
+          "nombre": "👤 Aprobador<br/>aprueba cambios y excepciones"
         }
       ]
     },
@@ -97,6 +101,15 @@
             "Canal autenticado con el motor"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El token del cliente y el objeto viajan en claro hasta el motor y un tercero los lee o los reutiliza",
+          "mitigacion": "TLS con verificación de la identidad del servidor",
+          "parametros": [
+            "TLS con verificación del servidor"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": true,
@@ -114,15 +127,6 @@
       "clasificacion": "🔒 interno",
       "confidencial": false,
       "stride": [
-        {
-          "categoria": "T",
-          "amenaza": "Se activa una versión de la política que nadie aprobó, o que su propio autor aprobó",
-          "mitigacion": "Aprobación de otra persona antes de activar",
-          "parametros": [
-            "Aprobación del cambio de la política por otra persona"
-          ],
-          "caso": "V05"
-        },
         {
           "categoria": "T",
           "amenaza": "Se activa un paquete de política alterado en el almacén o en tránsito",
@@ -163,15 +167,6 @@
             "Excepción con alcance, responsable y vencimiento"
           ],
           "caso": "V11"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Quien pide una excepción la aprueba y se exime a sí mismo",
-          "mitigacion": "Aprobación de otra persona",
-          "parametros": [
-            "Aprobación de excepciones por otra persona"
-          ],
-          "caso": "V12"
         }
       ]
     },
@@ -187,8 +182,8 @@
       "validacion": "El punto de aplicación bloquea el cambio y registra la correlación.",
       "stride": [
         {
-          "categoria": "D",
-          "amenaza": "El motor no responde y se admite todo",
+          "categoria": "E",
+          "amenaza": "El motor no responde y se admite un objeto que debía rechazarse",
           "mitigacion": "Denegar por defecto para esta regla",
           "parametros": [
             "Denegación por defecto para esta regla"
@@ -207,11 +202,11 @@
         {
           "categoria": "T",
           "amenaza": "La decisión se altera o la emite un tercero entre el motor y el punto de aplicación",
-          "mitigacion": "Canal autenticado con el motor",
+          "mitigacion": "TLS con verificación de la identidad del servidor",
           "parametros": [
-            "Canal autenticado con el motor"
+            "TLS con verificación del servidor"
           ],
-          "caso": "V08"
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -280,6 +275,39 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "APR",
+      "a": "B",
+      "etiqueta": "aprobar cambio o excepción",
+      "vista": "eva",
+      "interfaz": "Aprobación en el plano de gestión de políticas, con la misma ruta de autenticación que cualquier sesión",
+      "campos": "approval_id, approver_ref, change_ref",
+      "validacion": "El motor exige un aprobador distinto del solicitante, con su propia sesión, antes de activar una versión o una excepción, y registra a ambos.",
+      "clasificacion": "🔒 identidad",
+      "tipo": "identidad",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se activa una versión de la política que nadie aprobó, o que su propio autor aprobó",
+          "mitigacion": "Aprobación de otra persona antes de activar",
+          "parametros": [
+            "Aprobación del cambio de la política por otra persona"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien pide una excepción la aprueba y se exime a sí mismo",
+          "mitigacion": "Aprobación de otra persona",
+          "parametros": [
+            "Aprobación de excepciones por otra persona"
+          ],
+          "caso": "V12"
+        }
+      ]
     }
   ],
   "vistas": [

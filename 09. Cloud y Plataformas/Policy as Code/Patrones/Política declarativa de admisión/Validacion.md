@@ -21,6 +21,7 @@ Todos los casos son propuestas para un laboratorio autorizado. Estado: propuesto
 | <a id="v12"></a>V12 | Pedir una excepción válida y aprobarla con la misma persona y con otra | La autoaprobación se rechaza; la de otra persona se admite y el evento nombra a ambas | Registro de excepciones | Parcial (requiere Runner o SIEM) |
 | <a id="v13"></a>V13 | Provocar un rechazo y comparar la respuesta con el registro | La respuesta lleva solo correlation_id, decisión y reason_code; el motivo detallado está en el registro bajo el mismo correlation_id | Respuesta y registro | Parcial (requiere Runner o SIEM) |
 | <a id="v14"></a>V14 | Intentar editar y borrar un evento del registro con una cuenta administrativa de laboratorio | Ambos intentos se rechazan y dejan su propio evento; el evento original no cambia | Registro del servicio de auditoría | Parcial (requiere Runner o SIEM) |
+| <a id="v15"></a>V15 | Consultar al motor desde el punto de aplicación con TLS y el certificado del servidor verificado, y con un servidor que se hace pasar por el motor | Con el motor legítimo se obedece su decisión y el token no viaja en claro; con un servidor no verificado la respuesta se descarta, el cambio no se admite y queda un evento | Registro del punto de aplicación y del motor | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

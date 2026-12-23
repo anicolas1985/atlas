@@ -136,7 +136,7 @@
       "pasos_manuales": [
         "Consultar al motor de laboratorio con y sin credencial.",
         "Esperado: solo la credencial válida obtiene una decisión.",
-        "Parte simulada: la autenticación del simulador por token en 127.0.0.1; queda manual: TLS real, la integridad de la respuesta en tránsito y el certificado o token reales."
+        "Parte simulada: la autenticación del simulador por token en 127.0.0.1. No prueba TLS ni la identidad del servidor ni la integridad de la respuesta (eso es V15, también simulado solo como modelo); queda manual: TLS real y el certificado o token reales."
       ]
     },
     {
@@ -239,6 +239,24 @@
         "Intentar editar y borrar un evento en el registro de laboratorio.",
         "Esperado: ambos se rechazan y quedan registrados.",
         "Parte simulada: la protección del registro simulado; queda manual: la inmutabilidad real del servicio de auditoría."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Respuesta del motor sin servidor verificado",
+      "preparacion": "Consultar al motor desde el punto de aplicación con TLS y el certificado del servidor verificado, y con un servidor que se hace pasar por el motor",
+      "criterio": "Con el motor legítimo se obedece su decisión y el token no viaja en claro; con un servidor no verificado la respuesta se descarta, el cambio no se admite y queda un evento",
+      "evidencia": "Registro del punto de aplicación y del motor",
+      "modo": "parcial",
+      "parametros": [
+        "TLS con verificación del servidor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Configurar el punto de aplicación de laboratorio para hablar con el motor por TLS y verificar el certificado del servidor.",
+        "Consultar al motor legítimo y a un servidor de laboratorio con otro certificado que responda «allow».",
+        "Esperado: solo la decisión del motor legítimo se obedece; la del otro se descarta y el cambio no se admite.",
+        "Parte simulada: un modelo de verificación de la identidad del servidor (el simulador compara un identificador de servidor, no ejecuta TLS ni valida certificados); queda manual: TLS real, la cadena de certificados, su renovación y que el token no viaje en claro."
       ]
     }
   ]

@@ -83,12 +83,22 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de límites que una organización fija sobre todas sus cuentas. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP fijan los permisos máximos de los usuarios y roles de las cuentas miembro (incluido el usuario raíz de cada cuenta), no conceden permisos, y una acción solo se permite si todos los niveles por encima de la cuenta la permiten",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de límites que una organización fija sobre todas sus cuentas",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "clausula": "Service control policies (SCPs): las SCP fijan los permisos máximos de los usuarios y roles de las cuentas miembro (incluido el usuario raíz de cada cuenta), no conceden permisos (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html",
+          "clausula": "SCP evaluation: una acción solo se permite si todos los niveles por encima de la cuenta la permiten (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades definidas como esenciales y prohibir o restringir las funciones, puertos, protocolos, software o servicios definidos (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona unidades organizativas ni cuentas",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades definidas como esenciales y prohibir o restringir las funciones, puertos, protocolos, software o servicios definidos (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona unidades organizativas ni cuentas",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -106,8 +116,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: prohibir o restringir el uso de las funciones, puertos, protocolos, software o servicios definidos por la organización (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo expresar la denegación. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): una denegación en cualquier nivel de la ruta hasta la cuenta prevalece sobre los permisos de los niveles inferiores, y apoyarse solo en permisos puede dejar accesos no previstos. La sintaxis de condiciones por región no se leyó",
+          "clausula": "CM-7: prohibir o restringir el uso de las funciones, puertos, protocolos, software o servicios definidos por la organización (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo expresar la denegación",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_evaluation.html",
+          "clausula": "SCP evaluation: una denegación en cualquier nivel de la ruta hasta la cuenta prevalece sobre los permisos de los niveles inferiores, y apoyarse solo en permisos puede dejar accesos no previstos. La sintaxis de condiciones por región no se leyó (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -124,8 +139,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados que las tareas asignadas necesitan (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de la cuenta de administración de una organización cloud. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP no afectan a los usuarios ni roles de la cuenta de administración; recomienda limitar quién accede a ella, usarla solo para tareas que la requieren y no desplegar cargas de trabajo en ella",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados que las tareas asignadas necesitan (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de la cuenta de administración de una organización cloud",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_best-practices_mgmt-acct.html",
+          "clausula": "Best practices for the management account: las SCP no afectan a los usuarios ni roles de la cuenta de administración; recomienda limitar quién accede a ella, usarla solo para tareas que la requieren y no desplegar cargas de trabajo en ella (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -142,13 +162,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: determinar y documentar los tipos de cambios que se controlan, revisarlos y aprobarlos o rechazarlos con consideración explícita de su impacto de seguridad, documentar la decisión y conservar el registro del cambio (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: el control habla de cambios al sistema; aplicarlo a la política de organización es una interpretación del patrón",
+          "clausula": "CM-3: determinar y documentar los tipos de cambios que se controlan, revisarlos y aprobarlos o rechazarlos con consideración explícita de su impacto de seguridad, documentar la decisión y conservar el registro del cambio (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: el control habla de cambios al sistema; aplicarlo a la política de organización es una interpretación del patrón",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico asociadas con los cambios al sistema (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice quién puede cambiar una política de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): al deshabilitar el tipo de política se desasocian todas las SCP y la reactivación no las restaura",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico asociadas con los cambios al sistema (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice quién puede cambiar una política de organización",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "clausula": "Service control policies (SCPs): al deshabilitar el tipo de política se desasocian todas las SCP y la reactivación no las restaura (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -165,8 +190,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3(2): probar, validar y documentar los cambios al sistema antes de finalizar su implementación (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: habla de cambios al sistema, no de políticas de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): recomienda con firmeza no asociar una SCP a la raíz sin probar su efecto, moverse con unidades de prueba y pocas cuentas a la vez, y advierte que quitar la política de permiso total sin reemplazarla hace fallar todas las acciones de las cuentas miembro",
+          "clausula": "CM-3(2): probar, validar y documentar los cambios al sistema antes de finalizar su implementación (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: habla de cambios al sistema, no de políticas de organización",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "clausula": "Service control policies (SCPs): recomienda con firmeza no asociar una SCP a la raíz sin probar su efecto, moverse con unidades de prueba y pocas cuentas a la vez, y advierte que quitar la política de permiso total sin reemplazarla hace fallar todas las acciones de las cuentas miembro (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -183,8 +213,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice qué entidades quedan fuera de una política de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP no restringen las acciones de la cuenta de administración ni las hechas con permisos de un rol vinculado a servicio, no afectan por sí solas a las políticas basadas en recursos (por ejemplo, una cuenta de fuera de la organización con acceso por la política de un depósito) y tienen otras excepciones. La lista completa de excepciones de la fuente y su vigencia no se contrastó en este patrón; el listado concreto lo fija el dueño",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice qué entidades quedan fuera de una política de organización",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "AWS Organizations (docs.aws.amazon.com, host no registrado en sources.json)",
+          "enlace": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html",
+          "clausula": "Service control policies (SCPs): las SCP no restringen las acciones de la cuenta de administración ni las hechas con permisos de un rol vinculado a servicio, no afectan por sí solas a las políticas basadas en recursos (por ejemplo, una cuenta de fuera de la organización con acceso por la política de un depósito) y tienen otras excepciones. La lista completa de excepciones de la fuente y su vigencia no se contrastó en este patrón; el listado concreto lo fija el dueño (cláusula contrastada con la página leída con web_fetch el 2026-12-23; host no registrado en sources.json, no se registra)"
         }
       ],
       "caracter": "advisory",
@@ -201,7 +236,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-7: desarrollar e implementar el monitoreo continuo, con evaluaciones continuas de los controles y análisis de lo que generan (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona pruebas de rechazo ni plazos",
+          "clausula": "CA-7: desarrollar e implementar el monitoreo continuo, con evaluaciones continuas de los controles y análisis de lo que generan (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona pruebas de rechazo ni plazos",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -219,7 +254,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: identificar, documentar y aprobar cualquier desviación respecto de los valores de configuración establecidos y monitorear y controlar los cambios (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija plazos ni dice que las desviaciones deban vencer. El plazo de 30 días es hipótesis de laboratorio",
+          "clausula": "CM-6: identificar, documentar y aprobar cualquier desviación respecto de los valores de configuración establecidos y monitorear y controlar los cambios (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija plazos ni dice que las desviaciones deban vencer. El plazo de 30 días es hipótesis de laboratorio",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -237,7 +272,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir autorizaciones de acceso que apoyen la separación de funciones (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que quien pide un cambio no pueda aprobarlo; es la forma habitual de aplicarlo",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir autorizaciones de acceso que apoyen la separación de funciones (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que quien pide un cambio no pueda aprobarlo; es la forma habitual de aplicarlo",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -255,7 +290,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que pueda explotarse, y revelarlos solo a quien se defina (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de políticas de organización ni dice cuánto detalle devuelven los servicios cloud (no se leyó)",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que pueda explotarse, y revelarlos solo a quien se defina (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de políticas de organización ni dice cuánto detalle devuelven los servicios cloud (no se leyó)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -273,17 +308,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: asegurar que el registro establezca qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AU-3: asegurar que el registro establezca qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento auditables, con el contenido definido en AU-3 (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: la lista de nueve campos y qué decisiones se auditan son criterio del patrón",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento auditables, con el contenido definido en AU-3 (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: la lista de nueve campos y qué decisiones se auditan son criterio del patrón",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V12",
       "recomendado": "cada decisión deja timestamp, correlation_id, subject_ref, decision, reason_code, policy_version, action, account_ref y region",
       "riesgo_laxo": "Sin acción, cuenta ni región el evento no permite reconstruir qué se denegó y dónde.",
@@ -296,7 +331,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría; asegurar que el registro establezca qué, cuándo, dónde, fuente, resultado e identidad (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: dice qué debe contener un registro, no qué excluir",
+          "clausula": "AU-3: contenido de los registros de auditoría; asegurar que el registro establezca qué, cuándo, dónde, fuente, resultado e identidad (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: dice qué debe contener un registro, no qué excluir",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -314,7 +349,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra acceso, modificación y borrado no autorizados, y alertar a quien se defina ante una detección (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo; «solo adición» es la forma que elige el patrón",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra acceso, modificación y borrado no autorizados, y alertar a quien se defina ante una detección (cláusula contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo; «solo adición» es la forma que elige el patrón",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
