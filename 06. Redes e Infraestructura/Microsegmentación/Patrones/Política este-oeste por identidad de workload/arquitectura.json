@@ -54,9 +54,99 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "IDN",
+      "nombre": "Autoridad de identidad",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AUT",
+          "nombre": "🪪 Autoridad de identidad<br/>revocación y raíces"
+        }
+      ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración de la política",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADMN",
+          "nombre": "🧑‍💼 Responsable de la política<br/>aprueba y cambia"
+        }
+      ]
     }
   ],
   "flujos": [
+    {
+      "id": "F01",
+      "de": "A",
+      "a": "B",
+      "etiqueta": "conexión entre cargas",
+      "vista": "pol",
+      "interfaz": "TLS desde una carga con identidad",
+      "campos": "src_identity, dst_identity, port, environment, certificado",
+      "clasificacion": "🔒 interno",
+      "validacion": "El punto de aplicación valida el certificado, toma la identidad del certificado y no de las etiquetas, comprueba la revocación, el entorno y el sentido, y consulta la política; si no puede consultarla, deniega.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Movimiento lateral hacia sistemas no relacionados",
+          "mitigacion": "Denegación por defecto",
+          "parametros": [
+            "Denegación por defecto"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una carga se hace pasar por otra cambiando una etiqueta",
+          "mitigacion": "Identidad verificada, no etiqueta declarada",
+          "parametros": [
+            "Política por identidad"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Se acepta un certificado de otro dominio, de una CA o con varias identidades",
+          "mitigacion": "Validar la cadena y la hoja del certificado",
+          "parametros": [
+            "Validación del certificado de identidad"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una carga de un entorno menos protegido alcanza cargas de producción",
+          "mitigacion": "La política exige el mismo entorno",
+          "parametros": [
+            "Entorno en la política"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un backend comprometido inicia conexiones hacia el frontend",
+          "mitigacion": "Regla de un solo sentido",
+          "parametros": [
+            "Sentido de la regla"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El servicio de política no responde y el tráfico pasa sin política",
+          "mitigacion": "Fallo cerrado",
+          "parametros": [
+            "Fallo cerrado del punto de decisión"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
     {
       "id": "F05",
       "de": "SVD",
@@ -66,40 +156,37 @@
       "interfaz": "Emisión de identidad",
       "campos": "workload_id, certificado, vigencia",
       "clasificacion": "🔒 confidencial",
-      "validacion": "La identidad se renueva antes de vencer",
-      "confidencial": true
-    },
-    {
-      "id": "F01",
-      "de": "A",
-      "a": "B",
-      "etiqueta": "conexión entre cargas",
-      "vista": "pol",
-      "interfaz": "TLS desde una carga con identidad",
-      "campos": "src_identity, dst_identity, port, environment",
-      "clasificacion": "🔒 interno",
-      "validacion": "El agente o la red obtiene una identidad confiable y la política efectiva; no acepta etiquetas del cliente.",
+      "validacion": "La identidad se emite a una sola carga, dura poco y se renueva antes de vencer.",
       "stride": [
         {
-          "categoria": "S",
-          "amenaza": "Una carga se hace pasar por otra cambiando una etiqueta",
-          "mitigacion": "Identidad confiable, no etiqueta declarada",
+          "categoria": "I",
+          "amenaza": "El certificado de una carga robado se usa para suplantarla",
+          "mitigacion": "Vigencia corta",
           "parametros": [
-            "Política por identidad"
+            "Vigencia del certificado de identidad"
           ],
-          "caso": "V02"
+          "caso": "V06"
         },
         {
-          "categoria": "E",
-          "amenaza": "Movimiento lateral hacia sistemas no relacionados",
-          "mitigacion": "Denegación por defecto",
+          "categoria": "D",
+          "amenaza": "El certificado vence antes de renovarse y la carga queda incomunicada",
+          "mitigacion": "Renovación a la mitad de la vigencia",
           "parametros": [
-            "Denegación por defecto"
+            "Renovación antes del vencimiento"
           ],
-          "caso": "V01"
+          "caso": "V07"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Dos cargas comparten la misma identidad",
+          "mitigacion": "Identidad exclusiva por carga",
+          "parametros": [
+            "Identidad exclusiva por carga"
+          ],
+          "caso": "V16"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -110,8 +197,9 @@
       "interfaz": "Consulta de política",
       "campos": "origen, destino, puerto",
       "clasificacion": "🔒 interno",
-      "validacion": "Denegar por defecto",
-      "confidencial": false
+      "validacion": "Denegar por defecto.",
+      "confidencial": false,
+      "sin_stride": "La consulta ocurre dentro de la zona del enforcement, entre el punto de aplicación y el punto de decisión, sin cruzar un límite de confianza. El cambio del contenido de la política se analiza en F07 y la ausencia de respuesta en F01 (V11). Riesgo residual: quien comprometa el host del enforcement puede alterar la política en memoria; su endurecimiento está fuera del alcance."
     },
     {
       "id": "F02",
@@ -120,9 +208,9 @@
       "etiqueta": "conexión permitida",
       "vista": "flu",
       "interfaz": "Conexión permitida con telemetría",
-      "campos": "policy_id, src, dst, port, decision",
+      "campos": "policy_id, src, dst, port, decision, mode",
       "clasificacion": "🔒 interno",
-      "validacion": "El backend autentica al servicio y autoriza la operación.",
+      "validacion": "El backend autentica al servicio y autoriza la operación; en la fase de observación la conexión pasa y queda registrada.",
       "stride": [
         {
           "categoria": "D",
@@ -134,13 +222,22 @@
           "caso": "V03"
         },
         {
+          "categoria": "D",
+          "amenaza": "Se pasa a imponer con una observación demasiado corta",
+          "mitigacion": "Observación mínima antes de imponer",
+          "parametros": [
+            "Observación mínima antes de imponer"
+          ],
+          "caso": "V15"
+        },
+        {
           "categoria": "E",
           "amenaza": "Permitir red no concede acceso a datos pero se asume que sí",
           "mitigacion": "El backend autoriza por su cuenta",
           "parametros": [
-            "Política por identidad"
+            "Autorización propia del backend"
           ],
-          "caso": "V02"
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -158,12 +255,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela qué política negó la conexión",
+          "mitigacion": "Respuesta mínima; el detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -174,29 +271,85 @@
       "a": "L",
       "etiqueta": "decisión y correlación",
       "vista": "flu",
-      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, política, modo",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué se bloqueó y qué solo se observó",
+          "mitigacion": "Evento correlacionado por decisión con ocho campos y el modo",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de enforcement"
           ],
-          "caso": "V04"
+          "caso": "V13"
         },
         {
           "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "amenaza": "El registro guarda credenciales, tokens o contenido de la sesión",
+          "mitigacion": "Excluir credenciales, tokens y contenido de la sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "ADMN",
+      "a": "POL",
+      "etiqueta": "cambio de la política",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Consola de administración de la política",
+      "campos": "autor, aprobación, regla, motivo",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio exige aprobación registrada; una regla con origen o destino «cualquiera» se rechaza.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien agrega o amplía una regla sin aprobación",
+          "mitigacion": "Cambio con aprobación y rastro",
+          "parametros": [
+            "Cambio de política con aprobación y rastro"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un cambio de política no deja constancia de quién lo hizo",
+          "mitigacion": "Evento con la referencia del autor y la política",
+          "parametros": [
+            "Campos del evento de enforcement"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "AUT",
+      "etiqueta": "estado de revocación y raíces",
+      "vista": "ide",
+      "tipo": "identidad",
+      "interfaz": "Consulta a la autoridad de identidad",
+      "campos": "identidad, estado, raíces del dominio",
+      "clasificacion": "🔒 interno",
+      "validacion": "El punto de aplicación consulta qué identidades se revocaron y qué raíces son de confianza.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una carga comprometida sigue hablando con su certificado hasta que vence",
+          "mitigacion": "Revocación inmediata de la identidad",
+          "parametros": [
+            "Revocación inmediata de la identidad"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -217,6 +370,11 @@
       "id": "flu",
       "titulo": "3. Solo pasa lo permitido",
       "texto": "El tráfico permitido llega al backend; lo demás se descarta y se registra."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. La política cambia con control",
+      "texto": "Un cambio de política necesita aprobación y deja un evento; no se pasa a imponer sin observar."
     }
   ]
 }

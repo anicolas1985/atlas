@@ -20,6 +20,76 @@
         {
           "nombre": "Despliegue de observar a imponer",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Sentido de la regla",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Entorno en la política",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Fallo cerrado del punto de decisión",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Cambio de política con aprobación y rastro",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Observación mínima antes de imponer",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Identidad del workload",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Validación del certificado de identidad",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Vigencia del certificado de identidad",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Renovación antes del vencimiento",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Revocación inmediata de la identidad",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Identidad exclusiva por carga",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Workload backend",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autorización propia del backend",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -35,6 +105,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de enforcement",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -47,21 +121,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7(5): denegar el tráfico de comunicaciones por defecto y permitirlo por excepción. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-4: Information Flow Enforcement",
+          "clausula": "AC-4: aplicar las autorizaciones aprobadas para controlar el flujo de información dentro del sistema y entre sistemas conectados. Cobertura parcial: no dice que se deniegue por defecto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "una empresa puede colocar recursos individuales o grupos de recursos relacionados en un segmento de red propio, protegido por un componente de puerta de enlace que actúa como punto de aplicación de la política, o aplicar la microsegmentación en el propio equipo con agentes o firewalls (sección 3.1.2) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "se bloquea toda comunicación este-oeste salvo la explícitamente permitida",
-      "riesgo_laxo": "Movimiento lateral sin restricciones.",
-      "riesgo_estricto": "Una denegación total sin inventario de flujos rompe servicios."
+      "recomendado": "toda conexión entre cargas que no coincide con una regla explícita se deniega",
+      "riesgo_laxo": "Una carga comprometida alcanza sistemas sin relación con ella (movimiento lateral).",
+      "riesgo_estricto": "Los flujos legítimos no declarados fallan al imponer; por eso se observan antes (V03)."
     },
     {
       "nombre": "Política por identidad",
@@ -69,17 +148,22 @@
       "componente": "Enforcement distribuido",
       "fundamento": [
         {
+          "marco": "NIST SP 800-207",
+          "clausula": "el acceso a los recursos lo determina una política dinámica que incluye el estado observable de la identidad del cliente, la aplicación o el servicio y el activo que solicita (sección 2.1, principio 4); la empresa debe distinguir los activos por credenciales emitidas por ella y no por información que no puede autenticarse, como las direcciones MAC, que pueden suplantarse (sección 3.4.1, requisito 2) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7(5): Deny by Default — Allow by Exception",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios que defina la organización antes de establecer comunicaciones con dispositivos, usuarios u otros servicios o aplicaciones. Cobertura parcial: no dice cómo se obtiene la identidad. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "las reglas se expresan por identidad de carga de trabajo, no por dirección ni etiqueta declarada",
-      "riesgo_laxo": "Un atacante usa una dirección o etiqueta permitidas.",
-      "riesgo_estricto": "Gestionar identidades requiere una infraestructura de identidad de workload."
+      "recomendado": "la política se evalúa sobre la identidad verificada del workload; una etiqueta, una dirección o un nombre declarados por la carga no cuentan",
+      "riesgo_laxo": "Una carga se hace pasar por otra cambiando una etiqueta o usando una dirección.",
+      "riesgo_estricto": "Las cargas sin identidad emitida no pueden hablar con nadie hasta obtenerla."
     },
     {
       "nombre": "Despliegue de observar a imponer",
@@ -88,34 +172,303 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "CM-3: revisar los cambios de configuración propuestos y aprobarlos o rechazarlos con consideración explícita del impacto en la seguridad y la privacidad. Cobertura parcial: no menciona la observación previa. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "los administradores pueden querer operar al principio en un modo de observación y monitoreo, porque pocos conjuntos de políticas están completos en su primera iteración; el flujo puede operarse un tiempo en modo solo de informes, en el que se concede el acceso a la mayoría de las solicitudes y se comparan los registros con la política inicial (sección 7.3.6) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "primero se observa el tráfico sin bloquear; se corrige la política y luego se impone por grupos",
-      "riesgo_laxo": "Imponer sin observar causa caídas que obligan a desactivar el control.",
-      "riesgo_estricto": "Observar demasiado tiempo retrasa la protección real."
+      "recomendado": "en la fase de observación no se bloquea y cada conexión que se denegaría se registra; en la fase de imposición se bloquea",
+      "riesgo_laxo": "Imponer la política de golpe corta servicios que nadie había declarado.",
+      "riesgo_estricto": "Observar demasiado tiempo deja la red abierta; el plazo mínimo y el máximo se fijan por servicio."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de la sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros deben establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de la sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Validación del certificado de identidad",
+      "valor": "cadena del dominio de confianza y hoja válida",
+      "componente": "Identidad del workload",
+      "fundamento": [
+        {
+          "marco": "SPIFFE X509-SVID",
+          "clausula": "la validación sigue la validación estándar de la ruta de RFC 5280; el validador DEBE comprobar que el campo cA de las restricciones básicas es falso y que keyCertSign y cRLSign no están activos, que el esquema del identificador es spiffe y que tiene una ruta no raíz; los certificados con más de un URI SAN DEBEN rechazarse (secciones 5.1 y 5.2) (contrastada con el texto de la especificación en su repositorio público, leído el 2026-12-23 en raw.githubusercontent.com; el prefijo github.com/spiffe/spiffe está registrado en sources.json)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: gestionar los autenticadores del sistema, entre otras cosas verificando la identidad de quien los recibe y asegurando que tengan fuerza suficiente para el uso previsto. Cobertura parcial: no trata de la validación de la ruta. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el punto de aplicación acepta un certificado solo si su cadena llega a la raíz del dominio de confianza, está vigente, es un certificado hoja y tiene exactamente una identidad",
+      "riesgo_laxo": "Se acepta un certificado de otro dominio, de una CA intermedia o con varias identidades.",
+      "riesgo_estricto": "Cada cambio de raíz exige distribuir el nuevo conjunto de raíces a todos los puntos de aplicación."
+    },
+    {
+      "nombre": "Vigencia del certificado de identidad",
+      "valor": "60 minutos",
+      "componente": "Identidad del workload",
+      "fundamento": [
+        {
+          "marco": "SPIFFE-ID",
+          "clausula": "los SVID son válidos por un tiempo limitado, principalmente para reducir la probabilidad de que una clave se comprometa y el daño asociado (sección 4.1.1) Cobertura parcial: no fija una duración; los 60 minutos son un valor de laboratorio. (contrastada con el texto de la especificación en su repositorio público, leído el 2026-12-23 en raw.githubusercontent.com; el prefijo github.com/spiffe/spiffe está registrado en sources.json)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: cambiar o renovar los autenticadores con la periodicidad que defina la organización o cuando ocurran los eventos que defina. Cobertura parcial: no fija la periodicidad. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el certificado de una carga dura 60 minutos; la autoridad de identidad recorta cualquier vigencia pedida mayor",
+      "riesgo_laxo": "Un certificado robado sirve para suplantar a la carga durante días.",
+      "riesgo_estricto": "Vigencias muy cortas aumentan la carga de la autoridad de identidad y los fallos por relojes desajustados."
+    },
+    {
+      "nombre": "Renovación antes del vencimiento",
+      "valor": "a la mitad de la vigencia",
+      "componente": "Identidad del workload",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: cambiar o renovar los autenticadores con la periodicidad que defina la organización. Cobertura parcial: no dice cuándo renovar dentro de la vigencia; la mitad es un valor de laboratorio. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "la carga renueva su certificado cuando pasó la mitad de su vigencia, con margen para reintentar antes de vencer",
+      "riesgo_laxo": "El certificado vence antes de renovarse y la carga queda sin comunicación.",
+      "riesgo_estricto": "Renovar muy pronto multiplica las emisiones."
+    },
+    {
+      "nombre": "Revocación inmediata de la identidad",
+      "valor": "inmediata",
+      "componente": "Identidad del workload",
+      "fundamento": [
+        {
+          "marco": "SPIFFE-ID",
+          "clausula": "cambiar o revocar una afirmación de un SVID en un sistema vivo es lento, porque primero deben vencer todos los SVID con la afirmación anterior (sección 4.1.1) Cobertura parcial: no define un mecanismo de revocación. (contrastada con el texto de la especificación en su repositorio público, leído el 2026-12-23 en raw.githubusercontent.com; el prefijo github.com/spiffe/spiffe está registrado en sources.json)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-5: establecer e implementar procedimientos administrativos para los autenticadores perdidos, comprometidos o dañados y para revocar los autenticadores. Cobertura parcial: es general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "la autenticación y la autorización de los recursos son dinámicas y se aplican estrictamente antes de permitir el acceso, en un ciclo constante de reevaluar la confianza en la comunicación en curso (sección 2.1, principio 6) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "una identidad revocada se rechaza en el siguiente intento de conexión, sin esperar a que venza su certificado",
+      "riesgo_laxo": "Una carga comprometida sigue hablando hasta que vence su certificado.",
+      "riesgo_estricto": "Una lista de revocación inalcanzable corta conexiones legítimas o, si se ignora, deja pasar las revocadas."
+    },
+    {
+      "nombre": "Sentido de la regla",
+      "valor": "un solo sentido",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: aplicar las autorizaciones aprobadas para controlar el flujo de información entre sistemas conectados. Cobertura parcial: no habla del sentido de la conexión. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la regla permite que el frontend inicie conexiones hacia el backend; el backend no puede iniciar conexiones hacia el frontend",
+      "riesgo_laxo": "Un backend comprometido llega al frontend y a lo que éste alcanza.",
+      "riesgo_estricto": "Los llamados de retorno (callbacks) del backend necesitan su propia regla."
+    },
+    {
+      "nombre": "Entorno en la política",
+      "valor": "mismo entorno",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(21): emplear mecanismos de protección de frontera para aislar los componentes del sistema que defina la organización. Cobertura parcial: no menciona entornos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "una carga solo se comunica con cargas de su mismo entorno (producción con producción, desarrollo con desarrollo)",
+      "riesgo_laxo": "Una carga de desarrollo, menos protegida, alcanza datos de producción.",
+      "riesgo_estricto": "Los flujos entre entornos (despliegue, pruebas) necesitan una excepción explícita."
+    },
+    {
+      "nombre": "Fallo cerrado del punto de decisión",
+      "valor": "denegar",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-24: fallar a un estado conocido ante los fallos que defina la organización en los componentes indicados. Cobertura parcial: no dice que el estado conocido deba ser cerrado. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "si el punto de aplicación no puede consultar la política, la conexión se deniega",
+      "riesgo_laxo": "Una caída del servicio de política deja pasar todo el tráfico.",
+      "riesgo_estricto": "La caída del servicio de política corta las conexiones nuevas; se compensa con una copia local de la política y con redundancia."
+    },
+    {
+      "nombre": "Cambio de política con aprobación y rastro",
+      "valor": "aprobado y registrado",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios de configuración propuestos y aprobarlos o rechazarlos con consideración explícita del impacto en la seguridad y la privacidad, y conservar los registros de los cambios. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "ningún cambio de la política se aplica sin una aprobación registrada con su autor; una regla con origen o destino «cualquiera» se rechaza",
+      "riesgo_laxo": "Alguien agrega una regla amplia sin aprobación y nadie lo advierte.",
+      "riesgo_estricto": "El proceso de aprobación retrasa los cambios urgentes; se define una vía de emergencia con revisión posterior."
+    },
+    {
+      "nombre": "Campos del evento de enforcement",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben establecer el tipo de evento, cuándo y dónde ocurrió, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: los ocho campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que el sistema puede auditar. Cobertura parcial: no fija campos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "cada decisión y cada cambio de política deja un evento con marca de tiempo, correlation_id, referencia del sujeto, decisión, motivo, versión de política, política aplicada y modo (observación o imposición)",
+      "riesgo_laxo": "No se puede distinguir lo que se bloqueó de lo que solo se observó, ni quién cambió la política.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el cuidado con los datos personales."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "sin detalle",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir el fallo sin revelar información que se pueda explotar. Cobertura parcial: no habla de microsegmentación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el origen recibe solo el código, el correlation_id y la decisión; la política que negó queda en el registro",
+      "riesgo_laxo": "La respuesta enseña qué identidades y reglas existen y ayuda a mapear la red.",
+      "riesgo_estricto": "Quien depura necesita el registro para conocer la política."
+    },
+    {
+      "nombre": "Observación mínima antes de imponer",
+      "valor": "14 días",
+      "componente": "Enforcement distribuido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "el flujo de trabajo puede operarse en modo solo de informes durante un tiempo para asegurarse de que las políticas son efectivas y viables, y para conocer la línea base de solicitudes de acceso, comportamiento y patrones de comunicación (sección 7.3.6) Cobertura parcial: no fija una duración; los 14 días son un valor de laboratorio. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "el paso a imposición exige al menos 14 días de observación; con menos se rechaza",
+      "riesgo_laxo": "Se impone una política con una observación demasiado corta y se cortan flujos que ocurren una vez al mes.",
+      "riesgo_estricto": "Una observación larga mantiene la red abierta más tiempo."
+    },
+    {
+      "nombre": "Identidad exclusiva por carga",
+      "valor": "requerida",
+      "componente": "Identidad del workload",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-4: gestionar los identificadores del sistema, entre otras cosas asignando el identificador a la persona, el grupo, el rol, el servicio o el dispositivo previsto. Cobertura parcial: no dice que dos cargas no puedan compartir un identificador. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "cada carga recibe su propia identidad; la autoridad no emite la misma identidad a dos cargas",
+      "riesgo_laxo": "Dos cargas con la misma identidad se confunden y el compromiso de una afecta a la otra.",
+      "riesgo_estricto": "Las cargas con muchas réplicas necesitan una identidad por servicio, no por réplica; se decide el nivel."
+    },
+    {
+      "nombre": "Autorización propia del backend",
+      "valor": "requerida",
+      "componente": "Workload backend",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "el acceso a los recursos individuales se concede por sesión y la autenticación y autorización de un recurso no conceden acceso automático a otro (sección 2.1, principio 3) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: es general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "el backend autoriza cada operación por su cuenta; que la política de red permita la conexión no concede acceso a los datos",
+      "riesgo_laxo": "Se asume que quien llega al backend puede usar todas sus operaciones.",
+      "riesgo_estricto": "Cada operación necesita su regla de autorización en el backend."
     }
   ]
 }

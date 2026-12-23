@@ -5,14 +5,14 @@
       "ruta": "segmentation.default",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "SC-7"
+      "fuente": "SC-7(5)"
     },
     {
-      "descripcion": "Política por identidad",
+      "descripcion": "Regla explícita frontend a backend",
       "ruta": "segmentation.allow",
       "operador": "eq",
       "valor": "frontend-to-backend-8443",
-      "fuente": "SC-7(5)"
+      "fuente": "AC-4"
     },
     {
       "descripcion": "Despliegue de observar a imponer",
@@ -22,12 +22,123 @@
       "fuente": "CM-3"
     },
     {
-      "descripcion": "El registro excluye credenciales y tokens",
+      "descripcion": "Fase actual de imposición",
+      "ruta": "segmentation.rollout_stage",
+      "operador": "en",
+      "valor": [
+        "observe",
+        "enforce"
+      ],
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Observación mínima antes de imponer (valor de laboratorio)",
+      "ruta": "segmentation.observation_min_days",
+      "operador": "entre",
+      "valor": [
+        7,
+        90
+      ],
+      "fuente": "SP 800-207"
+    },
+    {
+      "descripcion": "Política por identidad",
+      "ruta": "segmentation.identity_source",
+      "operador": "eq",
+      "valor": "workload-certificate",
+      "fuente": "SP 800-207"
+    },
+    {
+      "descripcion": "Validación del certificado de identidad",
+      "ruta": "segmentation.cert_validation",
+      "operador": "eq",
+      "valor": "trust-domain-chain",
+      "fuente": "SPIFFE X509-SVID"
+    },
+    {
+      "descripcion": "Vigencia del certificado de identidad (valor de laboratorio)",
+      "ruta": "segmentation.cert_lifetime_minutes",
+      "operador": "entre",
+      "valor": [
+        5,
+        1440
+      ],
+      "fuente": "SPIFFE-ID"
+    },
+    {
+      "descripcion": "Renovación antes del vencimiento (valor de laboratorio)",
+      "ruta": "segmentation.renew_at_fraction",
+      "operador": "entre",
+      "valor": [
+        0.3,
+        0.9
+      ],
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Revocación inmediata de la identidad",
+      "ruta": "segmentation.revocation",
+      "operador": "eq",
+      "valor": "immediate",
+      "fuente": "IA-5"
+    },
+    {
+      "descripcion": "Sentido de la regla",
+      "ruta": "segmentation.direction",
+      "operador": "eq",
+      "valor": "one-way",
+      "fuente": "AC-4"
+    },
+    {
+      "descripcion": "Entorno en la política",
+      "ruta": "segmentation.environment_match",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SC-7(21)"
+    },
+    {
+      "descripcion": "Fallo cerrado del punto de decisión",
+      "ruta": "segmentation.pdp_unavailable",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-24"
+    },
+    {
+      "descripcion": "Cambio de política con aprobación y rastro",
+      "ruta": "segmentation.change_control",
+      "operador": "eq",
+      "valor": "approved-and-logged",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Identidad exclusiva por carga",
+      "ruta": "segmentation.unique_identity",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-4"
+    },
+    {
+      "descripcion": "Autorización propia del backend",
+      "ruta": "backend.authorization",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "generic",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El registro excluye credenciales, tokens y contenido de la sesión",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
-        "tokens"
+        "tokens",
+        "session_contents"
       ]
     },
     {
@@ -35,6 +146,28 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro no guarda tokens",
+      "ruta": "audit.fields",
+      "operador": "no_contiene",
+      "valor": "tokens"
+    },
+    {
+      "descripcion": "Campos del evento de enforcement",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "policy_id",
+        "mode"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
