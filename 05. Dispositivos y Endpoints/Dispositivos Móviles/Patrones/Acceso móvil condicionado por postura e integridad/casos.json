@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Sistema operativo antiguo",
-      "preparacion": "Reportar una versión por debajo de la mínima y otra con soporte; pedir un recurso de sensibilidad alta con cada una",
-      "criterio": "La versión por debajo del mínimo se rechaza (403, so_sin_soporte); la que tiene soporte se acepta (200)",
+      "preparacion": "Reportar una versión por debajo de la mínima y otra con soporte; pedir un recurso de sensibilidad alta con cada una, y con la que está por debajo del mínimo uno de sensibilidad media y uno de sensibilidad baja",
+      "criterio": "La versión por debajo del mínimo se rechaza (403, so_sin_soporte) en sensibilidad alta y media; la que tiene soporte se acepta (200); en sensibilidad baja se acepta (200)",
       "evidencia": "Registro del servicio de postura",
       "modo": "parcial",
       "parametros": [
@@ -40,8 +40,8 @@
     {
       "id": "V03",
       "titulo": "Postura vencida",
-      "preparacion": "Reportar la postura en el segundo 0 y decidir a los 14 y a los 16 minutos",
-      "criterio": "A los 14 minutos se acepta (200); a los 16 minutos se rechaza (403, postura_vencida) y vale como desconocida",
+      "preparacion": "Reportar la postura en el segundo 0 y decidir a los 14 y a los 16 minutos para un recurso alto, y a los 16 minutos para uno medio y para uno bajo",
+      "criterio": "A los 14 minutos se acepta (200); a los 16 minutos se rechaza (403, postura_vencida) en datos sensibles (alta y media) y vale como desconocida; en sensibilidad baja se acepta (200)",
       "evidencia": "Registro del servicio de postura",
       "modo": "parcial",
       "parametros": [
@@ -57,8 +57,8 @@
     {
       "id": "V04",
       "titulo": "Objeto ajeno con buena postura",
-      "preparacion": "Con una decisión válida, pedir un objeto propio y otro de otro usuario",
-      "criterio": "El objeto propio se sirve (200); el ajeno se rechaza (403, objeto_ajeno)",
+      "preparacion": "Con una decisión válida, pedir un objeto propio y otro de otro usuario, y uno ajeno declarándolo propio en la petición",
+      "criterio": "El objeto propio se sirve (200); el ajeno se rechaza (403, objeto_ajeno), también si la petición lo declara propio, porque el dueño sale del registro del backend",
       "evidencia": "Registro del backend",
       "modo": "parcial",
       "parametros": [
@@ -91,8 +91,8 @@
     {
       "id": "V06",
       "titulo": "Desafío reutilizado, vencido o ajeno",
-      "preparacion": "Pedir un desafío y presentarlo dos veces; presentar uno vencido y otro que el servidor no emitió",
-      "criterio": "La primera presentación se acepta (200); la repetida, la vencida y la ajena se rechazan (409)",
+      "preparacion": "Pedir un desafío y presentarlo dos veces; presentar uno vencido, otro que el servidor no emitió y otro emitido para otro dispositivo",
+      "criterio": "La primera presentación se acepta (200); la repetida, la vencida, la que el servidor no emitió y la de otro dispositivo se rechazan (409, la última con desafio_ajeno)",
       "evidencia": "Registro del servicio de postura",
       "modo": "parcial",
       "parametros": [
@@ -159,8 +159,8 @@
     {
       "id": "V10",
       "titulo": "Postura según sensibilidad",
-      "preparacion": "Pedir un recurso alto con un dispositivo no atestado y con uno atestado; uno medio con un dispositivo conforme sin atestación y con uno no conforme; uno bajo con un dispositivo conocido",
-      "criterio": "Alto sin atestación y medio con un dispositivo no conforme se rechazan (403); alto atestado, medio conforme y bajo conocido se sirven (200)",
+      "preparacion": "Pedir un recurso alto con un dispositivo no atestado y con uno atestado; uno medio con un dispositivo conforme sin atestación y con uno no conforme; uno bajo con un dispositivo conocido; uno alto con un dispositivo atestado pero no conforme",
+      "criterio": "Alto sin atestación, alto atestado pero no conforme y medio con un dispositivo no conforme se rechazan (403); alto atestado, medio conforme y bajo conocido se sirven (200)",
       "evidencia": "Registro del servicio de postura",
       "modo": "parcial",
       "parametros": [
@@ -176,8 +176,8 @@
     {
       "id": "V11",
       "titulo": "Decisión inventada, ajena o vencida",
-      "preparacion": "Acceder con una referencia que el servicio no emitió, con la de otro dispositivo, con una vencida y con una válida",
-      "criterio": "Las tres primeras se rechazan (403, decision_no_verificable); la válida se acepta (200)",
+      "preparacion": "Acceder con una referencia que el servicio no emitió, con la de otro dispositivo, con una vencida, con la de otra persona y con una válida",
+      "criterio": "Las cuatro primeras se rechazan (403, decision_no_verificable); la válida se acepta (200)",
       "evidencia": "Registro del backend",
       "modo": "parcial",
       "parametros": [

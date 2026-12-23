@@ -73,7 +73,17 @@
       "campos": "nonce, integridad, versión",
       "clasificacion": "🔒 confidencial",
       "validacion": "La aplicación pide la atestación con el desafío que emitió el servidor (F08); lo que se obtiene solo vale cuando el servicio de postura lo verifica (F01).",
-      "sin_stride": "Llamada local de la aplicación a la API de atestación de la plataforma, dentro de la misma zona y sin cruzar una red. El veredicto que sale de aquí no se acepta por sí mismo: el desafío (F08) y la verificación en el servidor (F01) son los flujos que cruzan el límite de confianza y tienen análisis. Riesgo residual: un dispositivo comprometido puede interceptar o falsear la llamada local; por eso solo cuenta la firma que el servidor verifica.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un dispositivo con root intercepta o falsea la llamada local a la API de atestación",
+          "mitigacion": "No aceptar el resultado local: solo cuenta el veredicto con la firma de la plataforma que el servidor verifica, y lo que no la trae se trata como no atestado",
+          "parametros": [
+            "Veredicto de atestación verificado en el servidor"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": true
     },
     {

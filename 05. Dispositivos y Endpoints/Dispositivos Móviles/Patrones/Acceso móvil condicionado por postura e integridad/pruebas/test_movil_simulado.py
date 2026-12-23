@@ -5,13 +5,14 @@ Qué se ejecuta aquí: el criterio de aceptación de V01 a V15 contra un «servi
 dispositivo, MDM, servicio de atestación de una plataforma, proveedor de identidad ni backend reales, y NINGUNA prueba ejecuta una
 acción sobre un dispositivo: los «dispositivos» son diccionarios en memoria y el reloj es un número que pasa cada prueba. El
 simulador es un modelo del patrón, no de un producto:
-  - desafio: emite un nonce de un solo uso con vencimiento;
+  - desafio: emite un nonce de un solo uso, con vencimiento y ligado al dispositivo que lo pidió;
   - reportar: verifica la «firma» de la atestación (el texto valida o invalida; no hay criptografía), consume el desafío y guarda solo
     los campos de postura permitidos;
   - decidir: trata la señal ausente o vencida como riesgo, aplica la versión mínima, la política de root, la sensibilidad del recurso y
     el denegar por defecto, y emite una referencia de decisión con vencimiento;
   - acceder: verifica la referencia (emitida, del mismo sujeto y dispositivo, vigente) y autoriza por objeto; la referencia vale lo que
-    la ventana de reevaluación, y pasada la ventana hace falta una decisión nueva que vuelve a leer la postura;
+    la ventana de reevaluación, y pasada la ventana hace falta una decisión nueva que vuelve a leer la postura; el dueño del objeto
+    sale de un registro del backend (op «objeto») y el sujeto de la decisión, no de lo que dice la petición;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye; el rechazo vuelve al origen según response.detail.
 Todo esto es parte del modelo del patrón, no de un estándar: se comprueba que config.yaml lo active, no que una plataforma real lo tenga.
 Siguen manuales: la lectura real de la versión, el root y la atestación en un dispositivo (V01, V02, V06, V07), la verificación
@@ -61,6 +62,7 @@ class Estado:
         self.desafios = {}   # nonce -> {"exp": segundos, "usado": bool}
         self.posturas = {}   # device_ref -> postura guardada
         self.decisiones = {}  # decision_ref -> datos
+        self.objetos = {}    # id de objeto -> dueño (registro del backend)
 
     # ----- eventos y respuestas -----
     def _evento(self, sujeto, decision, motivo, device=None, nivel="unknown", extra=None):
@@ -94,7 +96,7 @@ class Estado:
     def op_desafio(self, b):
         nonce = f"n-{len(self.desafios) + 1:04d}"
         exp = b.get("t", 0) + self.a["nonce_ttl_seconds"]
-        self.desafios[nonce] = {"exp": exp, "usado": False}
+        self.desafios[nonce] = {"exp": exp, "usado": False, "device": b.get("device_ref")}
         return 200, {"nonce": nonce, "expira_en": exp}
 
     # ----- F01: reporte de postura -----
@@ -107,6 +109,8 @@ class Estado:
                 d = self.desafios.get(att.get("nonce"))
                 if d is None:
                     return self._rechazo(409, dev, "desafio_desconocido", "el servidor no emitió ese desafío", dev, extra=extra)
+                if d["device"] != dev:
+                    return self._rechazo(409, dev, "desafio_ajeno", "el desafío se emitió para otro dispositivo", dev, extra=extra)
                 if d["usado"]:
                     return self._rechazo(409, dev, "desafio_reutilizado", "el desafío ya se usó", dev, extra=extra)
                 if t > d["exp"]:
@@ -135,13 +139,14 @@ class Estado:
                 return 403, "sin_senal", "no hay postura de ese dispositivo", "unknown"
             return None
         nivel = "attested" if post["atestado"] else ("compliant" if post.get("compliance") == "compliant" else "known")
-        if (t - post["observed_at"]) / 60 > self.m["signal_max_age_minutes"]:
+        sensible = sens in ("alta", "media")
+        # la vigencia máxima rige «en datos sensibles» (alta y media); en sensibilidad baja alcanza un dispositivo conocido
+        if sensible and (t - post["observed_at"]) / 60 > self.m["signal_max_age_minutes"]:
             return 403, "postura_vencida", "la postura venció", "unknown"
         if sens is None:
             if self.p["default_decision"] == "deny":
                 return 403, "recurso_sin_clasificar", "el recurso no tiene sensibilidad", nivel
             return None
-        sensible = sens in ("alta", "media")
         if post.get("compliance") == "rooted" and (self.m["root_jailbreak"] == "deny-all" or (self.m["root_jailbreak"] == "deny-sensitive" and sensible)):
             return 403, "root", "el dispositivo tiene root o jailbreak", nivel
         if sensible and (post.get("os_version") or 0) < self.m["min_os_major"]:
@@ -178,9 +183,13 @@ class Estado:
                 return self._rechazo(403, sujeto, "decision_no_verificable", "la decisión no se puede verificar", dev, extra=extra)
         elif b.get("posture_decision") != "allow":
             return self._rechazo(403, sujeto, "sin_decision", "falta la decisión", dev, extra=extra)
-        if self.cfg["backend"]["object_authorization"] == "required" and obj.get("owner") != sujeto:
+        if self.cfg["backend"]["object_authorization"] == "required" and self.objetos.get(obj.get("id")) != sujeto:
             return self._rechazo(403, sujeto, "objeto_ajeno", "el objeto pertenece a otra persona", dev, extra=extra)
         return self._admitido(sujeto, "acceso_concedido", dev, extra=extra)
+
+    def op_objeto(self, b):
+        self.objetos[b["id"]] = b["owner"]
+        return 200, {"ok": True}
 
     def op_eventos(self, b):
         return 200, {"eventos": self.eventos}
@@ -230,7 +239,7 @@ def reportar_ok(s, dev, os_major=15, compliance="compliant", t=0, atestado=False
     """Reporte conforme; con atestado=True pide un desafío y presenta una firma válida."""
     att = None
     if atestado:
-        nonce = s.llamar("desafio", t=t)[1]["nonce"]
+        nonce = s.llamar("desafio", t=t, device_ref=dev)[1]["nonce"]
         att = {"nonce": nonce, "firma": "valida", "veredicto": "ok"}
     return s.llamar("reportar", device_ref=dev, os_major=os_major, compliance=compliance, t=t, atestacion=att, **kw)
 
@@ -244,7 +253,10 @@ def crit_v01(cfg):
         viejo = cod(s, "decidir", subject="ana", device_ref="d-viejo", sensibilidad="alta", t=60)
         nuevo = cod(s, "decidir", subject="ana", device_ref="d-nuevo", sensibilidad="alta", t=60)
         motivo = s.llamar("decidir", subject="ana", device_ref="d-viejo", sensibilidad="alta", t=60)[1]["reason_code"]
-        return (viejo, nuevo, motivo) == (403, 200, "so_sin_soporte")
+        # la versión mínima rige también en sensibilidad media; en baja no
+        medio = cod(s, "decidir", subject="ana", device_ref="d-viejo", sensibilidad="media", t=60)
+        bajo = cod(s, "decidir", subject="ana", device_ref="d-viejo", sensibilidad="baja", t=60)
+        return (viejo, nuevo, motivo, medio, bajo) == (403, 200, "so_sin_soporte", 403, 200)
     finally:
         s.cerrar()
 
@@ -266,7 +278,10 @@ def crit_v03(cfg):
         reportar_ok(s, "d-1", atestado=True, t=0)
         dentro = cod(s, "decidir", subject="ana", device_ref="d-1", sensibilidad="alta", t=14 * 60)
         fuera = s.llamar("decidir", subject="ana", device_ref="d-1", sensibilidad="alta", t=16 * 60)
-        return dentro == 200 and fuera[0] == 403 and fuera[1]["reason_code"] == "postura_vencida" and cfg["mobile"]["signal_max_age_minutes"] <= MAX_EDAD_MIN
+        # la vigencia rige en datos sensibles (alta y media); en sensibilidad baja alcanza un dispositivo conocido
+        media = cod(s, "decidir", subject="ana", device_ref="d-1", sensibilidad="media", t=16 * 60)
+        baja = cod(s, "decidir", subject="ana", device_ref="d-1", sensibilidad="baja", t=16 * 60)
+        return dentro == 200 and media == 403 and baja == 200 and fuera[0] == 403 and fuera[1]["reason_code"] == "postura_vencida" and cfg["mobile"]["signal_max_age_minutes"] <= MAX_EDAD_MIN
     finally:
         s.cerrar()
 
@@ -275,10 +290,15 @@ def crit_v04(cfg):
     s = Sim(cfg)
     try:
         reportar_ok(s, "d-1", atestado=True)
+        s.llamar("objeto", id="o-1", owner="ana")
+        s.llamar("objeto", id="o-2", owner="luis")
         ref = s.llamar("decidir", subject="ana", device_ref="d-1", sensibilidad="alta", t=60)[1]["decision_ref"]
-        propio = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-1", "owner": "ana", "sensibilidad": "alta"}, t=61)
-        ajeno = s.llamar("acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-2", "owner": "luis", "sensibilidad": "alta"}, t=62)
-        return propio == 200 and ajeno[0] == 403 and ajeno[1]["reason_code"] == "objeto_ajeno"
+        propio = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-1", "sensibilidad": "alta"}, t=61)
+        ajeno = s.llamar("acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-2", "sensibilidad": "alta"}, t=62)
+        # el dueño lo fija el registro del backend: declararlo en la petición no sirve
+        mentira = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-2", "owner": "ana"}, t=62)
+        sin_registro = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto={"id": "o-9", "owner": "ana"}, t=62)
+        return propio == 200 and ajeno[0] == 403 and ajeno[1]["reason_code"] == "objeto_ajeno" and mentira == 403 and sin_registro == 403
     finally:
         s.cerrar()
 
@@ -299,14 +319,19 @@ def crit_v05(cfg):
 def crit_v06(cfg):
     s = Sim(cfg)
     try:
-        nonce = s.llamar("desafio", t=0)[1]["nonce"]
+        nonce = s.llamar("desafio", t=0, device_ref="d-1")[1]["nonce"]
         att = {"nonce": nonce, "firma": "valida", "veredicto": "ok"}
         primera = cod(s, "reportar", device_ref="d-1", os_major=15, atestacion=att, t=10)
         repetida = cod(s, "reportar", device_ref="d-1", os_major=15, atestacion=att, t=11)
-        vencido = s.llamar("desafio", t=0)[1]["nonce"]
+        vencido = s.llamar("desafio", t=0, device_ref="d-2")[1]["nonce"]
         tarde = cod(s, "reportar", device_ref="d-2", os_major=15, atestacion={"nonce": vencido, "firma": "valida", "veredicto": "ok"}, t=cfg["attestation"]["nonce_ttl_seconds"] + 1)
         ajeno = cod(s, "reportar", device_ref="d-3", os_major=15, atestacion={"nonce": "n-inventado", "firma": "valida", "veredicto": "ok"}, t=5)
-        return (primera, repetida, tarde, ajeno) == (200, 409, 409, 409) and cfg["attestation"]["nonce_ttl_seconds"] <= MAX_NONCE_S
+        # un desafío emitido para otro dispositivo no sirve, aunque esté vigente y sin usar
+        de_otro = s.llamar("desafio", t=0, device_ref="d-4")[1]["nonce"]
+        robado = s.llamar("reportar", device_ref="d-5", os_major=15, atestacion={"nonce": de_otro, "firma": "valida", "veredicto": "ok"}, t=5)
+        propio = cod(s, "reportar", device_ref="d-4", os_major=15, atestacion={"nonce": de_otro, "firma": "valida", "veredicto": "ok"}, t=6)
+        return ((primera, repetida, tarde, ajeno) == (200, 409, 409, 409) and robado[0] == 409 and robado[1]["reason_code"] == "desafio_ajeno"
+                and propio == 200 and cfg["attestation"]["nonce_ttl_seconds"] <= MAX_NONCE_S)
     finally:
         s.cerrar()
 
@@ -314,7 +339,7 @@ def crit_v06(cfg):
 def crit_v07(cfg):
     s = Sim(cfg)
     try:
-        n1, n2 = s.llamar("desafio", t=0)[1]["nonce"], s.llamar("desafio", t=0)[1]["nonce"]
+        n1, n2 = s.llamar("desafio", t=0, device_ref="d-1")[1]["nonce"], s.llamar("desafio", t=0, device_ref="d-3")[1]["nonce"]
         falsa = cod(s, "reportar", device_ref="d-1", os_major=15, atestacion={"nonce": n1, "firma": "invalida", "veredicto": "ok"}, t=5)
         sin = s.llamar("reportar", device_ref="d-2", os_major=15, t=5)
         buena = s.llamar("reportar", device_ref="d-3", os_major=15, atestacion={"nonce": n2, "firma": "valida", "veredicto": "ok"}, t=5)
@@ -349,12 +374,14 @@ def crit_v10(cfg):
         reportar_ok(s, "d-atestado", atestado=True)
         reportar_ok(s, "d-conforme")
         reportar_ok(s, "d-conocido", compliance="noncompliant")
+        reportar_ok(s, "d-atest-nc", compliance="noncompliant", atestado=True)  # atestado pero no conforme
+        alto_nc = s.llamar("decidir", subject="ana", device_ref="d-atest-nc", sensibilidad="alta", t=60)
         alto_sin = s.llamar("decidir", subject="ana", device_ref="d-conforme", sensibilidad="alta", t=60)
         alto_ok = cod(s, "decidir", subject="ana", device_ref="d-atestado", sensibilidad="alta", t=60)
         medio = cod(s, "decidir", subject="ana", device_ref="d-conforme", sensibilidad="media", t=60)
         bajo = cod(s, "decidir", subject="ana", device_ref="d-conocido", sensibilidad="baja", t=60)
         medio_no = cod(s, "decidir", subject="ana", device_ref="d-conocido", sensibilidad="media", t=60)
-        return alto_sin[0] == 403 and alto_sin[1]["reason_code"] == "sin_atestacion" and (alto_ok, medio, bajo, medio_no) == (200, 200, 200, 403)
+        return (alto_nc[0] == 403 and alto_sin[0] == 403 and alto_sin[1]["reason_code"] == "sin_atestacion" and (alto_ok, medio, bajo, medio_no) == (200, 200, 200, 403))
     finally:
         s.cerrar()
 
@@ -365,12 +392,16 @@ def crit_v11(cfg):
         reportar_ok(s, "d-1", atestado=True)
         reportar_ok(s, "d-2", atestado=True)
         ref = s.llamar("decidir", subject="ana", device_ref="d-1", sensibilidad="alta", t=60)[1]["decision_ref"]
-        obj = {"id": "o-1", "owner": "ana", "sensibilidad": "alta"}
+        s.llamar("objeto", id="o-1", owner="ana")
+        s.llamar("objeto", id="o-1b", owner="luis")
+        obj = {"id": "o-1", "sensibilidad": "alta"}
         inventada = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref="dr-9999", posture_decision="allow", objeto=obj, t=61)
         de_otro = cod(s, "acceder", subject="ana", device_ref="d-2", decision_ref=ref, posture_decision="allow", objeto=obj, t=61)
         vencida = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, posture_decision="allow", objeto=obj, t=60 + 16 * 60)
         valida = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, posture_decision="allow", objeto=obj, t=62)
-        return (inventada, de_otro, vencida, valida) == (403, 403, 403, 200)
+        # la decisión es del sujeto que la pidió: otra persona (dueña del objeto) con el mismo dispositivo no la usa
+        de_otro_sujeto = cod(s, "acceder", subject="luis", device_ref="d-1", decision_ref=ref, posture_decision="allow", objeto={"id": "o-1b"}, t=62)
+        return (inventada, de_otro, vencida, valida, de_otro_sujeto) == (403, 403, 403, 200, 403)
     finally:
         s.cerrar()
 
@@ -380,7 +411,8 @@ def crit_v12(cfg):
     try:
         reportar_ok(s, "d-1", atestado=True, t=0)
         ref = s.llamar("decidir", subject="ana", device_ref="d-1", sensibilidad="alta", t=10)[1]["decision_ref"]
-        obj = {"id": "o-1", "owner": "ana", "sensibilidad": "alta"}
+        s.llamar("objeto", id="o-1", owner="ana")
+        obj = {"id": "o-1", "sensibilidad": "alta"}
         s.llamar("reportar", device_ref="d-1", os_major=15, compliance="rooted", t=300)  # el dispositivo se comprometió
         dentro = cod(s, "acceder", subject="ana", device_ref="d-1", decision_ref=ref, objeto=obj, t=20)  # riesgo residual: dentro de la ventana
         t_pasada = 10 + CFG["mobile"]["session_reevaluation_minutes"] * 60 + 1  # justo pasada la ventana del laboratorio
