@@ -12,6 +12,17 @@
       ]
     },
     {
+      "id": "AUT",
+      "nombre": "Emisión de tokens",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "AS",
+          "nombre": "🔑 Servidor de autorización<br/>emite tokens por recurso"
+        }
+      ]
+    },
+    {
       "id": "SRV",
       "nombre": "Servidor MCP",
       "tipo": "borde",
@@ -29,6 +40,11 @@
           "id": "VAL",
           "nombre": "📐 Validación de argumentos",
           "forma": "decision"
+        },
+        {
+          "id": "LIS",
+          "nombre": "📋 Lista de rutas permitidas",
+          "forma": "doc"
         }
       ]
     },
@@ -42,11 +58,6 @@
           "nombre": "📁 Repositorio permitido<br/>contenido no confiable"
         },
         {
-          "id": "LIS",
-          "nombre": "📋 Lista de rutas permitidas",
-          "forma": "doc"
-        },
-        {
           "id": "L",
           "nombre": "📈 Registro protegido",
           "forma": "datos"
@@ -56,6 +67,29 @@
   ],
   "flujos": [
     {
+      "id": "F08",
+      "de": "A",
+      "a": "AS",
+      "etiqueta": "pedir token para este servidor",
+      "vista": "tok",
+      "interfaz": "Solicitud de token OAuth con el parámetro resource (RFC 8707)",
+      "campos": "client_id, resource (URI de este servidor), scope",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El servidor de autorización restringe la audiencia del token al recurso pedido; el cliente no presenta ese token a otro servidor.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un token pedido sin indicar el recurso sirve en otros servidores y permite reutilizarlo fuera de este",
+          "mitigacion": "El cliente pide el token con el recurso de este servidor y el servidor de autorización lo restringe a esa audiencia",
+          "parametros": [
+            "Audiencia del token"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": true
+    },
+    {
       "id": "F05",
       "de": "A",
       "a": "CAT",
@@ -63,9 +97,20 @@
       "vista": "des",
       "interfaz": "Descubrimiento",
       "campos": "nombre, esquema",
-      "validacion": "Solo herramientas de lectura",
+      "validacion": "Solo herramientas de lectura; si la definición de una herramienta cambia, el cliente exige reaprobación antes de usarla.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La descripción o el esquema de una herramienta cambia después de la aprobación y el modelo recibe instrucciones nuevas (herramienta envenenada)",
+          "mitigacion": "Reaprobar antes de usar una herramienta cuya definición cambió",
+          "parametros": [
+            "Cambio de definición de herramientas"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -88,6 +133,15 @@
           "caso": "V04"
         },
         {
+          "categoria": "S",
+          "amenaza": "Se presenta al servidor un token emitido para otro recurso y el servidor lo acepta",
+          "mitigacion": "El servidor acepta solo tokens emitidos para él (audiencia) y responde 401 al resto",
+          "parametros": [
+            "Audiencia del token"
+          ],
+          "caso": "V11"
+        },
+        {
           "categoria": "T",
           "amenaza": "resource_id manipulado para salir de la carpeta (../)",
           "mitigacion": "Validar el recurso contra la carpeta aprobada y rechazar recorridos",
@@ -97,6 +151,15 @@
           "caso": "V02"
         },
         {
+          "categoria": "T",
+          "amenaza": "Argumentos con tipos, longitudes o campos no previstos por el esquema de la herramienta",
+          "mitigacion": "Validar los argumentos contra el esquema de la herramienta y rechazar lo que no lo cumpla",
+          "parametros": [
+            "Validación de argumentos"
+          ],
+          "caso": "V12"
+        },
+        {
           "categoria": "E",
           "amenaza": "Llamada a una herramienta de escritura o de ejecución",
           "mitigacion": "Solo herramientas de solo lectura expuestas",
@@ -104,6 +167,15 @@
             "Alcance de las herramientas"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un cliente manipulado repite llamadas hasta vaciar el repositorio o agotar el servidor",
+          "mitigacion": "Cuota de llamadas por cliente",
+          "parametros": [
+            "Cuota por cliente"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": true
@@ -118,7 +190,8 @@
       "campos": "ruta, parámetros",
       "validacion": "Se rechaza una ruta fuera de la lista",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Servidor MCP» y el flujo no cruza un límite de confianza ni lleva secretos: es la validación interna que F01 aplica a los argumentos. Las amenazas sobre los argumentos y el recurso se analizan en F01 (V02 y V12). Riesgo residual: la validación vale lo que vale el esquema de cada herramienta; el patrón no parametriza ese esquema."
     },
     {
       "id": "F07",
@@ -130,7 +203,8 @@
       "campos": "ruta",
       "validacion": "Denegar por defecto",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Servidor MCP» (la lista de rutas es configuración del servidor, no un recurso del usuario) y el flujo es una consulta de solo lectura sin identidad ni secretos. La amenaza sobre el recurso pedido se analiza en F01 (V02). Riesgo residual: quien edite la lista amplía el perímetro; el canal de administración de la lista no se modela ni se parametriza."
     },
     {
       "id": "F02",
@@ -203,8 +277,17 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Lecturas sin atribución",
-          "mitigacion": "client_id y recurso en cada evento",
+          "amenaza": "Lecturas sin atribución: no se puede decir quién leyó qué",
+          "mitigacion": "Cada evento lleva client_id, herramienta, referencia del recurso y decisión",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda el contenido de los documentos o los tokens",
+          "mitigacion": "Excluir el contenido y los tokens del evento",
           "parametros": [
             "Datos excluidos de la telemetría"
           ],
@@ -216,18 +299,23 @@
   ],
   "vistas": [
     {
+      "id": "tok",
+      "titulo": "1. El cliente obtiene un token para este servidor",
+      "texto": "El servidor de autorización emite un token restringido a la audiencia de este servidor."
+    },
+    {
       "id": "des",
-      "titulo": "1. El cliente descubre las herramientas",
+      "titulo": "2. El cliente descubre las herramientas",
       "texto": "El servidor expone solo herramientas de lectura con esquema."
     },
     {
       "id": "inv",
-      "titulo": "2. El cliente invoca una herramienta",
+      "titulo": "3. El cliente invoca una herramienta",
       "texto": "Los argumentos se validan contra el esquema y la lista de rutas permitidas."
     },
     {
       "id": "lec",
-      "titulo": "3. Se lee solo lo permitido",
+      "titulo": "4. Se lee solo lo permitido",
       "texto": "El servidor accede únicamente al repositorio autorizado y devuelve contenido limitado."
     }
   ]

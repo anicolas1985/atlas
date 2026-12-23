@@ -38,13 +38,26 @@
       "descripcion": "Validación de esquema",
       "ruta": "server.schema_validation",
       "operador": "es_verdadero",
-      "fuente": "NIST SI-10"
+      "fuente": "SI-10"
     },
     {
       "descripcion": "No se reenvía el token del cliente",
       "ruta": "server.pass_through_client_token",
       "operador": "eq",
       "valor": false
+    },
+    {
+      "descripcion": "Se valida la audiencia del token",
+      "ruta": "server.validate_token_audience",
+      "operador": "es_verdadero",
+      "fuente": "MCP Autorización, manejo de tokens"
+    },
+    {
+      "descripcion": "La audiencia aceptada es una URI absoluta del servidor",
+      "ruta": "server.accepted_audience",
+      "operador": "empieza_con",
+      "valor": "https://",
+      "fuente": "RFC 8707 sección 2"
     },
     {
       "descripcion": "Identidad delegada propia",
@@ -102,6 +115,21 @@
       "ruta": "telemetry.fields",
       "operador": "no_contiene",
       "valor": "document_content"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "telemetry.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "client_id",
+        "tool",
+        "resource_ref",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ]
     }
   ]
 }
