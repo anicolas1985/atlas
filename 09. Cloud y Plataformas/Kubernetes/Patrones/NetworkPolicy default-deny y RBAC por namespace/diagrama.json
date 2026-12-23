@@ -6,7 +6,7 @@
   "etapas": [
     {
       "nombre": "1 · Partir de «nada habla con nada»",
-      "pregunta": "¿Qué pasa si un pod nuevo intenta conectar a otro?",
+      "pregunta": "¿Qué pasa si un pod nuevo intenta conectar a otro, también en un namespace recién creado?",
       "si_falla": "un pod comprometido llega a todo.",
       "controles": [
         {
@@ -16,12 +16,16 @@
         {
           "nombre": "Denegación por defecto de salida",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Cobertura por namespace",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
       "nombre": "2 · Abrir solo lo necesario",
-      "pregunta": "¿Cada conexión permitida tiene una regla con nombre?",
+      "pregunta": "¿Cada conexión permitida tiene una regla con nombre y el CNI la aplica?",
       "si_falla": "las reglas amplias reabren el acceso.",
       "controles": [
         {
@@ -46,12 +50,16 @@
         {
           "nombre": "Sin administrador de clúster para cargas",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Revisión de enlaces de rol",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
-      "nombre": "4 · Sin comodines ni tokens innecesarios",
-      "pregunta": "¿Los verbos son concretos y los tokens solo existen si hacen falta?",
+      "nombre": "4 · Sin comodines ni permisos de más",
+      "pregunta": "¿Los verbos son concretos, los secretos no se listan y los tokens solo existen si hacen falta?",
       "si_falla": "permisos y tokens de sobra.",
       "controles": [
         {
@@ -61,17 +69,52 @@
         {
           "nombre": "Sin token por defecto",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin list ni watch de secretos",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Sin acceso anónimo ni system:masters",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "nombre": "5 · Auditar la API",
-      "pregunta": "¿Quedan registradas las acciones sin secretos?",
+      "nombre": "5 · Solo la plataforma cambia las reglas",
+      "pregunta": "¿Quién puede cambiar políticas, roles y etiquetas de namespace?",
+      "si_falla": "un equipo debilita la denegación o se concede más permisos.",
+      "controles": [
+        {
+          "nombre": "Cambios solo por administración de plataforma",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Sin escalate, bind ni impersonate",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Etiqueta inmutable del namespace",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Auditar la API y las conexiones",
+      "pregunta": "¿Quedan registradas las acciones y los bloqueos sin secretos?",
       "si_falla": "no se puede reconstruir qué pasó.",
       "controles": [
         {
-          "nombre": "Auditoría de la API sin secretos",
+          "nombre": "Auditoría de la API",
           "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Sin valores de secretos en la auditoría",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Registro de conexiones descartadas",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -89,18 +132,70 @@
           "enlace": "Validacion.md#v02"
         },
         {
+          "nombre": "Namespace nuevo sin política",
+          "enlace": "Validacion.md#v16"
+        },
+        {
           "nombre": "Permisos excesivos de API",
           "enlace": "Validacion.md#v04"
         },
         {
           "nombre": "Token de cuenta de servicio expuesto",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Lectura de todos los secretos con list",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Elevación con escalate, bind o impersonate",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Etiquetas de namespace que abren acceso",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "titulo": "Fundamentos (Kubernetes y NIST contrastados con su texto)",
       "items": [
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6(7)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
         {
           "nombre": "Kubernetes · NetworkPolicy",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
@@ -110,7 +205,15 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "CIS Kubernetes Benchmark",
+          "nombre": "Kubernetes · referencia de RBAC",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Kubernetes · auditoría",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Kubernetes · cuentas de servicio",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -24,6 +24,18 @@
         {
           "nombre": "El CNI aplica la política",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Namespace nuevo sin política",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Etiquetas de namespace",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Registro de conexiones del CNI",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -47,6 +59,26 @@
         {
           "nombre": "Token por defecto",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Quién cambia las políticas y los roles",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Verbos de escalada",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Lectura de secretos",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Grupos privilegiados del sistema",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Revisión de enlaces de rol",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -62,6 +94,10 @@
         {
           "nombre": "Auditoría sin secretos",
           "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Valores de secretos fuera de la auditoría",
+          "enlace": "Validacion.md#v15"
         }
       ]
     }
@@ -74,12 +110,12 @@
       "fundamento": [
         {
           "marco": "Kubernetes · NetworkPolicy",
-          "clausula": "requisito de un CNI que la aplique (versión sin contrastar)",
+          "clausula": "Las políticas de red las implementa el complemento de red; hay que usar una solución de red que soporte NetworkPolicy, y crear el recurso sin un controlador que lo implemente no tiene ningún efecto (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
           "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "comprobar que el CNI instalado aplica NetworkPolicy antes de confiar en ella",
       "riesgo_laxo": "La política se acepta pero no se aplica, con una falsa sensación de seguridad.",
@@ -91,8 +127,18 @@
       "componente": "Plano de red (CNI)",
       "fundamento": [
         {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "Un pod queda aislado para la entrada cuando alguna NetworkPolicy lo selecciona e incluye Ingress; una política con podSelector vacío y sin reglas de entrada aísla todos los pods del namespace. Si no hay políticas en un namespace, se permite todo el tráfico (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7 Boundary Protection (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "SC-7(5): denegar el tráfico de red por defecto y permitirlo por excepción; la guía lo aplica al tráfico de entrada y de salida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces administradas externas y en las internas clave del sistema. Cobertura parcial: no habla de pods ni de namespaces (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -107,9 +153,20 @@
       "nombre": "Denegación por defecto de salida",
       "valor": "activa, con DNS explícito",
       "componente": "Plano de red (CNI)",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "Una política con podSelector vacío y policyTypes Egress sin reglas niega toda la salida del namespace; esa denegación también bloquea el DNS, y quien lo necesite debe agregar otra política que permita la salida al DNS del clúster (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de red por defecto y permitirlo por excepción; la guía lo aplica al tráfico de entrada y de salida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
       "recomendado": "negar la salida por defecto y permitir DNS y los destinos necesarios",
       "riesgo_laxo": "Un pod comprometido envía datos a cualquier destino.",
@@ -119,9 +176,20 @@
       "nombre": "Entre namespaces: denegar",
       "valor": "denegar",
       "componente": "Plano de red (CNI)",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "Para que una conexión entre dos pods sea posible, la salida del pod de origen y la entrada del pod de destino deben permitirla; un namespaceSelector en una regla permite todos los pods de los namespaces que selecciona. Cobertura parcial: la fuente no fija un valor por defecto entre namespaces, que aquí sale de la denegación de entrada del namespace destino (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de red por defecto y permitirlo por excepción (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V01",
       "recomendado": "ninguna conexión entre namespaces sin regla explícita",
       "riesgo_laxo": "Un namespace comprometido alcanza a todos.",
@@ -131,9 +199,20 @@
       "nombre": "Reglas explícitas",
       "valor": "con nombre, origen y puerto",
       "componente": "Plano de red (CNI)",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "Las políticas no entran en conflicto, se suman, y el orden de evaluación no cambia el resultado: una política que permite todo anula la denegación de las demás. Un elemento from con namespaceSelector y podSelector juntos selecciona pods concretos en namespaces concretos; si van como dos elementos, se permite cualquier pod de esos namespaces y además los pods locales con esa etiqueta. Cobertura parcial: el nombre y el dueño de cada regla son criterio del patrón (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): permitir el tráfico por excepción (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "cada regla indica quién habla con quién y por qué puerto, con un dueño",
       "riesgo_laxo": "Reglas amplias reabren el acceso.",
@@ -146,17 +225,27 @@
       "fundamento": [
         {
           "marco": "Kubernetes · buenas prácticas de RBAC",
-          "clausula": "mínimo privilegio (versión sin contrastar)",
+          "clausula": "Asignar los permisos en el nivel de namespace cuando sea posible, usando RoleBinding y no ClusterRoleBinding para dar derechos solo dentro de un namespace (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
           "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
         },
         {
+          "marco": "Kubernetes · referencia de RBAC",
+          "clausula": "Un Role fija permisos dentro de un namespace concreto, un ClusterRole no pertenece a ningún namespace, y los permisos son solo aditivos (no hay reglas de denegación) (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6 Least Privilege (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados que las tareas necesitan, también para los procesos que actúan por los usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "roles y enlaces por namespace; los permisos de clúster, solo para administración de plataforma",
       "riesgo_laxo": "Una cuenta comprometida opera sobre todo el clúster.",
@@ -166,23 +255,45 @@
       "nombre": "Administrador de clúster para cargas",
       "valor": "prohibido",
       "componente": "RBAC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Los administradores no deberían usar cuentas cluster-admin salvo donde haga falta, y a los pods no se les deberían asignar cuentas de servicio con permisos poderosos. Cobertura parcial: la primera frase habla de administradores; la prohibición total para cargas es criterio del patrón (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(5): restringir las cuentas privilegiadas del sistema a las personas o roles que defina la organización. Cobertura parcial: no habla de cargas de trabajo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "ninguna carga de trabajo usa cluster-admin",
       "riesgo_laxo": "Un pod comprometido controla el clúster.",
-      "riesgo_estricto": "Algunos operadores legítimos necesitan permisos amplios; documentarlos como excepción."
+      "riesgo_estricto": "Algunos operadores legítimos necesitan permisos amplios: documentarlos como excepción, sin enlaces de clúster para el resto de las cargas."
     },
     {
       "nombre": "Comodines en RBAC",
       "valor": "prohibidos",
       "componente": "RBAC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Evitar los permisos con comodín cuando se pueda, en especial sobre todos los recursos: dan derechos sobre los tipos de objeto que existen y sobre los que se creen después (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · referencia de RBAC",
+          "clausula": "Un comodín en recursos o verbos puede otorgar acceso excesivo a recursos sensibles: si se agrega un tipo de recurso, un subrecurso o un verbo nuevo, la entrada con comodín lo concede sola. Pide mínimo privilegio con recursos y verbos concretos (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "verbos y recursos concretos; sin «*»",
+      "recomendado": "verbos y recursos concretos; sin «*». La fuente pide evitar el comodín cuando se pueda; el patrón lo prohíbe y admite una excepción documentada",
       "riesgo_laxo": "Se otorgan permisos futuros no previstos.",
       "riesgo_estricto": "Mantener listas explícitas exige revisar al agregar recursos."
     },
@@ -190,9 +301,20 @@
       "nombre": "Token de cuenta de servicio por defecto",
       "valor": "no montado",
       "componente": "RBAC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Evitar el montaje automático por defecto de los tokens de cuenta de servicio con automountServiceAccountToken en false; el valor del pod sobrescribe el de la cuenta de servicio y las cargas que lo necesiten pueden seguir montándolo (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · cuentas de servicio",
+          "clausula": "Un pod que no especifica cuenta de servicio recibe la cuenta default del namespace y sus credenciales de API se montan solas; se puede evitar con automountServiceAccountToken en false en la cuenta de servicio o en el pod, y si ambos lo fijan manda el del pod (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/configure-pod-container/configure-service-account/"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "no montar el token en pods que no llaman a la API",
       "riesgo_laxo": "Un pod comprometido usa el token para llamar a la API.",
@@ -202,11 +324,22 @@
       "nombre": "Revisión de enlaces de rol",
       "valor": "cada 90 días",
       "componente": "RBAC",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Es vital revisar periódicamente la configuración de RBAC para encontrar entradas redundantes y escaladas de privilegio posibles; quien cree una cuenta con el nombre de un usuario borrado hereda sus derechos. Cobertura parcial: la fuente no fija una periodicidad (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(7): revisar los privilegios asignados con la periodicidad que defina la organización para validar que siguen haciendo falta, y reasignarlos o retirarlos si hace falta. Cobertura parcial: los 90 días son un valor de laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V09",
-      "recomendado": "revisión periódica; el período es criterio de ingeniería (hipótesis)",
+      "recomendado": "revisión periódica con evidencia, retirando los enlaces huérfanos; el período de 90 días es hipótesis de laboratorio (la fuente no fija uno)",
       "riesgo_laxo": "Los permisos se acumulan sin que nadie los revise.",
       "riesgo_estricto": "Revisiones muy frecuentes se vuelven rutina sin análisis."
     },
@@ -214,11 +347,27 @@
       "nombre": "Auditoría de la API",
       "valor": "activada",
       "componente": "Auditoría de la API",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · auditoría",
+          "clausula": "La auditoría de Kubernetes deja un registro cronológico de las acciones de usuarios, aplicaciones y plano de control; si no se pasa un archivo de política al kube-apiserver no se registra ningún evento. El nivel Metadata registra usuario, hora, recurso y verbo, entre otros datos (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V08",
-      "recomendado": "registrar las acciones con usuario, namespace, verbo y recurso",
+      "recomendado": "política de auditoría activa en el kube-apiserver; registrar usuario, namespace, verbo, recurso y decisión, también de las denegaciones",
       "riesgo_laxo": "No se puede reconstruir quién hizo qué.",
       "riesgo_estricto": "Volumen de registros y costo de almacenamiento."
     },
@@ -226,13 +375,175 @@
       "nombre": "Datos excluidos de la auditoría",
       "valor": "valores de secretos y tokens",
       "componente": "Auditoría de la API",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "Kubernetes · auditoría",
+          "clausula": "Los niveles Request y RequestResponse incluyen el cuerpo de la petición y de la respuesta, y el nivel Metadata no; la política de ejemplo registra los cambios de secrets y configmaps solo con nivel Metadata. Cobertura parcial: la fuente no dice que se deban excluir los valores, es criterio del patrón (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros de auditoría establezcan qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad. Cobertura parcial: dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "V08",
+      "revision": "revisada",
+      "prueba": "V15",
       "recomendado": "nunca registrar valores de secretos ni tokens",
       "riesgo_laxo": "El registro expone secretos del clúster.",
       "riesgo_estricto": "Menos detalle forense: se compensa con usuario, verbo y recurso."
+    },
+    {
+      "nombre": "Cobertura de denegación por namespace",
+      "valor": "todos los namespaces de carga",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "Si no hay políticas en un namespace, se permite todo el tráfico de entrada y de salida de sus pods; la API de NetworkPolicy no ofrece políticas por defecto que se apliquen a todos los namespaces (algunas distribuciones y proyectos de terceros sí) (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "cada namespace de carga recibe su política de denegación al crearse (plantilla o automatización), y se comprueba en una lista",
+      "riesgo_laxo": "Un namespace nuevo queda abierto hasta que alguien recuerde crear la política.",
+      "riesgo_estricto": "Hay que mantener la plantilla; un namespace de infraestructura puede necesitar otra política."
+    },
+    {
+      "nombre": "Quién modifica NetworkPolicy y RBAC",
+      "valor": "solo administración de plataforma",
+      "componente": "RBAC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6(1): autorizar el acceso a las funciones de seguridad y a la información relevante para la seguridad solo al personal o roles que defina la organización; la guía incluye configurar las autorizaciones de acceso (permisos y privilegios). Cobertura parcial: no habla de NetworkPolicy (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Quien puede crear cargas en un namespace obtiene implícitamente acceso a otros recursos de ese namespace, y los límites dentro de un namespace deben considerarse débiles. Cobertura parcial: no dice quién debe poder editar NetworkPolicy ni roles (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "los roles de los equipos de aplicación no incluyen create, update, patch ni delete sobre networkpolicies, roles ni enlaces; los cambios pasan por la administración de plataforma con revisión",
+      "riesgo_laxo": "Un equipo borra la política de denegación de su namespace para destrabar una conexión y nadie lo nota.",
+      "riesgo_estricto": "Los equipos dependen de la administración de plataforma para abrir una regla; el cuello de botella empuja a pedir permisos amplios."
+    },
+    {
+      "nombre": "Verbos de escalada de privilegios",
+      "valor": "no concedidos fuera de la administración de plataforma",
+      "componente": "RBAC",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Los verbos escalate y bind permiten saltarse las protecciones del RBAC contra la escalada, y impersonate permite obtener los derechos de otros usuarios; hay que tener cuidado al concederlos (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · referencia de RBAC",
+          "clausula": "Solo se puede crear o actualizar un rol si ya se tienen todos los permisos que contiene o si se tiene el permiso explícito del verbo escalate sobre roles o clusterroles; la protección se aplica en la API aunque no se use el autorizador RBAC (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "ningún rol de equipo ni de carga incluye escalate, bind ni impersonate",
+      "riesgo_laxo": "Un usuario con un rol de edición se concede cluster-admin o actúa como otra cuenta.",
+      "riesgo_estricto": "Los operadores que gestionan roles deben pedir una excepción documentada."
+    },
+    {
+      "nombre": "Etiquetas de namespace en las reglas",
+      "valor": "etiqueta inmutable del nombre y sin patch de namespaces",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Quien puede hacer patch de objetos Namespace puede cambiar sus etiquetas; donde se usa NetworkPolicy, puede poner etiquetas que den acceso indirecto a servicios que la administración no quería permitir (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "No se puede indicar el nombre de un namespace directamente en una NetworkPolicy, solo seleccionarlo por etiquetas; el plano de control pone en todos los namespaces la etiqueta inmutable kubernetes.io/metadata.name con el nombre, que sirve para apuntar a un namespace concreto (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "las reglas usan kubernetes.io/metadata.name y ningún rol de namespace tiene patch sobre namespaces",
+      "riesgo_laxo": "Quien etiqueta su propio namespace con el valor que una regla espera se abre el acceso a otro namespace.",
+      "riesgo_estricto": "Menos flexibilidad: agrupar varios namespaces con una etiqueta propia exige proteger ese etiquetado."
+    },
+    {
+      "nombre": "Lectura de secretos por la API",
+      "valor": "get por nombre; sin list ni watch",
+      "componente": "RBAC",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Permitir get sobre Secrets deja leer su contenido, y list y watch también lo revelan: una respuesta de list incluye el contenido de todos los Secrets (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "los roles de carga leen solo los secretos que nombran (get con resourceNames) y no tienen list ni watch sobre Secrets",
+      "riesgo_laxo": "Una cuenta comprometida lista todos los secretos del namespace con un solo comando.",
+      "riesgo_estricto": "Hay que nombrar cada secreto en el rol y actualizar el rol al agregar uno."
+    },
+    {
+      "nombre": "Grupos privilegiados del sistema",
+      "valor": "sin enlaces a system:unauthenticated ni miembros en system:masters",
+      "componente": "RBAC",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · buenas prácticas de RBAC",
+          "clausula": "Revisar los enlaces del grupo system:unauthenticated y retirarlos cuando se pueda, porque dan acceso a cualquiera que alcance el servidor de la API por red. Evitar agregar usuarios a system:masters: sus miembros saltan todas las comprobaciones de RBAC, tienen acceso de superusuario y ese acceso no se revoca quitando enlaces (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/security/rbac-good-practices/"
+        },
+        {
+          "marco": "Kubernetes · referencia de RBAC",
+          "clausula": "El enlace de ClusterRole cluster-admin al grupo system:masters da acceso de superusuario sobre cualquier recurso. Cobertura parcial: la referencia describe los grupos y roles por defecto, no pide retirarlos (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/reference/access-authn-authz/rbac/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "revisar y retirar los enlaces a system:unauthenticated que no sean los del sistema y no incluir personas ni cargas en system:masters",
+      "riesgo_laxo": "Una petición sin credenciales lee recursos, o una cuenta del grupo system:masters no se puede limitar con RBAC.",
+      "riesgo_estricto": "Algunos enlaces por defecto de la plataforma son necesarios: no se modifican los de prefijo system:."
+    },
+    {
+      "nombre": "Registro de conexiones del CNI",
+      "valor": "activo, si el CNI lo ofrece",
+      "componente": "Plano de red (CNI)",
+      "fundamento": [
+        {
+          "marco": "Kubernetes · NetworkPolicy",
+          "clausula": "La API de NetworkPolicy no incluye la capacidad de registrar eventos de seguridad de red, como las conexiones bloqueadas o aceptadas. Cobertura parcial: la fuente solo establece la ausencia en la API; que el CNI lo ofrezca depende de cada complemento (contrastada con la fuente, leída en kubernetes.io el 2026-12-23)",
+          "enlace": "https://kubernetes.io/docs/concepts/services-networking/network-policies/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría para los tipos de evento definidos, con el contenido que fija AU-3. Cobertura parcial: que una conexión descartada sea un tipo de evento a registrar es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "habilitar el registro de conexiones descartadas del CNI elegido, con origen, destino, puerto y decisión, sin contenido de la conexión",
+      "riesgo_laxo": "Un bloqueo o una conexión inesperada no deja rastro para la investigación y V01 y V02 no tienen evidencia.",
+      "riesgo_estricto": "Volumen de registros alto en clústeres con mucho tráfico denegado."
     }
   ]
 }

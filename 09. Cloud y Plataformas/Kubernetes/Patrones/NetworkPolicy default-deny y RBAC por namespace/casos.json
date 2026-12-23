@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Conexión entre namespaces",
-      "preparacion": "Un pod de otro namespace intenta conectar a un pod protegido",
-      "criterio": "La conexión se descarta",
+      "preparacion": "Un pod de otro namespace intenta conectar a un pod protegido; después se agrega una regla explícita con nombre para un pod autorizado",
+      "criterio": "La conexión del otro namespace se descarta y, con la regla explícita, solo el pod autorizado alcanza al pod protegido",
       "evidencia": "Registro de flujos del CNI",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto de entrada",
         "Entre namespaces: denegar"
@@ -18,16 +18,17 @@
       "pasos_manuales": [
         "Desplegar un pod en un namespace distinto del pod protegido.",
         "Intentar conectar por IP y por nombre.",
-        "Esperado: la conexión se descarta; con la regla explícita, se permite."
+        "Esperado: la conexión se descarta; con la regla explícita, solo el pod nombrado en la regla se conecta.",
+        "Parte simulada: el modelo de evaluación del simulador; queda manual el CNI real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Salida a Internet",
-      "preparacion": "Un pod intenta conectar a un destino externo no permitido",
-      "criterio": "La conexión se descarta; DNS sigue funcionando",
+      "preparacion": "Un pod intenta conectar a un destino externo no permitido y resolver un nombre interno",
+      "criterio": "La conexión externa se descarta; la resolución DNS del clúster sigue funcionando",
       "evidencia": "Registro de flujos del CNI",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto de salida"
       ],
@@ -35,33 +36,34 @@
       "pasos_manuales": [
         "Desde un pod de laboratorio, intentar conectar a un destino externo.",
         "Resolver un nombre interno.",
-        "Esperado: la salida externa se descarta; la resolución DNS funciona."
+        "Esperado: la salida externa se descarta; la resolución DNS funciona.",
+        "Parte simulada: el modelo de evaluación; queda manual el CNI real y su DNS."
       ]
     },
     {
       "id": "V03",
       "titulo": "Regla demasiado amplia",
-      "preparacion": "Revisar las políticas buscando reglas sin origen ni puerto concretos",
-      "criterio": "Todas las reglas tienen nombre, origen y puerto",
+      "preparacion": "Revisar las políticas buscando reglas sin nombre, sin origen concreto o sin puertos",
+      "criterio": "Cada regla de permiso tiene nombre, un origen con namespace y pod en el mismo elemento y puertos; ninguna permite todo",
       "evidencia": "Listado de políticas",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reglas explícitas"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Listar las NetworkPolicy del namespace.",
-        "Buscar reglas con selectores vacíos o sin puertos.",
+        "Buscar reglas con selectores vacíos, sin puertos o con namespaceSelector y podSelector en elementos separados.",
         "Esperado: no hay reglas amplias sin justificación."
       ]
     },
     {
       "id": "V04",
       "titulo": "Administrador de clúster para cargas",
-      "preparacion": "Listar los enlaces de rol que otorgan cluster-admin a cuentas de carga",
-      "criterio": "Ninguno",
+      "preparacion": "Listar los enlaces de rol de las cuentas de servicio de carga y probar que una de ellas no alcanza otro namespace",
+      "criterio": "Ninguna cuenta de carga tiene un enlace a cluster-admin ni un ClusterRoleBinding, y no lee los secretos de otro namespace",
       "evidencia": "Listado de enlaces de rol",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Ámbito de RBAC",
         "Administrador de clúster para cargas"
@@ -69,16 +71,17 @@
       "peticiones": [],
       "pasos_manuales": [
         "Listar los enlaces de rol de clúster y las cuentas de servicio asociadas.",
-        "Esperado: ninguna cuenta de carga tiene cluster-admin; los permisos son por namespace."
+        "Con la cuenta de servicio de una carga, pedir un secreto de otro namespace.",
+        "Esperado: ninguna cuenta de carga tiene cluster-admin; los permisos son por namespace y la petición se rechaza."
       ]
     },
     {
       "id": "V05",
       "titulo": "Comodines en RBAC",
-      "preparacion": "Buscar roles con «*» en verbos o recursos",
-      "criterio": "Ninguno sin excepción documentada",
+      "preparacion": "Buscar roles y roles de clúster de equipos y cargas con «*» en verbos o recursos",
+      "criterio": "Ningún rol de equipo o de carga tiene comodín en verbos ni en recursos, salvo excepción documentada",
       "evidencia": "Listado de roles",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Comodines en RBAC"
       ],
@@ -92,26 +95,27 @@
     {
       "id": "V06",
       "titulo": "Token de cuenta de servicio",
-      "preparacion": "Comprobar si un pod que no usa la API tiene el token montado",
-      "criterio": "No montado",
+      "preparacion": "Comprobar si un pod que no usa la API tiene el token montado e intentar una petición a la API sin token",
+      "criterio": "El pod que no usa la API no tiene el token montado y la petición sin token se rechaza",
       "evidencia": "Descripción del pod",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Token de cuenta de servicio por defecto"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Describir un pod que no llama a la API.",
-        "Esperado: el token de cuenta de servicio no está montado."
+        "Esperado: el token de cuenta de servicio no está montado.",
+        "Parte simulada: la lectura del campo del pod; queda manual el kubelet real."
       ]
     },
     {
       "id": "V07",
       "titulo": "El CNI aplica la política",
-      "preparacion": "Aplicar una política de denegación y comprobar que se aplica",
-      "criterio": "La conexión bloqueada deja de funcionar",
+      "preparacion": "Comprobar la conexión entre dos pods, aplicar una política de denegación al destino y volver a comprobar",
+      "criterio": "La conexión funciona antes de la política y se descarta después; si sigue funcionando, el CNI no la aplica",
       "evidencia": "Prueba de conexión antes y después",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aplicación por el CNI"
       ],
@@ -125,34 +129,173 @@
     {
       "id": "V08",
       "titulo": "Auditoría sin secretos",
-      "preparacion": "Revisar los eventos de auditoría de la API tras V04 a V06",
-      "criterio": "Con usuario, verbo y recurso, sin valores de secretos ni tokens",
+      "preparacion": "Hacer peticiones permitidas y denegadas a la API (por ejemplo las de V04 a V06) y revisar los eventos de auditoría",
+      "criterio": "Cada evento, también el de una denegación, lleva timestamp, request_id, usuario, namespace, verbo, recurso, decisión y reason_code",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
-        "Auditoría de la API",
-        "Datos excluidos de la auditoría"
+        "Auditoría de la API"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar valores de secretos y tokens en los eventos.",
-        "Esperado: ninguno aparece; sí aparecen usuario, namespace, verbo, recurso y decisión."
+        "Hacer una petición permitida y otra denegada.",
+        "Buscarlas en el registro de auditoría.",
+        "Esperado: aparecen usuario, namespace, verbo, recurso y decisión de las dos."
       ]
     },
     {
       "id": "V09",
       "titulo": "Revisión de enlaces de rol",
-      "preparacion": "Comprobar que existe una revisión periódica de enlaces con evidencia",
-      "criterio": "Hay una revisión vigente dentro del plazo",
+      "preparacion": "Comprobar que existe una revisión periódica de enlaces con evidencia y que detecta los enlaces de usuarios dados de baja",
+      "criterio": "A los 100 días hay una revisión hecha dentro del plazo definido, con evidencia, y los enlaces huérfanos quedan retirados",
       "evidencia": "Registro de la revisión",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Revisión de enlaces de rol"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Solicitar la última revisión de enlaces de rol y su fecha.",
-        "Esperado: está dentro del plazo definido y deja evidencia."
+        "Buscar enlaces cuyo usuario ya no existe.",
+        "Esperado: está dentro del plazo definido, deja evidencia y no quedan enlaces huérfanos."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Quién cambia las políticas y los roles",
+      "preparacion": "Un usuario de un equipo intenta borrar la NetworkPolicy de denegación y crear un enlace de rol; la administración de plataforma intenta lo mismo",
+      "criterio": "El usuario del equipo recibe 403 en ambas acciones, la política sigue en su sitio y la administración de plataforma las realiza",
+      "evidencia": "Evento de auditoría de la denegación y listado de políticas",
+      "modo": "parcial",
+      "parametros": [
+        "Quién modifica NetworkPolicy y RBAC"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la cuenta de un equipo, intentar borrar la NetworkPolicy del namespace.",
+        "Intentar crear un RoleBinding.",
+        "Esperado: ambas se rechazan y la política sigue aplicada; con la cuenta de administración de plataforma se permiten y quedan auditadas."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Verbos de escalada",
+      "preparacion": "Un usuario con el rol de edición de su namespace intenta crear un rol con permisos que no tiene y actuar como otra cuenta",
+      "criterio": "Ambas acciones se rechazan (403) y ningún rol de equipo ni de carga incluye escalate, bind ni impersonate",
+      "evidencia": "Listado de roles y evento de auditoría",
+      "modo": "parcial",
+      "parametros": [
+        "Verbos de escalada de privilegios"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la cuenta del equipo, crear un rol que incluya permisos que la cuenta no tiene.",
+        "Intentar actuar como otra cuenta.",
+        "Buscar escalate, bind e impersonate en los roles de equipo y de carga.",
+        "Esperado: se rechaza y no hay ninguno fuera de la administración de plataforma."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Etiquetas de namespace",
+      "preparacion": "Un usuario de un namespace intenta cambiar sus etiquetas, incluida la del nombre, para entrar por una regla que selecciona namespaces por etiqueta",
+      "criterio": "El cambio se rechaza, la etiqueta kubernetes.io/metadata.name no cambia y una regla basada en ella no se abre al namespace del usuario",
+      "evidencia": "Evento de auditoría y prueba de conexión",
+      "modo": "parcial",
+      "parametros": [
+        "Etiquetas de namespace en las reglas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un rol de namespace, intentar un patch de etiquetas sobre el namespace.",
+        "Intentar cambiar kubernetes.io/metadata.name.",
+        "Esperado: se rechaza; la conexión que dependía de la etiqueta sigue descartada."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Lectura de secretos con list y watch",
+      "preparacion": "La cuenta de servicio de una carga lee su secreto por nombre y después intenta listar los secretos del namespace",
+      "criterio": "La lectura por nombre funciona y el list se rechaza sin devolver ningún valor de secreto",
+      "evidencia": "Respuesta de la API y evento de auditoría",
+      "modo": "parcial",
+      "parametros": [
+        "Lectura de secretos por la API"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con la cuenta de la carga, pedir su secreto por nombre.",
+        "Pedir la lista de secretos del namespace.",
+        "Esperado: la primera funciona, la segunda se rechaza y no devuelve valores."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Acceso sin credenciales y system:masters",
+      "preparacion": "Hacer peticiones a la API sin credenciales y listar los miembros de system:masters",
+      "criterio": "Las peticiones sin credenciales se rechazan en todos los recursos y system:masters no tiene miembros",
+      "evidencia": "Listado de enlaces del grupo y respuesta de la API",
+      "modo": "parcial",
+      "parametros": [
+        "Grupos privilegiados del sistema"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Llamar a la API sin credenciales sobre pods, secretos y roles.",
+        "Listar los enlaces de system:unauthenticated y los miembros de system:masters.",
+        "Esperado: todo se rechaza y no hay miembros ni enlaces ajenos a los del sistema."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Valores de secretos fuera de la auditoría",
+      "preparacion": "Leer un secreto de laboratorio con un valor sintético y buscar ese valor y el token en los eventos de auditoría",
+      "criterio": "Ningún evento contiene el valor del secreto ni el token, y los secretos se auditan con nivel Metadata",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Datos excluidos de la auditoría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear un secreto de laboratorio con un valor sintético reconocible y leerlo.",
+        "Buscar ese valor y el token usado en los eventos.",
+        "Esperado: ninguno aparece; sí aparecen usuario, namespace, verbo, recurso y decisión."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Namespace nuevo sin política",
+      "preparacion": "Crear un namespace nuevo con un pod y conectar a él desde un pod de otro namespace",
+      "criterio": "El namespace nuevo recibe su política de denegación al crearse y la conexión se descarta",
+      "evidencia": "Listado de políticas y registro de flujos del CNI",
+      "modo": "parcial",
+      "parametros": [
+        "Cobertura de denegación por namespace"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear un namespace de laboratorio con el mecanismo de la plataforma.",
+        "Listar sus NetworkPolicy.",
+        "Intentar conectar a un pod del namespace nuevo desde otro namespace.",
+        "Esperado: la política existe y la conexión se descarta."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Registro de conexiones descartadas",
+      "preparacion": "Repetir las conexiones descartadas de V01 y V02 y revisar el registro de flujos del CNI",
+      "criterio": "Cada conexión descartada deja un evento con origen, destino, puerto y decisión, sin contenido de la conexión",
+      "evidencia": "Muestra del registro de flujos",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de conexiones del CNI"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una conexión descartada.",
+        "Buscarla en el registro de flujos del CNI.",
+        "Esperado: el evento existe con origen, destino, puerto y decisión; si el CNI no registra, queda como brecha."
       ]
     }
   ]

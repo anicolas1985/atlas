@@ -50,6 +50,11 @@
           "forma": "actor"
         },
         {
+          "id": "ADM",
+          "nombre": "🧑💻 Administrador de plataforma",
+          "forma": "actor"
+        },
+        {
           "id": "API",
           "nombre": "🔑 API del clúster<br/>autenticación y RBAC"
         },
@@ -83,12 +88,12 @@
       "interfaz": "Conexión de red",
       "campos": "origen, destino, puerto",
       "clasificacion": "🔒 dato de aplicación",
-      "validacion": "Se deniega lo no declarado",
+      "validacion": "Se deniega lo no declarado: cada namespace parte con una política que selecciona todos los pods y no permite nada.",
       "stride": [
         {
           "categoria": "E",
           "amenaza": "Movimiento lateral desde un pod comprometido hacia otro namespace",
-          "mitigacion": "Denegación por defecto de entrada entre namespaces",
+          "mitigacion": "Denegación por defecto de entrada en el namespace destino; entre namespaces solo con regla explícita",
           "parametros": [
             "Denegación por defecto de entrada",
             "Entre namespaces: denegar"
@@ -103,6 +108,15 @@
             "Denegación por defecto de salida"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un namespace sin NetworkPolicy deja pasar todo el tráfico: sin políticas, todo se permite",
+          "mitigacion": "Cada namespace de carga recibe su política de denegación al crearse",
+          "parametros": [
+            "Cobertura de denegación por namespace"
+          ],
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -117,7 +131,8 @@
       "campos": "selectores, puertos",
       "validacion": "Denegar por defecto",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en el plano de red (el CNI y las reglas que evalúa) y el flujo no lleva identidades, secretos ni datos de aplicación: solo selectores y puertos. Las políticas se suman y el orden no cambia el resultado, así que no hay una decisión de privilegio en este paso. Que la regla sea demasiado amplia se analiza en F02 (V03) y que el CNI no la aplique, en F02 (V07)."
     },
     {
       "id": "F02",
@@ -132,7 +147,7 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Regla demasiado amplia que reabre el acceso",
+          "amenaza": "Regla demasiado amplia que reabre el acceso (una política que permite todo anula la denegación porque las políticas se suman)",
           "mitigacion": "Reglas explícitas con nombre, origen y puerto",
           "parametros": [
             "Reglas explícitas"
@@ -140,8 +155,8 @@
           "caso": "V03"
         },
         {
-          "categoria": "S",
-          "amenaza": "La política no se aplica porque el CNI no la soporta",
+          "categoria": "E",
+          "amenaza": "La política no se aplica porque el CNI no la soporta y el pod alcanza lo que debía estar bloqueado",
           "mitigacion": "Verificar que el CNI aplica NetworkPolicy",
           "parametros": [
             "Aplicación por el CNI"
@@ -160,21 +175,11 @@
       "interfaz": "Petición autenticada",
       "campos": "identidad, verbo, recurso",
       "clasificacion": "🔒 identidad",
-      "validacion": "RBAC por namespace",
+      "validacion": "RBAC por namespace: sin rol no hay acceso; un enlace de clúster solo para administración de plataforma.",
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Cuenta de servicio con permisos de administrador del clúster",
-          "mitigacion": "Roles por namespace, sin administrador de clúster para cargas",
-          "parametros": [
-            "Ámbito de RBAC",
-            "Administrador de clúster para cargas"
-          ],
-          "caso": "V04"
-        },
-        {
-          "categoria": "E",
-          "amenaza": "Comodines en verbos o recursos",
+          "amenaza": "Comodines en verbos o recursos: dan también los recursos que se creen después",
           "mitigacion": "Verbos y recursos concretos",
           "parametros": [
             "Comodines en RBAC"
@@ -182,13 +187,22 @@
           "caso": "V05"
         },
         {
-          "categoria": "S",
-          "amenaza": "Token de cuenta de servicio montado sin necesidad",
-          "mitigacion": "No montar el token por defecto",
+          "categoria": "E",
+          "amenaza": "Un rol con get, list o watch sobre Secrets revela el contenido de todos los secretos del namespace",
+          "mitigacion": "Roles de carga sin list ni watch sobre Secrets",
           "parametros": [
-            "Token de cuenta de servicio por defecto"
+            "Lectura de secretos por la API"
           ],
-          "caso": "V06"
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un enlace al grupo system:unauthenticated o la pertenencia a system:masters da acceso sin pasar por RBAC",
+          "mitigacion": "Sin enlaces a system:unauthenticated y sin miembros en system:masters",
+          "parametros": [
+            "Grupos privilegiados del sistema"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": true
@@ -201,9 +215,20 @@
       "vista": "ctl",
       "interfaz": "Evaluación RBAC",
       "campos": "rol, namespace",
-      "validacion": "Sin rol no hay acceso",
+      "validacion": "Sin rol no hay acceso; los enlaces se revisan y se retiran los que ya no corresponden.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Enlaces de rol obsoletos: quien cree una cuenta con el nombre de un usuario ya borrado hereda sus permisos",
+          "mitigacion": "Revisión periódica de enlaces con evidencia y retiro de los huérfanos",
+          "parametros": [
+            "Revisión de enlaces de rol"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F04",
@@ -219,13 +244,119 @@
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Acciones en la API sin atribución",
-          "mitigacion": "Auditoría de la API activada",
+          "amenaza": "Acciones en la API sin atribución (sin política de auditoría no se registra nada)",
+          "mitigacion": "Auditoría de la API activada con usuario, namespace, verbo, recurso y decisión, también para las denegaciones",
           "parametros": [
-            "Auditoría de la API",
-            "Datos excluidos de la auditoría"
+            "Auditoría de la API"
           ],
           "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro de auditoría expone valores de secretos o tokens",
+          "mitigacion": "Nivel Metadata para Secrets y exclusión de valores de secretos y tokens",
+          "parametros": [
+            "Datos excluidos de la auditoría"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "ADM",
+      "a": "API",
+      "etiqueta": "crear o cambiar políticas, roles y etiquetas",
+      "vista": "adm",
+      "interfaz": "Petición administrativa",
+      "campos": "identidad, verbo, recurso, namespace",
+      "clasificacion": "🔒 identidad",
+      "validacion": "Solo la administración de plataforma cambia NetworkPolicy, roles, enlaces y etiquetas de namespace; el API impide crear roles con más permisos que los propios salvo con escalate.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se borra o debilita una NetworkPolicy de denegación o se agrega un enlace de rol sin revisión",
+          "mitigacion": "Solo la administración de plataforma modifica NetworkPolicy, roles y enlaces",
+          "parametros": [
+            "Quién modifica NetworkPolicy y RBAC"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien tiene escalate, bind o impersonate crea roles o enlaces con permisos que no tiene, o actúa como otra cuenta",
+          "mitigacion": "Sin escalate, bind ni impersonate fuera de la administración de plataforma",
+          "parametros": [
+            "Verbos de escalada de privilegios"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Quien puede modificar las etiquetas de un namespace abre acceso por NetworkPolicy no previsto",
+          "mitigacion": "Reglas con la etiqueta inmutable del nombre del namespace y sin patch de namespaces para roles de namespace",
+          "parametros": [
+            "Etiquetas de namespace en las reglas"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "API",
+      "etiqueta": "petición de la carga con su cuenta de servicio",
+      "vista": "ctl",
+      "interfaz": "Petición con token de cuenta de servicio",
+      "campos": "token, verbo, recurso",
+      "clasificacion": "🔒 identidad",
+      "validacion": "El token solo existe en pods que llaman a la API; la cuenta de servicio tiene un rol del namespace.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Token de cuenta de servicio montado sin necesidad: un pod comprometido lo usa para llamar a la API",
+          "mitigacion": "No montar el token por defecto",
+          "parametros": [
+            "Token de cuenta de servicio por defecto"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Cuenta de servicio con permisos de administrador del clúster o con un enlace de clúster",
+          "mitigacion": "Roles por namespace, sin administrador de clúster para cargas",
+          "parametros": [
+            "Ámbito de RBAC",
+            "Administrador de clúster para cargas"
+          ],
+          "caso": "V04"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "CNI",
+      "a": "L",
+      "etiqueta": "evento de conexión descartada",
+      "vista": "aud",
+      "tipo": "telemetria",
+      "interfaz": "Evento de red",
+      "campos": "origen, destino, puerto, decisión",
+      "clasificacion": "evento sin secretos",
+      "validacion": "Se registra la conexión descartada, sin el contenido de la conexión.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Una conexión descartada no deja rastro: la API de NetworkPolicy no registra eventos de red y depende del CNI",
+          "mitigacion": "Registro de conexiones del CNI hacia la observabilidad",
+          "parametros": [
+            "Registro de conexiones del CNI"
+          ],
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -246,6 +377,11 @@
       "id": "aud",
       "titulo": "3. Se audita",
       "texto": "Toda decisión de la API deja un evento de auditoría."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Administración: quién cambia las políticas",
+      "texto": "La administración de plataforma cambia NetworkPolicy, roles, enlaces y etiquetas; nadie más."
     }
   ]
 }
