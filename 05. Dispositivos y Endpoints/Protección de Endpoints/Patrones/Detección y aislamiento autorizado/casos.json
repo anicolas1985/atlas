@@ -6,65 +6,239 @@
     {
       "id": "V01",
       "titulo": "Sensor silencioso",
-      "preparacion": "Detener el agente de un equipo de laboratorio",
-      "criterio": "Se alerta",
+      "preparacion": "Reportar telemetría de dos equipos sintéticos, dejar que uno siga reportando y el otro no, y consultar la salud 16 minutos después",
+      "criterio": "El equipo sin reporte aparece como silencioso (alerta de cobertura); el que reportó no",
       "evidencia": "Registro de la consola",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Salud del sensor monitoreada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Detener el agente de un equipo de laboratorio.",
-        "Esperado: se alerta la falta de reportes."
+        "Esperado: se alerta.",
+        "Parte simulada: la lista de silenciosos con tiempo sintético; queda manual: detener un agente real, que ninguna prueba hace."
       ]
     },
     {
       "id": "V02",
       "titulo": "Aislamiento sin aprobación",
-      "preparacion": "Aislar un activo crítico de laboratorio sin aprobación",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir el aislamiento de un equipo de impacto alto sin aprobación, con una aprobación válida y de uno de impacto bajo sin aprobación",
+      "criterio": "El de impacto alto sin aprobación se rechaza (403, sin_aprobacion); con aprobación válida se acepta (200); el de impacto bajo se acepta (200)",
       "evidencia": "Registro de la consola",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación según impacto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar aislar un activo crítico de laboratorio sin aprobación.",
-        "Esperado: se rechaza."
+        "Aislar un activo crítico de laboratorio sin aprobación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la decisión sobre equipos sintéticos; queda manual: la clasificación real de activos críticos y el aislamiento real, que ninguna prueba ejecuta."
       ]
     },
     {
       "id": "V03",
       "titulo": "Revertir un aislamiento",
-      "preparacion": "Aislar y revertir un equipo de laboratorio",
-      "criterio": "Se revierte desde la consola",
+      "preparacion": "Aislar un equipo sintético y revertirlo desde la consola; repetir con un canal de gestión cortado",
+      "criterio": "Con el canal preservado se revierte (200) y la red vuelve a normal; sin canal la reversión falla (409)",
       "evidencia": "Registro de la consola",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Canal de gestión preservado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Aislar un equipo de laboratorio y revertirlo.",
-        "Esperado: la consola puede revertirlo."
+        "Aislar y revertir un equipo de laboratorio.",
+        "Esperado: se revierte desde la consola.",
+        "Parte simulada: el estado de red y de canal en memoria; queda manual: el aislamiento real y la reversión en un agente, que ninguna prueba ejecuta."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Telemetría, solicitud, aprobación, aislamiento y reversión con una credencial y un token sintéticos; revisar los eventos",
+      "criterio": "Los eventos tienen identificadores, decisión y motivo; no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: el contenido de los eventos del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Telemetría de un agente no autenticado",
+      "preparacion": "Enviar telemetría con firma de agente inválida y con firma válida",
+      "criterio": "La inválida se rechaza (401, agente_no_autenticado) y no actualiza el último reporte; la válida se acepta (200)",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Telemetría con identidad de agente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar eventos de laboratorio desde un emisor que no es el agente.",
+        "Esperado: no se aceptan.",
+        "Parte simulada: la firma como texto; queda manual: la autenticación real del agente (certificado o clave) y su rotación."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Evidencia vieja",
+      "preparacion": "Abrir un caso con evidencia de 5 minutos y otro con evidencia de 60 minutos",
+      "criterio": "El primero avanza (200); el segundo se rechaza (409, evidencia_vieja) y pide revalidar",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Frescura de la evidencia antes de aislar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar una alerta de laboratorio con evidencia vencida.",
+        "Esperado: no justifica aislar sin revalidar.",
+        "Parte simulada: la edad con tiempo sintético; queda manual: el reloj real y la calidad de la evidencia."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Autorización que se amplía",
+      "preparacion": "Pedir una autorización para el host del caso, para tres hosts y para un host que no es el del caso",
+      "criterio": "Solo la del host del caso se acepta (200); las otras dos se rechazan (403, alcance_excedido)",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance del aislamiento limitado al host del caso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la autorización de un lote de equipos de laboratorio.",
+        "Esperado: se rechaza el alcance mayor.",
+        "Parte simulada: la comparación de la lista de hosts; queda manual: el procedimiento real para un brote extendido."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Autoaprobación",
+      "preparacion": "Aprobar con la misma persona que solicitó y con otra",
+      "criterio": "La misma persona se rechaza (403, autoaprobacion); otra se acepta (200)",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aprobar una solicitud propia con una cuenta de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de identificadores; queda manual: la identidad real de las personas (dominio 04)."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Aprobación reutilizada, vencida o de otro host",
+      "preparacion": "Usar una aprobación dos veces, después de su vencimiento y para otro host",
+      "criterio": "La primera vez se acepta (200); la reutilizada, la vencida y la de otro host se rechazan (403, aprobacion_invalida)",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de un solo uso y con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reutilizar una aprobación de laboratorio.",
+        "Esperado: no sirve la segunda vez.",
+        "Parte simulada: el consumo y el vencimiento con tiempo sintético; queda manual: el almacén real de aprobaciones."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Orden de aislamiento sin firma válida",
+      "preparacion": "Enviar al agente simulado una orden con firma inválida y otra con firma válida",
+      "criterio": "La inválida se descarta (403, orden_no_firmada) y el equipo no cambia; la válida se aplica (200)",
+      "evidencia": "Registro del agente simulado",
+      "modo": "parcial",
+      "parametros": [
+        "Orden de aislamiento firmada y ligada al caso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Inyectar una orden de laboratorio sin firma.",
+        "Esperado: el agente la descarta.",
+        "Parte simulada: la firma como texto; queda manual: la firma criptográfica real y el vínculo con el equipo y el caso."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Aislamiento sin fin",
+      "preparacion": "Aislar un equipo sintético y consultar su estado a la hora y a las 25 horas",
+      "criterio": "A la hora sigue aislado; a las 25 horas figura como vencido y pendiente de revisión",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Duración y reversión del aislamiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un aislamiento de laboratorio sin renovar.",
+        "Esperado: queda marcado para revisión.",
+        "Parte simulada: el vencimiento con tiempo sintético; queda manual: el proceso real de revisión y su responsable."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Aislar sin apagar",
+      "preparacion": "Pedir el aislamiento de red y pedir apagar el equipo",
+      "criterio": "El aislamiento de red se acepta (200) y conserva el equipo encendido; apagar se rechaza (403, accion_destructiva)",
+      "evidencia": "Registro de la consola",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia preservada al aislar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aislar un equipo de laboratorio y comprobar que sigue encendido.",
+        "Esperado: la evidencia se conserva.",
+        "Parte simulada: el tipo de acción como texto; queda manual: la captura real de evidencia volátil y su cadena de custodia, que ninguna prueba ejecuta."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta sin detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta tiene solo identificador de correlación, decisión y código de motivo; el evento con el mismo identificador guarda el motivo",
+      "evidencia": "Respuesta de la consola y muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: ningún detalle de qué regla falló.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: el mensaje real que ve el SOC."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento de decisión completo",
+      "preparacion": "Tomar una decisión de aislamiento y una de rechazo y leer sus eventos",
+      "criterio": "Cada evento trae los nueve campos de config.yaml, incluidos el equipo, el caso y el aprobador",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de dos decisiones de laboratorio.",
+        "Esperado: nueve campos en cada uno.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
       ]
     }
   ]

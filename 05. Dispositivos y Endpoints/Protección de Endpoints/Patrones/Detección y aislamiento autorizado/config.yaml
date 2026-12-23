@@ -4,8 +4,20 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 edr:
   sensor_health: monitored
+  sensor_silence_max_minutes: 15
+  agent_auth: required
+  evidence_max_age_minutes: 15
   isolation_approval: required-by-impact
+  isolation_scope: single-host
+  approver_must_differ: true
+  approval_single_use: true
+  approval_ttl_minutes: 30
+  order_signature: required
   management_channel: preserved
+  isolation_max_hours: 24
+  preserve_evidence: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +26,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - device_id
+  - case_id
+  - approver_ref
   exclude:
   - credentials
   - tokens

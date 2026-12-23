@@ -16,6 +16,34 @@
         {
           "nombre": "Aprobación según impacto",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Telemetría con identidad de agente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Frescura de la evidencia antes de aislar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Alcance del aislamiento limitado al host del caso",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Aprobación de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Duración y reversión del aislamiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -31,6 +59,14 @@
         {
           "nombre": "Canal de gestión preservado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Orden de aislamiento firmada y ligada al caso",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Evidencia preservada al aislar",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -46,6 +82,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -53,24 +93,24 @@
   "parametros": [
     {
       "nombre": "Salud del sensor monitoreada",
-      "valor": "monitoreada",
+      "valor": "monitoreada, silencio máximo de 15 minutos",
       "componente": "Consola y SOC",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataque y los accesos no autorizados, y analizar los eventos detectados. Cobertura parcial: no habla de la salud del propio sensor ni de qué hacer cuando un sensor deja de reportar; tratar el silencio como alerta es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4(2): Automated Tools and Mechanisms for Real-time Analysis",
+          "clausula": "SI-4(2): emplear herramientas y mecanismos automatizados para apoyar el análisis casi en tiempo real de los eventos. Cobertura parcial: no habla del silencio de un sensor (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "alertar cuando un sensor no reporta dentro del intervalo definido",
+      "recomendado": "alertar cuando un sensor no reporta dentro del intervalo definido; el silencio es una alerta de cobertura, no ausencia de problemas",
       "riesgo_laxo": "Un equipo sin protección pasa por protegido.",
       "riesgo_estricto": "Intervalos muy cortos generan alertas por redes inestables."
     },
@@ -80,8 +120,13 @@
       "componente": "Consola y SOC",
       "fundamento": [
         {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Una organización puede decidir que los hosts infectados que cumplen funciones críticas no se desconecten ni se apaguen si el daño probable de que esas funciones no estén disponibles es mayor que el riesgo de seguridad de no aislarlos (sección 4.3). Las organizaciones deberían tener políticas que digan con claridad quién tiene autoridad para tomar las decisiones de contención importantes y en qué circunstancias (sección 4.3.5). Cobertura parcial: es una guía de malware para equipos de escritorio y portátiles; no define qué es un activo crítico ni qué aprobación exige cada nivel (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que incluya preparación, detección y análisis, contención, erradicación y recuperación. Cobertura parcial: no habla de aprobaciones por impacto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -98,15 +143,30 @@
       "componente": "Endpoint administrado",
       "fundamento": [
         {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Un diseño con una VLAN separada para los hosts infectados permite entregarles actualizaciones de firmas y parches mientras se restringe con severidad lo que pueden hacer; sin ella, la organización podría tener que quitarles todo acceso a la red y aplicar las actualizaciones a mano (sección 4.3.4). Cobertura parcial: habla de redes de remediación y no de un canal de gestión del agente (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-61 Rev. 3",
+          "clausula": "Se puede configurar las tecnologías de seguridad para que realicen automáticamente algunas acciones de contención, como pasar un endpoint comprometido a una red de remediación aislada (RS.MI-01, consideración C1). Cobertura parcial: es una consideración, no una exigencia (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IR-4: Incident Handling",
+          "clausula": "IR-4(2): incluir los tipos de reconfiguración dinámica que defina la organización para los componentes que defina como parte de la capacidad de respuesta a incidentes. Cobertura parcial: no dice que el aislamiento deba conservar un canal de gestión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que incluya contención, erradicación y recuperación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "el aislamiento deja siempre el canal de gestión para revertirlo",
+      "recomendado": "el aislamiento deja siempre el canal de gestión para revertirlo y remediar",
       "riesgo_laxo": "El equipo queda aislado sin forma de recuperarlo.",
       "riesgo_estricto": "Mantener el canal abre una superficie mínima."
     },
@@ -117,7 +177,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir; excluir credenciales y tokens es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -127,6 +187,221 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Telemetría con identidad de agente",
+      "valor": "agente autenticado",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única los dispositivos definidos antes de establecer una conexión. Cobertura parcial: no habla de agentes de detección; que cada evento lleve la identidad autenticada del agente es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataque. Cobertura parcial: no dice cómo se protege la autenticidad de la telemetría (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "la consola solo acepta eventos de un agente autenticado y los atribuye a su equipo",
+      "riesgo_laxo": "Un atacante inyecta eventos falsos o silencia un equipo ajeno.",
+      "riesgo_estricto": "Rotar o revocar las identidades de los agentes añade operación."
+    },
+    {
+      "nombre": "Frescura de la evidencia antes de aislar",
+      "valor": "15 minutos como máximo",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Los datos forenses ya recolectados pueden ser la forma más eficaz de identificar hosts infectados, pero la información de los eventos puede quedar desactualizada con rapidez, de modo que hosts no infectados se contengan sin necesidad y hosts infectados eludan la contención (sección 4.2.2.1). Cobertura parcial: no fija un plazo; los 15 minutos son del laboratorio (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "una alerta con evidencia más vieja que el plazo no justifica aislar: se revalida antes de actuar",
+      "riesgo_laxo": "Se aísla un equipo sano por una alerta vieja o se deja libre uno que ya cambió de estado.",
+      "riesgo_estricto": "Un plazo corto obliga a revalidar con frecuencia y retrasa la contención."
+    },
+    {
+      "nombre": "Alcance del aislamiento limitado al host del caso",
+      "valor": "un host por autorización",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "El paso de contención más drástico es cortar a propósito la conectividad que hace falta a hosts no infectados, lo que puede dejar sin red a grupos de hosts; se acepta solo cuando la actividad del malware ya causa interrupciones graves o ataca a otras organizaciones, y la pérdida de conectividad casi siempre afecta muchas funciones (sección 4.3.4). Cobertura parcial: no habla de la autorización por host (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que incluya contención. Cobertura parcial: no habla del alcance de una orden de aislamiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "una autorización cubre el host del caso; aislar otros equipos o un lote exige una aprobación propia",
+      "riesgo_laxo": "Una autorización para un equipo aísla un grupo y corta funciones del negocio.",
+      "riesgo_estricto": "Autorizar host por host retrasa la contención de un brote extendido; para esos casos hace falta un procedimiento de excepción aprobado."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "distinto",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar los deberes de las personas que requieren separación y definir las autorizaciones de acceso que la apoyen. Cobertura parcial: no dice que quien pide una acción no pueda aprobarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Las organizaciones deberían tener políticas que digan con claridad quién tiene autoridad para tomar las decisiones de contención importantes (sección 4.3.5). Cobertura parcial: no habla de que el aprobador sea otra persona (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "quien solicita el aislamiento de un equipo crítico no es quien lo aprueba",
+      "riesgo_laxo": "Un solo analista decide y aprueba un aislamiento de alto impacto.",
+      "riesgo_estricto": "Con un equipo de guardia mínimo, esperar a otra persona retrasa la respuesta."
+    },
+    {
+      "nombre": "Aprobación de un solo uso y con vencimiento",
+      "valor": "un solo uso, 30 minutos",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes que incluya contención. Cobertura parcial: no habla de la vigencia ni del uso único de una aprobación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la aprobación sirve para un caso y un host, una sola vez y dentro de un plazo; vencida o usada, se pide de nuevo",
+      "riesgo_laxo": "Una aprobación vieja o de otro caso se reutiliza para aislar sin que nadie la renueve.",
+      "riesgo_estricto": "Un plazo corto obliga a repetir la aprobación si la ventana de cambio se retrasa."
+    },
+    {
+      "nombre": "Orden de aislamiento firmada y ligada al caso",
+      "valor": "firmada, con equipo y caso",
+      "componente": "Endpoint administrado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios definidos antes de establecer comunicaciones con dispositivos, usuarios u otros servicios o aplicaciones. Cobertura parcial: habla de autenticar servicios en general y no de firmar órdenes de aislamiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única los dispositivos definidos antes de establecer una conexión. Cobertura parcial: no habla del sentido consola a agente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el agente aplica solo una orden firmada por la consola y ligada a su equipo y al caso; una orden sin firma válida se descarta",
+      "riesgo_laxo": "Un atacante en la red ordena aislar equipos o deja de aislar uno comprometido.",
+      "riesgo_estricto": "Gestionar las claves de firma añade operación; una clave revocada bloquea órdenes legítimas."
+    },
+    {
+      "nombre": "Duración y reversión del aislamiento",
+      "valor": "vence a las 24 horas salvo renovación",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev. 3",
+          "clausula": "Entre los factores para elegir las acciones de contención está la duración de la medida: una solución de emergencia que debe quitarse en horas, una temporal que se quita en dos semanas o una permanente (RS.MI, nota N1). Cobertura parcial: no fija una duración (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Los equipos de respuesta deberían procurar mantener las medidas de contención hasta que el número estimado de hosts infectados y vulnerables sea suficientemente bajo, y la gerencia es quien debe decidir cuándo quitarlas según las recomendaciones del equipo (sección 4.5); la pérdida amplia de conectividad normalmente debe restablecerse lo antes posible (sección 4.3.4). Cobertura parcial: habla de medidas amplias como suspender servicios o conectividad y no de una orden por equipo; el vencimiento con revisión es la decisión del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "todo aislamiento tiene un vencimiento; vencido, queda marcado para revisión y renovación o reversión explícita",
+      "riesgo_laxo": "Un equipo queda aislado por semanas porque nadie se acuerda de revisarlo.",
+      "riesgo_estricto": "Un vencimiento corto obliga a renovar en incidentes largos."
+    },
+    {
+      "nombre": "Evidencia preservada al aislar",
+      "valor": "aislar la red sin apagar ni borrar",
+      "componente": "Endpoint administrado",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-61 Rev. 3",
+          "clausula": "El resultado esperado es que los datos del incidente y sus metadatos se recolecten y que se preserven su integridad y su procedencia; la recomendación R1 es recolectar y conservar la evidencia según los procedimientos de preservación de evidencia y las políticas de retención de la organización (RS.AN-07). Cobertura parcial: no habla de aislar sin apagar (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/61/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-83 Rev. 1",
+          "clausula": "Detener la propagación del malware no necesariamente evita más daño al host; el malware puede seguir exfiltrando datos, reemplazar archivos del sistema o causar otros daños, y algunos casos se diseñan para dañar más cuando se pierde la conectividad (sección 4.3). Cobertura parcial: no dice que aislar deba hacerse sin apagar el equipo; es la decisión del patrón para conservar evidencia volátil (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/83/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el aislamiento corta la red y no apaga, reinicia ni borra el equipo, para conservar la evidencia",
+      "riesgo_laxo": "Se pierde evidencia volátil y no se puede reconstruir el incidente.",
+      "riesgo_estricto": "Un equipo infectado y encendido puede seguir dañando datos locales mientras se espera el análisis."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo identificador, decisión y código de motivo",
+      "componente": "Consola y SOC",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para las acciones correctivas sin revelar información que pueda explotarse, y mostrarlos solo al personal definido. Cobertura parcial: no habla de consolas de EDR; el canal de respuesta es una decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el rechazo vuelve al agente o a la persona solo con el identificador de correlación, la decisión y un código de motivo; el detalle queda en el registro",
+      "riesgo_laxo": "La respuesta enseña a un atacante qué regla lo detuvo.",
+      "riesgo_estricto": "Un mensaje genérico dificulta que el SOC entienda por qué falló una orden; se compensa con códigos documentados."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija una lista de campos para este patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido de AU-3 para los tipos de evento definidos. Cobertura parcial: no dice qué decisiones de aislamiento se auditan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, equipo, caso y aprobador",
+      "riesgo_laxo": "No se puede reconstruir quién aisló qué, con qué aprobación y por qué.",
+      "riesgo_estricto": "Más campos, más volumen y más datos de personas en el registro; los nueve son los mínimos del laboratorio."
     }
   ]
 }
