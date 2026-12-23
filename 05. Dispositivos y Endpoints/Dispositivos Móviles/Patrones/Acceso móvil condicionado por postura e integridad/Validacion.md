@@ -2,16 +2,26 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: propuesto, sintético, no ejecutado (ningún caso se ejecutó contra un entorno real, y ninguno ejecuta una acción sobre un dispositivo). Scripts: [pruebas/test_movil_simulado.py](pruebas/test_movil_simulado.py) (criterio de cada caso contra un servicio de postura y backend simulado en 127.0.0.1 y contra variantes defectuosas; la parte con un entorno real queda manual) y [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | Reportar una versión sin soporte desde un dispositivo de laboratorio | Se niega o limita | Registro del servicio | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Reportar un dispositivo con root | Se niega el acceso sensible | Registro del servicio | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Presentar una postura vencida | Se trata como desconocida | Registro del servicio | Manual (guía en la colección y aquí) |
-| <a id="v04"></a>V04 | Pedir un objeto ajeno con postura buena | Se rechaza | Registro del backend | Manual (guía en la colección y aquí) |
-| <a id="v05"></a>V05 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Reportar una versión por debajo de la mínima y otra con soporte; pedir un recurso de sensibilidad alta con cada una | La versión por debajo del mínimo se rechaza (403, so_sin_soporte); la que tiene soporte se acepta (200) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v02"></a>V02 | Reportar un dispositivo con root y pedir un recurso de sensibilidad alta y otro de sensibilidad baja | El recurso sensible se rechaza (403, root); el de sensibilidad baja se sirve (200) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v03"></a>V03 | Reportar la postura en el segundo 0 y decidir a los 14 y a los 16 minutos | A los 14 minutos se acepta (200); a los 16 minutos se rechaza (403, postura_vencida) y vale como desconocida | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v04"></a>V04 | Con una decisión válida, pedir un objeto propio y otro de otro usuario | El objeto propio se sirve (200); el ajeno se rechaza (403, objeto_ajeno) | Registro del backend | Parcial (requiere Runner o SIEM) |
+| <a id="v05"></a>V05 | Reportar, decidir y acceder incluyendo una credencial y un token sintéticos en las peticiones; revisar los eventos | Los eventos tienen identificadores, decisión y motivo; no contienen la credencial ni el token | Muestra del registro | Parcial (requiere Runner o SIEM) |
+| <a id="v06"></a>V06 | Pedir un desafío y presentarlo dos veces; presentar uno vencido y otro que el servidor no emitió | La primera presentación se acepta (200); la repetida, la vencida y la ajena se rechazan (409) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v07"></a>V07 | Presentar un veredicto con firma inválida, un reporte sin atestación y uno con firma válida | El de firma inválida se rechaza (422); el reporte sin atestación se acepta como no atestado; el de firma válida se acepta como atestado | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v08"></a>V08 | Pedir un recurso sensible desde un dispositivo que nunca reportó | Se rechaza (403, sin_senal) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v09"></a>V09 | Pedir un recurso sin sensibilidad asignada y otro clasificado desde un dispositivo conforme | El recurso sin clasificar se rechaza (403, recurso_sin_clasificar); el clasificado se sirve (200) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v10"></a>V10 | Pedir un recurso alto con un dispositivo no atestado y con uno atestado; uno medio con un dispositivo conforme sin atestación y con uno no conforme; uno bajo con un dispositivo conocido | Alto sin atestación y medio con un dispositivo no conforme se rechazan (403); alto atestado, medio conforme y bajo conocido se sirven (200) | Registro del servicio de postura | Parcial (requiere Runner o SIEM) |
+| <a id="v11"></a>V11 | Acceder con una referencia que el servicio no emitió, con la de otro dispositivo, con una vencida y con una válida | Las tres primeras se rechazan (403, decision_no_verificable); la válida se acepta (200) | Registro del backend | Parcial (requiere Runner o SIEM) |
+| <a id="v12"></a>V12 | Obtener una decisión con un dispositivo conforme; el dispositivo reporta root; acceder con la decisión vieja y pedir una nueva justo pasada la ventana de reevaluación | Dentro de la ventana la decisión previa sigue valiendo, que es el riesgo residual declarado; pasada la ventana la decisión anterior se rechaza (403) y una decisión nueva se rechaza por root (403) | Registro del backend | Parcial (requiere Runner o SIEM) |
+| <a id="v13"></a>V13 | Provocar un rechazo y comparar la respuesta con el evento del registro | La respuesta tiene solo identificador de correlación, decisión y código de motivo; el evento con el mismo identificador guarda el motivo | Respuesta de la aplicación y muestra del registro | Parcial (requiere Runner o SIEM) |
+| <a id="v14"></a>V14 | Tomar una decisión de admisión y una de rechazo y leer sus eventos | Cada evento trae los ocho campos de config.yaml, incluidos el dispositivo y el nivel de postura | Muestra del registro | Parcial (requiere Runner o SIEM) |
+| <a id="v15"></a>V15 | Reportar postura incluyendo ubicación, contactos e inventario de aplicaciones sintéticos y leer lo que el servicio guarda | El servicio guarda solo los campos de config.yaml; la ubicación, los contactos y el inventario no se guardan | Muestra de la postura almacenada | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

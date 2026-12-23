@@ -11,7 +11,7 @@
         },
         {
           "id": "ATE",
-          "nombre": "🛡️ Atestación de integridad<br/>del dispositivo y de la app",
+          "nombre": "🛡 Atestación de integridad<br/>del dispositivo y de la app",
           "forma": "datos"
         }
       ]
@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ MDM y servicio de postura<br/>atestación, frescura"
+          "nombre": "🛡 MDM y servicio de postura<br/>atestación, frescura"
         },
         {
           "id": "RIE",
@@ -39,12 +39,12 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Backend de negocio<br/>token, postura, permiso",
+          "nombre": "⚙ Backend de negocio<br/>token, postura, permiso",
           "forma": "datos"
         },
         {
           "id": "POL",
-          "nombre": "⚖️ Política de acceso<br/>sensibilidad × postura",
+          "nombre": "⚖ Política de acceso<br/>sensibilidad × postura",
           "forma": "decision"
         }
       ]
@@ -56,7 +56,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -72,8 +72,32 @@
       "interfaz": "Atestación de plataforma",
       "campos": "nonce, integridad, versión",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El nonce evita la reutilización",
+      "validacion": "La aplicación pide la atestación con el desafío que emitió el servidor (F08); lo que se obtiene solo vale cuando el servicio de postura lo verifica (F01).",
+      "sin_stride": "Llamada local de la aplicación a la API de atestación de la plataforma, dentro de la misma zona y sin cruzar una red. El veredicto que sale de aquí no se acepta por sí mismo: el desafío (F08) y la verificación en el servidor (F01) son los flujos que cruzan el límite de confianza y tienen análisis. Riesgo residual: un dispositivo comprometido puede interceptar o falsear la llamada local; por eso solo cuenta la firma que el servidor verifica.",
       "confidencial": true
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "A",
+      "etiqueta": "desafío con nonce",
+      "vista": "att",
+      "interfaz": "Desafío de atestación",
+      "campos": "challenge_id, nonce, expira_en",
+      "clasificacion": "🔒 interno",
+      "validacion": "El nonce lo emite el servidor, es de un solo uso y vence.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un desafío predecible o reutilizable permite presentar una atestación capturada",
+          "mitigacion": "Emitir un nonce por solicitud, de un solo uso y con vencimiento corto",
+          "parametros": [
+            "Desafío de un solo uso y con vencimiento"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": false
     },
     {
       "id": "F01",
@@ -82,9 +106,9 @@
       "etiqueta": "reporte de postura",
       "vista": "att",
       "interfaz": "HTTPS con reporte autenticado",
-      "campos": "device_ref, os_version, compliance, observed_at",
-      "clasificacion": "🔒 interno",
-      "validacion": "El servicio valida la atestación cuando existe, el origen y la frescura; las señales no equivalen a una prueba de integridad.",
+      "campos": "device_ref, os_version, compliance, observed_at, atestación",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El servicio valida la firma de la atestación, el desafío, el origen y la frescura; las señales locales no equivalen a una prueba de integridad.",
       "stride": [
         {
           "categoria": "T",
@@ -103,9 +127,36 @@
             "Política ante root o jailbreak"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una atestación capturada se reenvía desde otro dispositivo o más tarde",
+          "mitigacion": "Aceptar el veredicto solo con un desafío vigente y no consumido",
+          "parametros": [
+            "Desafío de un solo uso y con vencimiento"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El cliente declara un veredicto íntegro sin prueba verificable",
+          "mitigacion": "Verificar la firma de la plataforma en el servidor y tratar como no atestado lo que no la trae",
+          "parametros": [
+            "Veredicto de atestación verificado en el servidor"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El reporte incluye datos personales que el control no necesita",
+          "mitigacion": "Recolectar solo los campos de postura definidos",
+          "parametros": [
+            "Campos de postura mínimos"
+          ],
+          "caso": "V15"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -117,7 +168,18 @@
       "interfaz": "Consulta de riesgo",
       "campos": "device_id, señales",
       "clasificacion": "🔒 interno",
-      "validacion": "La ausencia de señal se trata como riesgo",
+      "validacion": "La ausencia de señal se trata como riesgo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una señal de riesgo ausente se toma como buena noticia y el dispositivo accede",
+          "mitigacion": "Tratar la señal ausente como riesgo",
+          "parametros": [
+            "Señal ausente cuenta como riesgo"
+          ],
+          "caso": "V08"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -127,9 +189,29 @@
       "etiqueta": "evaluar sensibilidad × postura",
       "vista": "dec",
       "interfaz": "Evaluación de política",
-      "campos": "recurso, postura",
+      "campos": "recurso, sensibilidad, postura",
       "clasificacion": "🔒 interno",
-      "validacion": "Denegar por defecto",
+      "validacion": "Denegar por defecto; la postura exigida crece con la sensibilidad.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un recurso sin clasificar o sin regla se concede por omisión",
+          "mitigacion": "Denegar por defecto",
+          "parametros": [
+            "Denegar por defecto"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un recurso sensible se sirve con la misma postura que uno público",
+          "mitigacion": "Exigir una postura más fuerte según la sensibilidad",
+          "parametros": [
+            "Postura exigida según sensibilidad"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -141,7 +223,7 @@
       "interfaz": "HTTPS con token y decisión",
       "campos": "subject, device_ref, posture_decision, decision_ref",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El backend valida el token, la postura confiable y el permiso sobre el objeto.",
+      "validacion": "El backend valida el token, la decisión de postura que pueda verificar y el permiso sobre el objeto.",
       "stride": [
         {
           "categoria": "E",
@@ -155,11 +237,29 @@
         {
           "categoria": "E",
           "amenaza": "Una sesión sigue válida con un dispositivo ya comprometido",
-          "mitigacion": "Decidir con la postura vigente",
+          "mitigacion": "Reevaluar la postura mientras la sesión sigue abierta",
           "parametros": [
-            "Antigüedad de la señal"
+            "Reevaluación durante la sesión"
           ],
-          "caso": "V03"
+          "caso": "V12"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Con buena postura se pide un objeto ajeno",
+          "mitigacion": "Autorizar cada objeto además de la postura",
+          "parametros": [
+            "Autorización por objeto"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una decisión de postura inventada, ajena o vencida abre el acceso",
+          "mitigacion": "Aceptar solo una decisión que el backend pueda verificar",
+          "parametros": [
+            "Decisión de postura verificable por el backend"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": true
@@ -180,9 +280,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -195,18 +295,18 @@
       "vista": "acc",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, device_ref, posture_level",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con ocho campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -225,17 +325,17 @@
     {
       "id": "att",
       "titulo": "1. El dispositivo prueba su integridad",
-      "texto": "La app obtiene una atestación firmada de la plataforma y el MDM reporta la postura."
+      "texto": "El servicio emite un desafío; la app obtiene una atestación firmada de la plataforma ligada a él y el MDM recibe el reporte de postura."
     },
     {
       "id": "dec",
       "titulo": "2. Se decide según la sensibilidad",
-      "texto": "El servicio cruza la atestación, la postura y el riesgo con la sensibilidad del recurso."
+      "texto": "El servicio cruza la atestación, la postura y el riesgo con la sensibilidad del recurso y deniega lo que no puede clasificar."
     },
     {
       "id": "acc",
       "titulo": "3. El backend aplica la decisión",
-      "texto": "El backend acepta solo decisiones vigentes y autoriza por objeto."
+      "texto": "El backend acepta solo decisiones que puede verificar y vigentes, autoriza por objeto y reevalúa mientras la sesión sigue abierta."
     }
   ]
 }

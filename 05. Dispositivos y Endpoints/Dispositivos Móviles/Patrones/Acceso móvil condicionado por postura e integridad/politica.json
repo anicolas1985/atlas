@@ -8,25 +8,147 @@
       "fuente": "SI-2"
     },
     {
+      "descripcion": "Versión mínima numérica del laboratorio",
+      "ruta": "mobile.min_os_major",
+      "operador": "ge",
+      "valor": 14
+    },
+    {
       "descripcion": "Política ante root o jailbreak",
       "ruta": "mobile.root_jailbreak",
-      "operador": "eq",
-      "valor": "policy-defined",
+      "operador": "en",
+      "valor": [
+        "deny-sensitive",
+        "deny-all"
+      ],
       "fuente": "CM-7"
     },
     {
       "descripcion": "Antigüedad de la señal",
-      "ruta": "mobile.signal_age",
-      "operador": "eq",
-      "valor": "contextual",
-      "fuente": "SI-4"
+      "ruta": "mobile.signal_max_age_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
     },
     {
       "descripcion": "Autorización por objeto",
       "ruta": "backend.object_authorization",
       "operador": "eq",
       "valor": "required",
-      "fuente": "API1"
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Desafío de un solo uso",
+      "ruta": "attestation.nonce",
+      "operador": "eq",
+      "valor": "single-use",
+      "fuente": "SC-23"
+    },
+    {
+      "descripcion": "Vencimiento del desafío",
+      "ruta": "attestation.nonce_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        10,
+        240
+      ]
+    },
+    {
+      "descripcion": "Veredicto verificado en el servidor",
+      "ruta": "attestation.verification",
+      "operador": "eq",
+      "valor": "server",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "Señal ausente cuenta como riesgo",
+      "ruta": "posture.missing_signal",
+      "operador": "eq",
+      "valor": "risk"
+    },
+    {
+      "descripcion": "Denegar por defecto",
+      "ruta": "posture.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Atestación exigida en sensibilidad alta",
+      "ruta": "posture.required_high",
+      "operador": "eq",
+      "valor": "attested-and-compliant",
+      "fuente": "AC-19"
+    },
+    {
+      "descripcion": "Cumplimiento exigido en sensibilidad media",
+      "ruta": "posture.required_medium",
+      "operador": "eq",
+      "valor": "compliant"
+    },
+    {
+      "descripcion": "Decisión de postura verificable por el backend",
+      "ruta": "posture.decision_check",
+      "operador": "eq",
+      "valor": "verifiable",
+      "fuente": "IA-9"
+    },
+    {
+      "descripcion": "Reevaluación durante la sesión",
+      "ruta": "mobile.session_reevaluation_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Campos de postura mínimos",
+      "ruta": "posture.collected_fields",
+      "operador": "subconjunto",
+      "valor": [
+        "device_ref",
+        "os_version",
+        "compliance",
+        "observed_at",
+        "attestation_verdict"
+      ],
+      "fuente": "PT-2"
+    },
+    {
+      "descripcion": "No se recolecta ubicación, contactos ni inventario de aplicaciones",
+      "ruta": "posture.never_collect",
+      "operador": "contiene_todos",
+      "valor": [
+        "location",
+        "contacts",
+        "app_inventory"
+      ]
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "device_ref",
+        "posture_level"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",

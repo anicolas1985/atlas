@@ -16,6 +16,30 @@
         {
           "nombre": "Política ante root o jailbreak",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Desafío de un solo uso y con vencimiento",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Veredicto de atestación verificado en el servidor",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Señal ausente cuenta como riesgo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Postura exigida según sensibilidad",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Campos de postura mínimos",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -35,6 +59,18 @@
         {
           "nombre": "Autorización por objeto",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Decisión de postura verificable por el backend",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Reevaluación durante la sesión",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -50,6 +86,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v14"
         }
       ]
     }
@@ -61,31 +101,46 @@
       "componente": "MDM y servicio de postura",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "La tecnología de gestión de movilidad puede limitar o impedir el acceso a los servicios corporativos según la versión del sistema operativo del dispositivo (incluido si tiene root o jailbreak), el fabricante, el modelo o la versión del cliente de gestión (sección 4.2.1.1). Si el usuario no actualiza, el administrador puede aplicar acciones de cumplimiento como bloquear o restringir el acceso a la información corporativa (sección 4.3.6). Cobertura parcial: no fija una versión mínima ni dice cuál; el nivel exacto depende de la sensibilidad del dato y es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-2: Flaw Remediation",
+          "clausula": "SI-2: identificar, informar y corregir los defectos del sistema e instalar las actualizaciones relevantes para la seguridad dentro del plazo que la organización defina. Cobertura parcial: habla de corregir los sistemas de la organización, no de condicionar el acceso según la versión del dispositivo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-6: Configuration Settings",
+          "clausula": "CM-6: establecer y documentar los valores de configuración de los componentes con el modo más restrictivo compatible con los requisitos operativos, e implementarlos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "exigir versiones con soporte; el nivel exacto depende de la sensibilidad del dato",
+      "recomendado": "exigir versiones con soporte; el nivel exacto depende de la sensibilidad del dato y un dispositivo por debajo del mínimo no accede a datos sensibles",
       "riesgo_laxo": "Dispositivos con vulnerabilidades conocidas acceden a datos.",
-      "riesgo_estricto": "Exigir la última versión deja sin acceso a usuarios legítimos."
+      "riesgo_estricto": "Exigir la última versión deja sin acceso a usuarios legítimos y empuja a evadir el control."
     },
     {
       "nombre": "Política ante root o jailbreak",
-      "valor": "definida",
+      "valor": "acceso sensible denegado",
       "componente": "MDM y servicio de postura",
       "fundamento": [
         {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "El root o el jailbreak elude las restricciones de seguridad del sistema; las organizaciones deberían asumir que todos los dispositivos móviles no son confiables, salvo que las hayan asegurado y vigilen su seguridad de forma continua mientras se usan para acceder a aplicaciones o datos corporativos (sección 3.1.7). La gestión puede limitar el acceso según si el dispositivo tiene root o jailbreak (sección 4.2.1.1). Cobertura parcial: no fija qué se niega en cada nivel de sensibilidad; esa gradación es criterio del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0051: en un dispositivo con root o jailbreak dejan de valer las garantías de aislamiento y permisos de la plataforma; la detección local debería combinarse con atestación verificada por el servidor, porque puede evadirse con herramientas públicas, y la respuesta debería graduarse según el perfil de riesgo de la aplicación. Cobertura parcial: describe la detección en la aplicación, no la decisión del backend; es la razón por la que el patrón no se apoya solo en la señal local (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0051/"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades necesarias y prohibir o restringir funciones, puertos, protocolos, software y servicios. Cobertura parcial: no habla del root ni del jailbreak de un dispositivo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -94,25 +149,35 @@
       "prueba": "V02",
       "recomendado": "un dispositivo con root o jailbreak no accede a datos sensibles; la política indica qué hacer con el resto",
       "riesgo_laxo": "Un dispositivo comprometido lee datos.",
-      "riesgo_estricto": "Detectar root falla en ambos sentidos; se combina con atestación."
+      "riesgo_estricto": "Detectar root falla en ambos sentidos (falsos positivos y evasión); por eso se combina con la atestación y hace falta una vía de apelación."
     },
     {
       "nombre": "Antigüedad de la señal",
-      "valor": "según contexto",
+      "valor": "15 minutos en datos sensibles",
       "componente": "Backend de negocio",
       "fundamento": [
         {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0054: el backend debe verificar la atestación con una comprobación de vigencia antes de confiar en ella; un veredicto sin comprobación de vigencia puede reproducirse. Cobertura parcial: no da un plazo (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0054/"
+        },
+        {
+          "marco": "Google Play Integrity API",
+          "clausula": "el servidor compara la marca de tiempo del veredicto con la hora actual y rechaza el que quedó fuera de una ventana permitida que define el desarrollador (página de veredictos). Cobertura parcial: es un ejemplo de una plataforma concreta; el plazo lo elige quien despliega (contrastada con el texto de la página, leído el 2026-12-23; fuente no registrada: developer.android.com no figura en sources.json)",
+          "enlace": "https://developer.android.com/google/play/integrity/verdicts"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataque y analizar los eventos detectados. Cobertura parcial: habla de monitoreo en general y no de la vigencia de una señal de postura (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "la postura tiene una vigencia máxima según la sensibilidad; vencida, equivale a desconocida",
-      "riesgo_laxo": "Se decide con una postura vieja.",
-      "riesgo_estricto": "Vigencias cortas obligan a reportes frecuentes y gastan batería."
+      "recomendado": "la postura tiene una vigencia máxima según la sensibilidad; vencida, equivale a desconocida y se trata como tal",
+      "riesgo_laxo": "Se decide con una postura vieja y un dispositivo ya comprometido sigue entrando.",
+      "riesgo_estricto": "Vigencias cortas obligan a reportes frecuentes y gastan batería y datos."
     },
     {
       "nombre": "Autorización por objeto",
@@ -120,22 +185,22 @@
       "componente": "Backend de negocio",
       "fundamento": [
         {
-          "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API1:2023 Broken Object Level Authorization",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+          "marco": "OWASP MASVS",
+          "clausula": "MASVS-AUTH-1: aunque la aplicación use protocolos de autenticación y autorización seguros, la imposición de esos mecanismos debe estar en el servidor remoto. Cobertura parcial: no habla de objetos concretos; la comprobación por objeto es criterio del patrón (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASVS/controls/MASVS-AUTH-1/"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: imponer las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema según las políticas de control de acceso aplicables. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "aun con buena postura, el backend autoriza cada objeto",
-      "riesgo_laxo": "La postura buena se toma como permiso.",
-      "riesgo_estricto": "Reglas por objeto añaden desarrollo."
+      "recomendado": "aun con buena postura, el backend autoriza cada objeto que el solicitante pide",
+      "riesgo_laxo": "La postura buena se toma como permiso y un usuario lee objetos ajenos.",
+      "riesgo_estricto": "Reglas por objeto añaden desarrollo y pruebas."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -144,16 +209,261 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir; excluir credenciales y tokens es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens, el veredicto de atestación completo ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Desafío de un solo uso y con vencimiento",
+      "valor": "un solo uso, 120 segundos",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0054: la ausencia de un nonce emitido por el servidor o de una comprobación de vigencia permite reproducir los veredictos; la mitigación es verificar los tokens de atestación en el servidor, ligarlos a un nonce emitido por el servidor y comprobar su vigencia. Cobertura parcial: no dice cuánto dura el nonce ni que sea de un solo uso (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0054/"
+        },
+        {
+          "marco": "Google Play Integrity API",
+          "clausula": "las solicitudes estándar están protegidas contra la reproducción: decodificar varias veces el mismo token devuelve los veredictos vacíos o sin evaluar (página de solicitudes estándar). El hash de la solicitud liga el token a la acción concreta. Cobertura parcial: es el comportamiento de una plataforma; el patrón lo exige como regla del servidor de postura (contrastada con el texto de la página, leído el 2026-12-23; fuente no registrada: developer.android.com no figura en sources.json)",
+          "enlace": "https://developer.android.com/google/play/integrity/standard"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación. Cobertura parcial: no habla de atestación ni de nonce (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el servidor emite un desafío por cada atestación, de un solo uso y con un vencimiento corto; un desafío repetido, vencido o que el servidor no emitió se rechaza",
+      "riesgo_laxo": "Una atestación capturada se reenvía desde otro dispositivo o más tarde.",
+      "riesgo_estricto": "Un vencimiento muy corto rechaza atestaciones legítimas en redes lentas; hace falta reintentar con un desafío nuevo."
+    },
+    {
+      "nombre": "Veredicto de atestación verificado en el servidor",
+      "valor": "servidor",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0054: el backend no puede distinguir las solicitudes de dispositivos genuinos de las de entornos con root, emulados o automatizados si no valida la evidencia de atestación; evaluar el veredicto en la aplicación es otra comprobación local que puede evadirse. Cobertura parcial: no hay pruebas del MASTG para esta debilidad todavía (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0054/"
+        },
+        {
+          "marco": "Google Play Integrity API",
+          "clausula": "el servidor de la aplicación envía el token a un servidor de Google Play que lo descifra y verifica, y es ese servidor de la aplicación el que decide cómo proceder según las señales del veredicto (página de solicitudes estándar). Cobertura parcial: describe un servicio concreto (contrastada con el texto de la página, leído el 2026-12-23; fuente no registrada: developer.android.com no figura en sources.json)",
+          "enlace": "https://developer.android.com/google/play/integrity/standard"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única los dispositivos definidos antes de establecer una conexión. Cobertura parcial: no dice cómo se prueba la integridad del dispositivo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el servicio de postura valida la firma de la plataforma sobre el veredicto; un veredicto sin firma válida se rechaza y un reporte sin atestación se trata como no atestado",
+      "riesgo_laxo": "El cliente declara estar íntegro y el servicio le cree.",
+      "riesgo_estricto": "Depende del servicio de atestación de la plataforma, que puede no estar disponible en todos los dispositivos."
+    },
+    {
+      "nombre": "Señal ausente cuenta como riesgo",
+      "valor": "riesgo",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Las organizaciones deberían asumir que todos los dispositivos móviles no son confiables salvo que los hayan asegurado y vigilen su seguridad de forma continua mientras acceden a aplicaciones o datos corporativos (sección 3.1.7). Cobertura parcial: habla de dispositivos y no de la ausencia de una señal de riesgo; tratar la ausencia como riesgo es la lectura del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataque. Cobertura parcial: no dice cómo tratar una señal ausente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "un dispositivo sin reporte de postura o sin señal de riesgo no se considera conforme y se le aplica el trato del nivel desconocido",
+      "riesgo_laxo": "El silencio del servicio de riesgo se toma como buena noticia y un dispositivo sin vigilar accede.",
+      "riesgo_estricto": "Una caída del servicio de riesgo reduce el acceso a todos; se compensa con un trato graduado por sensibilidad."
+    },
+    {
+      "nombre": "Denegar por defecto",
+      "valor": "denegar",
+      "componente": "Backend de negocio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: imponer las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no dice que lo no autorizado se deniegue por defecto ni qué hacer con un recurso sin clasificar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Las organizaciones deberían asumir que los dispositivos móviles no son confiables salvo que los hayan asegurado y vigilen (sección 3.1.7). Cobertura parcial: no trata la clasificación de los recursos (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un recurso sin clasificar o una postura sin regla aplicable se deniega; la política no concede por omisión",
+      "riesgo_laxo": "Un recurso nuevo o mal etiquetado queda abierto a cualquier dispositivo.",
+      "riesgo_estricto": "Un recurso sin clasificar bloquea a los usuarios hasta que alguien lo clasifica; se compensa con un proceso de clasificación ágil."
+    },
+    {
+      "nombre": "Postura exigida según sensibilidad",
+      "valor": "alta: atestada y conforme; media: conforme; baja: dispositivo conocido",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "La gestión puede limitar o impedir el acceso a los servicios corporativos según el estado del dispositivo (sección 4.2.1.1); las acciones de remediación van de notificar a la persona usuaria a revocar temporalmente el acceso, y las opciones más agresivas son quitar aplicaciones o borrar el dispositivo (sección 4.3.12). Cobertura parcial: no define niveles de sensibilidad ni qué postura exige cada uno (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "OWASP MASWE",
+          "clausula": "MASWE-0051: definir respuestas graduadas ante la detección de un entorno comprometido, desde advertir al usuario hasta restringir funciones sensibles o terminar, según el perfil de riesgo de la aplicación. Cobertura parcial: se refiere a la respuesta de la aplicación (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASWE/MASVS-RESILIENCE/MASWE-0051/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-19: establecer requisitos de configuración, requisitos de conexión y guía de implementación para los dispositivos móviles controlados por la organización, y autorizar su conexión a los sistemas de la organización. Cobertura parcial: habla de dispositivos controlados por la organización y no define la gradación por sensibilidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "cuanto más sensible el recurso, más fuerte la postura exigida; la atestación verificada se exige solo en el nivel alto",
+      "riesgo_laxo": "Un dato crítico se sirve con la misma postura que uno público.",
+      "riesgo_estricto": "Exigir atestación para todo excluye dispositivos sin servicio de atestación y encarece la experiencia."
+    },
+    {
+      "nombre": "Decisión de postura verificable por el backend",
+      "valor": "referencia verificable y con vencimiento",
+      "componente": "Backend de negocio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios definidos antes de establecer comunicaciones con dispositivos, usuarios u otros servicios o aplicaciones. Cobertura parcial: habla de autenticar servicios; que la decisión de postura sea una referencia que el backend pueda verificar es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación. Cobertura parcial: no habla de decisiones de postura (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el backend solo acepta una decisión que pueda verificar: emitida por el servicio de postura, ligada al sujeto y al dispositivo y dentro de su vigencia",
+      "riesgo_laxo": "Una decisión inventada o reutilizada abre el acceso sin pasar por el servicio de postura.",
+      "riesgo_estricto": "Verificar cada referencia añade una consulta al servicio de postura; se mitiga con vigencias breves y caché corta."
+    },
+    {
+      "nombre": "Reevaluación durante la sesión",
+      "valor": "15 minutos",
+      "componente": "Backend de negocio",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Las organizaciones deberían asumir que los dispositivos no son confiables salvo que los hayan asegurado y vigilen su seguridad de forma continua mientras acceden a recursos corporativos (sección 3.1.7). La revocación temporal del acceso puede durar un periodo definido, por ejemplo 24 horas, y restablecerse de forma automática o manual (sección 4.3.12). Cobertura parcial: no fija cada cuánto se reevalúa una sesión abierta (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataque y ajustar el nivel de monitoreo cuando cambia el riesgo. Cobertura parcial: no habla de sesiones abiertas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el backend reevalúa la postura al menos cada 15 minutos mientras la sesión sigue abierta; si dejó de ser confiable, se corta el acceso",
+      "riesgo_laxo": "Una sesión abierta sigue sirviendo datos desde un dispositivo que ya se comprometió.",
+      "riesgo_estricto": "Reevaluar con demasiada frecuencia carga al servicio de postura y corta sesiones por señales ruidosas."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo identificador, decisión y código de motivo",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para las acciones correctivas sin revelar información que pueda explotarse, y mostrarlos solo al personal definido. Cobertura parcial: no habla de servicios de postura; el canal de respuesta es una decisión de diseño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el rechazo vuelve a la aplicación solo con el identificador de correlación, la decisión y un código de motivo; el detalle queda en el registro",
+      "riesgo_laxo": "La respuesta enseña a un atacante qué señal de la postura falló y cómo ajustar su emulador.",
+      "riesgo_estricto": "Un mensaje genérico dificulta que el usuario entienda por qué no entra; se compensa con códigos de motivo documentados."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros de auditoría deben contener qué ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija una lista de campos para este patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido de AU-3 para los tipos de evento definidos. Cobertura parcial: no dice qué decisiones de postura se auditan (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, dispositivo y nivel de postura",
+      "riesgo_laxo": "No se puede reconstruir por qué un dispositivo entró o se rechazó.",
+      "riesgo_estricto": "Más campos, más volumen y más datos personales en el registro; los ocho son los mínimos del laboratorio."
+    },
+    {
+      "nombre": "Campos de postura mínimos",
+      "valor": "referencia del dispositivo, versión, cumplimiento, hora y veredicto",
+      "componente": "MDM y servicio de postura",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-124 Rev. 2",
+          "clausula": "Los sistemas de gestión de movilidad, como la gestión y la defensa contra amenazas móviles, también pueden recolectar información sensible de las personas empleadas; la recolección de datos sin consentimiento puede ser una violación de privacidad, y los servicios de ubicación deberían requerir consentimiento y una descripción de qué información personal puede ver la empresa (sección 3.1.11). Cobertura parcial: no lista qué campos de postura se recolectan (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/124/r2/final"
+        },
+        {
+          "marco": "OWASP MASVS",
+          "clausula": "MASVS-PRIVACY-1: las aplicaciones deberían pedir acceso solo a los datos que necesitan para su funcionalidad y con consentimiento informado, practicando la minimización de datos. Cobertura parcial: habla de la aplicación y no del servicio de postura; el patrón lo aplica al reporte (contrastada con el texto de la página de mas.owasp.org, leído el 2026-12-23)",
+          "enlace": "https://mas.owasp.org/MASVS/controls/MASVS-PRIVACY-1/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PT-2: determinar y documentar la autoridad que permite el procesamiento de información personal y restringir ese procesamiento a lo autorizado. Cobertura parcial: no dice qué campos de postura son necesarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el reporte de postura lleva solo lo necesario para decidir; no incluye ubicación, contactos ni inventario de aplicaciones personales",
+      "riesgo_laxo": "El servicio de postura acumula datos personales que nadie necesita y la gente rechaza el control.",
+      "riesgo_estricto": "Recolectar menos limita las señales de riesgo disponibles; el inventario de aplicaciones puede ser necesario en algunos perfiles y se justifica aparte."
     }
   ]
 }

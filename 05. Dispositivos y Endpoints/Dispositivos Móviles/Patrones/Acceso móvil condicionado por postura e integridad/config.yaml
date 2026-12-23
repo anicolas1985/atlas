@@ -4,10 +4,35 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 mobile:
   os_minimum: supported-risk-based
-  root_jailbreak: policy-defined
-  signal_age: contextual
+  min_os_major: 14
+  root_jailbreak: deny-sensitive
+  signal_max_age_minutes: 15
+  session_reevaluation_minutes: 15
+attestation:
+  nonce: single-use
+  nonce_ttl_seconds: 120
+  verification: server
+posture:
+  missing_signal: risk
+  default_decision: deny
+  required_high: attested-and-compliant
+  required_medium: compliant
+  required_low: known-device
+  decision_check: verifiable
+  collected_fields:
+  - device_ref
+  - os_version
+  - compliance
+  - observed_at
+  - attestation_verdict
+  never_collect:
+  - location
+  - contacts
+  - app_inventory
 backend:
   object_authorization: required
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -16,6 +41,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - device_ref
+  - posture_level
   exclude:
   - credentials
   - tokens
