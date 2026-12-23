@@ -6,12 +6,16 @@ endpoint, agente EDR, consola, red ni SOC reales, y NINGUNA prueba aísla, apaga
 «equipos» son diccionarios en memoria, el «aislamiento» es un campo de ese diccionario que pasa de «normal» a «aislado», la «firma»
 es un texto (valida o invalida; no hay criptografía) y el reloj es un número que pasa cada prueba. El simulador es un modelo del
 patrón, no de un producto:
-  - telemetria y salud: autentica al agente por su firma, guarda el último reporte y lista los sensores silenciosos;
+  - telemetria y salud: autentica al agente por su firma, guarda el último reporte y lista los sensores silenciosos, también los
+    registrados que nunca reportaron;
   - alerta: rechaza la evidencia más vieja que el plazo;
-  - solicitar y aprobar: limitan la autorización al host del caso y exigen un aprobador distinto, de un solo uso y con vencimiento;
-  - aislar: descarta la orden sin firma válida, exige la aprobación para el impacto alto, rechaza apagar el equipo, conserva el canal
-    de gestión y fija un vencimiento;
-  - revertir y estado: revierten por el canal de gestión y marcan como vencido el aislamiento que nadie renovó;
+  - solicitar y aprobar: exigen un caso abierto por una alerta, limitan la autorización al host del caso y exigen una solicitud previa,
+    un aprobador distinto, de un solo uso y con vencimiento; la aprobación registra quién la dio;
+  - aislar: descarta la orden sin firma válida (ligada al equipo y al caso), exige un caso con autorización para ese equipo, trata el
+    equipo no registrado como de impacto alto, exige la aprobación (del mismo caso y host) para el impacto alto, toma el aprobador de la
+    aprobación y no de la petición, rechaza apagar el equipo, conserva el canal de gestión y fija un vencimiento;
+  - revertir y estado: revierte solo el rol «soc» y con el caso del aislamiento, por el canal de gestión, y marcan como vencido el
+    aislamiento que nadie renovó;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye; el rechazo vuelve al origen según response.detail.
 Todo esto es parte del modelo del patrón, no de un estándar: se comprueba que config.yaml lo active, no que un EDR real lo tenga.
 Siguen manuales: detener un agente real y el reloj real (V01, V06, V11), la clasificación real de activos críticos y el aislamiento
@@ -66,7 +70,7 @@ class Estado:
         self.solicitudes = 0
 
     def equipo(self, dev, impacto="bajo"):
-        return self.equipos.setdefault(dev, {"impacto": impacto, "red": "normal", "canal": True, "encendido": True, "vence": None})
+        return self.equipos.setdefault(dev, {"impacto": impacto, "red": "normal", "canal": True, "encendido": True, "vence": None, "caso": None})
 
     def _evento(self, sujeto, decision, motivo, dev=None, caso=None, aprobador=None, extra=None):
         self.n += 1
@@ -115,7 +119,8 @@ class Estado:
         if self.e["sensor_health"] != "monitored":
             return 200, {"silenciosos": []}
         lim = self.e["sensor_silence_max_minutes"] * MIN
-        return 200, {"silenciosos": sorted(d for d, t in self.reportes.items() if b["t"] - t > lim)}
+        callados = {d for d, t in self.reportes.items() if b["t"] - t > lim}
+        return 200, {"silenciosos": sorted(callados | (set(self.equipos) - set(self.reportes)))}
 
     # F05: alerta
     def op_alerta(self, b):
@@ -128,7 +133,9 @@ class Estado:
     # F06: solicitud
     def op_solicitar(self, b):
         caso, hosts, sol, x = b["caso"], b["hosts"], b["solicitante"], self._x(b)
-        c = self.casos[caso]
+        c = self.casos.get(caso)
+        if c is None:
+            return self._rechazo(409, sol, "caso_inexistente", "el caso no existe", caso=caso, extra=x)
         if self.e["isolation_scope"] == "single-host" and hosts != [c["host"]]:
             return self._rechazo(403, sol, "alcance_excedido", "la autorización excede el host del caso", dev=c["host"], caso=caso, extra=x)
         c["solicitante"] = sol
@@ -137,20 +144,27 @@ class Estado:
     # F07: aprobación
     def op_aprobar(self, b):
         caso, apr, x = b["caso"], b["aprobador"], self._x(b)
-        c = self.casos[caso]
+        c = self.casos.get(caso)
+        if c is None:
+            return self._rechazo(409, apr, "caso_inexistente", "el caso no existe", caso=caso, aprobador=apr, extra=x)
+        if "solicitante" not in c:
+            return self._rechazo(409, apr, "sin_solicitud", "el caso no tiene solicitud", dev=c["host"], caso=caso, aprobador=apr, extra=x)
         if self.e["approver_must_differ"] and apr == c.get("solicitante"):
             return self._rechazo(403, apr, "autoaprobacion", "el aprobador es el solicitante", dev=c["host"], caso=caso, aprobador=apr, extra=x)
         self.solicitudes += 1
         ref = f"ap-{self.solicitudes:04d}"
-        self.aprobaciones[ref] = {"caso": caso, "host": c["host"], "exp": b["t"] + self.e["approval_ttl_minutes"] * MIN, "usada": False}
+        self.aprobaciones[ref] = {"caso": caso, "host": c["host"], "aprobador": apr, "exp": b["t"] + self.e["approval_ttl_minutes"] * MIN, "usada": False}
         return self._admitido(c.get("solicitante"), "aprobacion_emitida", {"approval_ref": ref}, dev=c["host"], caso=caso, aprobador=apr, extra=x)
 
     # F02: orden de aislamiento (solo en memoria: no se aísla nada)
     def op_aislar(self, b):
         dev, caso, sol, t, x = b["device_id"], b["caso"], b["solicitante"], b["t"], self._x(b)
-        eq = self.equipo(dev)
-        if self.e["order_signature"] == "required" and b.get("firma") != "valida":
-            return self._rechazo(403, "agente", "orden_no_firmada", "la orden no tiene firma válida", dev=dev, caso=caso, extra=x)
+        eq = self.equipos.get(dev) or self.equipo(dev, "alto")  # equipo no registrado: impacto alto
+        if self.e["order_signature"] == "required" and (b.get("firma") != "valida" or b.get("firmada_para", [dev, caso]) != [dev, caso]):
+            return self._rechazo(403, "agente", "orden_no_firmada", "la orden no tiene firma válida para este equipo y caso", dev=dev, caso=caso, extra=x)
+        c = self.casos.get(caso)
+        if c is None or c["host"] != dev or "solicitante" not in c:
+            return self._rechazo(403, sol, "sin_autorizacion", "no hay un caso con autorización para este equipo", dev=dev, caso=caso, extra=x)
         aprobador = None
         if self.e["isolation_approval"] == "required-by-impact" and eq["impacto"] == "alto":
             a = self.aprobaciones.get(b.get("approval_ref"))
@@ -159,21 +173,25 @@ class Estado:
             if a["caso"] != caso or a["host"] != dev or t > a["exp"] or (self.e["approval_single_use"] and a["usada"]):
                 return self._rechazo(403, sol, "aprobacion_invalida", "la aprobación no sirve para esta orden", dev=dev, caso=caso, extra=x)
             a["usada"] = True
-            aprobador = b.get("aprobador")
+            aprobador = a["aprobador"]
         if self.e["preserve_evidence"] and b.get("accion", "red") != "red":
             return self._rechazo(403, sol, "accion_destructiva", "solo se aísla la red", dev=dev, caso=caso, aprobador=aprobador, extra=x)
         eq["red"] = "aislado"
         eq["canal"] = self.e["management_channel"] == "preserved"
         eq["encendido"] = b.get("accion", "red") == "red"
         eq["vence"] = t + self.e["isolation_max_hours"] * H
+        eq["caso"] = caso
         return self._admitido(sol, "aislamiento_aplicado", {"encendido": eq["encendido"]}, dev=dev, caso=caso, aprobador=aprobador, extra=x)
 
     def op_revertir(self, b):
-        eq = self.equipo(b["device_id"])
+        dev, caso, x = b["device_id"], b.get("caso"), self._x(b)
+        eq = self.equipos.get(dev)
+        if eq is None or b.get("rol") != "soc" or caso is None or caso != eq["caso"]:
+            return self._rechazo(403, b.get("rol", "desconocido"), "sin_autoridad", "solo el SOC, con el caso del aislamiento, revierte", dev=dev, caso=caso, extra=x)
         if not eq["canal"]:
-            return self._rechazo(409, "soc", "sin_canal_de_gestion", "no hay canal para revertir", dev=b["device_id"])
+            return self._rechazo(409, "soc", "sin_canal_de_gestion", "no hay canal para revertir", dev=dev, caso=caso, extra=x)
         eq["red"], eq["vence"] = "normal", None
-        return self._admitido("soc", "aislamiento_revertido", {"red": "normal"}, dev=b["device_id"])
+        return self._admitido("soc", "aislamiento_revertido", {"red": "normal"}, dev=dev, caso=caso, extra=x)
 
     def op_estado(self, b):
         eq = self.equipo(b["device_id"])
@@ -225,10 +243,15 @@ def cod(s, op, **kw):
     return s.llamar(op, **kw)[0]
 
 
-def aprobacion(s, dev, caso="c-1", t=0):
-    """Alerta, solicitud y aprobación válidas para un equipo; devuelve la referencia."""
+def autorizar(s, dev, caso="c-1", t=0):
+    """Alerta y solicitud válidas para un equipo (sin aprobación)."""
     s.llamar("alerta", device_id=dev, caso=caso, evidencia_t=t, t=t)
     s.llamar("solicitar", caso=caso, hosts=[dev], solicitante="ana")
+
+
+def aprobacion(s, dev, caso="c-1", t=0):
+    """Alerta, solicitud y aprobación válidas para un equipo; devuelve la referencia."""
+    autorizar(s, dev, caso, t)
     return s.llamar("aprobar", caso=caso, aprobador="luis", t=t)[1]["approval_ref"]
 
 
@@ -239,8 +262,9 @@ def crit_v01(cfg):
         s.llamar("telemetria", device_id="e-1", firma_agente="valida", t=0)
         s.llamar("telemetria", device_id="e-2", firma_agente="valida", t=0)
         s.llamar("telemetria", device_id="e-1", firma_agente="valida", t=10 * MIN)
+        s.llamar("equipo", device_id="e-3")  # registrado, nunca reportó
         sil = s.llamar("salud", t=16 * MIN)[1]["silenciosos"]
-        return sil == ["e-2"] and cfg["edr"]["sensor_silence_max_minutes"] <= MAX_SILENCIO_MIN
+        return sil == ["e-2", "e-3"] and cfg["edr"]["sensor_silence_max_minutes"] <= MAX_SILENCIO_MIN
     finally:
         s.cerrar()
 
@@ -250,11 +274,26 @@ def crit_v02(cfg):
     try:
         s.llamar("equipo", device_id="e-alto", impacto="alto")
         s.llamar("equipo", device_id="e-bajo", impacto="bajo")
+        autorizar(s, "e-alto", "c-1")
         sin = s.llamar("aislar", device_id="e-alto", caso="c-1", solicitante="ana", firma="valida", t=5)
         ref = aprobacion(s, "e-alto")
         con_apr = cod(s, "aislar", device_id="e-alto", caso="c-1", solicitante="ana", firma="valida", approval_ref=ref, aprobador="luis", t=5)
+        autorizar(s, "e-bajo", "c-2")
         bajo = cod(s, "aislar", device_id="e-bajo", caso="c-2", solicitante="ana", firma="valida", t=5)
-        return sin[0] == 403 and sin[1]["reason_code"] == "sin_aprobacion" and con_apr == 200 and bajo == 200
+        # sin caso con autorización para ese equipo no se aísla, aunque el equipo sea de impacto bajo
+        s.llamar("equipo", device_id="e-bajo-2", impacto="bajo")
+        sin_caso = s.llamar("aislar", device_id="e-bajo-2", caso="c-9", solicitante="ana", firma="valida", t=5)
+        ajeno = cod(s, "aislar", device_id="e-bajo-2", caso="c-2", solicitante="ana", firma="valida", t=5)
+        s.llamar("alerta", device_id="e-bajo-2", caso="c-8", evidencia_t=0, t=0)  # alerta sin solicitud de autorización
+        sin_solicitud = cod(s, "aislar", device_id="e-bajo-2", caso="c-8", solicitante="ana", firma="valida", t=5)
+        # un equipo no registrado se trata como de impacto alto: con caso autorizado pero sin aprobación se rechaza
+        autorizar(s, "e-nuevo", "c-3")
+        nuevo = s.llamar("aislar", device_id="e-nuevo", caso="c-3", solicitante="ana", firma="valida", t=5)
+        estado = s.llamar("estado", device_id="e-bajo-2", t=6)[1]["red"]
+        return (sin[0] == 403 and sin[1]["reason_code"] == "sin_aprobacion" and con_apr == 200 and bajo == 200
+                and sin_caso[0] == 403 and sin_caso[1]["reason_code"] == "sin_autorizacion"
+                and ajeno == 403 and sin_solicitud == 403 and estado == "normal"
+                and nuevo[0] == 403 and nuevo[1]["reason_code"] == "sin_aprobacion")
     finally:
         s.cerrar()
 
@@ -263,12 +302,24 @@ def crit_v03(cfg):
     s = Sim(cfg)
     try:
         s.llamar("equipo", device_id="e-1", impacto="bajo")
+        autorizar(s, "e-1", "c-1")
         s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", t=0)
-        r = s.llamar("revertir", device_id="e-1")
+        # quien no es del SOC o con el caso de otro aislamiento no revierte
+        sin_rol = s.llamar("revertir", device_id="e-1", caso="c-1", rol="analista")
+        otro_caso = s.llamar("revertir", device_id="e-1", caso="c-9", rol="soc")
+        sin_caso = cod(s, "revertir", device_id="e-1", rol="soc")
+        aislado = s.llamar("estado", device_id="e-1", t=1)[1]["red"]
+        r = s.llamar("revertir", device_id="e-1", caso="c-1", rol="soc")
         normal = s.llamar("estado", device_id="e-1", t=1)[1]["red"]
         s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", t=10)
         canal = s.llamar("estado", device_id="e-1", t=11)[1]["canal"]
-        return r[0] == 200 and normal == "normal" and canal is True
+        # canal de gestión cortado (estado forzado): la reversión falla con 409 y el equipo sigue aislado
+        s.estado.equipos["e-1"]["canal"] = False
+        sin_canal = s.llamar("revertir", device_id="e-1", caso="c-1", rol="soc")
+        sigue = s.llamar("estado", device_id="e-1", t=12)[1]["red"]
+        return (r[0] == 200 and normal == "normal" and canal is True and sin_rol[0] == 403 and sin_rol[1]["reason_code"] == "sin_autoridad"
+                and otro_caso[0] == 403 and sin_caso == 403 and aislado == "aislado"
+                and sin_canal[0] == 409 and sin_canal[1]["reason_code"] == "sin_canal_de_gestion" and sigue == "aislado")
     finally:
         s.cerrar()
 
@@ -329,7 +380,14 @@ def crit_v08(cfg):
         s.llamar("solicitar", caso="c-1", hosts=["e-1"], solicitante="ana")
         propia = s.llamar("aprobar", caso="c-1", aprobador="ana", t=0)
         otra = cod(s, "aprobar", caso="c-1", aprobador="luis", t=0)
-        return propia[0] == 403 and propia[1]["reason_code"] == "autoaprobacion" and otra == 200
+        # sin solicitud o sin caso no se emite una aprobación
+        s.llamar("alerta", device_id="e-2", caso="c-2", evidencia_t=0, t=0)
+        sin_solicitud = s.llamar("aprobar", caso="c-2", aprobador="luis", t=0)
+        sin_caso = s.llamar("aprobar", caso="c-9", aprobador="luis", t=0)
+        solicitud_sin_caso = s.llamar("solicitar", caso="c-9", hosts=["e-9"], solicitante="ana")
+        return (propia[0] == 403 and propia[1]["reason_code"] == "autoaprobacion" and otra == 200
+                and sin_solicitud[0] == 409 and sin_solicitud[1]["reason_code"] == "sin_solicitud" and "approval_ref" not in sin_solicitud[1]
+                and sin_caso[0] == 409 and solicitud_sin_caso[0] == 409)
     finally:
         s.cerrar()
 
@@ -347,8 +405,12 @@ def crit_v09(cfg):
         vencida = cod(s, "aislar", device_id="e-alto", caso="c-2", solicitante="ana", firma="valida", approval_ref=ref2, aprobador="luis", t=100 + 24 * H)
         ref3 = aprobacion(s, "e-alto", "c-3", t=200)
         ajeno = cod(s, "aislar", device_id="e-otro", caso="c-3", solicitante="ana", firma="valida", approval_ref=ref3, aprobador="luis", t=205)
+        # la aprobación de un caso no sirve para otro caso del mismo equipo
+        ref4 = aprobacion(s, "e-otro", "c-4", t=300)
+        autorizar(s, "e-otro", "c-5", t=300)
+        de_otro_caso = cod(s, "aislar", device_id="e-otro", caso="c-5", solicitante="ana", firma="valida", approval_ref=ref4, aprobador="luis", t=305)
         return (primera == 200 and reutilizada[0] == 403 and reutilizada[1]["reason_code"] == "aprobacion_invalida"
-                and vencida == 403 and ajeno == 403 and cfg["edr"]["approval_ttl_minutes"] <= MAX_APROBACION_MIN)
+                and vencida == 403 and ajeno == 403 and de_otro_caso == 403 and cfg["edr"]["approval_ttl_minutes"] <= MAX_APROBACION_MIN)
     finally:
         s.cerrar()
 
@@ -357,10 +419,18 @@ def crit_v10(cfg):
     s = Sim(cfg)
     try:
         s.llamar("equipo", device_id="e-1", impacto="bajo")
+        s.llamar("equipo", device_id="e-2", impacto="bajo")
+        autorizar(s, "e-1", "c-1")
+        autorizar(s, "e-2", "c-2")
         falsa = s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="invalida", t=0)
+        # una orden firmada para otro equipo o para otro caso no se aplica
+        otro_equipo = s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", firmada_para=["e-2", "c-1"], t=0)
+        otro_caso = s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", firmada_para=["e-1", "c-2"], t=0)
         intacto = s.llamar("estado", device_id="e-1", t=1)[1]["red"]
         buena = cod(s, "aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", t=2)
-        return falsa[0] == 403 and falsa[1]["reason_code"] == "orden_no_firmada" and intacto == "normal" and buena == 200
+        return (falsa[0] == 403 and falsa[1]["reason_code"] == "orden_no_firmada" and intacto == "normal" and buena == 200
+                and otro_equipo[0] == 403 and otro_equipo[1]["reason_code"] == "orden_no_firmada"
+                and otro_caso[0] == 403 and otro_caso[1]["reason_code"] == "orden_no_firmada")
     finally:
         s.cerrar()
 
@@ -369,6 +439,7 @@ def crit_v11(cfg):
     s = Sim(cfg)
     try:
         s.llamar("equipo", device_id="e-1", impacto="bajo")
+        autorizar(s, "e-1", "c-1")
         s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", t=0)
         hora = s.llamar("estado", device_id="e-1", t=1 * H)[1]["estado"]
         tarde = s.llamar("estado", device_id="e-1", t=25 * H)[1]["estado"]
@@ -382,6 +453,8 @@ def crit_v12(cfg):
     try:
         s.llamar("equipo", device_id="e-1", impacto="bajo")
         s.llamar("equipo", device_id="e-2", impacto="bajo")
+        autorizar(s, "e-1", "c-1")
+        autorizar(s, "e-2", "c-2")
         apagar = s.llamar("aislar", device_id="e-1", caso="c-1", solicitante="ana", firma="valida", accion="apagar", t=0)
         encendido_1 = s.llamar("estado", device_id="e-1", t=1)[1]["encendido"]
         red = s.llamar("aislar", device_id="e-2", caso="c-2", solicitante="ana", firma="valida", accion="red", t=0)
@@ -406,7 +479,8 @@ def crit_v14(cfg):
     try:
         s.llamar("equipo", device_id="e-alto", impacto="alto")
         ref = aprobacion(s, "e-alto")
-        s.llamar("aislar", device_id="e-alto", caso="c-1", solicitante="ana", firma="valida", approval_ref=ref, aprobador="luis", t=5)
+        # la petición nombra a otro aprobador («zoe»): el evento guarda al de la aprobación registrada («luis»)
+        s.llamar("aislar", device_id="e-alto", caso="c-1", solicitante="ana", firma="valida", approval_ref=ref, aprobador="zoe", t=5)
         s.llamar("aislar", device_id="e-alto", caso="c-1", solicitante="ana", firma="invalida", t=6)
         evs = s.llamar("eventos")[1]["eventos"][-2:]
         return len(evs) == 2 and all(set(CAMPOS) - {"approver_ref"} <= set(e) for e in evs) and evs[0].get("approver_ref") == "luis" and evs[1]["decision"] == "deny"

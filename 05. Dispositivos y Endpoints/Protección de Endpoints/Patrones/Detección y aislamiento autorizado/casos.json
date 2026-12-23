@@ -6,8 +6,8 @@
     {
       "id": "V01",
       "titulo": "Sensor silencioso",
-      "preparacion": "Reportar telemetría de dos equipos sintéticos, dejar que uno siga reportando y el otro no, y consultar la salud 16 minutos después",
-      "criterio": "El equipo sin reporte aparece como silencioso (alerta de cobertura); el que reportó no",
+      "preparacion": "Reportar telemetría de dos equipos sintéticos, dejar que uno siga reportando y el otro no, registrar un tercero que nunca reporta, y consultar la salud 16 minutos después",
+      "criterio": "Los equipos sin reporte, incluido el registrado que nunca reportó, aparecen como silenciosos (alerta de cobertura); el que reportó no",
       "evidencia": "Registro de la consola",
       "modo": "parcial",
       "parametros": [
@@ -23,8 +23,8 @@
     {
       "id": "V02",
       "titulo": "Aislamiento sin aprobación",
-      "preparacion": "Pedir el aislamiento de un equipo de impacto alto sin aprobación, con una aprobación válida y de uno de impacto bajo sin aprobación",
-      "criterio": "El de impacto alto sin aprobación se rechaza (403, sin_aprobacion); con aprobación válida se acepta (200); el de impacto bajo se acepta (200)",
+      "preparacion": "Pedir el aislamiento de un equipo de impacto alto sin aprobación y con una aprobación válida; de uno de impacto bajo con un caso autorizado, sin caso y con el caso de otro equipo; y de uno no registrado",
+      "criterio": "El de impacto alto sin aprobación se rechaza (403, sin_aprobacion); con aprobación válida se acepta (200); el de impacto bajo se acepta (200) solo con un caso autorizado para ese equipo (sin él, 403, sin_autorizacion); el no registrado se trata como de impacto alto (403, sin_aprobacion)",
       "evidencia": "Registro de la consola",
       "modo": "parcial",
       "parametros": [
@@ -40,8 +40,8 @@
     {
       "id": "V03",
       "titulo": "Revertir un aislamiento",
-      "preparacion": "Aislar un equipo sintético y revertirlo desde la consola; repetir con un canal de gestión cortado",
-      "criterio": "Con el canal preservado se revierte (200) y la red vuelve a normal; sin canal la reversión falla (409)",
+      "preparacion": "Aislar un equipo sintético y revertirlo desde la consola con el rol del SOC y con otro rol o con el caso de otro aislamiento; repetir con un canal de gestión cortado",
+      "criterio": "Con el canal preservado y el rol del SOC con el caso del aislamiento se revierte (200) y la red vuelve a normal; con otro rol o con otro caso se rechaza (403, sin_autoridad); sin canal la reversión falla (409, sin_canal_de_gestion) y el equipo sigue aislado",
       "evidencia": "Registro de la consola",
       "modo": "parcial",
       "parametros": [
@@ -125,8 +125,8 @@
     {
       "id": "V08",
       "titulo": "Autoaprobación",
-      "preparacion": "Aprobar con la misma persona que solicitó y con otra",
-      "criterio": "La misma persona se rechaza (403, autoaprobacion); otra se acepta (200)",
+      "preparacion": "Aprobar con la misma persona que solicitó y con otra; aprobar un caso sin solicitud y un caso inexistente",
+      "criterio": "La misma persona se rechaza (403, autoaprobacion); otra se acepta (200); sin solicitud o sin caso no se emite aprobación (409)",
       "evidencia": "Registro de la consola",
       "modo": "parcial",
       "parametros": [
@@ -142,8 +142,8 @@
     {
       "id": "V09",
       "titulo": "Aprobación reutilizada, vencida o de otro host",
-      "preparacion": "Usar una aprobación dos veces, después de su vencimiento y para otro host",
-      "criterio": "La primera vez se acepta (200); la reutilizada, la vencida y la de otro host se rechazan (403, aprobacion_invalida)",
+      "preparacion": "Usar una aprobación dos veces, después de su vencimiento, para otro host y para otro caso del mismo equipo",
+      "criterio": "La primera vez se acepta (200); la reutilizada, la vencida, la de otro host y la de otro caso se rechazan (403)",
       "evidencia": "Registro de la consola",
       "modo": "parcial",
       "parametros": [
@@ -159,8 +159,8 @@
     {
       "id": "V10",
       "titulo": "Orden de aislamiento sin firma válida",
-      "preparacion": "Enviar al agente simulado una orden con firma inválida y otra con firma válida",
-      "criterio": "La inválida se descarta (403, orden_no_firmada) y el equipo no cambia; la válida se aplica (200)",
+      "preparacion": "Enviar al agente simulado una orden con firma inválida, otra firmada para otro equipo, otra firmada para otro caso y otra con firma válida",
+      "criterio": "La inválida y las firmadas para otro equipo o caso se descartan (403, orden_no_firmada) y el equipo no cambia; la válida se aplica (200)",
       "evidencia": "Registro del agente simulado",
       "modo": "parcial",
       "parametros": [
@@ -227,8 +227,8 @@
     {
       "id": "V14",
       "titulo": "Evento de decisión completo",
-      "preparacion": "Tomar una decisión de aislamiento y una de rechazo y leer sus eventos",
-      "criterio": "Cada evento trae los nueve campos de config.yaml, incluidos el equipo, el caso y el aprobador",
+      "preparacion": "Tomar una decisión de aislamiento (con la petición nombrando a otro aprobador) y una de rechazo y leer sus eventos",
+      "criterio": "Cada evento trae los nueve campos de config.yaml, incluidos el equipo, el caso y el aprobador; el aprobador es el de la aprobación registrada, no el de la petición",
       "evidencia": "Muestra del registro",
       "modo": "parcial",
       "parametros": [
