@@ -8,7 +8,7 @@ nombres de categorías que el simulador devuelve, y el reloj es un número. El s
   - alta: exige el aviso aceptado y guarda solo los campos de postura permitidos;
   - login: exige un segundo factor (un booleano) y emite un token sintético;
   - abrir: comprueba la aplicación, la postura mínima, la política vigente y que el acceso no esté revocado;
-  - exportar y almacenar: bloquean destinos personales según la clasificación y guardan el dato cifrado o en claro;
+  - exportar y almacenar: bloquean tres destinos personales (lista de bloqueo, con la clase «publica» como excepción) y guardan el dato cifrado o en claro;
   - baja: exige un rol autorizado, revoca el acceso, devuelve qué categorías alcanzaría el borrado y deja la orden pendiente;
   - estado_borrado: escala la orden que nadie confirma pasado el plazo;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye; el rechazo vuelve al origen según response.detail.
@@ -268,7 +268,11 @@ def crit_v04(cfg):
     try:
         bloqueados = [cod(s, "exportar", subject="ana", device_ref="d-1", destino=d, clase="interna") for d in sorted(DESTINOS_PERSONALES)]
         corporativo = cod(s, "exportar", subject="ana", device_ref="d-1", destino="app_corporativa", clase="interna")
-        return bloqueados == [403, 403, 403] and corporativo == 200
+        # la política es una lista de bloqueo de tres destinos personales: la clase «publica» es la excepción declarada y un destino
+        # que no está en la lista se permite
+        publico = cod(s, "exportar", subject="ana", device_ref="d-1", destino="app_personal", clase="publica")
+        no_listado = cod(s, "exportar", subject="ana", device_ref="d-1", destino="correo_personal", clase="interna")
+        return bloqueados == [403, 403, 403] and corporativo == 200 and publico == 200 and no_listado == 200
     finally:
         s.cerrar()
 
