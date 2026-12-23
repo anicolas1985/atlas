@@ -6,6 +6,19 @@ ddos:
   lab_quota_per_minute: 60
   lab_retry_after_seconds: 30
   threshold: capacity-tested
+  quota_key: authenticated-subject-and-route
+  max_operations_per_request: 10
+  max_page_size: 100
+  max_body_bytes: 1048576
+  max_execution_seconds: 10
+  cost_quota_per_minute: 500
+  max_concurrent_expensive: 5
+  counter_failure: local-limit
+  cache_authenticated: private-only
+  third_party_spend_cap_units: 1000
+  spend_alert_percent: 80
+response:
+  detail: reason_code_and_retry_after
 audit:
   fields:
   - timestamp
@@ -14,6 +27,7 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - route_ref
   exclude:
   - credentials
   - tokens

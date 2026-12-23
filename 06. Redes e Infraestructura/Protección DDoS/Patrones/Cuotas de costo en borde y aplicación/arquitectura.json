@@ -60,6 +60,17 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "TER",
+      "nombre": "Servicio de terceros",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "SMS",
+          "nombre": "📨 Servicio de terceros<br/>pago por uso"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -91,6 +102,42 @@
             "Umbral por prueba de capacidad"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El cliente cambia de identificador en cada solicitud para repartir su consumo y esquivar la cuota",
+          "mitigacion": "El contador usa el sujeto autenticado y la ruta, no un identificador que el cliente controla",
+          "parametros": [
+            "Clave de la cuota"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una sola solicitud trae un lote de operaciones y cuenta como una",
+          "mitigacion": "Tope de operaciones por solicitud",
+          "parametros": [
+            "Operaciones por solicitud"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una solicitud pide una página enorme de registros",
+          "mitigacion": "Tope de registros por respuesta",
+          "parametros": [
+            "Registros por respuesta"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una solicitud con un cuerpo enorme agota memoria y ancho de banda",
+          "mitigacion": "Tope del tamaño de la solicitud en el gateway",
+          "parametros": [
+            "Tamaño máximo de la solicitud"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -105,7 +152,18 @@
       "campos": "cliente, ruta, contador",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza al excederla con límite y espera",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El almacén de contadores no responde y el gateway deja pasar todo el tráfico",
+          "mitigacion": "Límite local conservador mientras el almacén no responde",
+          "parametros": [
+            "Falla del almacén de cuotas"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -116,8 +174,19 @@
       "interfaz": "Lectura de caché",
       "campos": "clave, TTL",
       "clasificacion": "🔒 interno",
-      "validacion": "La caché no mezcla respuestas de distintos clientes",
-      "confidencial": false
+      "validacion": "La caché no mezcla respuestas de distintos clientes: lo autenticado no se comparte.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La caché sirve a un cliente la respuesta autenticada de otro",
+          "mitigacion": "Las respuestas autenticadas no se sirven desde la caché compartida",
+          "parametros": [
+            "Alcance de la caché de respuestas autenticadas"
+          ],
+          "caso": "V13"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -142,11 +211,20 @@
         {
           "categoria": "R",
           "amenaza": "No se sabe quién generó el abuso",
-          "mitigacion": "Registro por sujeto y ruta",
+          "mitigacion": "Evento por decisión con el sujeto y la ruta",
           "parametros": [
-            "Cuota por minuto"
+            "Campos del evento de decisión"
           ],
-          "caso": "V01"
+          "caso": "V17"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El gateway cae o se esquiva y la aplicación queda sin límites propios",
+          "mitigacion": "La aplicación limita las ejecuciones simultáneas de cada operación cara",
+          "parametros": [
+            "Concurrencia máxima por operación cara"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -161,6 +239,73 @@
       "campos": "operación, unidades",
       "clasificacion": "🔒 interno",
       "validacion": "La operación cara tiene su propio tope",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Pocas solicitudes a una ruta cara agotan el cómputo o el presupuesto sin tocar la cuota por solicitud",
+          "mitigacion": "Presupuesto de costo por sujeto y por minuto",
+          "parametros": [
+            "Cuota de costo por sujeto"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una operación lenta o bloqueada retiene recursos hasta agotar la capacidad",
+          "mitigacion": "Corte de la operación al llegar al tiempo máximo",
+          "parametros": [
+            "Tiempo máximo de ejecución"
+          ],
+          "caso": "V09"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "L",
+      "etiqueta": "consumo y gasto acumulado",
+      "vista": "app",
+      "tipo": "telemetria",
+      "interfaz": "Canal de auditoría aprobado",
+      "campos": "route_ref, unidades_consumidas, gasto_acumulado, tope",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro avisa al responsable al llegar al porcentaje de alerta del tope.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "El gasto crece sin que nadie lo vea hasta que llega la factura",
+          "mitigacion": "Alerta al llegar al 80 % del tope de gasto",
+          "parametros": [
+            "Alerta de consumo y gasto"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "SMS",
+      "etiqueta": "llamada de pago por uso",
+      "vista": "app",
+      "interfaz": "API del proveedor con tope de gasto",
+      "campos": "operation, unidades, correlation_id",
+      "clasificacion": "🔒 interno",
+      "validacion": "La aplicación suma las unidades y rechaza al llegar al tope diario.",
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un flujo abusado multiplica las llamadas a un servicio de terceros de pago por uso y la factura",
+          "mitigacion": "Tope diario de gasto de terceros",
+          "parametros": [
+            "Tope de gasto de terceros"
+          ],
+          "caso": "V14"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -176,12 +321,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "El rechazo revela umbrales, costos o presupuesto restante",
+          "mitigacion": "Respuesta con código de motivo y tiempo de reintento; el detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -194,18 +339,18 @@
       "vista": "app",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, route_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con siete campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V17"
         },
         {
           "categoria": "I",

@@ -16,6 +16,30 @@
         {
           "nombre": "Tiempo de reintento",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Clave de la cuota",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Operaciones por solicitud",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Registros por respuesta",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Tamaño máximo de la solicitud",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Falla del almacén de cuotas",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -31,6 +55,22 @@
         {
           "nombre": "Umbral por prueba de capacidad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Tiempo máximo de ejecución",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Cuota de costo por sujeto",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Concurrencia máxima por operación cara",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Tope de gasto de terceros",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -46,6 +86,29 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Alerta de consumo y gasto",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "Caché",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Alcance de la caché de respuestas autenticadas",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -58,13 +121,23 @@
       "fundamento": [
         {
           "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API4:2023 Unrestricted Resource Consumption",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: la API es vulnerable si falta un límite o está mal fijado; se pide limitar la frecuencia con que un cliente interactúa con la API en un periodo definido, ajustada a las necesidades del negocio y más estricta en algunos puntos de acceso. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
           "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-5: Denial-of-service Protection",
+          "clausula": "SC-6: proteger la disponibilidad de los recursos asignándolos por prioridad, cuota u otros controles que defina la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5: proteger contra los efectos de los eventos de denegación de servicio que defina la organización, o limitarlos, y emplear los controles que defina. Cobertura parcial: no habla de cuotas por sujeto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 6585",
+          "clausula": "el código 429 indica que el usuario envió demasiadas solicitudes en un periodo dado («rate limiting») (sección 4). Cobertura parcial: el RFC no define cómo se identifica al usuario ni cómo se cuentan las solicitudes. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6585"
         }
       ],
       "caracter": "advisory",
@@ -80,15 +153,20 @@
       "componente": "Servicio de mitigación y gateway",
       "fundamento": [
         {
-          "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API4:2023 Unrestricted Resource Consumption",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+          "marco": "RFC 6585",
+          "clausula": "la respuesta 429 PUEDE incluir un encabezado Retry-After con cuánto esperar antes de una nueva solicitud (sección 4). Cobertura parcial: es una opción («MAY»); exigirlo es criterio del patrón. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6585"
+        },
+        {
+          "marco": "RFC 9110",
+          "clausula": "Retry-After indica cuánto debería esperar el agente de usuario antes de una nueva solicitud; su valor es una fecha HTTP o un número de segundos entero no negativo (sección 10.2.3). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9110"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el rechazo indica cuánto esperar para reintentar",
+      "recomendado": "el rechazo por cuota indica en segundos cuánto esperar para reintentar",
       "riesgo_laxo": "Los clientes reintentan de inmediato y agravan la carga.",
       "riesgo_estricto": "Tiempos largos penalizan a usuarios legítimos."
     },
@@ -99,16 +177,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-5: Denial-of-service Protection",
+          "clausula": "SC-5: proteger contra los efectos de los eventos de denegación de servicio que defina la organización, o limitarlos, y emplear los controles que defina. Cobertura parcial: no dice que los umbrales salgan de pruebas de capacidad. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-5(2): administrar la capacidad, el ancho de banda u otra redundancia para limitar los efectos de los ataques de denegación de servicio por inundación de información. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "los umbrales salen de pruebas de capacidad, no de estimaciones",
+      "recomendado": "los umbrales salen de pruebas de capacidad con un informe, no de estimaciones",
       "riesgo_laxo": "Umbrales irreales que no protegen o que bloquean uso normal.",
-      "riesgo_estricto": "Las pruebas de capacidad cuestan y caducan con los cambios."
+      "riesgo_estricto": "Las pruebas de capacidad cuestan y caducan con los cambios; no se ejecutan contra producción ajena ni contra terceros."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -117,7 +200,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros de auditoría contienen qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -127,6 +210,275 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Clave de la cuota",
+      "valor": "sujeto autenticado y ruta",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "RFC 6585",
+          "clausula": "el RFC no define cómo el servidor identifica al usuario ni cómo cuenta las solicitudes: puede hacerlo por recurso, en todo el servidor o entre un conjunto de servidores, y por credenciales de autenticación o una cookie con estado (sección 4). Cobertura parcial: no dice qué clave usar. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6585"
+        },
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: limitar cuántas veces o con qué frecuencia un cliente o usuario puede ejecutar una operación. Cobertura parcial: no dice cómo identificar al cliente. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el contador usa el sujeto autenticado y la ruta; un identificador que el cliente puede cambiar a voluntad (un encabezado propio) no sirve como clave",
+      "riesgo_laxo": "Quien cambia el identificador en cada solicitud reparte su consumo y esquiva la cuota.",
+      "riesgo_estricto": "Una clave por sujeto penaliza a todos los usuarios que comparten una cuenta de servicio; se resuelve con cuentas distintas."
+    },
+    {
+      "nombre": "Operaciones por solicitud",
+      "valor": "10 (laboratorio)",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: falta o está mal fijado el límite del número de operaciones que se ejecutan en una sola solicitud del cliente (por ejemplo el procesamiento por lotes de GraphQL); el escenario 2 muestra que un límite de frecuencia por solicitud se esquiva con un lote de operaciones. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "una solicitud no ejecuta más de 10 operaciones (valor de laboratorio); el lote cuenta por operación, no por solicitud",
+      "riesgo_laxo": "Una sola solicitud con miles de operaciones esquiva la cuota por solicitud.",
+      "riesgo_estricto": "Los clientes legítimos que agrupan operaciones necesitan más solicitudes."
+    },
+    {
+      "nombre": "Registros por respuesta",
+      "valor": "100 (laboratorio)",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: falta o está mal fijado el límite de registros por página en una sola respuesta; se pide validar en el servidor el parámetro que controla el número de registros devueltos. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el parámetro de tamaño de página tiene un máximo de 100 (valor de laboratorio) validado en el servidor",
+      "riesgo_laxo": "Una solicitud pide millones de registros y agota memoria, red y costo de salida.",
+      "riesgo_estricto": "Más solicitudes para recorrer un conjunto grande; se compensa con paginación por cursor."
+    },
+    {
+      "nombre": "Tamaño máximo de la solicitud",
+      "valor": "1 MiB (laboratorio)",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: se pide definir y hacer cumplir un tamaño máximo de datos en todos los parámetros y cargas entrantes (longitud de cadenas, elementos de arreglos y tamaño máximo de carga de archivos). (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        },
+        {
+          "marco": "RFC 9110",
+          "clausula": "el código 413 indica que el servidor se niega a procesar la solicitud porque su contenido es mayor de lo que está dispuesto o puede procesar; el servidor PUEDE terminar la solicitud o cerrar la conexión (sección 15.5.14). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9110"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el gateway rechaza una solicitud con un cuerpo mayor de 1 MiB (valor de laboratorio) sin pasarla a la aplicación",
+      "riesgo_laxo": "Cargas enormes agotan memoria, ancho de banda y almacenamiento.",
+      "riesgo_estricto": "Los usuarios legítimos que suben archivos grandes necesitan una ruta específica con su propio tope."
+    },
+    {
+      "nombre": "Tiempo máximo de ejecución",
+      "valor": "10 s (laboratorio)",
+      "componente": "Aplicación crítica",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: falta o está mal fijado el límite de los tiempos de espera de ejecución (execution timeouts). (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "toda operación se corta al llegar a 10 segundos (valor de laboratorio) y libera sus recursos",
+      "riesgo_laxo": "Una operación lenta o bloqueada retiene recursos y se acumula hasta agotar la capacidad.",
+      "riesgo_estricto": "Un valor muy bajo corta operaciones legítimas largas; se resuelven como trabajos asíncronos."
+    },
+    {
+      "nombre": "Cuota de costo por sujeto",
+      "valor": "500 unidades por minuto (laboratorio)",
+      "componente": "Aplicación crítica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-6: proteger la disponibilidad de los recursos asignándolos por prioridad, cuota u otros controles que defina la organización. Cobertura parcial: no habla de costo estimado por operación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: el consumo no solo causa denegación de servicio por agotamiento de recursos, también aumenta los costos operativos (CPU, almacenamiento en la nube); los puntos de acceso pueden requerir políticas más estrictas. Cobertura parcial: no define una unidad de costo. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "cada operación tiene un costo estimado en unidades y cada sujeto tiene un presupuesto por minuto además de la cuota por número de solicitudes",
+      "riesgo_laxo": "Pocas solicitudes a una ruta cara agotan el cómputo o la factura sin tocar la cuota por solicitud.",
+      "riesgo_estricto": "Un presupuesto bajo rechaza a usuarios legítimos de rutas caras; las unidades deben salir de mediciones, no de estimaciones."
+    },
+    {
+      "nombre": "Concurrencia máxima por operación cara",
+      "valor": "5 (laboratorio)",
+      "componente": "Aplicación crítica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-6: proteger la disponibilidad de los recursos asignándolos por prioridad, cuota u otros controles que defina la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: se pide usar contenedores o código sin servidor que facilite limitar memoria, CPU, reinicios, descriptores de archivo y procesos. Cobertura parcial: no fija una concurrencia máxima. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "la aplicación limita las ejecuciones simultáneas de cada operación cara a 5 (valor de laboratorio) aunque el gateway falle o se esquive",
+      "riesgo_laxo": "Si el gateway cae o se esquiva, unas pocas solicitudes simultáneas agotan la capacidad.",
+      "riesgo_estricto": "Un tope bajo encola o rechaza a usuarios legítimos en horas pico."
+    },
+    {
+      "nombre": "Falla del almacén de cuotas",
+      "valor": "límite local conservador",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(18): impedir que los sistemas entren en estados inseguros ante una falla operativa de un dispositivo de protección de frontera. Cobertura parcial: habla de dispositivos de frontera, no del almacén de contadores. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "si el almacén de contadores no responde, el gateway aplica un límite local de la mitad de la cuota por clave y no deja pasar todo",
+      "riesgo_laxo": "Una caída o saturación del almacén de contadores desactiva todas las cuotas.",
+      "riesgo_estricto": "Un límite local muy bajo rechaza uso legítimo mientras el almacén está caído."
+    },
+    {
+      "nombre": "Alcance de la caché de respuestas autenticadas",
+      "valor": "solo privada",
+      "componente": "Caché",
+      "fundamento": [
+        {
+          "marco": "RFC 9111",
+          "clausula": "una caché compartida NO DEBE usar una respuesta a una solicitud con encabezado Authorization para atender solicitudes posteriores, salvo que la respuesta traiga una directiva de Cache-Control que permita almacenarla en una caché compartida (sección 3.5); una respuesta con Vary solo se reutiliza si los encabezados nombrados coinciden (sección 4.1). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9111"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "las respuestas a solicitudes autenticadas no se sirven a otro sujeto desde la caché compartida; el contenido público sí se cachea",
+      "riesgo_laxo": "Un cliente recibe la respuesta de otro, o se llena la caché con contenido que no se reutiliza.",
+      "riesgo_estricto": "Sin caché para contenido autenticado sube la carga sobre la aplicación; se compensa con caché privada o por sujeto."
+    },
+    {
+      "nombre": "Tope de gasto de terceros",
+      "valor": "1000 unidades por día (laboratorio)",
+      "componente": "Aplicación crítica",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: se pide configurar límites de gasto para todos los proveedores y las integraciones de la API; el escenario 1 describe un flujo de SMS que genera miles de dólares de gasto en minutos. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "las llamadas a un servicio de terceros de pago por uso tienen un tope diario de 1000 unidades (valor de laboratorio); al llegar se rechazan",
+      "riesgo_laxo": "Un flujo abusado (por ejemplo, envío de SMS) multiplica la factura en minutos.",
+      "riesgo_estricto": "Un tope bajo detiene un servicio legítimo; se acompaña de alertas y de un procedimiento de aumento aprobado."
+    },
+    {
+      "nombre": "Alerta de consumo y gasto",
+      "valor": "80 % del tope",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "OWASP API Security Top 10 2023",
+          "clausula": "API4:2023 Unrestricted Resource Consumption: cuando no es posible fijar límites de gasto, se pide configurar alertas de facturación; el escenario 3 describe una factura que pasó de 13 a 8 mil dólares sin alertas de consumo ni un máximo de gasto en la nube. Cobertura parcial: el 80 % es un valor del patrón. (contrastada con el texto de la página, leída el 2026-12-23 en api-security.owasp.org, host registrado en sources.json)",
+          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa4-unrestricted-resource-consumption/"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataques. Cobertura parcial: no habla de gasto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "se emite una alerta al llegar al 80 % del tope de gasto (valor de laboratorio) y llega a un responsable",
+      "riesgo_laxo": "El gasto crece sin que nadie lo vea hasta que llega la factura.",
+      "riesgo_estricto": "Alertas con un umbral muy bajo generan ruido y se ignoran."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "código de motivo y tiempo de reintento",
+      "componente": "Servicio de mitigación y gateway",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para la corrección sin revelar información explotable. Cobertura parcial: no habla de gateways; el contenido del rechazo es decisión de diseño. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 6585",
+          "clausula": "las representaciones de la respuesta 429 DEBERÍAN incluir detalles que expliquen la condición (sección 4). Cobertura parcial: el patrón limita esos detalles al motivo y al tiempo de reintento para no revelar umbrales ni costos. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc6585"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el rechazo trae correlation_id, decisión, reason_code y retry_after; no revela el umbral, el costo de las rutas ni el presupuesto restante",
+      "riesgo_laxo": "Quien insiste aprende los umbrales y los costos y ajusta el ataque justo por debajo.",
+      "riesgo_estricto": "Menos información al cliente legítimo; se resuelve con documentación de las cuotas publicadas."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento definidos y con el contenido de AU-3. Cobertura parcial: los campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlation_id, sujeto, decisión, motivo, versión de política y ruta",
+      "riesgo_laxo": "No se puede saber quién generó el abuso ni qué cuota se aplicó.",
+      "riesgo_estricto": "Más volumen y más datos de personas en el registro; se mitiga con referencias opacas y retención definida."
     }
   ]
 }

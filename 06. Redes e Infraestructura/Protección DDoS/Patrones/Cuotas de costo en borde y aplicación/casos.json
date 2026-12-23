@@ -6,65 +6,290 @@
     {
       "id": "V01",
       "titulo": "Superar la cuota",
-      "preparacion": "Superar la cuota con tráfico autorizado de laboratorio",
-      "criterio": "Se rechaza tras el límite",
+      "preparacion": "Enviar 61 solicitudes en un minuto con un sujeto sintético y 1 con otro sujeto",
+      "criterio": "Las 60 primeras se admiten, la 61 se rechaza (429) y el otro sujeto no se ve afectado; la cuota de config.yaml no pasa de 1000",
       "evidencia": "Registro del gateway",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cuota por minuto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Enviar 61 solicitudes en un minuto con un sujeto de laboratorio.",
-        "Esperado: la solicitud 61 se rechaza."
+        "Enviar 61 solicitudes en un minuto con un sujeto de laboratorio, contra un entorno propio y sin carga real.",
+        "Esperado: la solicitud 61 se rechaza.",
+        "Parte simulada: el contador por sujeto y ruta con reloj sintético; queda manual: el gateway real y su registro."
       ]
     },
     {
       "id": "V02",
       "titulo": "Rechazo con tiempo de espera",
-      "preparacion": "Provocar un rechazo",
-      "criterio": "Incluye el tiempo de reintento",
+      "preparacion": "Provocar un rechazo por cuota y leer el tiempo de reintento",
+      "criterio": "La respuesta indica el tiempo de reintento de config.yaml, entre 1 y 3600 segundos",
       "evidencia": "Respuesta del gateway",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Tiempo de reintento"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Provocar un rechazo por cuota en laboratorio.",
-        "Esperado: la respuesta indica el tiempo de reintento."
+        "Esperado: la respuesta indica el tiempo de reintento.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el encabezado Retry-After del gateway real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Umbral sin prueba",
-      "preparacion": "Revisar el origen de los umbrales",
-      "criterio": "Provienen de pruebas",
+      "preparacion": "Registrar un umbral con un informe de capacidad y otro sin informe",
+      "criterio": "El umbral con informe se acepta (200); el umbral sin informe se rechaza (422)",
       "evidencia": "Informe de capacidad",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Umbral por prueba de capacidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Revisar el origen de los umbrales de laboratorio.",
-        "Esperado: existe una prueba de capacidad que los respalda."
+        "Esperado: existe una prueba de capacidad que los respalda.",
+        "Parte simulada: el requisito del informe; queda manual: la prueba de capacidad real, que se hace solo en un entorno propio y autorizado."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar solicitudes con una credencial y un token sintéticos y revisar los eventos",
+      "criterio": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Cambio de identificador",
+      "preparacion": "Enviar 61 solicitudes con el mismo sujeto autenticado y un identificador de cliente distinto en cada una",
+      "criterio": "La solicitud 61 se rechaza (429) aunque cada identificador de cliente sea distinto",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de la cuota"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir la prueba de la cuota cambiando el identificador que el cliente controla.",
+        "Esperado: la cuota sigue contando por el sujeto autenticado.",
+        "Parte simulada: la clave del contador; queda manual: cómo el gateway real identifica al sujeto."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Lote de operaciones",
+      "preparacion": "Enviar una solicitud con 10 operaciones y otra con 11",
+      "criterio": "La de 10 se admite (200); la de 11 se rechaza (422)",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Operaciones por solicitud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una solicitud con más operaciones que el máximo a un entorno de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el conteo de operaciones; queda manual: el gateway o el servidor de lotes reales."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Página enorme",
+      "preparacion": "Pedir una página de 100 registros y otra de 101",
+      "criterio": "La de 100 se admite (200); la de 101 se rechaza (422)",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Registros por respuesta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio más registros que el máximo por página.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la validación del parámetro; queda manual: la aplicación real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Cuerpo enorme",
+      "preparacion": "Enviar una solicitud con un cuerpo de 1000 bytes y otra declarada de 2 MiB",
+      "criterio": "La pequeña se admite (200); la de 2 MiB se rechaza (413) sin llegar a la aplicación",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Tamaño máximo de la solicitud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar en laboratorio un cuerpo mayor que el máximo.",
+        "Esperado: el gateway rechaza antes de pasarlo a la aplicación.",
+        "Parte simulada: el tamaño declarado como número; queda manual: el gateway real. No se envía ningún cuerpo de ese tamaño."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Operación lenta",
+      "preparacion": "Ejecutar una operación de 2 segundos y otra de 30 segundos simulados",
+      "criterio": "La de 2 s termina (200); la de 30 s se corta (504) y libera sus recursos; el máximo de config.yaml no pasa de 10 s",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Tiempo máximo de ejecución"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar en laboratorio una operación más lenta que el máximo.",
+        "Esperado: la aplicación la corta.",
+        "Parte simulada: la duración como número; queda manual: el tiempo de espera real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Ruta cara con pocas solicitudes",
+      "preparacion": "Llamar 11 veces a una ruta de costo 50 y 60 veces a una ruta de costo 1",
+      "criterio": "La ruta cara se rechaza en la solicitud 11 (429, cuota de costo) aunque la cuota por solicitud no se haya agotado; la barata admite las 60",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Cuota de costo por sujeto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Llamar a una ruta cara de laboratorio hasta superar el presupuesto de costo.",
+        "Esperado: se rechaza por costo y no por número de solicitudes.",
+        "Parte simulada: el costo como número; queda manual: la medición real del costo de cada ruta."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Gateway esquivado",
+      "preparacion": "Iniciar 5 ejecuciones simultáneas de una operación cara directo en la aplicación y una sexta",
+      "criterio": "Las 5 primeras se admiten (200); la sexta se rechaza (503) sin pasar por el gateway; el máximo de config.yaml no pasa de 5",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Concurrencia máxima por operación cara"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con el gateway apagado en laboratorio, iniciar más ejecuciones simultáneas que el máximo.",
+        "Esperado: la aplicación rechaza.",
+        "Parte simulada: las ejecuciones como contadores; queda manual: la concurrencia real. No se genera carga."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Almacén de cuotas caído",
+      "preparacion": "Con el almacén de contadores no disponible, enviar 31 solicitudes del mismo sujeto",
+      "criterio": "La 31 se rechaza (429) por el límite local; el gateway no deja pasar todo",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Falla del almacén de cuotas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el almacén de contadores de laboratorio y enviar solicitudes.",
+        "Esperado: el gateway aplica el límite local.",
+        "Parte simulada: el contador local; queda manual: el almacén real y su caída."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Caché entre clientes",
+      "preparacion": "Pedir un recurso autenticado como un sujeto y luego como otro; pedir dos veces un recurso público",
+      "criterio": "El segundo sujeto no recibe los datos del primero; el recurso público se sirve desde la caché la segunda vez",
+      "evidencia": "Registro de la caché",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance de la caché de respuestas autenticadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el mismo recurso autenticado con dos sujetos de laboratorio.",
+        "Esperado: cada uno recibe lo suyo.",
+        "Parte simulada: la decisión de almacenar; queda manual: la caché real y sus directivas."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Tope de gasto",
+      "preparacion": "Llamar a un servicio de terceros simulado hasta superar las 1000 unidades diarias",
+      "criterio": "La llamada que supera el tope se rechaza (429) y no se envía al tercero; el tope de config.yaml no pasa de 1000",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Tope de gasto de terceros"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar llamadas en laboratorio hasta el tope, sin llamar a ningún proveedor real.",
+        "Esperado: la aplicación rechaza al superar el tope.",
+        "Parte simulada: el tercero y el gasto como números; queda manual: el proveedor real y su facturación. No se contrata ni se llama a ningún servicio de pago."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Alerta de gasto",
+      "preparacion": "Acumular gasto simulado hasta el 79 %, el 80 % y el 100 % del tope",
+      "criterio": "No hay alerta al 79 %; hay una alerta al 80 %; el porcentaje de config.yaml no pasa de 80",
+      "evidencia": "Registro del responsable",
+      "modo": "parcial",
+      "parametros": [
+        "Alerta de consumo y gasto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Acumular gasto en laboratorio hasta el porcentaje de alerta.",
+        "Esperado: llega una alerta a un responsable.",
+        "Parte simulada: el evento de alerta; queda manual: el canal real de alertas y el destinatario."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo por cuota y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión, reason_code y retry_after, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del gateway y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no revela umbrales ni costos.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el canal de respuesta real."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Evento completo",
+      "preparacion": "Provocar una decisión admitida y otra rechazada y leer los eventos",
+      "criterio": "Cada evento trae marca de tiempo, correlation_id, sujeto, decisión, motivo, versión de política y ruta",
+      "evidencia": "Registro del gateway",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una decisión admitida y una rechazada en laboratorio.",
+        "Esperado: los dos eventos traen los siete campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
       ]
     }
   ]

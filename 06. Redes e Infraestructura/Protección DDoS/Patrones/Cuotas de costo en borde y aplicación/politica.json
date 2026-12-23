@@ -8,7 +8,7 @@
         1,
         1000
       ],
-      "fuente": "API4"
+      "fuente": "SC-6"
     },
     {
       "descripcion": "Tiempo de reintento",
@@ -17,8 +17,7 @@
       "valor": [
         1,
         3600
-      ],
-      "fuente": "API4"
+      ]
     },
     {
       "descripcion": "Umbral por prueba de capacidad",
@@ -41,6 +40,122 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Clave de la cuota",
+      "ruta": "ddos.quota_key",
+      "operador": "eq",
+      "valor": "authenticated-subject-and-route"
+    },
+    {
+      "descripcion": "Operaciones por solicitud",
+      "ruta": "ddos.max_operations_per_request",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Registros por respuesta",
+      "ruta": "ddos.max_page_size",
+      "operador": "entre",
+      "valor": [
+        1,
+        100
+      ]
+    },
+    {
+      "descripcion": "Tamaño máximo de la solicitud",
+      "ruta": "ddos.max_body_bytes",
+      "operador": "entre",
+      "valor": [
+        1,
+        1048576
+      ]
+    },
+    {
+      "descripcion": "Tiempo máximo de ejecución",
+      "ruta": "ddos.max_execution_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Cuota de costo por sujeto",
+      "ruta": "ddos.cost_quota_per_minute",
+      "operador": "entre",
+      "valor": [
+        1,
+        500
+      ],
+      "fuente": "SC-6"
+    },
+    {
+      "descripcion": "Concurrencia máxima por operación cara",
+      "ruta": "ddos.max_concurrent_expensive",
+      "operador": "entre",
+      "valor": [
+        1,
+        5
+      ],
+      "fuente": "SC-6"
+    },
+    {
+      "descripcion": "Falla del almacén de cuotas",
+      "ruta": "ddos.counter_failure",
+      "operador": "eq",
+      "valor": "local-limit",
+      "fuente": "SC-7(18)"
+    },
+    {
+      "descripcion": "Alcance de la caché de respuestas autenticadas",
+      "ruta": "ddos.cache_authenticated",
+      "operador": "eq",
+      "valor": "private-only"
+    },
+    {
+      "descripcion": "Tope de gasto de terceros",
+      "ruta": "ddos.third_party_spend_cap_units",
+      "operador": "entre",
+      "valor": [
+        1,
+        1000
+      ]
+    },
+    {
+      "descripcion": "Alerta de consumo y gasto",
+      "ruta": "ddos.spend_alert_percent",
+      "operador": "entre",
+      "valor": [
+        1,
+        80
+      ],
+      "fuente": "SI-4"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_and_retry_after",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva sujeto, decisión, motivo, versión de política y ruta",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "route_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }
