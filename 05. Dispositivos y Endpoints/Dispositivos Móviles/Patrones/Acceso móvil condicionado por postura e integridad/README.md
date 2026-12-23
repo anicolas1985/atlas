@@ -14,7 +14,7 @@
 | Última revisión | 2026-12-23, controles NIST SP 800-53 contrastados con el catálogo OSCAL 5.2.0; NIST SP 800-124 Rev. 2 contrastada con el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en `sources.json`); OWASP MASVS y MASWE contrastados con el texto de las páginas de mas.owasp.org; Google Play Integrity contrastada con las páginas de developer.android.com (fuente no registrada); tarjetas OSA SP-003, SP-015, SP-024 y SP-050 leídas por un agente (ola 5, tanda 2); sin revisión humana ni revisión independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
-| Alcance | Desafío y verificación de la atestación, reporte de postura y su frescura, decisión según la sensibilidad del recurso, decisión que el backend puede verificar, autorización por objeto, reevaluación y registro de la decisión |
+| Alcance | Reporte de postura, validación de atestación y frescura, decisión por postura y autorización por objeto |
 | Cobertura de la ola 5 | Además del alcance original: desafío de un solo uso, veredicto verificado en el servidor, señal ausente como riesgo, denegar por defecto, postura exigida según la sensibilidad, decisión verificable, reevaluación, respuesta mínima, campos del evento y campos de postura mínimos |
 | Fuera de alcance | Gestión del ciclo de vida del dispositivo (inscripción, parcheo, borrado), defensa contra malware y amenazas móviles, la identidad y el token de la persona usuaria (dominio 04) y la seguridad interna de la aplicación (OWASP MASVS) |
 
