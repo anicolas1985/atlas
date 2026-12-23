@@ -20,6 +20,34 @@
         {
           "nombre": "Cuenta de administración no cubierta",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Cambio de la política con aprobación y registro",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cambio de la política probado en una unidad primero",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Entidades que la política no alcanza, documentadas",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Verificación periódica del rechazo real",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Excepción con alcance, responsable y vencimiento",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -35,6 +63,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Registro protegido contra modificación",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -47,21 +83,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de límites que una organización fija sobre todas sus cuentas. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP fijan los permisos máximos de los usuarios y roles de las cuentas miembro (incluido el usuario raíz de cada cuenta), no conceden permisos, y una acción solo se permite si todos los niveles por encima de la cuenta la permiten",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades definidas como esenciales y prohibir o restringir las funciones, puertos, protocolos, software o servicios definidos (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona unidades organizativas ni cuentas",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "aplicar la política a las unidades que contienen cuentas de trabajo",
-      "riesgo_laxo": "Cuentas fuera del alcance escapan al límite.",
-      "riesgo_estricto": "Un alcance sin pruebas puede romper cuentas existentes."
+      "recomendado": "aplicar la política a las unidades que contienen cuentas de trabajo, de modo que toda cuenta miembro (y su usuario raíz) quede dentro del límite aunque su rol permita la acción",
+      "riesgo_laxo": "Cuentas fuera del alcance, o con un permiso individual amplio, escapan al límite.",
+      "riesgo_estricto": "Un alcance aplicado sin prueba previa puede romper cuentas existentes (ver «Cambio de la política probado en una unidad primero»)."
     },
     {
       "nombre": "Denegaciones explícitas contextuales",
@@ -70,16 +106,16 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: prohibir o restringir el uso de las funciones, puertos, protocolos, software o servicios definidos por la organización (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo expresar la denegación. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): una denegación en cualquier nivel de la ruta hasta la cuenta prevalece sobre los permisos de los niveles inferiores, y apoyarse solo en permisos puede dejar accesos no previstos. La sintaxis de condiciones por región no se leyó",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "denegar por servicio, región o condición, con excepciones por unidades",
-      "riesgo_laxo": "Un solo límite amplio impide el trabajo y se desactiva.",
-      "riesgo_estricto": "Demasiadas excepciones lo debilitan."
+      "recomendado": "denegar por servicio, región o condición, con excepciones acotadas por unidad; la denegación explícita prevalece sobre cualquier permiso heredado",
+      "riesgo_laxo": "Un límite solo por permisos (sin denegación) deja acciones no previstas, o uno demasiado amplio impide el trabajo y se desactiva.",
+      "riesgo_estricto": "Un conjunto amplio de denegaciones bloquea operaciones legítimas y genera excepciones que lo debilitan."
     },
     {
       "nombre": "Cuenta de administración no cubierta",
@@ -88,16 +124,170 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados que las tareas asignadas necesitan (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de la cuenta de administración de una organización cloud. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP no afectan a los usuarios ni roles de la cuenta de administración; recomienda limitar quién accede a ella, usarla solo para tareas que la requieren y no desplegar cargas de trabajo en ella",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la política no restringe a la cuenta de administración; esa cuenta debe tener otros controles y uso mínimo",
-      "riesgo_laxo": "Se asume cobertura que no existe.",
-      "riesgo_estricto": "Controles extra sobre esa cuenta añaden operación."
+      "recomendado": "la política no restringe a la cuenta de administración: se documenta, se limita su acceso, se usa solo para tareas de la organización y no aloja cargas de trabajo",
+      "riesgo_laxo": "Se asume una cobertura que no existe y una carga de trabajo en esa cuenta queda sin límite.",
+      "riesgo_estricto": "Controles extra sobre esa cuenta añaden operación y tareas de la organización más lentas."
+    },
+    {
+      "nombre": "Cambio de la política con aprobación y registro",
+      "valor": "aprobación previa y evento",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: determinar y documentar los tipos de cambios que se controlan, revisarlos y aprobarlos o rechazarlos con consideración explícita de su impacto de seguridad, documentar la decisión y conservar el registro del cambio (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: el control habla de cambios al sistema; aplicarlo a la política de organización es una interpretación del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso lógico asociadas con los cambios al sistema (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice quién puede cambiar una política de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): al deshabilitar el tipo de política se desasocian todas las SCP y la reactivación no las restaura",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "ningún cambio a la política (asociar, modificar o desasociar) se aplica sin una aprobación previa, y cada cambio deja un evento con quién lo pidió y quién lo aprobó",
+      "riesgo_laxo": "Quien llega al plano de la organización relaja o retira el límite sin que nadie lo apruebe ni lo registre.",
+      "riesgo_estricto": "Cada cambio exige una aprobación; una corrección urgente tarda más y sin una vía auditada de emergencia (no modelada) puede empujar a saltarse el proceso."
+    },
+    {
+      "nombre": "Cambio de la política probado en una unidad primero",
+      "valor": "unidad de prueba antes de la raíz",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3(2): probar, validar y documentar los cambios al sistema antes de finalizar su implementación (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: habla de cambios al sistema, no de políticas de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): recomienda con firmeza no asociar una SCP a la raíz sin probar su efecto, moverse con unidades de prueba y pocas cuentas a la vez, y advierte que quitar la política de permiso total sin reemplazarla hace fallar todas las acciones de las cuentas miembro",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "una política nueva o modificada se asocia primero a una unidad de prueba con cuentas de laboratorio y solo después a las unidades de trabajo o a la raíz",
+      "riesgo_laxo": "Una política defectuosa llega a todas las cuentas a la vez y bloquea servicios clave o deja huecos sin que nadie lo haya visto.",
+      "riesgo_estricto": "Cada cambio pasa por una etapa más y retrasa un guardrail urgente; la unidad de prueba tiene que mantenerse representativa."
+    },
+    {
+      "nombre": "Entidades que la política no alcanza, documentadas",
+      "valor": "cuenta de administración, roles vinculados a servicio y principales externos",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice qué entidades quedan fuera de una política de organización. Lectura de apoyo: documentación de AWS Organizations leída el 2026-12-23 en docs.aws.amazon.com (host no registrado en sources.json, no se registra): las SCP no restringen las acciones de la cuenta de administración ni las hechas con permisos de un rol vinculado a servicio, no afectan por sí solas a las políticas basadas en recursos (por ejemplo, una cuenta de fuera de la organización con acceso por la política de un depósito) y tienen otras excepciones. La lista completa de excepciones de la fuente y su vigencia no se contrastó en este patrón; el listado concreto lo fija el dueño",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el patrón lista las entidades y tareas que el límite no alcanza y para cada una nombra el control compensatorio; una entidad no listada se trata como una brecha",
+      "riesgo_laxo": "Una acción hecha por una entidad fuera del alcance parece cubierta y nadie lo advierte.",
+      "riesgo_estricto": "Lista larga de entidades y controles compensatorios que mantener al día; cada cambio de la plataforma obliga a revisarla."
+    },
+    {
+      "nombre": "Verificación periódica del rechazo real",
+      "valor": "periódica",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: desarrollar e implementar el monitoreo continuo, con evaluaciones continuas de los controles y análisis de lo que generan (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no menciona pruebas de rechazo ni plazos",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "una prueba de rechazo (una acción de laboratorio que la política debe denegar) se repite con periodicidad definida y tras cada cambio de la política, y una falla genera una alerta",
+      "riesgo_laxo": "La política puede estar desasociada o mal asignada y parecer efectiva; el hallazgo llega semanas después, en una revisión.",
+      "riesgo_estricto": "Una prueba que crea o intenta recursos consume operación y puede generar ruido en el registro si no se aísla en una cuenta de laboratorio."
+    },
+    {
+      "nombre": "Excepción con alcance, responsable y vencimiento",
+      "valor": "30 días como máximo, un responsable y una sola cuenta o unidad",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-6: identificar, documentar y aprobar cualquier desviación respecto de los valores de configuración establecidos y monitorear y controlar los cambios (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no fija plazos ni dice que las desviaciones deban vencer. El plazo de 30 días es hipótesis de laboratorio",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "toda excepción lleva alcance acotado a una cuenta o unidad, un responsable nombrado y un vencimiento no mayor que el máximo; al vencer, el límite vuelve a aplicarse",
+      "riesgo_laxo": "Una excepción sin vencimiento o sobre toda la organización se vuelve permanente y deja un hueco en el límite.",
+      "riesgo_estricto": "Un plazo muy corto obliga a renovar a menudo y empuja a los equipos a pedir excepciones más amplias."
+    },
+    {
+      "nombre": "Aprobador distinto del solicitante",
+      "valor": "persona distinta",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir autorizaciones de acceso que apoyen la separación de funciones (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice que quien pide un cambio no pueda aprobarlo; es la forma habitual de aplicarlo",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "una excepción o un cambio de la política lo aprueba una persona distinta de quien lo pide, con su propia sesión",
+      "riesgo_laxo": "Una sola cuenta pide y aprueba su propia excepción o su propio cambio.",
+      "riesgo_estricto": "Con un equipo muy pequeño no siempre hay otra persona disponible y se demoran los cambios urgentes."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "correlation_id, decisión y reason_code",
+      "componente": "Organización y control de cuenta",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información que pueda explotarse, y revelarlos solo a quien se defina (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no habla de políticas de organización ni dice cuánto detalle devuelven los servicios cloud (no se leyó)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el rechazo vuelve con correlation_id, decisión y reason_code; el nombre de la política, la regla y el nivel donde se denegó van solo al registro",
+      "riesgo_laxo": "El origen aprende qué política o qué nivel lo bloqueó y ajusta la solicitud para rodearla.",
+      "riesgo_estricto": "El equipo necesita un paso más (consultar el registro con el correlation_id) para entender el rechazo."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "9 campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que el registro establezca qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento auditables, con el contenido definido en AU-3 (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: la lista de nueve campos y qué decisiones se auditan son criterio del patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja timestamp, correlation_id, subject_ref, decision, reason_code, policy_version, action, account_ref y region",
+      "riesgo_laxo": "Sin acción, cuenta ni región el evento no permite reconstruir qué se denegó y dónde.",
+      "riesgo_estricto": "Más campos aumentan el volumen y la sensibilidad del registro; se compensa con referencias en lugar de contenido."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -106,16 +296,34 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría; asegurar que el registro establezca qué, cuándo, dónde, fuente, resultado e identidad (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: dice qué debe contener un registro, no qué excluir",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Registro protegido contra modificación",
+      "valor": "solo adición",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra acceso, modificación y borrado no autorizados, y alertar a quien se defina ante una detección (texto contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0). Cobertura parcial: no dice cómo; «solo adición» es la forma que elige el patrón",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el registro de decisiones admite solo adición para el equipo y los administradores de la organización; un intento de modificar o borrar se rechaza y deja su propio evento",
+      "riesgo_laxo": "Quien relaja la política también borra o edita la evidencia, y el cambio no se puede demostrar.",
+      "riesgo_estricto": "Un error en el registro no se corrige en el lugar; se corrige con un evento nuevo y esa práctica tiene que estar aceptada."
     }
   ]
 }

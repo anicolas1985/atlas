@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un equipo crea un recurso de almacenamiento público en una región no autorizada. Nada lo impedía: el rol del equipo tenía permiso de crear almacenamiento y no existía ningún límite superior. El hallazgo llegó semanas después, en una revisión.",
-    "idea": "Una política a nivel de organización fija el máximo de lo que cualquier cuenta miembro puede hacer (por ejemplo, regiones permitidas y servicios prohibidos). El permiso individual sigue siendo necesario, pero no basta: si la política deniega, la acción falla. La plataforma verifica que el rechazo ocurra de verdad."
+    "idea": "Una política a nivel de organización fija el máximo de lo que cualquier cuenta miembro puede hacer (por ejemplo, regiones permitidas y servicios prohibidos). El permiso individual sigue siendo necesario, pero no basta: si la política deniega, la acción falla. Un cambio de la política o una excepción necesita la aprobación de otra persona, se prueba primero en una unidad y la excepción vence. La plataforma verifica con una prueba periódica que el rechazo ocurra de verdad, reconoce lo que el límite no alcanza y deja un evento de solo adición, sin credenciales."
   },
   "etapas": [
     {
@@ -27,24 +27,74 @@
       ]
     },
     {
-      "nombre": "3 · Reconocer lo no cubierto",
-      "pregunta": "¿Qué queda fuera?",
+      "nombre": "3 · Cambiar con control",
+      "pregunta": "¿Quién cambia la política y cómo se prueba?",
+      "si_falla": "límite relajado sin aprobación o política defectuosa en todas las cuentas.",
+      "controles": [
+        {
+          "nombre": "Cambio de la política con aprobación y registro",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Cambio de la política probado en una unidad primero",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Aprobador distinto del solicitante",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Acotar las excepciones",
+      "pregunta": "¿Cuánto dura y qué alcanza una excepción?",
+      "si_falla": "hueco permanente en el límite.",
+      "controles": [
+        {
+          "nombre": "Excepción con alcance, responsable y vencimiento",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Reconocer y verificar",
+      "pregunta": "¿Qué queda fuera y sigue denegando?",
       "si_falla": "falsa sensación de cobertura.",
       "controles": [
         {
           "nombre": "Cuenta de administración no cubierta",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Entidades que la política no alcanza, documentadas",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Verificación periódica del rechazo real",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué se denegó?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "6 · Registrar",
+      "pregunta": "¿Qué se denegó y quién puede alterarlo?",
+      "si_falla": "sin trazabilidad o evidencia alterable.",
       "controles": [
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro protegido contra modificación",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -66,13 +116,49 @@
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "No se verifica que la política realmente deniegue",
-          "enlace": "Validacion.md#v01"
+          "nombre": "La política parece aplicada pero no deniega",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una entidad que la política no alcanza parece cubierta",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Alguien relaja o retira la política sin aprobación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Una política defectuosa llega a todas las cuentas a la vez",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una excepción sin vencimiento deja un hueco permanente",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Quien pide un cambio o una excepción lo aprueba él mismo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "La respuesta revela qué política denegó la acción",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "No se sabe qué se denegó, dónde y con qué política",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Quien relaja la política edita o borra los eventos",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; documentación de AWS Organizations leída en un host no registrado)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-3",
@@ -84,6 +170,50 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "AWS Organizations · Service control policies (documentación del proveedor)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
