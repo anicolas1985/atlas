@@ -6,6 +6,15 @@ provisioning:
   idempotency_key: event_id
   order_by: effective_at
   authenticate_source: true
+  generic_error_to_source: true
+scim:
+  require_client_auth: true
+  token_ttl_seconds: 3600
+  require_tls: true
+  min_tls_version: '1.2'
+approval:
+  sensitive_change_requires_approval: true
+  approver_differs_from_requester: true
 deprovisioning:
   confirmation_required: true
   revoke_sessions: true

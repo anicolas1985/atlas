@@ -8,13 +8,22 @@ decision:
   decision_ttl_seconds: 300
   fail_mode_sensitive: closed
   missing_signal: deny
+token:
+  validate_signature: true
+  validate_issuer: true
+  validate_audience: true
+  validate_expiry: true
+  reject_unknown_kid: true
 context:
   require_managed_device_for_sensitive: true
   max_auth_age_seconds: 900
   block_on_high_risk: true
+  posture_max_age_seconds: 600
+  accept_client_declared_signals: false
 resource:
   sensitivity_assigned: true
   direct_access_bypassing_pep: false
+  delegated_identity_to_data: true
 audit:
   fields:
   - timestamp

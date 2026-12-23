@@ -16,6 +16,14 @@
         {
           "nombre": "Dispositivo no cumple",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Token inválido",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Identidad delegada",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -39,6 +47,22 @@
         {
           "nombre": "Acceso válido",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Atestación vencida",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Señal declarada por el cliente",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Riesgo alto",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Autenticación antigua",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -54,6 +78,10 @@
         {
           "nombre": "Registro sin secretos",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Campos del evento",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -66,12 +94,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-207",
-          "clausula": "decisión por solicitud (sin contrastar la sección)",
+          "clausula": "Sección 2, definición operativa: Zero Trust busca «minimize uncertainty in enforcing accurate, least privilege per-request access decisions»; sección 2.1, principio 3: el acceso se concede por sesión, y la autenticación y autorización a un recurso «will not automatically grant access to a different resource». Cobertura parcial: el texto habla de decisión por solicitud en la definición y por sesión en el principio 3; no fija una frecuencia (contrastada con el texto de la publicación, leído el 2026-12-22)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V02",
       "recomendado": "cada solicitud se evalúa; no hay confianza por pertenecer a una red",
       "riesgo_laxo": "Estar dentro da acceso a todo.",
@@ -84,8 +112,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3 Access Enforcement (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "AC-3 Access Enforcement: aplicar las autorizaciones aprobadas; no dice qué hacer cuando no hay regla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 3.3.1: un algoritmo de confianza basado en criterios concede el acceso «only if all the criteria are met»; en otro caso «the request is denied, or access privileges are reduced». Cobertura parcial: describe qué pasa si no se cumplen los criterios, no una denegación por defecto de recursos sin regla (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
@@ -99,9 +132,15 @@
       "nombre": "Dispositivo gestionado para recursos sensibles",
       "valor": "requerido",
       "componente": "Punto de decisión",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 2.1, principio 5: los activos «not managed by the enterprise may be treated differently (including denial of all connections to enterprise resources)» y los dispositivos personales pueden acceder a algunos recursos pero no a otros; sección 3.4.1, requisito 2: distinguir los activos de la empresa y su postura. Cobertura parcial: admite tratar distinto a los no gestionados, no exige gestión para los recursos sensibles (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
       "recomendado": "para recursos sensibles, el dispositivo debe cumplir una postura mínima",
       "riesgo_laxo": "Un dispositivo comprometido accede a recursos sensibles.",
@@ -111,9 +150,15 @@
       "nombre": "Señal ausente: denegar",
       "valor": "denegar",
       "componente": "Punto de decisión",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 7.3: el conocimiento incompleto «will most often lead to a business process failure where the PE denies requests due to insufficient information». Cobertura parcial: lo describe como consecuencia; el texto no prescribe denegar cuando falta una señal (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "una señal no disponible no se asume buena; se deniega o degrada según sensibilidad",
       "riesgo_laxo": "Una falla de la fuente abre el acceso.",
@@ -127,7 +172,7 @@
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
-      "recomendado": "si el punto de decisión falla, los recursos sensibles se cierran (criterio a resolver por recurso)",
+      "recomendado": "si el punto de decisión falla, los recursos sensibles se cierran (criterio a resolver por recurso); 800-207 (sección 5.2) trata la caída del PE o del PA como riesgo de disponibilidad y propone replicar, sin decir cerrar o abrir",
       "riesgo_laxo": "Una caída del punto de decisión abre recursos sensibles.",
       "riesgo_estricto": "Una caída del punto de decisión detiene la operación."
     },
@@ -135,9 +180,20 @@
       "nombre": "Acceso directo al recurso",
       "valor": "prohibido",
       "componente": "Punto de aplicación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 3.4.1, requisito 4: «Enterprise resources should not be reachable without accessing a PEP»; los recursos aceptan conexiones solo después de autenticar y autorizar al cliente (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7 Boundary Protection: conectar a redes o sistemas externos solo mediante interfaces gestionadas. Cobertura parcial: habla de interfaces gestionadas en la frontera, no de que un recurso interno rechace el tráfico que no venga del PEP (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "el recurso solo acepta tráfico del punto de aplicación",
       "riesgo_laxo": "Se evita el control y se llega directo.",
@@ -147,9 +203,15 @@
       "nombre": "Vigencia de la decisión",
       "valor": "300 s",
       "componente": "Punto de decisión",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 2.1, principio 6: la autenticación y autorización son dinámicas y hay «continually reevaluating trust in ongoing communication», con reautenticación y reautorización según la política (por ejemplo por tiempo); sección 3.3: el PA puede terminar la conexión «after a time-out». Cobertura parcial: no da un valor; 300 s es hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "corta; el valor equilibra carga y rapidez de reacción (hipótesis)",
       "riesgo_laxo": "Un cambio de riesgo no se refleja durante la vigencia.",
@@ -159,9 +221,15 @@
       "nombre": "Antigüedad máxima de la autenticación",
       "valor": "900 s",
       "componente": "Punto de decisión",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 2.1, principio 3: la confianza en quien pide se evalúa antes de conceder el acceso, que puede ser «sometime recently» para la transacción; principio 6: reautenticación por tiempo según la política. Cobertura parcial: no da un valor; 900 s es hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "para recursos sensibles, autenticación reciente; el valor lo fija el riesgo (hipótesis)",
       "riesgo_laxo": "Una sesión antigua robada accede a recursos sensibles.",
@@ -171,13 +239,142 @@
       "nombre": "Datos excluidos del registro",
       "valor": "tokens y serie del dispositivo",
       "componente": "Registro de decisiones",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "«Data to exclude»: lo que «usually» no debe registrarse directamente y sí quitarse, enmascararse o cifrarse incluye «Access tokens» y «Session identification values». No nombra el número de serie de un dispositivo, que es criterio del patrón (contrastada con el texto de la hoja, leído el 2026-12-22; uso sujeto a ADR-009)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 5.5: los datos de monitoreo y de tráfico almacenados se vuelven un objetivo para los atacantes («that data becomes a target for attackers») y deben protegerse. Cobertura parcial: no dice qué campos excluir (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "nunca registrar tokens ni identificadores de dispositivo en claro",
       "riesgo_laxo": "El registro expone credenciales o identifica dispositivos.",
       "riesgo_estricto": "Menos contexto forense: se compensa con el sujeto y el motivo."
+    },
+    {
+      "nombre": "Validación del token en el PEP",
+      "valor": "firma, emisor, audiencia y vencimiento",
+      "componente": "Punto de aplicación",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "Sección 3.8: cuando el JWT trae «iss», la aplicación debe validar que las claves usadas pertenecen al emisor y rechazarlo si no; sección 3.9: si el emisor emite para varias aplicaciones, la aplicación debe validar la audiencia y rechazar el JWT cuando falta o no es la suya. Cobertura parcial: el RFC 8725 no trata el vencimiento («exp», RFC 7519, no registrada) (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el PEP rechaza con 401 un token con firma que no corresponde al emisor, emisor o audiencia distintos, vencido o con un kid que no pertenece al emisor",
+      "riesgo_laxo": "Un token de otro servicio, vencido o firmado con otra clave abre el recurso.",
+      "riesgo_estricto": "Un error de configuración del emisor o la audiencia rechaza a todos los usuarios; la rotación de claves exige que el PEP renueve las claves a tiempo."
+    },
+    {
+      "nombre": "Vigencia máxima de la atestación de postura",
+      "valor": "600 s",
+      "componente": "Punto de decisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 2.1, principio 5: la empresa evalúa la postura del activo al evaluar la solicitud de un recurso; sección 3.4.1, requisito 2: distinguir la «current security posture» del dispositivo. Cobertura parcial: pide postura actual, sin dar una vigencia; 600 s es hipótesis de laboratorio (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "corta; una atestación más antigua que el máximo se descarta y cuenta como señal ausente (el valor equilibra carga del MDM y frescura)",
+      "riesgo_laxo": "Una atestación vieja o reutilizada hace pasar por conforme a un dispositivo que dejó de serlo.",
+      "riesgo_estricto": "Más consultas al MDM y más denegaciones si el agente del dispositivo reporta con retraso."
+    },
+    {
+      "nombre": "Señales de contexto de fuentes autenticadas",
+      "valor": "el cliente no declara su contexto",
+      "componente": "Punto de decisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 3.4.1, requisito 2: la postura del dispositivo se determina «by enterprise-issued credentials and not using information that cannot be authenticated information (e.g., network MAC addresses that can be spoofed)» (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "la postura y el riesgo vienen del MDM y del motor de riesgo; una cabecera o un campo que el cliente declare sobre su postura se ignora",
+      "riesgo_laxo": "El cliente se declara conforme y de bajo riesgo para pasar la política.",
+      "riesgo_estricto": "Los dispositivos sin agente ni credencial de la empresa no obtienen acceso a recursos sensibles hasta tener un camino alterno."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "ocho campos",
+      "componente": "Registro de decisiones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3 Content of Audit Records: tipo de evento, cuándo, dónde, fuente, resultado e identidad de los sujetos u objetos asociados; no nombra «request_id», «reason_code» ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 3, componente policy engine: «makes and logs the decision (as approved, or denied)». Cobertura parcial: no lista campos (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "timestamp, request_id, sujeto, recurso, acción, decisión, reason_code y policy_version; el PEP repite el request_id de la decisión",
+      "riesgo_laxo": "No se puede explicar ni correlacionar un acceso entre el PDP y el PEP.",
+      "riesgo_estricto": "Más volumen en el registro y más datos del sujeto que proteger."
+    },
+    {
+      "nombre": "Bloqueo por riesgo alto",
+      "valor": "activo",
+      "componente": "Punto de decisión",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 3.3.1: un algoritmo contextual puede detectar patrones atípicos y «deviations from this behavior could trigger additional authentication checks or resource request denials»; sección 5.3: puede «deny the compromised account or insider threat access to sensitive resources». Cobertura parcial: no define qué es riesgo alto ni exige bloquear (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "un nivel de riesgo alto del motor de riesgo niega el acceso a recursos sensibles (el umbral lo define el dueño del motor)",
+      "riesgo_laxo": "Una cuenta comprometida con comportamiento anómalo sigue operando.",
+      "riesgo_estricto": "Falsos positivos bloquean a usuarios legítimos; hace falta un canal de excepciones con caducidad."
+    },
+    {
+      "nombre": "Identidad delegada hasta los datos",
+      "valor": "requerida",
+      "componente": "Punto de aplicación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6 Least Privilege: permitir solo los accesos autorizados que los usuarios, o los procesos que actúan en su nombre, necesitan para sus tareas. Cobertura parcial: no habla de propagar la identidad hasta la base de datos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Sección 2.1, principio 3: el acceso se concede con «the least privileges needed to complete the task» (contrastada con el texto de la publicación, leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "la aplicación consulta los datos con la identidad de la persona (o un token delegado acotado) y no con una cuenta de servicio que ve todo",
+      "riesgo_laxo": "Un fallo de la aplicación expone los datos de todas las personas.",
+      "riesgo_estricto": "Cada consulta exige propagar la identidad y mantener permisos por persona en el backend."
     }
   ]
 }

@@ -8,7 +8,7 @@
         60,
         3600
       ],
-      "fuente": "NIST AC-2(2)"
+      "fuente": "criterio del patrón; AC-2(2) apoya en parte"
     },
     {
       "descripcion": "Aprobación obligatoria",
@@ -35,7 +35,7 @@
       "descripcion": "Se cierran las sesiones activas",
       "ruta": "revocation.close_active_sessions",
       "operador": "es_verdadero",
-      "fuente": "NIST AC-12"
+      "fuente": "criterio del patrón; AC-2(6) y AC-12 apoyan en parte"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -51,6 +51,66 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El sujeto sale de la autenticación",
+      "ruta": "jit.subject_from_auth",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Aprobador distinto del solicitante",
+      "ruta": "jit.approver_must_differ",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Solo roles de la lista elegible",
+      "ruta": "jit.eligible_roles",
+      "operador": "eq",
+      "valor": "explicit_list"
+    },
+    {
+      "descripcion": "La renovación exige nueva aprobación",
+      "ruta": "jit.renewal_requires_approval",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Respuesta de error genérica",
+      "ruta": "jit.generic_error_to_user",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Se revocan los tokens emitidos",
+      "ruta": "revocation.revoke_tokens",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Reintentos de revocación acotados",
+      "ruta": "revocation.retry_max",
+      "operador": "entre",
+      "valor": [
+        1,
+        10
+      ]
+    },
+    {
+      "descripcion": "Alerta ante revocación fallida",
+      "ruta": "revocation.alert_on_failure",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "grant_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "expires_at",
+        "policy_version"
+      ]
     }
   ]
 }

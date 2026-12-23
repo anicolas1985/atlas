@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Audiencia incorrecta",
-      "preparacion": "Presentar un token de laboratorio con otra audiencia",
-      "criterio": "Se rechaza",
+      "preparacion": "Presentar un token de laboratorio con otra audiencia, otro con otro emisor y otro vencido",
+      "criterio": "Los tres se rechazan; uno válido se acepta",
       "evidencia": "Registro del gestor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Validación de identidad de la carga"
       ],
@@ -22,10 +22,10 @@
     {
       "id": "V02",
       "titulo": "Operación fuera del rol",
-      "preparacion": "Usar la credencial de laboratorio para una operación no autorizada",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir un rol de otra aplicación y usar la credencial de laboratorio para una operación fuera de su rol",
+      "criterio": "El rol ajeno se rechaza y la operación fuera del rol la rechaza la base",
       "evidencia": "Registro de la base",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rol de base de datos de mínimo privilegio"
       ],
@@ -41,7 +41,7 @@
       "preparacion": "Usar la credencial de laboratorio tras vencer su lease",
       "criterio": "Se rechaza",
       "evidencia": "Registro de la base",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Duración máxima del lease"
       ],
@@ -54,10 +54,10 @@
     {
       "id": "V04",
       "titulo": "Sesión tras la revocación",
-      "preparacion": "Mantener abierta una sesión de laboratorio tras revocar",
-      "criterio": "La sesión se cierra",
+      "preparacion": "Mantener abierta una sesión de laboratorio al vencer el lease",
+      "criterio": "La credencial se revoca y la sesión se cierra",
       "evidencia": "Registro de la base",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Revocación al expirar"
       ],
@@ -73,7 +73,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -81,6 +81,86 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Entrega y conexión sin cifrar",
+      "preparacion": "Pedir la credencial y conectar a la base sin TLS",
+      "criterio": "Ambas se rechazan; por TLS se aceptan",
+      "evidencia": "Registro del gestor y de la base",
+      "modo": "parcial",
+      "parametros": [
+        "Canal cifrado en la entrega y la conexión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En laboratorio, pedir la credencial al gestor por un canal sin cifrar y conectar a la base sin TLS.",
+        "Esperado: ambos se rechazan."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Renovación con identidad vencida",
+      "preparacion": "Renovar un lease con un token vencido y con uno válido",
+      "criterio": "El vencido no renueva; el válido sí",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Renovación del lease con identidad válida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En laboratorio, pedir la renovación de un lease con un token vencido y luego con uno válido.",
+        "Esperado: la primera se rechaza y la segunda se concede."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar una emisión, un rechazo y una revocación",
+      "criterio": "Cada evento lleva los campos mínimos",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar en laboratorio una emisión, un rechazo y una revocación.",
+        "Esperado: cada evento trae los campos mínimos."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Error genérico",
+      "preparacion": "Provocar un rechazo por audiencia, otro por emisor y otro por rol ajeno",
+      "criterio": "La respuesta es el mismo mensaje en los tres y no nombra la comprobación; el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres rechazos en laboratorio y comparar las respuestas.",
+        "Esperado: mensaje único; el motivo solo en el registro."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Revocación que falla",
+      "preparacion": "Hacer que la base no confirme la revocación al vencer el lease",
+      "criterio": "El gestor alerta y deja la credencial como no revocada",
+      "evidencia": "Registro del gestor",
+      "modo": "parcial",
+      "parametros": [
+        "Alerta ante revocación fallida"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular en laboratorio que la base no responde a la revocación.",
+        "Esperado: hay alerta y la credencial figura como no revocada."
       ]
     }
   ]

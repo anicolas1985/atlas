@@ -86,6 +86,63 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Defensa contra confusión de emisor",
+      "ruta": "oidc.mixup_defense",
+      "operador": "eq",
+      "valor": "issuer_in_response",
+      "fuente": "RFC 9700"
+    },
+    {
+      "descripcion": "El código se canjea una sola vez",
+      "ruta": "oidc.code_single_use",
+      "operador": "es_verdadero",
+      "fuente": "RFC 6749"
+    },
+    {
+      "descripcion": "Vida del código acotada",
+      "ruta": "oidc.code_max_lifetime_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        600
+      ],
+      "fuente": "RFC 6749"
+    },
+    {
+      "descripcion": "Las claves salen del JWKS del emisor",
+      "ruta": "oidc.keys_source",
+      "operador": "eq",
+      "valor": "issuer_jwks_uri",
+      "fuente": "OpenID Connect Core"
+    },
+    {
+      "descripcion": "No se sigue el jku del token",
+      "ruta": "oidc.follow_jku_header",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "RFC 8725"
+    },
+    {
+      "descripcion": "Error genérico al usuario",
+      "ruta": "oidc.generic_error_to_user",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro conserva los campos mínimos de la decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "issuer"
+      ],
+      "fuente": "NIST AU-3"
     }
   ]
 }

@@ -31,6 +31,10 @@
         {
           "nombre": "Rotación",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave de autoridad por dominio",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -52,6 +56,18 @@
           "enlace": "Validacion.md#v05"
         },
         {
+          "nombre": "Llamada sin certificado de cliente",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Certificado que no es una hoja",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Bundle desactualizado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
           "nombre": "Identidad válida",
           "enlace": "Validacion.md#v01"
         }
@@ -69,6 +85,10 @@
         {
           "nombre": "Registro sin claves",
           "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -81,7 +101,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5 Authenticator Management (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "IA-5 (f) y (g): cambiar o refrescar los autenticadores según el período o los eventos que se definan y protegerlos contra divulgación y modificación. Cobertura parcial: el control no prohíbe los secretos de larga vida; `evitar` es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -98,13 +118,18 @@
       "componente": "Emisor de identidad",
       "fundamento": [
         {
-          "marco": "SPIFFE · conceptos",
-          "clausula": "trust domain (versión sin contrastar)",
-          "enlace": "https://spiffe.io/docs/latest/spiffe-about/overview/"
+          "marco": "SPIFFE · Trust Domain and Bundle",
+          "clausula": "sección 6.2: cuando la autenticación no distingue dominios de confianza y acepta todo SVID que encadene a una raíz de confianza, las políticas de autorización necesitan configurarse explícitamente para comprobar el nombre del dominio de confianza del SVID; y conviene mantener una correspondencia uno a uno entre dominio de confianza y clave raíz (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md"
+        },
+        {
+          "marco": "SPIFFE · Workload API",
+          "clausula": "sección 4.6: quien autentica elige el bundle del dominio de confianza que presenta el SVID; si no hay un bundle que coincida, el par no es de confianza (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_API.md"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V04",
       "recomendado": "un dominio de confianza definido; los receptores rechazan identidades de otros dominios",
       "riesgo_laxo": "Se aceptan identidades de dominios no previstos.",
@@ -114,11 +139,17 @@
       "nombre": "Atestación obligatoria",
       "valor": "activa",
       "componente": "Agente local",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "SPIFFE · Workload Endpoint",
+          "clausula": "sección 5: el endpoint no debe exigir autenticación directa al cliente y, en su lugar, los implementadores deberían (SHOULD) hacer comprobaciones externas de autenticidad, como la inspección del kernel o la consulta al orquestador. Cobertura parcial: la especificación lo dice como recomendación (SHOULD); que el patrón lo exija es criterio propio (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Workload_Endpoint.md"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "la identidad solo se emite tras comprobar qué es el workload (por ejemplo, espacio de nombres y cuenta de servicio)",
+      "recomendado": "la identidad solo se emite tras comprobar qué es el workload por la plataforma (por ejemplo, espacio de nombres y cuenta de servicio), no por los selectores que el llamante declara",
       "riesgo_laxo": "Cualquier proceso obtiene una identidad.",
       "riesgo_estricto": "Más registros que mantener y selectores que acertar."
     },
@@ -138,9 +169,15 @@
       "nombre": "Vigencia del SVID",
       "valor": "3600 s",
       "componente": "Emisor de identidad",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "SPIFFE · SPIFFE ID",
+          "clausula": "sección 4.1.1: los SVID valen por un período limitado, sobre todo para reducir la probabilidad de una clave comprometida y el daño asociado. Cobertura parcial: no da un valor; 3600 s es hipótesis de laboratorio (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE-ID.md"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V03",
       "recomendado": "corta, del orden de minutos a pocas horas; no hay un valor normativo único (hipótesis)",
       "riesgo_laxo": "Una identidad robada sirve durante más tiempo.",
@@ -162,10 +199,21 @@
       "nombre": "mTLS entre servicios",
       "valor": "obligatorio",
       "componente": "Servicio receptor",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios antes de establecer comunicaciones; la guía menciona los certificados digitales. Cobertura parcial: no nombra TLS mutuo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "sección 2.1, principio 2: toda comunicación debería hacerse de la forma más segura disponible, proteger la confidencialidad y la integridad y dar autenticación de origen (es una recomendación, should, no una exigencia). Cobertura parcial: no nombra TLS mutuo (contrastada con el texto de NIST SP 800-207 leído el 2026-12-22)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
-      "prueba": "V05",
+      "revision": "revisada",
+      "prueba": "V08",
       "recomendado": "toda llamada entre servicios usa mTLS con el SVID",
       "riesgo_laxo": "Llamadas sin identidad verificable.",
       "riesgo_estricto": "Impacto en latencia y en herramientas de depuración."
@@ -177,12 +225,12 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-207",
-          "clausula": "decisión de acceso por identidad (sin contrastar)",
+          "clausula": "sección 2.1, principios 3 y 4: la autorización a un recurso no concede automáticamente acceso a otro, y la identidad del cliente puede incluir la identidad de un servicio como parte de la política de acceso. Cobertura parcial: no habla de lista de pares ni de denegación por defecto; son criterio del patrón (contrastada con el texto de NIST SP 800-207 leído el 2026-12-22)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V05",
       "recomendado": "el receptor decide por el nombre de la identidad con denegación por defecto",
       "riesgo_laxo": "Cualquier servicio con identidad válida llama a todo.",
@@ -192,13 +240,91 @@
       "nombre": "Datos excluidos de la telemetría",
       "valor": "claves privadas y cabeceras",
       "componente": "Telemetría y registro",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: por lo general no deberían registrarse directamente los tokens de acceso, las claves de cifrado y otros secretos primarios ni las contraseñas de autenticación, sino eliminarse, enmascararse, aplicarles hash o cifrarse. Cobertura parcial: no nombra los encabezados de autorización ni el material privado del SVID (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V07",
       "recomendado": "nunca registrar claves ni material de identidad",
       "riesgo_laxo": "El registro expone material utilizable.",
       "riesgo_estricto": "Menos contexto forense: se compensa con el identificador de la identidad."
+    },
+    {
+      "nombre": "Validación de la hoja del SVID",
+      "valor": "hoja, un solo URI SAN, esquema spiffe",
+      "componente": "Servicio receptor",
+      "fundamento": [
+        {
+          "marco": "SPIFFE · X509-SVID",
+          "clausula": "sección 5.2: quien valida debe asegurar que cA sea false y que keyCertSign y cRLSign no estén activos, que el esquema sea spiffe, que el SPIFFE ID tenga una ruta que no sea la raíz y rechazar los SVID con más de un URI SAN (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/X509-SVID.md"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el receptor valida que el certificado sea una hoja con un solo URI SAN de esquema spiffe y ruta no vacía antes de autorizar",
+      "riesgo_laxo": "Un certificado de firma o uno con varios nombres se acepta como identidad de servicio.",
+      "riesgo_estricto": "Una biblioteca que no expone estos campos obliga a validar a mano; un certificado atípico legítimo se rechaza."
+    },
+    {
+      "nombre": "Clave de autoridad por dominio de confianza",
+      "valor": "una clave por dominio",
+      "componente": "Emisor de identidad",
+      "fundamento": [
+        {
+          "marco": "SPIFFE · Trust Domain and Bundle",
+          "clausula": "secciones 2 y 6.2: se aconseja con fuerza que cada clave de autoridad se use en un solo dominio de confianza; compartirla degrada el aislamiento (por ejemplo, entre pruebas y producción) y la buena práctica es mantener una correspondencia uno a uno entre dominio y clave raíz. Cobertura parcial: la especificación lo recomienda y admite compartir con comprobaciones adicionales (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada dominio de confianza tiene su propia clave de autoridad; si se comparte, el emisor y los receptores comprueban el dominio de cada identidad",
+      "riesgo_laxo": "Una implementación que solo comprueba la cadena acepta identidades de cualquier dominio que use la misma clave.",
+      "riesgo_estricto": "Más claves que custodiar y rotar, una por dominio."
+    },
+    {
+      "nombre": "Actualización del bundle de confianza",
+      "valor": "refresco cada 300 s",
+      "componente": "Servicio receptor",
+      "fundamento": [
+        {
+          "marco": "SPIFFE · Trust Domain and Bundle",
+          "clausula": "secciones 4.1.2 y 6.1: el parámetro spiffe_refresh_hint debería (SHOULD) fijarse; omitirlo probablemente afecta la capacidad de revocar de prisa las claves comprometidas, y sin indicación el cliente debería usar un intervalo relativamente bajo (por ejemplo, cinco minutos). Cobertura parcial: el valor de 300 s toma ese ejemplo y es hipótesis de laboratorio; la especificación no fija un plazo (contrastada con el texto de la especificación SPIFFE en github.com/spiffe/spiffe, leída el 2026-12-22)",
+          "enlace": "https://github.com/spiffe/spiffe/blob/main/standards/SPIFFE_Trust_Domain_and_Bundle.md"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el receptor actualiza su bundle como máximo cada 300 s (hipótesis de laboratorio; el tope de la política es una hora)",
+      "riesgo_laxo": "Una clave retirada por compromiso sigue aceptada hasta el siguiente refresco.",
+      "riesgo_estricto": "Más consultas al publicador del bundle y más dependencia de su disponibilidad."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "identidad, par, decisión, motivo y versión de la política",
+      "componente": "Telemetría y registro",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `request_id`, `peer_spiffe_id`, `reason_code` ni la versión de política (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "cada emisión, rotación y decisión lleva timestamp, request_id, spiffe_id, peer_spiffe_id, decision, reason_code y policy_version",
+      "riesgo_laxo": "No se puede reconstruir quién llamó a quién ni con qué resultado.",
+      "riesgo_estricto": "Más volumen de registro; se acota con la exclusión de material criptográfico."
     }
   ]
 }

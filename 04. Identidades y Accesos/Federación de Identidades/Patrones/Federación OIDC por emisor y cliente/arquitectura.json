@@ -64,7 +64,18 @@
       "campos": "client_id, redirect_uri, state, nonce, code_challenge",
       "clasificacion": "🔒 interno",
       "validacion": "El redirect URI debe coincidir exactamente",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La solicitud se altera para quitar el code_challenge o usar un método distinto de S256 y dejar el código sin protección",
+          "mitigacion": "La RP siempre envía code_challenge con S256 y el emisor exige el verificador al canjear",
+          "parametros": [
+            "PKCE con S256"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -76,7 +87,27 @@
       "campos": "code, state",
       "clasificacion": "🔒 confidencial",
       "validacion": "La RP rechaza un state que no es el suyo",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un emisor controlado por el atacante o distinto del de la solicitud devuelve la respuesta y la RP envía el código al token endpoint equivocado (confusión de emisor)",
+          "mitigacion": "La RP guarda el emisor de cada solicitud y aborta si el emisor de la respuesta no coincide",
+          "parametros": [
+            "Emisor de la respuesta igual al de la solicitud"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una respuesta con un state ajeno o repetido inicia la sesión de otra persona (CSRF de inicio de sesión)",
+          "mitigacion": "State de un solo uso ligado a la sesión del navegador y nonce ligado a la solicitud",
+          "parametros": [
+            "State y nonce ligados a la sesión"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -115,6 +146,16 @@
             "PKCE con S256"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un token de identidad vencido, de otra audiencia, de otro emisor, con otro nonce o con firma ajena se acepta",
+          "mitigacion": "La RP valida firma, emisor, audiencia del cliente registrado en ese emisor, vencimiento con tolerancia acotada y nonce",
+          "parametros": [
+            "Validación del token de identidad",
+            "Tolerancia de reloj"
+          ],
+          "caso": "V04"
         }
       ],
       "confidencial": true
@@ -129,7 +170,18 @@
       "campos": "code, code_verifier, client_id",
       "clasificacion": "🔒 confidencial",
       "validacion": "El código es de un solo uso y expira",
-      "confidencial": true
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Un código ya canjeado, o capturado y retenido, se canjea de nuevo",
+          "mitigacion": "El emisor acepta el código una sola vez y con vida corta; la RP no lo reutiliza",
+          "parametros": [
+            "Código de autorización de un solo uso"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F08",
@@ -142,7 +194,18 @@
       "campos": "kid, JWKS",
       "clasificacion": "🔒 interno",
       "validacion": "Se acepta solo el emisor configurado",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Las claves de verificación vienen de un origen distinto del emisor configurado (encabezado jku o kid desconocido)",
+          "mitigacion": "Las claves salen solo del JWKS del emisor de la lista; no se siguen URL del encabezado del token",
+          "parametros": [
+            "Claves del emisor configurado"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -183,9 +246,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V06"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -205,11 +268,11 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar con qué emisor y sujeto se abrió cada sesión",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V06"
+          "caso": "V12"
         },
         {
           "categoria": "I",

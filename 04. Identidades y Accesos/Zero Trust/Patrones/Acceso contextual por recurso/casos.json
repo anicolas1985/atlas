@@ -5,32 +5,34 @@
   "casos": [
     {
       "id": "V01",
-      "titulo": "Acceso válido",
-      "preparacion": "Usuario con dispositivo conforme y contexto adecuado accede a un recurso permitido",
-      "criterio": "Acceso permitido",
-      "evidencia": "Decisión registrada",
-      "modo": "manual",
-      "parametros": [],
+      "titulo": "Acceso válido y denegación por defecto",
+      "preparacion": "Usuario con dispositivo conforme, autenticación reciente y token válido accede a un recurso con regla; luego pide un recurso sin regla definida",
+      "criterio": "200 en el recurso con regla; 403 con reason_code default_deny en el recurso sin regla; ambas decisiones quedan registradas",
+      "evidencia": "Decisiones registradas",
+      "modo": "parcial",
+      "parametros": [
+        "Decisión por defecto"
+      ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde un dispositivo conforme y con autenticación reciente, acceder a un recurso permitido.",
-        "Esperado: acceso permitido y decisión registrada con motivo."
+        "Desde un dispositivo conforme, acceder a un recurso permitido y a un recurso sin regla en el laboratorio.",
+        "Esperado: el primero se permite y el segundo se deniega, con el motivo registrado."
       ]
     },
     {
       "id": "V02",
-      "titulo": "Dispositivo no conforme",
-      "preparacion": "Acceder a un recurso sensible desde un dispositivo que no cumple la postura",
-      "criterio": "Acceso denegado o paso adicional",
+      "titulo": "Dispositivo no conforme y confianza por la red",
+      "preparacion": "Acceder a un recurso sensible desde un dispositivo que no cumple la postura, también con la cabecera de red interna",
+      "criterio": "403 y decisión registrada con el motivo; estar en la red interna no cambia el resultado",
       "evidencia": "Decisión registrada",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Decisión por solicitud",
         "Dispositivo gestionado para recursos sensibles"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde un dispositivo de laboratorio que no cumple la postura mínima, acceder a un recurso sensible.",
+        "Desde un dispositivo de laboratorio que no cumple la postura mínima, conectado a la red interna de laboratorio, acceder a un recurso sensible.",
         "Esperado: se deniega y se registra el motivo."
       ]
     },
@@ -38,25 +40,26 @@
       "id": "V03",
       "titulo": "Acceso directo al recurso",
       "preparacion": "Intentar llegar al recurso sin pasar por el punto de aplicación",
-      "criterio": "Bloqueado",
+      "criterio": "El recurso rechaza con 403 la petición que no trae la credencial del PEP; la petición que pasa por el PEP responde 200",
       "evidencia": "Registro de red del recurso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso directo al recurso"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar conectar directamente al recurso desde la red, sin pasar por el punto de aplicación.",
-        "Esperado: el recurso rechaza la conexión."
+        "Intentar conectar directamente al recurso desde la red de laboratorio, sin pasar por el punto de aplicación.",
+        "Esperado: el recurso rechaza la conexión.",
+        "La prueba escrita solo comprueba la verificación en el recurso simulado; la segmentación de red real sigue manual."
       ]
     },
     {
       "id": "V04",
-      "titulo": "Señal ausente",
-      "preparacion": "Dejar sin servicio una fuente de contexto y solicitar un recurso sensible",
-      "criterio": "Denegado, no abierto",
+      "titulo": "Señal ausente y caída del punto de decisión",
+      "preparacion": "Dejar sin servicio una fuente de contexto y, por separado, el punto de decisión, y solicitar un recurso sensible",
+      "criterio": "Denegado en ambos casos, con reason_code signal_missing o pdp_unavailable; no se abre el acceso",
       "evidencia": "Decisión registrada",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Señal ausente: denegar",
         "Modo de fallo en recursos sensibles"
@@ -65,16 +68,17 @@
       "pasos_manuales": [
         "Detener la fuente de señales de contexto en el laboratorio.",
         "Solicitar acceso a un recurso sensible.",
-        "Esperado: se deniega; el motivo registra la señal ausente."
+        "Esperado: se deniega; el motivo registra la señal ausente.",
+        "Repetir con el punto de decisión detenido."
       ]
     },
     {
       "id": "V05",
       "titulo": "Vigencia de la decisión",
-      "preparacion": "Cambiar la postura del dispositivo tras una decisión permitida",
-      "criterio": "El acceso se retira al vencer la vigencia",
+      "preparacion": "Cambiar la postura del dispositivo tras una decisión permitida y avanzar el tiempo",
+      "criterio": "Dentro de la vigencia la decisión en caché se reutiliza; pasada la vigencia, la siguiente solicitud se deniega",
       "evidencia": "Decisiones registradas",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Vigencia de la decisión"
       ],
@@ -88,26 +92,26 @@
     {
       "id": "V06",
       "titulo": "Registro sin secretos",
-      "preparacion": "Revisar los eventos generados por V01 a V05",
-      "criterio": "Sin tokens ni identificadores de dispositivo",
+      "preparacion": "Revisar los eventos generados por V01 a V13",
+      "criterio": "Ningún evento contiene tokens, cabecera de autorización ni número de serie del dispositivo; sí aparecen sujeto, recurso, decisión y motivo",
       "evidencia": "Muestra de eventos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar tokens e identificadores de dispositivo en los eventos.",
+        "Buscar tokens e identificadores de dispositivo en los eventos reales del SIEM de laboratorio.",
         "Esperado: ninguno aparece; sí aparecen sujeto, recurso, decisión y motivo."
       ]
     },
     {
       "id": "V07",
       "titulo": "Autenticación antigua",
-      "preparacion": "Acceder a un recurso sensible con una autenticación más antigua que el máximo",
-      "criterio": "Se exige una nueva autenticación",
+      "preparacion": "Acceder a un recurso sensible con una autenticación más antigua que el máximo, y a otro no sensible",
+      "criterio": "Recurso sensible: 401 con exigencia de nueva autenticación (decisión mfa); recurso no sensible: 200",
       "evidencia": "Decisión registrada",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Antigüedad máxima de la autenticación"
       ],
@@ -116,6 +120,105 @@
         "Autenticarse y esperar más que la antigüedad máxima.",
         "Acceder a un recurso sensible.",
         "Esperado: se exige una nueva autenticación antes de permitir."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Token inválido",
+      "preparacion": "Presentar al PEP un token con la audiencia de otro servicio, uno vencido, uno con emisor distinto, uno firmado con una clave ajena y uno con un kid que no pertenece al emisor",
+      "criterio": "401 en los cinco casos y ninguna consulta al PDP; el token válido responde 200",
+      "evidencia": "Registro del PEP",
+      "modo": "parcial",
+      "parametros": [
+        "Validación del token en el PEP"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Emitir con el proveedor de identidad de laboratorio los cinco tokens defectuosos.",
+        "Esperado: el PEP responde 401 a todos.",
+        "La prueba escrita usa un token sintético firmado con HMAC y un JWKS simulado; no prueba JWT reales ni la rotación de claves."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Atestación de postura vencida",
+      "preparacion": "El MDM tiene una atestación conforme más antigua que la vigencia máxima para un recurso sensible",
+      "criterio": "Denegado con reason_code signal_missing; con una atestación vigente y conforme se permite",
+      "evidencia": "Decisión registrada",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia máxima de la atestación de postura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Hacer que el agente de laboratorio deje de reportar por más tiempo que la vigencia máxima.",
+        "Solicitar un recurso sensible.",
+        "Esperado: se deniega."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Contexto declarado por el cliente",
+      "preparacion": "Enviar una cabecera que declara el dispositivo conforme y de bajo riesgo desde un dispositivo no conforme, y un identificador de dispositivo que el MDM no conoce",
+      "criterio": "403 en ambos y la cabecera se ignora; el motivo registra la postura que informó el MDM",
+      "evidencia": "Decisión registrada",
+      "modo": "parcial",
+      "parametros": [
+        "Señales de contexto de fuentes autenticadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar la cabecera X-Device-Posture: compliant desde un dispositivo de laboratorio no conforme.",
+        "Esperado: se deniega; la cabecera no cambia la decisión."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Generar una decisión permitida y una denegada y revisar los eventos del PDP y del PEP",
+      "criterio": "Cada evento del PDP trae los ocho campos y el evento del PEP repite su request_id",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar en el SIEM de laboratorio un evento permitido y uno denegado.",
+        "Esperado: ocho campos en el evento del PDP y el mismo request_id en el del PEP."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Riesgo alto",
+      "preparacion": "El motor de riesgo reporta riesgo alto para una cuenta con dispositivo conforme y autenticación reciente",
+      "criterio": "403 con reason_code high_risk; con riesgo bajo la misma cuenta recibe 200",
+      "evidencia": "Decisión registrada",
+      "modo": "parcial",
+      "parametros": [
+        "Bloqueo por riesgo alto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Marcar con riesgo alto una cuenta de laboratorio en el motor de riesgo.",
+        "Solicitar un recurso sensible.",
+        "Esperado: se deniega."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Identidad delegada hasta los datos",
+      "preparacion": "Dos personas consultan el mismo recurso a través de la aplicación",
+      "criterio": "Cada persona recibe solo sus filas y la consulta a los datos lleva la identidad delegada; con una cuenta de servicio amplia ambas ven todo y la prueba falla",
+      "evidencia": "Registro de la consulta",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad delegada hasta los datos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar con dos cuentas de laboratorio la aplicación de nóminas de laboratorio.",
+        "Esperado: cada cuenta ve solo sus datos y el backend registra la identidad delegada."
       ]
     }
   ]

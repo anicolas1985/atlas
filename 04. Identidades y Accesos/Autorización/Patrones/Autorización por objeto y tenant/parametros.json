@@ -20,6 +20,22 @@
         {
           "nombre": "Invalidación de caché al revocar",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Validación del token",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave de caché con tenant",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Denegación por defecto",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Respuesta que no revela objetos ajenos",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -35,6 +51,10 @@
         {
           "nombre": "Filtro por tenant en el repositorio",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Rol del repositorio sin omisión del filtro",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -50,6 +70,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -57,53 +81,63 @@
   "parametros": [
     {
       "nombre": "Decisión por objeto y acción",
-      "valor": "denegar por defecto",
+      "valor": "por objeto y acción, con la pertenencia real",
       "componente": "Backend con PDP",
       "fundamento": [
         {
-          "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API1:2023 Broken Object Level Authorization",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+          "marco": "OWASP Authorization Cheat Sheet",
+          "clausula": "sección «Ensure Lookup IDs are Not Accessible Even When Guessed or Cannot Be Tampered With»: hacer comprobaciones de control de acceso en cada petición para el objeto o la función específicos, porque tener acceso a un objeto de un tipo no implica tenerlo a todos los de ese tipo (contrastada con la hoja de Authorization de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 3 (ejemplo ilustrativo): el filtro por tenant es necesario pero no suficiente; también se comprueba el permiso del llamante sobre el objeto (dueño, rol o lista de acceso). Cobertura parcial: el texto es un comentario de un ejemplo, no una regla (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: cumplimiento de acceso",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no habla de objetos ni de tenants (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "evaluar cada acceso por objeto y acción con la pertenencia real; denegar si no hay regla que permita",
+      "recomendado": "evaluar cada acceso por objeto y acción con la pertenencia real del sujeto, también dentro de su tenant",
       "riesgo_laxo": "Un acceso sin decisión por objeto permite leer los de otros (BOLA).",
-      "riesgo_estricto": "Evaluar por objeto agrega latencia y reglas por mantener; se compensa con caché invalidable."
+      "riesgo_estricto": "Evaluar por objeto agrega latencia y reglas por mantener; se compensa con una caché invalidable y con clave por tenant."
     },
     {
       "nombre": "Tenant tomado de contexto verificado",
-      "valor": "contexto autenticado",
+      "valor": "contexto autenticado, nunca la petición",
       "componente": "Backend con PDP",
       "fundamento": [
         {
-          "marco": "OWASP API Security Top 10 2023",
-          "clausula": "API1:2023 Broken Object Level Authorization",
-          "enlace": "https://owasp.org/API-Security/editions/2023/en/0xa1-broken-object-level-authorization/"
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 1: el tenant del cliente es solo un selector que debe verificarse contra el principal autenticado; el contexto se ata a una identidad verificada por el servidor y a su pertenencia vigente, y los componentes siguientes no lo reemplazan con valores sin verificar; sección «Do's and Don'ts»: derivar el contexto de una identidad verificada y no tratar los identificadores de tenant de encabezados o parámetros como prueba de autorización. Cobertura parcial: la hoja admite un tenant enviado por el cliente si se verifica; este patrón es más estricto y no lo toma de la petición (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el tenant sale del token o la sesión verificada, nunca del cuerpo, la ruta o un encabezado que controla el cliente",
+      "recomendado": "el tenant sale del token o la sesión verificada, nunca del cuerpo, la ruta o un encabezado que controla el cliente; sin tenant en el contexto se rechaza",
       "riesgo_laxo": "El cliente elige su tenant y lee cualquiera.",
       "riesgo_estricto": "Contextos multi-tenant legítimos (administradores) requieren un mecanismo explícito y auditado."
     },
     {
       "nombre": "Filtro por tenant en el repositorio",
-      "valor": "obligatorio",
+      "valor": "obligatorio en toda consulta",
       "componente": "Repositorio de objetos",
       "fundamento": [
         {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 3: aplicar la autorización en un límite que recorran todos los accesos a datos del tenant y agregar comprobaciones en la capa de datos como defensa en profundidad; sección 2 (filtrado en el ORM): es defensa en profundidad y no un límite de aislamiento completo, y las políticas de la base y los roles restringidos siguen siendo el límite final (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: cumplimiento de acceso",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas. Cobertura parcial: no habla de tenants (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -116,25 +150,30 @@
     },
     {
       "nombre": "Invalidación de caché al revocar",
-      "valor": "inmediata o con vencimiento corto",
+      "valor": "inmediata o con vencimiento corto (60 s)",
       "componente": "Backend con PDP",
       "fundamento": [],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
-      "recomendado": "al revocar un permiso se invalida la caché de decisiones; el vencimiento máximo está acotado",
+      "recomendado": "al revocar un permiso se invalida la caché de decisiones; el vencimiento máximo está acotado (60 s en el laboratorio)",
       "riesgo_laxo": "Un permiso revocado sigue funcionando.",
       "riesgo_estricto": "Invalidar con demasiada frecuencia sube la carga sobre el motor de decisiones."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "sección «Data to exclude»: por lo general no deberían registrarse directamente los valores de identificación de sesión, los tokens de acceso ni las contraseñas de autenticación, sino eliminarse, enmascararse, aplicarles hash o cifrarse (contrastada con la hoja de Logging de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 8: excluir explícitamente los secretos de los registros y minimizar los datos sensibles del tenant (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -143,6 +182,124 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Denegación por defecto",
+      "valor": "denegar",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "OWASP Authorization Cheat Sheet",
+          "clausula": "sección «Deny by Default»: la aplicación siempre debe decidir si permite o deniega, aun cuando ninguna regla coincida; debería configurarse para denegar por defecto, y debería poder justificarse por qué se concedió un permiso; sección «Exit Safely when Authorization Checks Fail»: verificar que los fallos de las comprobaciones, por improbables que sean, no dejen el software en un estado que permita saltarse la autorización Cobertura parcial: la hoja no trata el caso de que el motor de decisiones no responda; denegar en ese caso es criterio del patrón, apoyado en la recomendación de salir de forma segura ante fallos de la comprobación (contrastada con la hoja de Authorization de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "sin regla que permita, o si el motor de decisiones no responde, se deniega",
+      "riesgo_laxo": "Un fallo del motor o una regla olvidada concede el acceso.",
+      "riesgo_estricto": "Una caída del motor deja sin servicio a los usuarios legítimos; se compensa con un motor redundante, no con conceder."
+    },
+    {
+      "nombre": "Validación del token antes de usar el tenant",
+      "valor": "firma, emisor, audiencia y vigencia",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "IETF RFC 8725",
+          "clausula": "sección 3.3: todas las operaciones criptográficas del JWT deben validarse y el JWT entero debe rechazarse si alguna falla; sección 3.8: cuando el JWT contiene «iss», validar que las claves usadas pertenecen al emisor y rechazarlo si no, y cuando contiene «sub», validar que el sujeto es válido para la aplicación; sección 3.9: si el emisor emite para varias aplicaciones, validar la audiencia y rechazar el JWT cuando falta o no es la del destinatario. Cobertura parcial: el RFC no trata el vencimiento («exp», RFC 7519, no registrada) ni el claim de tenant (contrastada con el texto del RFC, leído el 2026-12-22)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8725.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el backend valida firma, emisor, audiencia y vigencia del token y solo entonces toma el sujeto y el tenant",
+      "riesgo_laxo": "Un token alterado o ajeno cambia el tenant o el sujeto con el que se decide.",
+      "riesgo_estricto": "Validaciones muy estrictas rechazan tokens legítimos tras un cambio de configuración del emisor."
+    },
+    {
+      "nombre": "Clave de caché con tenant",
+      "valor": "el tenant forma parte de la clave",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 4: incluir el identificador del tenant en toda clave de caché cuyo valor o autorización varíe por tenant, porque guardar datos de un tenant bajo una clave global arriesga fugas entre tenants, sobre todo cuando los identificadores de usuario coinciden entre tenants; autorizar la petición antes de leer un valor protegido de la caché (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la clave de la caché de decisiones incluye el tenant, el sujeto y el objeto",
+      "riesgo_laxo": "Una decisión de un tenant se reutiliza para otro con los mismos identificadores.",
+      "riesgo_estricto": "Menos aciertos de caché y más memoria."
+    },
+    {
+      "nombre": "Rol del repositorio sin omisión del filtro",
+      "valor": "sin omisión; sin tenant, se rechaza",
+      "componente": "Repositorio de objetos",
+      "fundamento": [
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 2: conectar la ruta normal de peticiones con un rol de mínimo privilegio que no omita la seguridad por filas (ni superusuario ni BYPASSRLS), reservando las conexiones privilegiadas para migraciones y trabajos administrativos autorizados; fallar de forma cerrada si falta el contexto de tenant, sin recurrir a una consulta sin alcance (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el rol con que se atienden las peticiones no puede omitir el filtro por tenant y una consulta sin contexto de tenant se rechaza",
+      "riesgo_laxo": "Una consulta sin filtro, o un rol con omisión, expone los datos de todos los tenants.",
+      "riesgo_estricto": "Los informes y las tareas transversales necesitan un rol aparte, autorizado y auditado."
+    },
+    {
+      "nombre": "Respuesta que no revela objetos ajenos",
+      "valor": "la misma respuesta para ajeno, inexistente y sin permiso",
+      "componente": "Backend con PDP",
+      "fundamento": [
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 3 (ejemplo ilustrativo): devolver 404 en lugar de 403 para que la respuesta no revele que el objeto existe en otro tenant. Cobertura parcial: es un comentario de un ejemplo, no una regla (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "OWASP Authorization Cheat Sheet",
+          "clausula": "sección «Exit Safely when Authorization Checks Fail»: asegurar que la información sensible, como registros del sistema o salidas de depuración, no se exponga en los mensajes de error (contrastada con la hoja de Authorization de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "un objeto de otro tenant, uno inexistente y uno sin permiso reciben la misma respuesta; el motivo detallado va al registro",
+      "riesgo_laxo": "Quien enumera identificadores aprende qué objetos existen en otros tenants.",
+      "riesgo_estricto": "Quien usa el servicio de buena fe no distingue un objeto inexistente de uno sin permiso y depende del soporte."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "identificadores, tenant, objeto, decisión y motivo",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "OWASP Multi-Tenant Security Cheat Sheet",
+          "clausula": "sección 8: incluir el contexto de tenant verificado por el servidor en los eventos de seguridad y auditoría del tenant y registrar al actor autenticado cuando exista; vigilar los intentos denegados de acceso entre tenants (contrastada con la hoja de Multi-Tenant Security de OWASP leída el 2026-12-22)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Multi_Tenant_Security_Cheat_Sheet.html"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro debe permitir establecer qué ocurrió, cuándo, dónde, la fuente, el resultado y la identidad asociada. Cobertura parcial: no nombra `tenant`, `object_id` ni `reason_code` (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "cada decisión lleva timestamp, correlation_id, subject_ref, decision, reason_code, policy_version, tenant y object_id",
+      "riesgo_laxo": "No se puede demostrar quién accedió a qué objeto de qué tenant.",
+      "riesgo_estricto": "Más volumen de registro y más datos de tenants; se acota leyendo el registro con alcance por tenant."
     }
   ]
 }

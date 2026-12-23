@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Evento duplicado",
-      "preparacion": "Enviar dos veces el mismo evento de baja",
-      "criterio": "El segundo no tiene efecto",
+      "preparacion": "Enviar dos veces el mismo evento de alta, tras la baja de esa persona, y un evento con fecha efectiva anterior a la de la baja",
+      "criterio": "Ni el duplicado ni el evento anterior reactivan la cuenta",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Idempotencia por identificador de evento"
       ],
@@ -22,10 +22,10 @@
     {
       "id": "V02",
       "titulo": "Cuenta huérfana",
-      "preparacion": "Crear en laboratorio una cuenta sin persona activa",
-      "criterio": "La reconciliación la detecta",
+      "preparacion": "Crear en laboratorio una cuenta sin persona activa y esperar el intervalo de reconciliación",
+      "criterio": "La reconciliación la detecta y la deshabilita",
       "evidencia": "Registro de la reconciliación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reconciliación obligatoria"
       ],
@@ -39,10 +39,10 @@
     {
       "id": "V03",
       "titulo": "Sesión tras la baja",
-      "preparacion": "Mantener una sesión abierta y dar de baja a la persona",
-      "criterio": "La sesión se cierra",
+      "preparacion": "Mantener una sesión abierta con su token y dar de baja a la persona",
+      "criterio": "La cuenta queda deshabilitada y la sesión y el token dejan de servir",
       "evidencia": "Registro de la aplicación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Revocación de sesiones separada"
       ],
@@ -55,17 +55,17 @@
     {
       "id": "V04",
       "titulo": "Aplicación con error",
-      "preparacion": "Simular un error 500 en la baja",
-      "criterio": "No se da por completada; se reintenta y alerta",
+      "preparacion": "Simular que la aplicación responde con error a la baja y que acepta la petición sin deshabilitar la cuenta",
+      "criterio": "La baja no se da por completada",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Confirmación de la baja"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular un error 500 de la aplicación de laboratorio ante la baja.",
-        "Esperado: la baja queda pendiente, se reintenta y se genera una alerta."
+        "Simular en la aplicación de laboratorio un error 500 y una respuesta correcta que no deshabilita la cuenta.",
+        "Esperado: en ambos casos la baja queda pendiente."
       ]
     },
     {
@@ -74,7 +74,7 @@
       "preparacion": "Revisar los registros de los demás casos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -82,6 +82,118 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Evento de una fuente no autenticada",
+      "preparacion": "Enviar un evento de baja sin firma válida de la fuente",
+      "criterio": "Se rechaza sin efecto; con firma válida se acepta",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación de la fuente de eventos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar en laboratorio un evento con una firma incorrecta.",
+        "Esperado: se rechaza y queda registrado."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Petición SCIM sin autenticar",
+      "preparacion": "Enviar un PATCH sin token, otro con el token vencido y otro con el token vigente",
+      "criterio": "Los dos primeros se rechazan; el vigente se acepta",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación del cliente SCIM"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar los tres PATCH a la aplicación de laboratorio.",
+        "Esperado: 401 en los dos primeros."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "SCIM sin cifrar",
+      "preparacion": "Enviar una petición SCIM sin TLS y otra con TLS 1.0",
+      "criterio": "Ambas se rechazan; con TLS 1.2 se acepta",
+      "evidencia": "Registro de la aplicación",
+      "modo": "parcial",
+      "parametros": [
+        "Canal cifrado en SCIM"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Probar en laboratorio la aplicación por un canal sin cifrar y con TLS 1.0.",
+        "Esperado: se rechazan."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Reintentos agotados",
+      "preparacion": "Hacer que la aplicación falle siempre ante la baja",
+      "criterio": "Se reintenta un número acotado de veces, queda pendiente y hay una alerta",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Reintentos acotados y alerta ante fallo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Mantener un error 500 en la aplicación de laboratorio durante la baja.",
+        "Esperado: reintentos acotados y una alerta."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Cambio sensible sin otro aprobador",
+      "preparacion": "Pedir un cambio sensible aprobado por el mismo solicitante y otro sin aprobación",
+      "criterio": "Ambos se rechazan; con un aprobador distinto se aplica",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de cambios sensibles"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio un cambio sensible y aprobarlo con el mismo usuario.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Provocar un alta, una baja, un rechazo y una reconciliación",
+      "criterio": "Cada evento lleva los campos mínimos",
+      "evidencia": "Muestra de eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los cuatro eventos en laboratorio.",
+        "Esperado: cada uno trae los campos mínimos."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Error genérico",
+      "preparacion": "Provocar un rechazo por firma, otro por aprobación y otro por orden",
+      "criterio": "La respuesta es el mismo mensaje en los tres y el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres rechazos en laboratorio y comparar las respuestas.",
+        "Esperado: mensaje único; el motivo solo en el registro."
       ]
     }
   ]

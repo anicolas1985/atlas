@@ -7,6 +7,7 @@ identity:
   static_credentials: avoid
   svid_ttl_seconds: 3600
   rotate_at_fraction_of_ttl: 0.5
+  authority_key_scope: per_trust_domain
 attestation:
   required: true
   selectors:
@@ -18,6 +19,9 @@ authorization:
   authorize_by: spiffe_id
   allowed_peers: explicit_allowlist
   default_decision: deny
+  validate_leaf: true
+bundle:
+  refresh_hint_seconds: 300
 telemetry:
   fields:
   - timestamp

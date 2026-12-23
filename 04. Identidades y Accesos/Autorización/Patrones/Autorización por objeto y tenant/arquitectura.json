@@ -67,7 +67,8 @@
       "campos": "sub, tenant, scope, exp",
       "clasificacion": "🔒 confidencial",
       "validacion": "El backend valida firma, emisor, audiencia y expiración",
-      "confidencial": true
+      "confidencial": true,
+      "sin_stride": "Ambos extremos están en la zona «Servicio autenticado»: el flujo no cruza un límite de confianza dentro de este patrón. La emisión del token es del emisor de identidad, fuera del alcance; su validación y el tenant que lleva se analizan en F01 (V02 y V06). Riesgo residual: un token robado se puede presentar mientras sea válido; el patrón no fija su vigencia (decisión abierta de ADR-009)."
     },
     {
       "id": "F01",
@@ -82,8 +83,8 @@
       "stride": [
         {
           "categoria": "E",
-          "amenaza": "Un usuario accede a un objeto de otro tenant cambiando el identificador (BOLA)",
-          "mitigacion": "Decidir por objeto con la pertenencia real",
+          "amenaza": "Un usuario accede a un objeto de otro tenant, o de su tenant sin permiso, cambiando el identificador (BOLA)",
+          "mitigacion": "Decidir por objeto y acción con la pertenencia real",
           "parametros": [
             "Decisión por objeto y acción"
           ],
@@ -97,6 +98,15 @@
             "Tenant tomado de contexto verificado"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un token alterado, vencido o emitido para otro destinatario cambia el tenant o el sujeto",
+          "mitigacion": "Validar firma, emisor, audiencia y vigencia antes de usar el tenant",
+          "parametros": [
+            "Validación del token antes de usar el tenant"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -111,7 +121,36 @@
       "campos": "sujeto, acción, object_id, tenant",
       "clasificacion": "🔒 interno",
       "validacion": "Denegar por defecto ante duda",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un permiso revocado sigue funcionando por la caché de decisiones",
+          "mitigacion": "Invalidar la caché de decisiones al revocar",
+          "parametros": [
+            "Invalidación de caché al revocar"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La decisión cacheada para un usuario de un tenant se reutiliza para otro con el mismo identificador",
+          "mitigacion": "Incluir el tenant en la clave de la caché",
+          "parametros": [
+            "Clave de caché con tenant"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Si el motor de decisiones falla o no hay regla aplicable, se concede el acceso",
+          "mitigacion": "Denegar por defecto",
+          "parametros": [
+            "Denegación por defecto"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -135,12 +174,12 @@
         },
         {
           "categoria": "E",
-          "amenaza": "Un permiso revocado sigue funcionando por caché",
-          "mitigacion": "Invalidar la caché al revocar",
+          "amenaza": "El rol con que el backend consulta el repositorio puede leer sin el filtro de tenant",
+          "mitigacion": "Rol de la aplicación sin omisión del filtro y consulta sin tenant rechazada",
           "parametros": [
-            "Invalidación de caché al revocar"
+            "Rol del repositorio sin omisión del filtro"
           ],
-          "caso": "V04"
+          "caso": "V09"
         }
       ],
       "confidencial": true
@@ -158,12 +197,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela que el objeto existe en otro tenant o por qué falló la decisión",
+          "mitigacion": "La misma respuesta para un objeto ajeno, uno inexistente y uno sin permiso; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta que no revela objetos ajenos"
           ],
-          "caso": "V05"
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -183,16 +222,16 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar quién accedió a qué objeto de qué tenant",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con el tenant y el objeto",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V11"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens y contenido de sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],

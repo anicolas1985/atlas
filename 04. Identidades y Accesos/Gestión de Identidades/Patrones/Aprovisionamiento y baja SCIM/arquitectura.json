@@ -76,7 +76,7 @@
       "stride": [
         {
           "categoria": "T",
-          "amenaza": "Evento duplicado o fuera de orden que reactiva a una persona dada de baja",
+          "amenaza": "Un evento duplicado o fuera de orden reactiva a una persona dada de baja",
           "mitigacion": "Idempotencia por identificador del evento y orden por fecha efectiva",
           "parametros": [
             "Idempotencia por identificador de evento"
@@ -85,12 +85,12 @@
         },
         {
           "categoria": "S",
-          "amenaza": "Evento falso que da de alta o baja cuentas",
-          "mitigacion": "Autenticar la fuente y verificar integridad del evento",
+          "amenaza": "Un evento falso da de alta o de baja cuentas",
+          "mitigacion": "Autenticar la fuente y verificar la integridad del evento",
           "parametros": [
-            "Reconciliación obligatoria"
+            "Autenticación de la fuente de eventos"
           ],
-          "caso": "V02"
+          "caso": "V06"
         }
       ],
       "confidencial": true
@@ -105,7 +105,8 @@
       "campos": "evento, atributos, aplicaciones",
       "clasificacion": "🔒 interno",
       "validacion": "Un evento sin regla no se ejecuta",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ambos extremos están en la zona «Orquestador IAM»: el flujo no cruza un límite de confianza. Es una lectura de las reglas del ciclo de vida y no lleva secretos. La edición de esas reglas es un acto administrativo que este patrón deja fuera de su alcance: el diagrama no tiene un flujo ni un actor de edición, y no hay parámetro ni caso que la cubra (la aprobación por un rol distinto de F06 y V10 se aplica a cambios sensibles de personas, no a las reglas). Riesgo residual: quien edita las reglas cambia qué hace el orquestador con cada evento, y el patrón tampoco prueba que un evento sin regla no se ejecute."
     },
     {
       "id": "F06",
@@ -117,7 +118,18 @@
       "campos": "person_ref, cambio",
       "clasificacion": "🔒 interno",
       "validacion": "La aprobación la da un rol distinto al solicitante",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El solicitante de un cambio sensible lo aprueba él mismo o se aplica sin aprobación",
+          "mitigacion": "La aprobación la da un rol distinto al solicitante",
+          "parametros": [
+            "Aprobación de cambios sensibles"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -131,18 +143,45 @@
       "validacion": "El proveedor SCIM autentica al cliente y verifica el recurso; el orquestador confirma la baja y la revocación de sesiones.",
       "stride": [
         {
-          "categoria": "E",
-          "amenaza": "La cuenta se deshabilita pero las sesiones siguen abiertas",
-          "mitigacion": "Revocar sesiones y tokens como paso explícito",
+          "categoria": "S",
+          "amenaza": "Una petición SCIM falsa o con un token robado o vencido crea, modifica o da de baja cuentas",
+          "mitigacion": "Autenticar al cliente SCIM con un token de vida limitada",
           "parametros": [
-            "Revocación de sesiones separada"
+            "Autenticación del cliente SCIM"
           ],
-          "caso": "V03"
+          "caso": "V07"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Los datos de la persona viajan sin cifrar hacia la aplicación",
+          "mitigacion": "TLS obligatorio en la comunicación SCIM",
+          "parametros": [
+            "Canal cifrado en SCIM"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se declara completa una baja que la aplicación no aplicó",
+          "mitigacion": "Confirmar la baja leyendo el recurso en la aplicación",
+          "parametros": [
+            "Confirmación de la baja"
+          ],
+          "caso": "V04"
         },
         {
           "categoria": "D",
           "amenaza": "La aplicación responde con error a la baja y nadie se entera",
-          "mitigacion": "Reintento acotado, alerta y reconciliación",
+          "mitigacion": "Reintento acotado y alerta cuando se agotan",
+          "parametros": [
+            "Reintentos acotados y alerta ante fallo"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una cuenta sin persona activa sobrevive porque la baja falló o nunca se envió",
+          "mitigacion": "Reconciliación periódica con la fuente autoritativa",
           "parametros": [
             "Reconciliación obligatoria"
           ],
@@ -161,7 +200,18 @@
       "campos": "subject, sesiones",
       "clasificacion": "🔒 interno",
       "validacion": "La baja se verifica por aplicación",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "La cuenta se deshabilita pero las sesiones y los tokens siguen abiertos",
+          "mitigacion": "Revocar sesiones y tokens como paso explícito y verificado",
+          "parametros": [
+            "Revocación de sesiones separada"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -179,9 +229,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error genérica"
           ],
-          "caso": "V05"
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -201,16 +251,16 @@
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar cuándo se dio de baja a una persona y en qué aplicaciones",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con los campos mínimos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V11"
         },
         {
           "categoria": "I",
           "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "mitigacion": "Excluir credenciales, tokens y contenido de sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],

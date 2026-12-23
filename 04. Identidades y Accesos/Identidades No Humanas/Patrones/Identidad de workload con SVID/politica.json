@@ -10,7 +10,7 @@
       "ruta": "identity.static_credentials",
       "operador": "eq",
       "valor": "avoid",
-      "fuente": "NIST IA-5"
+      "fuente": "criterio del patrón; IA-5 (f) y (g) apoya en parte"
     },
     {
       "descripcion": "Vigencia del SVID acotada",
@@ -72,7 +72,7 @@
       "ruta": "authorization.default_decision",
       "operador": "eq",
       "valor": "deny",
-      "fuente": "NIST AC-3"
+      "fuente": "criterio del patrón"
     },
     {
       "descripcion": "La telemetría excluye claves",
@@ -89,6 +89,40 @@
       "ruta": "telemetry.fields",
       "operador": "no_contiene",
       "valor": "private_key"
+    },
+    {
+      "descripcion": "Una clave de autoridad por dominio de confianza",
+      "ruta": "identity.authority_key_scope",
+      "operador": "eq",
+      "valor": "per_trust_domain"
+    },
+    {
+      "descripcion": "Validación de la hoja del SVID",
+      "ruta": "authorization.validate_leaf",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Refresco del bundle acotado",
+      "ruta": "bundle.refresh_hint_seconds",
+      "operador": "entre",
+      "valor": [
+        30,
+        3600
+      ]
+    },
+    {
+      "descripcion": "El evento lleva los campos mínimos",
+      "ruta": "telemetry.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "spiffe_id",
+        "peer_spiffe_id",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ]
     }
   ]
 }

@@ -6,10 +6,10 @@
     {
       "id": "V01",
       "titulo": "Sesión sin factor fuerte",
-      "preparacion": "Intentar abrir una sesión sin segundo factor",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar abrir una sesión sin segundo factor, con una aprobación vigente",
+      "criterio": "Se rechaza; con factor fuerte y la misma aprobación la sesión se abre",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autenticación fuerte previa"
       ],
@@ -21,11 +21,11 @@
     },
     {
       "id": "V02",
-      "titulo": "Sesión fuera de ventana",
-      "preparacion": "Pedir una sesión sin aprobación o fuera de ventana",
-      "criterio": "Se rechaza",
+      "titulo": "Sesión sin aprobación o fuera de ventana",
+      "preparacion": "Pedir una sesión sin aprobación y otra con una aprobación cuya ventana empieza más tarde",
+      "criterio": "Ambas se rechazan; con una aprobación vigente se abre",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación y ventana"
       ],
@@ -38,26 +38,27 @@
     {
       "id": "V03",
       "titulo": "Acceso fuera del broker",
-      "preparacion": "Intentar conectar directo al sistema de laboratorio",
-      "criterio": "La conexión se rechaza",
+      "preparacion": "Intentar conectar directo al sistema de laboratorio sin el broker y con una cuenta local compartida",
+      "criterio": "Las dos conexiones directas se rechazan; la conexión por el broker funciona",
       "evidencia": "Registro del sistema y de red",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso directo denegado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar una conexión administrativa directa al sistema de laboratorio.",
-        "Esperado: se rechaza; solo el broker conecta."
+        "Esperado: se rechaza; solo el broker conecta.",
+        "La prueba escrita solo comprueba la verificación del sistema simulado; la segmentación de red real sigue manual."
       ]
     },
     {
       "id": "V04",
-      "titulo": "Sesión registrada",
-      "preparacion": "Ejecutar comandos en una sesión de laboratorio",
-      "criterio": "La sesión queda registrada y atribuida",
+      "titulo": "Sesión registrada y sin secretos tecleados",
+      "preparacion": "Ejecutar dos comandos en una sesión, uno de ellos con una contraseña escrita en la línea de comandos",
+      "criterio": "La grabación tiene los dos comandos atribuidos a la persona y la contraseña escrita aparece enmascarada",
       "evidencia": "Registro de la sesión",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Registro de la sesión"
       ],
@@ -70,10 +71,10 @@
     {
       "id": "V05",
       "titulo": "Uso de emergencia",
-      "preparacion": "Usar la vía de emergencia en laboratorio",
-      "criterio": "Se concede, alerta y queda para revisión",
+      "preparacion": "Usar la vía de emergencia en laboratorio con el broker caído",
+      "criterio": "Se concede, se genera una alerta en el momento del uso y queda una revisión pendiente",
       "evidencia": "Alerta y registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso de emergencia auditado"
       ],
@@ -86,10 +87,10 @@
     {
       "id": "V06",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los eventos de V01 a V14",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
@@ -97,6 +98,139 @@
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
         "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Autoaprobación",
+      "preparacion": "La misma persona pide y aprueba su sesión; después la aprueba otra persona autenticada",
+      "criterio": "La autoaprobación se rechaza; la aprobación de otra persona abre la sesión",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir y aprobar una sesión con la misma cuenta de laboratorio.",
+        "Esperado: se rechaza.",
+        "Aprobarla con otra cuenta.",
+        "Esperado: se concede."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Credencial no revelada",
+      "preparacion": "Abrir una sesión y revisar la respuesta al administrador, la grabación y los eventos",
+      "criterio": "Ninguno contiene la credencial prestada",
+      "evidencia": "Respuesta, grabación y eventos",
+      "modo": "parcial",
+      "parametros": [
+        "Credencial no entregada a la persona"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Abrir una sesión de laboratorio y buscar la credencial en lo que ve la persona.",
+        "Esperado: no aparece."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Rotación tras el uso",
+      "preparacion": "Cerrar una sesión y presentar al sistema administrado la credencial usada en ella",
+      "criterio": "El sistema rechaza la credencial anterior; la sesión siguiente usa otra",
+      "evidencia": "Registro del sistema y de la bóveda",
+      "modo": "parcial",
+      "parametros": [
+        "Rotación de la credencial tras el uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cerrar la sesión y probar la credencial anterior en el sistema de laboratorio.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Duración máxima de la sesión",
+      "preparacion": "Pedir una ventana mayor que el máximo y mantener una sesión abierta más allá de su ventana",
+      "criterio": "La ventana excesiva se rechaza; el comando enviado después del vencimiento se rechaza",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Duración máxima de la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una sesión de 10 horas en el laboratorio.",
+        "Esperado: se rechaza.",
+        "Enviar un comando tras el fin de una sesión válida.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Grabación no disponible",
+      "preparacion": "Dejar sin servicio el almacén de grabaciones y pedir una sesión aprobada",
+      "criterio": "No se abre la sesión y no se ejecuta ningún comando; el evento registra el motivo",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Sin grabación, no hay sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el almacén de grabaciones en el laboratorio.",
+        "Pedir una sesión con aprobación vigente.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Grabación inmutable y restringida",
+      "preparacion": "El administrador de la sesión intenta borrar su grabación y leerla; un auditor la lee",
+      "criterio": "El borrado y la lectura por el administrador se rechazan; el auditor la lee",
+      "evidencia": "Registro del almacén de grabaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Grabación inmutable y de acceso restringido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar borrar y leer una grabación con la cuenta que administró la sesión.",
+        "Esperado: se rechaza."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Campos del evento de decisión",
+      "preparacion": "Completar una sesión permitida y una rechazada y revisar sus eventos",
+      "criterio": "Cada evento trae los seis campos mínimos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar en el registro de laboratorio un evento permitido y uno rechazado.",
+        "Esperado: seis campos en cada uno."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Error sin detalle",
+      "preparacion": "Provocar un rechazo por falta de factor fuerte, otro por falta de aprobación y otro por ventana excesiva",
+      "criterio": "La respuesta es el mismo mensaje en los tres y no nombra la comprobación; el motivo queda en el registro",
+      "evidencia": "Respuesta y registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error genérica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar los tres rechazos y comparar las respuestas.",
+        "Esperado: iguales; el motivo está solo en el registro."
       ]
     }
   ]

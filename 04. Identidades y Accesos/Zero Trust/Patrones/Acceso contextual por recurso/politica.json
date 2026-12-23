@@ -79,6 +79,71 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "access_token"
+    },
+    {
+      "descripcion": "El PEP valida la firma del token",
+      "ruta": "token.validate_signature",
+      "operador": "es_verdadero",
+      "fuente": "RFC 8725"
+    },
+    {
+      "descripcion": "El PEP valida el emisor del token",
+      "ruta": "token.validate_issuer",
+      "operador": "es_verdadero",
+      "fuente": "RFC 8725"
+    },
+    {
+      "descripcion": "El PEP valida la audiencia del token",
+      "ruta": "token.validate_audience",
+      "operador": "es_verdadero",
+      "fuente": "RFC 8725"
+    },
+    {
+      "descripcion": "El PEP valida el vencimiento del token",
+      "ruta": "token.validate_expiry",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Un kid desconocido se rechaza",
+      "ruta": "token.reject_unknown_kid",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Vigencia de la atestación de postura acotada",
+      "ruta": "context.posture_max_age_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        900
+      ]
+    },
+    {
+      "descripcion": "No se aceptan señales declaradas por el cliente",
+      "ruta": "context.accept_client_declared_signals",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "NIST SP 800-207"
+    },
+    {
+      "descripcion": "La consulta a los datos lleva la identidad delegada",
+      "ruta": "resource.delegated_identity_to_data",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "El registro conserva los campos mínimos de la decisión",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "request_id",
+        "subject",
+        "resource",
+        "action",
+        "decision",
+        "reason_code",
+        "policy_version"
+      ],
+      "fuente": "NIST AU-3"
     }
   ]
 }
