@@ -1,50 +1,112 @@
 {
   "historia": {
-    "problema": "Dos proveedores críticos parecían independientes. Cuando una nube de la que ambos dependían falló, los dos cayeron a la vez y la alternativa prevista nunca se había probado: el mapa no incluía a los subencargados.",
-    "idea": "El inventario contractual se importa a un motor que verifica identificadores, relaciones y propietario, sin asumir independencia. El grafo de dependencias muestra qué servicios se ven afectados y si hay alternativa con evidencia; el dueño confirma cada dependencia y la recuperabilidad."
+    "problema": "Dos proveedores críticos parecían independientes. Cuando una nube de la que ambos dependían falló, los dos cayeron a la vez y la alternativa prevista nunca se había probado: el mapa no incluía a los subencargados y la misma nube figuraba con dos nombres.",
+    "idea": "El inventario contractual se importa a un motor que verifica identificadores, relaciones, propietario y origen de cada relación, sin asumir independencia. La declaración de subencargados del proveedor, un tercero fuera del límite de confianza, entra como declarada hasta que se verifica. Cada plataforma se resuelve a un identificador canónico y el grafo muestra qué servicios críticos caen juntos; una concentración solo se acepta con motivo, responsable y vencimiento. Una alternativa solo cuenta con una prueba vigente y sobre otra plataforma, el mapa se revisa ante cambios y vence si no se toca, y solo lo leen quienes lo necesitan."
   },
   "etapas": [
     {
       "nombre": "1 · Inventariar",
-      "pregunta": "¿Qué servicios y proveedores?",
-      "si_falla": "mapa incompleto.",
+      "pregunta": "¿Qué servicios y proveedores, y quién responde por cada uno?",
+      "si_falla": "mapa incompleto o sin dueño.",
       "controles": [
         {
           "nombre": "Profundidad incluyendo subencargados",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Propietario por dependencia",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Origen de la relación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Edición del inventario",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
       "nombre": "2 · Relacionar",
-      "pregunta": "¿De quién depende?",
+      "pregunta": "¿De quién depende, de verdad?",
       "si_falla": "independencia asumida.",
       "controles": [
         {
-          "nombre": "Profundidad incluyendo subencargados",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Identificador canónico de plataforma",
+          "enlace": "Validacion.md#v05"
         }
       ]
     },
     {
       "nombre": "3 · Detectar concentración",
-      "pregunta": "¿Quién cae junto?",
-      "si_falla": "fallas en cascada.",
+      "pregunta": "¿Quién cae junto y quién lo aceptó?",
+      "si_falla": "fallas en cascada o aceptaciones olvidadas.",
       "controles": [
         {
-          "nombre": "Revisión ante cambios",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Umbral de concentración",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Vencimiento de la aceptación de una concentración",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
     {
       "nombre": "4 · Comprobar alternativas",
-      "pregunta": "¿Funcionan?",
+      "pregunta": "¿Funcionan y son independientes?",
       "si_falla": "alternativas ilusorias.",
       "controles": [
         {
           "nombre": "Evidencia de alternativa exigida",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Antigüedad máxima de la prueba de la alternativa",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Independencia de la alternativa",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Mantener vigente",
+      "pregunta": "¿Sigue siendo cierto y lo ve quien debe?",
+      "si_falla": "mapa obsoleto o expuesto.",
+      "controles": [
+        {
+          "nombre": "Revisión ante cambios",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Antigüedad máxima del mapa",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Acceso al mapa",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Registrar",
+      "pregunta": "¿Quién decidió qué y cuándo?",
+      "si_falla": "sin trazabilidad o con secretos en el registro.",
+      "controles": [
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Campos del registro",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
@@ -62,24 +124,64 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "La misma plataforma con dos nombres cuenta como dos",
+          "enlace": "Validacion.md#v05"
+        },
+        {
           "nombre": "Dos proveedores dependen de la misma plataforma",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una concentración se acepta y se olvida",
+          "enlace": "Validacion.md#v15"
         },
         {
           "nombre": "La alternativa nunca se probó",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La prueba de la alternativa es antigua",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "La alternativa comparte la plataforma del servicio",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Una relación declarada se toma por verificada",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El mapa no refleja un cambio",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "El mapa pasa meses sin revisarse",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Un rol sin necesidad lee el mapa",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Quien no es dueño cambia la criticidad",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-161, CSF 2.0, DORA, NIS2, EBA y OSA con su texto)",
       "items": [
         {
-          "nombre": "NIST SP 800-53 Rev.5 · SR-3",
+          "nombre": "NIST SP 800-53 Rev.5 · SR-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · SR-6",
+          "nombre": "NIST SP 800-53 Rev.5 · SR-3(1)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -87,11 +189,79 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-2(7)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-7(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CP-8(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · PM-30",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CP-2",
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-161 Rev.1 · guía C-SCRM de SR-3(1) y SR-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.SC-02, GV.SC-07 e ID.AM-04",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "DORA · artículos 28 y 29",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIS2 · artículo 21",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "EBA GL/2019/02 · apartados 54 a 55, 66, 102, 103 y 107",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "OSA SP-042 · T-42-003, T-42-005 y T-42-009",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
