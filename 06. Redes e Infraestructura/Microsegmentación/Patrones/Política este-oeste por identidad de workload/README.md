@@ -415,7 +415,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 ### Flujos sin análisis STRIDE
 
-- **F06 (consulta de política entre el punto de aplicación y el punto de decisión):** ocurre dentro de la zona del enforcement, sin cruzar un límite de confianza. No cumple ninguna de las condiciones de ADR-003: no es administrativo, y lleva identificadores de origen, destino y puerto que ya se validaron al emitir la identidad (F05) y al presentarla (F01), no credenciales ni datos sensibles; si la consulta se suplantara o se perdiera, el fallo se trata en F01 (V11). El cambio de la política se analiza en F07 y la falta de respuesta del punto de decisión en F01 (V11). Riesgo residual: quien comprometa el host del enforcement puede alterar la política en memoria; su endurecimiento está fuera del alcance.
+- **F06 (consulta de política entre el punto de aplicación y el punto de decisión):** ocurre dentro de la zona del enforcement, sin cruzar un límite de confianza. No cumple ninguna de las condiciones de ADR-003: no es administrativo, y lleva identificadores de origen, destino y puerto que ya se validaron al emitir la identidad (F05) y al presentarla (F01), no credenciales ni datos sensibles; si la consulta se perdiera, el fallo se trata en F01 (V11). El cambio de la política se analiza en F07 y la falta de respuesta del punto de decisión en F01 (V11). Riesgo residual: una respuesta de política falsificada entre el punto de aplicación y el de decisión no tiene fila ni caso, y quien comprometa el host del enforcement puede alterar la política en memoria; su endurecimiento está fuera del alcance.
 
 ## Detalle de interfaces y datos
 
