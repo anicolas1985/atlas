@@ -209,8 +209,18 @@
       "campos": "usuario, método",
       "clasificacion": "🔒 interno",
       "validacion": "Sin credenciales, se rechaza.",
-      "confidencial": false,
-      "sin_stride": "La base valida las credenciales dentro de la zona de datos, entre dos componentes de la misma zona. La amenaza de que la red permita pero la base no autentique se analiza en F02 (V03). Riesgo residual: la gestión y la rotación de las credenciales de la aplicación (dominio 04) no se modelan aquí."
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "La base acepta una conexión sin validar la credencial de la aplicación",
+          "mitigacion": "La base autentica con credenciales propias",
+          "parametros": [
+            "Autenticación propia de la base"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",

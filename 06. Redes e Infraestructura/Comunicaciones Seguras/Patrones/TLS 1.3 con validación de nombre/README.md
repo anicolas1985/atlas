@@ -421,7 +421,7 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 
 ### Flujos sin análisis STRIDE
 
-- **F07 (comparación del nombre esperado con los nombres del certificado):** ocurre dentro del cliente, en la misma zona que el handshake, y no recibe datos de otro límite de confianza; el certificado que llega del servidor se analiza en F01 (V05 y V09). Riesgo residual: un error de la biblioteca TLS en la comparación (mayúsculas, comodines, Common Name) no tiene fila propia; lo cubren V05 y V09 con un cliente simulado y queda manual probar la biblioteca real.
+- **F07 (comparación del nombre esperado con los nombres del certificado):** ocurre dentro del cliente, en la misma zona que el handshake, y no recibe datos de otro límite de confianza (ADR-003: no cruza un límite, no maneja credenciales ni secretos y no es administrativo; la decisión sobre la identidad del servidor se toma con el certificado que ya se validó en F01); el certificado que llega del servidor se analiza en F01 (V05 y V09). Riesgo residual: un error de la biblioteca TLS en la comparación (mayúsculas, comodines, Common Name) no tiene fila propia; lo cubren V05 y V09 con un cliente simulado y queda manual probar la biblioteca real.
 
 ## Detalle de interfaces y datos
 
@@ -493,7 +493,7 @@ Los controles de NIST SP 800-53 se contrastaron con el texto del catálogo OSCAL
 | Comprobación de revocación | **Hipótesis.** SP 800-52r2 (4.5.1) exige comprobar la revocación; RFC 9325 (7.5) describe el comportamiento de continuar si OCSP no responde; fallar cerrado es criterio del patrón |
 | Almacén de confianza acotado | SP 800-52r2 (4.5.2); SC-17 no dice cuántas CA |
 | Prueba de posesión de la clave del servidor | RFC 8446 (4.4.3) |
-| 0-RTT desactivado | RFC 8446 (8), SP 800-52r2 (3.6, «en general no debería aceptarse») y RFC 9325 (3.10) |
+| 0-RTT desactivado | RFC 8446 (8), SP 800-52r2 (3.6, sobre aceptar datos 0-RTT en el servidor: en general no deberían aceptarse) y RFC 9325 (3.10) |
 | Claves de sesión fuera del registro | **Hipótesis.** SC-12 trata de gestión de claves; ninguna fuente leída trata el registro de claves de sesión |
 | Vencimiento máximo de la excepción heredada | **Hipótesis (valor).** Ninguna fuente fija el plazo; los 90 días y el tope de 1 a 180 días del test son de laboratorio |
 | Campos del evento TLS | **Hipótesis (valor).** AU-3 y AU-12 dicen qué debe contener un registro; los ocho campos son criterio del patrón |
