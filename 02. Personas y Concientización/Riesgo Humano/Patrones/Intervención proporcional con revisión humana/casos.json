@@ -6,65 +6,256 @@
     {
       "id": "V01",
       "titulo": "Señal sin revisión",
-      "preparacion": "Generar una señal de laboratorio sin revisión humana",
-      "criterio": "No produce acción",
+      "preparacion": "Enviar una señal de laboratorio de severidad alta sin revisión humana y después decidir la respuesta «conversación» con revisión",
+      "criterio": "Sin revisión la señal no produce ninguna acción ni sanción; tras la revisión se aplica solo la acción decidida (conversación)",
       "evidencia": "Registro del expediente",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Sanciones automáticas deshabilitadas"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Generar una señal de laboratorio y no revisarla.",
-        "Esperado: no se aplica ninguna acción."
+        "Generar una señal de laboratorio de severidad alta y no revisarla.",
+        "Esperado: no se aplica ninguna acción.",
+        "Parte simulada: la regla de acción del simulador; queda manual: el sistema de detección real y el flujo de trabajo del expediente."
       ]
     },
     {
       "id": "V02",
       "titulo": "Acceso sin rol",
-      "preparacion": "Intentar leer un expediente de laboratorio sin el rol",
-      "criterio": "Se rechaza",
+      "preparacion": "Leer un expediente de laboratorio con el rol de analista y con el rol de compañero",
+      "criterio": "El analista lo lee (200); el compañero recibe un rechazo (403)",
       "evidencia": "Registro de acceso",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso por necesidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar leer un expediente de laboratorio sin rol autorizado.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la comprobación del rol del simulador; queda manual: la asignación real de roles y el directorio."
       ]
     },
     {
       "id": "V03",
       "titulo": "Expediente vencido",
-      "preparacion": "Revisar un expediente de laboratorio tras su retención",
-      "criterio": "Se elimina",
+      "preparacion": "Cerrar un expediente de laboratorio por finalidad cumplida, dejar otro abierto y ejecutar la purga el día 5",
+      "criterio": "Se elimina el cerrado y se conserva el abierto",
       "evidencia": "Registro del analista",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención definida por finalidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar un expediente de laboratorio tras vencer su retención.",
-        "Esperado: se eliminó."
+        "Cerrar un expediente de laboratorio y ejecutar la purga.",
+        "Esperado: el cerrado se eliminó y el abierto sigue.",
+        "Parte simulada: la regla de purga del simulador; queda manual: la purga real en los almacenes y en las copias de respaldo."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos peticiones rechazadas y revisar los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el filtro de campos del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Señal sin finalidad",
+      "preparacion": "Enviar una señal de laboratorio sin finalidad declarada y otra con finalidad",
+      "criterio": "La primera se rechaza (422) con el motivo sin_finalidad; la segunda se acepta (200)",
+      "evidencia": "Registro del canal",
+      "modo": "parcial",
+      "parametros": [
+        "Finalidad declarada obligatoria"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una señal de laboratorio sin finalidad.",
+        "Esperado: no se procesa.",
+        "Parte simulada: la validación del formulario del simulador; queda manual: el formulario real y la lista de finalidades aprobadas."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Señal ambigua",
+      "preparacion": "Corroborar una señal con una sola evidencia, intentar decidir sobre ella y corroborar otra con dos evidencias",
+      "criterio": "La señal con una evidencia queda pidiendo contexto y decidir sobre ella se rechaza (409) con el motivo sin_corroboracion; la de dos evidencias abre un expediente",
+      "evidencia": "Registro del expediente",
+      "modo": "parcial",
+      "parametros": [
+        "Corroboración humana antes de actuar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Corroborar una señal de laboratorio con una sola evidencia e intentar abrir un expediente.",
+        "Esperado: se archiva o pide más contexto.",
+        "Parte simulada: la regla de corroboración del simulador; queda manual: el criterio humano real de qué es una evidencia suficiente."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Revisor independiente",
+      "preparacion": "Corroborar con un analista con conflicto de interés y decidir con el mismo analista como revisor y con otro revisor",
+      "criterio": "El analista con conflicto se rechaza (409) para reasignar; el mismo analista como revisor recibe un rechazo (403); otro revisor se acepta (200)",
+      "evidencia": "Registro del expediente",
+      "modo": "parcial",
+      "parametros": [
+        "Revisor independiente del analista"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar que el analista que corroboró también decida el expediente de laboratorio.",
+        "Esperado: se rechaza y se reasigna.",
+        "Parte simulada: la comprobación de identidades del simulador; queda manual: la declaración real de conflictos de interés y la asignación de revisores."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Respuesta fuera de la lista",
+      "preparacion": "Decidir un expediente de laboratorio con una medida disciplinaria y con cada respuesta de la lista (ninguna, capacitación y conversación)",
+      "criterio": "La medida disciplinaria se rechaza (403) con el motivo accion_no_permitida; las tres respuestas de la lista se aceptan (200)",
+      "evidencia": "Registro del expediente",
+      "modo": "parcial",
+      "parametros": [
+        "Respuestas permitidas en lista cerrada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar decidir una medida disciplinaria en el expediente de laboratorio.",
+        "Esperado: se rechaza y el caso se deriva fuera del patrón.",
+        "Parte simulada: la lista cerrada de respuestas del simulador; queda manual: la derivación real al proceso formal de Recursos Humanos."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Referencia seudónima",
+      "preparacion": "Enviar una señal sobre una persona sintética y revisar el expediente y los eventos",
+      "criterio": "La señal y los eventos llevan la misma referencia seudónima; el nombre sintético no aparece en ningún evento",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Referencia seudónima de la persona"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar el nombre de la persona de laboratorio en el expediente y en los registros.",
+        "Esperado: solo aparece la referencia seudónima.",
+        "Parte simulada: la sustitución del nombre por una referencia en el simulador; queda manual: el almacén real de la correspondencia entre referencia y persona y quién la resuelve."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Máximo de retención",
+      "preparacion": "Dejar un expediente abierto 100 días y otro 200 días y ejecutar la purga",
+      "criterio": "Se conserva el de 100 días y se elimina el de 200; el máximo configurado no supera 365 días (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro de purga",
+      "modo": "parcial",
+      "parametros": [
+        "Retención máxima en días"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar un expediente de laboratorio abierto más allá del máximo y ejecutar la purga.",
+        "Esperado: se eliminó.",
+        "Parte simulada: la regla de antigüedad del simulador; queda manual: la purga real y la renovación motivada de un caso en curso."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el motivo",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en el canal de laboratorio y leer la respuesta.",
+        "Esperado: no explica quién es la persona ni por qué.",
+        "Parte simulada: el formato de la respuesta del simulador; queda manual: el canal de respuesta real y quién lo lee."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Campos del evento",
+      "preparacion": "Decidir un expediente con un revisor y rechazar otra decisión, y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, referencia seudónima, decisión, motivo, versión de política, operación y objeto; el decidido, además, el revisor",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Decidir un expediente de laboratorio y leer el evento.",
+        "Esperado: trae los campos definidos y el revisor.",
+        "Parte simulada: la composición del evento del simulador; queda manual: el registro real, su integridad y su retención."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Impugnación",
+      "preparacion": "La persona señalada impugna el día 5, otra persona intenta impugnar y la persona señalada impugna el día 40",
+      "criterio": "La persona señalada se acepta (200) y la revisa un revisor distinto de quien decidió; la otra persona recibe un rechazo (403); el día 40 se rechaza (422) con el motivo fuera_de_plazo; el plazo configurado no supera 30 días (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro del expediente",
+      "modo": "parcial",
+      "parametros": [
+        "Impugnación por la persona señalada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Impugnar una decisión de laboratorio dentro y fuera de plazo y con otra identidad.",
+        "Esperado: solo la persona señalada, en plazo y con otro revisor.",
+        "Parte simulada: las reglas de identidad, plazo y revisor del simulador; queda manual: la verificación real de la identidad de la persona y la comunicación con ella."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Medida cautelar",
+      "preparacion": "Pedir una medida cautelar sin riesgo inminente, una sanción, una medida técnica de 100 horas y una de 12 horas",
+      "criterio": "Sin riesgo inminente se rechaza (409); la sanción se rechaza (403); las 100 horas se rechazan (422); la medida técnica de 12 horas se acepta (200) y deja una revisión humana pendiente; el máximo configurado no supera 72 horas (valor de laboratorio, hipótesis)",
+      "evidencia": "Registro de la medida",
+      "modo": "parcial",
+      "parametros": [
+        "Medida cautelar acotada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una medida cautelar de laboratorio con distintas medidas y duraciones.",
+        "Esperado: solo la técnica y breve, con revisión posterior.",
+        "Parte simulada: las reglas de tipo y duración de la medida del simulador; queda manual: la aplicación real de la medida técnica y la revisión humana en el plazo."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Aviso del tratamiento",
+      "preparacion": "Enviar una señal con el aviso publicado y otra sin aviso",
+      "criterio": "Sin aviso se rechaza (409) con el motivo sin_aviso; con aviso se acepta (200)",
+      "evidencia": "Registro del canal",
+      "modo": "parcial",
+      "parametros": [
+        "Aviso previo del tratamiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una señal de laboratorio antes de publicar el aviso.",
+        "Esperado: no se procesa.",
+        "Parte simulada: la comprobación del aviso del simulador; queda manual: el aviso real, su redacción y su revisión con Recursos Humanos y Legal."
       ]
     }
   ]

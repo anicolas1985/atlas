@@ -1,50 +1,108 @@
 {
   "historia": {
     "problema": "Un sistema marca automáticamente como sospechosa a una empleada porque descargó muchos archivos antes de irse de vacaciones, y bloquea su cuenta. Era su trabajo normal. Su reputación queda afectada y la organización enfrenta un reclamo por tratamiento indebido de datos.",
-    "idea": "Una señal llega por un canal restringido con su finalidad y contexto. Un analista autorizado la corrobora sin inferencias sin sustento y abre un expediente. Un responsable verifica autoridad y proporcionalidad; la respuesta puede ser conversar, capacitar o nada, nunca una sanción automática."
+    "idea": "Una señal llega por un canal restringido, con aviso previo, finalidad, contexto y una referencia seudónima de la persona. Un analista autorizado la corrobora sin inferencias sin sustento y abre un expediente. Un revisor distinto verifica autoridad y proporcionalidad, y la respuesta sale de una lista cerrada: conversar, capacitar o nada, nunca una sanción automática. La persona puede impugnar, un riesgo inminente solo admite una medida técnica y breve, y el expediente se elimina al cumplirse su finalidad o su máximo."
   },
   "etapas": [
     {
       "nombre": "1 · Recibir",
-      "pregunta": "¿Con qué finalidad?",
-      "si_falla": "vigilancia sin objeto.",
+      "pregunta": "¿Con qué finalidad y con qué aviso?",
+      "si_falla": "vigilancia sin objeto ni transparencia.",
       "controles": [
+        {
+          "nombre": "Aviso previo del tratamiento",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Finalidad declarada obligatoria",
+          "enlace": "Validacion.md#v05"
+        },
         {
           "nombre": "Acceso por necesidad",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Referencia seudónima de la persona",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
     {
       "nombre": "2 · Corroborar",
-      "pregunta": "¿Hay sustento?",
-      "si_falla": "inferencias erradas.",
+      "pregunta": "¿Hay sustento y quién lo mira?",
+      "si_falla": "inferencias erradas o un analista con conflicto.",
       "controles": [
         {
-          "nombre": "Sanciones automáticas deshabilitadas",
-          "enlace": "Validacion.md#v01"
+          "nombre": "Corroboración humana antes de actuar",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Revisor independiente del analista",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
       "nombre": "3 · Decidir",
-      "pregunta": "¿Qué respuesta?",
-      "si_falla": "respuestas desproporcionadas.",
+      "pregunta": "¿Qué respuesta, de cuál lista?",
+      "si_falla": "respuestas desproporcionadas o automáticas.",
       "controles": [
         {
           "nombre": "Sanciones automáticas deshabilitadas",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Respuestas permitidas en lista cerrada",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
     {
       "nombre": "4 · Cerrar",
       "pregunta": "¿Cuánto se guarda?",
-      "si_falla": "acumulación de datos.",
+      "si_falla": "acumulación de datos sobre una persona.",
       "controles": [
         {
           "nombre": "Retención definida por finalidad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Retención máxima en días",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Revisar",
+      "pregunta": "¿Puede la persona dar su versión y qué pasa ante un riesgo inminente?",
+      "si_falla": "decisión firme sin revisión o cautelar usada para castigar.",
+      "controles": [
+        {
+          "nombre": "Impugnación por la persona señalada",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Medida cautelar acotada",
+          "enlace": "Validacion.md#v14"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Registrar",
+      "pregunta": "¿Qué se decidió y qué se devuelve?",
+      "si_falla": "sin evidencia, con secretos o con el nombre de la persona.",
+      "controles": [
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
         }
       ]
     }
@@ -55,7 +113,7 @@
       "items": [
         {
           "nombre": "Se recibe una señal ambigua y se trata como cierta",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v06"
         },
         {
           "nombre": "Acceso amplio a señales sobre personas",
@@ -68,11 +126,27 @@
         {
           "nombre": "Se conserva información de la persona sin límite",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "La misma persona corrobora y decide la intervención",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Se aplica una respuesta desproporcionada o disciplinaria que este patrón no decide",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La persona no puede dar su versión ni cuestionar la decisión",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Se invoca un riesgo inminente para saltar la corroboración y castigar",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; RGPD con una transcripción no oficial de su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · PS-8",
@@ -87,11 +161,59 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SI-12",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · PS-4",
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IR-4(6)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RGPD · art. 22",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RGPD · art. 5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RGPD · art. 88",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

@@ -6,7 +6,23 @@ humanrisk:
   automated_sanctions: disabled
   access: need-to-know
   retention: purpose-defined
+  retention_days: 180
+  purpose_required: true
+  notice: required
+  human_review: required
+  reviewer_independent: true
+  allowed_actions:
+  - none
+  - conversation
+  - training
+  appeal: available
+  appeal_window_days: 10
+  emergency_measure: technical-only
+  emergency_max_hours: 24
+response:
+  detail: reason_code_only
 audit:
+  subject_ref: pseudonym
   fields:
   - timestamp
   - correlation_id
@@ -14,6 +30,9 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens
