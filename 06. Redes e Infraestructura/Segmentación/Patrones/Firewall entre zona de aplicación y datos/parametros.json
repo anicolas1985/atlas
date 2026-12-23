@@ -20,6 +20,38 @@
         {
           "nombre": "Registro de denegaciones",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Origen validado por interfaz",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Vigencia de la regla",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Cambio de regla con aprobación y rastro",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Salida desde la zona de datos denegada",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "IPv6 y túneles bloqueados mientras no se usen",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Fallo cerrado del firewall",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Alerta ante denegaciones repetidas",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -35,6 +67,14 @@
         {
           "nombre": "Autenticación propia de la base",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Rol de base con privilegio mínimo",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Conexión a la base cifrada",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -50,6 +90,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento del firewall",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -62,21 +106,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7(5): denegar el tráfico de comunicaciones por defecto y permitirlo por excepción. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-4: Information Flow Enforcement",
+          "clausula": "AC-4: aplicar las autorizaciones aprobadas para controlar el flujo de información dentro del sistema y entre sistemas conectados. Cobertura parcial: no dice cómo se decide ni que se deniegue por defecto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "en general, todo el tráfico entrante y saliente que la política del firewall no permite expresamente debería bloquearse, porque la organización no lo necesita (resumen ejecutivo); para el tráfico TCP y UDP entrante deberían usarse políticas de denegación por defecto (sección 4.1.3) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "todo lo que no esté explícitamente permitido se deniega",
-      "riesgo_laxo": "Cualquier equipo de la red llega a los datos.",
-      "riesgo_estricto": "Denegar sin inventario de flujos rompe aplicaciones."
+      "recomendado": "todo lo que no coincide con una regla explícita se deniega y se registra",
+      "riesgo_laxo": "Un equipo no autorizado alcanza el puerto de la base.",
+      "riesgo_estricto": "Los flujos legítimos no declarados fallan hasta que se agrega su regla."
     },
     {
       "nombre": "Regla explícita app a base",
@@ -85,16 +134,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para que provea solo las capacidades esenciales que defina la organización y prohibir o restringir las funciones, puertos, protocolos y servicios que defina. Cobertura parcial: trata de funcionalidad mínima, no de reglas de firewall. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "los conjuntos de reglas deberían implementar la política del firewall y ser tan específicos como sea posible respecto del tráfico que controlan (sección 5.2.2) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "una regla por flujo necesario, con origen y puerto concretos, responsable y fecha de revisión",
-      "riesgo_laxo": "Reglas amplias que permiten más de lo necesario.",
-      "riesgo_estricto": "Reglas muy específicas requieren cambios por cada ajuste."
+      "recomendado": "la regla de permiso nombra un origen, un destino y un puerto; ninguno puede ser «cualquiera»",
+      "riesgo_laxo": "Una regla amplia abre más caminos hacia la base de los que la aplicación necesita.",
+      "riesgo_estricto": "Cada servicio nuevo que necesita la base exige su propia regla."
     },
     {
       "nombre": "Autenticación propia de la base",
@@ -103,16 +157,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "IA-5: Authenticator Management",
+          "clausula": "IA-5: gestionar los autenticadores del sistema, entre otras cosas verificando la identidad de quien los recibe y cambiando los autenticadores por defecto antes del primer uso. Cobertura parcial: no dice que la base autentique aunque el firewall permita la conexión. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "la ubicación en la red por sí sola no implica confianza, y la autenticación y la autorización a un recurso no conceden acceso automático a otro (sección 2.1, principios 2 y 3) Cobertura parcial: es un modelo de confianza cero, no una guía de firewalls. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la base autentica a cada cliente y limita el rol por su cuenta, aunque la red lo permita",
-      "riesgo_laxo": "Quien llega a la red lee datos.",
-      "riesgo_estricto": "Gestionar credenciales por aplicación añade operación."
+      "recomendado": "la base exige credenciales propias aunque el firewall haya permitido la conexión",
+      "riesgo_laxo": "Se asume que quien llega a la red puede leer los datos.",
+      "riesgo_estricto": "Los servicios sin credenciales propias deben migrarse."
     },
     {
       "nombre": "Registro de denegaciones",
@@ -121,34 +180,262 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-12: Audit Record Generation",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que el sistema puede auditar. Cobertura parcial: no dice que se registren las denegaciones. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "decidir qué se registra y cuánto tiempo se guarda debe hacerse caso por caso: unos administradores no quieren registrar todo el tráfico denegado porque los escaneos son muy numerosos y no hay acción que tomar, y otros sí, por si detectan un patrón de ataque (sección 5.2.3) Cobertura parcial: es una decisión del administrador; registrar las denegaciones es criterio del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "registrar denegaciones y permisos relevantes con alertas por patrón",
-      "riesgo_laxo": "Los escaneos pasan sin que nadie los vea.",
-      "riesgo_estricto": "Registrar todo genera volumen; se acota a lo relevante."
+      "recomendado": "cada denegación y cada permiso contextual deja un evento; el firewall nunca descarta en silencio",
+      "riesgo_laxo": "Los intentos denegados no quedan registrados y un reconocimiento pasa inadvertido.",
+      "riesgo_estricto": "El volumen de las denegaciones llena el registro; se resume por origen y se conserva el detalle por un plazo corto."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de la sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros deben establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V05",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de la sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Origen validado por interfaz",
+      "valor": "la dirección debe llegar por la interfaz de su zona",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "el tráfico con direcciones de origen o destino inválidas debería bloquearse siempre, esté donde esté el firewall; el tráfico entrante con una dirección de origen inválida debería bloquearse en el perímetro y suele deberse a malware, suplantación, denegación de servicio o equipos mal configurados (sección 4.1.1) Cobertura parcial: el texto trata del perímetro; aplicarlo entre la zona de aplicación y la de datos es criterio del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el firewall acepta una dirección de origen solo si llega por la interfaz de la zona a la que pertenece",
+      "riesgo_laxo": "Un equipo de otra zona usa la dirección de la aplicación y pasa la regla de permiso.",
+      "riesgo_estricto": "Los equipos que cambian de zona sin actualizar sus direcciones dejan de conectar."
+    },
+    {
+      "nombre": "Vigencia de la regla",
+      "valor": "180 días sin revisión",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "los conjuntos de reglas se vuelven más complejos con el tiempo; es importante revisar la política del firewall a intervalos regulares, porque la revisión descubre reglas que ya no hacen falta (sección 5.5) Cobertura parcial: no fija un plazo; los 180 días son un valor de laboratorio. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "una regla sin revisión de su responsable en 180 días deja de aplicarse (se deniega) y se notifica",
+      "riesgo_laxo": "Las reglas obsoletas se acumulan y abren caminos que nadie recuerda.",
+      "riesgo_estricto": "Un plazo corto causa cortes si la revisión se olvida; hay que avisar antes del vencimiento."
+    },
+    {
+      "nombre": "Cambio de regla con aprobación y rastro",
+      "valor": "aprobado y registrado",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "los cambios en los conjuntos de reglas afectan la seguridad y deberían gestionarse con un proceso formal de gestión de la configuración; como mínimo debería llevarse un registro de todas las decisiones de política y de los cambios, y deberían usarse las restricciones sobre quién puede cambiar las reglas y desde qué direcciones (sección 5.5) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios de configuración propuestos y aprobarlos o rechazarlos con consideración explícita del impacto en la seguridad y la privacidad, y conservar los registros de los cambios. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "ninguna regla cambia sin una aprobación registrada con su autor; cada cambio deja un evento",
+      "riesgo_laxo": "Alguien agrega una regla amplia sin aprobación y nadie lo advierte.",
+      "riesgo_estricto": "El proceso de aprobación retrasa los cambios urgentes; se define una vía de emergencia con revisión posterior."
+    },
+    {
+      "nombre": "Salida desde la zona de datos denegada",
+      "valor": "deny",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de comunicaciones por defecto y permitirlo por excepción. Cobertura parcial: no distingue la dirección del tráfico. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "para el tráfico TCP y UDP saliente se suelen usar políticas menos estrictas porque la mayoría de las organizaciones permite a sus usuarios acceder a muchas aplicaciones externas (sección 4.1.3) Cobertura parcial: ese texto describe la práctica habitual para los usuarios; negar toda salida desde la zona de datos es criterio del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la zona de datos no inicia conexiones hacia otras zonas ni hacia fuera; solo contesta las que recibe",
+      "riesgo_laxo": "Un servidor de la zona de datos comprometido envía los datos hacia fuera.",
+      "riesgo_estricto": "Las actualizaciones, la hora y las copias que necesitan salir requieren una regla explícita y un destino concreto."
+    },
+    {
+      "nombre": "IPv6 y túneles bloqueados mientras no se usen",
+      "valor": "bloqueado",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "las organizaciones que todavía no usan IPv6 deberían bloquear en sus firewalls todo el tráfico IPv6 nativo y tunelizado; puede desbloquearse de forma selectiva para los probadores autorizados (sección 4.1.2) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "mientras la base y la aplicación solo usen IPv4, el tráfico IPv6 y los túneles hacia la zona de datos se deniegan",
+      "riesgo_laxo": "Un camino por IPv6 o por un túnel evita las reglas escritas para IPv4.",
+      "riesgo_estricto": "Cuando la organización adopta IPv6 hay que escribir las reglas equivalentes antes de desbloquear."
+    },
+    {
+      "nombre": "Fallo cerrado del firewall",
+      "valor": "cerrado",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-24: fallar a un estado conocido ante los fallos que defina la organización en los componentes indicados. Cobertura parcial: no dice que el estado conocido deba ser cerrado. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "si el firewall no puede cargar las reglas o falla, el tráfico entre zonas se deniega",
+      "riesgo_laxo": "Un fallo o un conjunto de reglas dañado deja pasar todo el tráfico.",
+      "riesgo_estricto": "Una avería del firewall corta la aplicación; se compensa con redundancia."
+    },
+    {
+      "nombre": "Campos del evento del firewall",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben establecer el tipo de evento, cuándo y dónde ocurrió, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: los siete campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "un firewall que aplica políticas por identidad de usuario debería reflejarlas en sus registros: no basta registrar la dirección IP de la que se conectó, también hay que registrar la identidad (sección 4.3) Cobertura parcial: trata de políticas por usuario. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada decisión y cada cambio de regla deja un evento con marca de tiempo, correlation_id, referencia del sujeto, decisión, motivo, versión de política y regla aplicada",
+      "riesgo_laxo": "No se puede reconstruir qué regla permitió o negó una conexión ni quién cambió una regla.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el cuidado con los datos personales."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "sin detalle",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir el fallo sin revelar información que se pueda explotar. Cobertura parcial: no habla de firewalls. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el origen recibe solo el código, el correlation_id y la decisión; la regla que negó queda en el registro",
+      "riesgo_laxo": "La respuesta enseña qué reglas existen y ayuda a un atacante a mapear la zona de datos.",
+      "riesgo_estricto": "Quien depura necesita el registro para conocer la regla."
+    },
+    {
+      "nombre": "Rol de base con privilegio mínimo",
+      "valor": "sin privilegios administrativos",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados que los usuarios (o los procesos que actúan en su nombre) necesitan para sus tareas. Cobertura parcial: no menciona bases de datos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "el rol con el que la aplicación se conecta no puede cambiar el esquema ni administrar la base",
+      "riesgo_laxo": "La aplicación, o quien la comprometa, administra la base.",
+      "riesgo_estricto": "Las tareas de migración necesitan un rol separado y temporal."
+    },
+    {
+      "nombre": "Conexión a la base cifrada",
+      "valor": "TLS obligatorio",
+      "componente": "Base de datos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad que defina la organización de la información transmitida. Cobertura parcial: no fija el mecanismo. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "toda la comunicación se protege sin importar la ubicación en la red y debería hacerse de la forma más segura disponible, con confidencialidad, integridad y autenticación de la fuente (sección 2.1, principio 2) Cobertura parcial: es un modelo de confianza cero; la versión de TLS y la validación del nombre corresponden al patrón «TLS 1.3 con validación de nombre». (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "la base rechaza las conexiones sin TLS aunque el firewall las permita",
+      "riesgo_laxo": "Quien llega al segmento lee o altera las consultas y los datos en tránsito.",
+      "riesgo_estricto": "Los clientes antiguos sin TLS dejan de conectar hasta migrarse."
+    },
+    {
+      "nombre": "Alerta ante denegaciones repetidas",
+      "valor": "10 denegaciones desde un mismo origen",
+      "componente": "Firewall de zona",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "deberían configurarse alertas en tiempo real para avisar a los administradores de los eventos importantes del firewall, como cualquier modificación o desactivación de sus reglas (sección 5.2.3) Cobertura parcial: no menciona las denegaciones repetidas; los 10 intentos son un valor de laboratorio. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorizar el sistema para detectar ataques e indicadores de posibles ataques y las conexiones no autorizadas locales, de red y remotas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "al llegar a 10 denegaciones desde un mismo origen se genera una alerta, una sola por ráfaga",
+      "riesgo_laxo": "Un reconocimiento de la zona de datos pasa sin que nadie lo vea.",
+      "riesgo_estricto": "Un umbral bajo llena de alertas por errores de configuración; uno alto retrasa la detección."
     }
   ]
 }

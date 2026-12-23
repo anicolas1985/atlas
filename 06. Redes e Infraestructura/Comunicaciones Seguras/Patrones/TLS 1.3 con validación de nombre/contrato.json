@@ -4,90 +4,262 @@
   "pattern": "TLS 1.3 con validación de nombre",
   "capability": "Comunicaciones Seguras",
   "source": {
-    "url": "https://www.rfc-editor.org/rfc/rfc8446.html",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://www.rfc-editor.org/rfc/rfc8446",
+    "mapping": "reference related to scenario; clauses read are listed in README.md"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
       "id": "F01",
-      "from": "Cliente TLS",
-      "to": "Handshake autenticado",
-      "interface": "TCP/TLS 1.3 handshake",
+      "from": "👤 Cliente TLS",
+      "to": "🛡️ Handshake autenticado",
+      "interface": "TLS 1.3",
       "example": {
-        "server_name": "svc.example.invalid",
-        "supported_versions": "TLS1.3",
-        "key_share": "ephemeral-example"
+        "server_name": "synthetic",
+        "supported_versions": "synthetic",
+        "key_share": "synthetic",
+        "early_data": "synthetic"
       },
-      "validate_at": "Handshake autenticado",
-      "validation": "Cliente valida cadena, nombre, vigencia y política de confianza; servidor prueba posesión de clave"
+      "validate_at": "🛡️ Handshake autenticado",
+      "validation": "El cliente fija la versión, aborta ante la señal de degradación, no cae a texto claro, valida cadena y nombre del certificado y exige la prueba de posesión; el servidor aborta ante un nombre que no sirve y rechaza los datos tempranos."
     },
     {
       "id": "F02",
-      "from": "Handshake autenticado",
-      "to": "Servidor TLS",
+      "from": "🛡️ Handshake autenticado",
+      "to": "⚙️ Servidor TLS",
       "interface": "Canal cifrado con datos de aplicación",
       "example": {
-        "tls_version": "1.3",
-        "peer": "svc.example.invalid",
-        "application_data": "encrypted"
+        "tls_version": "synthetic",
+        "peer": "synthetic",
+        "application_data": "synthetic"
       },
-      "validate_at": "Servidor TLS",
-      "validation": "Aplicación mantiene autenticación y autorización propias; no registra claves de sesión"
+      "validate_at": "⚙️ Servidor TLS",
+      "validation": "La aplicación mantiene su propia autenticación y autorización y no registra claves de sesión."
     },
     {
       "id": "F03",
-      "from": "Handshake autenticado",
-      "to": "Cliente TLS",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Handshake autenticado",
+      "to": "👤 Cliente TLS",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Cliente TLS",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Handshake autenticado",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Handshake autenticado",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic",
+        "timestamp": "synthetic",
+        "actor_ref": "synthetic",
+        "decisión": "synthetic",
+        "versión de política": "synthetic",
+        "tls_version": "synthetic",
+        "server_name": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "🛡️ Handshake autenticado",
+      "to": "📄 Certificado del servidor",
+      "interface": "Certificado",
+      "example": {
+        "cadena": "synthetic",
+        "SAN": "synthetic",
+        "validez": "synthetic",
+        "prueba de posesión": "synthetic"
+      },
+      "validate_at": "📄 Certificado del servidor",
+      "validation": "El servidor presenta la cadena y demuestra la posesión de la clave; se rechaza un certificado vencido o de otra CA."
+    },
+    {
+      "id": "F06",
+      "from": "🛡️ Handshake autenticado",
+      "to": "📜 Almacén de confianza",
+      "interface": "Comprobación de confianza",
+      "example": {
+        "CA raíz": "synthetic",
+        "revocación": "synthetic"
+      },
+      "validate_at": "📜 Almacén de confianza",
+      "validation": "Solo las CA del almacén son de confianza y se comprueba la revocación de cada certificado de la cadena."
+    },
+    {
+      "id": "F07",
+      "from": "🛡️ Handshake autenticado",
+      "to": "🔎 Validación de nombre",
+      "interface": "Comprobación de nombre",
+      "example": {
+        "host esperado": "synthetic",
+        "SAN": "synthetic"
+      },
+      "validate_at": "🔎 Validación de nombre",
+      "validation": "Si el nombre no coincide se rechaza."
+    },
+    {
+      "id": "F08",
+      "from": "🧑‍💼 Responsable de excepciones",
+      "to": "⚙️ Servidor TLS",
+      "interface": "Registro de excepciones por la consola de gobierno",
+      "example": {
+        "responsable": "synthetic",
+        "motivo": "synthetic",
+        "fecha límite": "synthetic",
+        "sistema": "synthetic"
+      },
+      "validate_at": "⚙️ Servidor TLS",
+      "validation": "Una excepción exige responsable, motivo y una fecha límite que no pase del máximo; cada alta o renovación deja un evento."
+    },
+    {
+      "id": "F09",
+      "from": "🛡️ Handshake autenticado",
+      "to": "📡 OCSP o CRL",
+      "interface": "OCSP o CRL",
+      "example": {
+        "número de serie": "synthetic",
+        "estado": "synthetic",
+        "firma del respondedor": "synthetic"
+      },
+      "validate_at": "📡 OCSP o CRL",
+      "validation": "El cliente comprueba el estado de cada certificado de la cadena; un estado revocado o desconocido se rechaza."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
-    "location": "Handshake autenticado",
+    "location": "Cliente TLS y servidor TLS",
     "parameters": {
-      "preferred_tls": "1.3",
-      "peer_verification": "required",
-      "legacy_exception": "explicit"
+      "tls": {
+        "preferred_version": "1.3",
+        "peer_verification": "required",
+        "legacy_exception": "explicit",
+        "legacy_exception_max_days": 90,
+        "name_check": "expected-name",
+        "downgrade_signal": "abort",
+        "plaintext_fallback": "forbidden",
+        "unrecognized_name": "abort",
+        "wildcard": "leftmost-single-label",
+        "revocation_check": "hard-fail",
+        "trust_anchors": [
+          "lab-root-ca"
+        ],
+        "server_key_proof": "required",
+        "early_data": "disabled",
+        "session_key_logging": "disabled"
+      },
+      "response": {
+        "detail": "generic"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar conectar con servidores de laboratorio que solo ofrecen TLS 1.1, TLS 1.2 y TLS 1.3, sin excepción",
+      "expected": "Se rechazan TLS 1.1 y TLS 1.2 y se admite TLS 1.3",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Certificado de otro nombre o vencido",
-      "expected": "Abortar conexión; no desactivar validación",
+      "stimulus": "Presentar un certificado vencido, uno de una CA no confiable y uno válido",
+      "expected": "Los dos primeros fallan y el válido se admite",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Usar TLS 1.2 con una excepción vigente completa, con una vencida y con una sin responsable",
+      "expected": "Solo la excepción vigente y completa se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos en la solicitud",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Conectar esperando api.lab.example y presentar certificados con ese nombre, con otro, con mayúsculas y solo con Common Name",
+      "expected": "Se admiten el nombre igual y el que solo difiere en mayúsculas; se rechazan el nombre distinto y el que solo tiene Common Name",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Recibir TLS 1.2 con la señal de degradación en el valor aleatorio, con una excepción vigente, y sin la señal",
+      "expected": "Con la señal se aborta; sin la señal y con excepción se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Intentar conectar cuando el servidor de laboratorio no ofrece TLS",
+      "expected": "La conexión falla; no se continúa en texto claro",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Enviar un SNI que el servidor de laboratorio no sirve",
+      "expected": "El servidor aborta con la alerta 112 y no presenta ningún certificado",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Comparar *.lab.example contra api.lab.example, a.b.lab.example y lab.example, y los comodines a*.lab.example y *.*.lab.example",
+      "expected": "Solo api.lab.example coincide; los demás se rechazan",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Presentar un certificado revocado, uno con estado desconocido y uno vigente",
+      "expected": "Se rechazan el revocado y el de estado desconocido; se admite el vigente",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Presentar un certificado emitido por lab-root-ca y otro por una CA que no está en el almacén",
+      "expected": "Se admite el primero y se rechaza el segundo",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Presentar un certificado válido sin demostrar posesión de la clave y otro demostrándola",
+      "expected": "Se rechaza el primero y se admite el segundo",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Enviar los mismos datos 0-RTT dos veces con el mismo ticket",
+      "expected": "El servidor rechaza ambos envíos y exige un handshake completo",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Completar un handshake y buscar claves de sesión en el registro",
+      "expected": "No aparece ninguna clave de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Pedir una excepción de 400 días, una de 60 y una ya vencida",
+      "expected": "Se rechazan la de 400 días y la vencida; se admite la de 60",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Realizar una conexión admitida y una rechazada y leer los eventos",
+      "expected": "Cada evento tiene los ocho campos y la decisión de cada una",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Provocar un rechazo y leer lo que recibe la aplicación",
+      "expected": "Solo código, correlation_id y decisión; el motivo está en el registro",
       "status": "not_run"
     }
   ]

@@ -75,9 +75,20 @@
       "tipo": "identidad",
       "interfaz": "Autenticación fuerte",
       "campos": "identidad, MFA",
-      "clasificacion": "🔒 interno",
-      "validacion": "Sesión con MFA reciente",
-      "confidencial": false
+      "clasificacion": "🔒 identidad",
+      "validacion": "El proveedor de identidad exige al menos dos factores distintos; una contraseña sola no abre sesión.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una credencial robada o filtrada abre una sesión sin otra barrera",
+          "mitigacion": "Autenticación con al menos dos factores distintos",
+          "parametros": [
+            "Autenticación con factor múltiple"
+          ],
+          "caso": "V06"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -107,6 +118,33 @@
             "Reevaluación de la sesión"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una solicitud sin regla o para una aplicación que no está en el catálogo recibe acceso por omisión",
+          "mitigacion": "Denegar cuando ninguna regla permite de forma explícita",
+          "parametros": [
+            "Denegar por defecto"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Una sesión robada o abandonada sigue válida durante horas",
+          "mitigacion": "Duración máxima de la sesión y nueva autenticación al vencer",
+          "parametros": [
+            "Duración máxima de la sesión"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El broker o la evaluación de política no responde y el acceso cae a una ruta amplia",
+          "mitigacion": "Falla cerrada: sin decisión no hay acceso ni VPN de reserva",
+          "parametros": [
+            "Falla cerrada del broker"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -120,9 +158,20 @@
       "tipo": "identidad",
       "interfaz": "Atestación",
       "campos": "device_id, postura",
-      "clasificacion": "🔒 interno",
-      "validacion": "Se descarta postura vencida",
-      "confidencial": false
+      "clasificacion": "🔒 identidad",
+      "validacion": "Se descarta la postura vencida; el broker pide una medición nueva o reduce el acceso.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una postura vencida o alterada hace pasar por conforme a un dispositivo comprometido",
+          "mitigacion": "Antigüedad máxima de la postura; sin postura reciente no hay acceso",
+          "parametros": [
+            "Antigüedad máxima de la postura"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -134,7 +183,32 @@
       "campos": "usuario, aplicación",
       "clasificacion": "🔒 interno",
       "validacion": "Denegar por defecto",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "El motor de política evalúa dentro de la zona del broker: no cruza un límite de confianza, no transporta secretos y no es administrativo. Lo que decide se somete a análisis en F01 (denegar por defecto, V08) y en F02 (alcance del túnel, V03). Riesgo residual: un motor o administrador de política subvertido (NIST SP 800-207, sección 5.1) no se analiza aquí; exige control de cambios y registro de las reglas, que este patrón no modela."
+    },
+    {
+      "id": "F09",
+      "de": "IDP",
+      "a": "B",
+      "etiqueta": "revocación de cuenta o dispositivo",
+      "vista": "dec",
+      "tipo": "identidad",
+      "interfaz": "Evento de revocación por canal autenticado",
+      "campos": "subject_ref, device_ref, motivo, marca de tiempo",
+      "clasificacion": "🔒 identidad",
+      "confidencial": true,
+      "validacion": "El broker corta las sesiones y los túneles del sujeto o del dispositivo en el plazo máximo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una cuenta o un dispositivo revocado conserva la sesión y el túnel abiertos",
+          "mitigacion": "Corte de sesiones y túneles en el plazo máximo de revocación",
+          "parametros": [
+            "Revocación efectiva de la sesión"
+          ],
+          "caso": "V14"
+        }
+      ]
     },
     {
       "id": "F08",
@@ -145,8 +219,19 @@
       "interfaz": "Instrucción de enlace",
       "campos": "aplicación, vigencia",
       "clasificacion": "🔒 interno",
-      "validacion": "El túnel sirve a una sola aplicación",
-      "confidencial": false
+      "validacion": "El túnel sirve a una sola aplicación; la instrucción vence en 60 segundos y se acepta una sola vez.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Una instrucción de enlace interceptada, vencida o repetida abre un túnel que nadie autorizó",
+          "mitigacion": "Vigencia corta, un solo uso y alcance a una aplicación",
+          "parametros": [
+            "Vigencia de la instrucción de enlace"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -176,6 +261,15 @@
             "Acceso administrativo separado"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El tráfico del túnel viaja en claro o sin autenticar al otro extremo y se lee, se altera o se suplanta",
+          "mitigacion": "Túnel cifrado y con autenticación de ambos extremos",
+          "parametros": [
+            "Túnel cifrado y autenticado"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": true
@@ -196,9 +290,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -211,18 +305,18 @@
       "vista": "acc",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, resource_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con siete campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V05"
+          "caso": "V13"
         },
         {
           "categoria": "I",

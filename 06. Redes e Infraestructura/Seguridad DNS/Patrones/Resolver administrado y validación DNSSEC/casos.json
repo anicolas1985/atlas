@@ -6,81 +6,324 @@
     {
       "id": "V01",
       "titulo": "Resolver externo",
-      "preparacion": "Intentar consultar un resolver externo desde un cliente de laboratorio",
-      "criterio": "Se bloquea",
+      "preparacion": "Intentar consultar un resolver externo desde un cliente de laboratorio y uno autorizado",
+      "criterio": "La consulta al resolver externo se bloquea; la del resolver autorizado se admite",
       "evidencia": "Registro del firewall",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Resolvers autorizados"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Desde un cliente de laboratorio, consultar un resolver no autorizado.",
-        "Esperado: se bloquea."
+        "Esperado: se bloquea.",
+        "Parte simulada: la decisión de bloqueo; queda manual: el firewall real y su registro."
       ]
     },
     {
       "id": "V02",
       "titulo": "Firma inválida",
-      "preparacion": "Consultar una zona de laboratorio con firma inválida",
-      "criterio": "No se acepta",
+      "preparacion": "Consultar zonas de laboratorio: una con firma válida, una con firma alterada, una con firma vencida y una sin firma",
+      "criterio": "La válida se responde y se marca segura; la alterada y la vencida no se aceptan; la zona sin firma se responde como insegura, sin marcarla como validada",
       "evidencia": "Registro del resolver",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Validación DNSSEC"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Consultar una zona firmada de forma inválida en laboratorio.",
-        "Esperado: la validación falla."
+        "Consultar zonas firmadas de forma inválida o vencida en laboratorio.",
+        "Esperado: la validación falla.",
+        "Parte simulada: las cuatro zonas y su estado; queda manual: el resolver real y su cadena."
       ]
     },
     {
       "id": "V03",
       "titulo": "Respuesta bogus",
-      "preparacion": "Provocar una respuesta inválida",
-      "criterio": "El cliente recibe SERVFAIL",
+      "preparacion": "Provocar una respuesta inválida desde una zona de laboratorio",
+      "criterio": "El cliente recibe SERVFAIL (RCODE 2) y ningún dato de la zona",
       "evidencia": "Respuesta del resolver",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Respuesta inválida como error"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Provocar una respuesta inválida desde la zona de laboratorio.",
-        "Esperado: el cliente recibe SERVFAIL."
+        "Esperado: el cliente recibe SERVFAIL.",
+        "Parte simulada: el código devuelto; queda manual: el resolver real. El bit CD no se modela."
       ]
     },
     {
       "id": "V04",
       "titulo": "Consulta anómala",
-      "preparacion": "Generar consultas con nombres largos y codificados",
-      "criterio": "Se detecta",
+      "preparacion": "Generar una consulta con un nombre largo y codificado y leer el registro",
+      "criterio": "La consulta queda en el registro con su correlation_id y se marca como anómala",
       "evidencia": "Registro del resolver",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Registro de consultas"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Generar consultas de laboratorio con nombres anómalos.",
-        "Esperado: se registran y generan alerta."
+        "Esperado: se registran y generan alerta.",
+        "Parte simulada: el registro del simulador; queda manual: el registro real y la alerta real."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar consultas con una credencial y un token sintéticos y revisar los eventos",
+      "criterio": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Resolver con certificado inválido",
+      "preparacion": "Conectar a un resolver autorizado con DoT y DoH, una vez con certificado válido y otra con certificado que no autentica",
+      "criterio": "Con certificado válido la conexión se establece cifrada; con certificado que no autentica se rechaza sin continuar",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Transporte cifrado y autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En laboratorio, presentar al cliente un certificado que no corresponde al resolver.",
+        "Esperado: el cliente rechaza la conexión.",
+        "Parte simulada: la decisión del cliente; queda manual: el handshake TLS real y los cifrados permitidos."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Sin retroceso",
+      "preparacion": "Dejar sin disponibilidad el canal cifrado hacia un resolver autorizado y pedir que el cliente reintente en texto claro",
+      "criterio": "El cliente no reintenta en texto claro ni hacia un resolver externo; la consulta falla y queda registrada",
+      "evidencia": "Registro del cliente",
+      "modo": "parcial",
+      "parametros": [
+        "Sin retroceso a texto claro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En laboratorio, bloquear el puerto del canal cifrado y observar si el cliente consulta por el puerto 53.",
+        "Esperado: no lo hace.",
+        "Parte simulada: la decisión del cliente; queda manual: el cliente real (sistema operativo o navegador)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "DNS cifrado hacia un proveedor público",
+      "preparacion": "Intentar DoT, DoH hacia un servidor conocido y DoQ hacia un destino no autorizado",
+      "criterio": "Las tres conexiones se bloquean; el DoH hacia un destino que no figura en la lista de conocidos no se puede distinguir de HTTPS y queda como riesgo residual",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Bloqueo de DNS cifrado no autorizado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un cliente de laboratorio, intentar DNS cifrado hacia un destino público no autorizado.",
+        "Esperado: se bloquea lo conocido.",
+        "Parte simulada: la lista de protocolos bloqueados; queda manual: el firewall real, las RPZ y la lista de servidores DoH."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Rotación de la clave raíz",
+      "preparacion": "Simular que la zona anuncia una clave nueva, firmada por la vigente, durante 30 días y luego retira la clave antigua",
+      "criterio": "Tras retirar la clave antigua el resolver sigue validando la zona (NOERROR); con la actualización manual la zona falla (SERVFAIL)",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Ancla de confianza y actualización automática"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Simular una rotación de claves en una zona de laboratorio.",
+        "Esperado: el resolver sigue validando.",
+        "Parte simulada: el ancla y la rotación; queda manual: el resolver real con su RFC 5011 y la raíz real. No se toca la raíz de internet."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Clave nueva sin espera",
+      "preparacion": "Presentar una clave nueva firmada por la vigente tras 29 días, otra tras 30 días y otra tras 90 días pero firmada por una clave desconocida",
+      "criterio": "La de 29 días no se acepta; la de 30 días sí; la firmada por una clave desconocida no se acepta aunque pasen 90 días",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Espera de aceptación de una clave nueva"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar claves nuevas con distinto tiempo de observación a un resolver de laboratorio.",
+        "Esperado: solo se acepta la que cumple la espera y la firma.",
+        "Parte simulada: los días como número; queda manual: el resolver real. No se espera ningún plazo."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Hora falsa",
+      "preparacion": "Con una zona de firma vencida, enviar al resolver una hora falsa sin autenticar y otra autenticada del respaldo con la primaria caída",
+      "criterio": "La hora sin autenticar se rechaza y la zona vencida sigue sin validar; con la primaria caída se acepta la del respaldo autenticado",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Fuente de hora autenticada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con un reloj de laboratorio, ofrecer una hora falsa al resolver.",
+        "Esperado: la rechaza.",
+        "Parte simulada: la hora como número; queda manual: el servicio de hora real y su autenticación. No se altera ningún reloj real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Caché de fallos",
+      "preparacion": "Consultar una zona inválida dos veces dentro del TTL de fallos, una vez después de ese TTL ya corregida la zona, y comparar la caché de respuestas",
+      "criterio": "El fallo no entra en la caché de respuestas; dentro del TTL no se vuelve a consultar al autoritativo; después del TTL se consulta de nuevo y la zona corregida responde; el TTL de config.yaml no pasa de 300 s",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "TTL de la caché de fallos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar en laboratorio una zona inválida, esperar el TTL y corregirla.",
+        "Esperado: tras el TTL la zona responde.",
+        "Parte simulada: el reloj como número; queda manual: la caché del resolver real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Volumen anómalo",
+      "preparacion": "Enviar 51 consultas en un minuto desde un cliente sintético y 5 desde otro",
+      "criterio": "Hay una alerta de volumen para el primer cliente y ninguna para el segundo; el umbral de config.yaml no pasa de 100",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Volumen de consultas por cliente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Generar un volumen alto de consultas desde un cliente de laboratorio, contra un resolver propio y sin carga real.",
+        "Esperado: se genera una alerta.",
+        "Parte simulada: 51 llamadas sueltas en memoria; queda manual: el resolver real y su alerta. No se genera carga."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Etiqueta larga",
+      "preparacion": "Consultar un nombre con una etiqueta de 40 caracteres y otro de 41",
+      "criterio": "La de 40 no genera alerta; la de 41 genera una alerta y la consulta no se bloquea",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Longitud de etiqueta para alerta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar nombres con etiquetas largas en laboratorio.",
+        "Esperado: alerta sin bloqueo.",
+        "Parte simulada: el conteo de caracteres; queda manual: el resolver real y la medición de entropía."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Retención del registro",
+      "preparacion": "Registrar consultas en el día 0 y simular el paso de 30 y de 31 días",
+      "criterio": "A los 30 días las consultas siguen; a los 31 se borran; la retención de config.yaml está entre 7 y 90 días",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Retención del registro de consultas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar la retención del registro de consultas en el entorno de laboratorio.",
+        "Esperado: se borra al vencer.",
+        "Parte simulada: el paso de los días como número; queda manual: el borrado real. No se espera ningún plazo."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Resolver caído",
+      "preparacion": "Dejar caído el primer resolver, luego los dos, y consultar desde un cliente",
+      "criterio": "Con uno caído responde el segundo; con los dos caídos la consulta falla y no sale a un resolver externo",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Resolvers redundantes"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar un resolver de laboratorio y consultar.",
+        "Esperado: responde el otro.",
+        "Parte simulada: la lista de resolvers; queda manual: el apagado real y la conmutación del cliente."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Consulta desde fuera",
+      "preparacion": "Consultar el resolver desde un origen interno y desde uno externo sintético",
+      "criterio": "El origen interno recibe respuesta; el externo recibe REFUSED",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Recursión solo para clientes internos"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde fuera de la red de laboratorio, consultar el resolver.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el origen como un campo; queda manual: la exposición real del resolver. No se prueba contra resolvers de terceros."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar una falla de validación y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo rcode y correlation_id; el evento con el mismo identificador trae el motivo",
+      "evidencia": "Respuesta del resolver y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al cliente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una falla de validación en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no explica el motivo.",
+        "Parte simulada: el contenido de la respuesta; queda manual: la respuesta real, incluidas las extensiones de error."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Evento completo",
+      "preparacion": "Provocar una consulta resuelta y otra rechazada y leer los eventos",
+      "criterio": "Cada evento trae marca de tiempo, correlation_id, referencia del cliente, decisión, motivo, versión de política y estado DNSSEC",
+      "evidencia": "Registro del resolver",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de resolución"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una resolución y un rechazo en laboratorio.",
+        "Esperado: los dos eventos traen los siete campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
       ]
     }
   ]

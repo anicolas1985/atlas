@@ -6,20 +6,21 @@
   "etapas": [
     {
       "nombre": "1 · Exponer lo mínimo",
-      "pregunta": "¿Qué es visible?",
-      "si_falla": "superficie innecesaria.",
+      "pregunta": "¿Qué es visible y qué se publica?",
+      "si_falla": "superficie innecesaria o rutas internas expuestas.",
       "controles": [
         {
           "nombre": "Puertos públicos mínimos",
           "enlace": "Validacion.md#v01"
-        }
-      ]
-    },
-    {
-      "nombre": "2 · Validar",
-      "pregunta": "¿Host y ruta correctos?",
-      "si_falla": "rutas internas expuestas.",
-      "controles": [
+        },
+        {
+          "nombre": "Rutas publicadas explícitas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Host permitido",
+          "enlace": "Validacion.md#v07"
+        },
         {
           "nombre": "Red de administración separada",
           "enlace": "Validacion.md#v03"
@@ -27,24 +28,75 @@
       ]
     },
     {
-      "nombre": "3 · Proteger el backend",
-      "pregunta": "¿Se puede saltar el borde?",
-      "si_falla": "acceso directo.",
+      "nombre": "2 · Validar la petición",
+      "pregunta": "¿La petición es válida y confiable?",
+      "si_falla": "contrabando, identidad o dirección falsas, o ataques conocidos.",
       "controles": [
         {
-          "nombre": "Backend accesible solo desde el proxy",
-          "enlace": "Validacion.md#v02"
+          "nombre": "Encabezados de identidad del cliente eliminados",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Dirección del cliente fijada por el proxy",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Longitud de mensaje ambigua",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Tamaño máximo de la línea de petición",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Modo del WAF",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
     {
-      "nombre": "4 · Registrar",
-      "pregunta": "¿Qué pasó por el borde?",
-      "si_falla": "sin trazabilidad.",
+      "nombre": "3 · Proteger el backend",
+      "pregunta": "¿Se puede saltar el borde o espiar el camino?",
+      "si_falla": "acceso directo, suplantación del proxy o tráfico expuesto.",
       "controles": [
+        {
+          "nombre": "Backend accesible solo desde el proxy",
+          "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Autenticación del proxy ante el backend",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Reenvío cifrado al backend",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Salida del balanceo por salud",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Responder y registrar",
+      "pregunta": "¿Qué se dice al cliente y qué queda como evidencia?",
+      "si_falla": "fuga de información o sin trazabilidad.",
+      "controles": [
+        {
+          "nombre": "Encabezados que revelan el backend",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Respuesta de error mínima",
+          "enlace": "Validacion.md#v16"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento del borde",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -54,12 +106,24 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "El cliente envía encabezados de identidad falsos",
+          "nombre": "Se expone un puerto o un servicio innecesario",
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "El cliente envía encabezados de identidad falsos",
+          "enlace": "Validacion.md#v05"
+        },
+        {
           "nombre": "Se publican rutas internas o de administración",
-          "enlace": "Validacion.md#v03"
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una petición con otro Host llega a un servicio no previsto",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Contrabando de peticiones por longitud ambigua",
+          "enlace": "Validacion.md#v09"
         },
         {
           "nombre": "Acceso directo al backend que se salta el borde",
@@ -67,15 +131,27 @@
         },
         {
           "nombre": "Un tercero se hace pasar por el proxy",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La respuesta revela el software y los nombres internos",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; RFC y SP 800-41r1 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · SC-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(5)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-7(15)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -84,6 +160,42 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-17",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-15",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-41 Rev.1 · firewalls y proxies (2.1.4, 4 y 4.2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "RFC 9110 (Host y Via), RFC 9112 (longitud del mensaje) y RFC 7239 (Forwarded)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

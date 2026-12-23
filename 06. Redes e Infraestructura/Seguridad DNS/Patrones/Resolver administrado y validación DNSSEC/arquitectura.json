@@ -29,6 +29,11 @@
           "id": "CAC",
           "nombre": "⚡ Caché validada",
           "forma": "datos"
+        },
+        {
+          "id": "ANC",
+          "nombre": "🗝 Ancla de confianza<br/>clave raíz",
+          "forma": "doc"
         }
       ]
     },
@@ -46,6 +51,17 @@
           "id": "DNK",
           "nombre": "🔑 Cadena DNSSEC<br/>DS · DNSKEY",
           "forma": "doc"
+        }
+      ]
+    },
+    {
+      "id": "TIM",
+      "nombre": "Fuente de hora",
+      "tipo": "terceros",
+      "nodos": [
+        {
+          "id": "TM",
+          "nombre": "🕒 Fuente de hora<br/>primaria y respaldo"
         }
       ]
     },
@@ -70,10 +86,21 @@
       "etiqueta": "¿consulta a un resolver autorizado?",
       "vista": "con",
       "interfaz": "Regla de red",
-      "campos": "destino, puerto 53",
+      "campos": "destino, puerto y protocolo (53, 853, DoH conocido, DoQ)",
       "clasificacion": "🔒 interno",
-      "validacion": "Se bloquea el DNS directo",
-      "confidencial": false
+      "validacion": "Se bloquea el DNS hacia destinos no autorizados, en texto claro o cifrado.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un cliente usa DNS cifrado (DoT, DoH o DoQ) hacia un proveedor público y esquiva el bloqueo del puerto 53",
+          "mitigacion": "Bloqueo de DoT, DoH conocido y DoQ hacia destinos no autorizados",
+          "parametros": [
+            "Bloqueo de DNS cifrado no autorizado"
+          ],
+          "caso": "V08"
+        }
+      ]
     },
     {
       "id": "F01",
@@ -81,10 +108,10 @@
       "a": "B",
       "etiqueta": "consulta DNS",
       "vista": "res",
-      "interfaz": "DNS por canal autorizado",
+      "interfaz": "DNS cifrado (DoT 853 o DoH 443) con autenticación del servidor",
       "campos": "qname, qtype, client_ref, query_id",
       "clasificacion": "🔒 interno",
-      "validacion": "El resolver valida la política de consulta y la cadena DNSSEC en zonas firmadas.",
+      "validacion": "El cliente autentica al resolver; el resolver acepta recursión solo de clientes internos y valida la política de consulta y la cadena DNSSEC.",
       "stride": [
         {
           "categoria": "E",
@@ -103,6 +130,60 @@
             "Registro de consultas"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un servidor falso se hace pasar por el resolver autorizado y entrega respuestas falsas",
+          "mitigacion": "El cliente rechaza al resolver cuyo certificado no autentica",
+          "parametros": [
+            "Transporte cifrado y autenticado"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un atacante en la ruta bloquea el canal cifrado para que el cliente caiga a texto claro y falsifique respuestas",
+          "mitigacion": "Sin reintento en texto claro",
+          "parametros": [
+            "Sin retroceso a texto claro"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El resolver acepta recursión de cualquier origen y se usa para amplificar ataques contra terceros",
+          "mitigacion": "La recursión se limita a clientes internos",
+          "parametros": [
+            "Recursión solo para clientes internos"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un solo resolver cae y todos los clientes quedan sin resolución",
+          "mitigacion": "Al menos dos resolvers autorizados",
+          "parametros": [
+            "Resolvers redundantes"
+          ],
+          "caso": "V16"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un cliente infectado exfiltra datos con un volumen anómalo de consultas",
+          "mitigacion": "Alerta por volumen de consultas por cliente",
+          "parametros": [
+            "Volumen de consultas por cliente"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Un cliente infectado exfiltra datos en etiquetas largas y codificadas",
+          "mitigacion": "Alerta por longitud de etiqueta",
+          "parametros": [
+            "Longitud de etiqueta para alerta"
+          ],
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -116,7 +197,7 @@
       "interfaz": "Respuesta DNS y registro",
       "campos": "qname, rcode, dnssec_status, policy",
       "clasificacion": "🔒 interno",
-      "validacion": "El cliente consume solo el resolver autorizado y la política de salida restringe el acceso directo.",
+      "validacion": "El resolver valida las firmas y la cadena; una respuesta que no valida no sale del resolver.",
       "stride": [
         {
           "categoria": "T",
@@ -128,7 +209,7 @@
           "caso": "V02"
         },
         {
-          "categoria": "D",
+          "categoria": "T",
           "amenaza": "Una respuesta inválida se entrega como si fuera buena",
           "mitigacion": "Devolver error ante una respuesta inválida",
           "parametros": [
@@ -149,7 +230,74 @@
       "interfaz": "Validación DNSSEC",
       "campos": "DS, DNSKEY, RRSIG",
       "clasificacion": "🔒 interno",
-      "validacion": "Firma inválida: la respuesta se descarta",
+      "validacion": "Una firma que no encadena a una clave de confianza o que está fuera de su ventana de validez: la respuesta se descarta.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un DNSKEY o un DS falso se presenta como parte de la cadena de confianza",
+          "mitigacion": "Validación de la cadena desde el ancla de confianza",
+          "parametros": [
+            "Validación DNSSEC"
+          ],
+          "caso": "V02"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "B",
+      "a": "ANC",
+      "etiqueta": "actualización del ancla",
+      "vista": "anc",
+      "tipo": "identidad",
+      "interfaz": "Actualización automática del ancla de confianza (RFC 5011)",
+      "campos": "DNSKEY nuevo, firma de una clave vigente, días observado",
+      "clasificacion": "🔒 interno",
+      "validacion": "La clave nueva se acepta solo si la firma una clave ya confiable y tras la espera de aceptación.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un atacante con una clave comprometida agrega una clave propia como ancla",
+          "mitigacion": "Espera de aceptación de 30 días y firma de una clave ya confiable",
+          "parametros": [
+            "Espera de aceptación de una clave nueva"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La raíz rota su clave, el resolver no la sigue y toda zona firmada falla",
+          "mitigacion": "Actualización automática del ancla",
+          "parametros": [
+            "Ancla de confianza y actualización automática"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "B",
+      "a": "TM",
+      "etiqueta": "consulta de hora",
+      "vista": "anc",
+      "interfaz": "Protocolo de hora con autenticación (NTS)",
+      "campos": "marca de tiempo, autenticación del servidor",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se rechaza una hora sin autenticar; si falla la fuente primaria se usa la de respaldo.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una hora falsa hace aceptar firmas vencidas o rechazar firmas vigentes",
+          "mitigacion": "Fuente de hora primaria y de respaldo, autenticadas",
+          "parametros": [
+            "Fuente de hora autenticada"
+          ],
+          "caso": "V11"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -159,10 +307,30 @@
       "etiqueta": "guardar lo validado",
       "vista": "rta",
       "interfaz": "Escritura de caché",
-      "campos": "nombre, TTL",
+      "campos": "nombre, TTL, estado de validación",
       "clasificacion": "🔒 interno",
-      "validacion": "Solo se cachea lo validado",
-      "confidencial": false
+      "validacion": "Solo se cachea lo validado; el fallo se recuerda poco tiempo.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se guarda y se reutiliza una respuesta inválida en la caché",
+          "mitigacion": "Solo se cachea lo validado",
+          "parametros": [
+            "TTL de la caché de fallos"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Un fallo transitorio queda recordado demasiado tiempo y una zona ya corregida sigue sin resolver",
+          "mitigacion": "TTL corto en la caché de fallos",
+          "parametros": [
+            "TTL de la caché de fallos"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -171,18 +339,18 @@
       "etiqueta": "resultado",
       "vista": "rta",
       "interfaz": "Respuesta por canal autenticado",
-      "campos": "correlation_id, decisión, reason_code",
+      "campos": "correlation_id, rcode",
       "clasificacion": "🔒 interno",
-      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "validacion": "El cliente recibe solo el código de resultado y el correlation_id; el motivo queda en el registro.",
       "stride": [
         {
           "categoria": "I",
           "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "mitigacion": "Solo código de resultado al cliente; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al cliente"
           ],
-          "caso": "V05"
+          "caso": "V18"
         }
       ],
       "confidencial": false
@@ -195,18 +363,18 @@
       "vista": "rta",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, dnssec_status",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con siete campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de resolución"
           ],
-          "caso": "V05"
+          "caso": "V19"
         },
         {
           "categoria": "I",
@@ -216,6 +384,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro de consultas se conserva sin límite y sirve para seguir a las personas",
+          "mitigacion": "Retención definida",
+          "parametros": [
+            "Retención del registro de consultas"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": false
@@ -233,9 +410,14 @@
       "texto": "Consulta al autoritativo y valida la firma con la cadena DNSSEC."
     },
     {
+      "id": "anc",
+      "titulo": "3. El resolver mantiene su ancla y su hora",
+      "texto": "La clave raíz y el reloj sostienen la validación: ambos se actualizan solo de fuentes autenticadas."
+    },
+    {
       "id": "rta",
-      "titulo": "3. Se responde con lo validado",
-      "texto": "Una respuesta que no valida se descarta; solo lo validado entra en caché."
+      "titulo": "4. Se responde con lo validado",
+      "texto": "Una respuesta que no valida se descarta; solo lo validado entra en caché y el cliente recibe solo el resultado."
     }
   ]
 }

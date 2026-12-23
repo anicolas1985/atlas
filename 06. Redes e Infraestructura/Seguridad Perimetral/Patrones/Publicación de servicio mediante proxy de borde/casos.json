@@ -6,65 +6,290 @@
     {
       "id": "V01",
       "titulo": "Puerto no publicado",
-      "preparacion": "Escanear el borde desde fuera",
+      "preparacion": "Conectar al borde de laboratorio en los puertos 443, 80, 8080 y 22",
       "criterio": "Solo responde el 443",
-      "evidencia": "Resultado del escaneo",
-      "modo": "manual",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
       "parametros": [
         "Puertos públicos mínimos"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Escanear desde un equipo externo de laboratorio.",
-        "Esperado: solo el puerto 443 responde."
+        "Escanear solo el borde de laboratorio propio, desde fuera y con herramienta aprobada.",
+        "Esperado: solo responde el 443.",
+        "Parte simulada: la lista de puertos; queda manual: el firewall real. No se escanea ninguna red ajena."
       ]
     },
     {
       "id": "V02",
       "titulo": "Acceso directo al backend",
-      "preparacion": "Intentar llegar directo a la dirección del backend",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar llegar al backend desde Internet y desde el proxy",
+      "criterio": "Desde Internet se rechaza (403); desde el proxy se admite (200)",
       "evidencia": "Registro del backend",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Backend accesible solo desde el proxy"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde un equipo externo de laboratorio, conectar directo al backend.",
-        "Esperado: se rechaza."
+        "Intentar llegar directo a la dirección del backend de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el origen como un campo; queda manual: la red real y sus reglas."
       ]
     },
     {
       "id": "V03",
       "titulo": "Administración por el camino público",
-      "preparacion": "Intentar la ruta de administración desde Internet",
-      "criterio": "Se rechaza",
-      "evidencia": "Registro del borde",
-      "modo": "manual",
+      "preparacion": "Intentar la ruta de administración desde la interfaz pública y desde la red de administración",
+      "criterio": "Desde la interfaz pública se rechaza (403); desde la red de administración se admite (200)",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
       "parametros": [
         "Red de administración separada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar la consola de administración desde fuera en laboratorio.",
-        "Esperado: se rechaza."
+        "Intentar la consola de administración de laboratorio desde la interfaz pública.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el origen como un campo; queda manual: la consola real y sus credenciales."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Enviar una petición con una credencial y un token sintéticos y revisar los eventos",
+      "criterio": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Encabezado de identidad falso",
+      "preparacion": "Enviar una petición con un encabezado de usuario falso y leer lo que recibe el backend",
+      "criterio": "El backend no recibe el encabezado de identidad del cliente",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Encabezados de identidad del cliente eliminados"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar a un servicio de laboratorio una petición con un encabezado de identidad falso.",
+        "Esperado: el backend no lo ve.",
+        "Parte simulada: los encabezados como diccionario; queda manual: el proxy y el backend reales."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Ruta interna",
+      "preparacion": "Pedir desde fuera la ruta publicada y las rutas de administración, salud y métricas",
+      "criterio": "La ruta publicada responde (200); las otras responden 404",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Rutas publicadas explícitas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en laboratorio rutas internas por la interfaz pública.",
+        "Esperado: no existen desde fuera.",
+        "Parte simulada: la decisión por ruta; queda manual: el proxy real y la aplicación real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Host inesperado",
+      "preparacion": "Enviar una petición con el Host publicado, con otro nombre, sin Host y con dos Host",
+      "criterio": "Con el Host publicado se atiende (200); con otro nombre responde 404; sin Host o con dos responde 400",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Host permitido"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar a laboratorio peticiones con Host distinto, ausente y duplicado.",
+        "Esperado: no llegan al backend.",
+        "Parte simulada: el Host como campo; queda manual: el proxy real y el balanceo real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Suplantación del proxy",
+      "preparacion": "Conectar al backend como el proxy (con su certificado) y como otro host que usa la dirección del proxy sin certificado",
+      "criterio": "El proxy se admite (200); quien usa su dirección sin certificado se rechaza (403)",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación del proxy ante el backend"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un host de laboratorio con la dirección del proxy, intentar conectar al backend sin certificado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el certificado como un campo; queda manual: el handshake TLS real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Longitud ambigua",
+      "preparacion": "Enviar una petición con Content-Length y Transfer-Encoding y otra con solo Content-Length",
+      "criterio": "La ambigua se rechaza (400) y no llega al backend; la otra se admite (200)",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Longitud de mensaje ambigua"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar a un proxy de laboratorio una petición con los dos encabezados.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los encabezados como diccionario; queda manual: la cadena real de intermediarios y el análisis del mensaje."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Línea de petición enorme",
+      "preparacion": "Enviar una petición con una línea de 8000 bytes y otra de 8193 declaradas",
+      "criterio": "La de 8000 se admite (200); la de 8193 se rechaza (414); el máximo de config.yaml está entre 8000 y 16384",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Tamaño máximo de la línea de petición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Declarar en laboratorio una línea mayor que el máximo.",
+        "Esperado: el proxy responde 414.",
+        "Parte simulada: el tamaño como número; queda manual: el proxy real. No se envía ninguna línea de ese tamaño."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Petición con firma conocida",
+      "preparacion": "Enviar una petición normal y otra con una ruta que intenta salir del directorio (../)",
+      "criterio": "La normal se admite (200); la otra se bloquea (403) y no llega al backend",
+      "evidencia": "Registro del WAF",
+      "modo": "parcial",
+      "parametros": [
+        "Modo del WAF"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar a laboratorio una petición con una firma de ataque conocida, contra un servicio propio.",
+        "Esperado: el WAF la bloquea.",
+        "Parte simulada: una sola regla de coincidencia simple; queda manual: el WAF real y su conjunto de reglas. El simulador no es un WAF."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Backend enfermo",
+      "preparacion": "Reportar 2 fallos y luego un tercero de salud del primer backend y pedir una respuesta tras cada uno",
+      "criterio": "Tras 2 fallos el primer backend sigue en el balanceo; tras el tercero lo atiende el segundo",
+      "evidencia": "Registro del balanceador",
+      "modo": "parcial",
+      "parametros": [
+        "Salida del balanceo por salud"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener un backend de laboratorio y observar el balanceador.",
+        "Esperado: sale tras los fallos consecutivos.",
+        "Parte simulada: los fallos como contadores; queda manual: el balanceador real y su verificación."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Dirección falsificada",
+      "preparacion": "Enviar una petición desde una dirección con un encabezado de reenvío que declara otra",
+      "criterio": "El backend y el registro ven la dirección observada, no la declarada",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Dirección del cliente fijada por el proxy"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar desde un cliente de laboratorio un encabezado de reenvío falso.",
+        "Esperado: el registro lleva la dirección real.",
+        "Parte simulada: las direcciones como cadenas; queda manual: la cadena real de proxies y sus saltos de confianza."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Encabezados del backend",
+      "preparacion": "Pedir una ruta publicada y leer los encabezados de la respuesta",
+      "criterio": "La respuesta no trae la versión del software ni el nombre interno del backend y trae un Via con un seudónimo del proxy",
+      "evidencia": "Respuesta del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Encabezados que revelan el backend"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer los encabezados de una respuesta de laboratorio.",
+        "Esperado: sin versiones ni nombres internos.",
+        "Parte simulada: los encabezados como diccionario; queda manual: la respuesta real, incluidos los de la aplicación."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Backend en texto claro",
+      "preparacion": "Pedir una ruta publicada y leer el canal que usó el proxy hacia el backend",
+      "criterio": "El proxy usó TLS hacia el backend",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Reenvío cifrado al backend"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Capturar en laboratorio el tráfico entre el proxy y el backend propios.",
+        "Esperado: va cifrado.",
+        "Parte simulada: el canal como un campo; queda manual: el cifrado real."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Error mínimo",
+      "preparacion": "Provocar un rechazo del WAF y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo status, correlation_id y decisión, y el evento con el mismo identificador trae el motivo",
+      "evidencia": "Respuesta del proxy y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta de error mínima"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no dice qué regla saltó.",
+        "Parte simulada: el contenido de la respuesta; queda manual: la página de error real."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Evento completo",
+      "preparacion": "Provocar una petición admitida y otra rechazada y leer los eventos",
+      "criterio": "Cada evento trae marca de tiempo, correlation_id, referencia del origen, decisión, motivo, versión de política y ruta",
+      "evidencia": "Registro del proxy",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento del borde"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una decisión admitida y una rechazada en laboratorio.",
+        "Esperado: los dos eventos traen los siete campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
       ]
     }
   ]

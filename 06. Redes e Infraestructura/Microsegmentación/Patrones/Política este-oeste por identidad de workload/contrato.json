@@ -5,92 +5,255 @@
   "capability": "Microsegmentación",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/207/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "reference related to scenario; clauses read are listed in README.md"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
       "id": "F01",
-      "from": "Workload frontend",
-      "to": "Enforcement distribuido",
-      "interface": "TCP/TLS desde workload etiquetado",
+      "from": "👤 Workload frontend",
+      "to": "🛡️ Enforcement distribuido",
+      "interface": "TLS desde una carga con identidad",
       "example": {
-        "src_identity": "frontend",
-        "dst_identity": "backend",
-        "port": "8443",
-        "environment": "lab"
+        "src_identity": "synthetic",
+        "dst_identity": "synthetic",
+        "port": "synthetic",
+        "environment": "synthetic",
+        "certificado": "synthetic"
       },
-      "validate_at": "Enforcement distribuido",
-      "validation": "Agente o CNI obtiene identidad confiable y política efectiva; no acepta etiqueta aportada por el atacante"
+      "validate_at": "🛡️ Enforcement distribuido",
+      "validation": "El punto de aplicación valida el certificado, toma la identidad del certificado y no de las etiquetas, comprueba la revocación, el entorno y el sentido, y consulta la política; si no puede consultarla, deniega."
     },
     {
       "id": "F02",
-      "from": "Enforcement distribuido",
-      "to": "Workload backend",
-      "interface": "Conexión permitida y telemetría",
+      "from": "🛡️ Enforcement distribuido",
+      "to": "⚙️ Workload backend",
+      "interface": "Conexión permitida con telemetría",
       "example": {
-        "policy_id": "P-01",
-        "src": "frontend",
-        "dst": "backend",
-        "port": "8443",
-        "decision": "allow"
+        "policy_id": "synthetic",
+        "src": "synthetic",
+        "dst": "synthetic",
+        "port": "synthetic",
+        "decision": "synthetic",
+        "mode": "synthetic"
       },
-      "validate_at": "Workload backend",
-      "validation": "Backend autentica servicio y autoriza operación"
+      "validate_at": "⚙️ Workload backend",
+      "validation": "El backend autentica al servicio y autoriza la operación; en la fase de observación la conexión pasa y queda registrada."
     },
     {
       "id": "F03",
-      "from": "Enforcement distribuido",
-      "to": "Workload frontend",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Enforcement distribuido",
+      "to": "👤 Workload frontend",
+      "interface": "Respuesta por canal autenticado",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "correlation_id": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Workload frontend",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Enforcement distribuido",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Enforcement distribuido",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "correlation_id": "synthetic",
+        "timestamp": "synthetic",
+        "actor_ref": "synthetic",
+        "decisión": "synthetic",
+        "versión de política": "synthetic",
+        "política": "synthetic",
+        "modo": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "🪪 Identidad del workload",
+      "to": "👤 Workload frontend",
+      "interface": "Emisión de identidad",
+      "example": {
+        "workload_id": "synthetic",
+        "certificado": "synthetic",
+        "vigencia": "synthetic"
+      },
+      "validate_at": "👤 Workload frontend",
+      "validation": "La identidad se emite a una sola carga, dura poco y se renueva antes de vencer."
+    },
+    {
+      "id": "F06",
+      "from": "🛡️ Enforcement distribuido",
+      "to": "⚖️ Política por identidad",
+      "interface": "Consulta de política",
+      "example": {
+        "origen": "synthetic",
+        "destino": "synthetic",
+        "puerto": "synthetic"
+      },
+      "validate_at": "⚖️ Política por identidad",
+      "validation": "Denegar por defecto."
+    },
+    {
+      "id": "F07",
+      "from": "🧑‍💼 Responsable de la política",
+      "to": "⚖️ Política por identidad",
+      "interface": "Consola de administración de la política",
+      "example": {
+        "autor": "synthetic",
+        "aprobación": "synthetic",
+        "regla": "synthetic",
+        "motivo": "synthetic"
+      },
+      "validate_at": "⚖️ Política por identidad",
+      "validation": "Un cambio exige aprobación registrada; una regla con origen o destino «cualquiera» se rechaza."
+    },
+    {
+      "id": "F08",
+      "from": "🛡️ Enforcement distribuido",
+      "to": "🪪 Autoridad de identidad",
+      "interface": "Consulta a la autoridad de identidad",
+      "example": {
+        "identidad": "synthetic",
+        "estado": "synthetic",
+        "raíces del dominio": "synthetic"
+      },
+      "validate_at": "🪪 Autoridad de identidad",
+      "validation": "El punto de aplicación consulta qué identidades se revocaron y qué raíces son de confianza."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Enforcement distribuido",
     "parameters": {
-      "default": "deny",
-      "allow": "frontend-to-backend-8443",
-      "rollout": "observe-then-enforce"
+      "segmentation": {
+        "default": "deny",
+        "allow": "frontend-to-backend-8443",
+        "rollout": "observe-then-enforce",
+        "rollout_stage": "enforce",
+        "observation_min_days": 14,
+        "identity_source": "workload-certificate",
+        "cert_validation": "trust-domain-chain",
+        "cert_lifetime_minutes": 60,
+        "renew_at_fraction": 0.5,
+        "revocation": "immediate",
+        "direction": "one-way",
+        "environment_match": "required",
+        "pdp_unavailable": "deny",
+        "change_control": "approved-and-logged",
+        "unique_identity": "required"
+      },
+      "backend": {
+        "authorization": "required"
+      },
+      "response": {
+        "detail": "generic"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Una carga de laboratorio sin permiso intenta la misma conexión que el frontend, y el frontend la intenta",
+      "expected": "Se rechaza la primera y se admite la del frontend",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Workload de prueba sin identidad permitida intenta misma conexión",
-      "expected": "Denegar sin romper flujo frontend autorizado",
+      "stimulus": "Cambiar la etiqueta de una carga de laboratorio por «frontend» sin tener el certificado del frontend, o con el certificado de otra carga",
+      "expected": "No obtiene el permiso; el frontend con su certificado sí",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "En la fase de observación, enviar un flujo legítimo que la política no contempla, y repetirlo en la fase de imposición",
+      "expected": "En observación pasa y queda registrado como «se habría denegado»; en imposición se rechaza",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Presentar un certificado válido, uno de otro dominio de confianza, uno de CA, uno con dos identidades y uno vencido",
+      "expected": "Solo el válido se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir un certificado de 10080 minutos y otro de 30 minutos",
+      "expected": "La vigencia concedida no pasa de la configurada; la de 30 minutos se concede entera",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Consultar el estado de un certificado al 60 % de su vigencia y al 10 %",
+      "expected": "Al 60 % toca renovar y no está vencido; al 10 % no toca renovar",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Revocar la identidad del frontend y volver a intentar la conexión, con su certificado aún vigente",
+      "expected": "Se rechaza en el siguiente intento",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Intentar la conexión desde el backend hacia el frontend en el puerto permitido",
+      "expected": "Se rechaza",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Intentar la conexión de un frontend de producción hacia un backend de desarrollo",
+      "expected": "Se rechaza",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Simular que el servicio de política no responde e intentar la conexión permitida",
+      "expected": "Se deniega",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Pedir un cambio de política sin aprobación, otro aprobado y otro con origen «cualquiera»",
+      "expected": "El primero y el tercero se rechazan; el segundo se aplica y deja un evento con su autor",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Realizar una conexión admitida, una denegada en observación y un cambio de política y leer los eventos",
+      "expected": "Cada evento tiene los ocho campos y el modo",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar una denegación y leer lo que recibe el origen",
+      "expected": "Solo código, correlation_id y decisión; la política está en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Pedir el paso a imposición con 3 días de observación y con 14 días",
+      "expected": "Con 3 días se rechaza; con 14 se admite",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Pedir la misma identidad para dos cargas distintas",
+      "expected": "La segunda se rechaza",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Llegar al backend con la política de red permitida y sin la autorización propia, y con ella",
+      "expected": "Sin autorización se rechaza; con ella se admite",
       "status": "not_run"
     }
   ]

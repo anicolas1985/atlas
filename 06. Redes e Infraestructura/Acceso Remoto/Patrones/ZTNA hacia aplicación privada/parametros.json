@@ -20,6 +20,64 @@
         {
           "nombre": "Acceso administrativo separado",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Antigüedad máxima de la postura",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Denegar por defecto",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Duración máxima de la sesión",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Revocación efectiva de la sesión",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Falla cerrada del broker",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Proveedor de identidad",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Autenticación con factor múltiple",
+          "enlace": "Validacion.md#v06"
+        }
+      ]
+    },
+    {
+      "nombre": "Conector saliente",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Vigencia de la instrucción de enlace",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Túnel cifrado y autenticado",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -50,6 +108,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -62,13 +124,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-3: Access Enforcement",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema, conforme a las políticas de control de acceso aplicables. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-17: Remote Access",
+          "clausula": "AC-17: establecer y documentar restricciones de uso, requisitos de conexión y guía de implementación para cada tipo de acceso remoto permitido, y autorizar cada tipo antes de permitir las conexiones. Cobertura parcial: no habla de asignar aplicaciones por persona. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "El acceso a cada recurso se concede por sesión, con los privilegios mínimos necesarios, y la autenticación y autorización para un recurso no concede acceso automático a otro (sección 2.1, tenet 3); las reglas de acceso se basan en atributos del sujeto, del activo y de la aplicación (sección 2.1, tenet 4). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
@@ -85,14 +152,19 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-12: Session Termination",
+          "clausula": "AC-12: terminar automáticamente una sesión de usuario después de las condiciones que defina la organización. Cobertura parcial: la condición «cambia el riesgo» es criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "La autenticación y la autorización son dinámicas y se aplican con rigor antes de permitir el acceso; hay un ciclo de monitoreo continuo con posible reautenticación y reautorización durante la transacción según lo defina la política (por ejemplo por tiempo, por un recurso nuevo o por actividad anómala) (sección 2.1, tenet 6); la postura del activo se evalúa al evaluar cada solicitud (sección 2.1, tenet 5). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "se reevalúa postura e identidad durante la sesión cuando cambia el riesgo o tras un tiempo máximo",
+      "recomendado": "se reevalúa postura e identidad durante la sesión cuando cambia el riesgo, además del tiempo máximo de la sesión",
       "riesgo_laxo": "Una sesión abierta sigue válida aunque el dispositivo se comprometa.",
       "riesgo_estricto": "Reevaluar de forma constante molesta al usuario; se basa en riesgo."
     },
@@ -103,8 +175,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces externas gestionadas y en las interfaces internas clave, y conectarse a redes externas solo mediante interfaces gestionadas. Cobertura parcial: no dice que el túnel sea por aplicación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "En el modelo de agente y puerta de enlace, la puerta de enlace se coloca directamente frente al recurso y solo permite las rutas de comunicación aprobadas que configura el administrador de política (sección 3.2.1); el movimiento lateral no autorizado es uno de los mayores desafíos de las redes con perímetro (sección 2). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
         }
       ],
       "caracter": "advisory",
@@ -121,12 +198,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el principio de mínimo privilegio, permitiendo solo los accesos autorizados que las tareas asignadas necesitan. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-17(4): autorizar la ejecución de comandos privilegiados y el acceso a información relevante para la seguridad por acceso remoto solo en un formato que dé evidencia evaluable y para las necesidades definidas, y documentar la justificación. Cobertura parcial: no exige un camino distinto. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V04",
       "recomendado": "el acceso administrativo usa otro camino con controles reforzados",
       "riesgo_laxo": "Un usuario común llega a funciones administrativas.",
@@ -139,7 +221,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros de auditoría contienen la información que establece qué evento ocurrió, cuándo, dónde, su origen, su resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -149,6 +231,236 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Autenticación con factor múltiple",
+      "valor": "obligatoria",
+      "componente": "Proveedor de identidad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2(2): implementar autenticación de múltiples factores para el acceso a cuentas sin privilegios. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "La empresa debería tener gestión de identidades, credenciales y acceso, y esto incluye el uso de autenticación de múltiples factores para el acceso a algunos o todos los recursos (sección 2.1, tenet 6); con MFA puede reducirse el riesgo de pérdida de información por una cuenta comprometida, pero un atacante con credenciales válidas todavía puede acceder a los recursos que la cuenta tiene asignados (sección 5.3). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "toda sesión nueva exige al menos dos factores distintos; una contraseña sola no abre sesión",
+      "riesgo_laxo": "Una credencial robada o filtrada abre una sesión sin otra barrera.",
+      "riesgo_estricto": "Más fricción para el usuario y dependencia del proveedor de identidad; la solución es un método resistente a la suplantación y un procedimiento de recuperación, no un factor optativo."
+    },
+    {
+      "nombre": "Antigüedad máxima de la postura",
+      "valor": "15 minutos",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "La empresa monitorea y mide la integridad y la postura de seguridad de los activos y evalúa la postura del activo al evaluar una solicitud; los activos subvertidos, con vulnerabilidades conocidas o no gestionados pueden tratarse distinto, incluso con denegación de todas las conexiones (sección 2.1, tenet 5). Cobertura parcial: no fija una antigüedad máxima de la medición. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: mantener un inventario de componentes del sistema que lo refleje con exactitud y se revise con una frecuencia que define la organización. Cobertura parcial: sostiene saber qué dispositivos hay, no la frescura de su postura. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el broker usa una postura medida hace no más de 15 minutos (valor de laboratorio); sin postura reciente se niega el acceso o se reduce",
+      "riesgo_laxo": "Un dispositivo comprometido después de la última medición conserva el acceso con una postura que ya no es cierta.",
+      "riesgo_estricto": "Un valor muy corto sobrecarga el agente y el broker y deniega acceso por cortes breves de conectividad."
+    },
+    {
+      "nombre": "Denegar por defecto",
+      "valor": "sin regla, sin acceso",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de comunicaciones por defecto y permitirlo por excepción. Cobertura parcial: habla de tráfico de red; el patrón lo aplica a la decisión de acceso por aplicación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "El motor de política concede, deniega o revoca el acceso a un recurso a partir de la política de la empresa y de fuentes externas, y registra la decisión (sección 3, descripción del motor de política). Cobertura parcial: el texto leído no fija una decisión por defecto. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "una solicitud sin regla que la permita explícitamente se deniega, incluida una aplicación que no está en el catálogo",
+      "riesgo_laxo": "Una aplicación nueva o mal registrada queda accesible para todos porque no hay regla que la bloquee.",
+      "riesgo_estricto": "Cada aplicación nueva necesita una regla antes de publicarse; es el comportamiento deseado."
+    },
+    {
+      "nombre": "Duración máxima de la sesión",
+      "valor": "480 minutos",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminar automáticamente una sesión de usuario después de las condiciones que defina la organización. Cobertura parcial: deja el valor a la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "La conexión entre el agente y la puerta de enlace se termina cuando el flujo de trabajo concluye o cuando lo dispara el administrador de política por un evento de seguridad, por ejemplo el vencimiento de la sesión o la falta de reautenticación (sección 3.2.1). Cobertura parcial: no fija una duración. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la sesión vence a las 8 horas como máximo (valor de laboratorio) y exige autenticar de nuevo",
+      "riesgo_laxo": "Una sesión robada o abandonada sigue válida durante días.",
+      "riesgo_estricto": "Un valor muy corto interrumpe el trabajo; con MFA resistente a la suplantación se tolera una duración mayor."
+    },
+    {
+      "nombre": "Vigencia de la instrucción de enlace",
+      "valor": "60 segundos, un solo uso",
+      "componente": "Conector saliente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "El administrador de política configura un canal de comunicación entre el agente y la puerta de enlace con información como dirección, puerto y una clave de sesión o artefactos de seguridad similares, y la conexión termina cuando el flujo concluye o lo dispara el administrador (sección 3.2.1). Cobertura parcial: no habla de vigencia ni de un solo uso. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación. Cobertura parcial: no fija la vigencia de la autorización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "la instrucción de enlace vence a los 60 segundos (valor de laboratorio), sirve una sola vez y solo para la aplicación autorizada",
+      "riesgo_laxo": "Una instrucción interceptada o repetida abre túneles a otra aplicación o fuera de la sesión autorizada.",
+      "riesgo_estricto": "Un valor muy corto falla con latencia alta y obliga a repetir la solicitud."
+    },
+    {
+      "nombre": "Túnel cifrado y autenticado",
+      "valor": "obligatorio en ambos extremos",
+      "componente": "Conector saliente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8(1): implementar mecanismos criptográficos para proteger la información durante la transmisión (el objetivo, confidencialidad o integridad, lo define la organización). (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Toda la comunicación se asegura sin importar la ubicación de red: se hace del modo más seguro disponible, protege la confidencialidad y la integridad y ofrece autenticación del origen (sección 2.1, tenet 2). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el túnel solo se establece cifrado y con el otro extremo autenticado; no se acepta un túnel en claro",
+      "riesgo_laxo": "Quien está en la ruta lee o altera el tráfico, o se hace pasar por la aplicación o por el conector.",
+      "riesgo_estricto": "Costo de gestionar certificados y de inspeccionar el tráfico cifrado; se compensa con automatización de la rotación."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo código de motivo",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para la corrección sin revelar información explotable, y revelarlos solo a quien defina la organización. Cobertura parcial: no habla de brokers de acceso; el canal de respuesta es decisión de diseño. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "la respuesta trae solo correlation_id, decisión y reason_code; el detalle queda en el registro con el mismo identificador",
+      "riesgo_laxo": "Quien insiste aprende qué falló (postura, asignación, factor) y ajusta el ataque.",
+      "riesgo_estricto": "Soporte con menos información en pantalla; se resuelve con el correlation_id y el registro."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento definidos y con el contenido de AU-3. Cobertura parcial: los campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "La empresa debería recopilar la mayor información posible sobre el estado de los activos, de la infraestructura y de las comunicaciones, incluidas las solicitudes de acceso, y usarla para mejorar la creación y aplicación de políticas (sección 2.1, tenet 7). (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, identificador de correlación, sujeto, decisión, motivo, versión de política y recurso",
+      "riesgo_laxo": "No se puede reconstruir quién accedió a qué ni por qué se negó.",
+      "riesgo_estricto": "Más volumen y más datos de personas en el registro; se mitiga con referencias opacas y retención definida."
+    },
+    {
+      "nombre": "Revocación efectiva de la sesión",
+      "valor": "300 segundos",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "El administrador de política es responsable de emitir la orden de terminar la conexión según la política, por ejemplo tras un tiempo de espera, al concluir el flujo de trabajo o por una alerta de seguridad (sección 3.3). Cobertura parcial: no fija un plazo. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-12: terminar automáticamente una sesión de usuario después de las condiciones que defina la organización. Cobertura parcial: no cubre la revocación por un evento externo. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "al revocar una cuenta o un dispositivo, el broker corta las sesiones y los túneles abiertos en 300 segundos como máximo (valor de laboratorio)",
+      "riesgo_laxo": "Una cuenta o un dispositivo comprometido conserva el acceso mientras la sesión sigue abierta.",
+      "riesgo_estricto": "Un plazo muy corto exige propagar la revocación por sondeo frecuente o por eventos, con más carga sobre el broker."
+    },
+    {
+      "nombre": "Falla cerrada del broker",
+      "valor": "cerrada",
+      "componente": "Broker de acceso",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(18): impedir que los sistemas entren en estados inseguros ante una falla operativa de un dispositivo de protección de frontera. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-207",
+          "clausula": "Si un atacante interrumpe o niega el acceso a los puntos de aplicación de política o al motor y al administrador de política (denegación de servicio o secuestro de ruta), el impacto en la operación puede ser grave, y se mitiga con la aplicación en un entorno de nube bien protegido o replicada en varias ubicaciones, sin eliminar el riesgo (sección 5.2). Cobertura parcial: no dice qué decidir cuando el broker falla. (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF que enlaza la página de csrc.nist.gov (alojado en nvlpubs.nist.gov, host no registrado en sources.json))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/207/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "si el broker o la evaluación de política no responde, el acceso se niega y no se recurre a una ruta amplia ni a una VPN",
+      "riesgo_laxo": "La caída o el ataque al broker abre una ruta alternativa con acceso a toda la red.",
+      "riesgo_estricto": "Una caída del broker deja a los usuarios sin acceso remoto; se acota con replicación y con un procedimiento de emergencia aprobado."
     }
   ]
 }

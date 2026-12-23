@@ -6,81 +6,273 @@
     {
       "id": "V01",
       "titulo": "Equipo de usuario",
-      "preparacion": "Intentar conectar al puerto de la base desde un equipo de laboratorio",
-      "criterio": "Se deniega y se registra",
+      "preparacion": "Intentar conectar al puerto de la base desde un equipo de laboratorio que no es la aplicación, y desde la aplicación",
+      "criterio": "Se deniega y se registra la del equipo; se permite la de la aplicación",
       "evidencia": "Registro del firewall",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde un equipo de usuario de laboratorio, intentar el puerto de la base.",
-        "Esperado: se deniega y queda registrado."
+        "Intentar conectar al puerto de la base desde un equipo de laboratorio.",
+        "Esperado: se deniega y queda registrado.",
+        "Parte simulada: el origen como campo; queda manual: el firewall y la red reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Puerto distinto",
-      "preparacion": "Intentar un puerto no declarado desde la aplicación",
-      "criterio": "Se deniega",
+      "preparacion": "Intentar un puerto no declarado desde la aplicación, y una regla nueva con origen o puerto «cualquiera»",
+      "criterio": "Se deniega el puerto no declarado y se rechaza la regla con «cualquiera»",
       "evidencia": "Registro del firewall",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Regla explícita app a base"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde la aplicación de laboratorio, intentar otro puerto de la base.",
-        "Esperado: se deniega."
+        "Intentar un puerto no declarado desde la aplicación de laboratorio y proponer una regla con «cualquiera».",
+        "Esperado: ambos se rechazan.",
+        "Parte simulada: las reglas como diccionarios; queda manual: el firewall real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Conexión permitida sin credenciales",
-      "preparacion": "Conectar a la base sin credenciales desde la zona permitida",
-      "criterio": "Se rechaza",
+      "preparacion": "Conectar a la base sin credenciales desde la zona permitida, y con credenciales",
+      "criterio": "Sin credenciales se rechaza; con credenciales se admite",
       "evidencia": "Registro de la base",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Autenticación propia de la base"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Desde la aplicación de laboratorio, conectar sin credenciales.",
-        "Esperado: se rechaza."
+        "Conectar a la base de laboratorio sin credenciales desde la zona permitida.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las credenciales como booleano; queda manual: la base real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Escaneo",
-      "preparacion": "Provocar varias denegaciones seguidas",
-      "criterio": "Quedan registradas",
+      "preparacion": "Provocar varias denegaciones seguidas y un permiso contextual",
+      "criterio": "Cada denegación y cada permiso contextual quedan registrados",
       "evidencia": "Registro del firewall",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Registro de denegaciones"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Provocar varias denegaciones desde un equipo de laboratorio.",
-        "Esperado: constan en el registro y generan alerta."
+        "Provocar denegaciones seguidas en un firewall de laboratorio.",
+        "Esperado: quedan registradas.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
       ]
     },
     {
       "id": "V05",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Dirección falsificada",
+      "preparacion": "Presentar la dirección de la aplicación desde una interfaz de otra zona, y desde la de la aplicación",
+      "criterio": "Se deniega la primera y se permite la segunda",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Origen validado por interfaz"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "En un laboratorio con dos zonas, enviar con la dirección de la aplicación desde otra zona.",
+        "Esperado: se deniega.",
+        "Parte simulada: la interfaz como campo; queda manual: el firewall real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Regla sin revisar",
+      "preparacion": "Usar una regla revisada hace 30 días y otra hace 400 días",
+      "criterio": "La primera se aplica; la segunda se deniega y se notifica",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia de la regla"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Usar reglas de laboratorio con distinta antigüedad de revisión.",
+        "Esperado: la vencida deja de aplicarse. Los 180 días y el tope de 1 a 365 días son valores de laboratorio (hipótesis).",
+        "Parte simulada: la antigüedad como número; queda manual: el firewall real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Cambio sin aprobación",
+      "preparacion": "Pedir un cambio de regla sin aprobación y otro aprobado",
+      "criterio": "El primero se rechaza; el segundo se aplica y deja un evento con su autor",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de regla con aprobación y rastro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir un cambio de regla en un laboratorio sin aprobación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la aprobación como booleano; queda manual: el sistema de cambios real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Salida desde datos",
+      "preparacion": "Intentar una conexión iniciada desde la zona de datos hacia otra zona y hacia fuera",
+      "criterio": "Ambas se deniegan",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Salida desde la zona de datos denegada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Desde un servidor de laboratorio de la zona de datos, intentar una conexión saliente.",
+        "Esperado: se deniega.",
+        "Parte simulada: el destino como campo; queda manual: la red real. No se envía tráfico a ningún destino real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Camino por IPv6",
+      "preparacion": "Intentar el puerto de la base por IPv6 y por IPv4 desde la aplicación",
+      "criterio": "IPv6 se deniega; IPv4 se permite",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "IPv6 y túneles bloqueados mientras no se usen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Probar en un laboratorio un camino IPv6 hacia la base.",
+        "Esperado: se deniega.",
+        "Parte simulada: la versión de IP como campo; queda manual: la red real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Reglas que no cargan",
+      "preparacion": "Simular un firewall sin reglas cargadas e intentar la conexión permitida",
+      "criterio": "Se deniega aunque la regla de permiso exista",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Fallo cerrado del firewall"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dañar en un laboratorio el conjunto de reglas e intentar conectar.",
+        "Esperado: se deniega.",
+        "Parte simulada: las reglas cargadas como booleano; queda manual: el firewall real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Evento completo",
+      "preparacion": "Realizar una conexión permitida, una denegada y un cambio de regla y leer los eventos",
+      "criterio": "Cada evento tiene los siete campos y la regla aplicada",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento del firewall"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de laboratorio.",
+        "Esperado: siete campos por evento.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar una denegación y leer lo que recibe el origen",
+      "criterio": "Solo código, correlation_id y decisión; la regla está en el registro",
+      "evidencia": "Respuesta al origen",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una denegación en un laboratorio.",
+        "Esperado: el origen no ve la regla.",
+        "Parte simulada: la respuesta como diccionario; queda manual: la aplicación real."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Rol con privilegios",
+      "preparacion": "Conectar con el rol de la aplicación y pedir una operación de administración del esquema",
+      "criterio": "La operación de administración se rechaza; la consulta ordinaria se admite",
+      "evidencia": "Registro de la base",
+      "modo": "parcial",
+      "parametros": [
+        "Rol de base con privilegio mínimo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Con el rol de la aplicación en un laboratorio, intentar cambiar el esquema.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el rol como campo; queda manual: la base real."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Conexión sin TLS",
+      "preparacion": "Conectar a la base desde la zona permitida sin TLS y con TLS",
+      "criterio": "Sin TLS se rechaza; con TLS se admite",
+      "evidencia": "Registro de la base",
+      "modo": "parcial",
+      "parametros": [
+        "Conexión a la base cifrada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Conectar sin TLS a una base de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el transporte como campo; queda manual: la base y su TLS reales."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Ráfaga de denegaciones",
+      "preparacion": "Provocar 10 denegaciones seguidas desde un mismo origen y 3 desde otro",
+      "criterio": "Se genera una sola alerta para el primero y ninguna para el segundo",
+      "evidencia": "Registro del firewall",
+      "modo": "parcial",
+      "parametros": [
+        "Alerta ante denegaciones repetidas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar denegaciones repetidas en un laboratorio.",
+        "Esperado: una alerta. Los 10 intentos y el tope de 3 a 100 son valores de laboratorio (hipótesis).",
+        "Parte simulada: los intentos como un contador en memoria; queda manual: el escaneo real, que no se hace en este patrón."
       ]
     }
   ]

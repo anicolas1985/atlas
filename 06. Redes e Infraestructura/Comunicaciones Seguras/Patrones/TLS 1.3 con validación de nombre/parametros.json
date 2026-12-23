@@ -16,6 +16,34 @@
         {
           "nombre": "Verificación del par obligatoria",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Nombre del certificado contra el nombre esperado",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Señal de degradación respetada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin retroceso a texto claro",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Comodines acotados",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Comprobación de revocación",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Almacén de confianza acotado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Error de conexión genérico",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -31,6 +59,26 @@
         {
           "nombre": "Excepciones heredadas explícitas",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Nombre de servidor no reconocido",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Prueba de posesión de la clave del servidor",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "0-RTT desactivado",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Claves de sesión fuera del registro",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Vencimiento máximo de la excepción heredada",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -46,6 +94,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento TLS",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -58,21 +110,31 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8: Transmission Confidentiality and Integrity",
+          "clausula": "SC-8: proteger la confidencialidad y la integridad que defina la organización de la información transmitida. Cobertura parcial: no fija una versión de TLS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-8(1): Cryptographic Protection",
+          "clausula": "SC-8(1): implementar mecanismos criptográficos para lo que defina la organización durante la transmisión. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 9325",
+          "clausula": "las implementaciones NO DEBEN negociar TLS 1.0 ni TLS 1.1, DEBEN soportar TLS 1.2 y, si soportan TLS 1.3, DEBEN preferirlo a las versiones anteriores (sección 3.1.1) Cobertura parcial: el RFC no pide exigir solo TLS 1.3; que TLS 1.2 exija una excepción es criterio del patrón. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "los servidores deben configurarse para negociar TLS 1.2 y deberían configurarse para TLS 1.3; después del 1 de enero de 2024 los servidores deben soportar TLS 1.3, y TLS 1.2 puede desactivarse en servidores con TLS 1.3 si no hace falta para interoperar (sección 3.1; la 4.1 dice lo análogo para clientes) Cobertura parcial: es una guía para sistemas federales de EE. UU.; exigir solo TLS 1.3 es criterio del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "exigir TLS 1.3; versiones anteriores solo por excepción documentada",
-      "riesgo_laxo": "Un atacante fuerza una versión débil.",
-      "riesgo_estricto": "Sistemas antiguos dejan de conectar hasta migrarse."
+      "recomendado": "el cliente solo completa un handshake en TLS 1.3; TLS 1.2 y anteriores solo con una excepción vigente (V03)",
+      "riesgo_laxo": "Un atacante o un servidor mal configurado empuja la conexión a una versión débil.",
+      "riesgo_estricto": "Los sistemas que solo hablan TLS 1.2 o anterior dejan de conectar hasta migrarse o hasta tener una excepción."
     },
     {
       "nombre": "Verificación del par obligatoria",
@@ -81,16 +143,26 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-23: Session Authenticity",
+          "clausula": "SC-23: proteger la autenticidad de las sesiones de comunicación. Cobertura parcial: no dice cómo se verifica al servidor. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "el cliente debe validar el certificado del servidor con las reglas de validación de ruta de la sección 6 de RFC 5280, comprobar la revocación de cada certificado de la ruta y terminar la conexión si la validación de la ruta falla (sección 4.5.1) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        },
+        {
+          "marco": "RFC 9525",
+          "clausula": "si no hay coincidencia de identidad, un cliente automatizado DEBERÍA terminar la conexión con un error de certificado inválido y registrarlo; puede ofrecer un ajuste para desactivar ese control, pero NO DEBE desactivarlo por defecto (sección 6.6) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9525"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el cliente valida cadena, nombre y vigencia; nunca desactiva la verificación",
-      "riesgo_laxo": "Un impostor intercepta el tráfico cifrado.",
-      "riesgo_estricto": "Entornos de pruebas con certificados propios requieren una raíz de confianza de laboratorio."
+      "recomendado": "el cliente valida cadena, vigencia y nombre; no existe un modo de laboratorio que desactive la verificación",
+      "riesgo_laxo": "Un impostor intercepta el tráfico cifrado con un certificado cualquiera.",
+      "riesgo_estricto": "Los entornos de prueba con certificados propios necesitan una raíz de confianza de laboratorio (V11)."
     },
     {
       "nombre": "Excepciones heredadas explícitas",
@@ -99,34 +171,308 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5: elaborar un plan de acción y de hitos que documente la remediación de las debilidades encontradas en las evaluaciones y actualizarlo con la periodicidad que defina la organización. Cobertura parcial: no habla de TLS ni de versiones; que cada excepción tenga responsable, motivo y fecha límite es criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "toda excepción para sistemas antiguos tiene responsable, motivo y fecha límite",
+      "recomendado": "toda excepción para un sistema antiguo tiene responsable, motivo y fecha límite vigente; sin eso el servidor no admite la versión",
       "riesgo_laxo": "Excepciones permanentes y olvidadas.",
-      "riesgo_estricto": "Plazos muy cortos obligan a renovaciones automáticas sin revisión."
+      "riesgo_estricto": "Plazos muy cortos obligan a renovar sin revisión."
     },
     {
       "nombre": "Datos excluidos del registro",
-      "valor": "credenciales y tokens",
+      "valor": "credenciales, tokens y contenido de la sesión",
       "componente": "Registro protegido",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros deben establecer qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de la sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Nombre del certificado contra el nombre esperado",
+      "valor": "nombre esperado por el cliente",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 9525",
+          "clausula": "el cliente DEBE construir su lista de identificadores de referencia de forma independiente de los que presenta el servidor (sección 6.1.1); los nombres DNS se comparan etiqueta por etiqueta, sin distinguir mayúsculas (sección 6.3); el Common Name NO DEBE usarse para identificar un servicio (sección 4.1) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9525"
+        },
+        {
+          "marco": "RFC 9325",
+          "clausula": "la validación del nombre es crítica para la seguridad: sin ella TLS garantiza que el certificado es válido y que el servidor tiene la clave, pero no que la conexión termine en el destino deseado (sección 7.1) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "los clientes deben comprobar que el nombre DNS o la dirección IP de la solicitud coincide con uno del certificado y terminar la conexión si no coincide (sección 4.5.1) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-9: identificar y autenticar de forma única los servicios que defina la organización antes de establecer comunicaciones. Cobertura parcial: no dice cómo. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el cliente compara el nombre al que quiere conectarse, no el que presenta el servidor, con los nombres alternativos del certificado y aborta si no coinciden",
+      "riesgo_laxo": "Un certificado válido de otro servicio se acepta y el impostor lee el tráfico.",
+      "riesgo_estricto": "Los servicios internos con nombres improvisados o por dirección IP necesitan un certificado con ese nombre."
+    },
+    {
+      "nombre": "Señal de degradación respetada",
+      "valor": "abortar",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 8446",
+          "clausula": "los servidores TLS 1.3 que negocian TLS 1.2 o inferior DEBEN fijar los últimos 8 bytes de su valor aleatorio a una secuencia fija, y un cliente TLS 1.3 que reciba un ServerHello de TLS 1.2 o inferior DEBE comprobarlos y, si coinciden, DEBE abortar con la alerta illegal_parameter (sección 4.1.3) Cobertura parcial: protege contra una degradación forzada por un atacante activo; no cubre RSA estático. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8446"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el cliente que ofreció TLS 1.3 y recibe una versión inferior con la señal de degradación aborta, aunque tenga una excepción vigente",
+      "riesgo_laxo": "Un atacante activo fuerza TLS 1.2 y la excepción de un servidor antiguo lo deja pasar.",
+      "riesgo_estricto": "Un servidor intermedio que reescribe el handshake deja de funcionar y hay que corregirlo."
+    },
+    {
+      "nombre": "Sin retroceso a texto claro",
+      "valor": "prohibido",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 9325",
+          "clausula": "cuando un protocolo admite una actualización dinámica a TLS y un puerto solo TLS, DEBE usarse el puerto solo TLS; si solo admite la actualización, los administradores DEBEN fijar una política local estricta que prohíba el texto claro sin un canal TLS negociado (sección 3.2) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "si el canal TLS no se negocia, la conexión falla; el cliente no continúa en texto claro",
+      "riesgo_laxo": "Un atacante en la ruta quita la actualización a TLS y la conversación sigue sin protección.",
+      "riesgo_estricto": "Los servicios que solo ofrecen texto claro dejan de ser alcanzables hasta migrarlos."
+    },
+    {
+      "nombre": "Nombre de servidor no reconocido",
+      "valor": "abortar el handshake",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 9325",
+          "clausula": "un servidor que no reconoce el nombre presentado DEBERÍA no continuar el handshake y fallar con la alerta fatal unrecognized_name(112), para prevenir los ataques ALPACA; los clientes DEBERÍAN abortar si el servidor confirma el SNI pero presenta un certificado de otro nombre (sección 3.7) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el servidor aborta con unrecognized_name ante un nombre que no sirve y no presenta un certificado por defecto",
+      "riesgo_laxo": "Un servicio responde con el certificado por defecto a un nombre ajeno y un ataque entre protocolos lo aprovecha.",
+      "riesgo_estricto": "Los clientes con un SNI mal escrito fallan en lugar de recibir un certificado inútil."
+    },
+    {
+      "nombre": "Comodines acotados",
+      "valor": "una etiqueta, la de más a la izquierda",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 9525",
+          "clausula": "un identificador presentado con comodín solo es válido si tiene un único asterisco y es la etiqueta completa más a la izquierda; si no, DEBE ignorarse; el comodín solo coincide con una etiqueta (sección 6.3); los comodines pueden avalar servidores falsos o con errores del dominio (sección 7.1) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9525"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el cliente acepta *.dominio solo para un nivel y descarta los comodines con asterisco parcial, doble o en otra posición",
+      "riesgo_laxo": "Un certificado comodín avala un servidor no previsto de otro nivel del dominio.",
+      "riesgo_estricto": "Los servicios con varios niveles de subdominio necesitan un certificado por nivel."
+    },
+    {
+      "nombre": "Comprobación de revocación",
+      "valor": "obligatoria, falla cerrada",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "se debe comprobar el estado de revocación de cada certificado de la ruta con OCSP o con una CRL (sección 4.5.1); los servidores deben usar certificados de una CA que publique la revocación por OCSP (sección 3.2) Cobertura parcial: no dice qué hacer si el servicio de revocación no responde. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        },
+        {
+          "marco": "RFC 9325",
+          "clausula": "las implementaciones TLS DEBEN implementar una estrategia para desconfiar de los certificados revocados; el OCSP básico tiene problemas de escala y privacidad y los clientes suelen continuar si el servicio no responde (sección 7.5) Cobertura parcial: el RFC describe ese comportamiento sin recomendarlo; fallar cerrado ante un estado desconocido es criterio del patrón. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "un certificado revocado o con estado desconocido se rechaza",
+      "riesgo_laxo": "Un certificado robado y revocado se sigue aceptando.",
+      "riesgo_estricto": "Una caída del servicio de revocación corta las conexiones; hay que dimensionarlo y decidir si se acepta un estado en caché."
+    },
+    {
+      "nombre": "Almacén de confianza acotado",
+      "valor": "solo las CA aprobadas",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "tener demasiados anclajes de confianza instalados en el cliente aumenta la probabilidad de que el cliente sea engañado; los clientes no deben sobrepoblar su almacén con certificados de CA verificables por certificación cruzada (sección 4.5.2) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-17: incluir en los almacenes de confianza que gestiona la organización solo los anclajes de confianza aprobados. Cobertura parcial: no dice cuántos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el almacén contiene solo las CA aprobadas para el servicio; una CA ajena no valida",
+      "riesgo_laxo": "Una CA que no debería ser de confianza emite un certificado que el cliente acepta.",
+      "riesgo_estricto": "Cada CA nueva exige una revisión antes de entrar; las integraciones con terceros tardan más."
+    },
+    {
+      "nombre": "Prueba de posesión de la clave del servidor",
+      "valor": "requerida",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 8446",
+          "clausula": "el mensaje CertificateVerify da prueba explícita de que el extremo posee la clave privada del certificado; los servidores DEBEN enviarlo al autenticarse con certificado y DEBE ir justo antes de Finished (sección 4.4.3) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8446"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el handshake solo termina si el servidor demuestra posesión de la clave del certificado que presentó",
+      "riesgo_laxo": "Alguien que copió el certificado público, sin la clave, se hace pasar por el servidor.",
+      "riesgo_estricto": "Los módulos de hardware o balanceadores que firman fuera del servidor añaden latencia y hay que dimensionarlos."
+    },
+    {
+      "nombre": "0-RTT desactivado",
+      "valor": "no se acepta",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "RFC 8446",
+          "clausula": "TLS no ofrece protección inherente contra la repetición de los datos 0-RTT; un atacante de red puede duplicar un envío de datos tempranos (sección 8) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8446"
+        },
+        {
+          "marco": "NIST SP 800-52 Rev.2",
+          "clausula": "en general el servidor no debería aceptar datos 0-RTT; si los acepta, debería usar tickets de un solo uso según la sección 8 de RFC 8446 (sección 3.6) (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; el enlace es el de csrc.nist.gov)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/52/r2/final"
+        },
+        {
+          "marco": "RFC 9325",
+          "clausula": "las aplicaciones DEBEN evitar los datos 0-RTT salvo que exista una especificación explícita para su protocolo que aclare cuándo son apropiados y seguros (sección 3.10) (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json no registra este RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9325"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "el servidor rechaza los datos tempranos y exige un handshake completo",
+      "riesgo_laxo": "Una petición con efectos se repite porque un atacante duplica los datos tempranos.",
+      "riesgo_estricto": "Se pierde la reducción de latencia en las reanudaciones."
+    },
+    {
+      "nombre": "Claves de sesión fuera del registro",
+      "valor": "no se registran",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y administrar las claves criptográficas con los requisitos de gestión que defina la organización. Cobertura parcial: no menciona registros ni claves de sesión de TLS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "ni los registros ni las trazas del servidor guardan claves de sesión ni secretos del handshake",
+      "riesgo_laxo": "Quien lee los registros puede descifrar el tráfico capturado.",
+      "riesgo_estricto": "Sin ese material no se puede descifrar una captura para depurar; se depura en un entorno de prueba aislado."
+    },
+    {
+      "nombre": "Vencimiento máximo de la excepción heredada",
+      "valor": "90 días",
+      "componente": "Servidor TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: actualizar el plan de acción y de hitos con la periodicidad que defina la organización. Cobertura parcial: no fija un plazo; los 90 días son un valor de laboratorio. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "ninguna excepción dura más de 90 días sin renovarse con una nueva revisión; el servidor rechaza plazos mayores",
+      "riesgo_laxo": "Una excepción con un plazo de años equivale a una excepción permanente.",
+      "riesgo_estricto": "Plazos muy cortos obligan a renovar de forma automática y sin revisión."
+    },
+    {
+      "nombre": "Campos del evento TLS",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros deben establecer el tipo de evento, cuándo y dónde ocurrió, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: los ocho campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los eventos que el sistema puede auditar. Cobertura parcial: no fija campos. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlation_id, referencia del sujeto, decisión, motivo, versión de política, versión TLS y nombre del servidor",
+      "riesgo_laxo": "No se puede reconstruir quién se conectó a qué y por qué se aceptó o se rechazó.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el cuidado con los datos personales."
+    },
+    {
+      "nombre": "Error de conexión genérico",
+      "valor": "sin detalle",
+      "componente": "Cliente TLS",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir el fallo sin revelar información que se pueda explotar. Cobertura parcial: no habla de TLS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "la aplicación recibe solo el código, el correlation_id y la decisión; el motivo (otro nombre, vencido, revocado) queda en el registro",
+      "riesgo_laxo": "El error enseña a un atacante qué comprobación falló y cómo afinar su certificado.",
+      "riesgo_estricto": "Quien depura necesita el registro para saber el motivo."
     }
   ]
 }

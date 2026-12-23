@@ -54,21 +54,20 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración del firewall",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADMN",
+          "nombre": "🧑‍💼 Administrador y aprobador<br/>cambia las reglas"
+        }
+      ]
     }
   ],
   "flujos": [
-    {
-      "id": "F05",
-      "de": "REG",
-      "a": "B",
-      "etiqueta": "reglas vigentes",
-      "vista": "pol",
-      "interfaz": "Política de red",
-      "campos": "reglas, versión",
-      "clasificacion": "🔒 interno",
-      "validacion": "Se aplican solo reglas revisadas",
-      "confidencial": false
-    },
     {
       "id": "F01",
       "de": "A",
@@ -76,9 +75,9 @@
       "etiqueta": "conexión entre zonas",
       "vista": "tra",
       "interfaz": "TCP sobre red controlada",
-      "campos": "src_zone, dst_zone, dst_port, protocol, flow_ref",
+      "campos": "src_zone, dst_zone, dst_port, protocol, ip_version, flow_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El firewall evalúa una regla explícita por origen, destino, dirección y vigencia.",
+      "validacion": "El firewall evalúa una regla explícita por origen, destino, puerto, versión de IP y vigencia; deniega lo demás y si no puede cargar las reglas.",
       "stride": [
         {
           "categoria": "E",
@@ -90,16 +89,74 @@
           "caso": "V01"
         },
         {
-          "categoria": "D",
-          "amenaza": "Reglas amplias y obsoletas",
-          "mitigacion": "Regla explícita con vigencia",
+          "categoria": "E",
+          "amenaza": "Una regla amplia abre más caminos de los necesarios",
+          "mitigacion": "Regla con origen, destino y puerto concretos",
           "parametros": [
             "Regla explícita app a base"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Un equipo de otra zona usa la dirección de la aplicación",
+          "mitigacion": "Aceptar el origen solo si llega por su interfaz",
+          "parametros": [
+            "Origen validado por interfaz"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un camino por IPv6 o por un túnel evita las reglas de IPv4",
+          "mitigacion": "Bloquear IPv6 y túneles mientras no se usen",
+          "parametros": [
+            "IPv6 y túneles bloqueados mientras no se usen"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El firewall falla abierto o con reglas dañadas y deja pasar todo",
+          "mitigacion": "Fallo cerrado",
+          "parametros": [
+            "Fallo cerrado del firewall"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Los intentos denegados no se registran y un reconocimiento pasa inadvertido",
+          "mitigacion": "Registrar denegaciones y permisos contextuales",
+          "parametros": [
+            "Registro de denegaciones"
+          ],
+          "caso": "V04"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una ráfaga de denegaciones no genera ninguna alerta",
+          "mitigacion": "Alerta tras 10 denegaciones desde un mismo origen",
+          "parametros": [
+            "Alerta ante denegaciones repetidas"
+          ],
+          "caso": "V16"
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F05",
+      "de": "REG",
+      "a": "B",
+      "etiqueta": "reglas vigentes",
+      "vista": "pol",
+      "interfaz": "Política de red",
+      "campos": "reglas, versión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Se aplican solo reglas aprobadas y vigentes.",
+      "confidencial": false,
+      "sin_stride": "Las reglas pasan del almacén de reglas al motor del firewall, ambos dentro de la zona del firewall, sin cruzar un límite de confianza. El cambio del contenido de las reglas se analiza en F07 (aprobación, vigencia y rastro). Riesgo residual: quien comprometa el host del firewall puede alterar las reglas en memoria; su endurecimiento está fuera del alcance de este patrón."
     },
     {
       "id": "F02",
@@ -108,27 +165,36 @@
       "etiqueta": "conexión permitida",
       "vista": "dat",
       "interfaz": "TCP permitido y TLS de aplicación",
-      "campos": "src, dst, port, decision",
+      "campos": "src, dst, port, decision, transporte, rol",
       "clasificacion": "🔒 confidencial",
-      "validacion": "La base autentica al cliente y limita el rol; permitir red no concede acceso a datos.",
+      "validacion": "La base autentica al cliente, limita el rol y exige TLS; permitir red no concede acceso a datos.",
       "stride": [
         {
           "categoria": "E",
           "amenaza": "Se asume que quien llega a la red puede leer datos",
-          "mitigacion": "La base autentica y limita roles",
+          "mitigacion": "La base autentica con credenciales propias",
           "parametros": [
             "Autenticación propia de la base"
           ],
           "caso": "V03"
         },
         {
-          "categoria": "I",
-          "amenaza": "Los intentos denegados no se registran",
-          "mitigacion": "Registrar denegaciones y permisos contextuales",
+          "categoria": "E",
+          "amenaza": "La aplicación se conecta con un rol que puede administrar la base",
+          "mitigacion": "Rol con privilegio mínimo",
           "parametros": [
-            "Registro de denegaciones"
+            "Rol de base con privilegio mínimo"
           ],
-          "caso": "V04"
+          "caso": "V14"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Quien llega al segmento lee o altera el tráfico entre la aplicación y la base",
+          "mitigacion": "TLS obligatorio hacia la base",
+          "parametros": [
+            "Conexión a la base cifrada"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": true
@@ -142,8 +208,19 @@
       "interfaz": "Autenticación de base",
       "campos": "usuario, método",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin credenciales, se rechaza",
-      "confidencial": false
+      "validacion": "Sin credenciales, se rechaza.",
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "La base acepta una conexión sin validar la credencial de la aplicación",
+          "mitigacion": "La base autentica con credenciales propias",
+          "parametros": [
+            "Autenticación propia de la base"
+          ],
+          "caso": "V03"
+        }
+      ]
     },
     {
       "id": "F03",
@@ -158,12 +235,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta revela qué regla negó la conexión y ayuda a mapear la zona de datos",
+          "mitigacion": "Respuesta mínima; el detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V05"
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -174,25 +251,24 @@
       "a": "L",
       "etiqueta": "decisión y correlación",
       "vista": "tra",
-      "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, regla",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué regla permitió o negó una conexión",
+          "mitigacion": "Evento correlacionado por decisión con siete campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento del firewall"
           ],
-          "caso": "V05"
+          "caso": "V12"
         },
         {
           "categoria": "I",
-          "amenaza": "El registro guarda credenciales o tokens",
-          "mitigacion": "Excluir credenciales y tokens",
+          "amenaza": "El registro guarda credenciales, tokens o contenido de la sesión",
+          "mitigacion": "Excluir credenciales, tokens y contenido de la sesión",
           "parametros": [
             "Datos excluidos del registro"
           ],
@@ -200,6 +276,71 @@
         }
       ],
       "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "ADMN",
+      "a": "B",
+      "etiqueta": "cambio de una regla",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Consola de administración del firewall",
+      "campos": "autor, aprobación, regla, motivo, fecha de revisión",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio exige aprobación registrada; una regla sin revisión en el plazo deja de aplicarse.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien agrega o amplía una regla sin aprobación",
+          "mitigacion": "Cambio con aprobación y rastro",
+          "parametros": [
+            "Cambio de regla con aprobación y rastro"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Las reglas obsoletas se acumulan y abren caminos que nadie recuerda",
+          "mitigacion": "La regla sin revisión en el plazo se deniega",
+          "parametros": [
+            "Vigencia de la regla"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un cambio de regla no deja constancia de quién lo hizo",
+          "mitigacion": "Evento con la referencia del autor y la regla",
+          "parametros": [
+            "Campos del evento del firewall"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "B",
+      "etiqueta": "intento de conexión saliente de la zona de datos",
+      "vista": "sal",
+      "interfaz": "TCP iniciado desde la zona de datos",
+      "campos": "src_zone, dst_zone, dst_port, protocol",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "La zona de datos no inicia conexiones; solo contesta las que recibe.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Un servidor comprometido de la zona de datos envía los datos hacia fuera",
+          "mitigacion": "Denegar toda conexión iniciada desde la zona de datos",
+          "parametros": [
+            "Salida desde la zona de datos denegada"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": true
     }
   ],
   "vistas": [
@@ -217,6 +358,16 @@
       "id": "dat",
       "titulo": "3. La base autentica igualmente",
       "texto": "Aunque el firewall permita la conexión, la base exige credenciales propias."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. Las reglas cambian con control",
+      "texto": "Un cambio de regla necesita aprobación y deja un evento; una regla sin revisión deja de aplicarse."
+    },
+    {
+      "id": "sal",
+      "titulo": "5. La zona de datos no inicia conexiones",
+      "texto": "Desde la zona de datos no se inicia ninguna conexión hacia fuera."
     }
   ]
 }

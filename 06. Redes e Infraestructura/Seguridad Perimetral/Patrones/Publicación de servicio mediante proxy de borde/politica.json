@@ -37,6 +37,103 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Encabezados de identidad del cliente eliminados",
+      "ruta": "perimeter.strip_identity_headers",
+      "operador": "es_verdadero",
+      "fuente": "SI-10"
+    },
+    {
+      "descripcion": "Rutas publicadas explícitas",
+      "ruta": "perimeter.published_routes",
+      "operador": "eq",
+      "valor": "explicit",
+      "fuente": "SC-7(5)"
+    },
+    {
+      "descripcion": "Host permitido",
+      "ruta": "perimeter.allowed_hosts",
+      "operador": "eq",
+      "valor": "explicit"
+    },
+    {
+      "descripcion": "Autenticación del proxy ante el backend",
+      "ruta": "perimeter.upstream_auth",
+      "operador": "eq",
+      "valor": "mutual-tls",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "Longitud de mensaje ambigua",
+      "ruta": "perimeter.reject_ambiguous_length",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Tamaño máximo de la línea de petición",
+      "ruta": "perimeter.max_request_line_bytes",
+      "operador": "entre",
+      "valor": [
+        8000,
+        16384
+      ]
+    },
+    {
+      "descripcion": "Modo del WAF",
+      "ruta": "perimeter.waf_mode",
+      "operador": "eq",
+      "valor": "block"
+    },
+    {
+      "descripcion": "Salida del balanceo por salud",
+      "ruta": "perimeter.health_failures_to_eject",
+      "operador": "entre",
+      "valor": [
+        2,
+        5
+      ]
+    },
+    {
+      "descripcion": "Dirección del cliente fijada por el proxy",
+      "ruta": "perimeter.client_address_source",
+      "operador": "eq",
+      "valor": "proxy-observed"
+    },
+    {
+      "descripcion": "Encabezados que revelan el backend",
+      "ruta": "perimeter.response_headers",
+      "operador": "eq",
+      "valor": "sanitized",
+      "fuente": "SI-15"
+    },
+    {
+      "descripcion": "Reenvío cifrado al backend",
+      "ruta": "perimeter.upstream_transport",
+      "operador": "eq",
+      "valor": "tls-required",
+      "fuente": "SC-8"
+    },
+    {
+      "descripcion": "Respuesta de error mínima",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "generic",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva origen, decisión, motivo, versión de política y ruta",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "route_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

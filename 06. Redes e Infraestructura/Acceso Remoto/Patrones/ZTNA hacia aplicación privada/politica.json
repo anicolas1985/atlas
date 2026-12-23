@@ -42,6 +42,98 @@
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Autenticación con factor múltiple",
+      "ruta": "access.mfa",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2(2)"
+    },
+    {
+      "descripcion": "Antigüedad máxima de la postura",
+      "ruta": "access.max_posture_age_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        15
+      ]
+    },
+    {
+      "descripcion": "Denegar por defecto",
+      "ruta": "access.default_decision",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "SC-7(5)"
+    },
+    {
+      "descripcion": "Duración máxima de la sesión",
+      "ruta": "access.max_session_minutes",
+      "operador": "entre",
+      "valor": [
+        1,
+        480
+      ],
+      "fuente": "AC-12"
+    },
+    {
+      "descripcion": "Vigencia de la instrucción de enlace",
+      "ruta": "access.link_ttl_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        60
+      ]
+    },
+    {
+      "descripcion": "La instrucción de enlace se usa una sola vez",
+      "ruta": "access.link_single_use",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Túnel cifrado y autenticado",
+      "ruta": "access.tunnel",
+      "operador": "eq",
+      "valor": "encrypted-mutual-auth",
+      "fuente": "SC-8(1)"
+    },
+    {
+      "descripcion": "Revocación efectiva de la sesión",
+      "ruta": "access.max_revocation_seconds",
+      "operador": "entre",
+      "valor": [
+        1,
+        300
+      ]
+    },
+    {
+      "descripcion": "Falla cerrada del broker",
+      "ruta": "access.failure_mode",
+      "operador": "eq",
+      "valor": "closed",
+      "fuente": "SC-7(18)"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva sujeto, decisión, motivo, versión de política y recurso",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "resource_ref"
+      ],
+      "fuente": "AU-3"
     }
   ]
 }

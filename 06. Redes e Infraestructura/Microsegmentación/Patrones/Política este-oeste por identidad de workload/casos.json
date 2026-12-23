@@ -6,65 +6,290 @@
     {
       "id": "V01",
       "titulo": "Carga sin permiso",
-      "preparacion": "Una carga de laboratorio sin permiso intenta la misma conexión",
-      "criterio": "Se rechaza",
+      "preparacion": "Una carga de laboratorio sin permiso intenta la misma conexión que el frontend, y el frontend la intenta",
+      "criterio": "Se rechaza la primera y se admite la del frontend",
       "evidencia": "Registro de enforcement",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Denegación por defecto"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar la conexión desde una carga de laboratorio sin identidad permitida.",
-        "Esperado: se rechaza."
+        "Una carga de laboratorio sin permiso intenta la conexión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las identidades como diccionarios; queda manual: el enforcement y la red reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Etiqueta falsa",
-      "preparacion": "Cambiar la etiqueta de una carga de laboratorio",
-      "criterio": "No obtiene el permiso",
+      "preparacion": "Cambiar la etiqueta de una carga de laboratorio por «frontend» sin tener el certificado del frontend, o con el certificado de otra carga",
+      "criterio": "No obtiene el permiso; el frontend con su certificado sí",
       "evidencia": "Registro de enforcement",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Política por identidad"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Cambiar la etiqueta de una carga de laboratorio para imitar al frontend.",
-        "Esperado: la política no cambia."
+        "Cambiar la etiqueta de una carga de laboratorio.",
+        "Esperado: no obtiene el permiso.",
+        "Parte simulada: la etiqueta y el certificado como campos; queda manual: el agente real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Flujo legítimo no declarado",
-      "preparacion": "Observar un flujo legítimo que la política no contempla",
-      "criterio": "Aparece antes de imponer",
+      "preparacion": "En la fase de observación, enviar un flujo legítimo que la política no contempla, y repetirlo en la fase de imposición",
+      "criterio": "En observación pasa y queda registrado como «se habría denegado»; en imposición se rechaza",
       "evidencia": "Telemetría de observación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Despliegue de observar a imponer"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Ejecutar en modo observar un flujo de laboratorio no declarado.",
-        "Esperado: se informa como bloqueo potencial."
+        "Observar un flujo legítimo que la política no contempla.",
+        "Esperado: aparece antes de imponer.",
+        "Parte simulada: la fase como campo de configuración; queda manual: la telemetría real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de los demás casos con una credencial, un token y un contenido de sesión sintéticos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de la sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Buscar credenciales, tokens y contenido de sesión en los registros de laboratorio.",
+        "Esperado: no aparecen.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Certificado inválido",
+      "preparacion": "Presentar un certificado válido, uno de otro dominio de confianza, uno de CA, uno con dos identidades y uno vencido",
+      "criterio": "Solo el válido se admite",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Validación del certificado de identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar certificados de laboratorio con esos defectos.",
+        "Esperado: solo el válido se admite.",
+        "Parte simulada: los certificados como diccionarios; queda manual: la validación real de la ruta."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Vigencia pedida excesiva",
+      "preparacion": "Pedir un certificado de 10080 minutos y otro de 30 minutos",
+      "criterio": "La vigencia concedida no pasa de la configurada; la de 30 minutos se concede entera",
+      "evidencia": "Registro de la autoridad de identidad",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia del certificado de identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir certificados de laboratorio con distinta vigencia.",
+        "Esperado: se recorta la de 10080 minutos. Los 60 minutos y el tope de 5 a 1440 minutos son valores de laboratorio (hipótesis).",
+        "Parte simulada: la vigencia como número; queda manual: la autoridad de identidad real."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Renovación a tiempo",
+      "preparacion": "Consultar el estado de un certificado al 60 % de su vigencia y al 10 %",
+      "criterio": "Al 60 % toca renovar y no está vencido; al 10 % no toca renovar",
+      "evidencia": "Registro de la autoridad de identidad",
+      "modo": "parcial",
+      "parametros": [
+        "Renovación antes del vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el estado de certificados de laboratorio de distinta edad.",
+        "Esperado: renueva a partir de la mitad. La mitad y el tope de 0,3 a 0,9 son valores de laboratorio (hipótesis).",
+        "Parte simulada: la edad como número; queda manual: el agente real y su reloj."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Identidad revocada",
+      "preparacion": "Revocar la identidad del frontend y volver a intentar la conexión, con su certificado aún vigente",
+      "criterio": "Se rechaza en el siguiente intento",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Revocación inmediata de la identidad"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revocar una identidad de laboratorio y repetir la conexión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de revocación en memoria; queda manual: la autoridad real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Conexión en sentido inverso",
+      "preparacion": "Intentar la conexión desde el backend hacia el frontend en el puerto permitido",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Sentido de la regla"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar en un laboratorio la conexión inversa.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las identidades como cadenas; queda manual: la red real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Entorno distinto",
+      "preparacion": "Intentar la conexión de un frontend de producción hacia un backend de desarrollo",
+      "criterio": "Se rechaza",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Entorno en la política"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar en un laboratorio una conexión entre entornos.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el entorno como campo; queda manual: la red real."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Servicio de política caído",
+      "preparacion": "Simular que el servicio de política no responde e intentar la conexión permitida",
+      "criterio": "Se deniega",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Fallo cerrado del punto de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar el servicio de política de laboratorio y conectar.",
+        "Esperado: se deniega.",
+        "Parte simulada: la disponibilidad como booleano; queda manual: el servicio real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Cambio sin aprobación",
+      "preparacion": "Pedir un cambio de política sin aprobación, otro aprobado y otro con origen «cualquiera»",
+      "criterio": "El primero y el tercero se rechazan; el segundo se aplica y deja un evento con su autor",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de política con aprobación y rastro"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir cambios de política en un laboratorio.",
+        "Esperado: se rechazan los no aprobados y los amplios.",
+        "Parte simulada: la aprobación como booleano; queda manual: el sistema de cambios real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Evento completo",
+      "preparacion": "Realizar una conexión admitida, una denegada en observación y un cambio de política y leer los eventos",
+      "criterio": "Cada evento tiene los ocho campos y el modo",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de enforcement"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revisar los eventos de laboratorio.",
+        "Esperado: ocho campos por evento.",
+        "Parte simulada: el evento en memoria; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar una denegación y leer lo que recibe el origen",
+      "criterio": "Solo código, correlation_id y decisión; la política está en el registro",
+      "evidencia": "Respuesta al origen",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una denegación en un laboratorio.",
+        "Esperado: el origen no ve la política.",
+        "Parte simulada: la respuesta como diccionario; queda manual: la aplicación real."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Observación corta",
+      "preparacion": "Pedir el paso a imposición con 3 días de observación y con 14 días",
+      "criterio": "Con 3 días se rechaza; con 14 se admite",
+      "evidencia": "Registro de enforcement",
+      "modo": "parcial",
+      "parametros": [
+        "Observación mínima antes de imponer"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir el paso a imposición en un laboratorio con distinta observación.",
+        "Esperado: se rechaza el de 3 días. Los 14 días y el tope de 7 a 90 días son valores de laboratorio (hipótesis).",
+        "Parte simulada: los días como número; queda manual: la telemetría real."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Identidad compartida",
+      "preparacion": "Pedir la misma identidad para dos cargas distintas",
+      "criterio": "La segunda se rechaza",
+      "evidencia": "Registro de la autoridad de identidad",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad exclusiva por carga"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una misma identidad para dos cargas de laboratorio.",
+        "Esperado: se rechaza la segunda.",
+        "Parte simulada: la emisión como llamada en memoria; queda manual: la autoridad real."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Permiso de red sin autorización",
+      "preparacion": "Llegar al backend con la política de red permitida y sin la autorización propia, y con ella",
+      "criterio": "Sin autorización se rechaza; con ella se admite",
+      "evidencia": "Registro del backend",
+      "modo": "parcial",
+      "parametros": [
+        "Autorización propia del backend"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Llegar al backend de laboratorio sin autorización propia.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la autorización como booleano; queda manual: el backend real."
       ]
     }
   ]

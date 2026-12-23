@@ -6,81 +6,256 @@
     {
       "id": "V01",
       "titulo": "Aplicación no asignada",
-      "preparacion": "Solicitar una aplicación no asignada",
-      "criterio": "Se rechaza",
+      "preparacion": "Pedir una aplicación asignada a otra persona y una asignada a la persona de prueba",
+      "criterio": "La no asignada se rechaza (403) y la asignada se admite (200)",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aplicaciones explícitas por persona"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Con un usuario de laboratorio, solicitar una aplicación que no tiene asignada.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la decisión por asignación; queda manual: el broker real y su registro."
       ]
     },
     {
       "id": "V02",
       "titulo": "Postura que cambia",
-      "preparacion": "Alterar la postura del dispositivo de laboratorio durante la sesión",
-      "criterio": "Se corta o se reduce el acceso",
+      "preparacion": "Abrir una sesión con postura conforme, degradar la postura del dispositivo y volver a usar la sesión",
+      "criterio": "La sesión se corta en el uso siguiente a la degradación (401); sin cambio de postura sigue abierta",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Reevaluación de la sesión"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Alterar la postura del dispositivo de laboratorio con una sesión abierta.",
-        "Esperado: la sesión se reevalúa y se corta."
+        "Esperado: la sesión se reevalúa y se corta.",
+        "Parte simulada: la reevaluación en el uso siguiente; queda manual: el agente de postura real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Exploración de red",
-      "preparacion": "Intentar llegar a otro sistema desde el túnel",
-      "criterio": "No hay ruta",
+      "preparacion": "Con una sesión de la aplicación A, intentar llegar a la aplicación B y a otro host de la misma subred",
+      "criterio": "No hay ruta a ningún destino distinto de la aplicación autorizada (403)",
       "evidencia": "Registro de red",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso por aplicación, no por red"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Desde una sesión de laboratorio, intentar conectar con otro sistema interno.",
-        "Esperado: sin ruta ni respuesta."
+        "Esperado: sin ruta ni respuesta.",
+        "Parte simulada: la decisión del túnel; queda manual: la red real y su registro."
       ]
     },
     {
       "id": "V04",
       "titulo": "Administración por el camino común",
-      "preparacion": "Intentar una acción administrativa por el túnel de usuario",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar la consola administrativa por el túnel de un usuario común",
+      "criterio": "Se rechaza (403) y el motivo queda en el registro",
       "evidencia": "Registro del broker",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Acceso administrativo separado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar una función administrativa con la sesión común de laboratorio.",
-        "Esperado: se rechaza."
+        "Intentar una acción administrativa por el túnel de usuario de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la decisión; queda manual: el camino administrativo real y sus controles reforzados."
       ]
     },
     {
       "id": "V05",
-      "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "titulo": "Registro sin secretos",
+      "preparacion": "Enviar solicitudes con una credencial y un token sintéticos y revisar los eventos de todos los casos",
+      "criterio": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: no aparecen credenciales ni tokens; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el evento del simulador; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Segundo factor",
+      "preparacion": "Autenticar con un solo factor, con dos factores iguales y con dos factores distintos",
+      "criterio": "Con uno o con dos iguales se rechaza (401); con dos distintos se admite (200)",
+      "evidencia": "Registro del proveedor de identidad",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación con factor múltiple"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Iniciar sesión de laboratorio solo con contraseña.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el conteo de factores distintos; queda manual: el proveedor de identidad real y sus métodos."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Postura vencida",
+      "preparacion": "Pedir acceso con una postura medida hace 5 minutos y otra medida hace 30",
+      "criterio": "La reciente se admite y la vencida se rechaza (403); el límite de config.yaml no pasa de 15 minutos",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Antigüedad máxima de la postura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Detener el agente de postura del dispositivo de laboratorio y esperar más que el máximo.",
+        "Esperado: el broker rechaza o reduce el acceso.",
+        "Parte simulada: la comparación de antigüedad; queda manual: la atestación real y el reloj real."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Sin regla, sin acceso",
+      "preparacion": "Pedir una aplicación que no está en el catálogo y otra que sí tiene regla para la persona",
+      "criterio": "La aplicación sin regla se rechaza (403); la que tiene regla se admite (200)",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Denegar por defecto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar en laboratorio una aplicación sin regla y pedirla.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la decisión por omisión; queda manual: el catálogo real y el motor de política real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Sesión que vence",
+      "preparacion": "Usar una sesión a los 100 minutos y a los 500 minutos desde su inicio",
+      "criterio": "A los 100 se admite (200); a los 500 se corta y exige autenticar de nuevo (401); el máximo de config.yaml no pasa de 480",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Duración máxima de la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar abierta una sesión de laboratorio más que el máximo.",
+        "Esperado: el broker la corta y pide autenticar de nuevo.",
+        "Parte simulada: el vencimiento con reloj sintético; queda manual: el reloj y la sesión reales."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Instrucción de enlace repetida o vencida",
+      "preparacion": "Usar una instrucción de enlace dos veces y otra instrucción pasados 120 segundos de su emisión",
+      "criterio": "El primer uso se admite (200); el segundo y el de la instrucción vencida se rechazan (403); la vigencia de config.yaml no pasa de 60 segundos",
+      "evidencia": "Registro del conector",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia de la instrucción de enlace"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Capturar en laboratorio una instrucción de enlace y repetirla.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el estado de la instrucción y el reloj sintético; queda manual: el conector real y su canal con el broker."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Túnel sin cifrar",
+      "preparacion": "Pedir el túnel cifrado y con el extremo autenticado, sin cifrar y con el extremo sin autenticar",
+      "criterio": "Solo el túnel cifrado y con ambos extremos autenticados se admite (200); los otros se rechazan (403)",
+      "evidencia": "Registro del conector",
+      "modo": "parcial",
+      "parametros": [
+        "Túnel cifrado y autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar en laboratorio un túnel sin cifrar o con un certificado no confiable.",
+        "Esperado: no se establece.",
+        "Parte simulada: la decisión por indicadores; queda manual: el protocolo y los certificados reales."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del broker y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en laboratorio y comparar la respuesta con el registro.",
+        "Esperado: la respuesta no revela el motivo detallado.",
+        "Parte simulada: el contenido de la respuesta; queda manual: el canal de respuesta real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Evento completo",
+      "preparacion": "Provocar una decisión admitida y otra rechazada y leer los eventos",
+      "criterio": "Cada evento trae marca de tiempo, correlation_id, sujeto, decisión, motivo, versión de política y recurso",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar una decisión admitida y una rechazada en laboratorio.",
+        "Esperado: los dos eventos traen los siete campos.",
+        "Parte simulada: los campos del evento; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Revocación",
+      "preparacion": "Abrir una sesión, revocar la cuenta y usar la sesión al plazo máximo de revocación",
+      "criterio": "Al plazo máximo la sesión se corta (401); el plazo de config.yaml no pasa de 300 segundos",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Revocación efectiva de la sesión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Revocar en el proveedor de identidad de laboratorio una cuenta con sesión abierta.",
+        "Esperado: la sesión y el túnel se cortan en el plazo máximo.",
+        "Parte simulada: el corte con reloj sintético; queda manual: la propagación real desde el proveedor de identidad."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Broker caído",
+      "preparacion": "Pedir acceso cuando la evaluación de política no responde",
+      "criterio": "Se rechaza (503) y no se abre ninguna ruta alternativa",
+      "evidencia": "Registro del broker",
+      "modo": "parcial",
+      "parametros": [
+        "Falla cerrada del broker"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar el motor de política de laboratorio y pedir acceso.",
+        "Esperado: se rechaza y no hay ruta amplia de reserva.",
+        "Parte simulada: la decisión sin política; queda manual: la caída real del broker y la ruta de reserva."
       ]
     }
   ]

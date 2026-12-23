@@ -11,84 +11,237 @@
   "flows": [
     {
       "id": "F01",
-      "from": "Usuario remoto",
-      "to": "Broker de acceso",
-      "interface": "HTTPS con MFA y postura",
+      "from": "👤 Usuario remoto",
+      "to": "🛡️ Broker de acceso",
+      "interface": "HTTPS con factor fuerte y postura",
       "example": {
         "subject": "u-01",
         "device_ref": "d-01",
         "requested_resource": "app-a",
         "auth_context": "strong"
       },
-      "validate_at": "Broker de acceso",
-      "validation": "Broker valida autenticación, postura, asignación y ventana"
+      "validate_at": "🛡️ Broker de acceso",
+      "validation": "El broker valida autenticación, postura, asignación y ventana."
     },
     {
       "id": "F02",
-      "from": "Broker de acceso",
-      "to": "Aplicación privada",
+      "from": "🔌 Conector saliente",
+      "to": "⚙️ Aplicación privada",
       "interface": "Túnel o proxy por aplicación",
       "example": {
         "session_ref": "S-01",
         "resource": "app-a",
         "subject": "u-01"
       },
-      "validate_at": "Aplicación privada",
-      "validation": "Aplicación verifica identidad y permiso; no expone red completa"
+      "validate_at": "⚙️ Aplicación privada",
+      "validation": "La aplicación verifica identidad y permiso; no expone la red completa."
     },
     {
       "id": "F03",
-      "from": "Broker de acceso",
-      "to": "Usuario remoto",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Broker de acceso",
+      "to": "👤 Usuario remoto",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
+        "decisión": "synthetic",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Usuario remoto",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "Broker de acceso",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Broker de acceso",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "subject_ref": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic",
+        "versión de política": "synthetic",
+        "resource_ref": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "👤 Usuario remoto",
+      "to": "🔑 Proveedor de identidad",
+      "interface": "Autenticación fuerte",
+      "example": {
+        "identidad": "synthetic",
+        "MFA": "synthetic"
+      },
+      "validate_at": "🔑 Proveedor de identidad",
+      "validation": "El proveedor de identidad exige al menos dos factores distintos; una contraseña sola no abre sesión."
+    },
+    {
+      "id": "F06",
+      "from": "🛡️ Broker de acceso",
+      "to": "📊 Postura del dispositivo",
+      "interface": "Atestación",
+      "example": {
+        "device_id": "synthetic",
+        "postura": "synthetic"
+      },
+      "validate_at": "📊 Postura del dispositivo",
+      "validation": "Se descarta la postura vencida; el broker pide una medición nueva o reduce el acceso."
+    },
+    {
+      "id": "F07",
+      "from": "🛡️ Broker de acceso",
+      "to": "⚖️ Política por aplicación",
+      "interface": "Evaluación de política",
+      "example": {
+        "usuario": "synthetic",
+        "aplicación": "synthetic"
+      },
+      "validate_at": "⚖️ Política por aplicación",
+      "validation": "Denegar por defecto"
+    },
+    {
+      "id": "F08",
+      "from": "🛡️ Broker de acceso",
+      "to": "🔌 Conector saliente",
+      "interface": "Instrucción de enlace",
+      "example": {
+        "aplicación": "synthetic",
+        "vigencia": "synthetic"
+      },
+      "validate_at": "🔌 Conector saliente",
+      "validation": "El túnel sirve a una sola aplicación; la instrucción vence en 60 segundos y se acepta una sola vez."
+    },
+    {
+      "id": "F09",
+      "from": "🔑 Proveedor de identidad",
+      "to": "🛡️ Broker de acceso",
+      "interface": "Evento de revocación por canal autenticado",
+      "example": {
+        "subject_ref": "synthetic",
+        "device_ref": "synthetic",
+        "motivo": "synthetic",
+        "marca de tiempo": "synthetic"
+      },
+      "validate_at": "🛡️ Broker de acceso",
+      "validation": "El broker corta las sesiones y los túneles del sujeto o del dispositivo en el plazo máximo."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Broker de acceso",
     "parameters": {
-      "resources": "explicit-allowlist",
-      "session_recheck": "risk-based",
-      "admin_access": "separate"
+      "access": {
+        "resources": "explicit-allowlist",
+        "session_recheck": "risk-based",
+        "scope": "per-application",
+        "admin_access": "separate",
+        "mfa": "required",
+        "max_posture_age_minutes": 15,
+        "default_decision": "deny",
+        "max_session_minutes": 480,
+        "link_ttl_seconds": 60,
+        "link_single_use": true,
+        "tunnel": "encrypted-mutual-auth",
+        "max_revocation_seconds": 300,
+        "failure_mode": "closed"
+      },
+      "response": {
+        "detail": "reason_code_only"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Pedir una aplicación asignada a otra persona y una asignada a la persona de prueba",
+      "expected": "La no asignada se rechaza (403) y la asignada se admite (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Usuario autenticado solicita app no asignada",
-      "expected": "Denegar sin crear ruta hacia aplicación",
+      "stimulus": "Abrir una sesión con postura conforme, degradar la postura del dispositivo y volver a usar la sesión",
+      "expected": "La sesión se corta en el uso siguiente a la degradación (401); sin cambio de postura sigue abierta",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Con una sesión de la aplicación A, intentar llegar a la aplicación B y a otro host de la misma subred",
+      "expected": "No hay ruta a ningún destino distinto de la aplicación autorizada (403)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Intentar la consola administrativa por el túnel de un usuario común",
+      "expected": "Se rechaza (403) y el motivo queda en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar solicitudes con una credencial y un token sintéticos y revisar los eventos de todos los casos",
+      "expected": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Autenticar con un solo factor, con dos factores iguales y con dos factores distintos",
+      "expected": "Con uno o con dos iguales se rechaza (401); con dos distintos se admite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir acceso con una postura medida hace 5 minutos y otra medida hace 30",
+      "expected": "La reciente se admite y la vencida se rechaza (403); el límite de config.yaml no pasa de 15 minutos",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir una aplicación que no está en el catálogo y otra que sí tiene regla para la persona",
+      "expected": "La aplicación sin regla se rechaza (403); la que tiene regla se admite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Usar una sesión a los 100 minutos y a los 500 minutos desde su inicio",
+      "expected": "A los 100 se admite (200); a los 500 se corta y exige autenticar de nuevo (401); el máximo de config.yaml no pasa de 480",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Usar una instrucción de enlace dos veces y otra instrucción pasados 120 segundos de su emisión",
+      "expected": "El primer uso se admite (200); el segundo y el de la instrucción vencida se rechazan (403); la vigencia de config.yaml no pasa de 60 segundos",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Pedir el túnel cifrado y con el extremo autenticado, sin cifrar y con el extremo sin autenticar",
+      "expected": "Solo el túnel cifrado y con ambos extremos autenticados se admite (200); los otros se rechazan (403)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Provocar una decisión admitida y otra rechazada y leer los eventos",
+      "expected": "Cada evento trae marca de tiempo, correlation_id, sujeto, decisión, motivo, versión de política y recurso",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Abrir una sesión, revocar la cuenta y usar la sesión al plazo máximo de revocación",
+      "expected": "Al plazo máximo la sesión se corta (401); el plazo de config.yaml no pasa de 300 segundos",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Pedir acceso cuando la evaluación de política no responde",
+      "expected": "Se rechaza (503) y no se abre ninguna ruta alternativa",
       "status": "not_run"
     }
   ]

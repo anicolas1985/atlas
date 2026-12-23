@@ -11,84 +11,251 @@
   "flows": [
     {
       "id": "F01",
-      "from": "Cliente externo",
-      "to": "Proxy inverso y firewall",
+      "from": "👤 Cliente externo",
+      "to": "🔒 Terminación TLS",
       "interface": "HTTPS público",
       "example": {
         "host": "api.example.invalid",
         "method": "GET",
         "path": "/health",
+        "headers": "synthetic",
         "source_ref": "external"
       },
-      "validate_at": "Proxy inverso y firewall",
-      "validation": "Borde valida host, ruta, TLS y reglas de exposición; elimina headers de identidad no confiables"
+      "validate_at": "🔒 Terminación TLS",
+      "validation": "El borde valida host, ruta, longitud y reglas de exposición, elimina encabezados de identidad del cliente y fija la dirección de origen."
     },
     {
       "id": "F02",
-      "from": "Proxy inverso y firewall",
-      "to": "Servicio de aplicación",
-      "interface": "HTTPS backend restringido",
+      "from": "🛡️ Proxy inverso y firewall",
+      "to": "⚙️ Servicio de aplicación",
+      "interface": "HTTPS con TLS mutuo hacia el backend",
       "example": {
         "route": "health",
         "request_id": "R-01",
         "upstream": "app-a"
       },
-      "validate_at": "Servicio de aplicación",
-      "validation": "Backend valida identidad del proxy y acceso del usuario si aplica"
+      "validate_at": "⚙️ Servicio de aplicación",
+      "validation": "El backend acepta solo al proxy, que se identifica con su certificado, y el tráfico va cifrado."
     },
     {
       "id": "F03",
-      "from": "Proxy inverso y firewall",
-      "to": "Cliente externo",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "🛡️ Proxy inverso y firewall",
+      "to": "👤 Cliente externo",
+      "interface": "Respuesta por canal autenticado",
       "example": {
+        "status": "synthetic",
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decisión": "synthetic"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "👤 Cliente externo",
+      "validation": "El cliente recibe solo el código HTTP, el correlation_id y la decisión; el motivo queda en el registro."
     },
     {
       "id": "F04",
-      "from": "Proxy inverso y firewall",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "🛡️ Proxy inverso y firewall",
+      "to": "🗄️ Registro protegido",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "subject_ref": "synthetic",
+        "decisión": "synthetic",
+        "reason_code": "synthetic",
+        "versión de política": "synthetic",
+        "route_ref": "synthetic"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "🗄️ Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "🔒 Terminación TLS",
+      "to": "🛡️ Proxy inverso y firewall",
+      "interface": "Tráfico interno",
+      "example": {
+        "petición": "synthetic"
+      },
+      "validate_at": "🛡️ Proxy inverso y firewall",
+      "validation": "Se descifra solo en el borde"
+    },
+    {
+      "id": "F06",
+      "from": "🛡️ Proxy inverso y firewall",
+      "to": "🛡️ Reglas WAF",
+      "interface": "Inspección",
+      "example": {
+        "petición": "synthetic",
+        "reglas": "synthetic"
+      },
+      "validate_at": "🛡️ Reglas WAF",
+      "validation": "Se bloquea lo que coincide con una firma de las reglas del WAF."
+    },
+    {
+      "id": "F07",
+      "from": "⚙️ Servicio de aplicación",
+      "to": "🩺 Verificación de salud",
+      "interface": "Chequeo de salud",
+      "example": {
+        "estado": "synthetic"
+      },
+      "validate_at": "🩺 Verificación de salud",
+      "validation": "El borde saca del balanceo a un backend que falla la verificación de salud varias veces seguidas."
+    },
+    {
+      "id": "F08",
+      "from": "👤 Administrador",
+      "to": "🛡️ Proxy inverso y firewall",
+      "interface": "Consola de administración por la red de administración",
+      "example": {
+        "identidad del administrador": "synthetic",
+        "cambio de regla": "synthetic"
+      },
+      "validate_at": "🛡️ Proxy inverso y firewall",
+      "validation": "Solo se acepta desde la red de administración, no desde la interfaz pública; el cambio queda registrado."
+    },
+    {
+      "id": "F09",
+      "from": "⚙️ Servicio de aplicación",
+      "to": "🛡️ Proxy inverso y firewall",
+      "interface": "HTTPS con TLS mutuo desde el backend",
+      "example": {
+        "status": "synthetic",
+        "server": "synthetic",
+        "via": "synthetic",
+        "body": "synthetic"
+      },
+      "validate_at": "🛡️ Proxy inverso y firewall",
+      "validation": "El proxy reemplaza o elimina los encabezados que identifican al backend antes de responder al cliente."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Proxy inverso y firewall",
     "parameters": {
-      "public_ports": "443",
-      "backend_inbound": "proxy-only",
-      "admin_network": "separate"
+      "perimeter": {
+        "public_ports": [
+          443
+        ],
+        "backend_inbound": "proxy-only",
+        "admin_network": "separate",
+        "published_routes": "explicit",
+        "allowed_hosts": "explicit",
+        "strip_identity_headers": true,
+        "client_address_source": "proxy-observed",
+        "upstream_auth": "mutual-tls",
+        "upstream_transport": "tls-required",
+        "reject_ambiguous_length": true,
+        "max_request_line_bytes": 8192,
+        "waf_mode": "block",
+        "health_failures_to_eject": 3,
+        "response_headers": "sanitized"
+      },
+      "response": {
+        "detail": "generic"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Conectar al borde de laboratorio en los puertos 443, 80, 8080 y 22",
+      "expected": "Solo responde el 443",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Cliente externo intenta acceso directo a IP de backend",
-      "expected": "No alcanzable; registrar exposición si prueba falla",
+      "stimulus": "Intentar llegar al backend desde Internet y desde el proxy",
+      "expected": "Desde Internet se rechaza (403); desde el proxy se admite (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Intentar la ruta de administración desde la interfaz pública y desde la red de administración",
+      "expected": "Desde la interfaz pública se rechaza (403); desde la red de administración se admite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una petición con una credencial y un token sintéticos y revisar los eventos",
+      "expected": "Los eventos traen identificadores, decisión y motivo y no contienen la credencial ni el token",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Enviar una petición con un encabezado de usuario falso y leer lo que recibe el backend",
+      "expected": "El backend no recibe el encabezado de identidad del cliente",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir desde fuera la ruta publicada y las rutas de administración, salud y métricas",
+      "expected": "La ruta publicada responde (200); las otras responden 404",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Enviar una petición con el Host publicado, con otro nombre, sin Host y con dos Host",
+      "expected": "Con el Host publicado se atiende (200); con otro nombre responde 404; sin Host o con dos responde 400",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Conectar al backend como el proxy (con su certificado) y como otro host que usa la dirección del proxy sin certificado",
+      "expected": "El proxy se admite (200); quien usa su dirección sin certificado se rechaza (403)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Enviar una petición con Content-Length y Transfer-Encoding y otra con solo Content-Length",
+      "expected": "La ambigua se rechaza (400) y no llega al backend; la otra se admite (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Enviar una petición con una línea de 8000 bytes y otra de 8193 declaradas",
+      "expected": "La de 8000 se admite (200); la de 8193 se rechaza (414); el máximo de config.yaml está entre 8000 y 16384",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Enviar una petición normal y otra con una ruta que intenta salir del directorio (../)",
+      "expected": "La normal se admite (200); la otra se bloquea (403) y no llega al backend",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Reportar 2 fallos y luego un tercero de salud del primer backend y pedir una respuesta tras cada uno",
+      "expected": "Tras 2 fallos el primer backend sigue en el balanceo; tras el tercero lo atiende el segundo",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Enviar una petición desde una dirección con un encabezado de reenvío que declara otra",
+      "expected": "El backend y el registro ven la dirección observada, no la declarada",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Pedir una ruta publicada y leer los encabezados de la respuesta",
+      "expected": "La respuesta no trae la versión del software ni el nombre interno del backend y trae un Via con un seudónimo del proxy",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Pedir una ruta publicada y leer el canal que usó el proxy hacia el backend",
+      "expected": "El proxy usó TLS hacia el backend",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Provocar un rechazo del WAF y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo status, correlation_id y decisión, y el evento con el mismo identificador trae el motivo",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Provocar una petición admitida y otra rechazada y leer los eventos",
+      "expected": "Cada evento trae marca de tiempo, correlation_id, referencia del origen, decisión, motivo, versión de política y ruta",
       "status": "not_run"
     }
   ]

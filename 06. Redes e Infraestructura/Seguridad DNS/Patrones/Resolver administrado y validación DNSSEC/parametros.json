@@ -24,6 +24,38 @@
         {
           "nombre": "Registro de consultas",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Ancla de confianza y actualización automática",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Espera de aceptación de una clave nueva",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Fuente de hora autenticada",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Volumen de consultas por cliente",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Longitud de etiqueta para alerta",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Resolvers redundantes",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Recursión solo para clientes internos",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Respuesta mínima al cliente",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
@@ -39,6 +71,63 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Retención del registro de consultas",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Campos del evento de resolución",
+          "enlace": "Validacion.md#v19"
+        }
+      ]
+    },
+    {
+      "nombre": "Cliente corporativo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Transporte cifrado y autenticado",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin retroceso a texto claro",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "Bloqueo de DNS directo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Bloqueo de DNS cifrado no autorizado",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Caché validada",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "TTL de la caché de fallos",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -50,13 +139,13 @@
       "componente": "Resolver recursivo",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-20: Secure Name/Address Resolution Service (Authoritative Source)",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "las organizaciones deberían bloquear el DNS saliente de la red interna hacia internet, salvo hacia los servidores autorizados a comunicarse con servidores de internet (por ejemplo, reenviadores), con reglas de firewall o ACL de router; y restringir los stub resolvers a DNS cifrado solo con servicios autorizados donde sea posible (sección 4.2.2). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-21: Secure Name/Address Resolution Service (Recursive or Caching Resolver)",
+          "clausula": "SC-7(5): denegar por defecto el tráfico de red y permitirlo por excepción. Cobertura parcial: es general, no habla de DNS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -74,14 +163,29 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-20: Secure Name/Address Resolution Service (Authoritative Source)",
+          "clausula": "SC-21: solicitar y realizar la autenticación del origen de los datos y la verificación de su integridad en las respuestas de resolución de nombres que el sistema recibe de fuentes autoritativas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-20: dar artefactos de autenticación e integridad junto con los datos autoritativos y permitir verificar la cadena de confianza entre dominios padre e hijo. Cobertura parcial: describe el lado autoritativo; el patrón valida y no firma zonas propias. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 4035",
+          "clausula": "un resolver consciente de seguridad DEBE poder distinguir cuatro estados de un RRset: seguro, inseguro, falso (bogus) e indeterminado (sección 4.3). Cobertura parcial: define los estados, no obliga a que todo resolver recursivo valide. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "para validar hay que configurar el servidor para que valide y configurar una o más claves públicas como anclas de confianza (sección 4.2.5). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "validar la cadena DNSSEC de las zonas firmadas",
+      "recomendado": "validar la cadena DNSSEC de las zonas firmadas; una zona sin firma (insegura) se responde sin marcarla como validada",
       "riesgo_laxo": "Respuestas manipuladas se aceptan.",
       "riesgo_estricto": "Zonas mal firmadas del exterior fallan; se vigila y se informa."
     },
@@ -91,33 +195,43 @@
       "componente": "Resolver recursivo",
       "fundamento": [
         {
+          "marco": "RFC 4035",
+          "clausula": "si ninguna RRSIG se puede validar, la respuesta DEBERÍA considerarse mala (BAD); si la validación servía una consulta recursiva, el servidor DEBE devolver RCODE 2 al cliente de origen, y DEBE devolver la respuesta completa si y solo si la consulta traía el bit CD (sección 5.5). Cobertura parcial: el bit CD no se modela. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-21: Secure Name/Address Resolution Service (Recursive or Caching Resolver)",
+          "clausula": "SC-21: solicitar y realizar la autenticación del origen y la verificación de integridad de las respuestas recibidas. Cobertura parcial: no dice qué se devuelve al cliente. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "una respuesta inválida se devuelve como error, no se entrega al cliente",
+      "recomendado": "una respuesta inválida se devuelve como error (SERVFAIL, RCODE 2), no se entrega al cliente",
       "riesgo_laxo": "El cliente recibe una respuesta manipulada.",
       "riesgo_estricto": "Un fallo de firma legítimo causa indisponibilidad; se coordina con el dueño de la zona."
     },
     {
       "nombre": "Registro de consultas",
-      "valor": "retención definida",
+      "valor": "habilitado",
       "componente": "Resolver recursivo",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-12: Audit Record Generation",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento definidos y con el contenido de AU-3. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "el registro del tráfico DNS debería capturar el tráfico actual e histórico para análisis forense y respuesta a incidentes, y debería integrarse con otros registros del sistema; las consultas a dominios que el DNS protector clasifica como maliciosos o no autorizados siempre deberían registrarse (sección 2.1.3). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "registrar las consultas con retención y acceso acotados, para detectar anomalías",
+      "recomendado": "registrar las consultas con acceso acotado, para detectar anomalías y reconstruir incidentes",
       "riesgo_laxo": "Exfiltración y comunicación de malware pasan inadvertidas.",
       "riesgo_estricto": "El registro de consultas es un dato personal sensible; se limita el acceso."
     },
@@ -128,7 +242,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -138,6 +252,333 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Transporte cifrado y autenticado",
+      "valor": "DoT o DoH con autenticación del servidor",
+      "componente": "Cliente corporativo",
+      "fundamento": [
+        {
+          "marco": "RFC 7858",
+          "clausula": "en el perfil de privacidad oportunista el cliente puede no validar al resolver y queda expuesto a atacantes activos en la ruta que eliminan la privacidad (sección 4.1); en el perfil con clave fijada fuera de banda el cliente usa solo servidores que puede autenticar y DEBE tratar el fallo de validación de la huella SPKI como un error no recuperable (sección 4.2). Cobertura parcial: la autenticación por nombre se define en otro RFC, que no se leyó. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7858"
+        },
+        {
+          "marco": "RFC 8484",
+          "clausula": "este protocolo DEBE usarse con el esquema https (sección 5); el canal HTTPS protege la interacción entre cliente y servidor pero no da la integridad de la respuesta que da DNSSEC, y los dos son compatibles e independientes (sección 9). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc8484"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "todas las variedades de DNS cifrado admiten la autenticación del servidor, lo que exige un certificado en cada servidor que reciba consultas cifradas, emitido por una CA de internet o interna; los servidores deben configurarse para permitir solo los cifrados de SP 800-52 (sección 4.2.1.3). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida. Cobertura parcial: general, no habla de DNS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "el cliente consulta solo por DoT (853) o DoH (443) y rechaza al resolver cuyo certificado no autentica",
+      "riesgo_laxo": "Un atacante en la ruta suplanta al resolver y entrega respuestas falsas o lee las consultas.",
+      "riesgo_estricto": "Los dispositivos sin soporte de DNS cifrado necesitan un reenviador interno; el cifrado oculta el DNS a las herramientas de inspección de red."
+    },
+    {
+      "nombre": "Sin retroceso a texto claro",
+      "valor": "deshabilitado",
+      "componente": "Cliente corporativo",
+      "fundamento": [
+        {
+          "marco": "RFC 7858",
+          "clausula": "los clientes y servidores DEBEN NO usar el puerto 853 para DNS en texto claro, y los clientes DEBEN NO enviar (ni los servidores responder) mensajes en texto claro en ningún puerto usado para DNS sobre TLS, incluso tras un fallo del handshake; no usar el puerto 53 para DNS sobre TLS evita complicar la elección y reduce el riesgo de ataques de degradación (sección 3.1). Cobertura parcial: la regla es del puerto de DNS sobre TLS; extenderla a todo el cliente es criterio del patrón. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7858"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "si falla la conexión cifrada, el cliente no reintenta en el puerto 53 hacia un resolver externo ni en texto claro; falla y se reporta",
+      "riesgo_laxo": "Un atacante bloquea el puerto 853 o 443 y el cliente cae a texto claro, donde puede falsificar respuestas.",
+      "riesgo_estricto": "Una falla del canal cifrado deja sin resolución al cliente hasta restablecerlo; se mitiga con resolvers redundantes."
+    },
+    {
+      "nombre": "Bloqueo de DNS cifrado no autorizado",
+      "valor": "puertos 53, 853, DoH conocidos y DoQ",
+      "componente": "Bloqueo de DNS directo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "bloquear el DoT no autorizado con reglas de firewall o ACL (TCP 853 es fácil de bloquear); bloquear el DoH no autorizado con RPZ y reglas de firewall (es más difícil porque usa el mismo puerto TCP 443 que TLS); bloquear el DoQ (UDP 853); y usar gestión de dispositivos para impedir que los usuarios configuren DNS cifrado externo no aprobado (sección 4.2.2). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-7: configurar el sistema para ofrecer solo las capacidades definidas y prohibir o restringir las funciones, puertos, protocolos y servicios que defina la organización. Cobertura parcial: es general, no habla de DNS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "además del puerto 53, se bloquean DoT, DoH hacia servidores conocidos y DoQ hacia destinos no autorizados",
+      "riesgo_laxo": "Un cliente usa DNS cifrado hacia un proveedor público y la organización no ve ni controla nada.",
+      "riesgo_estricto": "El bloqueo de DoH por lista de servidores conocidos nunca es completo y puede romper aplicaciones que traen su propio resolver."
+    },
+    {
+      "nombre": "Ancla de confianza y actualización automática",
+      "valor": "clave raíz; actualización automática",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "RFC 4035",
+          "clausula": "un resolver consciente de seguridad DEBE poder configurarse con al menos una clave pública o DS de confianza y DEBERÍA poder configurarse con varias; sin ancla no puede validar firmas (sección 4.4). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        },
+        {
+          "marco": "RFC 5011",
+          "clausula": "un resolver puede actualizar el ancla de un punto de confianza sin intervención humana en la mayoría de los casos; el documento no trata la configuración inicial de las anclas (sección 1). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc5011"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "se debería configurar la clave raíz de internet como ancla de confianza (sección 4.2.5); si una zona rota sus claves y el resolver no actualiza la suya, las respuestas firmadas de esa zona fallan la validación, y los administradores deberían habilitar la rotación automática y vigilar los registros, porque confiar en actualizaciones manuales es riesgoso (sección 4.2.6). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "el resolver parte de la clave raíz como ancla y adopta por sí solo las claves nuevas que la cadena anuncia, para no fallar cuando la raíz rota",
+      "riesgo_laxo": "Un ancla desactualizada hace fallar toda zona firmada cuando la raíz rota su clave.",
+      "riesgo_estricto": "La actualización automática confía en lo que anuncia la cadena; se acota con la espera de aceptación de una clave nueva."
+    },
+    {
+      "nombre": "Espera de aceptación de una clave nueva",
+      "valor": "30 días",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "RFC 5011",
+          "clausula": "el resolver DEBE NO tratar la clave nueva como ancla hasta que venza la espera Y haya obtenido y validado un DNSKEY RRset posterior a esa espera que la contenga (sección 2.2); la espera de aceptación es de 30 días o el vencimiento del TTL original del primer DNSKEY RRset que la contuvo, lo que sea mayor (sección 2.4.1). El propio documento dice que la espera mitiga pero no resuelve el problema de una clave comprometida. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc5011"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "una clave nueva solo se acepta como ancla si la firma una clave ya confiable y si se vio durante al menos 30 días",
+      "riesgo_laxo": "Un atacante con una clave comprometida agrega una clave propia y se hace aceptar como ancla.",
+      "riesgo_estricto": "Una espera larga demora la adopción de una rotación legítima; con la actualización automática activa no hay costo operativo."
+    },
+    {
+      "nombre": "Fuente de hora autenticada",
+      "valor": "primaria y respaldo, autenticadas",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "RFC 4035",
+          "clausula": "la hora actual del validador DEBE ser menor o igual que la de expiración de la RRSIG y mayor o igual que la de inicio (sección 5.3.1). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "la validación DNSSEC y la del certificado del DNS cifrado necesitan saber la hora actual; los servidores deberían tener un conjunto primario y otro de respaldo de fuentes de hora y un medio seguro de contactarlas, por ejemplo NTS (sección 4.3.1). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-45(1): comparar el reloj con una fuente de hora autoritativa y sincronizarlo cuando la diferencia supere un umbral definido. Cobertura parcial: no dice cómo autenticar la fuente. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-45(2): identificar una fuente de hora secundaria en otra región y sincronizar con ella si la primaria no está disponible. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V11",
+      "recomendado": "el resolver acepta la hora solo de una fuente autenticada y pasa a la de respaldo, también autenticada, si falla la primaria",
+      "riesgo_laxo": "Una hora falsa hace aceptar firmas vencidas o rechazar firmas vigentes.",
+      "riesgo_estricto": "Sin una fuente de respaldo, una caída de la primaria deja el reloj a la deriva y la validación empieza a fallar."
+    },
+    {
+      "nombre": "TTL de la caché de fallos",
+      "valor": "30 s (laboratorio)",
+      "componente": "Caché validada",
+      "fundamento": [
+        {
+          "marco": "RFC 4035",
+          "clausula": "un resolver puede guardar datos con firma inválida en una caché de fallos (BAD cache), con restricciones: DEBE asignar un TTL, que DEBERÍA ser pequeño para mitigar el efecto de guardar el resultado de un ataque; DEBERÍA contar los fallos y responder desde la caché de fallos solo cuando superan un umbral; y DEBE NO devolver RRsets de la caché de fallos salvo que no deba validarlos (sección 4.7). Cobertura parcial: el umbral de fallos no se modela y los 30 s son del laboratorio. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "lo inválido nunca entra en la caché de respuestas; el fallo se recuerda como máximo 30 s (valor de laboratorio) para no amplificar el tráfico",
+      "riesgo_laxo": "Un fallo transitorio o provocado queda recordado y una zona legítima, ya corregida, sigue sin resolver.",
+      "riesgo_estricto": "Sin recordar el fallo, cada consulta repetida vuelve a pedir y validar contra el autoritativo y amplifica el tráfico."
+    },
+    {
+      "nombre": "Volumen de consultas por cliente",
+      "valor": "50 por minuto (laboratorio)",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "los controles contra la exfiltración por DNS deberían considerar patrones como un volumen de consultas mayor al normal desde un host, un patrón de consultas inusual o cambiante, nombres raros medidos por entropía y nombres de dominios maliciosos conocidos (sección 4.2.4). Cobertura parcial: no fija ningún número. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: monitorear el sistema para detectar ataques e indicios de ataques. Cobertura parcial: no habla de DNS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el resolver emite una alerta cuando un cliente supera 50 consultas por minuto (valor de laboratorio); el umbral real sale de la línea base de cada cliente",
+      "riesgo_laxo": "La exfiltración o el malware que consulta a ritmo alto pasa sin alerta.",
+      "riesgo_estricto": "Un umbral bajo alerta a clientes legítimos con ráfagas normales y el ruido se ignora."
+    },
+    {
+      "nombre": "Longitud de etiqueta para alerta",
+      "valor": "40 caracteres (laboratorio)",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "entre los patrones de la exfiltración por DNS figuran las consultas a nombres que parecen raros, que se detectan midiendo la entropía de los nombres consultados (sección 4.2.4). Cobertura parcial: el documento habla de entropía, no de longitud; medir la longitud de una etiqueta es una aproximación del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el resolver emite una alerta cuando una etiqueta del nombre supera los 40 caracteres (valor de laboratorio); no bloquea la consulta",
+      "riesgo_laxo": "Datos codificados en etiquetas largas salen sin alerta.",
+      "riesgo_estricto": "Un umbral bajo alerta sobre nombres legítimos largos (por ejemplo, de servicios de nube) y el ruido se ignora."
+    },
+    {
+      "nombre": "Retención del registro de consultas",
+      "valor": "30 días (laboratorio)",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: retener los registros de auditoría durante un periodo definido por la organización para apoyar investigaciones posteriores a un incidente y cumplir requisitos regulatorios y de la organización. Cobertura parcial: no fija el periodo. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "el registro DNS debería capturar tráfico actual e histórico para análisis forense y respuesta a incidentes (sección 2.1.3). Cobertura parcial: no fija el periodo. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "las consultas se conservan 30 días (valor de laboratorio) y luego se borran; el periodo real lo fija el dueño según el riesgo y la norma aplicable",
+      "riesgo_laxo": "El registro sirve de fuente de seguimiento de personas durante mucho tiempo, o de blanco de robo.",
+      "riesgo_estricto": "Una retención corta no alcanza para reconstruir una exfiltración lenta descubierta tarde."
+    },
+    {
+      "nombre": "Resolvers redundantes",
+      "valor": "al menos 2",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-22: asegurar que los sistemas que prestan en conjunto el servicio de resolución de nombres de la organización toleren fallas e implementen separación de roles interna y externa. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "los stub resolvers suelen configurarse para enviar consultas a dos o más servidores recursivos y así dar cierta tolerancia a fallas (sección 5, descripción, no requisito); los servidores DNS, como servicio crítico, deberían ser lo más resilientes y disponibles posible (sección 2.3.2). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V16",
+      "recomendado": "el cliente tiene al menos dos resolvers autorizados; si cae uno responde el otro y nunca se abre un resolver externo",
+      "riesgo_laxo": "Un solo resolver caído deja sin resolución a todos, y la presión empuja a abrir resolvers externos.",
+      "riesgo_estricto": "Cada resolver adicional es más superficie que mantener y vigilar."
+    },
+    {
+      "nombre": "Recursión solo para clientes internos",
+      "valor": "solo clientes internos",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-81 Rev.3",
+          "clausula": "no conviene permitir consultas desde internet al servidor recursivo; los servidores recursivos deberían aceptar consultas solo de hosts internos y hacer la recursión para ellos (sección 4.3); y no es buena práctica que un servidor accesible desde internet haga a la vez de autoritativo y recursivo (sección 4). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/81/r3/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-22: asegurar la tolerancia a fallas y la separación de roles interna y externa de los sistemas que prestan el servicio de resolución. Cobertura parcial: no menciona la recursión abierta. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "el resolver rechaza (REFUSED) las consultas recursivas de orígenes que no son clientes internos",
+      "riesgo_laxo": "Un resolver abierto se usa para ataques de amplificación contra terceros y para sondear el caché.",
+      "riesgo_estricto": "Los clientes remotos legítimos deben llegar por la VPN o el acceso remoto, no directo."
+    },
+    {
+      "nombre": "Respuesta mínima al cliente",
+      "valor": "solo código de resultado",
+      "componente": "Resolver recursivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para la corrección sin revelar información explotable. Cobertura parcial: no habla de DNS. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "RFC 4035",
+          "clausula": "el servidor DEBE devolver RCODE 2 al cliente cuando la validación falla (sección 5.5). Cobertura parcial: define el código, no si se explica el motivo; el RFC de errores extendidos no se leyó. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc4035"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "el cliente recibe el código de resultado y el correlation_id; el motivo de la falla (firma vencida, ancla, hora) queda solo en el registro",
+      "riesgo_laxo": "Quien consulta aprende cómo falla la validación y ajusta el ataque o aprovecha la configuración.",
+      "riesgo_estricto": "El cliente y el soporte tienen menos pistas para diagnosticar; se compensa con el correlation_id y el registro."
+    },
+    {
+      "nombre": "Campos del evento de resolución",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento definidos y con el contenido de AU-3. Cobertura parcial: los campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V19",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlation_id, referencia del cliente, decisión, motivo, versión de política y estado DNSSEC",
+      "riesgo_laxo": "No se puede demostrar qué se resolvió, para quién ni con qué validación.",
+      "riesgo_estricto": "Más volumen y más datos de personas en el registro; se mitiga con referencias opacas y retención definida."
     }
   ]
 }
