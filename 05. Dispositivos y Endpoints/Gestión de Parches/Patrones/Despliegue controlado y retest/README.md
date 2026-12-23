@@ -49,7 +49,7 @@ flowchart LR
   BOL[/"📰 Boletín de vulnerabilidad"/]
  end
  subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
-  B["🛡 Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+  B["🛡 Orquestador de parcheo<br/>firma, orden de cambio, autorización"]
  end
  BOL -->|"F05 · boletín y parche"| A
  A -->|"F01 · actualización y orden de cambio"| B
@@ -77,7 +77,7 @@ Primero un grupo canario; si no hay fallos se continúa en la ventana aprobada.
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
-  B["🛡 Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+  B["🛡 Orquestador de parcheo<br/>firma, orden de cambio, autorización"]
   VEN["🕐 Ventana y aprobación"]
  end
  subgraph HOS["Hosts<br/>&nbsp;"]
@@ -110,7 +110,7 @@ Un retest comprueba que la vulnerabilidad ya no existe; solo entonces se cierra.
 %%{init: {"theme": "base", "themeVariables": {"primaryColor": "#ffffff", "primaryTextColor": "#1f2937", "primaryBorderColor": "#007EA7", "lineColor": "#64748b", "edgeLabelBackground": "#ffffff", "clusterBkg": "#f8fafc", "clusterBorder": "#94a3b8", "titleColor": "#1f2937", "fontSize": "14px"}, "flowchart": {"nodeSpacing": 34, "rankSpacing": 70, "padding": 16, "curve": "basis"}}}%%
 flowchart LR
  subgraph ORQ["Orquestador de parcheo<br/>&nbsp;"]
-  B["🛡 Orquestador de parcheo<br/>origen, aplicabilidad, autorización"]
+  B["🛡 Orquestador de parcheo<br/>firma, orden de cambio, autorización"]
  end
  subgraph HOS["Hosts<br/>&nbsp;"]
   C[("⚙ Grupo de hosts<br/>versión efectiva verificada")]
@@ -152,7 +152,7 @@ sequenceDiagram
  autonumber
  participant n_A as 👤 Inventario y boletines<br/>fuente de parches
  participant n_BOL as 📰 Boletín de vulnerabilidad
- participant n_B as 🛡 Orquestador de parcheo<br/>origen, aplicabilidad, autorización
+ participant n_B as 🛡 Orquestador de parcheo<br/>firma, orden de cambio, autorización
  participant n_VEN as 🕐 Ventana y aprobación
  participant n_CAN as 🐤 Grupo canario<br/>primera oleada
  participant n_C as ⚙ Grupo de hosts<br/>versión efectiva verificada
