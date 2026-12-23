@@ -13,6 +13,7 @@ Estado: propuesta contextual, no aplicada. Valores marcados lab o example son hi
 | `purpose_required` | True | Analista autorizado, o componente específico responsable según arquitectura. |
 | `notice` | required | Analista autorizado, o componente específico responsable según arquitectura. |
 | `human_review` | required | Analista autorizado, o componente específico responsable según arquitectura. |
+| `min_evidence` | 2 | Analista autorizado, o componente específico responsable según arquitectura. |
 | `reviewer_independent` | True | Analista autorizado, o componente específico responsable según arquitectura. |
 | `allowed_actions` | none, conversation, training | Analista autorizado, o componente específico responsable según arquitectura. |
 | `appeal` | available | Analista autorizado, o componente específico responsable según arquitectura. |
@@ -38,6 +39,7 @@ Estado: propuesta contextual, no aplicada. Valores marcados lab o example son hi
   "purpose_required": true,
   "notice": "required",
   "human_review": "required",
+  "min_evidence": 2,
   "reviewer_independent": true,
   "allowed_actions": [
     "none",
