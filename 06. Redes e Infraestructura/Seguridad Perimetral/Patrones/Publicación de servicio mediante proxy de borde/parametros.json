@@ -16,6 +16,54 @@
         {
           "nombre": "Red de administración separada",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Encabezados de identidad del cliente eliminados",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Rutas publicadas explícitas",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Host permitido",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Autenticación del proxy ante el backend",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Longitud de mensaje ambigua",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Tamaño máximo de la línea de petición",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Modo del WAF",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Salida del balanceo por salud",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Dirección del cliente fijada por el proxy",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Encabezados que revelan el backend",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Reenvío cifrado al backend",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Respuesta de error mínima",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -46,6 +94,10 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento del borde",
+          "enlace": "Validacion.md#v17"
         }
       ]
     }
@@ -58,13 +110,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: monitorear y controlar las comunicaciones en las interfaces externas administradas del sistema, implementar subredes para los componentes de acceso público separadas de las redes internas y conectarse a redes externas solo mediante interfaces administradas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-7: Least Functionality",
+          "clausula": "CM-7: configurar el sistema para ofrecer solo las capacidades definidas y prohibir o restringir las funciones, puertos, protocolos y servicios que defina la organización. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "los firewalls deberían bloquear todo el tráfico entrante y saliente que la política no haya permitido expresamente (denegar por defecto), y la denegación por defecto es más segura que permitir todo lo que no está prohibido (sección 4); la política de denegar por defecto debería aplicarse al tráfico TCP y UDP entrante (sección 4.1.3). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -81,8 +138,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: implementar subredes para los componentes de acceso público separadas de las redes internas y conectarse a redes externas solo mediante interfaces administradas. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "un proxy de aplicación hace de intermediario entre dos hosts y nunca permite una conexión directa entre ellos; cada conexión exitosa crea dos conexiones separadas, una entre el cliente y el proxy y otra entre el proxy y el destino real (sección 2.1.4); un firewall o proxy de aplicación entrante delante de un servidor puede protegerlo mejor de lo que él mismo se protege (sección 4.2). Cobertura parcial: no dice que el destino rechace lo que no venga del proxy. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -99,8 +161,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-17: Remote Access",
+          "clausula": "AC-17: establecer y documentar restricciones de uso, requisitos de configuración y de conexión y guía de implementación para cada tipo de acceso remoto permitido, y autorizarlo antes de permitir las conexiones. Cobertura parcial: no exige una red separada. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(15): encaminar los accesos privilegiados por red a través de una interfaz dedicada y administrada, para el control de acceso y la auditoría. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "la mayoría de los firewalls permiten restringir quién puede cambiar el conjunto de reglas, y algunos incluso las direcciones desde las que se pueden hacer esos cambios; esas restricciones deberían usarse cuando sea posible (sección 5.5). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -117,7 +189,7 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. Cobertura parcial: dice qué debe contener un registro, no qué excluir. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -127,6 +199,289 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Encabezados de identidad del cliente eliminados",
+      "valor": "se eliminan en el borde",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 7239",
+          "clausula": "el encabezado Forwarded no es confiable, porque cada nodo del camino, incluido el cliente que hace la petición, puede modificarlo por error o con mala intención (sección 8.1). Cobertura parcial: trata de Forwarded; los encabezados de identidad propios de cada organización no se leyeron en ninguna fuente. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7239"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: verificar la validez de las entradas de información que defina la organización. Cobertura parcial: es general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el proxy elimina de la petición cualquier encabezado con el que el backend pueda tomar una identidad (por ejemplo, el usuario) antes de reenviarla; solo el proxy los fija, después de autenticar",
+      "riesgo_laxo": "El cliente se hace pasar por otro usuario ante el backend con un encabezado falso.",
+      "riesgo_estricto": "Si una aplicación ya depende de un encabezado de entrada, hay que migrarla."
+    },
+    {
+      "nombre": "Rutas publicadas explícitas",
+      "valor": "lista explícita",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar por defecto el tráfico de red y permitirlo por excepción. Cobertura parcial: habla de tráfico de red, no de rutas de aplicación. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "denegar por defecto es más seguro que permitir todo lo que no está prohibido (sección 4), y las políticas basadas en aplicaciones se tratan aparte (sección 4.2). Cobertura parcial: extender la regla a rutas de una aplicación es criterio del patrón. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "el proxy reenvía solo las rutas de una lista; las demás (administración, salud, métricas) responden 404 desde fuera",
+      "riesgo_laxo": "Se publican por accidente rutas internas, de administración o de diagnóstico.",
+      "riesgo_estricto": "Cada ruta nueva exige una revisión antes de publicarse."
+    },
+    {
+      "nombre": "Host permitido",
+      "valor": "lista explícita",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 9110",
+          "clausula": "el host y el puerto actúan como mecanismo de enrutamiento de la aplicación, por lo que son un blanco frecuente de quien quiere envenenar una caché compartida o redirigir una petición a un servidor no previsto; un proxy de intercepción es vulnerable si se apoya en el host sin verificar que la conexión apunta a una dirección válida para ese host (sección 7.2). Un proxy NO DEBE generar un 421 (sección 15.5.20). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "marco": "RFC 9112",
+          "clausula": "el servidor DEBE responder 400 a toda petición HTTP/1.1 sin encabezado Host, con más de una línea Host o con un Host de valor inválido (sección 3.2). Cobertura parcial: no dice qué hacer con un Host válido que no es el del servicio; el 404 es criterio del patrón. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9112"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el proxy atiende solo los nombres de host publicados; una petición sin Host, con Host duplicado o con otro nombre no llega al backend",
+      "riesgo_laxo": "Una petición con otro Host se enruta a un servicio no previsto o envenena una caché.",
+      "riesgo_estricto": "Cada nombre nuevo, incluidos los de prueba, se registra antes de usarlo."
+    },
+    {
+      "nombre": "Autenticación del proxy ante el backend",
+      "valor": "TLS mutuo",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única los dispositivos que defina la organización antes de establecer una conexión. Cobertura parcial: no fija el mecanismo; el TLS mutuo es criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida. Cobertura parcial: general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "el backend acepta solo conexiones que presentan el certificado del proxy; la dirección de origen sola no basta",
+      "riesgo_laxo": "Quien llega a la red interna se hace pasar por el proxy con su misma dirección.",
+      "riesgo_estricto": "La rotación de certificados entre el proxy y el backend es una tarea operativa más."
+    },
+    {
+      "nombre": "Longitud de mensaje ambigua",
+      "valor": "se rechaza",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 9112",
+          "clausula": "si un mensaje trae Transfer-Encoding y Content-Length, el primero prevalece sobre el segundo; un mensaje así puede indicar un intento de contrabando de peticiones (request smuggling) o de división de respuestas y debería tratarse como error; un intermediario que decida reenviarlo DEBE antes quitar el Content-Length (sección 6.3); un servidor PUEDE rechazar una petición con ambos (sección 6.1); el contrabando de peticiones explota las diferencias de interpretación entre receptores para esconder otras peticiones (sección 11.2). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9112"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: verificar la validez de las entradas de información que defina la organización. Cobertura parcial: es general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "una petición con Transfer-Encoding y Content-Length a la vez se rechaza con 400 en el proxy y no llega al backend",
+      "riesgo_laxo": "Una petición escondida dentro de otra salta las reglas del borde.",
+      "riesgo_estricto": "Algunos clientes antiguos envían los dos encabezados y fallan; se corrigen en el cliente."
+    },
+    {
+      "nombre": "Tamaño máximo de la línea de petición",
+      "valor": "8192 bytes (laboratorio)",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 9112",
+          "clausula": "un servidor que recibe un request-target más largo que cualquier URI que quiera interpretar DEBE responder 414 (URI Too Long); se RECOMIENDA que todo emisor y receptor HTTP admita, como mínimo, líneas de petición de 8000 octetos (sección 3). Cobertura parcial: no fija un máximo. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9112"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el proxy rechaza con 414 una línea de petición mayor que 8192 bytes (valor de laboratorio, no menor que los 8000 que el RFC recomienda admitir)",
+      "riesgo_laxo": "Líneas enormes agotan memoria del proxy o del backend y esconden ataques.",
+      "riesgo_estricto": "Un máximo menor que 8000 rompe clientes y enlaces legítimos largos."
+    },
+    {
+      "nombre": "Modo del WAF",
+      "valor": "bloqueo",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "los firewalls de aplicaciones web se ponen delante de los servidores web para detectar muchos ataques por HTTP; son una tecnología relativamente nueva y los tipos de amenazas que mitigan siguen cambiando con frecuencia (sección 2.1.9); un firewall o proxy de aplicación entrante delante de un servidor sin suficientes defensas propias puede ser un escudo, pero si no es mucho más robusto que el servidor y fácil de actualizar suele ser mejor quedarse solo con el servidor (sección 4.2). Cobertura parcial: no dice si usar bloqueo o solo detección. (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "las reglas del WAF bloquean lo que coincide con una firma conocida; el modo de solo detección es transitorio y con fecha",
+      "riesgo_laxo": "Los ataques conocidos pasan al backend y solo quedan en el registro.",
+      "riesgo_estricto": "Un bloqueo con falsos positivos corta tráfico legítimo; se afinan las reglas antes de activar el bloqueo."
+    },
+    {
+      "nombre": "Salida del balanceo por salud",
+      "valor": "3 fallos consecutivos (laboratorio)",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "el proxy saca del balanceo a un backend tras 3 fallos consecutivos de salud (valor de laboratorio) y lo reincorpora cuando vuelve a estar sano",
+      "riesgo_laxo": "Un backend caído sigue recibiendo tráfico y los usuarios ven errores.",
+      "riesgo_estricto": "Un umbral de 1 saca del balanceo por un fallo aislado y causa oscilaciones; sin respaldo, sacar el último backend deja el servicio fuera."
+    },
+    {
+      "nombre": "Dirección del cliente fijada por el proxy",
+      "valor": "la que observa el proxy",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 7239",
+          "clausula": "el encabezado Forwarded no es confiable porque cualquier nodo del camino, incluido el cliente, puede modificarlo (sección 8.1). Cobertura parcial: trata de Forwarded; el encabezado X-Forwarded-For, de uso común, no está estandarizado y no se leyó en ninguna fuente. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7239"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el proxy fija la dirección del cliente con la que observa en la conexión y descarta la que el cliente declare en un encabezado de reenvío",
+      "riesgo_laxo": "El cliente falsifica su dirección y el registro, las listas de control y las decisiones por origen se apoyan en un dato falso.",
+      "riesgo_estricto": "Detrás de otro proxy de confianza (una CDN) la dirección observada es la de ese proxy; hay que declararlo como saltos de confianza."
+    },
+    {
+      "nombre": "Encabezados que revelan el backend",
+      "valor": "se reemplazan o se eliminan",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "RFC 9110",
+          "clausula": "una intermediaria usada como portal a través de un firewall DEBERÍA NO reenviar los nombres ni los puertos de los hosts dentro de la región del firewall salvo que se habilite expresamente, y en ese caso DEBERÍA reemplazar el received-by de cada host detrás del firewall por un seudónimo apropiado (sección 7.6.3); Server, Via y User-Agent suelen revelar el software del emisor, y los proxies que sirven de portal deberían tener cuidado con los encabezados que identifican hosts detrás del firewall (sección 17.12); un servidor de origen DEBERÍA NO generar un Server con detalle innecesariamente fino (sección 10.2.4). (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc9110"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "como los hosts externos solo se comunican con el agente proxy, las direcciones IP internas no son visibles desde afuera (sección 2.1.4). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-15: validar la salida de los programas y aplicaciones que defina la organización para asegurar que sea coherente con el contenido esperado. Cobertura parcial: es general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "la respuesta al cliente no trae la versión del software del backend ni nombres internos; el Via lleva un seudónimo del proxy",
+      "riesgo_laxo": "Un atacante aprende el software y los nombres internos y busca fallas conocidas.",
+      "riesgo_estricto": "Menos información para diagnosticar desde el cliente; se compensa con el correlation_id."
+    },
+    {
+      "nombre": "Reenvío cifrado al backend",
+      "valor": "TLS obligatorio",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-8: proteger la confidencialidad o la integridad de la información transmitida. Cobertura parcial: general. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "algunos proxies de aplicación pueden descifrar los paquetes (por ejemplo, cargas protegidas con SSL), examinarlos y volver a cifrarlos antes de enviarlos al host destino (sección 2.1.4). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        },
+        {
+          "marco": "RFC 7239",
+          "clausula": "si no se protege la comunicación entre los proxies y el destino, un atacante con acceso a la red puede modificar los datos (sección 8.1). Cobertura parcial: lo dice del encabezado Forwarded. (contrastada con el texto del RFC, leído el 2026-12-23 en www.rfc-editor.org; fuente no registrada: sources.json solo registra otros RFC)",
+          "enlace": "https://www.rfc-editor.org/rfc/rfc7239"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "el proxy descifra en el borde y vuelve a cifrar hacia el backend; no reenvía en texto claro por la red interna",
+      "riesgo_laxo": "Quien llega a la red interna lee o modifica el tráfico entre el proxy y el backend.",
+      "riesgo_estricto": "Más costo de CPU y certificados que gestionar en el backend."
+    },
+    {
+      "nombre": "Respuesta de error mínima",
+      "valor": "genérica",
+      "componente": "Proxy inverso y firewall",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para la corrección sin revelar información explotable. Cobertura parcial: no habla de proxies. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el rechazo trae el código HTTP, el correlation_id y la decisión; no dice qué regla del WAF saltó ni qué ruta interna existe",
+      "riesgo_laxo": "Quien insiste aprende las reglas y las rutas internas y ajusta el ataque.",
+      "riesgo_estricto": "Menos pistas para el cliente y el soporte; se compensa con el correlation_id."
+    },
+    {
+      "nombre": "Campos del evento del borde",
+      "valor": "siete campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: asegurar que los registros contienen qué ocurrió, cuándo, dónde, el origen, el resultado y la identidad asociada. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: proveer la capacidad de generar registros para los tipos de evento definidos y con el contenido de AU-3. Cobertura parcial: los campos concretos son criterio del patrón. (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-41 Rev.1",
+          "clausula": "debería llevarse un registro de todas las decisiones de política y los cambios del conjunto de reglas, asociado al firewall (sección 5.5); registrar solo la dirección de origen no basta si la política dejó entrar al usuario por una regla específica: también conviene registrar su identidad (sección 4.3). (contrastada con el texto del PDF de la publicación, leído el 2026-12-23 en nvlpubs.nist.gov; fuente no registrada: sources.json no registra ese host; de la página de csrc.nist.gov solo se leyó el resumen)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/41/r1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlation_id, referencia del origen, decisión, motivo, versión de política y ruta",
+      "riesgo_laxo": "No se puede demostrar qué se decidió, para quién ni sobre qué ruta, ni quién cambió una regla.",
+      "riesgo_estricto": "Más volumen y más datos de personas en el registro; se mitiga con referencias opacas y retención definida."
     }
   ]
 }

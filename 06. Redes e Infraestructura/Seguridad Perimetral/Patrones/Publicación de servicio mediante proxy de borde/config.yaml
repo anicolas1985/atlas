@@ -7,6 +7,19 @@ perimeter:
   - 443
   backend_inbound: proxy-only
   admin_network: separate
+  published_routes: explicit
+  allowed_hosts: explicit
+  strip_identity_headers: true
+  client_address_source: proxy-observed
+  upstream_auth: mutual-tls
+  upstream_transport: tls-required
+  reject_ambiguous_length: true
+  max_request_line_bytes: 8192
+  waf_mode: block
+  health_failures_to_eject: 3
+  response_headers: sanitized
+response:
+  detail: generic
 audit:
   fields:
   - timestamp
@@ -15,6 +28,7 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - route_ref
   exclude:
   - credentials
   - tokens

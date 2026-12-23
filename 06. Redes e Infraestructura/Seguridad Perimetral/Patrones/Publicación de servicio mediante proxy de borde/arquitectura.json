@@ -59,6 +59,17 @@
           "forma": "datos"
         }
       ]
+    },
+    {
+      "id": "ADM",
+      "nombre": "Administración",
+      "tipo": "gobierno",
+      "nodos": [
+        {
+          "id": "ADMN",
+          "nombre": "👤 Administrador<br/>red de administración"
+        }
+      ]
     }
   ],
   "flujos": [
@@ -69,27 +80,72 @@
       "etiqueta": "solicitud pública",
       "vista": "ent",
       "interfaz": "HTTPS público",
-      "campos": "host, method, path, source_ref",
+      "campos": "host, method, path, headers, source_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El borde valida host, ruta, TLS y reglas de exposición, y elimina encabezados de identidad del cliente.",
+      "validacion": "El borde valida host, ruta, longitud y reglas de exposición, elimina encabezados de identidad del cliente y fija la dirección de origen.",
       "stride": [
         {
-          "categoria": "S",
-          "amenaza": "El cliente envía encabezados de identidad falsos",
-          "mitigacion": "Eliminar encabezados de identidad en el borde",
+          "categoria": "E",
+          "amenaza": "Se expone un puerto o un servicio innecesario que un escáner encuentra y explota",
+          "mitigacion": "Solo el puerto de HTTPS está abierto",
           "parametros": [
             "Puertos públicos mínimos"
           ],
           "caso": "V01"
         },
         {
+          "categoria": "S",
+          "amenaza": "El cliente envía encabezados de identidad falsos",
+          "mitigacion": "El proxy elimina los encabezados de identidad del cliente",
+          "parametros": [
+            "Encabezados de identidad del cliente eliminados"
+          ],
+          "caso": "V05"
+        },
+        {
           "categoria": "E",
           "amenaza": "Se publican rutas internas o de administración",
-          "mitigacion": "Lista explícita de rutas publicadas",
+          "mitigacion": "El proxy reenvía solo las rutas de una lista",
           "parametros": [
-            "Red de administración separada"
+            "Rutas publicadas explícitas"
           ],
-          "caso": "V03"
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una petición con otro Host se enruta a un servicio no previsto",
+          "mitigacion": "Solo se atienden los nombres de host publicados",
+          "parametros": [
+            "Host permitido"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una petición escondida dentro de otra salta las reglas del borde (contrabando de peticiones)",
+          "mitigacion": "Se rechaza la petición con longitud ambigua",
+          "parametros": [
+            "Longitud de mensaje ambigua"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Una línea de petición enorme agota la memoria del proxy o del backend",
+          "mitigacion": "Tope de la línea de petición con 414",
+          "parametros": [
+            "Tamaño máximo de la línea de petición"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "El cliente falsifica su dirección de origen en un encabezado de reenvío",
+          "mitigacion": "El proxy fija la dirección que observa en la conexión",
+          "parametros": [
+            "Dirección del cliente fijada por el proxy"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -104,7 +160,8 @@
       "campos": "petición",
       "clasificacion": "🔒 interno",
       "validacion": "Se descifra solo en el borde",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Ocurre dentro del proxy, entre su terminación TLS y su motor de reglas, sin cruzar un límite de confianza ni tocar identidad, secretos o administración. El riesgo residual es que quien comprometa el host del proxy ve el tráfico descifrado y las claves, lo que está fuera del alcance de este patrón (endurecimiento del host)."
     },
     {
       "id": "F06",
@@ -115,8 +172,19 @@
       "interfaz": "Inspección",
       "campos": "petición, reglas",
       "clasificacion": "🔒 interno",
-      "validacion": "Se bloquea lo que viola la política",
-      "confidencial": false
+      "validacion": "Se bloquea lo que coincide con una firma de las reglas del WAF.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un cliente explota una falla conocida de la aplicación con una petición con firma conocida",
+          "mitigacion": "Las reglas del WAF bloquean lo que coincide con una firma",
+          "parametros": [
+            "Modo del WAF"
+          ],
+          "caso": "V11"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -124,10 +192,10 @@
       "a": "C",
       "etiqueta": "solicitud al backend",
       "vista": "ser",
-      "interfaz": "HTTPS restringido hacia el backend",
+      "interfaz": "HTTPS con TLS mutuo hacia el backend",
       "campos": "route, request_id, upstream",
       "clasificacion": "🔒 confidencial",
-      "validacion": "El backend valida la identidad del proxy y el acceso del usuario si aplica.",
+      "validacion": "El backend acepta solo al proxy, que se identifica con su certificado, y el tráfico va cifrado.",
       "stride": [
         {
           "categoria": "E",
@@ -141,14 +209,46 @@
         {
           "categoria": "S",
           "amenaza": "Un tercero se hace pasar por el proxy",
-          "mitigacion": "Identidad del proxy verificada por el backend",
+          "mitigacion": "El backend exige el certificado del proxy",
           "parametros": [
-            "Backend accesible solo desde el proxy"
+            "Autenticación del proxy ante el backend"
           ],
-          "caso": "V02"
+          "caso": "V08"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "Quien llega a la red interna lee o modifica el tráfico entre el proxy y el backend",
+          "mitigacion": "TLS obligatorio hacia el backend",
+          "parametros": [
+            "Reenvío cifrado al backend"
+          ],
+          "caso": "V15"
         }
       ],
       "confidencial": true
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "B",
+      "etiqueta": "respuesta del backend",
+      "vista": "ser",
+      "interfaz": "HTTPS con TLS mutuo desde el backend",
+      "campos": "status, server, via, body",
+      "clasificacion": "🔒 interno",
+      "validacion": "El proxy reemplaza o elimina los encabezados que identifican al backend antes de responder al cliente.",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La respuesta del backend revela su software o sus nombres internos",
+          "mitigacion": "El proxy reemplaza o elimina Server y los nombres del Via",
+          "parametros": [
+            "Encabezados que revelan el backend"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": false
     },
     {
       "id": "F07",
@@ -159,7 +259,51 @@
       "interfaz": "Chequeo de salud",
       "campos": "estado",
       "clasificacion": "🔒 interno",
-      "validacion": "El borde saca del balanceo un servicio no sano",
+      "validacion": "El borde saca del balanceo a un backend que falla la verificación de salud varias veces seguidas.",
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "D",
+          "amenaza": "Un backend enfermo sigue recibiendo tráfico y falla para todos",
+          "mitigacion": "Salida del balanceo tras fallos consecutivos de salud",
+          "parametros": [
+            "Salida del balanceo por salud"
+          ],
+          "caso": "V12"
+        }
+      ]
+    },
+    {
+      "id": "F08",
+      "de": "ADMN",
+      "a": "B",
+      "etiqueta": "administración del proxy",
+      "vista": "adm",
+      "tipo": "identidad",
+      "interfaz": "Consola de administración por la red de administración",
+      "campos": "identidad del administrador, cambio de regla",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo se acepta desde la red de administración, no desde la interfaz pública; el cambio queda registrado.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un atacante alcanza la consola de administración por el camino público",
+          "mitigacion": "La administración solo es alcanzable por una red separada",
+          "parametros": [
+            "Red de administración separada"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Un cambio de regla del proxy no deja rastro de quién lo hizo",
+          "mitigacion": "Evento por decisión con la referencia del origen",
+          "parametros": [
+            "Campos del evento del borde"
+          ],
+          "caso": "V17"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -169,18 +313,18 @@
       "etiqueta": "resultado",
       "vista": "ent",
       "interfaz": "Respuesta por canal autenticado",
-      "campos": "correlation_id, decisión, reason_code",
+      "campos": "status, correlation_id, decisión",
       "clasificacion": "🔒 interno",
-      "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
+      "validacion": "El cliente recibe solo el código HTTP, el correlation_id y la decisión; el motivo queda en el registro.",
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
-          "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
+          "amenaza": "La respuesta de error revela qué regla saltó o qué ruta interna existe",
+          "mitigacion": "Respuesta de error genérica; el detalle solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta de error mínima"
           ],
-          "caso": "V04"
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -193,18 +337,18 @@
       "vista": "ser",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, subject_ref, decisión, reason_code, versión de política, route_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión con siete campos",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento del borde"
           ],
-          "caso": "V04"
+          "caso": "V17"
         },
         {
           "categoria": "I",
@@ -234,6 +378,11 @@
       "id": "ser",
       "titulo": "3. El servicio responde solo al proxy",
       "texto": "El servicio acepta tráfico únicamente del proxy y reporta su estado."
+    },
+    {
+      "id": "adm",
+      "titulo": "4. La administración usa otra red",
+      "texto": "La consola del proxy no es alcanzable por la interfaz pública; el cambio de una regla deja rastro."
     }
   ]
 }
