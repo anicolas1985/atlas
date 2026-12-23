@@ -54,7 +54,7 @@ flowchart LR
   IDP["🔑 Identidad de planificación<br/>solo lectura"]
  end
  A -->|"F01 · plan y solicitud de cambio"| B
- B -->|"F05 · guardar plan versionado"| PLA
+ B -->|"F05 · guardar plan versionado 🔒"| PLA
  IDP -.->|"F12 · credencial de planificación 🔒"| B
  B -->|"F03 · resultado"| A
  style IAC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
@@ -71,7 +71,7 @@ flowchart LR
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Repositorio IaC → Runner de plan y gate | Pull request y plan JSON | commit, plan_digest, resource, public_access | 🔒 interno | El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el job de plan corre con una identidad de solo lectura y el estado está protegido. |
-| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 interno | Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest. |
+| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 confidencial | Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest. |
 | F12 | Identidad de planificación → Runner de plan y gate | Credencial de solo lectura | rol de planificación | 🔒 confidencial | La credencial de planificación solo permite leer. |
 | F03 | Runner de plan y gate → Repositorio IaC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
 
@@ -90,7 +90,7 @@ flowchart LR
   POL{{"⚖️ Política sobre el plan"}}
   PLA[/"📄 Plan versionado"/]
  end
- B -->|"F06 · evaluar el plan"| POL
+ B -->|"F06 · evaluar el plan 🔒"| POL
  PLA -->|"F07 · aprobación independiente"| REV
  REV -->|"F10 · decisión de aprobación"| B
  style IAC fill:#fdecec,stroke:#dc2626,stroke-width:1.5px,color:#1f2937
@@ -104,7 +104,7 @@ flowchart LR
 
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
-| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 interno | Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo. |
+| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 confidencial | Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo. |
 | F07 | Plan versionado → Revisión del plan | Solicitud de revisión | plan, cambios | 🔒 interno | El autor no aprueba. |
 | F10 | Revisión del plan → Runner de plan y gate | Aprobación registrada en el sistema de revisión | approval_id, plan_digest, approver_ref, decision | 🔒 interno | La aprobación queda ligada al digest del plan revisado, sirve una vez y vence. |
 
@@ -129,7 +129,7 @@ flowchart LR
  end
  IDE -.->|"F08 · credenciales de aplicación 🔒"| B
  B -->|"F09 · leer y escribir el estado 🔒"| ES
- PLA -->|"F13 · recuperar el plan aprobado"| B
+ PLA -->|"F13 · recuperar el plan aprobado 🔒"| B
  B -->|"F02 · aplicación del plan 🔒"| C
  C -->|"F11 · estado real de los recursos"| B
  B -.->|"F04 · decisión y correlación"| L
@@ -150,7 +150,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | F08 | Identidad de aplicación → Runner de plan y gate | Credencial corta | rol de aplicación | 🔒 confidencial | Distinta a la identidad de planificación; se emite solo con una aprobación válida y vence en minutos. |
 | F09 | Runner de plan y gate → Estado remoto | API del almacenamiento de estado | state_ref, lock_id, serial | 🔒 confidencial | El estado se guarda cifrado y solo se escribe con el bloqueo tomado; el bloqueo solo lo libera su titular o una persona con ticket. |
-| F13 | Plan versionado → Runner de plan y gate | Artefacto de plan | plan, digest | 🔒 interno | El runner recalcula el digest del plan recuperado y lo compara con el aprobado. |
+| F13 | Plan versionado → Runner de plan y gate | Artefacto de plan | plan, digest | 🔒 confidencial | El runner recalcula el digest del plan recuperado y lo compara con el aprobado. |
 | F02 | Runner de plan y gate → Proveedor cloud | API de aplicación con identidad acotada | plan_digest, change_ref, environment | 🔒 confidencial | El runner aplica el plan aprobado, verifica los cambios y el drift posterior. |
 | F11 | Proveedor cloud → Runner de plan y gate | API de lectura del proveedor con identidad de planificación | resource_id, atributos de exposición | 🔒 interno | El runner compara el estado real con lo declarado tras aplicar y de forma periódica. |
 | F04 | Runner de plan y gate → Registro protegido | Canal de auditoría aprobado | correlation_id, timestamp, actor_ref, decisión, versión de política, plan_digest, approval_ref | 🔒 interno | El registro valida identidad, integridad y minimización. |
@@ -180,13 +180,13 @@ sequenceDiagram
  rect rgb(224,242,254)
  Note over n_A,n_IDP: 1. Se genera el plan con identidad de solo lectura
  n_A->>n_B: F01 · plan y solicitud de cambio
- n_B->>n_PLA: F05 · guardar plan versionado
+ n_B->>n_PLA: F05 · guardar plan versionado 🔒
  n_IDP-->>n_B: F12 · credencial de planificación 🔒
  n_B->>n_A: F03 · resultado
  end
  rect rgb(236,253,245)
  Note over n_REV,n_PLA: 2. El plan se evalúa y se revisa
- n_B->>n_POL: F06 · evaluar el plan
+ n_B->>n_POL: F06 · evaluar el plan 🔒
  n_PLA->>n_REV: F07 · aprobación independiente
  n_REV->>n_B: F10 · decisión de aprobación
  end
@@ -194,7 +194,7 @@ sequenceDiagram
  Note over n_B,n_L: 3. Se aplica con otra identidad
  n_IDE-->>n_B: F08 · credenciales de aplicación 🔒
  n_B->>n_ES: F09 · leer y escribir el estado 🔒
- n_PLA->>n_B: F13 · recuperar el plan aprobado
+ n_PLA->>n_B: F13 · recuperar el plan aprobado 🔒
  n_B->>n_C: F02 · aplicación del plan 🔒
  n_C->>n_B: F11 · estado real de los recursos
  n_B-->>n_L: F04 · decisión y correlación
@@ -411,6 +411,8 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F08 | I · Divulgación de información | Una credencial de aplicación de larga vida se filtra y se usa después | Credencial de vigencia corta | Credencial de aplicación de corta duración | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F09 | I · Divulgación de información | El archivo de estado expone secretos | Estado cifrado y con bloqueo | Estado cifrado y bloqueado | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 | F09 | T · Manipulación | Una liberación forzada del bloqueo permite dos escrituras simultáneas del estado | Liberación solo por el titular o con ticket, y con registro | Liberación del bloqueo auditada | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
+| F13 | I · Divulgación de información | El runner de aplicación recupera un plan con valores sensibles en claro y lo lee quien accede al artefacto o al canal de recuperación | Plan cifrado, con acceso restringido al revisor y al runner de aplicación | Plan guardado como artefacto sensible | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
+| F13 | T · Manipulación | El almacén de artefactos devuelve un plan distinto del aprobado | Digest recalculado al recuperar y comparado con el aprobado | Aplicación del mismo plan | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F02 | E · Elevación de privilegios | La identidad de aplicación tiene permisos de administrador | Identidad restringida al alcance del cambio | Identidad de aplicación restringida | [V03](Validacion.md#v03) | escrito en parte, no ejecutado |
 | F02 | T · Manipulación | Se aplica un plan distinto al aprobado | Coincidencia del digest del plan | Aplicación del mismo plan | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F11 | T · Manipulación | Un cambio manual en el proveedor no queda reflejado en el código | Comparar el estado real con lo declarado tras aplicar y cada 24 h, y alertar de las diferencias | Detección de drift tras aplicar | [V14](Validacion.md#v14) | escrito en parte, no ejecutado |
@@ -419,15 +421,13 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Doce flujos llevan análisis STRIDE y uno se declara «sin análisis». F01 cruza de la zona del repositorio, no confiable, al runner; F12 y F08 llevan credenciales (identidad); F05 y F06 llevan el plan, que puede contener valores sensibles; F07 y F10 son el canal administrativo de la aprobación; F09 lleva el estado, con secretos, al almacén; F02 aplica en la nube con una identidad; F11 trae atributos del estado real desde la nube; F03 devuelve el resultado al repositorio y F04 lleva datos al registro.
+**Criterio de [ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) por flujo.** Los trece flujos llevan análisis STRIDE. F01 cruza de la zona del repositorio, no confiable, al runner; F12 y F08 llevan credenciales (identidad); F05, F13 y F06 llevan el plan, que puede contener valores sensibles en claro y por eso se clasifica «confidencial»; F07 y F10 son el canal administrativo de la aprobación; F09 lleva el estado, con secretos, al almacén; F02 aplica en la nube con una identidad; F11 trae atributos del estado real desde la nube; F03 devuelve el resultado al repositorio y F04 lleva datos al registro.
 
 **Filas que comparten parámetro y filas reasignadas.** «Aplicación del mismo plan» (V02) respalda F01 T, F05 T y F02 T: son tres puntos distintos (qué se revisa, el artefacto guardado y la aplicación) de la misma comparación de digest. «Identidad de planificación de solo lectura» (V06) respalda F01 E (el código de la solicitud) y F12 I (la credencial que ese código puede filtrar). La fila «El archivo de estado expone secretos» estaba en F01 con V01; pasó a F09 porque F01 no lleva el estado. «Plan con política de exposición» (V04) no tenía ninguna fila STRIDE: ahora respalda F06 I. En F03 I, el parámetro pasó de «Datos excluidos del registro» a «Salida del plan al repositorio redactada» (V15), y F04 R pasó de ese mismo parámetro a «Campos del evento de decisión» (V16); «Datos excluidos del registro» (V05) conserva F04 I. F10, F12, F13, F09 y F11 son flujos nuevos: la aprobación y las credenciales de plan y de aplicación no tenían un flujo que dijera cómo viajan, el estado y el estado real no estaban modelados y la lectura del plan al aplicar tampoco.
 
 ### Flujos sin análisis STRIDE
 
-| Flujo | Razón | Riesgo residual |
-|---|---|---|
-| F13 · Plan versionado → Runner de plan y gate | Ambos extremos están en la zona del runner y el flujo no lleva credenciales. La confidencialidad y la integridad del artefacto se analizan en F05 (V07 y V02) y la comparación del digest al aplicar se prueba sobre F02 (V02). | Un almacén de artefactos que devuelva otro plan lo detecta la comparación del digest (V02), no este flujo; que el artefacto se pueda leer sin permiso lo cubre F05, no este flujo. |
+Ninguno. Los trece flujos llevan análisis STRIDE. F13 se declaró «sin análisis» en la primera versión; la revisión v1 observó que recupera el plan, que el patrón trata como dato sensible, y pasó a llevar filas I (V07) y T (V02).
 
 ## Detalle de interfaces y datos
 
@@ -437,14 +437,14 @@ Tabla completa de flujos (generada desde `arquitectura.json`):
 | Flujo | De → a | Interfaz | Qué viaja (payload) | Clasificación | Cómo se valida |
 |---|---|---|---|---|---|
 | F01 | Repositorio IaC → Runner de plan y gate | Pull request y plan JSON | commit, plan_digest, resource, public_access | 🔒 interno | El gate evalúa el plan y la política; el revisor comprueba versión y alcance; el job de plan corre con una identidad de solo lectura y el estado está protegido. |
-| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 interno | Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest. |
-| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 interno | Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo. |
+| F05 | Runner de plan y gate → Plan versionado | Artefacto de plan | plan, digest | 🔒 confidencial | Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest. |
+| F06 | Runner de plan y gate → Política sobre el plan | Evaluación de política | plan, reglas | 🔒 confidencial | Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo. |
 | F07 | Plan versionado → Revisión del plan | Solicitud de revisión | plan, cambios | 🔒 interno | El autor no aprueba. |
 | F10 | Revisión del plan → Runner de plan y gate | Aprobación registrada en el sistema de revisión | approval_id, plan_digest, approver_ref, decision | 🔒 interno | La aprobación queda ligada al digest del plan revisado, sirve una vez y vence. |
 | F12 | Identidad de planificación → Runner de plan y gate | Credencial de solo lectura | rol de planificación | 🔒 confidencial | La credencial de planificación solo permite leer. |
 | F08 | Identidad de aplicación → Runner de plan y gate | Credencial corta | rol de aplicación | 🔒 confidencial | Distinta a la identidad de planificación; se emite solo con una aprobación válida y vence en minutos. |
 | F09 | Runner de plan y gate → Estado remoto | API del almacenamiento de estado | state_ref, lock_id, serial | 🔒 confidencial | El estado se guarda cifrado y solo se escribe con el bloqueo tomado; el bloqueo solo lo libera su titular o una persona con ticket. |
-| F13 | Plan versionado → Runner de plan y gate | Artefacto de plan | plan, digest | 🔒 interno | El runner recalcula el digest del plan recuperado y lo compara con el aprobado. |
+| F13 | Plan versionado → Runner de plan y gate | Artefacto de plan | plan, digest | 🔒 confidencial | El runner recalcula el digest del plan recuperado y lo compara con el aprobado. |
 | F02 | Runner de plan y gate → Proveedor cloud | API de aplicación con identidad acotada | plan_digest, change_ref, environment | 🔒 confidencial | El runner aplica el plan aprobado, verifica los cambios y el drift posterior. |
 | F11 | Proveedor cloud → Runner de plan y gate | API de lectura del proveedor con identidad de planificación | resource_id, atributos de exposición | 🔒 interno | El runner compara el estado real con lo declarado tras aplicar y de forma periódica. |
 | F03 | Runner de plan y gate → Repositorio IaC | Respuesta por canal autenticado | correlation_id, decisión, reason_code | 🔒 interno | El origen verifica la correlación y no reintenta una acción no autorizada. |
@@ -472,7 +472,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Plan con política de exposición | `evaluación obligatoria` | Runner de plan y gate | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-6: establecer y documentar parámetros de configuración en el modo más restrictivo compatible con los requisitos operativos, implementarlos, aprobar las desviaciones y vigilar y controlar los cambios de esos parámetros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-4: analizar los cambios del sistema para determinar su impacto en seguridad y privacidad antes de implementarlos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SA-11: exigir al desarrollador, en todas las etapas posteriores al diseño, un plan de evaluación continua de controles, pruebas con evidencia de su ejecución y la corrección de las fallas. Cobertura parcial: habla del desarrollador del sistema, no de evaluar un plan de infraestructura antes de aplicarlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Escaneo: incorporar al pipeline herramientas de análisis, entre ellas el escaneo de vulnerabilidades de IaC. Cobertura parcial: no fija reglas de exposición (contrastada con el texto de la hoja leído el 2026-12-23); [Open Policy Agent · Terraform](https://www.openpolicyagent.org/docs/terraform) · OPA permite escribir políticas que comprueban los cambios que Terraform va a hacer antes de hacerlos, sobre el plan en JSON; la página advierte que ciertos valores (los que se conocen solo al aplicar, los bloques dinámicos y los resultados de funciones) pueden no estar en el plan y que hay que confirmar que la información necesaria esté en el JSON antes de escribir la política. Cobertura parcial: ejemplifica reglas de radio de impacto y de seguridad, no de exposición pública; las reglas de exposición son criterio del patrón (contrastada con el texto de la página leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V04 |
 | Datos excluidos del registro | `credenciales y tokens` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: asegurar que los registros de auditoría establezcan qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de las personas, sujetos u objetos asociados. Dice qué debe contener un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Visibilidad: decidir con cuidado qué contenido se registra y no registrar nunca contraseñas en claro, tokens de autenticación, claves de API ni secretos similares (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V05 |
 | Identidad de planificación de solo lectura | `solo lectura` | Runner de plan y gate | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: aplicar el principio de mínimo privilegio: permitir solo los accesos autorizados que las personas, o los procesos que actúan en su nombre, necesitan para sus tareas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Mínimo privilegio: las identidades del pipeline reciben solo los permisos mínimos para su tarea, con denegación por defecto; las credenciales de un servicio de nube solo pueden hacer las operaciones sobre los recursos que la tarea requiere y no se comparten entre pipelines de sensibilidad distinta. Cobertura parcial: no distingue la identidad de plan de la de aplicación (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V06 |
-| Plan guardado como artefacto sensible | `cifrado y con acceso restringido` | Runner de plan y gate | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-28: proteger la confidencialidad y la integridad de la información en reposo que defina la organización. Cobertura parcial: no habla de archivos de estado de IaC ni de bloqueo; que el estado cuente como información a proteger es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5(7): asegurar que no haya autenticadores estáticos sin cifrar embebidos en aplicaciones ni en otras formas de almacenamiento estático. Cobertura parcial: no menciona planes de IaC; tratar el plan guardado como almacenamiento estático que puede contener secretos es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Secretos fuera de los artefactos: deben quitarse de artefactos como imágenes de contenedor y binarios compilados. Cobertura parcial: no menciona planes de IaC (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V07 |
+| Plan guardado como artefacto sensible | `cifrado y con acceso restringido` | Runner de plan y gate | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SC-28: proteger la confidencialidad y la integridad de la información en reposo que defina la organización. Cobertura parcial: no habla de archivos de estado de IaC ni de bloqueo; que el estado cuente como información a proteger es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IA-5(7): asegurar que no haya autenticadores estáticos sin cifrar embebidos en aplicaciones ni en otras formas de almacenamiento estático. Cobertura parcial: no menciona planes de IaC; tratar el plan guardado como almacenamiento estático que puede contener secretos es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Secretos fuera de los artefactos: deben quitarse de artefactos como imágenes de contenedor y binarios compilados. Cobertura parcial: no menciona planes de IaC (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V07 |
 | Aprobador distinto del autor | `otra persona` | Revisión del plan | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-5: identificar y documentar las funciones que deben separarse y definir las autorizaciones de acceso que respalden esa separación. Cobertura parcial: no dice qué funciones separar en un pipeline de IaC; separar plan, aprobación y aplicación es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-3: revisar los cambios propuestos sujetos a control de configuración, aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, implementar los cambios aprobados y conservar el registro de las decisiones. Cobertura parcial: no habla de planes ni de digest; que se aplique exactamente lo aprobado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Revisión: exigir que las solicitudes de cambio se revisen antes de fusionarse sin que ese paso se pueda omitir, y exigir aprobación manual y revisión antes de desplegar a producción. Cobertura parcial: no dice que quien aprueba sea distinto del autor ni cómo se liga la aprobación a un plan (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V08 |
 | Aprobación ligada al plan y de un solo uso | `digest, un uso y 3600 s (laboratorio)` | Revisión del plan | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-3: revisar los cambios propuestos sujetos a control de configuración, aprobarlos o rechazarlos considerando su impacto en seguridad y privacidad, implementar los cambios aprobados y conservar el registro de las decisiones. Cobertura parcial: no habla de planes ni de digest; que se aplique exactamente lo aprobado es criterio del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V09 |
 | Gate que falla cerrado | `denegar` | Runner de plan y gate | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · CM-6: establecer y documentar parámetros de configuración en el modo más restrictivo compatible con los requisitos operativos, implementarlos, aprobar las desviaciones y vigilar y controlar los cambios de esos parámetros (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [Open Policy Agent · Terraform](https://www.openpolicyagent.org/docs/terraform) · OPA permite escribir políticas que comprueban los cambios que Terraform va a hacer antes de hacerlos, sobre el plan en JSON; la página advierte que ciertos valores (los que se conocen solo al aplicar, los bloques dinámicos y los resultados de funciones) pueden no estar en el plan y que hay que confirmar que la información necesaria esté en el JSON antes de escribir la política. Cobertura parcial: no dice qué hacer con esos valores; denegar es criterio del patrón (contrastada con el texto de la página leído el 2026-12-23); [OWASP CI/CD Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/CI_CD_Security_Cheat_Sheet.html) · Mínimo privilegio: las identidades del pipeline reciben solo los permisos mínimos para su tarea, con denegación por defecto; las credenciales de un servicio de nube solo pueden hacer las operaciones sobre los recursos que la tarea requiere y no se comparten entre pipelines de sensibilidad distinta. Cobertura parcial: no distingue la identidad de plan de la de aplicación (contrastada con el texto de la hoja leído el 2026-12-23) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V10 |
@@ -505,7 +505,7 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Salida del plan al repositorio redactada | **Parcial.** La hoja de CI/CD pide que los secretos no se impriman ni se registren y no registrar contraseñas, tokens ni claves de API; habla de la consola y de los registros, no de los comentarios de una solicitud de cambio. Es el único parámetro que depende solo de la hoja, sujeta a [ADR-009](../../../../.atlas/decisiones/ADR-009-decisiones-abiertas.md) |
 | Campos del evento de decisión | AU-3 pide qué, cuándo, dónde, fuente, resultado e identidad y AU-10 evidencia de que alguien realizó una acción; no nombran el digest del plan ni la referencia a la aprobación. Los ocho campos son criterio del patrón |
 
-Ningún parámetro queda como hipótesis sin fuente salvo los valores numéricos (3600 s, 900 s y 24 h), que siguen siendo hipótesis de laboratorio. Once de los 16 parámetros citan la hoja de CI/CD de OWASP, cuyo uso como fuente sigue abierto en ADR-009.
+Un parámetro queda como hipótesis declarada: «Plan guardado como artefacto sensible». Que el plan guardado contenga valores sensibles en claro viene de la documentación de Terraform, fuente no registrada en `sources.json`; SC-28, IA-5(7) y la hoja de CI/CD respaldan el tratamiento, no la premisa. Además, los valores numéricos (3600 s, 900 s y 24 h) siguen siendo hipótesis de laboratorio. Once de los 16 parámetros citan la hoja de CI/CD de OWASP, cuyo uso como fuente sigue abierto en ADR-009.
 
 
 ### Riesgos asociados a la parametría

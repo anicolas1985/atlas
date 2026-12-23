@@ -115,7 +115,7 @@
       "vista": "pla",
       "interfaz": "Artefacto de plan",
       "campos": "plan, digest",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "Se aplica solo el plan aprobado; el artefacto se guarda cifrado y se calcula su digest.",
       "stride": [
         {
@@ -137,7 +137,7 @@
           "caso": "V02"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F06",
@@ -147,7 +147,7 @@
       "vista": "rev",
       "interfaz": "Evaluación de política",
       "campos": "plan, reglas",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "Un plan que viola la política se bloquea; si la política falla o un atributo de exposición es desconocido, no pasa solo.",
       "stride": [
         {
@@ -169,7 +169,7 @@
           "caso": "V10"
         }
       ],
-      "confidencial": false
+      "confidencial": true
     },
     {
       "id": "F07",
@@ -314,10 +314,29 @@
       "vista": "apl",
       "interfaz": "Artefacto de plan",
       "campos": "plan, digest",
-      "clasificacion": "🔒 interno",
+      "clasificacion": "🔒 confidencial",
       "validacion": "El runner recalcula el digest del plan recuperado y lo compara con el aprobado.",
-      "sin_stride": "Ambos extremos están en la zona del runner y el flujo no lleva credenciales. La confidencialidad y la integridad del artefacto se analizan en F05 (V07 y V02) y la comparación del digest al aplicar se prueba en F02 (V02).",
-      "confidencial": false
+      "confidencial": true,
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "El runner de aplicación recupera un plan con valores sensibles en claro y lo lee quien accede al artefacto o al canal de recuperación",
+          "mitigacion": "Plan cifrado, con acceso restringido al revisor y al runner de aplicación",
+          "parametros": [
+            "Plan guardado como artefacto sensible"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El almacén de artefactos devuelve un plan distinto del aprobado",
+          "mitigacion": "Digest recalculado al recuperar y comparado con el aprobado",
+          "parametros": [
+            "Aplicación del mismo plan"
+          ],
+          "caso": "V02"
+        }
+      ]
     },
     {
       "id": "F02",
