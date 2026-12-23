@@ -5,8 +5,26 @@ environment: synthetic_lab
 serverless:
   idempotency: event-id
   lab_max_concurrency: 10
+  lab_timeout_seconds: 5
   role: least-privilege
+  role_per_function: true
+  role_wildcards: false
   event_source: allowlist
+  event_source_auth: required
+  event_schema: strict
+  lab_max_event_bytes: 65536
+  operation_authorization: per_source
+  spend_control: limit_and_alert
+  lab_spend_limit_units: 50
+  lab_max_retries: 3
+  dead_letter_queue: true
+  dlq_readers: operations_only
+  dlq_encrypted: true
+  lab_dlq_retention_days: 14
+  generic_error_to_producer: true
+  lab_credential_ttl_minutes: 15
+  config_change_roles: platform_only
+  function_can_modify_own_role: false
 audit:
   fields:
   - timestamp
@@ -19,3 +37,4 @@ audit:
   - credentials
   - tokens
   - session_contents
+  - event_payload
