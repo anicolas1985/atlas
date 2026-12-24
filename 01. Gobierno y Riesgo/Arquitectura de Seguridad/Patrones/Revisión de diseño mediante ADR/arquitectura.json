@@ -23,7 +23,7 @@
       "nodos": [
         {
           "id": "CHK",
-          "nombre": "🤖 Verificación de CI<br/>ADR y DFD presentes"
+          "nombre": "🤖 Verificación de CI<br/>ADR, DFD y trazabilidad"
         }
       ]
     },
@@ -34,12 +34,16 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Revisión de seguridad<br/>límites, datos, controles, alternativas"
+          "nombre": "🛡 Revisión de seguridad<br/>revisor independiente del autor"
         },
         {
           "id": "TM",
           "nombre": "🧭 Modelo de amenazas<br/>DFD por límite de confianza",
           "forma": "doc"
+        },
+        {
+          "id": "AP",
+          "nombre": "⚖ Aprobador con mandato<br/>aprueba, exceptúa y reemplaza"
         }
       ]
     },
@@ -50,13 +54,18 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Registro ADR<br/>decisión versionada",
+          "nombre": "⚙ Registro ADR<br/>decisión versionada",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "AGE",
+          "nombre": "⏱ Agenda de revisión",
+          "forma": "decision"
         }
       ]
     }
@@ -69,9 +78,29 @@
       "etiqueta": "commit con ADR y DFD",
       "vista": "propuesta",
       "interfaz": "Pull request",
-      "campos": "adr_id, diagram_ref, boundary",
+      "campos": "adr_id, diagram_ref, boundary, author_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "La rama protegida exige verificación y revisión antes de integrar",
+      "validacion": "La rama protegida exige verificación y revisión antes de integrar, y la persona se autentica en el commit y en el pull request",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el autor y propone un ADR o un cambio",
+          "mitigacion": "Autenticación de la persona en el commit y en el pull request",
+          "parametros": [
+            "Autenticación de autor, revisor y aprobador"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El cambio llega a la rama principal sin pasar por la revisión ni por la verificación",
+          "mitigacion": "Rama protegida: no se integra sin la verificación de trazabilidad",
+          "parametros": [
+            "Trazabilidad del ADR al cambio"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -83,7 +112,27 @@
       "interfaz": "Webhook de CI",
       "campos": "commit, rutas modificadas",
       "clasificacion": "🔒 interno",
-      "validacion": "El CI detecta cambios de límite sin ADR y bloquea",
+      "validacion": "El CI detecta cambios de límite, datos, identidad o dependencia crítica sin ADR y bloquea; si no responde, no se integra",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un cambio de límite, de datos, de identidad o de dependencia crítica no se reconoce como tal y no se exige ADR",
+          "mitigacion": "La verificación compara el cambio con los disparadores declarados",
+          "parametros": [
+            "Disparador de revisión"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La verificación no responde y el cambio se integra igual",
+          "mitigacion": "Falla cerrada: sin resultado de la verificación no se integra",
+          "parametros": [
+            "Trazabilidad del ADR al cambio"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -93,9 +142,9 @@
       "etiqueta": "propuesta de cambio",
       "vista": "propuesta",
       "interfaz": "Pull request de documentos y diagrama",
-      "campos": "system_id, diagram_ref, boundary, alternative",
+      "campos": "system_id, diagram_ref, boundary, alternative, threat_model_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El revisor verifica límites, datos, dependencias, controles y alternativas.",
+      "validacion": "El revisor, que no participó en el diseño, verifica límites, datos, dependencias, controles, alternativas y amenazas.",
       "stride": [
         {
           "categoria": "E",
@@ -109,11 +158,29 @@
         {
           "categoria": "R",
           "amenaza": "No queda rastro de las alternativas consideradas",
-          "mitigacion": "ADR con alternativas",
+          "mitigacion": "ADR con contexto, decisión, alternativas, consecuencias y riesgo residual",
           "parametros": [
-            "Estados del ADR"
+            "Contenido mínimo del ADR"
           ],
-          "caso": "V01"
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Revisa quien diseñó o redactó el cambio",
+          "mitigacion": "El revisor no es el autor ni participó en el diseño",
+          "parametros": [
+            "Revisor independiente del autor"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se aprueba un diseño con amenazas que nadie evaluó",
+          "mitigacion": "El ADR enlaza el modelo de amenazas y trata cada amenaza",
+          "parametros": [
+            "Amenazas consideradas"
+          ],
+          "caso": "V07"
         }
       ],
       "confidencial": false
@@ -128,6 +195,7 @@
       "campos": "DFD, amenazas, alternativas",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor confirma datos, dependencias y controles",
+      "sin_stride": "La revisión del modelo es una lectura entre dos componentes de la misma zona («Revisión de seguridad»): no cruza un límite de confianza, no lleva secretos ni datos sensibles (diagrama, amenazas y alternativas) y no es una operación administrativa, porque el vínculo del ADR con el modelo se comprueba en F01 (V07) y la aprobación en F02. Riesgo residual: un modelo de amenazas incompleto o equivocado no lo detecta ningún control de este patrón; el análisis del modelo es del dominio 07 (Threat Modeling) y ningún caso lo prueba.",
       "confidencial": false
     },
     {
@@ -137,9 +205,9 @@
       "etiqueta": "registro de decisión",
       "vista": "decision",
       "interfaz": "Merge de ADR versionado",
-      "campos": "adr_id, status, decision, residual_risk",
+      "campos": "adr_id, status, decision, residual_risk, review_date, approver_ref, reviewer_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El repositorio exige aprobación por rol y preserva las decisiones reemplazadas.",
+      "validacion": "El repositorio exige aprobación por rol de un aprobador distinto del autor, y preserva las decisiones reemplazadas.",
       "stride": [
         {
           "categoria": "T",
@@ -152,12 +220,30 @@
         },
         {
           "categoria": "E",
-          "amenaza": "Aprueba quien no tiene autoridad",
-          "mitigacion": "Aprobación por rol",
+          "amenaza": "Aprueba quien no tiene autoridad o quien redactó el ADR",
+          "mitigacion": "Aprobación por rol con autoridad en el mandato, distinta del autor",
           "parametros": [
             "Aprobación obligatoria"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Una decisión caducada sigue autorizando cambios porque nadie la reconsidera",
+          "mitigacion": "Fecha de revisión obligatoria; un ADR con la revisión vencida no autoriza cambios",
+          "parametros": [
+            "Fecha de revisión del ADR"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el aprobador al integrar el ADR",
+          "mitigacion": "Sesión autenticada; el rol sale del registro",
+          "parametros": [
+            "Autenticación de autor, revisor y aprobador"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -175,12 +261,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela las notas de la revisión y por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al autor"
           ],
-          "caso": "V04"
+          "caso": "V14"
         }
       ],
       "confidencial": false
@@ -193,18 +279,18 @@
       "vista": "registro",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref, approver_ref, reviewer_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién revisó, quién aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los diez campos, el aprobador y el revisor",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -214,6 +300,197 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra el evento de una aprobación",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V16"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "C",
+      "a": "AGE",
+      "etiqueta": "fijar fecha de revisión",
+      "vista": "registro",
+      "interfaz": "Evento programado",
+      "campos": "adr_id, review_date",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un ADR aprobado sin fecha de revisión se rechaza",
+      "sin_stride": "El evento programado viaja entre dos componentes de la misma zona («Registro de decisiones»): no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador y fecha) y no es una operación administrativa, porque el alta de la fecha la controla F02. Que cada ADR aprobado tenga fecha se prueba donde se aprueba, en F02 (V08). Riesgo residual: un evento programado que no se dispara deja el ADR sin revisar sin un control en este flujo; ningún caso prueba el calendario real de revisiones.",
+      "confidencial": false
+    },
+    {
+      "id": "F12",
+      "de": "CHK",
+      "a": "C",
+      "etiqueta": "verificar el ADR citado",
+      "vista": "propuesta",
+      "interfaz": "Consulta del estado del ADR",
+      "campos": "adr_id, change_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "La verificación consulta el registro: el ADR citado existe, está aprobado, vigente y no reemplazado; si el registro no responde, no se integra.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El cambio cita un ADR propuesto, reemplazado o inexistente y se integra como si estuviera aprobado",
+          "mitigacion": "La verificación consulta el estado del ADR en el registro y no confía en el texto del pull request",
+          "parametros": [
+            "Trazabilidad del ADR al cambio"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El cambio cita un ADR cuya revisión venció",
+          "mitigacion": "El ADR con la revisión vencida no autoriza cambios",
+          "parametros": [
+            "Fecha de revisión del ADR"
+          ],
+          "caso": "V08"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "A",
+      "a": "AP",
+      "etiqueta": "solicitar excepción de revisión",
+      "vista": "excepcion",
+      "interfaz": "Solicitud de excepción",
+      "campos": "exception_id, change_ref, reason, expires_at, requester_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "La solicitud lleva motivo y vencimiento dentro del máximo; el solicitante se autentica.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el solicitante y pide una excepción",
+          "mitigacion": "Sesión autenticada del solicitante",
+          "parametros": [
+            "Autenticación de autor, revisor y aprobador"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La solicitud no tiene vencimiento y equivale a omitir la revisión de forma permanente",
+          "mitigacion": "Vencimiento obligatorio y máximo",
+          "parametros": [
+            "Excepción de revisión con vencimiento"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "AP",
+      "a": "C",
+      "etiqueta": "conceder la excepción",
+      "vista": "excepcion",
+      "interfaz": "Registro de la excepción",
+      "campos": "exception_id, approver_ref, expires_at, status",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo concede un aprobador con autoridad en el mandato y distinto del solicitante; la excepción vence y deja de eximir.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el aprobador y concede una excepción",
+          "mitigacion": "Sesión autenticada del aprobador; el rol sale del registro",
+          "parametros": [
+            "Autenticación de autor, revisor y aprobador"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El solicitante concede su propia excepción",
+          "mitigacion": "El aprobador es distinto del solicitante",
+          "parametros": [
+            "Aprobación obligatoria"
+          ],
+          "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una excepción vencida sigue eximiendo de la revisión",
+          "mitigacion": "La excepción vence y la verificación la ignora",
+          "parametros": [
+            "Excepción de revisión con vencimiento"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "AP",
+      "a": "C",
+      "etiqueta": "reemplazar un ADR",
+      "vista": "excepcion",
+      "interfaz": "Merge de ADR reemplazante",
+      "campos": "adr_id, supersedes, superseded_by, status, approver_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El ADR reemplazante está aprobado y se enlaza con el reemplazado en ambos sentidos; el reemplazado se conserva.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el aprobador y reemplaza una decisión",
+          "mitigacion": "Sesión autenticada del aprobador",
+          "parametros": [
+            "Autenticación de autor, revisor y aprobador"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se reemplaza una decisión sin enlazarla o se borra la anterior",
+          "mitigacion": "Enlace en ambos sentidos y el reemplazado se conserva",
+          "parametros": [
+            "Reemplazo enlazado"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un ADR sin aprobar desplaza a la decisión vigente",
+          "mitigacion": "El reemplazante debe estar aprobado antes del cambio de estado",
+          "parametros": [
+            "Reemplazo enlazado"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F13",
+      "de": "AP",
+      "a": "AGE",
+      "etiqueta": "fijar el plazo del ADR retroactivo",
+      "vista": "excepcion",
+      "interfaz": "Evento programado de cambio urgente",
+      "campos": "change_ref, due_date, status",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio urgente se integra con un plazo para su ADR; vencido el plazo sin ADR aprobado se escala o se revierte.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un cambio urgente queda sin ADR y se vuelve permanente",
+          "mitigacion": "Plazo del ADR retroactivo con escalamiento al vencer",
+          "parametros": [
+            "Plazo del ADR retroactivo"
+          ],
+          "caso": "V12"
         }
       ],
       "confidencial": false
@@ -223,17 +500,22 @@
     {
       "id": "propuesta",
       "titulo": "1. Se propone el cambio con su ADR y su DFD",
-      "texto": "El equipo sube el ADR y el diagrama de flujo de datos; la verificación automática comprueba que existan y que el cambio de límite de confianza esté declarado."
+      "texto": "El equipo sube el ADR y el diagrama de flujo de datos; la verificación automática comprueba que existan, que el cambio de límite de confianza esté declarado y que el ADR citado esté aprobado y vigente."
     },
     {
       "id": "decision",
       "titulo": "2. La revisión de seguridad decide",
-      "texto": "La revisión contrasta el DFD con los controles y las alternativas y aprueba por rol; nadie aprueba su propio cambio."
+      "texto": "Un revisor que no participó en el diseño contrasta el DFD, las amenazas y las alternativas; aprueba un rol con autoridad distinto del autor, y nadie aprueba su propio cambio."
     },
     {
       "id": "registro",
       "titulo": "3. La decisión queda versionada",
-      "texto": "El ADR pasa a aprobado, las decisiones anteriores quedan como reemplazadas y todo se registra."
+      "texto": "El ADR pasa a aprobado con su fecha de revisión, las decisiones anteriores quedan como reemplazadas y todo se registra en un registro que nadie edita."
+    },
+    {
+      "id": "excepcion",
+      "titulo": "4. Excepciones, reemplazos y plazos",
+      "texto": "Una excepción a la revisión vence, un ADR solo se reemplaza con otro aprobado y enlazado, y un cambio urgente tiene un plazo para su ADR."
     }
   ]
 }
