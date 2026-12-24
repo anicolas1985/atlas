@@ -20,6 +20,110 @@
         {
           "nombre": "Deduplicación por identificador de activo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Denominador desde el inventario independiente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Conciliación entre inventario y telemetría",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Cambio de denominador versionado y visible",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Fuente de telemetría autenticada",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Heartbeat con fecha futura",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v19"
+        }
+      ]
+    },
+    {
+      "nombre": "Inventario autoritativo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Frescura del inventario",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Publicación del inventario solo por su responsable",
+          "enlace": "Validacion.md#v08"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de exclusiones",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Exclusión con justificación, dueño y vencimiento",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Vigencia máxima de una exclusión",
+          "enlace": "Validacion.md#v10"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobador de exclusiones y de la métrica",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aprobador de exclusión distinto del solicitante",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Tope de exclusiones",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Aprobador de la métrica distinto y autenticado",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "Tablero ejecutivo",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cobertura bruta y neta publicadas",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Lo desconocido se muestra",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
@@ -35,6 +139,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v20"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v21"
         }
       ]
     }
@@ -47,20 +159,20 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-7: Continuous Monitoring",
+          "clausula": "CA-7: establecer las métricas que se monitorean, monitorearlas de forma continua según la estrategia e informar el estado; la guía pide una frecuencia suficiente para apoyar decisiones basadas en riesgo. Cobertura parcial: no habla de una ventana ni de una fecha de corte (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-6: Measures of Performance",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartados 2.4 y 3.2: las métricas están ligadas a un punto de referencia fijo en el tiempo, son replicables y comparables con las anteriores. Cobertura parcial: no define una ventana de medición (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la ventana de medición y la fecha de corte están definidas y aprobadas",
-      "riesgo_laxo": "Datos de períodos distintos mezclados.",
+      "recomendado": "la ventana de medición y la fecha de corte están definidas y aprobadas, y un dato de otro corte se rechaza",
+      "riesgo_laxo": "Datos de períodos distintos mezclados y una cobertura que no se puede reproducir.",
       "riesgo_estricto": "Ventanas muy cortas son ruidosas; muy largas ocultan caídas."
     },
     {
@@ -70,19 +182,24 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-7: Continuous Monitoring",
+          "clausula": "CA-7: la guía dice que distintos tipos de controles pueden requerir distintas frecuencias de monitoreo y que las actividades se escalan según la categoría de seguridad de los sistemas. Cobertura parcial: no define cuándo un dato está obsoleto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.AM-05: los activos se priorizan según su clasificación, criticidad, recursos e impacto en la misión. Cobertura parcial: no habla de umbrales de telemetría (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-4: System Monitoring",
+          "clausula": "SI-4: ajustar el nivel de monitoreo cuando cambia el riesgo para la organización. Cobertura parcial: trata del monitoreo del sistema y no de la frescura de una métrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "un activo que no reporta dentro del umbral se marca como obsoleto y no como cubierto",
+      "recomendado": "un activo que no reporta dentro del umbral de su criticidad se marca como obsoleto y no como cubierto, y el umbral de un activo crítico es más corto que el de uno estándar",
       "riesgo_laxo": "Activos muertos cuentan como cubiertos.",
       "riesgo_estricto": "Un umbral corto genera falsas alarmas; largo oculta caídas."
     },
@@ -93,19 +210,14 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-8: System Component Inventory",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
-        },
-        {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-5: System Inventory",
+          "clausula": "CM-8: el inventario no incluye contabilidad duplicada de componentes; la guía pide un identificador único por componente y señala que el escaneo con varios protocolos (IPv4 e IPv6) puede duplicar componentes en distintos espacios de direcciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "los registros se deduplican por identificador único de activo",
+      "recomendado": "los registros se deduplican por identificador único de activo y un activo con varios registros cuenta una vez",
       "riesgo_laxo": "Cobertura inflada por duplicados.",
       "riesgo_estricto": "Identificadores inconsistentes requieren conciliación previa."
     },
@@ -116,16 +228,467 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada; la guía pide considerar los riesgos de privacidad de lo que se registra. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Denominador desde el inventario independiente",
+      "valor": "inventario autoritativo",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: el inventario refleja con exactitud el sistema e incluye todos los componentes. Cobertura parcial: no dice que el denominador de una métrica salga de ese inventario (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(7): proveer un repositorio centralizado del inventario de componentes. Cobertura parcial: no habla de métricas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.4: la validez de los datos es dudosa si la fuente primaria solo guarda lo que reportan unos pocos elementos de la organización. Cobertura parcial: lo dice de una base de incidentes y no de la cobertura de telemetría (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.AM-01: se mantienen inventarios del hardware que gestiona la organización. Cobertura parcial: no dice quién calcula el denominador de una métrica (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-5: la guía aclara que el inventario de PM-5 es del conjunto de sistemas de la organización y no de sus componentes (eso es CM-8). Cobertura parcial: sirve como inventario de sistemas, no como denominador de activos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el denominador sale de un inventario independiente de la telemetría, de modo que un activo sin telemetría cuenta como no cubierto y no desaparece",
+      "riesgo_laxo": "El denominador son los que reportan y la cobertura sale siempre alta, como el 98 % del relato con una cobertura real de 60 %.",
+      "riesgo_estricto": "Exige mantener un inventario fuera de la herramienta de telemetría y conciliar sus identificadores."
+    },
+    {
+      "nombre": "Conciliación entre inventario y telemetría",
+      "valor": "obligatoria, con la diferencia publicada",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(3): detectar la presencia de componentes no autorizados; la guía avisa de que algunos tipos de componentes no soportan agentes (por ejemplo sensores y dispositivos IoT), y el patrón lo lee como que un denominador formado solo por agentes los dejaría fuera. Cobertura parcial: no habla de comparar el inventario con una métrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(2): mantener la vigencia, la integridad, la exactitud y la disponibilidad del inventario con mecanismos automáticos. Cobertura parcial: no menciona la conciliación con otra fuente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.4: tener un proceso de validación que revise la integridad, la exactitud y la estructura de los datos antes de analizarlos. Cobertura parcial: no menciona inventarios (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "cada corte compara el inventario con lo que reporta la telemetría y publica la diferencia: los activos que reportan sin estar en el inventario se informan como no inventariados y no se cuentan como cubiertos ni se descartan",
+      "riesgo_laxo": "Un activo que reporta sin estar inventariado, o uno inventariado que nunca reportó, pasa inadvertido y la cobertura no cambia.",
+      "riesgo_estricto": "Conciliar exige identificadores comunes entre inventario y herramientas; el primer corte suele mostrar una diferencia grande."
+    },
+    {
+      "nombre": "Frescura del inventario",
+      "valor": "7 días como máximo",
+      "componente": "Inventario autoritativo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8: revisar y actualizar el inventario con la frecuencia que defina la organización. Cobertura parcial: la frecuencia la fija cada organización y los 7 días son del laboratorio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(1): actualizar el inventario cuando se instalan o se retiran componentes y cuando se actualiza el sistema; la guía dice que sin esas actualizaciones es más probable que la información no quede documentada. Cobertura parcial: no fija un máximo de antigüedad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: el momento en que se tomó la medida ayuda a identificar datos vencidos o inválidos. Cobertura parcial: habla de la medida y no del inventario (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "si la foto del inventario es más antigua que el máximo, la cobertura se marca como denominador vencido y no se publica como vigente",
+      "riesgo_laxo": "Un inventario viejo no refleja altas ni bajas y la cobertura se calcula sobre una población que ya no existe.",
+      "riesgo_estricto": "Un máximo corto obliga a automatizar la publicación del inventario; uno largo deja pasar altas y bajas."
+    },
+    {
+      "nombre": "Publicación del inventario solo por su responsable",
+      "valor": "sesión del responsable del inventario",
+      "componente": "Inventario autoritativo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control trata del acceso a sistemas; la sesión del publicador es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona quién publica un inventario (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(4): incluir en el inventario un medio para identificar a las personas responsables de administrar cada componente. Cobertura parcial: no dice quién puede publicar el inventario (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "solo el responsable del inventario, con una sesión autenticada, publica una foto del inventario; el resto lo lee",
+      "riesgo_laxo": "Quien quiere subir la cobertura quita del inventario los activos débiles y nadie lo nota.",
+      "riesgo_estricto": "Un único publicador es un cuello de botella; se compensa con una publicación automática desde la fuente con la identidad del responsable."
+    },
+    {
+      "nombre": "Exclusión con justificación, dueño y vencimiento",
+      "valor": "motivo, dueño y vencimiento obligatorios",
+      "componente": "Registro de exclusiones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: la medida define qué está dentro y fuera del alcance, y el alcance ayuda a distinguir el riesgo total del que se mide. Cobertura parcial: no habla de exclusiones con vencimiento (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-8(4): incluir en el inventario un medio para identificar a las personas responsables de administrar cada componente. Cobertura parcial: no trata de componentes que se retiran del denominador (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v2",
+          "clausula": "apartado 2.4.2: el CIO asigna a personas con autoridad y recursos para remediar las excepciones que identifica el programa de mediciones. Cobertura parcial: trata de las excepciones que detecta el programa y no de quién pide excluir un activo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "toda exclusión del denominador lleva motivo, dueño y fecha de vencimiento; sin alguno de los tres se rechaza",
+      "riesgo_laxo": "Un activo se excluye sin motivo ni responsable y nadie vuelve a revisarlo.",
+      "riesgo_estricto": "Pedir motivo y dueño ralentiza las altas de excepciones legítimas, como un equipo en reparación."
+    },
+    {
+      "nombre": "Vigencia máxima de una exclusión",
+      "valor": "90 días",
+      "componente": "Registro de exclusiones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: el momento en que se tomó la medida ayuda a identificar datos vencidos o inválidos, y el alcance dice qué queda fuera. Cobertura parcial: ninguna fija un plazo para una exclusión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: documentar las decisiones de cambio de configuración y revisar y aprobar o rechazar los cambios propuestos. Cobertura parcial: una exclusión del denominador no es un cambio de configuración; se usa por analogía (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "una exclusión no dura más del máximo y, al vencer, el activo vuelve al denominador",
+      "riesgo_laxo": "Las exclusiones temporales se vuelven permanentes y el denominador se encoge sin que nadie lo decida.",
+      "riesgo_estricto": "Un plazo corto obliga a renovar a menudo; se compensa con una renovación que pida la misma aprobación."
+    },
+    {
+      "nombre": "Aprobador de exclusión distinto del solicitante",
+      "valor": "distinto del solicitante, con sesión",
+      "componente": "Aprobador de exclusiones y de la métrica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir las funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión. Cobertura parcial: el control trata del acceso a sistemas y no de aprobar excepciones de una métrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos y aprobarlos o rechazarlos considerando el análisis de impacto; la guía menciona comités que revisan y aprueban los cambios. Cobertura parcial: se usa por analogía (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "nota 8 del apartado 3.1.1: cuando es posible, quien recoge los datos es una persona o una unidad distinta del dueño de la información, para evitar un conflicto de interés y separar funciones, aunque puede no ser viable en organizaciones pequeñas. Cobertura parcial: trata del recolector y del dueño y no de las exclusiones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "quien aprueba una exclusión es distinto de quien la pidió y entra con una sesión autenticada",
+      "riesgo_laxo": "El dueño del activo se excluye a sí mismo del denominador y mejora su cobertura.",
+      "riesgo_estricto": "En un equipo pequeño no siempre hay otra persona; se declara la alternativa y se registra."
+    },
+    {
+      "nombre": "Tope de exclusiones",
+      "valor": "10 % del inventario",
+      "componente": "Aprobador de exclusiones y de la métrica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: el alcance ayuda a explicar los riesgos agregados y a distinguir el riesgo total del que se mide. Cobertura parcial: no fija un tope de exclusiones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "las exclusiones vigentes no superan el tope del inventario; una más se rechaza hasta que otra venza o se escale a quien fija el tope",
+      "riesgo_laxo": "Se excluye a los activos problemáticos hasta que la cobertura llega al objetivo.",
+      "riesgo_estricto": "Un tope bajo bloquea excepciones legítimas tras un incidente que afecta a muchos activos; se compensa con una escalada aprobada."
+    },
+    {
+      "nombre": "Cobertura bruta y neta publicadas",
+      "valor": "ambas, con los excluidos",
+      "componente": "Tablero ejecutivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.2: el informe de una medida incluye el contexto, como el riesgo que indica y si cabe en el apetito de riesgo de la organización; el apartado 3.1.1 pide el alcance y la fórmula. Cobertura parcial: no dice qué cifras publicar con las exclusiones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-6: informar medidas de desempeño basadas en resultados. Cobertura parcial: no habla de mostrar la medida con y sin exclusiones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: la guía pide que las salidas del monitoreo sean específicas, medibles, accionables, relevantes y oportunas. Cobertura parcial: no menciona exclusiones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el tablero publica la cobertura sobre el inventario completo y la cobertura sin los excluidos, con la cantidad de excluidos",
+      "riesgo_laxo": "Se informa solo la cifra neta y el efecto de las exclusiones queda oculto.",
+      "riesgo_estricto": "Dos cifras confunden a quien lee sin contexto; se compensa con una nota fija de qué significa cada una."
+    },
+    {
+      "nombre": "Cambio de denominador versionado y visible",
+      "valor": "versión nueva con el efecto publicado",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartados 2.4 y 3.1.1: las métricas son replicables y comparables con las anteriores, y la documentación de la medida registra la fórmula, el alcance y las partes responsables. Cobertura parcial: no habla de cambios de definición (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v2",
+          "clausula": "apartado 3.1.4: las medidas existentes se retiran y se desarrollan otras cuando cambian las prácticas; la organización puede revisar las medidas con regularidad. Cobertura parcial: no trata de cambiar el denominador de una medida vigente (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: documentar las decisiones de cambio y conservar los registros de los cambios controlados. Cobertura parcial: se usa por analogía (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "un cambio en la definición del denominador crea una versión nueva, publica el denominador anterior y el nuevo, y no reescribe los resultados de la versión anterior",
+      "riesgo_laxo": "Se reduce el denominador a los activos críticos justo cuando la cobertura de todos cae y no queda rastro del cambio.",
+      "riesgo_estricto": "Versionar cada cambio genera series con cortes; se compensa con una tabla de equivalencias entre versiones."
+    },
+    {
+      "nombre": "Aprobador de la métrica distinto y autenticado",
+      "valor": "distinto del dueño de la métrica, con sesión",
+      "componente": "Aprobador de exclusiones y de la métrica",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-6: desarrollar, monitorear e informar las medidas de desempeño. Cobertura parcial: no dice quién aprueba la definición de una medida (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v2",
+          "clausula": "apartados 2.4.2 y 2.4.3: el CIO aprueba y emite políticas y procedimientos para instituir las medidas y el CISO lidera las guías internas sobre medidas. Cobertura parcial: no dice que quien aprueba sea distinto del dueño de la medida (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización. Cobertura parcial: la sesión del aprobador es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.OV-03: el desempeño de la gestión del riesgo de ciberseguridad se evalúa y se revisa para hacer ajustes. Cobertura parcial: no dice quién aprueba una métrica (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "la definición de la métrica y sus cambios los aprueba una persona distinta del dueño de la métrica, con una sesión autenticada",
+      "riesgo_laxo": "El dueño de la métrica la redefine a su favor.",
+      "riesgo_estricto": "Un aprobador independiente tarda más; se compensa con una revisión programada de las definiciones."
+    },
+    {
+      "nombre": "Fuente de telemetría autenticada",
+      "valor": "obligatoria",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-3: identificar y autenticar de forma única a los dispositivos antes de establecer una conexión; la guía admite limitar el control a algunos tipos de dispositivos por la dificultad de aplicarlo a gran escala. Cobertura parcial: trata de conexiones de dispositivos y no del origen de un heartbeat (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-4: la guía dice que la información que se recoge depende de los objetivos del monitoreo y de la capacidad de los sistemas. Cobertura parcial: no habla de autenticar la fuente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "un heartbeat solo se acepta de una fuente registrada y con una sesión autenticada; los demás se rechazan",
+      "riesgo_laxo": "Quien envía heartbeats falsos hace aparecer como cubierto a un activo que no reporta.",
+      "riesgo_estricto": "Autenticar todas las fuentes puede dejar fuera dispositivos que no soportan un agente; se declaran como excluidos o con otra fuente."
+    },
+    {
+      "nombre": "Heartbeat con fecha futura",
+      "valor": "se rechaza",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.4: tener un proceso de validación que revise la integridad, la exactitud y la estructura de los datos antes de analizarlos. Cobertura parcial: no habla de fechas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-8: los registros de auditoría usan relojes internos del sistema y registran sellos de tiempo con una referencia como UTC. Cobertura parcial: trata de los registros de auditoría y no del last_seen de un heartbeat (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "un heartbeat con fecha de último contacto posterior al corte (más la tolerancia) se rechaza y no hace que un activo figure como cubierto",
+      "riesgo_laxo": "Un heartbeat con una fecha lejana en el futuro mantiene a un activo como vigente para siempre.",
+      "riesgo_estricto": "Una tolerancia muy chica rechaza heartbeats de relojes con deriva; una muy grande deja pasar fechas falsas."
+    },
+    {
+      "nombre": "Lo desconocido se muestra",
+      "valor": "obligatorio",
+      "componente": "Tablero ejecutivo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.5: entre los métodos para reducir la incertidumbre figura la imputación, que reemplaza un dato desconocido por un valor. El patrón no imputa: muestra lo desconocido. Discrepancia declarada con el método que describe la fuente (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.4: la validez de los datos es dudosa si la fuente primaria solo guarda lo que reportan unos pocos elementos. Cobertura parcial: no habla de mostrar lo desconocido (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-6: informar medidas de desempeño basadas en resultados. Cobertura parcial: no dice cómo mostrar lo desconocido (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "el tablero muestra la cantidad de desconocidos (registros sin identificador y activos obsoletos) y no los reemplaza por cero ni los suma a lo cubierto",
+      "riesgo_laxo": "Lo que no se sabe desaparece del número y la cobertura sale mejor de lo que es.",
+      "riesgo_estricto": "Mostrar desconocidos preocupa a quien lee; se compensa explicando qué significa cada categoría."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo código de motivo",
+      "componente": "Agregador de métricas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que se pueda explotar, y mostrarlos solo a quien corresponde. Cobertura parcial: el control trata de los errores del sistema y no de la respuesta a un colector (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V19",
+      "recomendado": "la respuesta al colector lleva el identificador de correlación, la decisión y un código de motivo, sin umbrales ni parte del inventario",
+      "riesgo_laxo": "Quien envía heartbeats aprende los umbrales o qué activos faltan y ajusta lo que envía.",
+      "riesgo_estricto": "El colector tiene menos pistas para corregir su envío; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos, con el aprobador",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada. Cobertura parcial: no fija estos nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los eventos definidos con el contenido que define AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: no fija estos campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V20",
+      "recomendado": "cada decisión (publicar el inventario, aceptar o rechazar una exclusión, aprobar la métrica, rechazar un heartbeat) deja un evento con los nueve campos de config.yaml y el aprobador",
+      "riesgo_laxo": "No se puede reconstruir quién excluyó un activo ni quién aprobó la métrica.",
+      "riesgo_estricto": "Más campos aumentan el volumen y el cuidado con los datos personales del aprobador."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: el control no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V21",
+      "recomendado": "el registro solo admite anexar eventos y un error se corrige con un evento nuevo que enlaza al anterior",
+      "riesgo_laxo": "Se edita la decisión sobre una exclusión o una aprobación después de tomada.",
+      "riesgo_estricto": "Corregir un error de captura exige un evento nuevo y deja el error a la vista; se compensa enlazando los eventos."
     }
   ]
 }

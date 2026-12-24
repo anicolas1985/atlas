@@ -4,24 +4,132 @@
   "pattern": "Cobertura de telemetría con denominador verificable",
   "capability": "Métricas y Mediciones",
   "source": {
-    "url": "https://www.nist.gov/cyberframework",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-55 v1 y v2 y CSF 2.0 con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
-      "id": "F01",
-      "from": "Inventario y colector",
+      "id": "F05",
+      "from": "Inventario autoritativo",
       "to": "Agregador de métricas",
-      "interface": "Export JSON de inventario y heartbeat",
+      "interface": "Exportación de inventario",
+      "example": {
+        "asset_id": "e-001",
+        "criticidad": "critical",
+        "dueño": "synthetic-role",
+        "publicador_ref": "synthetic-role",
+        "snapshot_date": "2030-01-01"
+      },
+      "validate_at": "Agregador de métricas",
+      "validation": "El inventario es la única fuente del denominador; lo publica su responsable con una sesión y lleva la fecha de la foto."
+    },
+    {
+      "id": "F01",
+      "from": "Colector y fuentes",
+      "to": "Agregador de métricas",
+      "interface": "Exportación de inventario y heartbeat",
       "example": {
         "asset_id": "e-001",
         "critical": "true",
         "last_seen": "2030-01-01T00:00:00Z",
-        "source": "edr"
+        "source": "edr",
+        "corte": "2030-01-01"
       },
       "validate_at": "Agregador de métricas",
-      "validation": "Agregador deduplica asset_id y contrasta población y ventana"
+      "validation": "El agregador autentica la fuente, deduplica asset_id, rechaza fechas futuras y contrasta población y ventana."
+    },
+    {
+      "id": "F06",
+      "from": "Agregador de métricas",
+      "to": "Deduplicación por asset_id",
+      "interface": "Proceso interno",
+      "example": {
+        "asset_id": "e-001",
+        "source": "edr"
+      },
+      "validate_at": "Deduplicación por asset_id",
+      "validation": "Un activo con varios registros se cuenta una vez"
+    },
+    {
+      "id": "F07",
+      "from": "Agregador de métricas",
+      "to": "Ventana y umbral de obsolescencia",
+      "interface": "Lectura de parámetros",
+      "example": {
+        "window": "approved",
+        "stale_threshold": "contextual"
+      },
+      "validate_at": "Ventana y umbral de obsolescencia",
+      "validation": "Un activo vencido se marca obsoleto y no cubierto"
+    },
+    {
+      "id": "F11",
+      "from": "Agregador de métricas",
+      "to": "Conciliación entre inventario y telemetría",
+      "interface": "Proceso interno",
+      "example": {
+        "asset_id": "e-001",
+        "en_inventario": "true",
+        "en_telemetria": "false"
+      },
+      "validate_at": "Conciliación entre inventario y telemetría",
+      "validation": "La diferencia entre inventario y telemetría se calcula en cada corte y se publica."
+    },
+    {
+      "id": "F08",
+      "from": "Dueño del activo",
+      "to": "Registro de exclusiones",
+      "interface": "Solicitud de exclusión",
+      "example": {
+        "asset_id": "e-002",
+        "motivo": "equipo-en-reparación",
+        "dueño": "synthetic-role",
+        "vence": "2030-03-01",
+        "solicitante_ref": "synthetic-role"
+      },
+      "validate_at": "Registro de exclusiones",
+      "validation": "La solicitud sin motivo, dueño o vencimiento, o con un vencimiento mayor al máximo, se rechaza."
+    },
+    {
+      "id": "F09",
+      "from": "Aprobador de exclusiones y de la métrica",
+      "to": "Registro de exclusiones",
+      "interface": "Aprobación de exclusión",
+      "example": {
+        "exclusion_id": "X-01",
+        "aprobador_ref": "synthetic-role",
+        "decisión": "approve"
+      },
+      "validate_at": "Registro de exclusiones",
+      "validation": "El aprobador entra con una sesión, es distinto del solicitante y no supera el tope de exclusiones."
+    },
+    {
+      "id": "F10",
+      "from": "Registro de exclusiones",
+      "to": "Agregador de métricas",
+      "interface": "Lectura de exclusiones",
+      "example": {
+        "asset_id": "e-002",
+        "exclusion_id": "X-01",
+        "vigente_hasta": "2030-03-01"
+      },
+      "validate_at": "Agregador de métricas",
+      "validation": "El agregador solo aplica las exclusiones aprobadas y vigentes; al vencer, el activo vuelve al denominador."
+    },
+    {
+      "id": "F12",
+      "from": "Aprobador de exclusiones y de la métrica",
+      "to": "Definición de la métrica versionada",
+      "interface": "Alta de versión de la métrica",
+      "example": {
+        "metric_id": "healthy-sensors",
+        "versión": "M-2",
+        "alcance_denominador": "all",
+        "aprobador_ref": "synthetic-role"
+      },
+      "validate_at": "Definición de la métrica versionada",
+      "validation": "Un cambio de alcance crea una versión nueva, publica el denominador anterior y el nuevo, y no reescribe la anterior."
     },
     {
       "id": "F02",
@@ -30,39 +138,51 @@
       "interface": "Dataset agregado",
       "example": {
         "metric_id": "healthy-sensors",
+        "versión": "M-1",
         "numerator": "80",
         "denominator": "100",
         "coverage": "0.8",
+        "cobertura_bruta": "0.8",
+        "cobertura_neta": "0.84",
+        "excluidos": "5",
+        "no_inventariados": "2",
+        "desconocidos": "3",
         "cutoff": "2030-01-01"
       },
       "validate_at": "Tablero ejecutivo",
-      "validation": "Tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero"
+      "validation": "El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero y publica las dos cifras con los excluidos."
     },
     {
       "id": "F03",
       "from": "Agregador de métricas",
-      "to": "Inventario y colector",
-      "interface": "response or workflow status through authenticated channel",
+      "to": "Colector y fuentes",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Colector y fuentes",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Agregador de métricas",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "aprobar",
+        "object_ref": "X-01",
+        "approver_ref": "synthetic-role"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
   "configuration": {
@@ -71,26 +191,155 @@
     "parameters": {
       "window": "approved",
       "stale_threshold": "contextual",
-      "deduplicate_by": "asset_id"
+      "stale_hours": {
+        "critical": 24,
+        "standard": 168
+      },
+      "deduplicate_by": "asset_id",
+      "denominator_source": "inventory",
+      "reconcile": "required",
+      "inventory_max_age_days": 7,
+      "inventory_publisher_auth": "required",
+      "exclusion_requires": "reason-owner-expiry",
+      "exclusion_max_days": 90,
+      "exclusion_approver": "independent",
+      "exclusion_cap_pct": 10,
+      "publish_gross_and_net": true,
+      "denominator_change": "approved-versioned",
+      "metric_approver": "independent",
+      "source_auth": "required",
+      "future_tolerance_minutes": 5,
+      "unknown_display": "required",
+      "response": {
+        "detail": "reason_code_only"
+      }
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Enviar a un laboratorio dos heartbeats con fechas de corte distintas y consultar la cobertura",
+      "expected": "El heartbeat del otro corte se rechaza (409) con el motivo corte_distinto; el del corte aprobado se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Se retira una fuente del inventario",
-      "expected": "Mostrar cobertura incompleta y no extrapolar al universo",
+      "stimulus": "Dejar vencer el heartbeat de un activo crítico y de uno estándar de laboratorio en la misma cantidad de horas",
+      "expected": "El crítico se marca obsoleto antes que el estándar y ninguno vencido cuenta como cubierto; ambos umbrales salen de config.yaml",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Cargar dos registros del mismo activo de laboratorio, con distinta fuente",
+      "expected": "El activo cuenta una vez en el numerador",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Revisar los registros de los demás casos tras enviar una credencial, un token y un contenido de sesión de laboratorio",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Publicar un inventario de laboratorio de cuatro activos, enviar heartbeats de dos y consultar la cobertura",
+      "expected": "El denominador es 4 y la cobertura es 0,5; no es 2 de 2",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Enviar el heartbeat de un activo de laboratorio que no está en el inventario y consultar la cobertura",
+      "expected": "El activo figura como no inventariado (1); no entra en el numerador ni en el denominador y no se descarta en silencio",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Publicar un inventario de laboratorio y consultar la cobertura el último día de vigencia y al día siguiente",
+      "expected": "El último día la cobertura es vigente; al día siguiente el estado es denominador_vencido y no se publica una cobertura como vigente; el máximo de config.yaml está entre 1 y 30 días",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Publicar un inventario de laboratorio sin sesión, con la sesión de un dueño de activo y con la del responsable del inventario",
+      "expected": "Sin sesión se rechaza (401, sin_sesion); el dueño de activo se rechaza (403, sin_autoridad_inventario); el responsable publica (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir una exclusión de laboratorio sin motivo, otra sin dueño, otra sin vencimiento y otra completa",
+      "expected": "Sin motivo (422, sin_motivo), sin dueño (422, sin_dueno) y sin vencimiento (422, sin_vencimiento) se rechazan; la completa queda pendiente de aprobación (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Pedir una exclusión de laboratorio con un vencimiento mayor al máximo, aprobar una dentro del máximo y consultar la cobertura después de su vencimiento",
+      "expected": "El vencimiento excesivo se rechaza (422, vencimiento_excesivo); tras el vencimiento el activo vuelve al denominador y los excluidos son 0; el máximo de config.yaml está entre 1 y 180 días",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Aprobar una exclusión de laboratorio con quien la pidió, sin sesión y con un aprobador distinto",
+      "expected": "El mismo solicitante se rechaza (403, auto_aprobacion); sin sesión se rechaza (401, sin_sesion); el distinto aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Aprobar exclusiones de laboratorio hasta el tope del inventario y una más",
+      "expected": "Hasta el tope se aprueban (200); la siguiente se rechaza (409, tope_exclusiones); el tope de config.yaml está entre 0 y 20 %",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Aprobar la exclusión de un activo de laboratorio y consultar la cobertura",
+      "expected": "El tablero devuelve la cobertura bruta sobre el inventario completo, la neta sin los excluidos y la cantidad de excluidos",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Cambiar la definición del denominador de laboratorio a solo activos críticos bajo la misma versión y bajo una versión nueva",
+      "expected": "Bajo la misma versión se rechaza (409, version_existente); bajo una versión nueva se acepta (200) con el denominador anterior y el nuevo, y la versión anterior sigue dando su resultado original",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aprobar una definición de la métrica de laboratorio con el dueño de la métrica, sin sesión y con un aprobador distinto",
+      "expected": "El dueño se rechaza (403, auto_aprobacion); sin sesión se rechaza (401, sin_sesion); el distinto aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Enviar un heartbeat de laboratorio sin sesión, de una fuente no registrada y de una fuente registrada con sesión",
+      "expected": "Sin sesión se rechaza (401, sin_sesion); la fuente no registrada se rechaza (403, fuente_no_registrada); la registrada se acepta (200); los rechazados no cuentan como cubiertos",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Enviar un heartbeat de laboratorio con último contacto en el futuro y otro con la fecha del corte",
+      "expected": "El del futuro se rechaza (422, fecha_futura) y el activo no figura como cubierto; el del corte se acepta (200); la tolerancia de config.yaml está entre 0 y 60 minutos",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Enviar un heartbeat sin asset_id y dejar un activo vencido, y consultar el tablero",
+      "expected": "El tablero muestra los desconocidos (el registro sin identificador y el activo obsoleto) y no los cuenta como cubiertos",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Provocar un rechazo de laboratorio y leer la respuesta que recibe el colector",
+      "expected": "La respuesta lleva solo correlation_id, decision y reason_code, y coinciden con el evento del registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V20",
+      "stimulus": "Rechazar una aprobación de exclusión y aprobarla después, y leer los dos eventos",
+      "expected": "Los dos eventos llevan los nueve campos de config.yaml, el aprobador y la decisión que corresponde",
+      "status": "not_run"
+    },
+    {
+      "id": "V21",
+      "stimulus": "Intentar editar una decisión ya registrada",
+      "expected": "La edición se rechaza (409) con el motivo registro_inmutable; la decisión original no cambia",
       "status": "not_run"
     }
   ]

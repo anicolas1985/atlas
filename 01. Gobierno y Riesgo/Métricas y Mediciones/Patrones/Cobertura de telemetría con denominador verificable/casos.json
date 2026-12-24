@@ -6,65 +6,358 @@
     {
       "id": "V01",
       "titulo": "Corte distinto",
-      "preparacion": "Mezclar datos de dos cortes de laboratorio",
-      "criterio": "Se rechaza",
+      "preparacion": "Enviar a un laboratorio dos heartbeats con fechas de corte distintas y consultar la cobertura",
+      "criterio": "El heartbeat del otro corte se rechaza (409) con el motivo corte_distinto; el del corte aprobado se acepta (200)",
       "evidencia": "Registro del agregador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Ventana de medición aprobada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar datos de laboratorio con fechas de corte distintas.",
-        "Esperado: se rechaza."
+        "Esperado: el dato del corte distinto se rechaza.",
+        "Parte simulada: el rechazo por corte en el simulador; queda manual: la ventana y la fecha de corte reales y quién las aprueba."
       ]
     },
     {
       "id": "V02",
       "titulo": "Heartbeat vencido",
-      "preparacion": "Dejar vencer el heartbeat de un activo de laboratorio",
-      "criterio": "Se marca como obsoleto",
+      "preparacion": "Dejar vencer el heartbeat de un activo crítico y de uno estándar de laboratorio en la misma cantidad de horas",
+      "criterio": "El crítico se marca obsoleto antes que el estándar y ninguno vencido cuenta como cubierto; ambos umbrales salen de config.yaml",
       "evidencia": "Registro del agregador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Umbral de obsolescencia contextual"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Dejar que un activo de laboratorio supere el umbral sin reportar.",
-        "Esperado: se marca como obsoleto."
+        "Esperado: se marca como obsoleto.",
+        "Parte simulada: el umbral por criticidad del simulador; queda manual: los umbrales reales por tipo de activo y el costo de las falsas alarmas."
       ]
     },
     {
       "id": "V03",
       "titulo": "Activo duplicado",
-      "preparacion": "Cargar dos registros del mismo activo de laboratorio",
-      "criterio": "Se cuenta una vez",
+      "preparacion": "Cargar dos registros del mismo activo de laboratorio, con distinta fuente",
+      "criterio": "El activo cuenta una vez en el numerador",
       "evidencia": "Registro del agregador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Deduplicación por identificador de activo"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar dos registros del mismo activo de laboratorio.",
-        "Esperado: se cuenta una sola vez."
+        "Esperado: se cuenta una sola vez.",
+        "Parte simulada: la deduplicación por asset_id del simulador; queda manual: la conciliación real de identificadores entre herramientas."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de los demás casos tras enviar una credencial, un token y un contenido de sesión de laboratorio",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del simulador con valores sintéticos; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Denominador sin inventario",
+      "preparacion": "Publicar un inventario de laboratorio de cuatro activos, enviar heartbeats de dos y consultar la cobertura",
+      "criterio": "El denominador es 4 y la cobertura es 0,5; no es 2 de 2",
+      "evidencia": "Respuesta del tablero",
+      "modo": "parcial",
+      "parametros": [
+        "Denominador desde el inventario independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Calcular la cobertura de laboratorio con activos inventariados que no reportan.",
+        "Esperado: el denominador incluye a los que no reportan.",
+        "Parte simulada: el cálculo sobre el inventario en el simulador; queda manual: la herramienta y el inventario reales, y si el inventario está completo."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Activo que reporta sin inventariar",
+      "preparacion": "Enviar el heartbeat de un activo de laboratorio que no está en el inventario y consultar la cobertura",
+      "criterio": "El activo figura como no inventariado (1); no entra en el numerador ni en el denominador y no se descarta en silencio",
+      "evidencia": "Respuesta del tablero",
+      "modo": "parcial",
+      "parametros": [
+        "Conciliación entre inventario y telemetría"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar telemetría de un activo de laboratorio ausente del inventario.",
+        "Esperado: se informa como no inventariado.",
+        "Parte simulada: la diferencia entre inventario y telemetría en el simulador; queda manual: la conciliación real, con identificadores de distintas herramientas."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Inventario vencido",
+      "preparacion": "Publicar un inventario de laboratorio y consultar la cobertura el último día de vigencia y al día siguiente",
+      "criterio": "El último día la cobertura es vigente; al día siguiente el estado es denominador_vencido y no se publica una cobertura como vigente; el máximo de config.yaml está entre 1 y 30 días",
+      "evidencia": "Respuesta del tablero",
+      "modo": "parcial",
+      "parametros": [
+        "Frescura del inventario"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la cobertura con un inventario más antiguo que el máximo.",
+        "Esperado: se marca como denominador vencido.",
+        "Parte simulada: el vencimiento en días del simulador; queda manual: la frecuencia real de actualización del inventario y quién la monitorea."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Inventario publicado por quien no corresponde",
+      "preparacion": "Publicar un inventario de laboratorio sin sesión, con la sesión de un dueño de activo y con la del responsable del inventario",
+      "criterio": "Sin sesión se rechaza (401, sin_sesion); el dueño de activo se rechaza (403, sin_autoridad_inventario); el responsable publica (200)",
+      "evidencia": "Registro del inventario",
+      "modo": "parcial",
+      "parametros": [
+        "Publicación del inventario solo por su responsable"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Publicar un inventario de laboratorio con la sesión de un dueño de activo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de responsables y la sesión en el simulador; queda manual: la autenticación real y quién es responsable del inventario."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Exclusión sin justificar",
+      "preparacion": "Pedir una exclusión de laboratorio sin motivo, otra sin dueño, otra sin vencimiento y otra completa",
+      "criterio": "Sin motivo (422, sin_motivo), sin dueño (422, sin_dueno) y sin vencimiento (422, sin_vencimiento) se rechazan; la completa queda pendiente de aprobación (200)",
+      "evidencia": "Registro de exclusiones",
+      "modo": "parcial",
+      "parametros": [
+        "Exclusión con justificación, dueño y vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir excluir un activo de laboratorio sin motivo.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la exigencia de motivo, dueño y vencimiento en el simulador; queda manual: el proceso real de excepciones y quién lo recibe."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Exclusión que no vence",
+      "preparacion": "Pedir una exclusión de laboratorio con un vencimiento mayor al máximo, aprobar una dentro del máximo y consultar la cobertura después de su vencimiento",
+      "criterio": "El vencimiento excesivo se rechaza (422, vencimiento_excesivo); tras el vencimiento el activo vuelve al denominador y los excluidos son 0; el máximo de config.yaml está entre 1 y 180 días",
+      "evidencia": "Registro de exclusiones",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia máxima de una exclusión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la cobertura de laboratorio después del vencimiento de una exclusión.",
+        "Esperado: el activo vuelve a contar.",
+        "Parte simulada: el vencimiento por días del simulador; queda manual: el calendario real de renovaciones y quién avisa del vencimiento."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Auto exclusión",
+      "preparacion": "Aprobar una exclusión de laboratorio con quien la pidió, sin sesión y con un aprobador distinto",
+      "criterio": "El mismo solicitante se rechaza (403, auto_aprobacion); sin sesión se rechaza (401, sin_sesion); el distinto aprueba (200)",
+      "evidencia": "Registro de exclusiones",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador de exclusión distinto del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar con quien pidió la exclusión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la separación entre solicitante y aprobador en el simulador; queda manual: la independencia real de las personas y la alternativa en equipos pequeños."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Exclusiones sobre el tope",
+      "preparacion": "Aprobar exclusiones de laboratorio hasta el tope del inventario y una más",
+      "criterio": "Hasta el tope se aprueban (200); la siguiente se rechaza (409, tope_exclusiones); el tope de config.yaml está entre 0 y 20 %",
+      "evidencia": "Registro de exclusiones",
+      "modo": "parcial",
+      "parametros": [
+        "Tope de exclusiones"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar una exclusión de laboratorio que supera el tope.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el tope en porcentaje del simulador; queda manual: el tope real y la escalada para un incidente que afecta a muchos activos."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Solo la cifra neta",
+      "preparacion": "Aprobar la exclusión de un activo de laboratorio y consultar la cobertura",
+      "criterio": "El tablero devuelve la cobertura bruta sobre el inventario completo, la neta sin los excluidos y la cantidad de excluidos",
+      "evidencia": "Respuesta del tablero",
+      "modo": "parcial",
+      "parametros": [
+        "Cobertura bruta y neta publicadas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el tablero de laboratorio con un activo excluido.",
+        "Esperado: muestra las dos cifras y los excluidos.",
+        "Parte simulada: los campos del tablero del simulador; queda manual: el tablero real y cómo lo lee la dirección."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Denominador movido",
+      "preparacion": "Cambiar la definición del denominador de laboratorio a solo activos críticos bajo la misma versión y bajo una versión nueva",
+      "criterio": "Bajo la misma versión se rechaza (409, version_existente); bajo una versión nueva se acepta (200) con el denominador anterior y el nuevo, y la versión anterior sigue dando su resultado original",
+      "evidencia": "Registro de definiciones de la métrica",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de denominador versionado y visible"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar el alcance del denominador sin cambiar la versión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la versión de la definición en el simulador; queda manual: la herramienta real de métricas y el historial de resultados."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "El dueño aprueba su métrica",
+      "preparacion": "Aprobar una definición de la métrica de laboratorio con el dueño de la métrica, sin sesión y con un aprobador distinto",
+      "criterio": "El dueño se rechaza (403, auto_aprobacion); sin sesión se rechaza (401, sin_sesion); el distinto aprueba (200)",
+      "evidencia": "Registro de definiciones de la métrica",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador de la métrica distinto y autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un cambio de la métrica con su dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la separación y la sesión en el simulador; queda manual: la autenticación real y quién es el aprobador."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Heartbeat de fuente no autenticada",
+      "preparacion": "Enviar un heartbeat de laboratorio sin sesión, de una fuente no registrada y de una fuente registrada con sesión",
+      "criterio": "Sin sesión se rechaza (401, sin_sesion); la fuente no registrada se rechaza (403, fuente_no_registrada); la registrada se acepta (200); los rechazados no cuentan como cubiertos",
+      "evidencia": "Registro del agregador",
+      "modo": "parcial",
+      "parametros": [
+        "Fuente de telemetría autenticada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un heartbeat de laboratorio desde una fuente desconocida.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de fuentes y la sesión del simulador; queda manual: la autenticación real de agentes y dispositivos."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Heartbeat del futuro",
+      "preparacion": "Enviar un heartbeat de laboratorio con último contacto en el futuro y otro con la fecha del corte",
+      "criterio": "El del futuro se rechaza (422, fecha_futura) y el activo no figura como cubierto; el del corte se acepta (200); la tolerancia de config.yaml está entre 0 y 60 minutos",
+      "evidencia": "Registro del agregador",
+      "modo": "parcial",
+      "parametros": [
+        "Heartbeat con fecha futura"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar un heartbeat de laboratorio con una fecha posterior al corte.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación con el corte y la tolerancia del simulador; queda manual: la sincronización real de los relojes de los agentes."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Lo desconocido desaparece",
+      "preparacion": "Enviar un heartbeat sin asset_id y dejar un activo vencido, y consultar el tablero",
+      "criterio": "El tablero muestra los desconocidos (el registro sin identificador y el activo obsoleto) y no los cuenta como cubiertos",
+      "evidencia": "Respuesta del tablero",
+      "modo": "parcial",
+      "parametros": [
+        "Lo desconocido se muestra"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el tablero de laboratorio con un registro sin identificador.",
+        "Esperado: figura como desconocido.",
+        "Parte simulada: el conteo de desconocidos del simulador; queda manual: cómo lee un directivo un tablero con desconocidos."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo de laboratorio y leer la respuesta que recibe el colector",
+      "criterio": "La respuesta lleva solo correlation_id, decision y reason_code, y coinciden con el evento del registro",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: no revela umbrales ni inventario.",
+        "Parte simulada: el campo de detalle de la respuesta del simulador; queda manual: el canal real de respuesta al colector."
+      ]
+    },
+    {
+      "id": "V20",
+      "titulo": "Decisión sin aprobador",
+      "preparacion": "Rechazar una aprobación de exclusión y aprobarla después, y leer los dos eventos",
+      "criterio": "Los dos eventos llevan los nueve campos de config.yaml, el aprobador y la decisión que corresponde",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer los eventos de un rechazo y de una aprobación.",
+        "Esperado: llevan los nueve campos y el aprobador.",
+        "Parte simulada: los campos del evento del simulador; queda manual: el registro real y la correlación con el sistema de aprobación."
+      ]
+    },
+    {
+      "id": "V21",
+      "titulo": "Decisión editada",
+      "preparacion": "Intentar editar una decisión ya registrada",
+      "criterio": "La edición se rechaza (409) con el motivo registro_inmutable; la decisión original no cambia",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de decisiones sin edición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cambiar una decisión ya registrada.",
+        "Esperado: se rechaza y el original no cambia.",
+        "Parte simulada: el modo solo anexar del simulador; queda manual: el registro real y sus copias."
       ]
     }
   ]

@@ -15,11 +15,140 @@
       "fuente": "CA-7"
     },
     {
+      "descripcion": "Umbral del activo crítico entre 1 y 72 horas",
+      "ruta": "metrics.stale_hours.critical",
+      "operador": "entre",
+      "valor": [
+        1,
+        72
+      ]
+    },
+    {
+      "descripcion": "Umbral del activo estándar entre 1 y 336 horas",
+      "ruta": "metrics.stale_hours.standard",
+      "operador": "entre",
+      "valor": [
+        1,
+        336
+      ]
+    },
+    {
       "descripcion": "Deduplicación por identificador de activo",
       "ruta": "metrics.deduplicate_by",
       "operador": "eq",
       "valor": "asset_id",
       "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Denominador desde el inventario independiente",
+      "ruta": "metrics.denominator_source",
+      "operador": "eq",
+      "valor": "inventory",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Conciliación entre inventario y telemetría",
+      "ruta": "metrics.reconcile",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-8(3)"
+    },
+    {
+      "descripcion": "Frescura del inventario entre 1 y 30 días",
+      "ruta": "metrics.inventory_max_age_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ],
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Publicación del inventario solo por su responsable",
+      "ruta": "metrics.inventory_publisher_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Exclusión con justificación, dueño y vencimiento",
+      "ruta": "metrics.exclusion_requires",
+      "operador": "eq",
+      "valor": "reason-owner-expiry",
+      "fuente": "CM-8(4)"
+    },
+    {
+      "descripcion": "Vigencia máxima de una exclusión entre 1 y 180 días",
+      "ruta": "metrics.exclusion_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "Aprobador de exclusión distinto del solicitante",
+      "ruta": "metrics.exclusion_approver",
+      "operador": "eq",
+      "valor": "independent",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Tope de exclusiones entre 0 y 20 %",
+      "ruta": "metrics.exclusion_cap_pct",
+      "operador": "entre",
+      "valor": [
+        0,
+        20
+      ]
+    },
+    {
+      "descripcion": "Cobertura bruta y neta publicadas",
+      "ruta": "metrics.publish_gross_and_net",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Cambio de denominador versionado y visible",
+      "ruta": "metrics.denominator_change",
+      "operador": "eq",
+      "valor": "approved-versioned",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Aprobador de la métrica distinto y autenticado",
+      "ruta": "metrics.metric_approver",
+      "operador": "eq",
+      "valor": "independent",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Fuente de telemetría autenticada",
+      "ruta": "metrics.source_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-3"
+    },
+    {
+      "descripcion": "Tolerancia de fecha futura entre 0 y 60 minutos",
+      "ruta": "metrics.future_tolerance_minutes",
+      "operador": "entre",
+      "valor": [
+        0,
+        60
+      ]
+    },
+    {
+      "descripcion": "Lo desconocido se muestra",
+      "ruta": "metrics.unknown_display",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -28,13 +157,37 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los nueve campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }
