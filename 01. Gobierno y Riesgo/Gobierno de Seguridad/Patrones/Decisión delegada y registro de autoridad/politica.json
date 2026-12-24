@@ -5,14 +5,14 @@
       "ruta": "governance.delegation_registry",
       "operador": "eq",
       "valor": "required",
-      "fuente": "PM-2"
+      "fuente": "PM-10"
     },
     {
       "descripcion": "Rol de aprobación definido por el mandato",
       "ruta": "governance.approval_role",
       "operador": "eq",
       "valor": "mandate-defined",
-      "fuente": "PM-2"
+      "fuente": "PM-10"
     },
     {
       "descripcion": "Fecha de revisión obligatoria",
@@ -22,19 +22,146 @@
       "fuente": "PM-1"
     },
     {
+      "descripcion": "Alcance y límite de la delegación",
+      "ruta": "governance.scope_and_limit",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-2"
+    },
+    {
+      "descripcion": "Vencimiento máximo de la delegación",
+      "ruta": "governance.delegation_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Verificación de la autoridad al decidir",
+      "ruta": "governance.verify_at_decision",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Falla cerrada si el registro no responde",
+      "ruta": "governance.on_registry_failure",
+      "operador": "eq",
+      "valor": "deny"
+    },
+    {
+      "descripcion": "Separación entre proponente y decisor",
+      "ruta": "governance.proposer_decider_separation",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Efecto de la revocación",
+      "ruta": "governance.revocation_effect",
+      "operador": "eq",
+      "valor": "immediate"
+    },
+    {
+      "descripcion": "Plazo de revocación al cambiar de cargo",
+      "ruta": "governance.revoke_on_transfer_days",
+      "operador": "entre",
+      "valor": [
+        0,
+        7
+      ],
+      "fuente": "PS-5"
+    },
+    {
+      "descripcion": "Sub-delegación prohibida",
+      "ruta": "governance.subdelegation",
+      "operador": "eq",
+      "valor": "prohibited"
+    },
+    {
+      "descripcion": "Se reservan la aceptación de un riesgo crítico y el cambio de mandato",
+      "ruta": "governance.reserved_decisions",
+      "operador": "contiene_todos",
+      "valor": [
+        "critical-risk-acceptance",
+        "mandate-change"
+      ],
+      "fuente": "PM-10"
+    },
+    {
+      "descripcion": "Quórum mínimo de la decisión",
+      "ruta": "governance.quorum_min",
+      "operador": "entre",
+      "valor": [
+        2,
+        15
+      ]
+    },
+    {
+      "descripcion": "Abstención por conflicto de interés",
+      "ruta": "governance.conflict_abstention",
+      "operador": "eq",
+      "valor": "required"
+    },
+    {
+      "descripcion": "Decisor y otorgante autenticados",
+      "ruta": "governance.decider_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Otorgante con autoridad propia",
+      "ruta": "governance.grantor_authority",
+      "operador": "eq",
+      "valor": "holder-only"
+    },
+    {
+      "descripcion": "Respuesta mínima al proponente",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
       "descripcion": "El registro excluye credenciales y tokens",
       "ruta": "audit.exclude",
       "operador": "contiene_todos",
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "El registro lleva los diez campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref",
+        "authority_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }

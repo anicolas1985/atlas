@@ -2,12 +2,12 @@
   "zonas": [
     {
       "id": "SEC",
-      "nombre": "Secretaría de gobierno",
+      "nombre": "Proponente y secretaría",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Secretaría de gobierno<br/>arma el expediente"
+          "nombre": "👤 Proponente y secretaría<br/>arman el expediente"
         }
       ]
     },
@@ -18,17 +18,33 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Comité con mandato<br/>mandato, vigencia, quórum"
+          "nombre": "🛡 Comité con mandato<br/>mandato, vigencia, quórum"
         },
         {
           "id": "MAN",
-          "nombre": "📜 Mandato y delegaciones<br/>vigencia y quórum",
+          "nombre": "📜 Mandato y delegaciones<br/>alcance, límite y vencimiento",
           "forma": "doc"
         },
         {
           "id": "CI",
-          "nombre": "⚠️ Declaración de conflicto de interés",
+          "nombre": "⚠ Declaración de conflicto de interés",
           "forma": "decision"
+        },
+        {
+          "id": "TIT",
+          "nombre": "👤 Titular de la autoridad<br/>otorga y revoca"
+        }
+      ]
+    },
+    {
+      "id": "PER",
+      "nombre": "Personal (otro dominio)",
+      "tipo": "identidad",
+      "nodos": [
+        {
+          "id": "RH",
+          "nombre": "👥 Altas, bajas y traslados<br/>fuente del cargo",
+          "forma": "datos"
         }
       ]
     },
@@ -39,17 +55,17 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Registro de decisiones<br/>acta versionada",
+          "nombre": "⚙ Registro de decisiones<br/>acta versionada",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         },
         {
           "id": "REV",
-          "nombre": "⏱️ Agenda de revisión",
+          "nombre": "⏱ Agenda de revisión",
           "forma": "decision"
         }
       ]
@@ -63,9 +79,29 @@
       "etiqueta": "cotejar mandato y vigencia",
       "vista": "exp",
       "interfaz": "Consulta de mandato",
-      "campos": "authority_ref, vigencia, quórum",
+      "campos": "authority_ref, vigencia, alcance, quórum",
       "clasificacion": "🔒 interno",
-      "validacion": "Se rechaza una delegación vencida o sin quórum",
+      "validacion": "Se rechaza una delegación vencida, revocada, de otra clase o por encima de su límite; el authority_ref se resuelve en el registro y no se acepta lo que declare el proponente.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El expediente presenta como vigente una delegación vencida o revocada",
+          "mitigacion": "El cotejo consulta el registro y rechaza lo vencido",
+          "parametros": [
+            "Vencimiento de la delegación"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El expediente cita una delegación que no cubre esa clase de decisión o ese importe",
+          "mitigacion": "El cotejo compara clase e importe con el alcance y el límite",
+          "parametros": [
+            "Alcance y límite de la delegación"
+          ],
+          "caso": "V05"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -75,9 +111,9 @@
       "etiqueta": "expediente",
       "vista": "exp",
       "interfaz": "Expediente y flujo de aprobación",
-      "campos": "decision_id, scope, authority_ref, risk_ref",
+      "campos": "decision_id, scope, authority_ref, risk_ref, proposer_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos.",
+      "validacion": "La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos; el proponente no es el decisor.",
       "stride": [
         {
           "categoria": "E",
@@ -93,9 +129,18 @@
           "amenaza": "Se decide sin quórum",
           "mitigacion": "Quórum verificado",
           "parametros": [
-            "Rol de aprobación definido por el mandato"
+            "Quórum de la decisión"
           ],
-          "caso": "V02"
+          "caso": "V13"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El proponente aprueba su propio expediente",
+          "mitigacion": "El decisor es distinto del proponente",
+          "parametros": [
+            "Separación entre proponente y decisor"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -109,7 +154,59 @@
       "interfaz": "Declaración",
       "campos": "miembro, conflicto, abstención",
       "clasificacion": "🔒 interno",
-      "validacion": "El miembro conflictuado no vota",
+      "validacion": "El miembro conflictuado no vota y no cuenta para el quórum",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un miembro con un conflicto declarado vota o completa el quórum",
+          "mitigacion": "Abstención obligatoria que excluye el voto y el quórum",
+          "parametros": [
+            "Abstención por conflicto de interés"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "B",
+      "a": "MAN",
+      "etiqueta": "verificar la autoridad al decidir",
+      "vista": "dec",
+      "interfaz": "Consulta de delegación vigente",
+      "campos": "decision_ref, approver_ref, clase, importe",
+      "clasificacion": "🔒 interno",
+      "validacion": "El decisor consulta el registro en el momento de decidir; si el registro no responde, no se decide.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Se decide con una delegación que se revocó o venció entre el expediente y la reunión",
+          "mitigacion": "Nueva consulta al registro al decidir, no se reutiliza el cotejo del expediente",
+          "parametros": [
+            "Verificación de la autoridad al decidir"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "Con el registro sin servicio se decide igual con lo último que se sabía",
+          "mitigacion": "Falla cerrada: sin respuesta del registro no se decide",
+          "parametros": [
+            "Verificación de la autoridad al decidir"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el decisor en la reunión o en el sistema de aprobación",
+          "mitigacion": "Sesión autenticada; el rol sale del registro",
+          "parametros": [
+            "Decisor y otorgante autenticados"
+          ],
+          "caso": "V18"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -119,18 +216,45 @@
       "etiqueta": "acta",
       "vista": "dec",
       "interfaz": "Acta versionada con control de acceso",
-      "campos": "decision_id, status, owner, review_date",
+      "campos": "decision_id, status, owner, review_date, authority_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "El custodio comprueba que los aprobadores estén autorizados y preserva la versión.",
+      "validacion": "El custodio comprueba que los aprobadores estén autorizados, que la clase no sea reservada y preserva la versión.",
       "stride": [
         {
-          "categoria": "R",
-          "amenaza": "Una decisión no se puede atribuir",
-          "mitigacion": "Acta versionada",
+          "categoria": "E",
+          "amenaza": "Se registra una decisión con un rol que el mandato no prevé",
+          "mitigacion": "El custodio rechaza roles fuera del mandato aunque estén en el registro",
           "parametros": [
-            "Fecha de revisión obligatoria"
+            "Rol de aprobación definido por el mandato"
           ],
-          "caso": "V03"
+          "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se registra una decisión fuera de la clase o por encima del límite de la delegación",
+          "mitigacion": "El custodio compara la decisión con el alcance y el límite",
+          "parametros": [
+            "Alcance y límite de la delegación"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un delegado registra una decisión reservada al titular",
+          "mitigacion": "Las clases reservadas solo las registra su titular",
+          "parametros": [
+            "Decisiones reservadas"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "Una decisión no se puede atribuir ni se sabe con qué autoridad se tomó",
+          "mitigacion": "Acta versionada con el aprobador y la referencia de la autoridad",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V15"
         },
         {
           "categoria": "D",
@@ -154,6 +278,7 @@
       "campos": "decision_id, review_date",
       "clasificacion": "🔒 interno",
       "validacion": "Una decisión sin fecha de revisión se rechaza",
+      "sin_stride": "El evento programado viaja entre dos componentes de la misma zona («Registro de decisiones»): no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador y fecha) y no es una operación administrativa, porque el alta de la decisión ya la controla F02. Que cada decisión tenga fecha se prueba donde se registra, en F02 (V03). Riesgo residual: un evento programado que no se dispara deja la decisión sin revisar sin un control en este flujo; ningún caso prueba el calendario real de revisiones.",
       "confidencial": false
     },
     {
@@ -169,12 +294,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela quién tiene la delegación y qué límite aplica",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al proponente"
           ],
-          "caso": "V04"
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -187,18 +312,18 @@
       "vista": "acta",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref, approver_ref, authority_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién la aprobó y con qué autoridad",
+          "mitigacion": "Evento correlacionado por decisión, con los diez campos, el aprobador y la autoridad",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V15"
         },
         {
           "categoria": "I",
@@ -208,6 +333,156 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra la decisión después de tomada",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V16"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "TIT",
+      "a": "MAN",
+      "etiqueta": "otorgar una delegación",
+      "vista": "deleg",
+      "interfaz": "Alta de delegación",
+      "campos": "delegado, clases, límite, vencimiento, otorgante_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo el titular de la clase otorga; la delegación lleva clases, límite y un vencimiento dentro del máximo, y no es sobre una clase reservada ni para quien la otorga.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el titular y otorga una delegación",
+          "mitigacion": "Sesión autenticada del otorgante",
+          "parametros": [
+            "Decisor y otorgante autenticados"
+          ],
+          "caso": "V18"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien no tiene la autoridad otorga una delegación o se la otorga a sí mismo",
+          "mitigacion": "Solo el titular de la clase otorga; no se otorga a uno mismo",
+          "parametros": [
+            "Otorgante con autoridad propia"
+          ],
+          "caso": "V19"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Un delegado delega a su vez y la cadena de autoridad se pierde",
+          "mitigacion": "La sub-delegación está prohibida",
+          "parametros": [
+            "Sub-delegación prohibida"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Se delega una decisión que la dirección reservó",
+          "mitigacion": "Las clases reservadas no admiten delegación",
+          "parametros": [
+            "Decisiones reservadas"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La delegación no tiene vencimiento o su plazo equivale a un permiso permanente",
+          "mitigacion": "Vencimiento obligatorio y máximo",
+          "parametros": [
+            "Vencimiento de la delegación"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La delegación no tiene alcance ni límite y cubre cualquier decisión",
+          "mitigacion": "Clases y límite obligatorios",
+          "parametros": [
+            "Alcance y límite de la delegación"
+          ],
+          "caso": "V05"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "TIT",
+      "a": "MAN",
+      "etiqueta": "revocar una delegación",
+      "vista": "deleg",
+      "interfaz": "Baja de delegación",
+      "campos": "delegación_ref, motivo, revocador_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo el titular o su superior revoca; la revocación vale desde su registro y las decisiones anteriores no se tocan.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el titular y revoca o conserva delegaciones",
+          "mitigacion": "Sesión autenticada del revocador",
+          "parametros": [
+            "Decisor y otorgante autenticados"
+          ],
+          "caso": "V18"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien no tiene la autoridad revoca la delegación de otro",
+          "mitigacion": "Solo el titular o su superior revoca",
+          "parametros": [
+            "Otorgante con autoridad propia"
+          ],
+          "caso": "V19"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La revocación se registra pero el delegado sigue decidiendo hasta el vencimiento",
+          "mitigacion": "La revocación vale desde el momento en que se registra",
+          "parametros": [
+            "Efecto de la revocación"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "RH",
+      "a": "MAN",
+      "etiqueta": "informar baja o traslado",
+      "vista": "deleg",
+      "interfaz": "Aviso de personal",
+      "campos": "persona_ref, tipo de cambio, fecha",
+      "clasificacion": "🔒 interno",
+      "validacion": "La baja o el traslado de una persona revoca sus delegaciones dentro del plazo.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El aviso no revoca y la delegación del cargo anterior sigue vigente en el cargo nuevo",
+          "mitigacion": "El aviso revoca las delegaciones de la persona en un plazo fijo",
+          "parametros": [
+            "Revocación al cambiar de cargo"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "El aviso de personal no llega y nadie revoca",
+          "mitigacion": "Plazo máximo de la revocación y revisión de las delegaciones sin aviso",
+          "parametros": [
+            "Revocación al cambiar de cargo"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -217,17 +492,22 @@
     {
       "id": "exp",
       "titulo": "1. El expediente llega al comité",
-      "texto": "La secretaría arma el expediente con el alcance y el riesgo; coteja mandato, delegación, vigencia y quórum."
+      "texto": "El proponente y la secretaría arman el expediente con el alcance y el riesgo; se coteja mandato, delegación, vigencia y quórum."
     },
     {
       "id": "dec",
       "titulo": "2. El comité decide con mandato",
-      "texto": "Cada miembro declara conflictos y la decisión la toma el rol que el mandato define."
+      "texto": "Cada miembro declara conflictos, el decisor comprueba su autoridad en el momento de decidir y la decisión la toma el rol que el mandato define."
     },
     {
       "id": "acta",
       "titulo": "3. El acta queda versionada y revisable",
-      "texto": "La decisión se registra con responsable y fecha de revisión."
+      "texto": "La decisión se registra con responsable, la autoridad con que se tomó y fecha de revisión."
+    },
+    {
+      "id": "deleg",
+      "titulo": "4. Se otorga, se revoca y se acota la delegación",
+      "texto": "El titular de la autoridad otorga la delegación con clases, límite y vencimiento, y la revoca; un aviso de personal revoca las delegaciones de quien cambia de cargo."
     }
   ]
 }
