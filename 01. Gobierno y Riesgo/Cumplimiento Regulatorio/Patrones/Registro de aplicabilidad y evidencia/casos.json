@@ -6,90 +6,95 @@
     {
       "id": "V01",
       "titulo": "Versión de la fuente",
-      "preparacion": "Registrar un requisito sin indicar la versión de la norma",
-      "criterio": "Se rechaza la entrada",
+      "preparacion": "Registrar requisitos de laboratorio sin la versión de la norma, sin fuente identificable y con las dos",
+      "criterio": "Sin versión se rechaza (422) con el motivo sin_version_fuente; sin fuente se rechaza (422) con el motivo sin_fuente; con las dos se acepta (200)",
       "evidencia": "Registro de requisitos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Versión de la fuente registrada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar dar de alta un requisito de laboratorio sin versión de la fuente.",
-        "Esperado: el registro lo rechaza; con versión, se acepta."
+        "Intentar dar de alta un requisito de laboratorio sin versión de la fuente y otro sin fuente.",
+        "Esperado: el registro los rechaza; con versión y fuente, se acepta.",
+        "Parte simulada: la validación de los campos del alta en el simulador; queda manual: que la fuente registrada sea la oficial y que la versión sea la vigente (hay que contrastarlas con el original)."
       ]
     },
     {
       "id": "V02",
       "titulo": "Decisión por responsable",
-      "preparacion": "Registrar una decisión de aplicabilidad sin responsable competente",
-      "criterio": "Queda pendiente",
+      "preparacion": "Registrar decisiones de aplicabilidad de laboratorio con un rol sin competencia y con un rol competente",
+      "criterio": "El rol sin competencia se rechaza (403) con el motivo decisor_sin_competencia; el rol competente decide (200) y la decisión queda con su decisor",
       "evidencia": "Registro de decisiones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Decisión por responsable competente"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar registrar una decisión sin responsable.",
-        "Esperado: queda pendiente hasta que la firme un responsable competente."
+        "Intentar registrar una decisión con alguien que no tiene competencia sobre la norma.",
+        "Esperado: se rechaza hasta que la firme un responsable competente.",
+        "Parte simulada: la tabla de roles competentes del simulador; queda manual: quién es competente sobre cada norma en la organización real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Controles y dueño",
-      "preparacion": "Marcar un requisito como aplicable sin controles ni dueño",
-      "criterio": "Se rechaza",
+      "preparacion": "Marcar como aplicable un requisito de laboratorio sin controles, sin dueño y con ambos",
+      "criterio": "Sin controles se rechaza (422) con el motivo sin_controles; sin dueño se rechaza (422) con el motivo sin_duenio; con controles y dueño se acepta (200)",
       "evidencia": "Registro de requisitos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Controles y dueño obligatorios"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Marcar un requisito de laboratorio como aplicable sin asignarle controles ni dueño.",
-        "Esperado: el registro no lo acepta."
+        "Esperado: el registro no lo acepta.",
+        "Parte simulada: los campos obligatorios del simulador; queda manual: que el dueño exista y acepte la responsabilidad."
       ]
     },
     {
       "id": "V04",
       "titulo": "Evidencia vencida",
-      "preparacion": "Presentar evidencia con fecha fuera de la vigencia",
-      "criterio": "La entrada pasa a «sin evidencia vigente»",
+      "preparacion": "Cargar evidencia de laboratorio con fecha dentro de la vigencia y otra fuera de la vigencia, y consultar el estado de dos requisitos",
+      "criterio": "La evidencia vigente deja la entrada en «aplica con evidencia vigente»; la vencida la deja en «aplica sin evidencia vigente»",
       "evidencia": "Registro de requisitos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Vigencia de la evidencia"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Asociar evidencia de laboratorio con fecha anterior al plazo de vigencia.",
-        "Esperado: la entrada se marca como sin evidencia vigente."
+        "Esperado: la entrada se marca como sin evidencia vigente.",
+        "Parte simulada: la vigencia como número de días del simulador; queda manual: el plazo adecuado para cada requisito, que fija el responsable."
       ]
     },
     {
       "id": "V05",
       "titulo": "Evidencia por referencia",
-      "preparacion": "Adjuntar una copia de evidencia con datos sensibles al registro",
-      "criterio": "Se rechaza; solo se acepta la referencia",
+      "preparacion": "Cargar evidencia de laboratorio con el contenido adjunto y con una referencia",
+      "criterio": "El contenido adjunto se rechaza (422) con el motivo copia_no_permitida; la referencia se acepta (200)",
       "evidencia": "Registro de requisitos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Evidencia por referencia"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar adjuntar el contenido de una evidencia de laboratorio al registro.",
-        "Esperado: el registro solo acepta una referencia a la evidencia."
+        "Esperado: el registro solo acepta una referencia a la evidencia.",
+        "Parte simulada: el rechazo del contenido en el simulador; queda manual: que el repositorio de origen proteja la evidencia y que la referencia no se rompa."
       ]
     },
     {
       "id": "V06",
       "titulo": "Justificación y revisión",
-      "preparacion": "Registrar un «no aplica» sin justificación ni fecha de revisión, y dejar vencer una revisión",
-      "criterio": "Se rechaza; la revisión vencida se señala",
+      "preparacion": "Registrar decisiones de laboratorio sin justificación, sin fecha de revisión y con la revisión a 1000 días, y dejar vencer la revisión de una decisión válida",
+      "criterio": "Sin justificación se rechaza (422) con el motivo sin_justificacion; sin fecha de revisión (422) sin_fecha_revision; a 1000 días (422) revision_invalida; la decisión válida con la revisión vencida figura como «revision_vencida»",
       "evidencia": "Registro de decisiones",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Justificación obligatoria",
         "Revisión periódica"
@@ -97,24 +102,229 @@
       "peticiones": [],
       "pasos_manuales": [
         "Intentar registrar un «no aplica» sin justificación.",
-        "Dejar vencer la fecha de revisión de una decisión de laboratorio.",
-        "Esperado: el primero se rechaza; la revisión vencida se señala y escala."
+        "Esperado: se rechaza; la revisión vencida se señala.",
+        "Parte simulada: los campos y el reloj del simulador; queda manual: la calidad de la justificación y la agenda real de revisiones."
       ]
     },
     {
       "id": "V07",
       "titulo": "Revisión vencida escalada",
-      "preparacion": "Dejar vencer una revisión de laboratorio",
-      "criterio": "Se señala y escala",
+      "preparacion": "Dejar vencer la revisión de una decisión de laboratorio y consultar las revisiones pendientes",
+      "criterio": "La revisión vencida figura en la lista con la acción escalar; la que no venció no figura",
       "evidencia": "Registro de escalamientos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Escalamiento de revisiones vencidas"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Dejar vencer la fecha de revisión de una decisión de laboratorio.",
-        "Esperado: se señala en el registro y se escala."
+        "Esperado: se señala en el registro y se escala.",
+        "Parte simulada: la lista de pendientes del simulador; queda manual: a quién se escala en la organización real y qué hace esa persona."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Determinación sin alcance ni fecha",
+      "preparacion": "Registrar decisiones de laboratorio sin alcance, sin fecha de determinación y con ambos",
+      "criterio": "Sin alcance se rechaza (422) con el motivo sin_alcance; sin fecha de determinación se rechaza (422) con el motivo sin_fecha_determinacion; con ambos se acepta (200) y el alcance queda en la entrada",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance y fecha de determinación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar registrar una determinación de laboratorio sin alcance o sin fecha.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los campos obligatorios del simulador; queda manual: que el alcance declarado sea el correcto para la norma."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "No aplicabilidad sin vencimiento",
+      "preparacion": "Decidir «no aplica» en un requisito de laboratorio, aprobarlo sin vencimiento, con 400 días y con 90 días, y consultar su estado antes y después del vencimiento",
+      "criterio": "Antes de aprobar figura «no_aplica_pendiente»; sin vencimiento y a 400 días se rechaza (422) con el motivo vencimiento_invalido; a 90 días se aprueba (200) y figura «no_aplica_aprobado»; pasado el vencimiento figura «no_aplica_vencido»",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "No aplicabilidad aprobada con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Decidir un «no aplica» de laboratorio y aprobarlo sin vencimiento.",
+        "Esperado: se rechaza; el aprobado con vencimiento deja de valer al vencer.",
+        "Parte simulada: el reloj del simulador como número de días; queda manual: el calendario real de renovación y quién renueva."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Quien asevera y aprueba",
+      "preparacion": "Aprobar un «no aplica» de laboratorio por quien lo decidió, aceptar una evidencia por quien la atestó, y repetir con personas distintas",
+      "criterio": "Quien decidió el «no aplica» no lo aprueba (403, motivo autoaprobacion); quien atestó la evidencia no la acepta (403, motivo autoaprobacion_evidencia); con personas distintas con rol de aprobador se acepta (200)",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Separación entre quien asevera y quien aprueba"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar que quien atestó una evidencia de laboratorio la acepte.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de identidades del simulador; queda manual: la independencia real entre las personas y que no haya colusión."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evidencia sin fecha, fuente o hash",
+      "preparacion": "Cargar evidencia de laboratorio sin fecha, sin fuente y sin hash, y verificar una evidencia con el hash recalculado igual y con uno distinto",
+      "criterio": "Sin fecha se rechaza (422) con el motivo evidencia_sin_fecha; sin fuente (422) evidencia_sin_fuente; sin hash (422) evidencia_sin_hash; con el hash distinto la verificación responde (409) con el motivo evidencia_alterada; con el igual (200)",
+      "evidencia": "Registro de requisitos",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia con fecha, fuente y hash"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cargar una evidencia de laboratorio sin hash y verificar una cuyo contenido cambió.",
+        "Esperado: se rechaza la primera y la segunda se marca alterada.",
+        "Parte simulada: el cálculo y la comparación del hash en el simulador con contenido sintético; queda manual: la fuente real de la evidencia y su custodia."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Mapeo incompleto",
+      "preparacion": "Decidir un requisito de laboratorio con un control que no está en el catálogo, y consultar el estado de un requisito aplicable con un control sin evidencia y con evidencia aceptada",
+      "criterio": "El control inexistente se rechaza (422) con el motivo control_inexistente; con un control sin evidencia el estado es «mapeo_incompleto»; con evidencia aceptada y vigente es «aplica_con_evidencia_vigente»",
+      "evidencia": "Registro de requisitos",
+      "modo": "parcial",
+      "parametros": [
+        "Mapeo obligación-control-evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el estado de un requisito aplicable cuyo control no tiene evidencia.",
+        "Esperado: figura como mapeo incompleto.",
+        "Parte simulada: el catálogo de controles del simulador; queda manual: que el control elegido sostenga de verdad la obligación (juicio del responsable)."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Cambio de versión de la norma",
+      "preparacion": "Cambiar la versión de una fuente de laboratorio de la que dependen dos decisiones y consultar su estado y las revisiones pendientes pasado el plazo",
+      "criterio": "Las dos decisiones pasan a «en_revision» con un plazo no mayor al tope de las pruebas; pasado el plazo figuran en las revisiones pendientes con el motivo cambio_fuente y la acción escalar; una decisión de otra fuente no cambia",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Revisión ante cambio regulatorio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar la versión de una fuente de laboratorio y consultar las decisiones que dependen de ella.",
+        "Esperado: pasan a en revisión con un plazo.",
+        "Parte simulada: el cambio de versión como llamada del simulador; queda manual: detectar de verdad que la norma cambió (vigilancia regulatoria manual) y la evaluación jurídica del cambio."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Sin afirmar cumplimiento",
+      "preparacion": "Consultar el estado de un requisito de laboratorio con toda su evidencia aceptada y vigente, y revisar los estados admitidos",
+      "criterio": "El estado es «aplica_con_evidencia_vigente»; pertenece a los estados admitidos y ninguno es «cumple»",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Estados que no afirman cumplimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar el estado de una entrada con toda su evidencia vigente.",
+        "Esperado: dice evidencia vigente y no cumple.",
+        "Parte simulada: los estados del simulador; queda manual: cómo se redacta el informe real y qué constata el auditor."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Exportación al auditor",
+      "preparacion": "Exportar al auditor de laboratorio un alcance autorizado y otro que no lo es, sin sesión y con sesión, y revisar el contenido exportado",
+      "criterio": "Sin sesión se rechaza (401) con el motivo sin_sesion; el alcance no autorizado se rechaza (403) con el motivo fuera_de_alcance; el autorizado se entrega (200) con referencias, estados y hash, con acceso hasta un plazo no mayor al tope de las pruebas, sin justificaciones ni contenido",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Exportación acotada al auditor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Exportar al auditor de laboratorio un alcance que no le corresponde.",
+        "Esperado: se rechaza; el autorizado recibe solo referencias y hash.",
+        "Parte simulada: el filtro por alcance y por contenido del simulador; queda manual: el canal real de entrega al auditor y el vencimiento real de su acceso."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Hallazgo sin plan de acción",
+      "preparacion": "Registrar hallazgos de laboratorio sin dueño, sin fecha, con 400 días y con dueño y 60 días, y cerrar uno sin evidencia y otro con evidencia",
+      "criterio": "Sin dueño o sin fecha se rechaza (422) con el motivo hallazgo_sin_plan; a 400 días (422) plazo_invalido; con dueño y 60 días se acepta (200); cerrarlo sin evidencia se rechaza (422) con el motivo cierre_sin_evidencia y con evidencia se acepta (200)",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgo con plan de acción"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar un hallazgo de laboratorio sin dueño ni fecha.",
+        "Esperado: se rechaza; no se cierra sin evidencia.",
+        "Parte simulada: los campos del hallazgo del simulador; queda manual: la remediación real y que el cierre sea verdadero."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Sin sesión",
+      "preparacion": "Decidir, aprobar un «no aplica», atestar y aceptar evidencia sin sesión y con sesión válida, y decidir con un rol que la petición declara y el registro no reconoce",
+      "criterio": "Sin sesión las cuatro operaciones se rechazan (401) con el motivo sin_sesion; con sesión válida se aceptan (200); el rol declarado en la petición no sirve y se rechaza (403) con el motivo decisor_sin_competencia",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación de quien decide, atesta y aprueba"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar decidir, aprobar, atestar y aceptar en el laboratorio sin una sesión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la bandera de sesión y la tabla de roles del simulador; queda manual: la autenticación real de las personas y del auditor."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Registro sin edición",
+      "preparacion": "Decidir y rechazar operaciones de laboratorio con una credencial y un token sintéticos en la petición, leer los eventos e intentar editar el de una decisión",
+      "criterio": "Cada evento lleva los 11 campos; no hay credenciales ni tokens; la edición se rechaza (409) con el motivo registro_inmutable y el evento original conserva su decisión",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de decisiones sin edición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar editar el evento de una decisión de laboratorio y buscar credenciales en los eventos.",
+        "Esperado: se rechaza la edición y no hay credenciales.",
+        "Parte simulada: el registro del simulador en memoria; queda manual: los permisos y la inmutabilidad reales del almacén y sus copias."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Evidencia borrada antes del plazo",
+      "preparacion": "Cargar evidencia de laboratorio y borrarla antes y después del plazo de retención",
+      "criterio": "El borrado antes del plazo se rechaza (409) con el motivo retencion_vigente; después del plazo se acepta (200) y deja un evento",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Retención de la evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar borrar una evidencia de laboratorio antes del plazo de retención.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el reloj del simulador como número de días; queda manual: el plazo de retención que fija cada norma y el borrado real en el repositorio de origen."
       ]
     }
   ]

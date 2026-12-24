@@ -10,8 +10,12 @@
       ],
       "pruebas": [
         {
-          "nombre": "Versión de la fuente",
+          "nombre": "Versión de la fuente registrada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Revisión ante cambio regulatorio",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -25,12 +29,24 @@
       ],
       "pruebas": [
         {
-          "nombre": "Decisión por responsable",
+          "nombre": "Decisión por responsable competente",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Justificación y revisión",
+          "nombre": "Justificación obligatoria",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Revisión periódica",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Escalamiento de revisiones vencidas",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Alcance y fecha de determinación",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -44,16 +60,89 @@
       ],
       "pruebas": [
         {
-          "nombre": "Controles y dueño",
+          "nombre": "Controles y dueño obligatorios",
           "enlace": "Validacion.md#v03"
         },
         {
-          "nombre": "Evidencia vigente",
+          "nombre": "Vigencia de la evidencia",
           "enlace": "Validacion.md#v04"
         },
         {
           "nombre": "Evidencia por referencia",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Evidencia con fecha, fuente y hash",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Mapeo obligación-control-evidencia",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobación independiente",
+      "artefactos": [
+        {
+          "nombre": "Aprobación y autenticación",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "No aplicabilidad aprobada con vencimiento",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Separación entre quien asevera y quien aprueba",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Autenticación de quien decide, atesta y aprueba",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "Exportación y hallazgos",
+      "artefactos": [
+        {
+          "nombre": "Estados, exportación y hallazgos",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Estados que no afirman cumplimiento",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Exportación acotada al auditor",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Hallazgo con plan de acción",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro protegido",
+      "artefactos": [
+        {
+          "nombre": "Registro y retención",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Retención de la evidencia",
+          "enlace": "Validacion.md#v19"
         }
       ]
     }
@@ -63,39 +152,56 @@
       "nombre": "Versión de la fuente registrada",
       "valor": "obligatoria",
       "componente": "Registro de requisitos",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.OC-03: los requisitos legales, regulatorios y contractuales sobre ciberseguridad, incluidas las obligaciones de privacidad y libertades civiles, se entienden y se gestionan. Cobertura parcial: no dice que se registre la versión de cada norma (contrastada con el texto de NIST CSWP 29, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V01",
-      "recomendado": "cada requisito guarda la versión de la norma o contrato de la que viene",
-      "riesgo_laxo": "Se decide sobre una versión que ya cambió.",
+      "recomendado": "cada requisito guarda la fuente identificable y la versión de la norma o del contrato de la que viene; sin una de las dos no se registra",
+      "riesgo_laxo": "Se decide sobre una versión que ya cambió o sobre un resumen de terceros que nadie contrastó con el original.",
       "riesgo_estricto": "Más mantenimiento al cambiar las normas."
     },
     {
       "nombre": "Decisión por responsable competente",
-      "valor": "obligatoria",
+      "valor": "obligatoria, el rol sale del registro",
       "componente": "Decisión y justificación",
       "fundamento": [
         {
-          "marco": "ISO/IEC 27001",
-          "clausula": "requisitos legales y contractuales aplicables (cláusula sin contrastar)",
-          "enlace": "https://www.iso.org/standard/27001"
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-1: el plan del programa de seguridad incluye la identificación y la asignación de roles, responsabilidades y cumplimiento, y lo aprueba un alto funcionario responsable del riesgo que se asume. Cobertura parcial: trata del plan del programa y no de decidir la aplicabilidad de una norma (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: los roles, las responsabilidades y las autoridades sobre la gestión del riesgo de ciberseguridad se establecen, se comunican, se entienden y se hacen cumplir. Cobertura parcial: no menciona la aplicabilidad de las normas (contrastada con el texto de NIST CSWP 29, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
         }
       ],
       "caracter": "advisory",
-      "revision": "identificada",
+      "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "la decide un responsable competente; el patrón la registra y no la sustituye",
-      "riesgo_laxo": "Decisiones informales que nadie respalda.",
-      "riesgo_estricto": "Cuello de botella si hay un solo responsable."
+      "recomendado": "la decide un rol competente sobre esa norma, tomado del registro y no de lo que diga la petición; el patrón la registra y no la sustituye",
+      "riesgo_laxo": "Decisiones informales que nadie respalda o tomadas por quien no tiene competencia sobre esa norma.",
+      "riesgo_estricto": "Cuello de botella si hay un solo responsable; se compensa con un suplente del mismo rol y no con relajar la regla."
     },
     {
       "nombre": "Justificación obligatoria",
       "valor": "también en «no aplica»",
       "componente": "Decisión y justificación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: el plan de seguridad y privacidad describe los controles previstos o implementados e incluye el fundamento de cualquier decisión de adaptación (tailoring). Cobertura parcial: trata del plan de un sistema; aplicar la idea a «no aplica» sobre una norma es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
-      "revision": "hipotesis",
+      "revision": "revisada",
       "prueba": "V06",
       "recomendado": "toda decisión, incluida «no aplica», lleva justificación y alcance",
       "riesgo_laxo": "Una exclusión que no se puede defender ante una auditoría.",
@@ -108,14 +214,24 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM Program Management; CA Assessment, Authorization, and Monitoring (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "clausula": "PM-1: el plan del programa de seguridad incluye roles, responsabilidades y coordinación. Cobertura parcial: no habla de asignar un dueño a cada control (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: el plan identifica a las personas que cumplen los roles y responsabilidades del sistema y describe los controles previstos o implementados para cumplir los requisitos. Cobertura parcial: trata del plan de un sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-9: definir y documentar la supervisión y los roles y responsabilidades sobre los servicios externos de un sistema. Cobertura parcial: se limita a servicios externos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "un requisito que aplica tiene controles y un dueño asignados",
+      "recomendado": "un requisito que aplica tiene controles del catálogo y un dueño asignados",
       "riesgo_laxo": "Requisitos que aplican pero nadie ejecuta.",
       "riesgo_estricto": "Requiere un catálogo de controles y de dueños actualizado."
     },
@@ -123,11 +239,22 @@
       "nombre": "Vigencia de la evidencia",
       "valor": "365 días",
       "componente": "Controles y evidencia",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: el monitoreo continuo incluye evaluaciones continuas de los controles; la guía dice que «continuo» implica evaluar a una frecuencia suficiente para respaldar decisiones basadas en riesgo y que distintos controles pueden requerir distinta frecuencia. Cobertura parcial: no fija un plazo de vigencia para la evidencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: evaluar los controles para determinar si están bien implementados, operan como se pretende y producen el resultado deseado frente a los requisitos, y documentar los resultados en un informe. Cobertura parcial: no trata de la fecha de la evidencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V04",
-      "recomendado": "la evidencia tiene fecha y vigencia; el plazo lo fija el responsable según el requisito (hipótesis)",
+      "recomendado": "la evidencia tiene fecha y vigencia; el plazo lo fija el responsable según el requisito (365 días en el laboratorio; el tope de las pruebas es 1095); la evidencia vencida no sostiene la entrada",
       "riesgo_laxo": "Evidencia vencida se presenta como vigente.",
       "riesgo_estricto": "Renovar con frecuencia consume tiempo."
     },
@@ -135,23 +262,45 @@
       "nombre": "Evidencia por referencia",
       "valor": "referencia, no copia",
       "componente": "Controles y evidencia",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría del acceso, la modificación y el borrado no autorizados; la guía incluye entre esa información los datos personales. Cobertura parcial: trata de registros de auditoría y no de evidencia de cumplimiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V05",
       "recomendado": "el registro apunta a la evidencia; no la copia",
       "riesgo_laxo": "El registro se vuelve otro repositorio de datos sensibles.",
-      "riesgo_estricto": "Si el repositorio de origen cambia, la referencia puede romperse."
+      "riesgo_estricto": "Si el repositorio de origen cambia, la referencia puede romperse; el hash permite detectarlo."
     },
     {
       "nombre": "Revisión periódica",
       "valor": "cada 180 días",
       "componente": "Decisión y justificación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: revisar los planes con la frecuencia que defina la organización y actualizarlos ante cambios del sistema y del entorno. Cobertura parcial: trata del plan de un sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-9: revisar y actualizar la estrategia de gestión de riesgos con la frecuencia que defina la organización o cuando se requiera para atender cambios organizacionales. Cobertura parcial: trata de la estrategia y no de las decisiones de aplicabilidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-1: revisar y actualizar el plan del programa de seguridad con la frecuencia que defina la organización. Cobertura parcial: trata del plan del programa (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V06",
-      "recomendado": "revisión en fechas fijas y ante cambios de la fuente; el plazo es criterio del responsable (hipótesis)",
+      "recomendado": "revisión en fechas fijas y ante cambios de la fuente; el plazo es criterio del responsable (180 días en el laboratorio; el tope de las pruebas es 365)",
       "riesgo_laxo": "Las decisiones envejecen sin que nadie las revise.",
       "riesgo_estricto": "Revisiones muy frecuentes pierden profundidad."
     },
@@ -159,13 +308,310 @@
       "nombre": "Escalamiento de revisiones vencidas",
       "valor": "activo",
       "componente": "Decisión y justificación",
-      "fundamento": [],
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-7: el monitoreo continuo incluye acciones de respuesta a los resultados del análisis y el reporte del estado a las personas que defina la organización. Cobertura parcial: trata de monitorear controles y no de revisiones de decisiones vencidas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
       "caracter": "advisory",
       "revision": "hipotesis",
       "prueba": "V07",
-      "recomendado": "las revisiones vencidas se señalan y escalan",
+      "recomendado": "las revisiones vencidas se señalan en el registro y se escalan a un responsable distinto del dueño de la decisión",
       "riesgo_laxo": "Las revisiones vencidas pasan desapercibidas.",
       "riesgo_estricto": "Más avisos si los plazos están mal calibrados."
+    },
+    {
+      "nombre": "Alcance y fecha de determinación",
+      "valor": "obligatorios",
+      "componente": "Decisión y justificación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: los planes se circunscriben al sistema y sus componentes dentro del límite de autorización definido (guía) y describen el contexto operativo y el entorno. Cobertura parcial: trata de un sistema y no del alcance de una determinación de aplicabilidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.OC-03: los requisitos legales, regulatorios y contractuales sobre ciberseguridad se entienden y se gestionan. Cobertura parcial: no menciona alcance ni fecha de cada determinación (contrastada con el texto de NIST CSWP 29, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "toda determinación indica a qué sistemas, servicios o entidades se aplica y desde qué fecha; vale solo para ese alcance",
+      "riesgo_laxo": "Una decisión tomada para un servicio se usa para otro, o nadie sabe desde cuándo rige.",
+      "riesgo_estricto": "Alcances muy finos multiplican las entradas del registro."
+    },
+    {
+      "nombre": "No aplicabilidad aprobada con vencimiento",
+      "valor": "aprobada por otro rol, vence a los 365 días",
+      "componente": "Aprobación independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: el plan incluye el fundamento de las decisiones de adaptación y lo revisa y aprueba el funcionario autorizante o su representante antes de implementarlo. Cobertura parcial: no fija un vencimiento ni se refiere a normas que no aplican (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-1: el plan del programa lo aprueba un alto funcionario responsable del riesgo que se asume. Cobertura parcial: trata del plan del programa (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "un «no aplica» no vale hasta que lo aprueba un rol distinto de quien lo decidió; la aprobación vence (365 días en el laboratorio; el tope de las pruebas es 730) y, vencida, la norma vuelve a «sin determinar»",
+      "riesgo_laxo": "Un «no aplica» permanente que nadie vuelve a mirar, aunque cambie el negocio o la norma.",
+      "riesgo_estricto": "Vencimientos muy cortos obligan a renovar por inercia y sin revisar de verdad."
+    },
+    {
+      "nombre": "Separación entre quien asevera y quien aprueba",
+      "valor": "obligatoria",
+      "componente": "Aprobación independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir las autorizaciones de acceso que lo apoyen; la guía dice que reduce el riesgo de abuso de privilegios sin colusión. Cobertura parcial: trata de autorizaciones de acceso a sistemas; aplicarlo a quien asevera una evidencia y quien la acepta es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: describe el objetivo y no la separación entre dos personas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "quien asevera que un control opera y quien acepta la evidencia son personas distintas; quien decidió un «no aplica» no lo aprueba",
+      "riesgo_laxo": "Quien asevera también aprueba y nadie contrasta lo que afirma.",
+      "riesgo_estricto": "En equipos pequeños no hay una segunda persona; se compensa con un aprobador de otro equipo y no con relajar la regla."
+    },
+    {
+      "nombre": "Evidencia con fecha, fuente y hash",
+      "valor": "obligatorios, sha256",
+      "componente": "Controles y evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en la información y actuar cuando se detecten; la guía incluye entre los mecanismos los hashes criptográficos. Cobertura parcial: no habla de evidencia de cumplimiento ni de su fuente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría de la modificación y el borrado no autorizados. Cobertura parcial: trata de registros de auditoría (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "toda evidencia se carga con su fecha, su fuente y el hash del contenido al cargarla (sha256 en el laboratorio); si el hash recalculado no coincide, la evidencia se marca alterada y no sostiene la entrada",
+      "riesgo_laxo": "Evidencia alterada o sin origen conocido que se presenta como válida.",
+      "riesgo_estricto": "Recalcular hashes de fuentes que cambian a menudo genera falsas alertas; se compensa con una nueva carga fechada y no con ignorar el hash."
+    },
+    {
+      "nombre": "Mapeo obligación-control-evidencia",
+      "valor": "completo antes de «aplica con evidencia vigente»",
+      "componente": "Controles y evidencia",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-2: el plan describe los controles previstos o implementados para cumplir los requisitos de seguridad y privacidad y proporciona un panorama de esos requisitos. Cobertura parcial: trata del plan de un sistema y no del vínculo obligación-control-evidencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-9: exigir que los proveedores de servicios externos cumplan los requisitos de la organización y monitorear que cumplen los controles. Cobertura parcial: se limita a los servicios externos; no habla de registrar obligaciones contractuales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada obligación que aplica apunta a controles del catálogo y cada control a evidencia aceptada; si falta un eslabón, la entrada figura como «mapeo incompleto»",
+      "riesgo_laxo": "Una obligación figura como sostenida con un control inexistente o sin evidencia.",
+      "riesgo_estricto": "Mantener el catálogo y el mapeo exige un dueño y tiempo."
+    },
+    {
+      "nombre": "Revisión ante cambio regulatorio",
+      "valor": "30 días desde el cambio de versión",
+      "componente": "Registro de requisitos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-1: la política de planificación debe ser coherente con las leyes, regulaciones, normas y guías aplicables; la guía incluye entre los eventos que motivan su actualización los cambios en esas leyes y regulaciones. Cobertura parcial: trata de la política de planificación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-1: la política de evaluación, autorización y monitoreo debe ser coherente con las leyes y regulaciones aplicables; la guía incluye entre los eventos que motivan actualizarla los cambios en esas leyes. Cobertura parcial: trata de la política de la familia CA (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.PO-02: la política se revisa, se actualiza, se comunica y se hace cumplir para reflejar cambios en requisitos, amenazas, tecnología y misión. Cobertura parcial: trata de la política (contrastada con el texto de NIST CSWP 29, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
+          "marco": "NIST IR 8286",
+          "clausula": "los cambios en el panorama de riesgo, incluidos los de la regulación de la industria, pueden requerir revisar periódicamente el apetito, la tolerancia y la capacidad de riesgo. Cobertura parcial: trata del apetito de riesgo y no de las decisiones de aplicabilidad (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8286/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "cuando cambia la versión de una norma o de un contrato, las decisiones que dependen de ella pasan a «en revisión» y se revisan en un plazo fijo (30 días en el laboratorio; el tope de las pruebas es 90)",
+      "riesgo_laxo": "Una decisión de aplicabilidad sigue vigente sobre una norma que ya cambió.",
+      "riesgo_estricto": "Plazos muy cortos saturan al responsable cuando cambian muchas normas a la vez."
+    },
+    {
+      "nombre": "Estados que no afirman cumplimiento",
+      "valor": "evidencia vigente, nunca «cumple»",
+      "componente": "Exportación y hallazgos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: los resultados de la evaluación de controles se documentan en un informe, que determina en qué medida los controles están bien implementados y operan como se pretende. Cobertura parcial: describe evaluar y no impide que un registro afirme cumplimiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el registro informa estados de evidencia (por ejemplo «aplica con evidencia vigente» o «mapeo incompleto») y no tiene un estado «cumple»; la conformidad la determina un auditor competente",
+      "riesgo_laxo": "Una entrada con evidencia se lee como cumplimiento y se afirma ante un auditor o un cliente más de lo que se probó.",
+      "riesgo_estricto": "Un estado muy cauteloso puede no bastar para quien necesita una constancia; se resuelve con el informe del auditor y no con el estado."
+    },
+    {
+      "nombre": "Exportación acotada al auditor",
+      "valor": "referencias y hash, solo su alcance, acceso de 30 días",
+      "componente": "Exportación y hallazgos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría del acceso no autorizado. Cobertura parcial: trata de registros de auditoría (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona entregar evidencia a un auditor (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: entregar los resultados de la evaluación de controles a las personas que defina la organización. Cobertura parcial: no habla de acotar el contenido ni el alcance (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "el auditor autenticado recibe solo referencias, estados y hash de las entradas de su alcance, con un acceso que vence (30 días en el laboratorio; el tope de las pruebas es 90); nunca contenido de la evidencia ni justificaciones internas",
+      "riesgo_laxo": "El auditor, o quien se haga pasar por él, se lleva evidencia sensible o decisiones de otros alcances.",
+      "riesgo_estricto": "Un acceso muy corto obliga a repetir el alta del auditor durante una auditoría larga."
+    },
+    {
+      "nombre": "Hallazgo con plan de acción",
+      "valor": "dueño y fecha, máximo 90 días",
+      "componente": "Exportación y hallazgos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: elaborar un plan de acción y de hitos que documente las acciones de remediación de las debilidades detectadas en la evaluación de controles y actualizarlo con los hallazgos de evaluaciones, auditorías independientes y monitoreo continuo. Cobertura parcial: no dice que cada hallazgo tenga dueño y fecha ni que no se cierre sin evidencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "todo hallazgo se registra con un dueño y una fecha límite (90 días en el laboratorio; el tope de las pruebas es 365) y no se cierra sin referencia a la evidencia",
+      "riesgo_laxo": "Un hallazgo sin dueño ni fecha se pierde y el mismo incumplimiento reaparece en la auditoría siguiente.",
+      "riesgo_estricto": "Plazos muy cortos llevan a cerrar hallazgos sin remediar de verdad."
+    },
+    {
+      "nombre": "Autenticación de quien decide, atesta y aprueba",
+      "valor": "obligatoria, el rol sale del registro",
+      "componente": "Aprobación independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización. Cobertura parcial: trata del acceso a sistemas; la sesión de quien decide, atesta o aprueba es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona decisiones de cumplimiento (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: describe el objetivo y no la sesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "decidir, atestar, aprobar, exportar y registrar hallazgos solo se aceptan con una sesión autenticada; el rol sale del registro y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien se hace pasar por el responsable, el aprobador o el auditor y deja una decisión o un hallazgo que no le corresponde.",
+      "riesgo_estricto": "Sesiones muy cortas o con autenticación pesada llevan a aprobar por correo, fuera del registro."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar, 11 campos, sin datos sensibles",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada; la guía advierte que el registro puede revelar datos personales. Cobertura parcial: no fija estos campos ni dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "cada decisión, aprobación, exportación y cambio deja un evento con 11 campos (sello de tiempo, correlación, requisito, sujeto, operación, decisión, motivo, rol, aprobador, evidencia y fecha de revisión), sin credenciales, tokens ni contenido de datos personales; el registro solo admite anexar",
+      "riesgo_laxo": "No se puede demostrar quién decidió, quién aprobó y cuándo; el evento de una aprobación se edita o el registro guarda secretos.",
+      "riesgo_estricto": "Un registro rígido dificulta corregir un error de captura; se compensa con un evento de corrección que enlaza al anterior."
+    },
+    {
+      "nombre": "Retención de la evidencia",
+      "valor": "no se borra antes de 1825 días",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: gestionar y conservar la información conforme a las leyes, regulaciones, normas y requisitos operativos aplicables; la guía incluye entre los registros a conservar los de salida de CA-2, CA-5, CA-7 y PL-2. Cobertura parcial: no fija un plazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-11: conservar los registros de auditoría durante el período que defina la organización para apoyar investigaciones y cumplir los requisitos regulatorios de retención. Cobertura parcial: trata de registros de auditoría (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V19",
+      "recomendado": "la evidencia y las decisiones no se borran antes del plazo de retención que fije la obligación aplicable (1825 días en el laboratorio, sin cita; el mínimo de las pruebas es 365); vencido el plazo, se borra con un evento",
+      "riesgo_laxo": "La evidencia se borra antes de que la pida la auditoría o un regulador, o se conserva más de lo que la norma permite.",
+      "riesgo_estricto": "Conservar de más aumenta la superficie de datos sensibles y puede chocar con la minimización de datos personales."
     }
   ]
 }

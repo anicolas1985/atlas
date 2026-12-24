@@ -3,7 +3,8 @@
     {
       "descripcion": "Entrada obligatoria por requisito",
       "ruta": "register.entry_required_per_requirement",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
     },
     {
       "descripcion": "Campos mínimos del registro",
@@ -11,28 +12,59 @@
       "operador": "contiene_todos",
       "valor": [
         "source",
+        "source_version",
         "applies",
         "scope",
         "justification",
         "decided_by",
         "decision_date",
         "review_date"
-      ]
+      ],
+      "fuente": "PL-2"
     },
     {
       "descripcion": "Versión de la fuente registrada",
       "ruta": "register.source_version_recorded",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PL-1"
+    },
+    {
+      "descripcion": "Alcance obligatorio",
+      "ruta": "register.scope_required",
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
+    },
+    {
+      "descripcion": "Fecha de determinación obligatoria",
+      "ruta": "register.decision_date_required",
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
     },
     {
       "descripcion": "Decide un responsable competente",
       "ruta": "decision.decided_by_competent_owner",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PM-1"
+    },
+    {
+      "descripcion": "El rol sale del registro",
+      "ruta": "decision.role_source",
+      "operador": "eq",
+      "valor": "registry",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Autenticación de quien decide, atesta y aprueba",
+      "ruta": "decision.decider_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
     },
     {
       "descripcion": "Justificación obligatoria",
       "ruta": "decision.justification_required",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
     },
     {
       "descripcion": "No sustituye la asesoría jurídica",
@@ -40,24 +72,91 @@
       "operador": "es_verdadero"
     },
     {
+      "descripcion": "El «no aplica» requiere aprobación",
+      "ruta": "decision.not_applicable_requires_approval",
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
+    },
+    {
+      "descripcion": "Vencimiento máximo del «no aplica»",
+      "ruta": "decision.not_applicable_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ],
+      "fuente": "PL-2"
+    },
+    {
+      "descripcion": "Aprobador del «no aplica» distinto de quien decidió",
+      "ruta": "decision.approver_distinct",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Quien acepta la evidencia es distinto de quien la asevera",
+      "ruta": "decision.attester_approver_distinct",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
       "descripcion": "Controles asignados cuando aplica",
       "ruta": "linkage.controls_assigned_when_applies",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
     },
     {
       "descripcion": "Dueño obligatorio",
       "ruta": "linkage.owner_required",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PM-1"
+    },
+    {
+      "descripcion": "Controles del catálogo",
+      "ruta": "linkage.catalog_required",
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
+    },
+    {
+      "descripcion": "Evidencia en cada control",
+      "ruta": "linkage.evidence_per_control",
+      "operador": "es_verdadero",
+      "fuente": "SA-9"
     },
     {
       "descripcion": "Evidencia por referencia",
       "ruta": "evidence.reference_not_copy",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     },
     {
       "descripcion": "Evidencia fechada",
       "ruta": "evidence.dated",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "Evidencia con fuente",
+      "ruta": "evidence.source_required",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Evidencia con hash",
+      "ruta": "evidence.hash_required",
+      "operador": "es_verdadero",
+      "fuente": "SI-7"
+    },
+    {
+      "descripcion": "Algoritmo de hash",
+      "ruta": "evidence.hash_algorithm",
+      "operador": "en",
+      "valor": [
+        "sha256",
+        "sha384",
+        "sha512"
+      ],
+      "fuente": "SI-7"
     },
     {
       "descripcion": "Vigencia de evidencia acotada",
@@ -66,12 +165,30 @@
       "valor": [
         1,
         1095
-      ]
+      ],
+      "fuente": "CA-7"
     },
     {
       "descripcion": "Evidencia con dueño",
       "ruta": "evidence.owner_required",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "PM-1"
+    },
+    {
+      "descripcion": "Retención mínima de la evidencia",
+      "ruta": "evidence.retention_days",
+      "operador": "entre",
+      "valor": [
+        365,
+        3650
+      ],
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "Fecha de revisión obligatoria",
+      "ruta": "review.date_required",
+      "operador": "es_verdadero",
+      "fuente": "PL-2"
     },
     {
       "descripcion": "Revisión periódica acotada",
@@ -80,17 +197,96 @@
       "valor": [
         1,
         365
-      ]
+      ],
+      "fuente": "PM-9"
     },
     {
       "descripcion": "Revisión ante cambios de la fuente",
       "ruta": "review.on_source_change",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "CA-1"
+    },
+    {
+      "descripcion": "Plazo de revisión tras un cambio de la fuente",
+      "ruta": "review.on_source_change_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ],
+      "fuente": "CA-1"
     },
     {
       "descripcion": "Escalamiento de revisiones vencidas",
       "ruta": "review.overdue_escalation",
-      "operador": "es_verdadero"
+      "operador": "es_verdadero",
+      "fuente": "CA-7"
+    },
+    {
+      "descripcion": "Ningún estado afirma cumplimiento",
+      "ruta": "status.allowed",
+      "operador": "no_contiene",
+      "valor": "complies",
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "El registro no emite la afirmación de cumplimiento",
+      "ruta": "status.compliance_claim_allowed",
+      "operador": "eq",
+      "valor": false,
+      "fuente": "CA-2"
+    },
+    {
+      "descripcion": "Exportación solo de referencias y hash",
+      "ruta": "export.content",
+      "operador": "eq",
+      "valor": "references_and_hashes",
+      "fuente": "AU-9"
+    },
+    {
+      "descripcion": "Exportación limitada al alcance del auditor",
+      "ruta": "export.scope_limited",
+      "operador": "es_verdadero",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Acceso del auditor con vencimiento",
+      "ruta": "export.access_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ],
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Autenticación del auditor",
+      "ruta": "export.auditor_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "Hallazgo con dueño y fecha",
+      "ruta": "finding.action_plan_required",
+      "operador": "es_verdadero",
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Plazo máximo del hallazgo",
+      "ruta": "finding.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        365
+      ],
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "El hallazgo no se cierra sin evidencia",
+      "ruta": "finding.close_requires_evidence",
+      "operador": "es_verdadero",
+      "fuente": "CA-5"
     },
     {
       "descripcion": "El registro excluye datos sensibles",
@@ -98,14 +294,41 @@
       "operador": "contiene_todos",
       "valor": [
         "personal_data_contents",
-        "credentials"
-      ]
+        "credentials",
+        "tokens"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda datos personales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "personal_data_contents"
+    },
+    {
+      "descripcion": "El registro lleva los 11 campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "requirement_id",
+        "subject_ref",
+        "operation",
+        "decision",
+        "reason_code",
+        "decided_by_role",
+        "approver_ref",
+        "evidence_ref",
+        "review_date"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }

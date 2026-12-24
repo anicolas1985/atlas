@@ -4,92 +4,365 @@
   "pattern": "Registro de aplicabilidad y evidencia",
   "capability": "Cumplimiento Regulatorio",
   "source": {
-    "url": "https://www.nist.gov/cyberframework",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST CSF 2.0 e IR 8286 con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
       "id": "F01",
-      "from": "Instrumento publicado",
-      "to": "Legal y gobierno",
-      "interface": "Documento y registro de cláusulas",
+      "from": "Normas, contratos y regulación",
+      "to": "Registro de requisitos",
+      "interface": "Alta de requisito",
       "example": {
-        "instrument_id": "REG-EXAMPLE",
-        "clause": "section-x",
-        "effective_date": "2030-01-01",
-        "scope": "entity-a"
+        "source_id": "NORMA-SINT-1",
+        "source_version": "v1",
+        "change_ref": "CAMBIO-01"
       },
-      "validate_at": "Legal y gobierno",
-      "validation": "Legal verifica fuente, jurisdicción, vigencia y aplicabilidad"
+      "validate_at": "Registro de requisitos",
+      "validation": "Sin fuente identificable y sin versión no se registra; un cambio de versión marca las decisiones dependientes como en revisión"
     },
     {
       "id": "F02",
-      "from": "Legal y gobierno",
-      "to": "Matriz de obligaciones",
-      "interface": "Registro de obligación y evidencia",
+      "from": "Registro de requisitos",
+      "to": "Responsable competente",
+      "interface": "Solicitud de decisión",
       "example": {
-        "obligation_id": "O-001",
-        "authority": "verified-required",
-        "evidence_ref": "E-001",
-        "assessment": "pending"
+        "requirement_id": "REQ-001",
+        "context": "servicio-reportes",
+        "applies": "si",
+        "scope": [
+          "servicio-reportes"
+        ],
+        "decision_date": "2030-01-01",
+        "justification": "synthetic-justification",
+        "review_date": "2030-06-30"
       },
-      "validate_at": "Matriz de obligaciones",
-      "validation": "Evaluador valida alcance y evidencia; marco voluntario no equivale a ley"
+      "validate_at": "Responsable competente",
+      "validation": "Decide solo un rol competente tomado del registro, con sesión autenticada, alcance y fecha de determinación"
     },
     {
       "id": "F03",
-      "from": "Legal y gobierno",
-      "to": "Instrumento publicado",
-      "interface": "response or workflow status through authenticated channel",
+      "from": "Responsable competente",
+      "to": "Controles y dueños",
+      "interface": "Asignación",
       "example": {
-        "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "requirement_id": "REQ-001",
+        "control_id": "CTL-01",
+        "owner_ref": "synthetic-owner"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Controles y dueños",
+      "validation": "Cada control es del catálogo y tiene un dueño"
     },
     {
       "id": "F04",
-      "from": "Legal y gobierno",
-      "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "from": "Controles y dueños",
+      "to": "Evidencia referenciada",
+      "interface": "Carga de evidencia",
       "example": {
-        "correlation_id": "R-01",
-        "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "evidence_ref": "ev-014",
+        "collected_at": "2030-01-01",
+        "source": "synthetic-repository",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "owner_ref": "synthetic-owner"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Evidencia referenciada",
+      "validation": "La evidencia es referenciada y no copiada, con fecha, fuente y hash; no se borra antes del plazo de retención"
+    },
+    {
+      "id": "F05",
+      "from": "Evidencia referenciada",
+      "to": "Registro de decisiones",
+      "interface": "Registro",
+      "example": {
+        "evidence_ref": "ev-014",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "validate_at": "Registro de decisiones",
+      "validation": "Queda trazable y verificable con su hash"
+    },
+    {
+      "id": "F06",
+      "from": "Responsable competente",
+      "to": "Registro de decisiones",
+      "interface": "Registro de decisión",
+      "example": {
+        "requirement_id": "REQ-001",
+        "decision": "applies",
+        "justification": "synthetic-justification",
+        "scope": [
+          "servicio-reportes"
+        ],
+        "decision_date": "2030-01-01",
+        "review_date": "2030-06-30"
+      },
+      "validate_at": "Registro de decisiones",
+      "validation": "Sin motivo, sin fecha de revisión o sin alcance no es válida; el estado no afirma cumplimiento"
+    },
+    {
+      "id": "F07",
+      "from": "Registro de requisitos",
+      "to": "Agenda de revisión",
+      "interface": "Evento programado",
+      "example": {
+        "requirement_id": "REQ-001",
+        "review_date": "2030-06-30"
+      },
+      "validate_at": "Agenda de revisión",
+      "validation": "Una decisión sin fecha de revisión se rechaza"
+    },
+    {
+      "id": "F08",
+      "from": "Responsable competente",
+      "to": "Aprobador independiente",
+      "interface": "Solicitud de aprobación",
+      "example": {
+        "requirement_id": "REQ-002",
+        "justification": "synthetic-justification",
+        "scope": [
+          "servicio-reportes"
+        ],
+        "expires_at": "2030-12-31",
+        "requester_ref": "synthetic-decider"
+      },
+      "validate_at": "Aprobador independiente",
+      "validation": "El aprobador es distinto de quien decidió, tiene un rol aprobador y fija un vencimiento dentro del máximo"
+    },
+    {
+      "id": "F09",
+      "from": "Aprobador independiente",
+      "to": "Registro de decisiones",
+      "interface": "Registro de aprobación",
+      "example": {
+        "timestamp": "2030-01-01T00:00:00Z",
+        "correlation_id": "R-01",
+        "requirement_id": "REQ-002",
+        "subject_ref": "synthetic-approver",
+        "operation": "aprobar_exclusion",
+        "decision": "allow",
+        "reason_code": "exclusion_aprobada",
+        "decided_by_role": "legal",
+        "approver_ref": "synthetic-approver",
+        "evidence_ref": null,
+        "review_date": "2030-12-31"
+      },
+      "validate_at": "Registro de decisiones",
+      "validation": "El registro valida identidad, integridad y minimización y solo admite anexar"
+    },
+    {
+      "id": "F10",
+      "from": "Agenda de revisión",
+      "to": "Responsable competente",
+      "interface": "Aviso y escalamiento",
+      "example": {
+        "requirement_id": "REQ-001",
+        "reason": "review_overdue",
+        "due_date": "2030-06-30",
+        "action": "escalate"
+      },
+      "validate_at": "Responsable competente",
+      "validation": "La revisión vencida o pendiente por un cambio de la norma se señala y se escala"
+    },
+    {
+      "id": "F11",
+      "from": "Registro de decisiones",
+      "to": "Auditor",
+      "interface": "Exportación acotada",
+      "example": {
+        "requirement_id": "REQ-001",
+        "state": "applies_with_valid_evidence",
+        "evidence_ref": "ev-014",
+        "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "access_until": "2030-02-01"
+      },
+      "validate_at": "Auditor",
+      "validation": "El auditor se autentica, recibe solo su alcance, solo referencias y hash, con un acceso que vence"
+    },
+    {
+      "id": "F12",
+      "from": "Auditor",
+      "to": "Controles y dueños",
+      "interface": "Registro de hallazgo",
+      "example": {
+        "finding_id": "HAL-01",
+        "requirement_id": "REQ-001",
+        "owner_ref": "synthetic-owner",
+        "due_date": "2030-04-01",
+        "evidence_ref": null
+      },
+      "validate_at": "Controles y dueños",
+      "validation": "El hallazgo lleva un dueño y una fecha dentro del máximo y no se cierra sin referencia a evidencia"
+    },
+    {
+      "id": "F13",
+      "from": "Controles y dueños",
+      "to": "Aprobador independiente",
+      "interface": "Aseveración y aceptación de evidencia",
+      "example": {
+        "requirement_id": "REQ-001",
+        "control_id": "CTL-01",
+        "evidence_ref": "ev-014",
+        "attester_ref": "synthetic-owner"
+      },
+      "validate_at": "Aprobador independiente",
+      "validation": "Quien acepta la evidencia es distinto de quien la asevera y tiene un rol aprobador"
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
-    "location": "Legal y gobierno",
+    "location": "Registro de requisitos",
     "parameters": {
-      "source_version": "required",
-      "legal_owner": "required",
-      "effective_date": "required"
+      "source_version_recorded": true,
+      "scope_required": true,
+      "decision_date_required": true,
+      "decided_by_competent_owner": true,
+      "justification_required": true,
+      "role_source": "registry",
+      "decider_auth": "required",
+      "not_applicable_requires_approval": true,
+      "not_applicable_max_days": 365,
+      "approver_distinct": true,
+      "attester_approver_distinct": true,
+      "controls_assigned_when_applies": true,
+      "owner_required": true,
+      "catalog_required": true,
+      "evidence_per_control": true,
+      "reference_not_copy": true,
+      "evidence_dated": true,
+      "evidence_source_required": true,
+      "evidence_hash_required": true,
+      "hash_algorithm": "sha256",
+      "validity_days": 365,
+      "retention_days": 1825,
+      "review_date_required": true,
+      "periodic_days": 180,
+      "on_source_change": true,
+      "on_source_change_days": 30,
+      "overdue_escalation": true,
+      "compliance_claim_allowed": false,
+      "export_content": "references_and_hashes",
+      "export_scope_limited": true,
+      "export_access_days": 30,
+      "auditor_auth": "required",
+      "finding_action_plan_required": true,
+      "finding_max_days": 90,
+      "finding_close_requires_evidence": true,
+      "audit_append_only": true
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Registrar requisitos de laboratorio sin la versión de la norma, sin fuente identificable y con las dos",
+      "expected": "Sin versión se rechaza (422) con el motivo sin_version_fuente; sin fuente se rechaza (422) con el motivo sin_fuente; con las dos se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Se importa recomendación de marco no adoptado",
-      "expected": "Clasificar como referencia; no declarar incumplimiento",
+      "stimulus": "Registrar decisiones de aplicabilidad de laboratorio con un rol sin competencia y con un rol competente",
+      "expected": "El rol sin competencia se rechaza (403) con el motivo decisor_sin_competencia; el rol competente decide (200) y la decisión queda con su decisor",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Marcar como aplicable un requisito de laboratorio sin controles, sin dueño y con ambos",
+      "expected": "Sin controles se rechaza (422) con el motivo sin_controles; sin dueño se rechaza (422) con el motivo sin_duenio; con controles y dueño se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Cargar evidencia de laboratorio con fecha dentro de la vigencia y otra fuera de la vigencia, y consultar el estado de dos requisitos",
+      "expected": "La evidencia vigente deja la entrada en «aplica con evidencia vigente»; la vencida la deja en «aplica sin evidencia vigente»",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Cargar evidencia de laboratorio con el contenido adjunto y con una referencia",
+      "expected": "El contenido adjunto se rechaza (422) con el motivo copia_no_permitida; la referencia se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Registrar decisiones de laboratorio sin justificación, sin fecha de revisión y con la revisión a 1000 días, y dejar vencer la revisión de una decisión válida",
+      "expected": "Sin justificación se rechaza (422) con el motivo sin_justificacion; sin fecha de revisión (422) sin_fecha_revision; a 1000 días (422) revision_invalida; la decisión válida con la revisión vencida figura como «revision_vencida»",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Dejar vencer la revisión de una decisión de laboratorio y consultar las revisiones pendientes",
+      "expected": "La revisión vencida figura en la lista con la acción escalar; la que no venció no figura",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Registrar decisiones de laboratorio sin alcance, sin fecha de determinación y con ambos",
+      "expected": "Sin alcance se rechaza (422) con el motivo sin_alcance; sin fecha de determinación se rechaza (422) con el motivo sin_fecha_determinacion; con ambos se acepta (200) y el alcance queda en la entrada",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Decidir «no aplica» en un requisito de laboratorio, aprobarlo sin vencimiento, con 400 días y con 90 días, y consultar su estado antes y después del vencimiento",
+      "expected": "Antes de aprobar figura «no_aplica_pendiente»; sin vencimiento y a 400 días se rechaza (422) con el motivo vencimiento_invalido; a 90 días se aprueba (200) y figura «no_aplica_aprobado»; pasado el vencimiento figura «no_aplica_vencido»",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Aprobar un «no aplica» de laboratorio por quien lo decidió, aceptar una evidencia por quien la atestó, y repetir con personas distintas",
+      "expected": "Quien decidió el «no aplica» no lo aprueba (403, motivo autoaprobacion); quien atestó la evidencia no la acepta (403, motivo autoaprobacion_evidencia); con personas distintas con rol de aprobador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Cargar evidencia de laboratorio sin fecha, sin fuente y sin hash, y verificar una evidencia con el hash recalculado igual y con uno distinto",
+      "expected": "Sin fecha se rechaza (422) con el motivo evidencia_sin_fecha; sin fuente (422) evidencia_sin_fuente; sin hash (422) evidencia_sin_hash; con el hash distinto la verificación responde (409) con el motivo evidencia_alterada; con el igual (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Decidir un requisito de laboratorio con un control que no está en el catálogo, y consultar el estado de un requisito aplicable con un control sin evidencia y con evidencia aceptada",
+      "expected": "El control inexistente se rechaza (422) con el motivo control_inexistente; con un control sin evidencia el estado es «mapeo_incompleto»; con evidencia aceptada y vigente es «aplica_con_evidencia_vigente»",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Cambiar la versión de una fuente de laboratorio de la que dependen dos decisiones y consultar su estado y las revisiones pendientes pasado el plazo",
+      "expected": "Las dos decisiones pasan a «en_revision» con un plazo no mayor al tope de las pruebas; pasado el plazo figuran en las revisiones pendientes con el motivo cambio_fuente y la acción escalar; una decisión de otra fuente no cambia",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Consultar el estado de un requisito de laboratorio con toda su evidencia aceptada y vigente, y revisar los estados admitidos",
+      "expected": "El estado es «aplica_con_evidencia_vigente»; pertenece a los estados admitidos y ninguno es «cumple»",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Exportar al auditor de laboratorio un alcance autorizado y otro que no lo es, sin sesión y con sesión, y revisar el contenido exportado",
+      "expected": "Sin sesión se rechaza (401) con el motivo sin_sesion; el alcance no autorizado se rechaza (403) con el motivo fuera_de_alcance; el autorizado se entrega (200) con referencias, estados y hash, con acceso hasta un plazo no mayor al tope de las pruebas, sin justificaciones ni contenido",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Registrar hallazgos de laboratorio sin dueño, sin fecha, con 400 días y con dueño y 60 días, y cerrar uno sin evidencia y otro con evidencia",
+      "expected": "Sin dueño o sin fecha se rechaza (422) con el motivo hallazgo_sin_plan; a 400 días (422) plazo_invalido; con dueño y 60 días se acepta (200); cerrarlo sin evidencia se rechaza (422) con el motivo cierre_sin_evidencia y con evidencia se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Decidir, aprobar un «no aplica», atestar y aceptar evidencia sin sesión y con sesión válida, y decidir con un rol que la petición declara y el registro no reconoce",
+      "expected": "Sin sesión las cuatro operaciones se rechazan (401) con el motivo sin_sesion; con sesión válida se aceptan (200); el rol declarado en la petición no sirve y se rechaza (403) con el motivo decisor_sin_competencia",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Decidir y rechazar operaciones de laboratorio con una credencial y un token sintéticos en la petición, leer los eventos e intentar editar el de una decisión",
+      "expected": "Cada evento lleva los 11 campos; no hay credenciales ni tokens; la edición se rechaza (409) con el motivo registro_inmutable y el evento original conserva su decisión",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Cargar evidencia de laboratorio y borrarla antes y después del plazo de retención",
+      "expected": "El borrado antes del plazo se rechaza (409) con el motivo retencion_vigente; después del plazo se acepta (200) y deja un evento",
       "status": "not_run"
     }
   ]
