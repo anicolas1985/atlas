@@ -6,6 +6,17 @@ hunting:
   query_access: read-only
   dataset_scope: authorized
   missing_sources: inconclusive
+  query_versioning: required
+  window: explicit
+  max_window_days: 7
+  query_timeout_seconds: 60
+  reviewer: independent
+  detection_proposal: reproducible-evidence-only
+baseline:
+  min_days: 14
+  versioned: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +25,12 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - hunt_id
+  - query_version
+  - coverage
+  mode: append-only
   exclude:
   - credentials
   - tokens
   - session_contents
+  - sensitive_values

@@ -4,24 +4,94 @@
   "pattern": "Búsqueda reproducible de actividad anómala",
   "capability": "Threat Hunting",
   "source": {
-    "url": "https://attack.mitre.org/",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-92 y SP 800-61 Rev.3 leídos en su PDF; Sigma leído en su documentación; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
+  "configuration": {
+    "status": "conceptual configuration not vendor syntax",
+    "location": "Analista de hunting",
+    "parameters": {
+      "query_access": "read-only",
+      "dataset_scope": "authorized",
+      "missing_sources": "inconclusive",
+      "query_versioning": "required",
+      "window": "explicit",
+      "max_window_days": 7,
+      "query_timeout_seconds": 60,
+      "reviewer": "independent",
+      "detection_proposal": "reproducible-evidence-only",
+      "min_days": 14,
+      "versioned": true,
+      "detail": "reason_code_only"
+    }
+  },
   "flows": [
+    {
+      "id": "F05",
+      "from": "Hipótesis y catálogo de datos",
+      "to": "Catálogo de fuentes",
+      "interface": "Consulta de catálogo",
+      "example": {
+        "fuentes": "auth-logs",
+        "cobertura": "partial"
+      },
+      "validate_at": "Catálogo de fuentes",
+      "validation": "Se declara la cobertura"
+    },
     {
       "id": "F01",
       "from": "Hipótesis y catálogo de datos",
       "to": "Analista de hunting",
-      "interface": "Consulta SIEM de solo lectura",
+      "interface": "Consulta de solo lectura al SIEM",
       "example": {
         "hunt_id": "H-01",
         "hypothesis": "unusual-admin-login",
-        "window": "2030-01-01",
+        "window": "2030-01-01/2030-01-03",
         "source": "auth-logs"
       },
       "validate_at": "Analista de hunting",
-      "validation": "Analista verifica cobertura, calidad, ventana y autorización; documenta consulta y supuestos"
+      "validation": "El analista verifica cobertura, calidad, ventana y autorización, y documenta la consulta."
+    },
+    {
+      "id": "F09",
+      "from": "Analista de hunting",
+      "to": "SIEM de solo lectura",
+      "interface": "Consulta con la cuenta de búsqueda",
+      "example": {
+        "hunt_id": "H-01",
+        "query_version": "v1",
+        "source": "auth-logs",
+        "window": "2030-01-01/2030-01-03",
+        "cost_estimate_s": 20
+      },
+      "validate_at": "SIEM de solo lectura",
+      "validation": "El SIEM aplica los permisos de la cuenta de búsqueda y el tope de ventana y de tiempo antes de ejecutar."
+    },
+    {
+      "id": "F06",
+      "from": "Analista de hunting",
+      "to": "Consulta versionada",
+      "interface": "Control de versión",
+      "example": {
+        "query_version": "v1",
+        "query_hash": "sha256:<synthetic>"
+      },
+      "validate_at": "Consulta versionada",
+      "validation": "La búsqueda se puede repetir"
+    },
+    {
+      "id": "F07",
+      "from": "Analista de hunting",
+      "to": "Línea base de actividad normal",
+      "interface": "Comparación",
+      "example": {
+        "metric": "admin-logins-per-day",
+        "baseline_version": "b1",
+        "baseline_days": 20
+      },
+      "validate_at": "Línea base de actividad normal",
+      "validation": "Una anomalía exige contexto"
     },
     {
       "id": "F02",
@@ -31,66 +101,151 @@
       "example": {
         "hunt_id": "H-01",
         "query_version": "v1",
+        "query_hash": "sha256:<synthetic>",
         "matches": "1",
         "coverage": "partial",
         "evidence_ref": "E-01"
       },
       "validate_at": "Registro de hallazgos",
-      "validation": "Revisor reproduce consulta sobre mismo conjunto; no confunde falta de eventos con seguridad"
+      "validation": "El revisor reproduce la consulta sobre el mismo conjunto; no confunde falta de eventos con ausencia de actividad."
+    },
+    {
+      "id": "F10",
+      "from": "Revisor independiente",
+      "to": "Registro de hallazgos",
+      "interface": "Reproducción de la consulta",
+      "example": {
+        "hunt_id": "H-01",
+        "query_version": "v1",
+        "reviewer_ref": "synthetic-reviewer",
+        "reproduced": "true"
+      },
+      "validate_at": "Registro de hallazgos",
+      "validation": "El registro compara al revisor con el autor y la huella reproducida con la original."
+    },
+    {
+      "id": "F08",
+      "from": "Registro de hallazgos",
+      "to": "Propuesta de detección",
+      "interface": "Propuesta",
+      "example": {
+        "rule": "synthetic-rule",
+        "evidence_ref": "E-01",
+        "false_positives": "scheduled-admin-job",
+        "status": "experimental"
+      },
+      "validate_at": "Propuesta de detección",
+      "validation": "Solo con evidencia reproducible"
     },
     {
       "id": "F03",
       "from": "Analista de hunting",
       "to": "Hipótesis y catálogo de datos",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "fuera_de_alcance"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Hipótesis y catálogo de datos",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Analista de hunting",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "hunt_id": "H-01",
+        "query_version": "v1",
+        "coverage": "partial"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
-  "configuration": {
-    "status": "conceptual configuration not vendor syntax",
-    "location": "Analista de hunting",
-    "parameters": {
-      "query_access": "read-only",
-      "dataset_scope": "authorized",
-      "missing_sources": "inconclusive"
-    }
-  },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar con la cuenta de búsqueda un borrado y una lectura sobre un dato sintético",
+      "expected": "El borrado se rechaza (403) con el motivo permiso_denegado y el dato sigue en el SIEM; la lectura se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Eliminar una fuente requerida del ejercicio",
-      "expected": "Resultado inconcluso, no declarar hipótesis refutada",
+      "stimulus": "Consultar un conjunto autorizado y uno fuera del alcance",
+      "expected": "El conjunto fuera del alcance se rechaza (403) con el motivo fuera_de_alcance; el autorizado se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Buscar con tres fuentes requeridas, con una caída y con una cuya retención no cubre la ventana, y con las tres completas sin coincidencias",
+      "expected": "Con una fuente caída o sin retención suficiente el resultado es no_concluyente con cobertura parcial; con las tres completas y sin coincidencias es sin_coincidencias, nunca sin_actividad",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Provocar rechazos con una credencial, un token, un contenido de sesión y un valor de evento sintéticos, y leer los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni valores de los eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Ejecutar dos veces la misma versión de la consulta sobre el mismo conjunto fijado, y una vez sin versión",
+      "expected": "Las dos ejecuciones devuelven la misma huella y las mismas coincidencias; sin versión se rechaza (400) con el motivo version_requerida",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Ejecutar sin ventana, con una ventana invertida (fin antes del inicio) y con una ventana de dos días en UTC",
+      "expected": "Sin ventana o invertida se rechaza (400) con el motivo ventana_invalida; la ventana de dos días se acepta (200) y el resultado repite el inicio y el fin",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Comparar con una línea base de 5 días y con una de 20 días",
+      "expected": "Con 5 días el resultado es no_concluyente con el motivo linea_base_insuficiente; con 20 días el resultado trae la versión de la línea base",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir la revisión con el mismo autor como revisor y con otra persona",
+      "expected": "El mismo autor se rechaza (403) con el motivo revisor_no_independiente; otra persona reproduce la consulta con la misma huella (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Proponer una detección sin revisión reproducida, otra sin falsos positivos declarados y otra con ambos",
+      "expected": "Las dos primeras se rechazan (409) con el motivo evidencia_insuficiente; la tercera se acepta (200) con estado experimental",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "expected": "La respuesta trae solo la decisión y el código de motivo; el nombre del conjunto y de la regla no aparece",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Hacer una búsqueda aceptada y una rechazada, y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador de la búsqueda, versión de la consulta y cobertura; sin valores de los eventos",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Intentar borrar y modificar un hallazgo registrado, y anexar uno nuevo",
+      "expected": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y el hallazgo queda igual; anexar se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Ejecutar con una ventana de 30 días y con una consulta de costo estimado de 600 segundos, y con una ventana de 3 días de costo bajo",
+      "expected": "La ventana de 30 días se rechaza (400) con el motivo ventana_excesiva; el costo de 600 segundos se cancela (408) con el motivo consulta_cancelada; la de 3 días se acepta (200)",
       "status": "not_run"
     }
   ]

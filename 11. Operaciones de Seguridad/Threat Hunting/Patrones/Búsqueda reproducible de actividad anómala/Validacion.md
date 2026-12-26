@@ -2,15 +2,24 @@
 
 [Arquitectura](README.md) · [Configuración](config.yaml) · [Casos (fuente)](casos.json)
 
-Todos los casos son propuestas para un laboratorio autorizado. Estado: no ejecutados. Scripts: [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
+Todos los casos son propuestas para un laboratorio autorizado. Estado: propuesto, sintético, no ejecutado (ningún caso se ejecutó contra un entorno real, y ninguno usa credenciales ni datos reales). Scripts: [pruebas/test_busqueda_simulada.py](pruebas/test_busqueda_simulada.py) (criterio de cada caso contra un SIEM y un servicio de búsqueda simulados en 127.0.0.1, con eventos sintéticos en memoria, y contra variantes defectuosas; la parte que depende de un SIEM real queda manual y se declara en cada caso) y [pruebas/test_politica.py](pruebas/test_politica.py) (verificación estática de `config.yaml`).
 
 <!-- atlas:casos -->
 | ID | Preparación y estímulo | Criterio esperado | Evidencia | Ejecución |
 |---|---|---|---|---|
-| <a id="v01"></a>V01 | Intentar modificar un dato desde la consulta | Se rechaza | Registro del SIEM | Manual (guía en la colección y aquí) |
-| <a id="v02"></a>V02 | Consultar un dataset fuera del alcance | Se rechaza | Registro del SIEM | Manual (guía en la colección y aquí) |
-| <a id="v03"></a>V03 | Retirar una fuente requerida del ejercicio | El resultado es no concluyente | Registro de hallazgos | Manual (guía en la colección y aquí) |
-| <a id="v04"></a>V04 | Revisar los registros de los demás casos | Identificadores, decisión y motivo; sin credenciales ni tokens | Muestra del registro | Manual (guía en la colección y aquí) |
+| <a id="v01"></a>V01 | Intentar con la cuenta de búsqueda un borrado y una lectura sobre un dato sintético | El borrado se rechaza (403) con el motivo permiso_denegado y el dato sigue en el SIEM; la lectura se acepta (200) | Registro del SIEM | Parcial (requiere Runner o SIEM) |
+| <a id="v02"></a>V02 | Consultar un conjunto autorizado y uno fuera del alcance | El conjunto fuera del alcance se rechaza (403) con el motivo fuera_de_alcance; el autorizado se acepta (200) | Registro del SIEM | Parcial (requiere Runner o SIEM) |
+| <a id="v03"></a>V03 | Buscar con tres fuentes requeridas, con una caída y con una cuya retención no cubre la ventana, y con las tres completas sin coincidencias | Con una fuente caída o sin retención suficiente el resultado es no_concluyente con cobertura parcial; con las tres completas y sin coincidencias es sin_coincidencias, nunca sin_actividad | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v04"></a>V04 | Provocar rechazos con una credencial, un token, un contenido de sesión y un valor de evento sintéticos, y leer los eventos | Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni valores de los eventos | Muestra del registro | Parcial (requiere Runner o SIEM) |
+| <a id="v05"></a>V05 | Ejecutar dos veces la misma versión de la consulta sobre el mismo conjunto fijado, y una vez sin versión | Las dos ejecuciones devuelven la misma huella y las mismas coincidencias; sin versión se rechaza (400) con el motivo version_requerida | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v06"></a>V06 | Ejecutar sin ventana, con una ventana invertida (fin antes del inicio) y con una ventana de dos días en UTC | Sin ventana o invertida se rechaza (400) con el motivo ventana_invalida; la ventana de dos días se acepta (200) y el resultado repite el inicio y el fin | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v07"></a>V07 | Comparar con una línea base de 5 días y con una de 20 días | Con 5 días el resultado es no_concluyente con el motivo linea_base_insuficiente; con 20 días el resultado trae la versión de la línea base | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v08"></a>V08 | Pedir la revisión con el mismo autor como revisor y con otra persona | El mismo autor se rechaza (403) con el motivo revisor_no_independiente; otra persona reproduce la consulta con la misma huella (200) | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v09"></a>V09 | Proponer una detección sin revisión reproducida, otra sin falsos positivos declarados y otra con ambos | Las dos primeras se rechazan (409) con el motivo evidencia_insuficiente; la tercera se acepta (200) con estado experimental | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v10"></a>V10 | Provocar un rechazo y comparar la respuesta con el evento del registro | La respuesta trae solo la decisión y el código de motivo; el nombre del conjunto y de la regla no aparece | Respuesta y registro | Parcial (requiere Runner o SIEM) |
+| <a id="v11"></a>V11 | Hacer una búsqueda aceptada y una rechazada, y leer los eventos | Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador de la búsqueda, versión de la consulta y cobertura; sin valores de los eventos | Muestra del registro | Parcial (requiere Runner o SIEM) |
+| <a id="v12"></a>V12 | Intentar borrar y modificar un hallazgo registrado, y anexar uno nuevo | Borrar o modificar se rechaza (403) con el motivo permiso_denegado y el hallazgo queda igual; anexar se acepta (200) | Registro de hallazgos | Parcial (requiere Runner o SIEM) |
+| <a id="v13"></a>V13 | Ejecutar con una ventana de 30 días y con una consulta de costo estimado de 600 segundos, y con una ventana de 3 días de costo bajo | La ventana de 30 días se rechaza (400) con el motivo ventana_excesiva; el costo de 600 segundos se cancela (408) con el motivo consulta_cancelada; la de 3 días se acepta (200) | Registro del SIEM | Parcial (requiere Runner o SIEM) |
 <!-- /atlas:casos -->
 
 No registrar credenciales reales. Guardar versión de configuración, fecha, ejecutor y artefactos protegidos.

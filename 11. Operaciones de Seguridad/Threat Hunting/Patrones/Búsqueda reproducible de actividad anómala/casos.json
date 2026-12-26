@@ -6,65 +6,222 @@
     {
       "id": "V01",
       "titulo": "Escritura desde la búsqueda",
-      "preparacion": "Intentar modificar un dato desde la consulta",
-      "criterio": "Se rechaza",
+      "preparacion": "Intentar con la cuenta de búsqueda un borrado y una lectura sobre un dato sintético",
+      "criterio": "El borrado se rechaza (403) con el motivo permiso_denegado y el dato sigue en el SIEM; la lectura se acepta (200)",
       "evidencia": "Registro del SIEM",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Consultas de solo lectura"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar con la cuenta de búsqueda de laboratorio modificar un dato.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: el SIEM sintético en memoria; queda manual: los permisos del SIEM real."
       ]
     },
     {
       "id": "V02",
       "titulo": "Dataset no autorizado",
-      "preparacion": "Consultar un dataset fuera del alcance",
-      "criterio": "Se rechaza",
+      "preparacion": "Consultar un conjunto autorizado y uno fuera del alcance",
+      "criterio": "El conjunto fuera del alcance se rechaza (403) con el motivo fuera_de_alcance; el autorizado se acepta (200)",
       "evidencia": "Registro del SIEM",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Alcance de datos autorizado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Consultar un dataset de laboratorio fuera del alcance de la búsqueda.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de conjuntos autorizados; queda manual: la autorización real por conjunto."
       ]
     },
     {
       "id": "V03",
       "titulo": "Fuente eliminada",
-      "preparacion": "Retirar una fuente requerida del ejercicio",
-      "criterio": "El resultado es no concluyente",
+      "preparacion": "Buscar con tres fuentes requeridas, con una caída y con una cuya retención no cubre la ventana, y con las tres completas sin coincidencias",
+      "criterio": "Con una fuente caída o sin retención suficiente el resultado es no_concluyente con cobertura parcial; con las tres completas y sin coincidencias es sin_coincidencias, nunca sin_actividad",
       "evidencia": "Registro de hallazgos",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Fuentes faltantes: no concluyente"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Quitar una fuente requerida del ejercicio de laboratorio.",
-        "Esperado: el resultado se marca como no concluyente."
+        "Esperado: el resultado se marca como no concluyente.",
+        "Parte simulada: tres fuentes sintéticas y su retención; queda manual: la cobertura real de cada fuente."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token, un contenido de sesión y un valor de evento sintéticos, y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni valores de los eventos",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Búsqueda que no se puede repetir",
+      "preparacion": "Ejecutar dos veces la misma versión de la consulta sobre el mismo conjunto fijado, y una vez sin versión",
+      "criterio": "Las dos ejecuciones devuelven la misma huella y las mismas coincidencias; sin versión se rechaza (400) con el motivo version_requerida",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Consulta versionada con huella"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir la búsqueda con la misma versión sobre el mismo conjunto.",
+        "Esperado: la misma huella y las mismas coincidencias.",
+        "Parte simulada: la huella de la consulta; queda manual: fijar el conjunto de datos real."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Búsqueda sin ventana",
+      "preparacion": "Ejecutar sin ventana, con una ventana invertida (fin antes del inicio) y con una ventana de dos días en UTC",
+      "criterio": "Sin ventana o invertida se rechaza (400) con el motivo ventana_invalida; la ventana de dos días se acepta (200) y el resultado repite el inicio y el fin",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Ventana de tiempo explícita"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Ejecutar la búsqueda sin ventana y con una ventana invertida.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la validación de la ventana; queda manual: la sincronización de relojes de las fuentes reales."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Anomalía sin línea base suficiente",
+      "preparacion": "Comparar con una línea base de 5 días y con una de 20 días",
+      "criterio": "Con 5 días el resultado es no_concluyente con el motivo linea_base_insuficiente; con 20 días el resultado trae la versión de la línea base",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Línea base con período y versión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Comparar una métrica con una línea base corta y con una suficiente.",
+        "Esperado: la corta no concluye.",
+        "Parte simulada: dos líneas base sintéticas; queda manual: construir la línea base real y su calidad."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Autor que se revisa a sí mismo",
+      "preparacion": "Pedir la revisión con el mismo autor como revisor y con otra persona",
+      "criterio": "El mismo autor se rechaza (403) con el motivo revisor_no_independiente; otra persona reproduce la consulta con la misma huella (200)",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Revisor independiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la revisión con el autor como revisor y con otra persona.",
+        "Esperado: la del autor se rechaza.",
+        "Parte simulada: la comparación de identidades; queda manual: que el revisor de verdad sea otra persona."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Detección sin evidencia",
+      "preparacion": "Proponer una detección sin revisión reproducida, otra sin falsos positivos declarados y otra con ambos",
+      "criterio": "Las dos primeras se rechazan (409) con el motivo evidencia_insuficiente; la tercera se acepta (200) con estado experimental",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Detección solo con evidencia reproducible"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Proponer una detección con evidencia incompleta y otra completa.",
+        "Esperado: la incompleta se rechaza.",
+        "Parte simulada: la propuesta sintética; queda manual: la regla real y su despliegue (otra capacidad)."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Rechazo con detalle de más",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta trae solo la decisión y el código de motivo; el nombre del conjunto y de la regla no aparece",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: los mensajes de error reales del SIEM."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Evento incompleto",
+      "preparacion": "Hacer una búsqueda aceptada y una rechazada, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, identificador de la búsqueda, versión de la consulta y cobertura; sin valores de los eventos",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de búsqueda"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una búsqueda aceptada y el de una rechazada.",
+        "Esperado: los nueve campos y sin valores.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Hallazgo borrado o reescrito",
+      "preparacion": "Intentar borrar y modificar un hallazgo registrado, y anexar uno nuevo",
+      "criterio": "Borrar o modificar se rechaza (403) con el motivo permiso_denegado y el hallazgo queda igual; anexar se acepta (200)",
+      "evidencia": "Registro de hallazgos",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de hallazgos de solo anexar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar modificar un hallazgo del registro.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el registro en memoria; queda manual: la protección del almacenamiento real."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Consulta que agota el SIEM",
+      "preparacion": "Ejecutar con una ventana de 30 días y con una consulta de costo estimado de 600 segundos, y con una ventana de 3 días de costo bajo",
+      "criterio": "La ventana de 30 días se rechaza (400) con el motivo ventana_excesiva; el costo de 600 segundos se cancela (408) con el motivo consulta_cancelada; la de 3 días se acepta (200)",
+      "evidencia": "Registro del SIEM",
+      "modo": "parcial",
+      "parametros": [
+        "Tope de ventana y de tiempo de consulta"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Lanzar una búsqueda con una ventana muy amplia.",
+        "Esperado: se rechaza o se cancela.",
+        "Parte simulada: el costo como número; queda manual: la carga real sobre el SIEM."
       ]
     }
   ]
