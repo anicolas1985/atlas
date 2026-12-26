@@ -28,6 +28,10 @@
       "containment_ttl_hours": 24,
       "kill_switch": "available",
       "confirm_result": "required",
+      "idempotency_pending": "register-on-accept",
+      "idempotency_lifecycle": "release-on-reversal",
+      "approval_use": "single-use",
+      "release_auth": "authenticated-role",
       "detail": "reason_code_only"
     }
   },
@@ -256,6 +260,30 @@
       "id": "V14",
       "stimulus": "Hacer una contención aceptada y una rechazada, y leer los eventos",
       "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador; sin datos del equipo",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Aislar con aprobación un equipo mientras el EDR sintético responde en 120 segundos, repetir el mismo webhook y contar las llamadas al EDR",
+      "expected": "Las dos respuestas son pendientes (202) con el mismo identificador de acción; la repetición no llama al EDR y el equipo sigue en normal; al liberar la acción pendiente la clave queda libre",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Aislar un equipo con una aprobación vigente y, dentro de los 15 minutos, pedir la misma acción sobre el mismo activo en otro caso con esa aprobación",
+      "expected": "La primera contención se acepta (200); la segunda se rechaza (403) con el motivo aprobacion_usada y no llega al EDR; con una aprobación nueva se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Contener un equipo, liberarlo, repetir el mismo webhook del caso con una aprobación nueva y comparar con repetirlo sin liberar",
+      "expected": "Sin liberar, la repetición es una duplicada (200); tras liberar, la repetición con aprobación nueva se ejecuta (200) como acción nueva, con otro identificador de acción y el equipo contenido",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Pedir la liberación de un equipo contenido sin autenticar, con una persona autenticada sin rol de respuesta, con una acción desconocida y con una persona autenticada con rol de respuesta",
+      "expected": "Sin autenticar se rechaza (401) con el motivo liberador_no_autenticado; sin rol (403) con el motivo liberador_sin_rol; la acción desconocida (404) con el motivo accion_desconocida; con rol se acepta (200) y el equipo vuelve a normal",
       "status": "not_run"
     }
   ]

@@ -240,6 +240,74 @@
         "Esperado: los diez campos y sin datos del equipo.",
         "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
       ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Webhook repetido con la acción pendiente",
+      "preparacion": "Aislar con aprobación un equipo mientras el EDR sintético responde en 120 segundos, repetir el mismo webhook y contar las llamadas al EDR",
+      "criterio": "Las dos respuestas son pendientes (202) con el mismo identificador de acción; la repetición no llama al EDR y el equipo sigue en normal; al liberar la acción pendiente la clave queda libre",
+      "evidencia": "Registro del orquestador y del EDR",
+      "modo": "parcial",
+      "parametros": [
+        "Idempotencia con acción pendiente"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Repetir un webhook de laboratorio mientras la acción sigue pendiente.",
+        "Esperado: no se emite otra orden al EDR.",
+        "Parte simulada: la latencia del EDR como número y un contador de órdenes; queda manual: el EDR real y su cola, y cuándo el sistema de origen reintenta."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Aprobación usada dos veces",
+      "preparacion": "Aislar un equipo con una aprobación vigente y, dentro de los 15 minutos, pedir la misma acción sobre el mismo activo en otro caso con esa aprobación",
+      "criterio": "La primera contención se acepta (200); la segunda se rechaza (403) con el motivo aprobacion_usada y no llega al EDR; con una aprobación nueva se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de un solo uso"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reutilizar dentro de la vigencia una aprobación ya usada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el tiempo como número de minutos; queda manual: el flujo de aprobación real y si el dueño del proceso admite que una aprobación valga para varias órdenes."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Clave sin ciclo de vida",
+      "preparacion": "Contener un equipo, liberarlo, repetir el mismo webhook del caso con una aprobación nueva y comparar con repetirlo sin liberar",
+      "criterio": "Sin liberar, la repetición es una duplicada (200); tras liberar, la repetición con aprobación nueva se ejecuta (200) como acción nueva, con otro identificador de acción y el equipo contenido",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Clave de idempotencia que caduca con la reversión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Liberar un equipo contenido y repetir el webhook del mismo caso.",
+        "Esperado: se trata como acción nueva y pide aprobación.",
+        "Parte simulada: la clave en memoria; queda manual: cuánto vive la clave en el almacén real."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Liberación sin autorización",
+      "preparacion": "Pedir la liberación de un equipo contenido sin autenticar, con una persona autenticada sin rol de respuesta, con una acción desconocida y con una persona autenticada con rol de respuesta",
+      "criterio": "Sin autenticar se rechaza (401) con el motivo liberador_no_autenticado; sin rol (403) con el motivo liberador_sin_rol; la acción desconocida (404) con el motivo accion_desconocida; con rol se acepta (200) y el equipo vuelve a normal",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Liberación autorizada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir una liberación sin identidad y sin rol.",
+        "Esperado: se rechaza.",
+        "Parte simulada: identidades y roles sintéticos; queda manual: la autenticación real y quién tiene el rol de respuesta (dominio 04)."
+      ]
     }
   ]
 }

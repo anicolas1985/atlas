@@ -10,13 +10,14 @@
 |---|---|
 | Estado | Propuesto, ejemplo sintético; no aplicado ni probado |
 | Autoridad | `advisory` (no vinculante) |
-| Versión | 0.2 (borrador) |
+| Versión | 0.3 (borrador) |
 | Última revisión | 2026-12-26, propuesta ampliada sin revisión humana independiente |
 | Dueño técnico | Por asignar |
 | Revisores | Pendientes |
 | Alcance | Verificación de precondiciones, aprobación por impacto, idempotencia y confirmación del resultado |
 | Alcance ampliado (versión 0.2) | Webhook firmado, alcance permitido, aprobador distinto del solicitante, aprobación atada a la acción y con vencimiento, tiempo de espera con reintentos limitados, credencial mínima y efímera del conector, reversión con plazo, parada manual, confirmación del EDR, respuesta mínima y diez campos del evento |
 | Fuera de alcance | Detección y análisis del incidente |
+| Alcance de la corrección (versión 0.3) | Clave de idempotencia registrada al aceptar la orden (también si queda pendiente) y liberada al revertir o vencer, aprobación de un solo uso y liberación por una persona autenticada con rol de respuesta |
 | Fuera de alcance ampliado (versión 0.2) | El SOAR, el EDR y el flujo de aprobación reales; la emisión y el almacén de la credencial del conector (dominio 04); el aislamiento de red como tal (dominio 06); la preservación de evidencia antes de contener y la erradicación (respuesta a incidentes); el tope de contenciones por hora |
 
 ## Aplicabilidad
@@ -30,7 +31,7 @@
 <!-- atlas:relato -->
 **El problema.** Un webhook se reenvía por una falla de red y la automatización aísla dos veces el mismo equipo; la segunda orden revierte el estado. En otro caso, una alerta falsa bloquea la cuenta de la directora general porque no hubo aprobación según su impacto.
 
-**La idea.** El orquestador verifica la firma del webhook, el activo, el alcance permitido, la aprobación según impacto (de otra persona, atada a la acción y con vencimiento) y los duplicados antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo): repetirla no tiene efecto. Actúa con una credencial mínima y de corta vida, no declara contenido el equipo hasta que el EDR lo confirma, prevé reversión con plazo y puede detenerse a mano.
+**La idea.** El orquestador verifica la firma del webhook, el activo, el alcance permitido, la aprobación según impacto (de otra persona, atada a la acción y con vencimiento) y los duplicados antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo) que se registra al aceptar la orden, también si queda pendiente: repetir el webhook no repite la orden mientras la acción siga vigente. La clave se libera al revertir o vencer la contención, y cada aprobación sirve una sola vez. Actúa con una credencial mínima y de corta vida, no declara contenido el equipo hasta que el EDR lo confirma, prevé reversión con plazo y puede detenerse a mano.
 <!-- /atlas:relato -->
 
 ## Arquitectura
@@ -187,7 +188,7 @@ sequenceDiagram
 
 ## El recorrido de una contención
 
-Una alerta confirmada llega como un webhook firmado con el caso, el activo y la acción (F01). El orquestador verifica la firma, valida los valores y consulta el alcance: un activo fuera de la lista, como un controlador de dominio, no se contiene de forma automática aunque haya aprobación (F10). Si la acción es de alto impacto, pide la aprobación de un humano (F05); la aprobación llega de una persona autenticada y distinta de quien solicita, atada a esa acción y a ese activo, y vigente por 15 minutos (F08). Registra la clave de idempotencia (caso, acción y activo), de modo que repetir el webhook no repite el efecto (F06). Usa una credencial del conector que solo puede aislar y liberar, y que vence pronto (F09). Envía la orden al EDR con un tiempo de espera y un máximo de reintentos (F02) y no declara contenido el equipo hasta que el EDR confirma. La contención vence a las 24 horas si nadie la renueva, y existe una reversión (F07). Un analista puede detener la automatización. El origen recibe la decisión y un código de motivo (F03), y cada decisión deja un evento de diez campos, con el aprobador y sin datos del equipo (F04).
+Una alerta confirmada llega como un webhook firmado con el caso, el activo y la acción (F01). El orquestador verifica la firma, valida los valores y consulta el alcance: un activo fuera de la lista, como un controlador de dominio, no se contiene de forma automática aunque haya aprobación (F10). Si la acción es de alto impacto, pide la aprobación de un humano (F05); la aprobación llega de una persona autenticada y distinta de quien solicita, atada a esa acción y a ese activo, y vigente por 15 minutos (F08). Registra la clave de idempotencia (caso, acción y activo) al aceptar la orden, también si queda pendiente, y consume la aprobación (F06): repetir el webhook mientras la acción sigue vigente no repite la orden. La clave se libera cuando la contención se revierte o vence (F07), y entonces una alerta nueva pide una aprobación nueva. Usa una credencial del conector que solo puede aislar y liberar, y que vence pronto (F09). Envía la orden al EDR con un tiempo de espera y un máximo de reintentos (F02) y no declara contenido el equipo hasta que el EDR confirma. La contención vence a las 24 horas si nadie la renueva, y existe una reversión (F07). Un analista puede detener la automatización. El origen recibe la decisión y un código de motivo (F03), y cada decisión deja un evento de diez campos, con el aprobador y sin datos del equipo (F04).
 
 ## Controles por etapa
 
@@ -205,13 +206,16 @@ flowchart LR
   c1_3["Aprobación según impacto"]:::ctl
   c1_4["Aprobador distinto del solicitante y autenticado"]:::ctl
   c1_5["Aprobación atada a la acción y con vencimiento"]:::ctl
-  sp1 ~~~ c1_1 ~~~ c1_2 ~~~ c1_3 ~~~ c1_4 ~~~ c1_5
+  c1_6["Aprobación de un solo uso"]:::ctl
+  sp1 ~~~ c1_1 ~~~ c1_2 ~~~ c1_3 ~~~ c1_4 ~~~ c1_5 ~~~ c1_6
  end
  subgraph S2["2 · No repetir"]
   direction TB
   sp2[" "]:::sep
   c2_1["Idempotencia por caso, acción y activo"]:::ctl
-  sp2 ~~~ c2_1
+  c2_2["Idempotencia con acción pendiente"]:::ctl
+  c2_3["Clave de idempotencia que caduca con la reversión"]:::ctl
+  sp2 ~~~ c2_1 ~~~ c2_2 ~~~ c2_3
  end
  subgraph S3["3 · Esperar con límite"]
   direction TB
@@ -221,7 +225,8 @@ flowchart LR
   c3_3["Confirmación del resultado en el EDR"]:::ctl
   c3_4["Parada manual de la automatización"]:::ctl
   c3_5["Reversión probada y con plazo"]:::ctl
-  sp3 ~~~ c3_1 ~~~ c3_2 ~~~ c3_3 ~~~ c3_4 ~~~ c3_5
+  c3_6["Liberación autorizada"]:::ctl
+  sp3 ~~~ c3_1 ~~~ c3_2 ~~~ c3_3 ~~~ c3_4 ~~~ c3_5 ~~~ c3_6
  end
  subgraph S4["4 · Registrar"]
   direction TB
@@ -243,12 +248,16 @@ flowchart LR
  click c1_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v02" "Abrir en el repositorio" _blank
  click c1_4 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v05" "Abrir en el repositorio" _blank
  click c1_5 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click c1_6 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v16" "Abrir en el repositorio" _blank
  click c2_1 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v01" "Abrir en el repositorio" _blank
+ click c2_2 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v15" "Abrir en el repositorio" _blank
+ click c2_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v17" "Abrir en el repositorio" _blank
  click c3_1 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v03" "Abrir en el repositorio" _blank
  click c3_2 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v08" "Abrir en el repositorio" _blank
  click c3_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v12" "Abrir en el repositorio" _blank
  click c3_4 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v11" "Abrir en el repositorio" _blank
  click c3_5 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v10" "Abrir en el repositorio" _blank
+ click c3_6 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v18" "Abrir en el repositorio" _blank
  click c4_1 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v13" "Abrir en el repositorio" _blank
  click c4_2 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
  click c4_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v04" "Abrir en el repositorio" _blank
@@ -265,21 +274,25 @@ flowchart LR
   g1_1["Un webhook repetido ejecuta la acción dos veces"]:::amen
   g1_2["Una acción de alto impacto sin aprobación"]:::amen
   g1_3["Un webhook falsificado ordena contener un activo que no tiene alerta"]:::amen
-  g1_4["La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico"]:::amen
-  g1_5["Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo"]:::amen
-  g1_6["Una aprobación vieja o de otro activo autoriza una contención nueva"]:::amen
-  g1_7["No se puede demostrar quién aprobó la contención"]:::amen
-  g1_8["El conector tiene una credencial con más permisos de los necesarios"]:::amen
-  g1_9["La credencial queda en el registro"]:::amen
-  g1_10["La acción se queda sin respuesta y se reintenta sin control"]:::amen
-  g1_11["No se sabe qué acción se ejecutó y por quién"]:::amen
-  g1_12["Se informa un equipo como contenido sin que el EDR lo confirme"]:::amen
-  g1_13["Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla"]:::amen
-  g1_14["Un equipo queda aislado sin plazo ni forma de volver"]:::amen
-  g1_15["La respuesta revela por qué falló la validación"]:::amen
-  g1_16["No se puede demostrar qué decisión se tomó y por qué"]:::amen
-  g1_17["El registro guarda credenciales o tokens"]:::amen
-  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6 ~~~ g1_7 ~~~ g1_8 ~~~ g1_9 ~~~ g1_10 ~~~ g1_11 ~~~ g1_12 ~~~ g1_13 ~~~ g1_14 ~~~ g1_15 ~~~ g1_16 ~~~ g1_17
+  g1_4["Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR"]:::amen
+  g1_5["Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene"]:::amen
+  g1_6["La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico"]:::amen
+  g1_7["Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo"]:::amen
+  g1_8["Una aprobación vieja o de otro activo autoriza una contención nueva"]:::amen
+  g1_9["Una aprobación vigente autoriza varias contenciones iguales de casos distintos"]:::amen
+  g1_10["No se puede demostrar quién aprobó la contención"]:::amen
+  g1_11["El conector tiene una credencial con más permisos de los necesarios"]:::amen
+  g1_12["La credencial queda en el registro"]:::amen
+  g1_13["La acción se queda sin respuesta y se reintenta sin control"]:::amen
+  g1_14["No se sabe qué acción se ejecutó y por quién"]:::amen
+  g1_15["Se informa un equipo como contenido sin que el EDR lo confirme"]:::amen
+  g1_16["Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla"]:::amen
+  g1_17["Un equipo queda aislado sin plazo ni forma de volver"]:::amen
+  g1_18["Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención"]:::amen
+  g1_19["La respuesta revela por qué falló la validación"]:::amen
+  g1_20["No se puede demostrar qué decisión se tomó y por qué"]:::amen
+  g1_21["El registro guarda credenciales o tokens"]:::amen
+  gsp1 ~~~ g1_1 ~~~ g1_2 ~~~ g1_3 ~~~ g1_4 ~~~ g1_5 ~~~ g1_6 ~~~ g1_7 ~~~ g1_8 ~~~ g1_9 ~~~ g1_10 ~~~ g1_11 ~~~ g1_12 ~~~ g1_13 ~~~ g1_14 ~~~ g1_15 ~~~ g1_16 ~~~ g1_17 ~~~ g1_18 ~~~ g1_19 ~~~ g1_20 ~~~ g1_21
  end
  subgraph G2["Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-61 Rev.3 y SP 800-92 con su texto)"]
   direction TB
@@ -307,20 +320,24 @@ flowchart LR
  click g1_1 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v01" "Abrir en el repositorio" _blank
  click g1_2 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v02" "Abrir en el repositorio" _blank
  click g1_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v09" "Abrir en el repositorio" _blank
- click g1_4 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v07" "Abrir en el repositorio" _blank
- click g1_5 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v05" "Abrir en el repositorio" _blank
- click g1_6 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v06" "Abrir en el repositorio" _blank
- click g1_7 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
- click g1_8 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v08" "Abrir en el repositorio" _blank
- click g1_9 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v04" "Abrir en el repositorio" _blank
- click g1_10 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v03" "Abrir en el repositorio" _blank
- click g1_11 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
- click g1_12 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v12" "Abrir en el repositorio" _blank
- click g1_13 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v11" "Abrir en el repositorio" _blank
- click g1_14 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v10" "Abrir en el repositorio" _blank
- click g1_15 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v13" "Abrir en el repositorio" _blank
- click g1_16 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
- click g1_17 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_4 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v15" "Abrir en el repositorio" _blank
+ click g1_5 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v17" "Abrir en el repositorio" _blank
+ click g1_6 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v07" "Abrir en el repositorio" _blank
+ click g1_7 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v05" "Abrir en el repositorio" _blank
+ click g1_8 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v06" "Abrir en el repositorio" _blank
+ click g1_9 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v16" "Abrir en el repositorio" _blank
+ click g1_10 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
+ click g1_11 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v08" "Abrir en el repositorio" _blank
+ click g1_12 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v04" "Abrir en el repositorio" _blank
+ click g1_13 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v03" "Abrir en el repositorio" _blank
+ click g1_14 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
+ click g1_15 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v12" "Abrir en el repositorio" _blank
+ click g1_16 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v11" "Abrir en el repositorio" _blank
+ click g1_17 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v10" "Abrir en el repositorio" _blank
+ click g1_18 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v18" "Abrir en el repositorio" _blank
+ click g1_19 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v13" "Abrir en el repositorio" _blank
+ click g1_20 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v14" "Abrir en el repositorio" _blank
+ click g1_21 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/Validacion.md#v04" "Abrir en el repositorio" _blank
  click g2_1 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_2 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
  click g2_3 "https://github.com/anicolas1985/atlas/blob/main/11.%20Operaciones%20de%20Seguridad/SOAR/Patrones/Contenci%C3%B3n%20con%20aprobaci%C3%B3n%20e%20idempotencia/README.md#est%C3%A1ndares-y-fundamentos-t%C3%A9cnicos" "Abrir en el repositorio" _blank
@@ -352,17 +369,21 @@ flowchart LR
 |  | Aprobación según impacto | [Validacion.md#v02](Validacion.md#v02) |
 |  | Aprobador distinto del solicitante y autenticado | [Validacion.md#v05](Validacion.md#v05) |
 |  | Aprobación atada a la acción y con vencimiento | [Validacion.md#v06](Validacion.md#v06) |
+|  | Aprobación de un solo uso | [Validacion.md#v16](Validacion.md#v16) |
 | 2 · No repetir | Idempotencia por caso, acción y activo | [Validacion.md#v01](Validacion.md#v01) |
+|  | Idempotencia con acción pendiente | [Validacion.md#v15](Validacion.md#v15) |
+|  | Clave de idempotencia que caduca con la reversión | [Validacion.md#v17](Validacion.md#v17) |
 | 3 · Esperar con límite | Tiempo de espera según contexto | [Validacion.md#v03](Validacion.md#v03) |
 |  | Credencial del conector mínima y efímera | [Validacion.md#v08](Validacion.md#v08) |
 |  | Confirmación del resultado en el EDR | [Validacion.md#v12](Validacion.md#v12) |
 |  | Parada manual de la automatización | [Validacion.md#v11](Validacion.md#v11) |
 |  | Reversión probada y con plazo | [Validacion.md#v10](Validacion.md#v10) |
+|  | Liberación autorizada | [Validacion.md#v18](Validacion.md#v18) |
 | 4 · Registrar | Respuesta mínima al origen | [Validacion.md#v13](Validacion.md#v13) |
 |  | Campos del evento de contención | [Validacion.md#v14](Validacion.md#v14) |
 |  | Datos excluidos del registro | [Validacion.md#v04](Validacion.md#v04) |
 
-**Riesgos cubiertos:** [Un webhook repetido ejecuta la acción dos veces](Validacion.md#v01) · [Una acción de alto impacto sin aprobación](Validacion.md#v02) · [Un webhook falsificado ordena contener un activo que no tiene alerta](Validacion.md#v09) · [La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico](Validacion.md#v07) · [Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo](Validacion.md#v05) · [Una aprobación vieja o de otro activo autoriza una contención nueva](Validacion.md#v06) · [No se puede demostrar quién aprobó la contención](Validacion.md#v14) · [El conector tiene una credencial con más permisos de los necesarios](Validacion.md#v08) · [La credencial queda en el registro](Validacion.md#v04) · [La acción se queda sin respuesta y se reintenta sin control](Validacion.md#v03) · [No se sabe qué acción se ejecutó y por quién](Validacion.md#v14) · [Se informa un equipo como contenido sin que el EDR lo confirme](Validacion.md#v12) · [Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla](Validacion.md#v11) · [Un equipo queda aislado sin plazo ni forma de volver](Validacion.md#v10) · [La respuesta revela por qué falló la validación](Validacion.md#v13) · [No se puede demostrar qué decisión se tomó y por qué](Validacion.md#v14) · [El registro guarda credenciales o tokens](Validacion.md#v04)
+**Riesgos cubiertos:** [Un webhook repetido ejecuta la acción dos veces](Validacion.md#v01) · [Una acción de alto impacto sin aprobación](Validacion.md#v02) · [Un webhook falsificado ordena contener un activo que no tiene alerta](Validacion.md#v09) · [Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR](Validacion.md#v15) · [Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene](Validacion.md#v17) · [La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico](Validacion.md#v07) · [Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo](Validacion.md#v05) · [Una aprobación vieja o de otro activo autoriza una contención nueva](Validacion.md#v06) · [Una aprobación vigente autoriza varias contenciones iguales de casos distintos](Validacion.md#v16) · [No se puede demostrar quién aprobó la contención](Validacion.md#v14) · [El conector tiene una credencial con más permisos de los necesarios](Validacion.md#v08) · [La credencial queda en el registro](Validacion.md#v04) · [La acción se queda sin respuesta y se reintenta sin control](Validacion.md#v03) · [No se sabe qué acción se ejecutó y por quién](Validacion.md#v14) · [Se informa un equipo como contenido sin que el EDR lo confirme](Validacion.md#v12) · [Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla](Validacion.md#v11) · [Un equipo queda aislado sin plazo ni forma de volver](Validacion.md#v10) · [Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención](Validacion.md#v18) · [La respuesta revela por qué falló la validación](Validacion.md#v13) · [No se puede demostrar qué decisión se tomó y por qué](Validacion.md#v14) · [El registro guarda credenciales o tokens](Validacion.md#v04)
 
 **Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-61 Rev.3 y SP 800-92 con su texto):** [NIST SP 800-53 Rev.5 · IR-4](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IR-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AC-6](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-10](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-2](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-5](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · IA-9](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SC-8](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · SI-11](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-3](README.md#estándares-y-fundamentos-técnicos) · [NIST SP 800-53 Rev.5 · AU-12](README.md#estándares-y-fundamentos-técnicos)
 
@@ -379,9 +400,12 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F01 | T · Manipulación | Un webhook repetido ejecuta la acción dos veces | Clave de idempotencia por caso, acción y activo | Idempotencia por caso, acción y activo | [V01](Validacion.md#v01) | escrito en parte, no ejecutado |
 | F01 | E · Elevación de privilegios | Una acción de alto impacto sin aprobación | Aprobación según el impacto | Aprobación según impacto | [V02](Validacion.md#v02) | escrito en parte, no ejecutado |
 | F01 | S · Suplantación | Un webhook falsificado ordena contener un activo que no tiene alerta | Firma verificada y entradas validadas | Webhook firmado | [V09](Validacion.md#v09) | escrito en parte, no ejecutado |
+| F01 | T · Manipulación | Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR | Clave registrada al aceptar la orden | Idempotencia con acción pendiente | [V15](Validacion.md#v15) | escrito en parte, no ejecutado |
+| F01 | T · Manipulación | Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene | La clave se libera al revertir o vencer | Clave de idempotencia que caduca con la reversión | [V17](Validacion.md#v17) | escrito en parte, no ejecutado |
 | F10 | E · Elevación de privilegios | La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico | Lista de activos permitidos | Alcance permitido de la contención | [V07](Validacion.md#v07) | escrito en parte, no ejecutado |
 | F08 | S · Suplantación | Una aprobación la da quien no está autenticado, o quien solicita se aprueba a sí mismo | Aprobador autenticado y distinto del solicitante | Aprobador distinto del solicitante y autenticado | [V05](Validacion.md#v05) | escrito en parte, no ejecutado |
 | F08 | T · Manipulación | Una aprobación vieja o de otro activo autoriza una contención nueva | Aprobación atada a la acción y al activo, con vencimiento | Aprobación atada a la acción y con vencimiento | [V06](Validacion.md#v06) | escrito en parte, no ejecutado |
+| F08 | T · Manipulación | Una aprobación vigente autoriza varias contenciones iguales de casos distintos | La aprobación se consume con la primera orden | Aprobación de un solo uso | [V16](Validacion.md#v16) | escrito en parte, no ejecutado |
 | F08 | R · Repudio | No se puede demostrar quién aprobó la contención | El evento lleva el aprobador | Campos del evento de contención | [V14](Validacion.md#v14) | escrito en parte, no ejecutado |
 | F09 | E · Elevación de privilegios | El conector tiene una credencial con más permisos de los necesarios | Solo aislar y liberar, de corta vida | Credencial del conector mínima y efímera | [V08](Validacion.md#v08) | escrito en parte, no ejecutado |
 | F09 | I · Divulgación de información | La credencial queda en el registro | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
@@ -390,21 +414,22 @@ Análisis STRIDE por flujo, de ingeniería (no es una cita normativa). Cada fila
 | F02 | R · Repudio | Se informa un equipo como contenido sin que el EDR lo confirme | Contenida solo con la confirmación del EDR | Confirmación del resultado en el EDR | [V12](Validacion.md#v12) | escrito en parte, no ejecutado |
 | F02 | D · Denegación de servicio | Una alerta falsa en cadena sigue contuviendo equipos y nadie puede frenarla | Parada manual de la automatización | Parada manual de la automatización | [V11](Validacion.md#v11) | escrito en parte, no ejecutado |
 | F07 | D · Denegación de servicio | Un equipo queda aislado sin plazo ni forma de volver | Reversión disponible y con vencimiento | Reversión probada y con plazo | [V10](Validacion.md#v10) | escrito en parte, no ejecutado |
+| F07 | E · Elevación de privilegios | Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención | Liberación solo por una persona autenticada con rol de respuesta | Liberación autorizada | [V18](Validacion.md#v18) | escrito en parte, no ejecutado |
 | F03 | I · Divulgación de información | La respuesta revela por qué falló la validación | Mensaje genérico al origen; motivo detallado solo en el registro | Respuesta mínima al origen | [V13](Validacion.md#v13) | escrito en parte, no ejecutado |
 | F04 | R · Repudio | No se puede demostrar qué decisión se tomó y por qué | Evento correlacionado por decisión, con acción, activo y aprobador | Campos del evento de contención | [V14](Validacion.md#v14) | escrito en parte, no ejecutado |
 | F04 | I · Divulgación de información | El registro guarda credenciales o tokens | Excluir credenciales y tokens | Datos excluidos del registro | [V04](Validacion.md#v04) | escrito en parte, no ejecutado |
 <!-- /atlas:stride -->
 
-**Etiquetas STRIDE.** El webhook repetido (F01) es manipulación del efecto; el falsificado (F01) y la aprobación de quien no está autenticado o que se aprueba a sí mismo (F08) son suplantación. Una acción de alto impacto sin aprobación (F01), un activo fuera de alcance (F10) y una credencial con permisos de más (F09) son elevación de privilegios. La aprobación reutilizada (F08) es manipulación. La acción sin respuesta o sin freno (F02) y el equipo sin vuelta atrás (F07) son denegación de servicio; la falta de rastro de la acción, de quién aprobó o de la confirmación (F02, F04, F08) es repudio; la respuesta con detalle (F03) y el registro con credenciales (F04, F09) son divulgación.
+**Etiquetas STRIDE.** El webhook repetido (F01) es manipulación del efecto; el falsificado (F01) y la aprobación de quien no está autenticado o que se aprueba a sí mismo (F08) son suplantación. Una acción de alto impacto sin aprobación (F01), un activo fuera de alcance (F10) y una credencial con permisos de más (F09) son elevación de privilegios. La aprobación reutilizada (F08) es manipulación; una liberación ordenada por quien no debe (F07) es elevación de privilegios. La acción sin respuesta o sin freno (F02) y el equipo sin vuelta atrás (F07) son denegación de servicio; la falta de rastro de la acción, de quién aprobó o de la confirmación (F02, F04, F08) es repudio; la respuesta con detalle (F03) y el registro con credenciales (F04, F09) son divulgación.
 
-**Filas reasignadas y nuevas.** La fila de F02 «No se sabe qué acción se ejecutó y por quién» citaba «Idempotencia por caso, acción y activo» (V01), que prueba otra cosa: ahora cita «Campos del evento de contención» (V14). La de F03 citaba «Datos excluidos del registro» (V04) para una respuesta con detalle: ahora cita «Respuesta mínima al origen» (V13). La de F04 sobre la decisión citaba lo mismo para la falta de evidencia: ahora cita «Campos del evento de contención» (V14). Se conservan las demás filas (F01 con V01 y V02, F02 con V03, F04 con V04). Son nuevas las demás filas, los flujos F08, F09 y F10 y los nodos «Alcance permitido» y «Credencial del conector».
+**Filas reasignadas y nuevas.** La fila de F02 «No se sabe qué acción se ejecutó y por quién» citaba «Idempotencia por caso, acción y activo» (V01), que prueba otra cosa: ahora cita «Campos del evento de contención» (V14). La de F03 citaba «Datos excluidos del registro» (V04) para una respuesta con detalle: ahora cita «Respuesta mínima al origen» (V13). La de F04 sobre la decisión citaba lo mismo para la falta de evidencia: ahora cita «Campos del evento de contención» (V14). Se conservan las demás filas (F01 con V01 y V02, F02 con V03, F04 con V04). Son nuevas las demás filas, las de la corrección de la revisión v1 (F01 con V15 y V17, F08 con V16 y F07 con V18), los flujos F08, F09 y F10 y los nodos «Alcance permitido» y «Credencial del conector».
 
 ### Flujos sin análisis STRIDE
 
 Dos, con razón declarada ([ADR-003](../../../../.atlas/decisiones/ADR-003-flujos-sin-stride.md) y [ADR-010](../../../../.atlas/decisiones/ADR-010-lectura-de-flujos-sin-stride.md)):
 
 - **F05 (pedir aprobación):** solicitud de lectura al aprobador; no cambia estado ni lleva secretos. Las amenazas de la aprobación están en la respuesta (F08). Riesgo residual: una solicitud con datos de más, que acota la respuesta mínima (V13).
-- **F06 (clave de idempotencia):** registro en un almacén interno del orquestador; no cruza el límite de confianza ni actúa sobre un activo. Riesgo residual: una clave perdida repetiría la acción; lo cubren V01 y la confirmación del EDR (V12).
+- **F06 (clave de idempotencia):** registro en un almacén interno del orquestador; no cruza el límite de confianza ni actúa sobre un activo. Riesgo residual: una clave perdida repetiría la acción; lo cubren V01, V15, V17 y la confirmación del EDR (V12).
 
 ## Detalle de interfaces y datos
 
@@ -454,6 +479,10 @@ La configuración de laboratorio está en [config.yaml](config.yaml). Los valore
 | Confirmación del resultado en el EDR | `requerida` | Consola EDR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-5: rastrear y documentar los incidentes, con el estado de cada uno y la información necesaria para el análisis (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V12 |
 | Respuesta mínima al origen | `código de motivo` | Orquestador SOAR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que pueda explotarse, y mostrarlos solo a quien corresponda (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | cláusula contrastada con la fuente (el valor sigue siendo criterio) | V13 |
 | Campos del evento de contención | `diez campos` | Registro protegido | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-3: los registros establecen qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V14 |
+| Idempotencia con acción pendiente | `clave registrada al aceptar la orden` | Orquestador SOAR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V15 |
+| Aprobación de un solo uso | `una contención por aprobación` | Orquestador SOAR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V16 |
+| Clave de idempotencia que caduca con la reversión | `se libera al revertir o vencer` | Orquestador SOAR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V17 |
+| Liberación autorizada | `persona autenticada con rol de respuesta` | Consola EDR | [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0); [NIST SP 800-53 Rev.5](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) · AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0) | sugerido | hipótesis de laboratorio, sin fundamento normativo | V18 |
 <!-- /atlas:parametros -->
 
 ### Qué respalda cada cita y qué falta
@@ -463,6 +492,10 @@ El catálogo OSCAL 5.2.0 (copia local) se leyó el 2026-12-26 para IR-4, IR-5, S
 | Parámetro | Qué se buscó y qué falta |
 |---|---|
 | Idempotencia por caso, acción y activo | IR-4 pide un manejo de incidentes predecible y comparable; SI-10 pide validar entradas. **Hipótesis:** ninguna trata de idempotencia ni de claves de acción; es la forma del patrón |
+| Idempotencia con acción pendiente | IR-4 y SI-10, como en la idempotencia por caso, acción y activo. **Hipótesis:** ninguna dice cuándo se registra la clave; registrarla al aceptar la orden es del patrón |
+| Aprobación de un solo uso | AC-3 pide hacer cumplir las autorizaciones aprobadas. **Hipótesis:** AC-3 no trata de consumir una autorización; un solo uso es la forma del patrón y el dueño puede admitir varios |
+| Clave de idempotencia que caduca con la reversión | IR-4 incluye la recuperación. **Hipótesis:** ninguna fija el ciclo de vida de una clave |
+| Liberación autorizada | AC-3 pide hacer cumplir las autorizaciones y AC-6 el mínimo privilegio. **Hipótesis:** ninguna nombra quién puede ordenar una liberación; el rol de respuesta es del patrón |
 | Aprobación según impacto | IR-4, AC-5 y RS.MI-01 (C1 y R1) de SP 800-61 Rev. 3: automatizar algunas contenciones es razonable y conviene permitir la contención manual. **Parcial:** ninguna dice qué acciones exigen aprobación |
 | Tiempo de espera según contexto | IR-4. **Hipótesis:** ninguna fija tiempos ni reintentos; 30 segundos y 3 reintentos son del laboratorio |
 | Datos excluidos del registro | AU-3 dice qué debe contener un registro; SP 800-92 §5.1.3 pide evitar datos sensibles innecesarios; RS.AN-06 de SP 800-61 Rev. 3 pide proteger los registros de respuesta. **Parcial:** ninguna enumera las exclusiones |
@@ -498,6 +531,10 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Confirmación del resultado en el EDR | `requerida` | la acción no se declara contenida hasta que el EDR confirma el estado; sin confirmación queda pendiente | Se informa un equipo como contenido cuando el EDR nunca aplicó la orden. | Esperar la confirmación alarga el cierre del caso. IR-5 pide rastrear el estado de cada incidente; ninguna fuente exige confirmar cada acción. | V12 |
 | Respuesta mínima al origen | `código de motivo` | el origen recibe la decisión y un código de motivo; el detalle va al registro | La respuesta enseña qué activos están fuera de alcance y cómo evitar la aprobación. | Menos información para quien dispara la acción; el analista consulta el registro. | V13 |
 | Campos del evento de contención | `diez campos` | cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador | Sin esos campos no se reconstruye qué se contuvo, quién lo aprobó ni por qué. | Más campos exigen más cuidado para no registrar datos del equipo. AU-3 no fija diez campos. | V14 |
+| Idempotencia con acción pendiente | `clave registrada al aceptar la orden` | la clave de idempotencia se registra al aceptar la orden, no al confirmarla; un webhook repetido mientras la acción sigue pendiente devuelve la misma acción pendiente y no vuelve a llamar al EDR | Un EDR lento deja la acción pendiente, el sistema que dispara el webhook reintenta y la orden se emite otra vez sobre un equipo que quizá ya la aplicó. | Una clave registrada al aceptar bloquea la orden hasta que la acción se libere o venza (24 horas en el laboratorio); si la orden nunca llegó al EDR, alguien debe liberarla para reintentar. Ninguna fuente fija cuándo se registra la clave: es la forma del patrón. | V15 |
+| Aprobación de un solo uso | `una contención por aprobación` | una aprobación autoriza una sola orden al EDR; usada, se consume, y otra contención de la misma acción y activo, aunque sea dentro de los 15 minutos, exige una aprobación nueva | Una aprobación vigente autoriza varias contenciones iguales que nadie revisó, por ejemplo la de un caso distinto sobre el mismo activo. | Cada reintento legítimo tras una acción liberada o vencida exige otra aprobación, y eso demora la contención. Que una aprobación valga para varias órdenes puede ser una decisión deliberada del dueño del proceso; el laboratorio parte de un solo uso. AC-3 no trata del consumo de una autorización. | V16 |
+| Clave de idempotencia que caduca con la reversión | `se libera al revertir o vencer` | la clave de una acción se libera cuando la contención se revierte o vence; una alerta nueva sobre el mismo caso, acción y activo se trata como una acción nueva y pide aprobación nueva | Tras liberar el equipo, una alerta repetida del mismo caso se responde «duplicada» con el equipo normal y la automatización informa éxito sin contener. | Liberar la clave permite repetir la acción: por eso exige aprobación nueva (V16) y no se libera mientras la acción siga vigente. Ninguna fuente fija el ciclo de vida de la clave. | V17 |
+| Liberación autorizada | `persona autenticada con rol de respuesta` | solo una persona autenticada con rol de respuesta ordena una liberación; una orden sin autenticar, de alguien sin ese rol o sobre una acción desconocida se rechaza | Quien obtiene acceso al orquestador libera un equipo contenido y deshace la contención sin que nadie lo apruebe. | Exigir rol de respuesta demora la liberación cuando la persona de guardia no lo tiene; se compensa con un respaldo. El vencimiento de 24 horas (V10) no depende de esta orden. Ninguna fuente nombra la autorización de una reversión. | V18 |
 <!-- /atlas:riesgos -->
 
 ### Ingeniería: componentes, artefactos y pruebas
@@ -505,9 +542,9 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 <!-- atlas:ingenieria -->
 | Componente | Artefactos de ingeniería | Se verifica con |
 |---|---|---|
-| Orquestador SOAR | [Parámetros del componente](config.yaml) | [Idempotencia por caso, acción y activo](Validacion.md#v01)<br>[Aprobación según impacto](Validacion.md#v02)<br>[Tiempo de espera según contexto](Validacion.md#v03)<br>[Aprobador distinto del solicitante y autenticado](Validacion.md#v05)<br>[Aprobación atada a la acción y con vencimiento](Validacion.md#v06)<br>[Alcance permitido de la contención](Validacion.md#v07)<br>[Credencial del conector mínima y efímera](Validacion.md#v08)<br>[Webhook firmado](Validacion.md#v09)<br>[Parada manual de la automatización](Validacion.md#v11)<br>[Respuesta mínima al origen](Validacion.md#v13) |
+| Orquestador SOAR | [Parámetros del componente](config.yaml) | [Idempotencia por caso, acción y activo](Validacion.md#v01)<br>[Aprobación según impacto](Validacion.md#v02)<br>[Tiempo de espera según contexto](Validacion.md#v03)<br>[Aprobador distinto del solicitante y autenticado](Validacion.md#v05)<br>[Aprobación atada a la acción y con vencimiento](Validacion.md#v06)<br>[Alcance permitido de la contención](Validacion.md#v07)<br>[Credencial del conector mínima y efímera](Validacion.md#v08)<br>[Webhook firmado](Validacion.md#v09)<br>[Parada manual de la automatización](Validacion.md#v11)<br>[Respuesta mínima al origen](Validacion.md#v13)<br>[Idempotencia con acción pendiente](Validacion.md#v15)<br>[Aprobación de un solo uso](Validacion.md#v16)<br>[Clave de idempotencia que caduca con la reversión](Validacion.md#v17) |
 | Registro protegido | [Parámetros del componente](config.yaml) | [Datos excluidos del registro](Validacion.md#v04)<br>[Campos del evento de contención](Validacion.md#v14) |
-| Consola EDR | [Parámetros del componente](config.yaml) | [Reversión probada y con plazo](Validacion.md#v10)<br>[Confirmación del resultado en el EDR](Validacion.md#v12) |
+| Consola EDR | [Parámetros del componente](config.yaml) | [Reversión probada y con plazo](Validacion.md#v10)<br>[Confirmación del resultado en el EDR](Validacion.md#v12)<br>[Liberación autorizada](Validacion.md#v18) |
 <!-- /atlas:ingenieria -->
 
 ## Scripts de pruebas
@@ -515,7 +552,7 @@ Cada valor tiene un costo en los dos sentidos: demasiado laxo abre una amenaza; 
 | Script | Qué hace | Estado |
 |---|---|---|
 | [`pruebas/test_politica.py`](pruebas/test_politica.py) | Política como código: verifica que `config.yaml` cumpla la regla recomendada de cada parámetro (reglas en [`politica.json`](politica.json)) y la coherencia entre parámetros, casos y modelo de amenazas. No necesita infraestructura. | Propuesto, sintético, no ejecutado contra un entorno real. |
-| [`pruebas/test_contencion_simulada.py`](pruebas/test_contencion_simulada.py) | Criterio de V01 a V14 contra un orquestador y un EDR simulados en 127.0.0.1 (el cliente ignora `HTTP_PROXY`), con activos, firmas y credenciales sintéticos y efímeros generados al ejecutar, y contra variantes defectuosas de `config.yaml`. No hay SOAR, EDR, red ni equipo reales: ninguna prueba aísla, bloquea ni toca un sistema real. | Propuesto, sintético, no ejecutado contra un entorno real. |
+| [`pruebas/test_contencion_simulada.py`](pruebas/test_contencion_simulada.py) | Criterio de V01 a V18 contra un orquestador y un EDR simulados en 127.0.0.1 (el cliente ignora `HTTP_PROXY`), con activos, firmas y credenciales sintéticos y efímeros generados al ejecutar, y contra variantes defectuosas de `config.yaml`. No hay SOAR, EDR, red ni equipo reales: ninguna prueba aísla, bloquea ni toca un sistema real. | Propuesto, sintético, no ejecutado contra un entorno real. |
 
 ```bash
 python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
@@ -534,7 +571,10 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 
 - **Marcos:** NIST SP 800-53 se contrastó con OSCAL 5.2.0; SP 800-61 Rev. 3 y SP 800-92 con su PDF. OWASP API Security no aplica a este patrón, que no es una API.
 - **Valores:** los de `config.yaml` (30 segundos, 3 reintentos, 15 minutos de vigencia, 24 horas de contención) son hipótesis de laboratorio. Los fija el dueño según el riesgo y los requisitos aplicables.
-- **Ejecución:** ninguna prueba se ejecutó contra un entorno real. El simulador comprueba que `config.yaml` active las reglas del patrón, no que un SOAR o un EDR reales las cumplan. La firma se modela con HMAC y una clave efímera; la credencial de corta vida, con una cadena nueva por operación. Quedan manuales el webhook y el EDR reales (V01, V03, V12), qué acciones son de alto impacto (V02), la autenticación del aprobador (V05), el flujo y el reloj de aprobación (V06), la lista de activos (V07), el emisor y el almacén de la credencial (V08), la firma real (V09), la reversión en el EDR (V10), quién acciona la parada (V11), los mensajes y el registro reales (V04, V13, V14).
+- **Ejecución:** ninguna prueba se ejecutó contra un entorno real. El simulador comprueba que `config.yaml` active las reglas del patrón, no que un SOAR o un EDR reales las cumplan. La firma se modela con HMAC y una clave efímera; la credencial de corta vida, con una cadena nueva por operación. Quedan manuales el webhook y el EDR reales (V01, V03, V12), el reintento real del sistema de origen y la vida de la clave en el almacén (V15, V17), si una aprobación puede valer para varias órdenes (V16), quién tiene el rol de respuesta (V18), qué acciones son de alto impacto (V02), la autenticación del aprobador (V05), el flujo y el reloj de aprobación (V06), la lista de activos (V07), el emisor y el almacén de la credencial (V08), la firma real (V09), la reversión en el EDR (V10), quién acciona la parada (V11), los mensajes y el registro reales (V04, V13, V14).
+- **Registro sin protección de integridad modelada:** el patrón exige que el evento lleve el aprobador (V14) y excluya secretos (V04), pero no modela que el registro sea de solo anexar ni que no se pueda alterar; la fila R de F08 («no se puede demostrar quién aprobó») depende de esa protección. Búsqueda reproducible de actividad anómala sí la modela (V12 de ese patrón). Se deja fuera porque el almacén del registro es del patrón de SIEM y de registros (dominio 02) y no se encontró en ADR-003 una exigencia para este patrón; queda como decisión del dueño.
+- **Una aprobación de varios usos:** el laboratorio parte de un solo uso (V16). Que una aprobación humana valga para varias contenciones iguales puede ser deliberado; es una decisión del dueño del proceso y no una exigencia de ninguna fuente leída.
+- **Acción pendiente sin salida automática:** una acción pendiente conserva su clave hasta que alguien la libera o vence (24 horas en el laboratorio). No se modela cómo se resuelve un pendiente (reintento con la clave, consulta al EDR); queda para la operación (V15).
 - **Evidencia antes de contener:** la tarjeta OSA SP-036 trae T-IR-009 (destrucción de evidencia por una contención prematura). Este patrón no preserva evidencia antes de aislar; es una decisión que no se modeló y que queda para respuesta a incidentes.
 - **Tope de contenciones por hora:** no se modeló; la lista de alcance y la parada manual acotan el daño de una alerta falsa en cadena, pero no lo limitan por volumen.
 - **Dependencia con el dominio 04:** la identidad del aprobador, la credencial del conector y su almacén dependen de los patrones de identidades y de gestión de secretos. Solo se registra.
@@ -548,10 +588,10 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 1. Definir las acciones automáticas, su impacto y la lista de activos permitidos.
 2. Firmar el webhook y validar sus valores.
 3. Exigir la aprobación de otra persona autenticada para las acciones de alto impacto, atada a la acción y con vencimiento.
-4. Aplicar la clave de idempotencia (caso, acción y activo).
+4. Aplicar la clave de idempotencia (caso, acción y activo) al aceptar la orden, liberarla al revertir o vencer, y consumir cada aprobación con la primera orden.
 5. Dar al conector una credencial que solo aísle y libere, de corta vida.
 6. Fijar el tiempo de espera y los reintentos, y no declarar contenido hasta que el EDR confirme.
-7. Probar la reversión, fijar el vencimiento de la contención y definir quién puede detener la automatización.
+7. Probar la reversión, fijar el vencimiento de la contención, definir quién puede detener la automatización y quién puede ordenar una liberación.
 8. Ejecutar los casos de `Validacion.md` en un laboratorio autorizado y guardar la evidencia.
 
 ## Estándares y fundamentos técnicos
@@ -560,6 +600,6 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - [NIST SP 800-61 Rev. 3](https://csrc.nist.gov/pubs/sp/800/61/r3/final): RS.MI, RS.MI-01 y RS.AN-06. Se leyeron los pasajes citados del PDF el 2026-12-26.
 - [NIST SP 800-92](https://csrc.nist.gov/pubs/sp/800/92/final): §5.1.3. Se leyó el pasaje citado del PDF el 2026-12-26; el estado vigente no se verificó.
 - [OSA SP-036 Incident Response](../../../../osa/patterns/sp-036.md) ([original](https://www.opensecurityarchitecture.org/patterns/sp-036/), licencia [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) y [OSA SP-031 Security Monitoring and Response](../../../../osa/patterns/sp-031.md) ([original](https://www.opensecurityarchitecture.org/patterns/sp-031/), misma licencia): se leyeron las tarjetas locales. No hay un patrón de OSA equivalente a este: SP-036 trata el manejo de incidentes en general y SP-031 menciona la respuesta y la contención orquestadas dentro de un SIEM o SOAR. SP-036 trae T-IR-001 (ransomware que exige contención inmediata; IR-04, SC-07, CP-10, IR-08) y T-IR-009 (evidencia destruida por una contención prematura; AU-09, IR-04, IR-02, AT-03); coinciden con este patrón en IR-4 y AU-9. Ninguna de las dos trae IA-9, AC-5 ni AU-10 asociados a una amenaza de contención automática.
-- Los demás valores (30 segundos, 3 reintentos, 15 minutos, 24 horas, los diez campos) son criterio de ingeniería o hipótesis de laboratorio sin cláusula numérica citada (ver «Qué respalda cada cita y qué falta»).
+- Los demás valores (30 segundos, 3 reintentos, 15 minutos, 24 horas, los diez campos, el registro de la clave al aceptar, el solo uso de la aprobación y el rol de respuesta) son criterio de ingeniería o hipótesis de laboratorio sin cláusula numérica citada (ver «Qué respalda cada cita y qué falta»).
 
 Mapeos orientativos; no equivalencia normativa. Los enlaces a sitios externos no se verificaron desde el entorno de redacción, salvo las lecturas descritas arriba. Current/Target/GAP corporativos no establecidos.

@@ -48,6 +48,18 @@
         {
           "nombre": "Respuesta mínima al origen",
           "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Idempotencia con acción pendiente",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Aprobación de un solo uso",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Clave de idempotencia que caduca con la reversión",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -86,6 +98,10 @@
         {
           "nombre": "Confirmación del resultado en el EDR",
           "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Liberación autorizada",
+          "enlace": "Validacion.md#v18"
         }
       ]
     }
@@ -417,6 +433,88 @@
       "recomendado": "cada decisión deja un evento con sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, acción, tipo de acción, activo y aprobador",
       "riesgo_laxo": "Sin esos campos no se reconstruye qué se contuvo, quién lo aprobó ni por qué.",
       "riesgo_estricto": "Más campos exigen más cuidado para no registrar datos del equipo. AU-3 no fija diez campos."
+    },
+    {
+      "nombre": "Idempotencia con acción pendiente",
+      "valor": "clave registrada al aceptar la orden",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-10: comprobar la validez de las entradas, incluidos su sintaxis y su semántica, valores aceptables, longitud y rango (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "la clave de idempotencia se registra al aceptar la orden, no al confirmarla; un webhook repetido mientras la acción sigue pendiente devuelve la misma acción pendiente y no vuelve a llamar al EDR",
+      "riesgo_laxo": "Un EDR lento deja la acción pendiente, el sistema que dispara el webhook reintenta y la orden se emite otra vez sobre un equipo que quizá ya la aplicó.",
+      "riesgo_estricto": "Una clave registrada al aceptar bloquea la orden hasta que la acción se libere o venza (24 horas en el laboratorio); si la orden nunca llegó al EDR, alguien debe liberarla para reintentar. Ninguna fuente fija cuándo se registra la clave: es la forma del patrón."
+    },
+    {
+      "nombre": "Aprobación de un solo uso",
+      "valor": "una contención por aprobación",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "una aprobación autoriza una sola orden al EDR; usada, se consume, y otra contención de la misma acción y activo, aunque sea dentro de los 15 minutos, exige una aprobación nueva",
+      "riesgo_laxo": "Una aprobación vigente autoriza varias contenciones iguales que nadie revisó, por ejemplo la de un caso distinto sobre el mismo activo.",
+      "riesgo_estricto": "Cada reintento legítimo tras una acción liberada o vencida exige otra aprobación, y eso demora la contención. Que una aprobación valga para varias órdenes puede ser una decisión deliberada del dueño del proceso; el laboratorio parte de un solo uso. AC-3 no trata del consumo de una autorización."
+    },
+    {
+      "nombre": "Clave de idempotencia que caduca con la reversión",
+      "valor": "se libera al revertir o vencer",
+      "componente": "Orquestador SOAR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IR-4: implementar una capacidad de manejo de incidentes con preparación, detección y análisis, contención, erradicación y recuperación, y asegurar que el rigor, el alcance y los resultados sean comparables y predecibles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "la clave de una acción se libera cuando la contención se revierte o vence; una alerta nueva sobre el mismo caso, acción y activo se trata como una acción nueva y pide aprobación nueva",
+      "riesgo_laxo": "Tras liberar el equipo, una alerta repetida del mismo caso se responde «duplicada» con el equipo normal y la automatización informa éxito sin contener.",
+      "riesgo_estricto": "Liberar la clave permite repetir la acción: por eso exige aprobación nueva (V16) y no se libera mientras la acción siga vigente. Ninguna fuente fija el ciclo de vida de la clave."
+    },
+    {
+      "nombre": "Liberación autorizada",
+      "valor": "persona autenticada con rol de respuesta",
+      "componente": "Consola EDR",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "solo una persona autenticada con rol de respuesta ordena una liberación; una orden sin autenticar, de alguien sin ese rol o sobre una acción desconocida se rechaza",
+      "riesgo_laxo": "Quien obtiene acceso al orquestador libera un equipo contenido y deshace la contención sin que nadie lo apruebe.",
+      "riesgo_estricto": "Exigir rol de respuesta demora la liberación cuando la persona de guardia no lo tiene; se compensa con un respaldo. El vencimiento de 24 horas (V10) no depende de esta orden. Ninguna fuente nombra la autorización de una reversión."
     }
   ]
 }

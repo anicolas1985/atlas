@@ -1,21 +1,23 @@
 """ESCRITO A MANO (no lo genera build_pruebas.py). Datos, firmas y credenciales sintéticos.
 
-Qué se ejecuta aquí: el criterio de aceptación de V01 a V14 contra un orquestador y un EDR simulados que escuchan en 127.0.0.1, con activos
+Qué se ejecuta aquí: el criterio de aceptación de V01 a V18 contra un orquestador y un EDR simulados que escuchan en 127.0.0.1, con activos
 sintéticos EN MEMORIA y los valores de config.yaml, y contra variantes defectuosas (un valor relajado de config.yaml). No hay SOAR, EDR, red ni
 equipo reales: ninguna prueba aísla, bloquea ni ejecuta una acción sobre otro sistema. La clave de firma y las credenciales del conector son
 efímeras: se generan con secrets al crear cada simulador, viven en memoria y no se guardan en ningún archivo. Qué modela el simulador:
   - contener: verifica la firma del webhook (HMAC con una clave efímera), el estado de la parada manual, el alcance de la lista de activos, la
-    aprobación según el impacto (atada a la acción y al activo, y con vencimiento) y la clave de idempotencia; después llama al EDR con una
-    credencial del conector (nueva por operación o fija) y aplica el tiempo de espera, los reintentos y la confirmación del resultado;
+    aprobación según el impacto (atada a la acción y al activo, con vencimiento y de un solo uso) y la clave de idempotencia (se registra al
+    aceptar la orden, también si queda pendiente, y se libera al revertir o vencer); después llama al EDR con una credencial del conector
+    (nueva por operación o fija) y aplica el tiempo de espera, los reintentos y la confirmación del resultado;
   - aprobar: el aprobador debe estar autenticado y ser distinto del solicitante;
-  - liberar y expirar: la reversión y el vencimiento de la contención;
+  - liberar y expirar: la reversión y el vencimiento de la contención; liberar exige una persona autenticada con rol de respuesta;
   - parar: el interruptor de la automatización;
   - cada decisión deja un evento con los campos de config.yaml y sin lo que se excluye; el rechazo vuelve al origen según response.detail.
 El tiempo es un número de minutos que manda la prueba; la latencia del EDR, un número de segundos. Todo esto es parte del modelo del patrón:
 se comprueba que config.yaml lo active, no que un SOAR o un EDR reales lo tengan.
 Siguen manuales: el webhook y el EDR reales (V01, V03, V12), qué acciones son de alto impacto (V02), la autenticación del aprobador (V05), el flujo
 y el reloj de aprobación (V06), la lista de activos (V07), el emisor y el almacén de la credencial (V08), la firma real (V09), la reversión en el
-EDR (V10), quién acciona la parada (V11) y los mensajes y el registro reales (V04, V13, V14).
+EDR (V10), quién acciona la parada (V11), los mensajes y el registro reales (V04, V13, V14), el reintento real del sistema de origen y la vida de la
+clave en el almacén real (V15, V17), si el dueño admite una aprobación de varios usos (V16) y quién tiene el rol de respuesta (V18).
 
 Cada prueba comprueba dos cosas: el conjunto conforme cumple el criterio del caso y cada variante defectuosa lo incumple (si no, la
 prueba no detectaría el defecto).
@@ -67,7 +69,7 @@ class Estado:
         self.n = 0
         self.eventos = []
         self.aprobaciones = {}
-        self.vistas = {}
+        self.vistas = {}  # clave de idempotencia -> action_id
         self.contenciones = {}
         self.equipos = {"A-01": "normal", "A-02": "normal", "A-07": "normal", "A-DC": "normal"}
         self.edr = {"latencia_s": 1, "confirma": True, "llamadas": 0}
@@ -109,7 +111,7 @@ class Estado:
             if b.get("aprobador") == b.get("solicitante"):
                 return self._rechazo(403, "aprobador_no_independiente", {**b, "actor": b.get("aprobador")})
         ref = f"AP-{len(self.aprobaciones) + 1}"
-        self.aprobaciones[ref] = {"aprobador": b["aprobador"], "action": b["action"], "asset": b["asset_id"], "emitida": b.get("ahora", 0)}
+        self.aprobaciones[ref] = {"aprobador": b["aprobador"], "action": b["action"], "asset": b["asset_id"], "emitida": b.get("ahora", 0), "usada": False}
         return 200, {"approval_ref": ref}
 
     def op_contener(self, b):
@@ -134,12 +136,28 @@ class Estado:
         if clave is not None and clave in self.vistas:
             aid = self.vistas[clave]
             self._evento(b.get("actor"), "duplicate", "duplicada", aid, accion, activo, aprobador, self._extra(b))
+            if self.contenciones.get(aid, {}).get("estado") == "pendiente":
+                return 202, {"decision": "pending", "estado": "pendiente", "action_id": aid, "duplicada": True}
             return 200, {"decision": "allow", "estado": "duplicada", "action_id": aid}
+        if s["impact_approval"] == "required" and accion not in BAJO_IMPACTO:
+            if not ap:
+                return self._rechazo(403, "aprobacion_requerida", b, f"la acción {accion} es de alto impacto")
+            if s["approval_binding"] == "action-asset-expiring":
+                if (ap["action"], ap["asset"]) != (accion, activo):
+                    return self._rechazo(403, "aprobacion_no_corresponde", b, "la aprobación es de otra acción u otro activo")
+                if ahora - ap["emitida"] > s["approval_ttl_minutes"]:
+                    return self._rechazo(403, "aprobacion_vencida", b, "la aprobación venció")
+            if s["approval_use"] == "single-use" and ap["usada"]:
+                return self._rechazo(403, "aprobacion_usada", b, "la aprobación ya autorizó una orden", aprobador)
         cred = secrets.token_hex(8) if s["credential"] == "short-lived" else self.cred_fija
         self.ultima_cred = cred
         cred_ref = hashlib.sha256(cred.encode()).hexdigest()[:8]
         if s["connector_scope"] == "isolate-release-only" and accion not in CONECTOR_PERMITE:
             return self._rechazo(403, "credencial_sin_permiso", b, "el conector no puede esa acción", aprobador)
+        aid = f"ACT-{self.n + 1}"
+        vence = ahora + s["containment_ttl_hours"] * 60 if s["rollback"] == "required" else None
+        if s["idempotency_pending"] == "register-on-accept":
+            self._aceptar(aid, clave, ap, activo, vence, "pendiente")
         intentos = 0
         while True:
             intentos += 1
@@ -147,31 +165,49 @@ class Estado:
             if self.edr["latencia_s"] <= s["timeout_seconds"]:
                 break
             if intentos >= s["max_retries"]:
-                aid = f"ACT-{self.n + 1}"
                 self._evento(b.get("actor"), "pending", "edr_sin_respuesta", aid, accion, activo, aprobador, self._extra(b, cred))
                 return 202, {"decision": "pending", "estado": "pendiente", "action_id": aid, "intentos": intentos, "alerta": True, "credential_ref": cred_ref}
-        aid = f"ACT-{self.n + 1}"
         if s["confirm_result"] == "required" and not self.edr["confirma"]:
             self._evento(b.get("actor"), "pending", "sin_confirmacion", aid, accion, activo, aprobador, self._extra(b, cred))
             return 202, {"decision": "pending", "estado": "pendiente_confirmacion", "action_id": aid, "credential_ref": cred_ref}
         self.equipos[activo] = "contenido" if accion == "isolate" else "normal"
-        vence = ahora + s["containment_ttl_hours"] * 60 if s["rollback"] == "required" else None
-        self.contenciones[aid] = {"activo": activo, "vence": vence}
-        if clave is not None:
-            self.vistas[clave] = aid
+        self._aceptar(aid, clave, ap, activo, vence, "contenida")
         self._evento(b.get("actor"), "allow", "ok", aid, accion, activo, aprobador, self._extra(b, cred))
         return 200, {"decision": "allow", "estado": "contenida", "action_id": aid, "credential_ref": cred_ref, "vence_min": vence}
+
+    def _aceptar(self, aid, clave, ap, activo, vence, estado):
+        """Registra la acción: su clave, su estado y el consumo de la aprobación (al aceptar la orden o al terminarla, según config.yaml)."""
+        self.contenciones[aid] = {"activo": activo, "vence": vence, "estado": estado, "clave": clave}
+        if clave is not None:
+            self.vistas[clave] = aid
+        if ap:
+            ap["usada"] = True
+
+    def _cerrar(self, aid, estado):
+        c = self.contenciones[aid]
+        if c["estado"] == "contenida":
+            self.equipos[c["activo"]] = "normal"
+        c["estado"] = estado
+        if self.s["idempotency_lifecycle"] == "release-on-reversal":
+            self.vistas.pop(c["clave"], None)
 
     def op_liberar(self, b):
         if self.s["rollback"] != "required":
             return 409, {"decision": "deny", "reason_code": "reversion_no_disponible"}
-        self.equipos[self.contenciones[b["action_id"]]["activo"]] = "normal"
+        if self.s["release_auth"] == "authenticated-role":
+            if not b.get("autenticado"):
+                return self._rechazo(401, "liberador_no_autenticado", b)
+            if b.get("rol") != "respuesta":
+                return self._rechazo(403, "liberador_sin_rol", b)
+        if self.contenciones.get(b.get("action_id"), {}).get("estado") not in ("contenida", "pendiente"):
+            return self._rechazo(404, "accion_desconocida", b)
+        self._cerrar(b["action_id"], "liberada")
         return 200, {"estado": "liberada"}
 
     def op_expirar(self, b):
-        for c in self.contenciones.values():
-            if c["vence"] is not None and c["vence"] <= b["ahora"]:
-                self.equipos[c["activo"]] = "normal"
+        for aid, c in list(self.contenciones.items()):
+            if c["estado"] in ("contenida", "pendiente") and c["vence"] is not None and c["vence"] <= b["ahora"]:
+                self._cerrar(aid, "vencida")
         return 200, {}
 
     def op_parar(self, b):
@@ -229,6 +265,10 @@ def sim(cfg, f):
 
 def aprobar(s, accion="isolate", activo="A-01", ahora=0, solicitante="analista-1", aprobador="aprobador-2"):
     return s.llamar("aprobar", solicitante=solicitante, aprobador=aprobador, autenticado=True, action=accion, asset_id=activo, ahora=ahora)[1]["approval_ref"]
+
+
+def liberar(s, action_id, autenticado=True, rol="respuesta"):
+    return s.llamar("liberar", actor="respondedor-1", autenticado=autenticado, rol=rol, action_id=action_id)
 
 
 def contener(s, caso="C-01", activo="A-01", accion="isolate", ref=None, ahora=0, firma=True, **kw):
@@ -330,7 +370,7 @@ def crit_v10(cfg):
     def f(s):
         _, r1 = contener(s, "C-01", "A-01", ref=aprobar(s, activo="A-01"))
         contenido = s.llamar("estado")[1]["equipos"]["A-01"] == "contenido"
-        c2, _ = s.llamar("liberar", action_id=r1["action_id"])
+        c2, _ = liberar(s, r1["action_id"])
         liberado = s.llamar("estado")[1]["equipos"]["A-01"] == "normal"
         contener(s, "C-02", "A-02", ref=aprobar(s, activo="A-02"))
         s.llamar("expirar", ahora=25 * 60)
@@ -373,6 +413,63 @@ def crit_v14(cfg):
     return sim(cfg, f)
 
 
+def crit_v15(cfg):
+    def f(s):
+        s.estado.edr["latencia_s"] = 120
+        ref = aprobar(s)
+        c1, r1 = contener(s, "C-01", "A-01", ref=ref)
+        n1 = s.llamar("estado")[1]["llamadas"]
+        c2, r2 = contener(s, "C-01", "A-01", ref=ref)
+        n2 = s.llamar("estado")[1]["llamadas"]
+        if not (c1 == c2 == 202 and r2.get("action_id") == r1["action_id"] and n2 == n1 and s.estado.equipos["A-01"] == "normal"):
+            return False
+        c3, _ = liberar(s, r1["action_id"])  # liberar la acción pendiente libera la clave
+        s.estado.edr["latencia_s"] = 1
+        c4, r4 = contener(s, "C-01", "A-01", ref=aprobar(s))
+        return c3 == 200 and c4 == 200 and r4["estado"] == "contenida"
+    return sim(cfg, f)
+
+
+def crit_v16(cfg):
+    def f(s):
+        ref = aprobar(s)
+        c1, _ = contener(s, "C-01", "A-01", ref=ref, ahora=1)
+        c2, r2 = contener(s, "C-02", "A-01", ref=ref, ahora=2)
+        n = s.llamar("estado")[1]["llamadas"]
+        c3, _ = contener(s, "C-02", "A-01", ref=aprobar(s, ahora=2), ahora=2)
+        return c1 == 200 and c2 == 403 and r2["reason_code"] == "aprobacion_usada" and n == 1 and c3 == 200
+    return sim(cfg, f)
+
+
+def crit_v17(cfg):
+    def f(s):
+        c1, r1 = contener(s, "C-01", "A-01", ref=aprobar(s))
+        c2, r2 = contener(s, "C-01", "A-01", ref="AP-1")
+        if not (c1 == c2 == 200 and r2["estado"] == "duplicada" and r2["action_id"] == r1["action_id"]):
+            return False
+        liberar(s, r1["action_id"])
+        c3, r3 = contener(s, "C-01", "A-01", ref=aprobar(s))
+        ok_liberada = c3 == 200 and r3["estado"] == "contenida" and r3["action_id"] != r1["action_id"] and s.estado.equipos["A-01"] == "contenido"
+        contener(s, "C-02", "A-02", ref=aprobar(s, activo="A-02"))
+        s.llamar("expirar", ahora=25 * 60)
+        c4, r4 = contener(s, "C-02", "A-02", ref=aprobar(s, activo="A-02", ahora=25 * 60), ahora=25 * 60)
+        return ok_liberada and c4 == 200 and r4["estado"] == "contenida" and s.estado.equipos["A-02"] == "contenido"
+    return sim(cfg, f)
+
+
+def crit_v18(cfg):
+    def f(s):
+        _, r1 = contener(s, "C-01", "A-01", ref=aprobar(s))
+        c1, x1 = liberar(s, r1["action_id"], autenticado=False)
+        c2, x2 = liberar(s, r1["action_id"], rol="analista")
+        sigue = s.llamar("estado")[1]["equipos"]["A-01"] == "contenido"
+        c3, x3 = liberar(s, "ACT-999")
+        c4, _ = liberar(s, r1["action_id"])
+        return (c1 == 401 and x1["reason_code"] == "liberador_no_autenticado" and c2 == 403 and x2["reason_code"] == "liberador_sin_rol" and sigue
+                and c3 == 404 and x3["reason_code"] == "accion_desconocida" and c4 == 200 and s.llamar("estado")[1]["equipos"]["A-01"] == "normal")
+    return sim(cfg, f)
+
+
 def sin_campo(campo):
     return con(CFG, "audit.fields", [c for c in CFG["audit"]["fields"] if c != campo])
 
@@ -394,6 +491,10 @@ CRITERIOS = {
     "V10": (crit_v10, [con(CFG, "soar.rollback", "none"), con(CFG, "soar.containment_ttl_hours", 8760)]),
     "V11": (crit_v11, [con(CFG, "soar.kill_switch", "none")]),
     "V12": (crit_v12, [con(CFG, "soar.confirm_result", "none")]),
+    "V15": (crit_v15, [con(CFG, "soar.idempotency_pending", "register-on-success")]),
+    "V16": (crit_v16, [con(CFG, "soar.approval_use", "reusable")]),
+    "V17": (crit_v17, [con(CFG, "soar.idempotency_lifecycle", "permanent")]),
+    "V18": (crit_v18, [con(CFG, "soar.release_auth", "none")]),
     "V13": (crit_v13, [con(CFG, "response.detail", "full")]),
     "V14": (crit_v14, [sin_campo("action_id"), sin_campo("approver_ref"), sin_campo("asset_ref"), sin_campo("correlation_id")]),
 }

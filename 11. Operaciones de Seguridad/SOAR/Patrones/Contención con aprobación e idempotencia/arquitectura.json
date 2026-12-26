@@ -117,6 +117,24 @@
             "Webhook firmado"
           ],
           "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR",
+          "mitigacion": "Clave registrada al aceptar la orden",
+          "parametros": [
+            "Idempotencia con acción pendiente"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene",
+          "mitigacion": "La clave se libera al revertir o vencer",
+          "parametros": [
+            "Clave de idempotencia que caduca con la reversión"
+          ],
+          "caso": "V17"
         }
       ]
     },
@@ -187,6 +205,15 @@
           "caso": "V06"
         },
         {
+          "categoria": "T",
+          "amenaza": "Una aprobación vigente autoriza varias contenciones iguales de casos distintos",
+          "mitigacion": "La aprobación se consume con la primera orden",
+          "parametros": [
+            "Aprobación de un solo uso"
+          ],
+          "caso": "V16"
+        },
+        {
           "categoria": "R",
           "amenaza": "No se puede demostrar quién aprobó la contención",
           "mitigacion": "El evento lleva el aprobador",
@@ -208,7 +235,7 @@
       "validacion": "Una acción repetida no se ejecuta otra vez",
       "clasificacion": "🔒 interno",
       "confidencial": false,
-      "sin_stride": "Registro de la clave en un almacén interno del orquestador; no cruza el límite de confianza, no lleva secretos y no actúa sobre ningún activo. Riesgo residual: una clave que se pierde, que repetiría la acción y que cubre la confirmación del EDR (V12) y la clave de F01 (V01)."
+      "sin_stride": "Registro de la clave en un almacén interno del orquestador; no cruza el límite de confianza, no lleva secretos y no actúa sobre ningún activo. Riesgo residual: una clave que se pierde, que repetiría la acción y que cubre la confirmación del EDR (V12) y la clave de F01 (V01, V15 y V17)."
     },
     {
       "id": "F09",
@@ -313,6 +340,15 @@
             "Reversión probada y con plazo"
           ],
           "caso": "V10"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención",
+          "mitigacion": "Liberación solo por una persona autenticada con rol de respuesta",
+          "parametros": [
+            "Liberación autorizada"
+          ],
+          "caso": "V18"
         }
       ]
     },

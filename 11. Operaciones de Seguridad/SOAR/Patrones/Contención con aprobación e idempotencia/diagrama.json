@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un webhook se reenvía por una falla de red y la automatización aísla dos veces el mismo equipo; la segunda orden revierte el estado. En otro caso, una alerta falsa bloquea la cuenta de la directora general porque no hubo aprobación según su impacto.",
-    "idea": "El orquestador verifica la firma del webhook, el activo, el alcance permitido, la aprobación según impacto (de otra persona, atada a la acción y con vencimiento) y los duplicados antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo): repetirla no tiene efecto. Actúa con una credencial mínima y de corta vida, no declara contenido el equipo hasta que el EDR lo confirma, prevé reversión con plazo y puede detenerse a mano."
+    "idea": "El orquestador verifica la firma del webhook, el activo, el alcance permitido, la aprobación según impacto (de otra persona, atada a la acción y con vencimiento) y los duplicados antes de actuar. Cada acción lleva una clave de idempotencia (caso, acción y activo) que se registra al aceptar la orden, también si queda pendiente: repetir el webhook no repite la orden mientras la acción siga vigente. La clave se libera al revertir o vencer la contención, y cada aprobación sirve una sola vez. Actúa con una credencial mínima y de corta vida, no declara contenido el equipo hasta que el EDR lo confirma, prevé reversión con plazo y puede detenerse a mano."
   },
   "etapas": [
     {
@@ -28,6 +28,10 @@
         {
           "nombre": "Aprobación atada a la acción y con vencimiento",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Aprobación de un solo uso",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
@@ -39,6 +43,14 @@
         {
           "nombre": "Idempotencia por caso, acción y activo",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Idempotencia con acción pendiente",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Clave de idempotencia que caduca con la reversión",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -66,6 +78,10 @@
         {
           "nombre": "Reversión probada y con plazo",
           "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Liberación autorizada",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
@@ -106,6 +122,14 @@
           "enlace": "Validacion.md#v09"
         },
         {
+          "nombre": "Un webhook repetido mientras la acción sigue pendiente emite otra orden al EDR",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Tras liberar el equipo, un webhook repetido se responde como duplicado y no contiene",
+          "enlace": "Validacion.md#v17"
+        },
+        {
           "nombre": "La automatización contiene un activo fuera del alcance permitido, por ejemplo uno crítico",
           "enlace": "Validacion.md#v07"
         },
@@ -116,6 +140,10 @@
         {
           "nombre": "Una aprobación vieja o de otro activo autoriza una contención nueva",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una aprobación vigente autoriza varias contenciones iguales de casos distintos",
+          "enlace": "Validacion.md#v16"
         },
         {
           "nombre": "No se puede demostrar quién aprobó la contención",
@@ -148,6 +176,10 @@
         {
           "nombre": "Un equipo queda aislado sin plazo ni forma de volver",
           "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Quien no debe liberar un equipo contenido ordena la liberación y deshace la contención",
+          "enlace": "Validacion.md#v18"
         },
         {
           "nombre": "La respuesta revela por qué falló la validación",
