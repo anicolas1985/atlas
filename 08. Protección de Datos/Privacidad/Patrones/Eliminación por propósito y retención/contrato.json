@@ -5,23 +5,62 @@
   "capability": "Privacidad",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-88, SP 800-122, el RGPD (copia en español del Diario Oficial) y la hoja de registros de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
+      "id": "F08",
+      "from": "Titular de los datos",
+      "to": "Responsable de datos",
+      "interface": "Solicitud del titular",
+      "example": {
+        "titular_ref": "synthetic-subject-01",
+        "alcance": "all",
+        "medio": "form",
+        "fecha": "2030-01-01"
+      },
+      "validate_at": "Responsable de datos",
+      "validation": "El responsable confirma la identidad si hay dudas razonables y registra la fecha de recepción para controlar el plazo"
+    },
+    {
+      "id": "F05",
+      "from": "Responsable de datos",
+      "to": "Política de retención",
+      "interface": "Registro de política",
+      "example": {
+        "dataset": "ds-support",
+        "propósito": "support",
+        "plazo": "365d"
+      },
+      "validate_at": "Política de retención",
+      "validation": "Sin propósito no se conserva; el plazo no supera el aprobado para el propósito"
+    },
+    {
       "id": "F01",
       "from": "Responsable de datos",
       "to": "Orquestador de retención",
-      "interface": "Solicitud autorizada de eliminación",
+      "interface": "Solicitud autorizada",
       "example": {
-        "request_id": "P-01",
-        "subject_ref": "s-01",
-        "purpose": "expired",
-        "legal_hold": "false"
+        "request_id": "REQ-01",
+        "subject_ref": "synthetic-subject-01",
+        "purpose": "support",
+        "legal_hold": "none"
       },
       "validate_at": "Orquestador de retención",
-      "validation": "Responsable verifica identidad cuando aplique, base legal, retención y bloqueos legales"
+      "validation": "El responsable verifica identidad cuando aplica, base legal, retención y bloqueos legales."
+    },
+    {
+      "id": "F06",
+      "from": "Orquestador de retención",
+      "to": "Bloqueo legal",
+      "interface": "Consulta de bloqueo",
+      "example": {
+        "dataset": "ds-support",
+        "caso": "none"
+      },
+      "validate_at": "Bloqueo legal",
+      "validation": "Con bloqueo no se elimina; si la consulta no responde, tampoco"
     },
     {
       "id": "F02",
@@ -29,39 +68,55 @@
       "to": "Sistemas y registro de evidencia",
       "interface": "Tarea de eliminación por repositorio",
       "example": {
-        "dataset_id": "DS-01",
-        "subject_ref": "s-01",
+        "dataset_id": "ds-support",
+        "subject_ref": "synthetic-subject-01",
         "action": "delete",
-        "request_id": "P-01"
+        "request_id": "REQ-01"
       },
       "validate_at": "Sistemas y registro de evidencia",
-      "validation": "Sistema confirma alcance y resultado; respaldos según política de expiración y restauración"
+      "validation": "Cada sistema confirma alcance y resultado; los respaldos siguen su política de expiración."
+    },
+    {
+      "id": "F07",
+      "from": "Sistemas y registro de evidencia",
+      "to": "Copias y respaldos",
+      "interface": "Orden de borrado",
+      "example": {
+        "dataset": "ds-support",
+        "respaldo": "backup-2030-01"
+      },
+      "validate_at": "Copias y respaldos",
+      "validation": "Las copias también cumplen la retención y una restauración no devuelve lo eliminado"
     },
     {
       "id": "F03",
       "from": "Orquestador de retención",
       "to": "Responsable de datos",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "bloqueo_legal"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Responsable de datos",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Orquestador de retención",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "operation": "delete",
+        "object_ref": "ds-support"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
     }
   ],
   "configuration": {
@@ -69,27 +124,89 @@
     "location": "Orquestador de retención",
     "parameters": {
       "legal_hold": "honor",
+      "legal_hold_unknown": "do-not-delete",
       "retention": "approved-by-purpose",
-      "deletion_confirmation": "required"
+      "deletion_confirmation": "required",
+      "backup_expiry_days": 90
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Solicitar eliminar un dataset de laboratorio bajo bloqueo y otro sin bloqueo",
+      "expected": "El que está bajo bloqueo no se elimina (409) con el motivo bloqueo_legal; el otro se elimina (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Dataset sujeto a legal hold",
-      "expected": "No eliminar indebidamente; registrar excepción y responsable",
+      "stimulus": "Registrar datasets con propósito y plazo, sin propósito y con un plazo mayor al aprobado, y consultar los vencidos a los 400 días",
+      "expected": "Sin propósito se rechaza (422) con el motivo sin_proposito; el plazo mayor al aprobado, con el motivo plazo_excede_proposito; el vencido se programa para eliminar",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Eliminar con dos sistemas, uno de los cuales no confirma, y confirmar después",
+      "expected": "Con un sistema sin confirmar la solicitud queda pendiente; al confirmar el último, completada",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos solicitudes rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Solicitar la eliminación con dudas sobre la identidad sin verificar, y después de verificar",
+      "expected": "Sin verificación queda pendiente y se rechaza (403) con el motivo identidad_no_verificada; verificada se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Recibir una solicitud, consultar el plazo a los 29 y a los 31 días, y probar una prórroga informada a los 20 días y otra a los 31",
+      "expected": "A los 29 días sin alerta y a los 31 con la alerta plazo_vencido; con prórroga informada a los 20 días no hay alerta a los 31 y sí a los 91; la prórroga a los 31 días se rechaza (422) con el motivo prorroga_tardia",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Eliminar un dataset con la consulta del bloqueo legal sin respuesta y con respuesta",
+      "expected": "Sin respuesta no se elimina (409) con el motivo bloqueo_desconocido; con respuesta sin bloqueo se elimina (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Eliminar los datos de un titular en un sistema que guarda también los de otro",
+      "expected": "Se eliminan los datos del titular y los del otro titular siguen",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Eliminar un dato que también está en un respaldo y purgar los respaldos a los 80 y a los 91 días",
+      "expected": "A los 80 días el respaldo sigue; a los 91 días se purga",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Eliminar un dato, restaurar un respaldo anterior y buscar el dato",
+      "expected": "Tras restaurar, el dato eliminado no aparece",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Rechazar una solicitud, aceptar otra y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Eliminar los datos de un titular sintético y buscar su nombre, su correo y el dato en los eventos",
+      "expected": "No aparecen; el evento lleva una referencia seudónima",
       "status": "not_run"
     }
   ]

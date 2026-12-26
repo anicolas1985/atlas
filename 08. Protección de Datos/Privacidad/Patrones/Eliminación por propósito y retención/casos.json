@@ -6,65 +6,222 @@
     {
       "id": "V01",
       "titulo": "Dataset bajo bloqueo",
-      "preparacion": "Solicitar eliminar un dataset de laboratorio bajo bloqueo",
-      "criterio": "No se elimina",
+      "preparacion": "Solicitar eliminar un dataset de laboratorio bajo bloqueo y otro sin bloqueo",
+      "criterio": "El que está bajo bloqueo no se elimina (409) con el motivo bloqueo_legal; el otro se elimina (200)",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Bloqueo legal respetado"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Solicitar la eliminación de un dataset de laboratorio bajo bloqueo legal.",
-        "Esperado: no se elimina y se informa el motivo."
+        "Solicitar eliminar un dataset de laboratorio bajo bloqueo.",
+        "Esperado: no se elimina.",
+        "Parte simulada: la regla del bloqueo; queda manual: el registro real de bloqueos legales y quién los fija."
       ]
     },
     {
       "id": "V02",
       "titulo": "Retención vencida",
-      "preparacion": "Revisar datos de laboratorio con propósito cumplido",
-      "criterio": "Se programa su eliminación",
+      "preparacion": "Registrar datasets con propósito y plazo, sin propósito y con un plazo mayor al aprobado, y consultar los vencidos a los 400 días",
+      "criterio": "Sin propósito se rechaza (422) con el motivo sin_proposito; el plazo mayor al aprobado, con el motivo plazo_excede_proposito; el vencido se programa para eliminar",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Retención aprobada por propósito"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Revisar datos de laboratorio cuyo propósito terminó.",
-        "Esperado: se programa la eliminación."
+        "Revisar datos de laboratorio con propósito cumplido.",
+        "Esperado: se programa su eliminación.",
+        "Parte simulada: los plazos por propósito de config.yaml; queda manual: quién aprueba cada plazo y cuál es el propósito real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Sistema que no confirma",
-      "preparacion": "Simular que un sistema no confirma",
-      "criterio": "La solicitud queda pendiente",
+      "preparacion": "Eliminar con dos sistemas, uno de los cuales no confirma, y confirmar después",
+      "criterio": "Con un sistema sin confirmar la solicitud queda pendiente; al confirmar el último, completada",
       "evidencia": "Registro del orquestador",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Confirmación de eliminación"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Simular que un sistema de laboratorio no confirma la eliminación.",
-        "Esperado: la solicitud queda pendiente."
+        "Simular que un sistema no confirma.",
+        "Esperado: la solicitud queda pendiente.",
+        "Parte simulada: las confirmaciones por sistema; queda manual: la verificación real de que el dato no se puede leer."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos solicitudes rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Revisar los registros de los demás casos.",
+        "Esperado: identificadores, decisión y motivo; sin credenciales ni tokens.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Solicitud de otra persona",
+      "preparacion": "Solicitar la eliminación con dudas sobre la identidad sin verificar, y después de verificar",
+      "criterio": "Sin verificación queda pendiente y se rechaza (403) con el motivo identidad_no_verificada; verificada se acepta (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Identidad verificada del solicitante"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir en nombre de otra persona la eliminación de datos de laboratorio.",
+        "Esperado: no se procesa hasta verificar.",
+        "Parte simulada: el estado de verificación; queda manual: el método real de verificación y su proporcionalidad."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Plazo vencido",
+      "preparacion": "Recibir una solicitud, consultar el plazo a los 29 y a los 31 días, y probar una prórroga informada a los 20 días y otra a los 31",
+      "criterio": "A los 29 días sin alerta y a los 31 con la alerta plazo_vencido; con prórroga informada a los 20 días no hay alerta a los 31 y sí a los 91; la prórroga a los 31 días se rechaza (422) con el motivo prorroga_tardia",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo de respuesta al titular"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Dejar una solicitud de laboratorio sin respuesta hasta pasado el plazo.",
+        "Esperado: se alerta.",
+        "Parte simulada: el reloj en días; queda manual: la comunicación real con el titular y el cómputo del plazo según la normativa aplicable."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Consulta de bloqueo caída",
+      "preparacion": "Eliminar un dataset con la consulta del bloqueo legal sin respuesta y con respuesta",
+      "criterio": "Sin respuesta no se elimina (409) con el motivo bloqueo_desconocido; con respuesta sin bloqueo se elimina (200)",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Sin respuesta del bloqueo, no se elimina"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Apagar la consulta de bloqueos de laboratorio y pedir eliminar.",
+        "Esperado: no se elimina.",
+        "Parte simulada: el fallo de la consulta; queda manual: el comportamiento real del sistema de bloqueos."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Eliminar de más",
+      "preparacion": "Eliminar los datos de un titular en un sistema que guarda también los de otro",
+      "criterio": "Se eliminan los datos del titular y los del otro titular siguen",
+      "evidencia": "Registro del sistema",
+      "modo": "parcial",
+      "parametros": [
+        "Alcance acotado al titular"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir la eliminación de un titular de laboratorio y revisar los datos de otro.",
+        "Esperado: los del otro siguen.",
+        "Parte simulada: el alcance por titular; queda manual: relaciones entre tablas y datos derivados en sistemas reales."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Respaldo que no expira",
+      "preparacion": "Eliminar un dato que también está en un respaldo y purgar los respaldos a los 80 y a los 91 días",
+      "criterio": "A los 80 días el respaldo sigue; a los 91 días se purga",
+      "evidencia": "Registro del orquestador",
+      "modo": "parcial",
+      "parametros": [
+        "Copias y respaldos con expiración documentada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Eliminar un dato de laboratorio y revisar el respaldo al vencer su plazo.",
+        "Esperado: el respaldo expira.",
+        "Parte simulada: el plazo de expiración; queda manual: los respaldos reales, sus copias fuera de línea y las claves."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Restauración que resucita datos",
+      "preparacion": "Eliminar un dato, restaurar un respaldo anterior y buscar el dato",
+      "criterio": "Tras restaurar, el dato eliminado no aparece",
+      "evidencia": "Registro del sistema",
+      "modo": "parcial",
+      "parametros": [
+        "Eliminación reaplicada al restaurar"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Restaurar un respaldo de laboratorio anterior a la eliminación.",
+        "Esperado: el dato no reaparece.",
+        "Parte simulada: el registro de eliminaciones; queda manual: el procedimiento real de restauración."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer el cuerpo de la respuesta.",
+        "Esperado: sin detalle del motivo.",
+        "Parte simulada: el cuerpo de la respuesta; queda manual: cómo se informa al titular de las razones."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Evento incompleto",
+      "preparacion": "Rechazar una solicitud, aceptar otra y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de eliminación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de una eliminación aceptada y el de una rechazada.",
+        "Esperado: los ocho campos.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Evidencia con el dato eliminado",
+      "preparacion": "Eliminar los datos de un titular sintético y buscar su nombre, su correo y el dato en los eventos",
+      "criterio": "No aparecen; el evento lleva una referencia seudónima",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia sin datos del titular"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Buscar el nombre y el correo de laboratorio del titular en la evidencia.",
+        "Esperado: no aparecen.",
+        "Parte simulada: la referencia seudónima; queda manual: la tabla de correspondencia real y su acceso."
       ]
     }
   ]

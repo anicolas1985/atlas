@@ -4,8 +4,21 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 privacy:
   legal_hold: honor
+  legal_hold_unknown: do-not-delete
   retention: approved-by-purpose
+  purpose_max_days:
+    support: 365
+    marketing: 180
   deletion_confirmation: required
+  requester_identity: verify-if-doubt
+  response_days: 30
+  extension_days_max: 60
+  deletion_scope: subject-only
+  backup_expiry_days: 90
+  restore_replay: required
+  evidence_content: pseudonymous-reference
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,6 +27,8 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
   exclude:
   - credentials
   - tokens

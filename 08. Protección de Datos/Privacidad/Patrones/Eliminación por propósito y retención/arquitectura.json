@@ -1,6 +1,17 @@
 {
   "zonas": [
     {
+      "id": "TIT",
+      "nombre": "Titular de los datos",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "T",
+          "nombre": "👤 Titular de los datos<br/>pide la eliminación"
+        }
+      ]
+    },
+    {
       "id": "RES",
       "nombre": "Responsable de datos",
       "tipo": "gobierno",
@@ -23,11 +34,11 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Orquestador de retención<br/>base legal, retención, bloqueos"
+          "nombre": "🛡 Orquestador de retención<br/>base legal, retención, bloqueos"
         },
         {
           "id": "BLO",
-          "nombre": "⚖️ Bloqueo legal",
+          "nombre": "⚖ Bloqueo legal",
           "forma": "decision"
         }
       ]
@@ -39,7 +50,7 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Sistemas y registro de evidencia<br/>eliminan y confirman",
+          "nombre": "⚙ Sistemas y registro de evidencia<br/>eliminan y confirman",
           "forma": "datos"
         },
         {
@@ -49,13 +60,45 @@
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
     }
   ],
   "flujos": [
+    {
+      "id": "F08",
+      "de": "T",
+      "a": "A",
+      "etiqueta": "pedir la eliminación",
+      "vista": "sol",
+      "interfaz": "Solicitud del titular",
+      "campos": "titular_ref, alcance, medio, fecha",
+      "clasificacion": "🔒 confidencial",
+      "validacion": "El responsable confirma la identidad si hay dudas razonables y registra la fecha de recepción para controlar el plazo",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien pide la eliminación de los datos de otra persona",
+          "mitigacion": "Verificar la identidad con información adicional cuando hay dudas razonables",
+          "parametros": [
+            "Identidad verificada del solicitante"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "D",
+          "amenaza": "La solicitud queda sin respuesta y vence el plazo legal",
+          "mitigacion": "Fecha de recepción, alerta de plazo y prórroga informada al titular",
+          "parametros": [
+            "Plazo de respuesta al titular"
+          ],
+          "caso": "V06"
+        }
+      ],
+      "confidencial": true
+    },
     {
       "id": "F05",
       "de": "A",
@@ -64,8 +107,19 @@
       "vista": "pol",
       "interfaz": "Registro de política",
       "campos": "dataset, propósito, plazo",
-      "validacion": "Sin propósito no se conserva",
       "clasificacion": "🔒 interno",
+      "validacion": "Sin propósito no se conserva; el plazo no supera el aprobado para el propósito",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se asigna a un conjunto de datos un plazo sin propósito o mayor que el aprobado",
+          "mitigacion": "Propósito obligatorio y plazo dentro del máximo aprobado para ese propósito",
+          "parametros": [
+            "Retención aprobada por propósito"
+          ],
+          "caso": "V02"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -93,9 +147,9 @@
           "amenaza": "Solicitud de eliminación de otra persona",
           "mitigacion": "Verificar identidad cuando aplique",
           "parametros": [
-            "Retención aprobada por propósito"
+            "Identidad verificada del solicitante"
           ],
-          "caso": "V02"
+          "caso": "V05"
         }
       ],
       "confidencial": true
@@ -108,8 +162,19 @@
       "vista": "eje",
       "interfaz": "Consulta de bloqueo",
       "campos": "dataset, caso",
-      "validacion": "Con bloqueo no se elimina",
       "clasificacion": "🔒 interno",
+      "validacion": "Con bloqueo no se elimina; si la consulta no responde, tampoco",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La consulta del bloqueo falla y se trata como si no hubiera bloqueo",
+          "mitigacion": "Sin respuesta de la consulta, no se elimina",
+          "parametros": [
+            "Sin respuesta del bloqueo, no se elimina"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -140,6 +205,15 @@
             "Retención aprobada por propósito"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La tarea alcanza datos de otras personas o de otro propósito",
+          "mitigacion": "La tarea se acota al titular y al propósito",
+          "parametros": [
+            "Alcance acotado al titular"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": true
@@ -152,8 +226,28 @@
       "vista": "evi",
       "interfaz": "Orden de borrado",
       "campos": "dataset, respaldo",
-      "validacion": "Las copias también cumplen la retención",
       "clasificacion": "🔒 interno",
+      "validacion": "Las copias también cumplen la retención y una restauración no devuelve lo eliminado",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "Los datos siguen en copias y respaldos mucho después de la eliminación",
+          "mitigacion": "Expiración documentada de copias y respaldos",
+          "parametros": [
+            "Copias y respaldos con expiración documentada"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una restauración devuelve datos que ya se habían eliminado",
+          "mitigacion": "Reaplicar el registro de eliminaciones al restaurar",
+          "parametros": [
+            "Eliminación reaplicada al restaurar"
+          ],
+          "caso": "V10"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -172,9 +266,9 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V11"
         }
       ],
       "confidencial": false
@@ -187,18 +281,18 @@
       "vista": "evi",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, operation, object_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "mitigacion": "Evento correlacionado por decisión, con la operación y el objeto",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de eliminación"
           ],
-          "caso": "V04"
+          "caso": "V12"
         },
         {
           "categoria": "I",
@@ -208,6 +302,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia de la eliminación conserva los datos que se eliminaron",
+          "mitigacion": "Evidencia con una referencia seudónima, sin el dato eliminado",
+          "parametros": [
+            "Evidencia sin datos del titular"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -228,6 +331,11 @@
       "id": "evi",
       "titulo": "3. Se deja evidencia, también de las copias",
       "texto": "Cada sistema confirma, incluidos los respaldos, y se guarda evidencia de la eliminación."
+    },
+    {
+      "id": "sol",
+      "titulo": "4. La persona titular pide la eliminación",
+      "texto": "Se verifica la identidad si hay dudas y se controla el plazo de respuesta."
     }
   ]
 }

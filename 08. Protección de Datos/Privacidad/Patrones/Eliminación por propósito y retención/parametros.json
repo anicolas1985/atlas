@@ -14,6 +14,33 @@
           "enlace": "Validacion.md#v01"
         },
         {
+          "nombre": "Identidad verificada del solicitante",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Plazo de respuesta al titular",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sin respuesta del bloqueo, no se elimina",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
+        }
+      ]
+    },
+    {
+      "nombre": "Política de retención",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
           "nombre": "Retención aprobada por propósito",
           "enlace": "Validacion.md#v02"
         }
@@ -31,6 +58,10 @@
         {
           "nombre": "Confirmación de eliminación",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Alcance acotado al titular",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -46,6 +77,33 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de eliminación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Evidencia sin datos del titular",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "Copias y respaldos",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Copias y respaldos con expiración documentada",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Eliminación reaplicada al restaurar",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -58,13 +116,23 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "MP-6(1): revisar y aprobar los medios que se sanean para garantizar el cumplimiento de las políticas de retención de registros, y rastrear, documentar y verificar las acciones. Cobertura parcial: no trata de bloqueos legales (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "MP-6: Media Sanitization",
+          "clausula": "SI-12: gestionar y retener la información conforme a las leyes, políticas y requisitos operativos. Cobertura parcial: no menciona bloqueos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-122",
+          "clausula": "nota 7: la eliminación de información personal se hace según los calendarios de retención aprobados y según los bloqueos por litigio de la agencia (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/122/final"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 17, apartado 3, letras b y e: el derecho de supresión no se aplica cuando el tratamiento es necesario para cumplir una obligación legal o para formular, ejercer o defender reclamaciones (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
         }
       ],
       "caracter": "advisory",
@@ -77,23 +145,28 @@
     {
       "nombre": "Retención aprobada por propósito",
       "valor": "por propósito",
-      "componente": "Orquestador de retención",
+      "componente": "Política de retención",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SI-12: Information Management and Retention",
+          "clausula": "SI-12: gestionar y retener la información conforme a las leyes y los requisitos operativos; la guía incluye todo el ciclo de vida de la información. Cobertura parcial: no habla de propósitos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PT-2: Authority to Process Personally Identifiable Information",
+          "clausula": "PT-3: identificar y documentar los propósitos del tratamiento de información personal y limitar el tratamiento a lo compatible con ellos. Cobertura parcial: no fija plazos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 5, apartado 1, letra e: los datos personales se mantienen de forma que se identifique a los interesados durante no más tiempo del necesario para los fines del tratamiento («limitación del plazo de conservación») (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "cada propósito tiene un plazo de retención aprobado y verificable",
+      "recomendado": "cada propósito tiene un plazo de retención aprobado y verificable; sin propósito no se conserva",
       "riesgo_laxo": "Datos conservados sin motivo.",
       "riesgo_estricto": "Plazos demasiado cortos eliminan datos aún necesarios."
     },
@@ -104,8 +177,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "MP-6: Media Sanitization",
+          "clausula": "MP-6(1): revisar, aprobar, rastrear, documentar y verificar las acciones de saneamiento; la guía incluye verificar que fue efectivo antes de la disposición. Cobertura parcial: trata de medios, no de sistemas de aplicación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): usar técnicas para disponer, destruir o borrar la información tras el periodo de retención; la guía dice que se aplica a originales, copias y registros archivados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-88 Rev. 1",
+          "clausula": "apartados 4.7.3 y 4.8: verificar los resultados del saneamiento y completar un certificado de disposición de los medios. Cobertura parcial: trata de medios físicos y lógicos, no de bases de datos de aplicaciones (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/88/r1/final"
         }
       ],
       "caracter": "advisory",
@@ -122,8 +205,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría. Cobertura parcial: dice qué contiene un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los valores de identificación de sesión, los tokens de acceso y las contraseñas de autenticación no se registran directamente (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -132,6 +220,198 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Identidad verificada del solicitante",
+      "valor": "verificar si hay dudas razonables",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 12, apartado 6: cuando el responsable tiene dudas razonables sobre la identidad de quien cursa la solicitud de los artículos 15 a 21, puede solicitar la información adicional necesaria para confirmarla (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "con dudas razonables sobre la identidad, la solicitud queda pendiente hasta confirmarla con información adicional",
+      "riesgo_laxo": "Se eliminan o se entregan datos de otra persona.",
+      "riesgo_estricto": "Exigir verificación en toda solicitud frena a los titulares legítimos y pide más datos personales de los necesarios."
+    },
+    {
+      "nombre": "Plazo de respuesta al titular",
+      "valor": "30 días, ampliable hasta 60 más (tope de las pruebas: 90 en total)",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 12, apartado 3: el responsable informa al interesado de sus actuaciones en el plazo de un mes desde la recepción; el plazo se puede prorrogar otros dos meses si es necesario y se informa al interesado de la prórroga y de sus motivos dentro del primer mes (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "se registra la fecha de recepción, se alerta si vence el plazo y una prórroga se informa dentro del primer plazo",
+      "riesgo_laxo": "La solicitud vence sin respuesta y el responsable incumple el plazo.",
+      "riesgo_estricto": "Un plazo interno muy corto fuerza respuestas apresuradas sin verificar la eliminación."
+    },
+    {
+      "nombre": "Sin respuesta del bloqueo, no se elimina",
+      "valor": "no eliminar",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 17, apartado 3, letra e: el derecho de supresión no se aplica cuando el tratamiento es necesario para formular, ejercer o defender reclamaciones. Cobertura parcial: no dice qué hacer si no se puede saber si hay un bloqueo (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12: gestionar y retener la información conforme a las leyes y los requisitos operativos. Cobertura parcial: no trata de fallos de una consulta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "si la consulta del bloqueo legal no responde, no se elimina y se reintenta",
+      "riesgo_laxo": "Una consulta caída se lee como «sin bloqueo» y se destruye evidencia que había que conservar.",
+      "riesgo_estricto": "Un bloqueo prolongado de la consulta retrasa eliminaciones y puede pasar el plazo de respuesta."
+    },
+    {
+      "nombre": "Alcance acotado al titular",
+      "valor": "solo los datos del titular",
+      "componente": "Sistemas y registro de evidencia",
+      "fundamento": [
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 17, apartado 1: el interesado tiene derecho a obtener la supresión de los datos personales que le conciernan. Cobertura parcial: no trata de cómo se acota la tarea en cada sistema (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): disponer, destruir o borrar la información tras el periodo de retención; se aplica a originales, copias y registros archivados. Cobertura parcial: no trata de acotar el alcance (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "la tarea de cada sistema borra los datos del titular y del propósito, y no los de otras personas",
+      "riesgo_laxo": "Una tarea que borra el conjunto completo destruye datos de otras personas.",
+      "riesgo_estricto": "Un alcance muy fino deja fragmentos del titular en tablas relacionadas; se revisa por sistema."
+    },
+    {
+      "nombre": "Copias y respaldos con expiración documentada",
+      "valor": "expiración documentada (tope de las pruebas: 90 días)",
+      "componente": "Copias y respaldos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): la guía dice que la eliminación de información se aplica a originales, copias y registros archivados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-88 Rev. 1",
+          "clausula": "apartado 2.6.3: si la clave de cifrado existe fuera del dispositivo, por ejemplo en una copia de respaldo o en custodia, se podría usar después para recuperar los datos; el borrado criptográfico solo conviene si se sabe que las claves están protegidas. Cobertura parcial: no fija plazos de expiración (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/88/r1/final"
+        },
+        {
+          "marco": "Reglamento (UE) 2016/679 (RGPD)",
+          "clausula": "Artículo 28, apartado 3, letra g: al terminar el servicio el encargado suprime o devuelve los datos personales y suprime las copias existentes, salvo que el Derecho de la Unión o de los Estados miembros exija conservarlos. Cobertura parcial: aplica a un encargado del tratamiento (contrastada con el texto en español del Diario Oficial L 119 de 4.5.2016, leído el 2026-12-26 en la copia que publica boe.es; EUR-Lex no devolvió un texto legible desde el entorno; fuente no registrada: ese enlace de eur-lex.europa.eu no figura en sources.json)",
+          "enlace": "https://eur-lex.europa.eu/eli/reg/2016/679/oj"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "los respaldos expiran en un plazo documentado y menor o igual al tope aprobado, y la solicitud informa ese plazo",
+      "riesgo_laxo": "Los datos siguen vivos en respaldos durante años después de la eliminación.",
+      "riesgo_estricto": "Un plazo muy corto de respaldos reduce la capacidad de recuperación ante un incidente."
+    },
+    {
+      "nombre": "Eliminación reaplicada al restaurar",
+      "valor": "reaplicar",
+      "componente": "Copias y respaldos",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): disponer, destruir o borrar la información tras el periodo de retención, en originales, copias y registros archivados. Cobertura parcial: no trata de restauraciones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "al restaurar un respaldo se reaplica el registro de eliminaciones posteriores a su fecha",
+      "riesgo_laxo": "Una restauración devuelve datos que el titular pidió eliminar.",
+      "riesgo_estricto": "Reaplicar eliminaciones alarga la restauración y exige conservar el registro de eliminaciones, que es un dato en sí mismo."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo el código de motivo",
+      "componente": "Orquestador de retención",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un proceso de privacidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el responsable recibe el identificador, la decisión y un código de motivo; el detalle queda solo en el registro",
+      "riesgo_laxo": "La respuesta revela qué hay bajo bloqueo o qué sistemas guardan los datos.",
+      "riesgo_estricto": "Un mensaje demasiado genérico dificulta contestar al titular; el motivo para el titular (artículo 12, apartado 4) va por un canal propio."
+    },
+    {
+      "nombre": "Campos del evento de eliminación",
+      "valor": "ocho campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija ocho campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto",
+      "riesgo_laxo": "Sin esos campos no se puede demostrar qué se eliminó, cuándo y por qué.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar datos del titular."
+    },
+    {
+      "nombre": "Evidencia sin datos del titular",
+      "valor": "referencia seudónima",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-12(3): la guía dice que la eliminación de información se aplica a originales, copias y registros archivados, incluidos los registros del sistema que pueden contener información personal (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3(3): limitar la información de identificación personal de los registros de auditoría a los elementos que identifica la evaluación de riesgos de privacidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "la evidencia guarda una referencia seudónima y no el nombre, el correo ni el dato eliminado",
+      "riesgo_laxo": "La prueba de la eliminación conserva justo lo que se eliminó.",
+      "riesgo_estricto": "Una referencia seudónima exige una tabla de correspondencia protegida para atender una auditoría."
     }
   ]
 }

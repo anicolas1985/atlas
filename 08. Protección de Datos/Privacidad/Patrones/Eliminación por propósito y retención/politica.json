@@ -8,6 +8,12 @@
       "fuente": "SI-12"
     },
     {
+      "descripcion": "Sin respuesta del bloqueo, no se elimina",
+      "ruta": "privacy.legal_hold_unknown",
+      "operador": "eq",
+      "valor": "do-not-delete"
+    },
+    {
       "descripcion": "Retención aprobada por propósito",
       "ruta": "privacy.retention",
       "operador": "eq",
@@ -15,11 +21,93 @@
       "fuente": "SI-12"
     },
     {
+      "descripcion": "Plazos aprobados por propósito",
+      "ruta": "privacy.purpose_max_days",
+      "operador": "no_vacio",
+      "valor": null,
+      "fuente": "PT-3"
+    },
+    {
       "descripcion": "Confirmación de eliminación",
       "ruta": "privacy.deletion_confirmation",
       "operador": "eq",
       "valor": "required",
       "fuente": "MP-6"
+    },
+    {
+      "descripcion": "Identidad verificada del solicitante",
+      "ruta": "privacy.requester_identity",
+      "operador": "eq",
+      "valor": "verify-if-doubt"
+    },
+    {
+      "descripcion": "Plazo de respuesta al titular",
+      "ruta": "privacy.response_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Prórroga máxima de la respuesta",
+      "ruta": "privacy.extension_days_max",
+      "operador": "le",
+      "valor": 60
+    },
+    {
+      "descripcion": "Alcance acotado al titular",
+      "ruta": "privacy.deletion_scope",
+      "operador": "eq",
+      "valor": "subject-only",
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "Copias y respaldos con expiración documentada",
+      "ruta": "privacy.backup_expiry_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        90
+      ],
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "Eliminación reaplicada al restaurar",
+      "ruta": "privacy.restore_replay",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SI-12"
+    },
+    {
+      "descripcion": "Evidencia sin datos del titular",
+      "ruta": "privacy.evidence_content",
+      "operador": "eq",
+      "valor": "pseudonymous-reference",
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "Campos del evento de eliminación",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref"
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
