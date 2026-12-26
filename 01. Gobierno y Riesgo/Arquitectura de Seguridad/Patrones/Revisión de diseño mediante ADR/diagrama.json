@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un equipo agrega una integración externa que envía datos de clientes a un proveedor. Se decidió en una llamada. Un año después nadie sabe por qué se eligió ese proveedor, qué alternativas había ni quién aceptó el riesgo; la auditoría pide la decisión y no existe.",
-    "idea": "El equipo propone el cambio con diagrama, límites y alternativas. Seguridad revisa datos, dependencias y controles. La decisión se registra como ADR (propuesto, aprobado, reemplazado) con riesgo residual y aprobador; las decisiones antiguas se conservan."
+    "idea": "El equipo propone el cambio con diagrama, límites, alternativas y el modelo de amenazas. Un revisor que no participó en el diseño lo revisa y lo aprueba un rol con autoridad que no es el autor. La decisión se registra como ADR (propuesto, aprobado, reemplazado) con riesgo residual, aprobador y fecha de revisión; un ADR aprobado no se edita, se reemplaza con otro aprobado y enlazado. La verificación bloquea el cambio que no cita un ADR aprobado y vigente. Una excepción a la revisión vence y un cambio urgente tiene un plazo para su ADR; las decisiones antiguas se conservan."
   },
   "etapas": [
     {
@@ -12,17 +12,33 @@
         {
           "nombre": "Disparador de revisión",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Trazabilidad del ADR al cambio",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Plazo del ADR retroactivo",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
     {
       "nombre": "2 · Evaluar alternativas",
-      "pregunta": "¿Qué otras opciones hubo?",
+      "pregunta": "¿Qué otras opciones y amenazas hubo?",
       "si_falla": "decisiones sin respaldo.",
       "controles": [
         {
           "nombre": "Estados del ADR",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Contenido mínimo del ADR",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Amenazas consideradas",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
@@ -34,6 +50,18 @@
         {
           "nombre": "Aprobación obligatoria",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Revisor independiente del autor",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Autenticación de autor, revisor y aprobador",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Respuesta mínima al autor",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -43,8 +71,35 @@
       "si_falla": "decisiones perdidas.",
       "controles": [
         {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v16"
+        },
+        {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Revisar y reemplazar",
+      "pregunta": "¿Sigue vigente?",
+      "si_falla": "decisiones y excepciones eternas.",
+      "controles": [
+        {
+          "nombre": "Fecha de revisión del ADR",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Reemplazo enlazado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Excepción de revisión con vencimiento",
+          "enlace": "Validacion.md#v11"
         }
       ]
     }
@@ -59,7 +114,7 @@
         },
         {
           "nombre": "No queda rastro de las alternativas consideradas",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "Se reescribe una decisión aprobada",
@@ -68,11 +123,59 @@
         {
           "nombre": "Aprueba quien no tiene autoridad",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Revisa quien diseñó el cambio",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Se aprueba con amenazas que nadie evaluó",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Una decisión caducada sigue autorizando cambios",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Se reemplaza una decisión sin enlazarla",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "El cambio se integra sin un ADR aprobado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Una excepción de revisión no vence",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Un cambio urgente queda sin ADR",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Alguien se hace pasar por el revisor o el aprobador",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "La respuesta revela las notas de la revisión",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "No se puede demostrar quién revisó y quién aprobó",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Se edita el evento de una aprobación",
+          "enlace": "Validacion.md#v16"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-218, CSF 2.0 y Nygard con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · PL-8",
@@ -88,6 +191,70 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3(4)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · RA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-218 · PW.1 y PW.2.1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.PO-02",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "Nygard · Documenting Architecture Decisions",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

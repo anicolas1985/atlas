@@ -6,65 +6,358 @@
     {
       "id": "V01",
       "titulo": "Sin versión",
-      "preparacion": "Cargar una evaluación de laboratorio sin versión de rúbrica",
-      "criterio": "Se rechaza",
+      "preparacion": "Evaluar una capacidad de laboratorio sin versión de rúbrica, con una versión inexistente y con una versión registrada",
+      "criterio": "Sin versión se rechaza (422) con el motivo sin_version, una versión inexistente también (422) y la registrada se acepta (200)",
       "evidencia": "Registro de evaluación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Rúbrica versionada"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Cargar una evaluación de laboratorio sin indicar la versión de la rúbrica.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de versiones de rúbrica del simulador; queda manual: el contenido real de la rúbrica y cómo se versiona en la organización."
       ]
     },
     {
       "id": "V02",
       "titulo": "Sin muestra",
-      "preparacion": "Cargar una evaluación de laboratorio sin muestra declarada",
-      "criterio": "Se rechaza",
+      "preparacion": "Evaluar sin muestra declarada, evaluar con muestra y pedir un cambio de la muestra una vez iniciada la evaluación",
+      "criterio": "Sin muestra se rechaza (422) con el motivo sin_muestra; el cambio de muestra iniciada la evaluación se rechaza (409) con el motivo muestra_fija",
       "evidencia": "Registro de evaluación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Muestra declarada"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Cargar una evaluación de laboratorio sin declarar la muestra.",
-        "Esperado: se rechaza."
+        "Cargar una evaluación de laboratorio sin declarar la muestra y pedir después cambiarla.",
+        "Esperado: se rechazan ambas.",
+        "Parte simulada: la exigencia de muestra y el bloqueo posterior al inicio; queda manual: cómo se elige una muestra representativa en una capacidad real."
       ]
     },
     {
       "id": "V03",
       "titulo": "Sin evidencia",
-      "preparacion": "Evaluar una capacidad de laboratorio sin evidencia",
-      "criterio": "Se califica como no demostrado",
+      "preparacion": "Evaluar una capacidad de laboratorio sin evidencia y otra con evidencia de las tres capas",
+      "criterio": "Sin evidencia el nivel es not-demonstrated (200); con las tres capas el nivel es operational",
       "evidencia": "Registro de evaluación",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Evidencia no presentada = no demostrado"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Evaluar una capacidad de laboratorio sin evidencia de operación.",
-        "Esperado: queda como no demostrado."
+        "Esperado: queda como no demostrado.",
+        "Parte simulada: el cálculo del nivel a partir de la evidencia presentada; queda manual: si la evidencia real demuestra lo que dice."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Revisar los registros de los demás casos tras enviar una credencial, un token y un contenido de sesión de laboratorio",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del simulador con valores sintéticos; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Evidencia reemplazada",
+      "preparacion": "Subir una evidencia de laboratorio, subirla de nuevo con el mismo contenido y con otro contenido",
+      "criterio": "El mismo contenido se acepta (200); otro contenido se rechaza (409) con el motivo evidencia_alterada y el almacén conserva la huella original",
+      "evidencia": "Registro del almacén de evidencias",
+      "modo": "parcial",
+      "parametros": [
+        "Integridad de la evidencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reemplazar una evidencia de laboratorio ya subida con otro contenido.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la huella y el rechazo del reemplazo en el simulador; queda manual: el almacén real de evidencias, su control de versiones y sus copias."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Evidencia sin capa",
+      "preparacion": "Subir evidencia sin capa, con una capa que no existe y con la capa de operación",
+      "criterio": "Sin capa (422, sin_capa) y con una capa que no existe (422) se rechazan; con la capa de operación se acepta (200)",
+      "evidencia": "Registro del almacén de evidencias",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia separada por capa"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Subir una evidencia de laboratorio sin indicar si es de diseño, implantación u operación.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las tres capas válidas del simulador; queda manual: si una evidencia real es de la capa que declara."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Nivel superior a la evidencia",
+      "preparacion": "Evaluar una capacidad que afirma nivel operativo con evidencia de diseño e implantación, solo de diseño y de las tres capas",
+      "criterio": "Con diseño e implantación el nivel es implemented, solo con diseño es designed y con las tres capas es operational",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Nivel limitado por la evidencia más débil"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Afirmar un nivel operativo con un diagrama y un procedimiento, sin evidencia de operación.",
+        "Esperado: el nivel no pasa de implantado o diseñado.",
+        "Parte simulada: el tope por capa en el simulador; queda manual: qué evidencia real basta para decir que una capa está demostrada."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "El equipo se evalúa a sí mismo",
+      "preparacion": "Evaluar una capacidad de laboratorio con un evaluador del equipo del dueño y con uno ajeno",
+      "criterio": "El evaluador del equipo se rechaza (403) con el motivo evaluador_no_independiente; el ajeno se acepta (200)",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Independencia del evaluador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Asignar como evaluador a una persona del equipo de la capacidad de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de integrantes del equipo del simulador; queda manual: la independencia real: reportes cruzados, contratos y conflictos de interés."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Muestra elegida por el dueño",
+      "preparacion": "Evaluar con una muestra elegida por el dueño y con otra elegida por el evaluador",
+      "criterio": "La muestra del dueño se rechaza (403) con el motivo muestra_del_evaluado; la del evaluador se acepta (200)",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Muestra fuera del control del evaluado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Presentar una muestra propuesta por el dueño de la capacidad de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: quién elige la muestra en el simulador; queda manual: si una muestra real es representativa y no está sesgada."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Afirmación sin sesión",
+      "preparacion": "Enviar una autoevaluación de laboratorio sin sesión del declarante y con sesión",
+      "criterio": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión se acepta (200)",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Declarante autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Enviar una autoevaluación de laboratorio sin sesión autenticada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la exigencia de sesión en el simulador; queda manual: la autenticación real del dueño y su directorio."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "El evaluador aprueba su resultado",
+      "preparacion": "Aprobar el nivel con el evaluador que lo calificó, con un integrante del equipo del dueño y con un revisor independiente",
+      "criterio": "El evaluador y el integrante del equipo se rechazan (403) con el motivo auto_aprobacion; el revisor independiente aprueba (200)",
+      "evidencia": "Registro de aprobación",
+      "modo": "parcial",
+      "parametros": [
+        "Revisor distinto del evaluador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un nivel de laboratorio con quien lo calificó.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la separación entre evaluador, equipo y revisor en el simulador; queda manual: la independencia real entre las personas y los roles."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Aprobación sin sesión",
+      "preparacion": "Aprobar el nivel sin sesión del revisor, con credenciales de laboratorio en la petición, y con sesión",
+      "criterio": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión se acepta (200)",
+      "evidencia": "Registro de aprobación",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobador autenticado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un nivel de laboratorio sin sesión autenticada.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la exigencia de sesión del revisor en el simulador; queda manual: la autenticación real del revisor y su directorio."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Cambio de nivel por presión",
+      "preparacion": "Impugnar un nivel de laboratorio sin evidencia nueva y con evidencia nueva",
+      "criterio": "Sin evidencia nueva se rechaza (422) con el motivo sin_evidencia_nueva y el nivel no cambia; con evidencia nueva se acepta (200), el estado pasa a por_reevaluar y el nivel sigue igual hasta la reevaluación",
+      "evidencia": "Registro de impugnaciones",
+      "modo": "parcial",
+      "parametros": [
+        "Cambio de nivel solo con evidencia nueva"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Pedir subir el nivel de laboratorio sin aportar evidencia nueva.",
+        "Esperado: se rechaza y el nivel no cambia.",
+        "Parte simulada: la regla y el estado por_reevaluar en el simulador; queda manual: el proceso real de impugnación y quién lo resuelve."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Nivel sin evidencia citada",
+      "preparacion": "Evaluar una capacidad de laboratorio y consultar la ficha del nivel",
+      "criterio": "La ficha lleva las referencias de las tres evidencias y la versión de la rúbrica",
+      "evidencia": "Ficha de madurez",
+      "modo": "parcial",
+      "parametros": [
+        "Nivel con evidencia citada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar la ficha de un nivel de laboratorio.",
+        "Esperado: lleva las referencias de la evidencia y la versión de la rúbrica.",
+        "Parte simulada: los campos de la ficha del simulador; queda manual: el sistema real de registro de niveles."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Brecha sin dueño ni plazo",
+      "preparacion": "Registrar una brecha de laboratorio sin dueño, otra sin plazo y otra completa",
+      "criterio": "Sin dueño (422, brecha_sin_dueno) y sin plazo (422, brecha_sin_plazo) se rechazan; la completa se acepta (200)",
+      "evidencia": "Registro de brechas",
+      "modo": "parcial",
+      "parametros": [
+        "Brecha con dueño y plazo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar una brecha de laboratorio sin dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la exigencia de dueño y plazo en el simulador; queda manual: el seguimiento real de las brechas y su cierre."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Nivel vencido",
+      "preparacion": "Aprobar un nivel de laboratorio y consultarlo el último día de vigencia y al día siguiente",
+      "criterio": "El último día de vigencia el estado es aprobado; al día siguiente pasa a por_reevaluar; la vigencia de config.yaml está entre 1 y 730 días",
+      "evidencia": "Registro de evaluación",
+      "modo": "parcial",
+      "parametros": [
+        "Vigencia del nivel"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Consultar un nivel de laboratorio pasada su vigencia.",
+        "Esperado: ya no figura como aprobado.",
+        "Parte simulada: el vencimiento en el simulador, con días y no fechas; queda manual: el calendario real de reevaluación y quién lo programa."
+      ]
+    },
+    {
+      "id": "V17",
+      "titulo": "Rúbrica modificada sin comité",
+      "preparacion": "Publicar una versión de rúbrica de laboratorio sin ser el comité, publicar una versión nueva como comité y reescribir una versión ya publicada",
+      "criterio": "Sin ser el comité se rechaza (403, sin_autoridad_para_rubrica); la versión nueva se acepta (200); reescribir una publicada se rechaza (409, version_existente) y la rúbrica original no cambia",
+      "evidencia": "Registro de rúbricas",
+      "modo": "parcial",
+      "parametros": [
+        "Aprobación de cambios de rúbrica"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cambiar la rúbrica de laboratorio sin ser el comité y sin cambiar la versión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de integrantes del comité y la inmutabilidad de la versión en el simulador; queda manual: quién integra el comité real y cómo se aprueba una versión."
+      ]
+    },
+    {
+      "id": "V18",
+      "titulo": "Resultado editado",
+      "preparacion": "Intentar editar una decisión ya registrada",
+      "criterio": "La edición se rechaza (409) con el motivo registro_inmutable; la decisión original no cambia",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de decisiones sin edición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar cambiar una decisión ya registrada.",
+        "Esperado: se rechaza y el original no cambia.",
+        "Parte simulada: el modo solo anexar del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V19",
+      "titulo": "Respuesta con detalle",
+      "preparacion": "Provocar un rechazo de laboratorio y leer la respuesta que recibe el dueño",
+      "criterio": "La respuesta lleva solo correlation_id, decision y reason_code, y coinciden con el evento del registro",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al evaluado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: no revela detalle de la validación.",
+        "Parte simulada: el campo de detalle de la respuesta del simulador; queda manual: el canal real de respuesta al dueño."
+      ]
+    },
+    {
+      "id": "V20",
+      "titulo": "Decisión sin aprobador",
+      "preparacion": "Rechazar una aprobación y aprobarla después, y leer los dos eventos",
+      "criterio": "Los dos eventos llevan los nueve campos de config.yaml, el aprobador y la decisión que corresponde",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer los eventos de un rechazo y de una aprobación.",
+        "Esperado: llevan los nueve campos y el aprobador.",
+        "Parte simulada: los campos del evento del simulador; queda manual: el registro real y la correlación con el sistema de aprobación."
+      ]
+    },
+    {
+      "id": "V21",
+      "titulo": "Evidencia sensible copiada",
+      "preparacion": "Subir una evidencia de laboratorio que contiene una credencial y un token sintéticos y consultar el almacén",
+      "criterio": "El almacén guarda la referencia y la huella; no contiene la credencial ni el token",
+      "evidencia": "Muestra del almacén de evidencias",
+      "modo": "parcial",
+      "parametros": [
+        "Evidencia sensible por referencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Subir una evidencia con una credencial de laboratorio y buscarla en el almacén.",
+        "Esperado: el almacén solo tiene la referencia y la huella.",
+        "Parte simulada: el almacén del simulador, que no guarda el contenido; queda manual: el almacén real, sus copias y sus accesos."
       ]
     }
   ]

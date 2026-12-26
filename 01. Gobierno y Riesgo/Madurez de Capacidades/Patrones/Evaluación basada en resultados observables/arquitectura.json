@@ -8,11 +8,6 @@
         {
           "id": "A",
           "nombre": "👤 Dueño de capacidad<br/>afirma y aporta evidencia"
-        },
-        {
-          "id": "EV",
-          "nombre": "📎 Evidencias protegidas<br/>diseño · implantación · operación",
-          "forma": "datos"
         }
       ]
     },
@@ -23,7 +18,12 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Evaluador independiente<br/>rúbrica, muestra, evidencias"
+          "nombre": "🛡 Evaluador independiente<br/>rúbrica, muestra, evidencias"
+        },
+        {
+          "id": "EV",
+          "nombre": "📎 Evidencias protegidas<br/>diseño · implantación · operación",
+          "forma": "datos"
         },
         {
           "id": "RUB",
@@ -34,6 +34,14 @@
           "id": "MUE",
           "nombre": "🎯 Muestra y período declarados",
           "forma": "decision"
+        },
+        {
+          "id": "REV",
+          "nombre": "✅ Revisor y aprobador del nivel<br/>distinto del evaluador"
+        },
+        {
+          "id": "GOB",
+          "nombre": "👥 Comité de madurez<br/>aprueba las versiones de la rúbrica"
         }
       ]
     },
@@ -44,13 +52,18 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Registro de brechas<br/>brechas con dueño",
+          "nombre": "⚙ Registro de brechas<br/>brechas con dueño",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
+        },
+        {
+          "id": "VIG",
+          "nombre": "⏱ Vigencia del nivel",
+          "forma": "decision"
         }
       ]
     }
@@ -65,7 +78,36 @@
       "interfaz": "Carga de evidencia",
       "campos": "evidence_ref, capa, período",
       "clasificacion": "🔒 interno",
-      "validacion": "Se separan diseño, implantación y resultado",
+      "validacion": "Se separan diseño, implantación y resultado; la evidencia lleva su huella y la sensible se guarda por referencia.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se reemplaza o se retoca una evidencia después de subirla",
+          "mitigacion": "Huella al subir y rechazo del reemplazo",
+          "parametros": [
+            "Integridad de la evidencia"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La capa o el período de la evidencia se declaran a conveniencia, o no se declaran",
+          "mitigacion": "Capa obligatoria",
+          "parametros": [
+            "Evidencia separada por capa"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "La evidencia contiene credenciales o datos personales y el almacén guarda una copia",
+          "mitigacion": "El almacén guarda la referencia y la huella",
+          "parametros": [
+            "Evidencia sensible por referencia"
+          ],
+          "caso": "V21"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -96,6 +138,24 @@
             "Muestra declarada"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El dueño propone los sistemas que mejor operan y deja fuera los débiles",
+          "mitigacion": "La muestra la elige el evaluador",
+          "parametros": [
+            "Muestra fuera del control del evaluado"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien afirma un nivel en nombre del dueño de otra capacidad",
+          "mitigacion": "Sesión autenticada del declarante",
+          "parametros": [
+            "Declarante autenticado"
+          ],
+          "caso": "V10"
         }
       ],
       "confidencial": false
@@ -110,6 +170,7 @@
       "campos": "rubric_version, criterios",
       "clasificacion": "🔒 interno",
       "validacion": "Se rechaza una evaluación sin versión",
+      "sin_stride": "La lectura viaja entre dos componentes de la misma zona («Evaluación independiente»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de esta lectura, que la evaluación indique una versión registrada, se prueba donde llega la evaluación, en F01 (V01), y quién cambia la rúbrica se analiza en F09 (V17). Riesgo residual: una versión publicada con un error de contenido se aplica tal cual hasta que el comité publique otra; ningún caso prueba la calidad real de los criterios de la rúbrica.",
       "confidencial": false
     },
     {
@@ -121,7 +182,50 @@
       "interfaz": "Definición de muestra",
       "campos": "alcance, período, criterio",
       "clasificacion": "🔒 interno",
-      "validacion": "La muestra se declara antes de evaluar",
+      "validacion": "La muestra se declara antes de evaluar y no cambia una vez iniciada la evaluación.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "La muestra se cambia a mitad de la evaluación, después de ver resultados parciales",
+          "mitigacion": "Muestra fija desde que empieza la evaluación",
+          "parametros": [
+            "Muestra declarada"
+          ],
+          "caso": "V02"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "GOB",
+      "a": "RUB",
+      "etiqueta": "publicar una versión de la rúbrica",
+      "vista": "cal",
+      "interfaz": "Alta de versión de rúbrica",
+      "campos": "rubric_version, contenido, emisor_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Solo el comité publica una versión, y una versión publicada no se reescribe.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Alguien que no es el comité publica o modifica la rúbrica",
+          "mitigacion": "Solo el comité de madurez publica versiones",
+          "parametros": [
+            "Aprobación de cambios de rúbrica"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La rúbrica cambia sin cambiar de versión y las evaluaciones dejan de ser comparables",
+          "mitigacion": "Una versión publicada no se reescribe",
+          "parametros": [
+            "Aprobación de cambios de rúbrica"
+          ],
+          "caso": "V17"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -131,7 +235,7 @@
       "etiqueta": "calificación",
       "vista": "brec",
       "interfaz": "Ficha de madurez",
-      "campos": "assessment_id, level, gap_ref",
+      "campos": "assessment_id, level, gap_ref, evidence_refs, rubric_version",
       "clasificacion": "🔒 interno",
       "validacion": "El revisor confirma la evidencia y la rúbrica versionada.",
       "stride": [
@@ -147,11 +251,125 @@
         {
           "categoria": "E",
           "amenaza": "El mismo equipo se califica a sí mismo",
-          "mitigacion": "Evaluador independiente",
+          "mitigacion": "Evaluador independiente del equipo del dueño",
           "parametros": [
-            "Rúbrica versionada"
+            "Independencia del evaluador"
           ],
-          "caso": "V01"
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El nivel asignado supera lo que demuestra la capa de evidencia más débil",
+          "mitigacion": "El nivel no pasa de lo que demuestra la capa más débil",
+          "parametros": [
+            "Nivel limitado por la evidencia más débil"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "El nivel no cita qué evidencia ni qué rúbrica lo sostienen y no se puede reconstruir",
+          "mitigacion": "La ficha cita la evidencia y la versión de la rúbrica",
+          "parametros": [
+            "Nivel con evidencia citada"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "La brecha queda sin dueño ni plazo y nadie la cierra",
+          "mitigacion": "Dueño y plazo obligatorios por brecha",
+          "parametros": [
+            "Brecha con dueño y plazo"
+          ],
+          "caso": "V15"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "REV",
+      "a": "C",
+      "etiqueta": "aprobar el nivel",
+      "vista": "apro",
+      "interfaz": "Aprobación del nivel",
+      "campos": "assessment_id, revisor_ref, decisión",
+      "clasificacion": "🔒 interno",
+      "validacion": "El revisor entra con una sesión, es distinto del evaluador y no integra el equipo de la capacidad.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien calificó, o alguien del equipo evaluado, aprueba el nivel",
+          "mitigacion": "El revisor es distinto del evaluador y del equipo del dueño",
+          "parametros": [
+            "Revisor distinto del evaluador"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el revisor y aprueba un nivel",
+          "mitigacion": "Sesión autenticada del revisor",
+          "parametros": [
+            "Aprobador autenticado"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "A",
+      "a": "REV",
+      "etiqueta": "impugnar el resultado",
+      "vista": "apro",
+      "interfaz": "Solicitud de reevaluación",
+      "campos": "assessment_id, evidence_ref nueva, nivel pedido",
+      "clasificacion": "🔒 interno",
+      "validacion": "La impugnación se acepta solo con evidencia nueva y abre una reevaluación; no cambia el nivel.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "El nivel se negocia por presión del dueño y no por evidencia",
+          "mitigacion": "Solo evidencia nueva abre una reevaluación",
+          "parametros": [
+            "Cambio de nivel solo con evidencia nueva"
+          ],
+          "caso": "V13"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda registrado quién pidió el cambio de nivel ni por qué",
+          "mitigacion": "Evento correlacionado por cada impugnación",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V20"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "C",
+      "a": "VIG",
+      "etiqueta": "programar la reevaluación",
+      "vista": "apro",
+      "interfaz": "Evento programado",
+      "campos": "assessment_id, vigencia",
+      "clasificacion": "🔒 interno",
+      "validacion": "Todo nivel aprobado tiene una vigencia; vencida, el nivel deja de figurar como aprobado.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Un nivel vencido sigue publicado como actual y se usa para decidir",
+          "mitigacion": "Al vencer, el nivel pasa a reevaluación",
+          "parametros": [
+            "Vigencia del nivel"
+          ],
+          "caso": "V16"
         }
       ],
       "confidencial": false
@@ -169,12 +387,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela por qué falló la validación, qué muestra se revisó o qué criterio decidió",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al evaluado"
           ],
-          "caso": "V04"
+          "caso": "V19"
         }
       ],
       "confidencial": false
@@ -187,18 +405,18 @@
       "vista": "brec",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref, approver_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién la aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los nueve campos y el aprobador",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V20"
         },
         {
           "categoria": "I",
@@ -208,6 +426,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra un nivel después de emitido",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V18"
         }
       ],
       "confidencial": false
@@ -217,17 +444,22 @@
     {
       "id": "decl",
       "titulo": "1. El dueño declara y aporta evidencia",
-      "texto": "El dueño afirma un nivel y entrega evidencia separada en diseño, implantación y resultado operativo."
+      "texto": "El dueño afirma un nivel y entrega evidencia separada en diseño, implantación y resultado operativo; la evidencia se guarda con su huella y la sensible por referencia."
     },
     {
       "id": "cal",
       "titulo": "2. El evaluador independiente califica",
-      "texto": "Con una rúbrica versionada y una muestra declarada, el evaluador distingue lo demostrado de lo afirmado."
+      "texto": "Con una rúbrica versionada que solo publica el comité y una muestra que elige el evaluador, este distingue lo demostrado de lo afirmado y no sube el nivel por encima de lo que demuestra la capa más débil."
     },
     {
       "id": "brec",
       "titulo": "3. Las brechas quedan registradas",
-      "texto": "Lo no demostrado se registra como brecha con dueño; no se asume cumplido."
+      "texto": "Lo no demostrado se registra como brecha con dueño y plazo; no se asume cumplido. Cada decisión deja un evento que nadie edita."
+    },
+    {
+      "id": "apro",
+      "titulo": "4. Se aprueba el nivel, se impugna y vence",
+      "texto": "Un revisor distinto del evaluador aprueba el nivel; el dueño solo consigue una reevaluación con evidencia nueva, y el nivel aprobado vence y vuelve a evaluarse."
     }
   ]
 }

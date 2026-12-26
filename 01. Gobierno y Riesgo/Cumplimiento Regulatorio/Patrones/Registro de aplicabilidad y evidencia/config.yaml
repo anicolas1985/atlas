@@ -1,11 +1,12 @@
 status: illustrative_not_deployed
 authority: advisory
 environment: synthetic_lab
-# Todos los valores numéricos son hipótesis de laboratorio, no política corporativa.
+# Todos los valores son hipótesis de laboratorio, no política corporativa.
 register:
   entry_required_per_requirement: true
   required_fields:
   - source
+  - source_version
   - applies
   - scope
   - justification
@@ -13,30 +14,74 @@ register:
   - decision_date
   - review_date
   source_version_recorded: true
+  scope_required: true
+  decision_date_required: true
 decision:
   decided_by_competent_owner: true
   justification_required: true
   legal_advice_not_replaced: true
+  role_source: registry
+  decider_auth: required
+  not_applicable_requires_approval: true
+  not_applicable_max_days: 365
+  approver_distinct: true
+  attester_approver_distinct: true
 linkage:
   controls_assigned_when_applies: true
   owner_required: true
+  catalog_required: true
+  evidence_per_control: true
 evidence:
   reference_not_copy: true
   dated: true
+  source_required: true
+  hash_required: true
+  hash_algorithm: sha256
   validity_days: 365
   owner_required: true
+  retention_days: 1825
 review:
+  date_required: true
   periodic_days: 180
   on_source_change: true
+  on_source_change_days: 30
   overdue_escalation: true
+status:
+  allowed:
+  - pending
+  - applies_with_valid_evidence
+  - applies_without_valid_evidence
+  - mapping_incomplete
+  - in_review
+  - review_overdue
+  - not_applicable_pending
+  - not_applicable_approved
+  - not_applicable_expired
+  compliance_claim_allowed: false
+export:
+  content: references_and_hashes
+  scope_limited: true
+  access_days: 30
+  auditor_auth: required
+finding:
+  action_plan_required: true
+  max_days: 90
+  close_requires_evidence: true
 audit:
   fields:
   - timestamp
+  - correlation_id
   - requirement_id
+  - subject_ref
+  - operation
   - decision
+  - reason_code
   - decided_by_role
+  - approver_ref
   - evidence_ref
   - review_date
   exclude:
   - personal_data_contents
   - credentials
+  - tokens
+  append_only: true

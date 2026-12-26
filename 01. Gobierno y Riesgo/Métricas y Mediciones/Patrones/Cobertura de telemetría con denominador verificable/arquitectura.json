@@ -2,16 +2,39 @@
   "zonas": [
     {
       "id": "FUE",
-      "nombre": "Fuentes",
+      "nombre": "Fuentes de telemetría",
       "tipo": "no_confiable",
       "nodos": [
         {
           "id": "A",
-          "nombre": "👤 Inventario y colector<br/>activos y heartbeat"
-        },
+          "nombre": "👤 Colector y fuentes<br/>activos y heartbeat"
+        }
+      ]
+    },
+    {
+      "id": "DUE",
+      "nombre": "Dueños de activos",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "OWN",
+          "nombre": "👤 Dueño del activo<br/>pide excluirlo del denominador"
+        }
+      ]
+    },
+    {
+      "id": "INV",
+      "nombre": "Inventario independiente de la telemetría",
+      "tipo": "datos",
+      "nodos": [
         {
           "id": "INV",
-          "nombre": "🗂️ Inventario autoritativo<br/>fuente del denominador",
+          "nombre": "🗂 Inventario autoritativo<br/>fuente del denominador",
+          "forma": "datos"
+        },
+        {
+          "id": "EXC",
+          "nombre": "📋 Registro de exclusiones<br/>motivo, dueño y vencimiento",
           "forma": "datos"
         }
       ]
@@ -23,7 +46,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Agregador de métricas<br/>población, ventana, deduplicación"
+          "nombre": "🛡 Agregador de métricas<br/>población, ventana, deduplicación"
         },
         {
           "id": "DED",
@@ -34,17 +57,31 @@
           "id": "VEN",
           "nombre": "📅 Ventana y umbral de obsolescencia",
           "forma": "doc"
+        },
+        {
+          "id": "REC",
+          "nombre": "🔍 Conciliación entre inventario y telemetría",
+          "forma": "decision"
         }
       ]
     },
     {
       "id": "PUB",
-      "nombre": "Publicación",
+      "nombre": "Aprobación y publicación",
       "tipo": "gobierno",
       "nodos": [
         {
+          "id": "APR",
+          "nombre": "✅ Aprobador de exclusiones y de la métrica<br/>distinto del solicitante y del dueño"
+        },
+        {
+          "id": "MET",
+          "nombre": "📐 Definición de la métrica versionada",
+          "forma": "doc"
+        },
+        {
           "id": "C",
-          "nombre": "⚙️ Tablero ejecutivo<br/>cobertura con faltantes",
+          "nombre": "⚙ Tablero ejecutivo<br/>cobertura con faltantes",
           "forma": "datos"
         }
       ]
@@ -56,7 +93,7 @@
       "nodos": [
         {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -70,9 +107,38 @@
       "etiqueta": "población esperada",
       "vista": "rec",
       "interfaz": "Exportación de inventario",
-      "campos": "asset_id, criticidad, dueño",
+      "campos": "asset_id, criticidad, dueño, publicador_ref, snapshot_date",
       "clasificacion": "🔒 interno",
-      "validacion": "El inventario es la única fuente del denominador",
+      "validacion": "El inventario es la única fuente del denominador; lo publica su responsable con una sesión y lleva la fecha de la foto.",
+      "stride": [
+        {
+          "categoria": "S",
+          "amenaza": "Alguien publica un inventario en nombre del responsable y quita del denominador a los activos débiles",
+          "mitigacion": "Solo el responsable del inventario publica, con sesión autenticada",
+          "parametros": [
+            "Publicación del inventario solo por su responsable"
+          ],
+          "caso": "V08"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El denominador son los activos que reportan y no el inventario, y la cobertura sale alta",
+          "mitigacion": "El denominador sale del inventario independiente de la telemetría",
+          "parametros": [
+            "Denominador desde el inventario independiente"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un inventario viejo se usa como si fuera vigente y la cobertura se calcula sobre una población que ya no existe",
+          "mitigacion": "Fecha de la foto y máximo de antigüedad",
+          "parametros": [
+            "Frescura del inventario"
+          ],
+          "caso": "V07"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -82,9 +148,9 @@
       "etiqueta": "recolección",
       "vista": "rec",
       "interfaz": "Exportación de inventario y heartbeat",
-      "campos": "asset_id, critical, last_seen, source",
+      "campos": "asset_id, critical, last_seen, source, corte",
       "clasificacion": "🔒 interno",
-      "validacion": "El agregador deduplica asset_id y contrasta población y ventana.",
+      "validacion": "El agregador autentica la fuente, deduplica asset_id, rechaza fechas futuras y contrasta población y ventana.",
       "stride": [
         {
           "categoria": "T",
@@ -98,11 +164,47 @@
         {
           "categoria": "D",
           "amenaza": "Una fuente deja de reportar y desaparece del cálculo",
-          "mitigacion": "Umbral de obsolescencia",
+          "mitigacion": "Umbral de obsolescencia por criticidad",
           "parametros": [
             "Umbral de obsolescencia contextual"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Datos de dos cortes se mezclan y la cobertura no se puede reproducir",
+          "mitigacion": "Una sola ventana aprobada; el dato de otro corte se rechaza",
+          "parametros": [
+            "Ventana de medición aprobada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien envía heartbeats de un activo que no reporta, o desde una fuente no registrada, y lo hace figurar como cubierto",
+          "mitigacion": "Fuente registrada y sesión autenticada",
+          "parametros": [
+            "Fuente de telemetría autenticada"
+          ],
+          "caso": "V16"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un heartbeat con fecha futura mantiene al activo como vigente",
+          "mitigacion": "Se rechaza un último contacto posterior al corte más la tolerancia",
+          "parametros": [
+            "Heartbeat con fecha futura"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un activo reporta sin estar en el inventario y no aparece en ninguna cifra",
+          "mitigacion": "Se informa como no inventariado en la conciliación",
+          "parametros": [
+            "Conciliación entre inventario y telemetría"
+          ],
+          "caso": "V06"
         }
       ],
       "confidencial": false
@@ -117,6 +219,7 @@
       "campos": "asset_id, source",
       "clasificacion": "🔒 interno",
       "validacion": "Un activo con varios registros se cuenta una vez",
+      "sin_stride": "La lectura viaja entre dos componentes de la misma zona («Agregación de métricas»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Lo que importa de este paso, que un activo se cuente una vez, se prueba donde llega la telemetría, en F01 (V03). Riesgo residual: un identificador mal asignado por la fuente (dos activos con el mismo asset_id) los fusiona sin que ninguna prueba lo detecte; lo cubre la conciliación manual de identificadores.",
       "confidencial": false
     },
     {
@@ -129,6 +232,157 @@
       "campos": "window, stale_threshold",
       "clasificacion": "🔒 interno",
       "validacion": "Un activo vencido se marca obsoleto y no cubierto",
+      "sin_stride": "La lectura de la ventana y del umbral ocurre dentro de la misma zona («Agregación de métricas»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Quién cambia la ventana y la definición se analiza en F12 (V14, V15), y el efecto de un umbral relajado se prueba en F01 (V02). Riesgo residual: un valor de umbral aprobado pero mal elegido se aplica tal cual; ningún caso prueba que el umbral sea adecuado para un tipo de activo real.",
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "B",
+      "a": "REC",
+      "etiqueta": "conciliar inventario y telemetría",
+      "vista": "cal",
+      "interfaz": "Proceso interno",
+      "campos": "asset_id, en_inventario, en_telemetria",
+      "clasificacion": "🔒 interno",
+      "validacion": "La diferencia entre inventario y telemetría se calcula en cada corte y se publica.",
+      "sin_stride": "La conciliación compara dos datos que el agregador ya recibió, dentro de la misma zona («Agregación de métricas»): no cruza un límite de confianza, no lleva secretos ni datos sensibles y no es una operación administrativa. Su resultado (los activos no inventariados) se prueba donde llega la telemetría, en F01 (V06), y se publica en F02 (V18). Riesgo residual: la conciliación depende de que el identificador sea el mismo en el inventario y en la telemetría; ningún caso prueba la correspondencia real entre identificadores de herramientas distintas.",
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "OWN",
+      "a": "EXC",
+      "etiqueta": "pedir una exclusión",
+      "vista": "exc",
+      "interfaz": "Solicitud de exclusión",
+      "campos": "asset_id, motivo, dueño, vence, solicitante_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "La solicitud sin motivo, dueño o vencimiento, o con un vencimiento mayor al máximo, se rechaza.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El dueño del activo se excluye del denominador sin justificarlo",
+          "mitigacion": "Motivo, dueño y vencimiento obligatorios",
+          "parametros": [
+            "Exclusión con justificación, dueño y vencimiento"
+          ],
+          "caso": "V09"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una exclusión sin vencimiento, o muy larga, se vuelve permanente y el denominador se encoge",
+          "mitigacion": "Vigencia máxima de una exclusión",
+          "parametros": [
+            "Vigencia máxima de una exclusión"
+          ],
+          "caso": "V10"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "APR",
+      "a": "EXC",
+      "etiqueta": "aprobar o rechazar la exclusión",
+      "vista": "exc",
+      "interfaz": "Aprobación de exclusión",
+      "campos": "exclusion_id, aprobador_ref, decisión",
+      "clasificacion": "🔒 interno",
+      "validacion": "El aprobador entra con una sesión, es distinto del solicitante y no supera el tope de exclusiones.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El solicitante aprueba su propia exclusión",
+          "mitigacion": "El aprobador es distinto del solicitante y entra con sesión",
+          "parametros": [
+            "Aprobador de exclusión distinto del solicitante"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Las exclusiones se acumulan hasta que la cobertura llega al objetivo",
+          "mitigacion": "Tope de exclusiones del inventario",
+          "parametros": [
+            "Tope de exclusiones"
+          ],
+          "caso": "V12"
+        },
+        {
+          "categoria": "R",
+          "amenaza": "No queda registrado quién aprobó una exclusión ni cuándo",
+          "mitigacion": "Evento correlacionado con el aprobador",
+          "parametros": [
+            "Campos del evento de decisión"
+          ],
+          "caso": "V20"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F10",
+      "de": "EXC",
+      "a": "B",
+      "etiqueta": "exclusiones vigentes",
+      "vista": "exc",
+      "interfaz": "Lectura de exclusiones",
+      "campos": "asset_id, exclusion_id, vigente_hasta",
+      "clasificacion": "🔒 interno",
+      "validacion": "El agregador solo aplica las exclusiones aprobadas y vigentes; al vencer, el activo vuelve al denominador.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una exclusión vencida sigue aplicándose y el activo no cuenta",
+          "mitigacion": "Al vencer, el activo vuelve al denominador",
+          "parametros": [
+            "Vigencia máxima de una exclusión"
+          ],
+          "caso": "V10"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F12",
+      "de": "APR",
+      "a": "MET",
+      "etiqueta": "aprobar y versionar la métrica",
+      "vista": "pub",
+      "interfaz": "Alta de versión de la métrica",
+      "campos": "metric_id, versión, alcance_denominador, aprobador_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Un cambio de alcance crea una versión nueva, publica el denominador anterior y el nuevo, y no reescribe la anterior.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Se reduce el denominador (por ejemplo a los activos críticos) para mejorar el porcentaje y no queda rastro",
+          "mitigacion": "Versión nueva con el efecto publicado",
+          "parametros": [
+            "Cambio de denominador versionado y visible"
+          ],
+          "caso": "V14"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El dueño de la métrica la redefine y la aprueba él mismo",
+          "mitigacion": "El aprobador es distinto del dueño de la métrica",
+          "parametros": [
+            "Aprobador de la métrica distinto y autenticado"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien aprueba la definición de la métrica sin una sesión del aprobador",
+          "mitigacion": "Sesión autenticada del aprobador",
+          "parametros": [
+            "Aprobador de la métrica distinto y autenticado"
+          ],
+          "caso": "V15"
+        }
+      ],
       "confidencial": false
     },
     {
@@ -138,27 +392,36 @@
       "etiqueta": "tablero",
       "vista": "pub",
       "interfaz": "Dataset agregado",
-      "campos": "metric_id, numerator, denominator, coverage, cutoff",
+      "campos": "metric_id, versión, numerator, denominator, coverage, cobertura_bruta, cobertura_neta, excluidos, no_inventariados, desconocidos, cutoff",
       "clasificacion": "🔒 interno",
-      "validacion": "El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero.",
+      "validacion": "El tablero muestra fecha, faltantes y fuente; no sustituye desconocidos por cero y publica las dos cifras con los excluidos.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "Se informa cobertura sin denominador",
-          "mitigacion": "Denominador del inventario",
+          "mitigacion": "Denominador del inventario independiente",
           "parametros": [
-            "Ventana de medición aprobada"
+            "Denominador desde el inventario independiente"
           ],
-          "caso": "V01"
+          "caso": "V05"
         },
         {
           "categoria": "I",
           "amenaza": "Se oculta lo desconocido",
-          "mitigacion": "Mostrar faltantes",
+          "mitigacion": "Mostrar faltantes y desconocidos",
           "parametros": [
-            "Umbral de obsolescencia contextual"
+            "Lo desconocido se muestra"
           ],
-          "caso": "V02"
+          "caso": "V18"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se publica solo la cifra neta y el efecto de las exclusiones queda oculto",
+          "mitigacion": "Cobertura bruta y neta, con los excluidos",
+          "parametros": [
+            "Cobertura bruta y neta publicadas"
+          ],
+          "caso": "V13"
         }
       ],
       "confidencial": false
@@ -176,12 +439,12 @@
       "stride": [
         {
           "categoria": "I",
-          "amenaza": "La respuesta revela por qué falló la validación",
+          "amenaza": "La respuesta revela los umbrales o qué activos faltan y el colector ajusta lo que envía",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V19"
         }
       ],
       "confidencial": false
@@ -194,18 +457,18 @@
       "vista": "pub",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "timestamp, correlation_id, subject_ref, decisión, reason_code, policy_version, operation, object_ref, approver_ref",
       "clasificacion": "🔒 interno",
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede demostrar qué decisión se tomó, quién la aprobó y por qué",
+          "mitigacion": "Evento correlacionado por decisión, con los nueve campos y el aprobador",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de decisión"
           ],
-          "caso": "V04"
+          "caso": "V20"
         },
         {
           "categoria": "I",
@@ -215,6 +478,15 @@
             "Datos excluidos del registro"
           ],
           "caso": "V04"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra una decisión después de tomada",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V21"
         }
       ],
       "confidencial": false
@@ -223,18 +495,23 @@
   "vistas": [
     {
       "id": "rec",
-      "titulo": "1. Se recolecta el inventario y la señal de vida",
-      "texto": "Las fuentes y el inventario envían activos con su último contacto."
+      "titulo": "1. Se recibe el inventario y la señal de vida",
+      "texto": "El responsable del inventario publica la foto del denominador y las fuentes de telemetría envían activos con su último contacto."
+    },
+    {
+      "id": "exc",
+      "titulo": "2. Las exclusiones se piden, se aprueban y vencen",
+      "texto": "El dueño pide excluir un activo con motivo, dueño y vencimiento; otra persona lo aprueba dentro de un tope y, al vencer, el activo vuelve al denominador."
     },
     {
       "id": "cal",
-      "titulo": "2. Se calcula la cobertura",
-      "texto": "El agregador deduplica, contrasta la población con la ventana aprobada y marca los activos obsoletos."
+      "titulo": "3. Se concilia y se calcula la cobertura",
+      "texto": "El agregador deduplica, concilia el inventario con la telemetría, contrasta la población con la ventana aprobada y marca los activos obsoletos."
     },
     {
       "id": "pub",
-      "titulo": "3. Se publica sin ocultar lo desconocido",
-      "texto": "El tablero muestra numerador, denominador, fecha de corte y faltantes."
+      "titulo": "4. Se aprueba la métrica y se publica sin ocultar lo desconocido",
+      "texto": "Un aprobador distinto del dueño versiona la definición de la métrica; el tablero muestra numerador, denominador, las dos cifras, los excluidos, la fecha de corte y los desconocidos."
     }
   ]
 }

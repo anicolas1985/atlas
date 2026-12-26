@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "El dueño de una capacidad afirma que la gestión de vulnerabilidades está en nivel cuatro y presenta un diagrama de proceso. Nadie verifica si se corrige algo. Cuando una auditoría externa pide muestras, no hay evidencia de que el proceso opere.",
-    "idea": "El dueño presenta su afirmación con evidencias. Un evaluador independiente distingue entre diseño, implantación y resultado operativo, usa una rúbrica versionada y una muestra declarada, y lo que no se pueda demostrar se registra como brecha y no como cumplido."
+    "idea": "El dueño presenta su afirmación con evidencias separadas por capa y con su huella. Un evaluador independiente del equipo, con una rúbrica versionada que solo publica el comité y una muestra que elige él mismo, no sube el nivel por encima de lo que demuestra la capa más débil, y lo que no se pueda demostrar se registra como brecha con dueño y plazo y no como cumplido. Un revisor distinto aprueba el nivel; el dueño solo consigue una reevaluación con evidencia nueva, el nivel vence y cada decisión deja un evento con su aprobador que nadie edita."
   },
   "etapas": [
     {
@@ -12,6 +12,22 @@
         {
           "nombre": "Evidencia no presentada = no demostrado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Declarante autenticado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Integridad de la evidencia",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Evidencia separada por capa",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Evidencia sensible por referencia",
+          "enlace": "Validacion.md#v21"
         }
       ]
     },
@@ -23,6 +39,14 @@
         {
           "nombre": "Muestra declarada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Muestra fuera del control del evaluado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Independencia del evaluador",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -34,6 +58,18 @@
         {
           "nombre": "Rúbrica versionada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Aprobación de cambios de rúbrica",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Nivel limitado por la evidencia más débil",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Nivel con evidencia citada",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
@@ -43,8 +79,47 @@
       "si_falla": "brechas sin dueño.",
       "controles": [
         {
+          "nombre": "Brecha con dueño y plazo",
+          "enlace": "Validacion.md#v15"
+        },
+        {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v20"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Respuesta mínima al evaluado",
+          "enlace": "Validacion.md#v19"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Aprobar y reevaluar",
+      "pregunta": "¿Quién aprueba y hasta cuándo vale?",
+      "si_falla": "niveles que se aprueban solos o no vencen.",
+      "controles": [
+        {
+          "nombre": "Revisor distinto del evaluador",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobador autenticado",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Cambio de nivel solo con evidencia nueva",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Vigencia del nivel",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -67,15 +142,87 @@
         },
         {
           "nombre": "El mismo equipo se califica a sí mismo",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Se reemplaza o se retoca una evidencia después de subirla",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La evidencia no declara su capa",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "El nivel supera lo que demuestra la evidencia más débil",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El dueño propone la muestra que le conviene",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Alguien afirma un nivel en nombre de otro dueño",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Quien calificó aprueba su propio resultado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Alguien se hace pasar por el revisor",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "El nivel se negocia por presión y no por evidencia",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "El nivel no cita su evidencia ni su rúbrica",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "La brecha queda sin dueño ni plazo",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Un nivel vencido sigue publicado como actual",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Alguien que no es el comité cambia la rúbrica",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Se edita o se borra un nivel emitido",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "La respuesta revela la muestra o el criterio",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "No se sabe quién aprobó un nivel ni por qué",
+          "enlace": "Validacion.md#v20"
+        },
+        {
+          "nombre": "El almacén guarda copias de evidencia sensible",
+          "enlace": "Validacion.md#v21"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-55 v1 y CSF 2.0 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2(1)",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -84,6 +231,50 @@
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-55 v1 · tipos de medida, muestreo y calidad de datos",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.OV-03 e ID.IM-01",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

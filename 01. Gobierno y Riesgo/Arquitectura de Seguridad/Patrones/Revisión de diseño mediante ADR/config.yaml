@@ -6,6 +6,36 @@ adr:
   state: proposed-approved-superseded
   review_trigger: trust-boundary-change
   approval: required
+  review_triggers:
+  - trust-boundary-change
+  - sensitive-data
+  - identity-change
+  - critical-dependency
+  immutable_when_approved: true
+  required_sections:
+  - context
+  - decision
+  - alternatives
+  - consequences
+  - residual_risk
+  - threats
+  min_alternatives: 2
+  reviewer_independence: required
+  threat_model_link: required
+  review_date: required
+  review_max_days: 365
+  supersede_link: bidirectional
+  traceability: required
+  on_check_failure: deny
+  retroactive_max_days: 15
+  decider_auth: required
+  role_source: registry
+waiver:
+  requires_expiry: true
+  max_days: 90
+  approver_distinct: true
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +44,12 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
+  - reviewer_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  append_only: true

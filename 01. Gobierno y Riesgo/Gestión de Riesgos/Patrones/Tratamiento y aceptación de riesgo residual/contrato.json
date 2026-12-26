@@ -4,11 +4,24 @@
   "pattern": "Tratamiento y aceptación de riesgo residual",
   "capability": "Gestión de Riesgos",
   "source": {
-    "url": "https://www.nist.gov/cyberframework",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-37, 800-39, 800-30, IR 8286 y CSF 2.0 con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
+    {
+      "id": "F05",
+      "from": "Dueño de servicio",
+      "to": "Inventario de activos",
+      "interface": "Consulta de inventario",
+      "example": {
+        "asset_id": "A-001",
+        "criticidad": "high",
+        "dueño": "synthetic-role"
+      },
+      "validate_at": "Inventario de activos",
+      "validation": "El evaluador comprueba que el activo exista y tenga dueño; la criticidad la fija el inventario y no lo que declare el dueño del servicio."
+    },
     {
       "id": "F01",
       "from": "Dueño de servicio",
@@ -21,7 +34,33 @@
         "exposure": "external"
       },
       "validate_at": "Evaluación de riesgo",
-      "validation": "Evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas ordinales arbitrariamente"
+      "validation": "El evaluador comprueba activo, fuentes, impacto y control existente; no suma escalas distintas."
+    },
+    {
+      "id": "F06",
+      "from": "Evaluación de riesgo",
+      "to": "Escala de riesgo aprobada",
+      "interface": "Lectura de escala",
+      "example": {
+        "impacto": "high",
+        "probabilidad": "likely",
+        "versión de escala": "ESC-1"
+      },
+      "validate_at": "Escala de riesgo aprobada",
+      "validation": "Se rechaza una escala no aprobada"
+    },
+    {
+      "id": "F07",
+      "from": "Evaluación de riesgo",
+      "to": "Autoridad de aceptación",
+      "interface": "Solicitud de aceptación",
+      "example": {
+        "risk_id": "R-001",
+        "riesgo residual": "high",
+        "tratamiento": "accept"
+      },
+      "validate_at": "Autoridad de aceptación",
+      "validation": "La autoridad verifica que su delegación cubra esa severidad, esté vigente y que no haya pedido la aceptación ella misma."
     },
     {
       "id": "F02",
@@ -30,66 +69,220 @@
       "interface": "Flujo de tratamiento",
       "example": {
         "risk_id": "R-001",
-        "residual_rating": "review-required",
-        "treatment": "mitigate",
-        "acceptance_expiry": "null"
+        "residual_rating": "high",
+        "treatment": "accept",
+        "acceptance_expiry": "2030-06-30"
       },
       "validate_at": "Registro y tratamiento",
-      "validation": "Dueño y autoridad verifican riesgo residual y fecha de expiración"
+      "validation": "El dueño y la autoridad verifican el riesgo residual, la justificación y la fecha de expiración."
+    },
+    {
+      "id": "F08",
+      "from": "Registro y tratamiento",
+      "to": "Alerta de expiración",
+      "interface": "Evento programado",
+      "example": {
+        "risk_id": "R-001",
+        "acceptance_expiry": "2030-06-30"
+      },
+      "validate_at": "Alerta de expiración",
+      "validation": "Toda aceptación tiene fecha; sin fecha, el registro la rechaza. Vencida, la aceptación deja de valer."
+    },
+    {
+      "id": "F11",
+      "from": "Dueño de servicio",
+      "to": "Registro y tratamiento",
+      "interface": "Aviso de cambio",
+      "example": {
+        "risk_id": "R-001",
+        "tipo de cambio": "criticidad_sube",
+        "actor_ref": "synthetic-role"
+      },
+      "validate_at": "Registro y tratamiento",
+      "validation": "Un cambio relevante (criticidad del activo, explotación activa) reabre la aceptación; uno menor no."
     },
     {
       "id": "F03",
       "from": "Evaluación de riesgo",
       "to": "Dueño de servicio",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Dueño de servicio",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Evaluación de riesgo",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "aceptar",
+        "object_ref": "R-001",
+        "approver_ref": "synthetic-role"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F09",
+      "from": "Función ejecutiva de riesgo",
+      "to": "Registro de delegaciones",
+      "interface": "Alta de delegación",
+      "example": {
+        "persona": "synthetic-person",
+        "rol": "director",
+        "vencimiento": "2030-12-31",
+        "emisor_ref": "synthetic-role"
+      },
+      "validate_at": "Registro de delegaciones",
+      "validation": "Solo la función ejecutiva de riesgo otorga una delegación, y lleva un vencimiento dentro del máximo."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Evaluación de riesgo",
     "parameters": {
-      "risk_scale": "approved",
+      "scale": "approved",
+      "scale_per_assessment": "single",
+      "owner": "required",
+      "severity_source": "asset-criticality",
       "acceptance_authority": "delegated",
-      "expiry": "mandatory-if-accepted"
+      "approver_auth": "required",
+      "separation_of_duties": "required",
+      "acceptance_justification": "required",
+      "expiry": "mandatory-if-accepted",
+      "max_acceptance_days": 180,
+      "on_expiry": "reopen",
+      "expiry_notice_days": 30,
+      "reassess_on_change": "required",
+      "delegation": "registered-and-current",
+      "delegation_issuer": "risk-executive",
+      "delegation_max_days": 365
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Evaluar un riesgo de laboratorio con una escala no aprobada y otro con una escala aprobada",
+      "expected": "La escala no aprobada se rechaza (422) con el motivo escala_no_aprobada; la aprobada se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Riesgo crítico sin autoridad de aceptación",
-      "expected": "No cerrar ni marcar aceptado; elevar al nivel competente",
+      "stimulus": "Aceptar un riesgo crítico con un director, un riesgo alto con un responsable de dominio y el riesgo crítico con el comité de riesgos",
+      "expected": "El director sobre el crítico y el responsable de dominio sobre el alto se rechazan (403) con el motivo sin_autoridad; el comité acepta el crítico (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Aceptar un riesgo de laboratorio sin fecha de expiración y otro con 30 días",
+      "expected": "Sin fecha se rechaza (422) con el motivo sin_fecha; con 30 días se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos aceptaciones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Evaluar con el impacto en una escala aprobada y la probabilidad en otra escala aprobada, y con las dos en la misma escala",
+      "expected": "La mezcla se rechaza (422) con el motivo escalas_mezcladas; las dos en la misma escala se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Evaluar un riesgo sobre un activo sin dueño y otro sobre un activo con dueño",
+      "expected": "El activo sin dueño se rechaza (422) con el motivo sin_dueno; el activo con dueño se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Evaluar un activo crítico con la severidad declarada baja por el dueño y pedir a un director que acepte el riesgo",
+      "expected": "La evaluación devuelve severidad crítica (200) y el director recibe un rechazo (403) con el motivo sin_autoridad",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Aceptar un riesgo con quien lo pidió, que es también dueño del activo, y con otra persona con la misma autoridad",
+      "expected": "Quien lo pidió recibe un rechazo (403) con el motivo auto_aceptacion; la otra persona acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Aceptar un riesgo a 400 días, a 180 días (el máximo) y a 90 días",
+      "expected": "Los 400 días se rechazan (422) con el motivo plazo_excesivo; los 180 y los 90 días se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Aceptar un riesgo por 30 días, consultar su estado a los 20 y a los 31 días y volver a aceptarlo",
+      "expected": "A los 20 días sigue aceptado; a los 31 días queda por reevaluar; una nueva aceptación se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Aceptar un riesgo por 30 días y otro por 90 días y pedir los avisos al día 10",
+      "expected": "Solo el riesgo que vence en 20 días aparece en los avisos; el que vence en 80 días no",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Aceptar un riesgo sin justificación y otro con justificación",
+      "expected": "Sin justificación se rechaza (422) con el motivo sin_justificacion; con justificación se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Aceptar dos riesgos y comunicar un aumento de criticidad en uno y un cambio menor en el otro",
+      "expected": "El de criticidad más alta queda por reevaluar; el del cambio menor sigue aceptado",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Aceptar un riesgo alto con una persona sin delegación que dice ser del comité, con una delegación vencida y con una vigente",
+      "expected": "Sin delegación se rechaza (403) con el motivo sin_delegacion; la vencida se rechaza (403) con el motivo delegacion_vencida; la vigente se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Provocar una aceptación rechazada y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Rechazar una aceptación por falta de autoridad, aceptarla con el comité y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación y objeto, y el aprobador; el aceptado lleva decisión allow y el rechazado deny",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Aceptar un riesgo sin sesión del aprobador y con una sesión válida",
+      "expected": "Sin sesión se rechaza (401) con el motivo sin_sesion; con sesión válida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Aceptar un riesgo, intentar cambiar la decisión de su evento a deny y leer los eventos",
+      "expected": "La edición se rechaza (409) con el motivo registro_inmutable, el evento original sigue con la decisión allow y el intento queda registrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Delegar con un director, con la función ejecutiva a 1000 días, sin vencimiento y a 30 días, y aceptar con la delegación nueva",
+      "expected": "El director recibe un rechazo (403) con el motivo sin_autoridad_para_delegar; 1000 días y sin vencimiento se rechazan (422); 30 días se acepta (200) y la persona acepta un riesgo alto (200)",
       "status": "not_run"
     }
   ]

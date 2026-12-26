@@ -19,13 +19,18 @@
       "nodos": [
         {
           "id": "R",
-          "nombre": "🗂️ Registro de requisitos",
+          "nombre": "🗂 Registro de requisitos",
           "forma": "datos"
         },
         {
           "id": "L",
-          "nombre": "🗄️ Registro de decisiones",
+          "nombre": "🗄 Registro de decisiones",
           "forma": "datos"
+        },
+        {
+          "id": "AGE",
+          "nombre": "⏱ Agenda de revisión",
+          "forma": "decision"
         }
       ]
     },
@@ -36,13 +41,18 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚖️ Responsable competente",
+          "nombre": "⚖ Responsable competente",
           "forma": "decision"
         },
         {
           "id": "K",
-          "nombre": "🧑‍🔧 Controles y dueños",
+          "nombre": "🧑🔧 Controles y dueños",
           "forma": "actor"
+        },
+        {
+          "id": "AP",
+          "nombre": "🛡 Aprobador independiente<br/>distinto de quien decide y atesta",
+          "forma": "decision"
         }
       ]
     },
@@ -53,8 +63,20 @@
       "nodos": [
         {
           "id": "E",
-          "nombre": "📎 Evidencia referenciada<br/>con fecha y dueño",
+          "nombre": "📎 Evidencia referenciada<br/>con fecha, fuente y hash",
           "forma": "datos"
+        }
+      ]
+    },
+    {
+      "id": "AUD",
+      "nombre": "Auditoría",
+      "tipo": "no_confiable",
+      "nodos": [
+        {
+          "id": "AU",
+          "nombre": "🧾 Auditor<br/>con alcance acotado",
+          "forma": "actor"
         }
       ]
     }
@@ -67,9 +89,9 @@
       "etiqueta": "nuevo requisito o cambio",
       "vista": "ing",
       "interfaz": "Alta de requisito",
-      "campos": "fuente, alcance, vigencia",
+      "campos": "source_id, source_version, change_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin fuente identificable no se registra",
+      "validacion": "Sin fuente identificable y sin versión no se registra; un cambio de versión marca las decisiones dependientes como en revisión",
       "stride": [
         {
           "categoria": "T",
@@ -79,8 +101,39 @@
             "Versión de la fuente registrada"
           ],
           "caso": "V01"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Se registra un requisito tomado de un resumen de terceros que no es la fuente oficial",
+          "mitigacion": "Se identifica la fuente y se contrasta con el original; sin fuente identificable no se registra",
+          "parametros": [
+            "Versión de la fuente registrada"
+          ],
+          "caso": "V01"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Cambia la norma y las decisiones que dependen de ella siguen como vigentes",
+          "mitigacion": "Un cambio de versión pasa las decisiones dependientes a «en revisión» con un plazo",
+          "parametros": [
+            "Revisión ante cambio regulatorio"
+          ],
+          "caso": "V13"
         }
       ],
+      "confidencial": false
+    },
+    {
+      "id": "F07",
+      "de": "R",
+      "a": "AGE",
+      "etiqueta": "programar la revisión",
+      "vista": "ing",
+      "interfaz": "Evento programado",
+      "campos": "requirement_id, review_date",
+      "clasificacion": "🔒 interno",
+      "validacion": "Una decisión sin fecha de revisión se rechaza",
+      "sin_stride": "El evento programado viaja entre dos componentes de la misma zona («Registro de aplicabilidad»): no cruza un límite de confianza, no lleva secretos ni datos sensibles (identificador y fecha) y no es una operación administrativa, porque el alta de la fecha la controla F02 y la revisión vencida se escala en F10. Que cada decisión tenga fecha se prueba donde se registra (V06) y su escalamiento en V07. Riesgo residual: un evento programado que no se dispara deja la decisión sin revisar sin un control en este flujo; la vigilancia de cambios de las normas no la hace el registro sino una persona (V13), y ningún caso prueba el calendario real.",
       "confidencial": false
     },
     {
@@ -90,9 +143,9 @@
       "etiqueta": "solicitar decisión",
       "vista": "dec",
       "interfaz": "Solicitud de decisión",
-      "campos": "requisito, contexto",
+      "campos": "requirement_id, context, applies, scope, decision_date, justification, review_date",
       "clasificacion": "🔒 interno",
-      "validacion": "Decide solo el responsable competente",
+      "validacion": "Decide solo un rol competente tomado del registro, con sesión autenticada, alcance y fecha de determinación",
       "stride": [
         {
           "categoria": "R",
@@ -102,6 +155,33 @@
             "Decisión por responsable competente"
           ],
           "caso": "V02"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "Decide quien no tiene competencia sobre esa norma",
+          "mitigacion": "Solo decide un rol competente tomado del registro",
+          "parametros": [
+            "Decisión por responsable competente"
+          ],
+          "caso": "V02"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el responsable y firma una decisión",
+          "mitigacion": "Sesión autenticada; el rol sale del registro y no de la petición",
+          "parametros": [
+            "Autenticación de quien decide, atesta y aprueba"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La decisión no dice a qué alcance ni desde cuándo vale y se usa para otro servicio",
+          "mitigacion": "Alcance y fecha de determinación obligatorios",
+          "parametros": [
+            "Alcance y fecha de determinación"
+          ],
+          "caso": "V08"
         }
       ],
       "confidencial": false
@@ -113,9 +193,9 @@
       "etiqueta": "asignar controles y dueños",
       "vista": "dec",
       "interfaz": "Asignación",
-      "campos": "control, dueño",
+      "campos": "requirement_id, control_id, owner_ref",
       "clasificacion": "🔒 interno",
-      "validacion": "Cada control tiene un dueño",
+      "validacion": "Cada control es del catálogo y tiene un dueño",
       "stride": [
         {
           "categoria": "E",
@@ -125,6 +205,132 @@
             "Controles y dueño obligatorios"
           ],
           "caso": "V03"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una obligación apunta a un control inexistente o sin evidencia y el mapeo parece completo",
+          "mitigacion": "El mapeo se valida contra el catálogo y la entrada figura como «mapeo incompleto» si falta evidencia",
+          "parametros": [
+            "Mapeo obligación-control-evidencia"
+          ],
+          "caso": "V12"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F06",
+      "de": "C",
+      "a": "L",
+      "etiqueta": "decisión con justificación",
+      "vista": "dec",
+      "tipo": "telemetria",
+      "interfaz": "Registro de decisión",
+      "campos": "requirement_id, decision, justification, scope, decision_date, review_date",
+      "clasificacion": "🔒 interno",
+      "validacion": "Sin motivo, sin fecha de revisión o sin alcance no es válida; el estado no afirma cumplimiento",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un «no aplica» sin justificación que nadie puede defender",
+          "mitigacion": "Justificación y fecha de revisión obligatorias",
+          "parametros": [
+            "Justificación obligatoria",
+            "Revisión periódica"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Una entrada con evidencia se registra y se lee como «cumple»",
+          "mitigacion": "El registro solo admite estados de evidencia y no tiene un estado «cumple»",
+          "parametros": [
+            "Estados que no afirman cumplimiento"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F08",
+      "de": "C",
+      "a": "AP",
+      "etiqueta": "solicitar aprobación del «no aplica»",
+      "vista": "dec",
+      "interfaz": "Solicitud de aprobación",
+      "campos": "requirement_id, justification, scope, expires_at, requester_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El aprobador es distinto de quien decidió, tiene un rol aprobador y fija un vencimiento dentro del máximo",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien decidió el «no aplica» lo aprueba él mismo",
+          "mitigacion": "El aprobador es distinto de quien decidió",
+          "parametros": [
+            "Separación entre quien asevera y quien aprueba"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el aprobador",
+          "mitigacion": "Sesión autenticada del aprobador; el rol sale del registro",
+          "parametros": [
+            "Autenticación de quien decide, atesta y aprueba"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un «no aplica» sin vencimiento queda para siempre",
+          "mitigacion": "La aprobación vence y, vencida, la norma vuelve a «sin determinar»",
+          "parametros": [
+            "No aplicabilidad aprobada con vencimiento"
+          ],
+          "caso": "V09"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F09",
+      "de": "AP",
+      "a": "L",
+      "etiqueta": "registrar la aprobación",
+      "vista": "dec",
+      "tipo": "telemetria",
+      "interfaz": "Registro de aprobación",
+      "campos": "timestamp, correlation_id, requirement_id, subject_ref, operation, decision, reason_code, decided_by_role, approver_ref, evidence_ref, review_date",
+      "clasificacion": "🔒 interno",
+      "validacion": "El registro valida identidad, integridad y minimización y solo admite anexar",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "No se puede demostrar quién decidió, quién aprobó y cuándo",
+          "mitigacion": "Evento correlacionado con los 11 campos, el aprobador y el rol",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V18"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se edita o se borra el evento de una aprobación",
+          "mitigacion": "El registro solo admite anexar eventos",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V18"
+        },
+        {
+          "categoria": "I",
+          "amenaza": "El registro guarda credenciales, tokens o datos personales",
+          "mitigacion": "Excluir credenciales, tokens y contenido de datos personales",
+          "parametros": [
+            "Registro de decisiones sin edición"
+          ],
+          "caso": "V18"
         }
       ],
       "confidencial": false
@@ -133,12 +339,12 @@
       "id": "F04",
       "de": "K",
       "a": "E",
-      "etiqueta": "reunir evidencia con fecha y dueño",
+      "etiqueta": "reunir evidencia con fecha, fuente y hash",
       "vista": "evi",
       "interfaz": "Carga de evidencia",
-      "campos": "referencia, fecha",
+      "campos": "evidence_ref, collected_at, source, sha256, owner_ref",
       "clasificacion": "🔒 evidencia sensible",
-      "validacion": "La evidencia es referenciada, no copiada",
+      "validacion": "La evidencia es referenciada y no copiada, con fecha, fuente y hash; no se borra antes del plazo de retención",
       "stride": [
         {
           "categoria": "T",
@@ -157,9 +363,68 @@
             "Evidencia por referencia"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia se altera después de cargarla o no se sabe de dónde viene",
+          "mitigacion": "Fecha, fuente y hash al cargar; el hash recalculado debe coincidir",
+          "parametros": [
+            "Evidencia con fecha, fuente y hash"
+          ],
+          "caso": "V11"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La evidencia se borra antes del plazo de retención que fija la obligación",
+          "mitigacion": "Plazo de retención: no se borra antes",
+          "parametros": [
+            "Retención de la evidencia"
+          ],
+          "caso": "V19"
         }
       ],
       "confidencial": true
+    },
+    {
+      "id": "F13",
+      "de": "K",
+      "a": "AP",
+      "etiqueta": "aseverar el control y la evidencia",
+      "vista": "evi",
+      "interfaz": "Aseveración y aceptación de evidencia",
+      "campos": "requirement_id, control_id, evidence_ref, attester_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "Quien acepta la evidencia es distinto de quien la asevera y tiene un rol aprobador",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Quien asevera que el control opera también acepta la evidencia",
+          "mitigacion": "El aprobador es distinto de quien atesta",
+          "parametros": [
+            "Separación entre quien asevera y quien aprueba"
+          ],
+          "caso": "V10"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el dueño o por el aprobador",
+          "mitigacion": "Sesión autenticada; el rol sale del registro",
+          "parametros": [
+            "Autenticación de quien decide, atesta y aprueba"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se acepta evidencia sin fecha, sin fuente o sin hash",
+          "mitigacion": "La carga exige fecha, fuente y hash antes de aceptarla",
+          "parametros": [
+            "Evidencia con fecha, fuente y hash"
+          ],
+          "caso": "V11"
+        }
+      ],
+      "confidencial": false
     },
     {
       "id": "F05",
@@ -169,9 +434,9 @@
       "vista": "evi",
       "tipo": "telemetria",
       "interfaz": "Registro",
-      "campos": "evidencia_id",
+      "campos": "evidence_ref, sha256",
       "clasificacion": "🔒 interno",
-      "validacion": "Queda trazable",
+      "validacion": "Queda trazable y verificable con su hash",
       "stride": [
         {
           "categoria": "R",
@@ -181,31 +446,139 @@
             "Evidencia por referencia"
           ],
           "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La referencia apunta a un contenido distinto del que se evaluó",
+          "mitigacion": "El hash guardado permite detectar el cambio",
+          "parametros": [
+            "Evidencia con fecha, fuente y hash"
+          ],
+          "caso": "V11"
         }
       ],
       "confidencial": false
     },
     {
-      "id": "F06",
-      "de": "C",
-      "a": "L",
-      "etiqueta": "decisión con justificación",
-      "vista": "dec",
-      "tipo": "telemetria",
-      "interfaz": "Registro de decisión",
-      "campos": "decisión, motivo",
+      "id": "F10",
+      "de": "AGE",
+      "a": "C",
+      "etiqueta": "escalar revisión vencida",
+      "vista": "rev",
+      "interfaz": "Aviso y escalamiento",
+      "campos": "requirement_id, reason, due_date, action",
       "clasificacion": "🔒 interno",
-      "validacion": "Sin motivo no es válida",
+      "validacion": "La revisión vencida o pendiente por un cambio de la norma se señala y se escala",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "Una decisión con la revisión vencida sigue figurando como vigente",
+          "mitigacion": "La revisión vencida se señala y se escala; el estado pasa a «revisión vencida»",
+          "parametros": [
+            "Revisión periódica",
+            "Escalamiento de revisiones vencidas"
+          ],
+          "caso": "V07"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "La revisión pendiente por un cambio de la norma vence sin que nadie la atienda",
+          "mitigacion": "Plazo fijo tras el cambio de versión y escalamiento al vencer",
+          "parametros": [
+            "Revisión ante cambio regulatorio"
+          ],
+          "caso": "V13"
+        }
+      ],
+      "confidencial": false
+    },
+    {
+      "id": "F11",
+      "de": "L",
+      "a": "AU",
+      "etiqueta": "exportar al auditor",
+      "vista": "rev",
+      "interfaz": "Exportación acotada",
+      "campos": "requirement_id, state, evidence_ref, sha256, access_until",
+      "clasificacion": "🔒 evidencia sensible",
+      "validacion": "El auditor se autentica, recibe solo su alcance, solo referencias y hash, con un acceso que vence",
+      "stride": [
+        {
+          "categoria": "I",
+          "amenaza": "La exportación incluye el contenido de la evidencia o las justificaciones internas",
+          "mitigacion": "Solo referencias, estados y hash",
+          "parametros": [
+            "Exportación acotada al auditor"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "E",
+          "amenaza": "El auditor ve entradas de alcances que no le corresponden",
+          "mitigacion": "La exportación se limita al alcance autorizado",
+          "parametros": [
+            "Exportación acotada al auditor"
+          ],
+          "caso": "V15"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el auditor",
+          "mitigacion": "Sesión autenticada del auditor y acceso con vencimiento",
+          "parametros": [
+            "Autenticación de quien decide, atesta y aprueba"
+          ],
+          "caso": "V17"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "La exportación presenta como cumplimiento lo que solo es evidencia vigente",
+          "mitigacion": "Solo estados de evidencia; la conformidad la determina el auditor",
+          "parametros": [
+            "Estados que no afirman cumplimiento"
+          ],
+          "caso": "V14"
+        }
+      ],
+      "confidencial": true
+    },
+    {
+      "id": "F12",
+      "de": "AU",
+      "a": "K",
+      "etiqueta": "hallazgo y plan de acción",
+      "vista": "rev",
+      "interfaz": "Registro de hallazgo",
+      "campos": "finding_id, requirement_id, owner_ref, due_date, evidence_ref",
+      "clasificacion": "🔒 interno",
+      "validacion": "El hallazgo lleva un dueño y una fecha dentro del máximo y no se cierra sin referencia a evidencia",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "Un «no aplica» sin justificación que nadie puede defender",
-          "mitigacion": "Justificación y fecha de revisión obligatorias",
+          "amenaza": "Un hallazgo sin dueño ni fecha se pierde y reaparece en la auditoría siguiente",
+          "mitigacion": "Dueño y fecha obligatorios dentro del máximo",
           "parametros": [
-            "Justificación obligatoria",
-            "Revisión periódica"
+            "Hallazgo con plan de acción"
           ],
-          "caso": "V06"
+          "caso": "V16"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "El hallazgo se cierra sin evidencia de la remediación",
+          "mitigacion": "El cierre exige referencia a evidencia",
+          "parametros": [
+            "Hallazgo con plan de acción"
+          ],
+          "caso": "V16"
+        },
+        {
+          "categoria": "S",
+          "amenaza": "Alguien se hace pasar por el auditor y registra un hallazgo falso",
+          "mitigacion": "Sesión autenticada del auditor",
+          "parametros": [
+            "Autenticación de quien decide, atesta y aprueba"
+          ],
+          "caso": "V17"
         }
       ],
       "confidencial": false
@@ -215,17 +588,22 @@
     {
       "id": "ing",
       "titulo": "1. Entra un requisito nuevo o cambia uno",
-      "texto": "La fuente externa se registra con su alcance y vigencia."
+      "texto": "La fuente externa se registra con su versión, su alcance y su vigencia, y la revisión de cada decisión queda programada."
     },
     {
       "id": "dec",
       "titulo": "2. Un responsable decide aplicabilidad",
-      "texto": "Se decide si aplica, con justificación, y se asignan controles y dueños."
+      "texto": "Se decide si aplica, con justificación, alcance y fecha, y se asignan controles y dueños; un «no aplica» lo aprueba otro rol y vence."
     },
     {
       "id": "evi",
       "titulo": "3. Se reúne evidencia referenciada",
-      "texto": "Cada control apunta a evidencia con fecha y dueño; la decisión queda registrada."
+      "texto": "Cada control apunta a evidencia con fecha, fuente y hash; quien la asevera y quien la acepta son distintos y la decisión queda registrada."
+    },
+    {
+      "id": "rev",
+      "titulo": "4. Se revisa y se responde a la auditoría",
+      "texto": "Las revisiones vencidas se escalan, el auditor recibe solo referencias y hash de su alcance, y cada hallazgo tiene dueño y fecha."
     }
   ]
 }

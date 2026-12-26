@@ -5,7 +5,26 @@ environment: synthetic_lab
 metrics:
   window: approved
   stale_threshold: contextual
+  stale_hours:
+    critical: 24
+    standard: 168
   deduplicate_by: asset_id
+  denominator_source: inventory
+  reconcile: required
+  inventory_max_age_days: 7
+  inventory_publisher_auth: required
+  exclusion_requires: reason-owner-expiry
+  exclusion_max_days: 90
+  exclusion_approver: independent
+  exclusion_cap_pct: 10
+  publish_gross_and_net: true
+  denominator_change: approved-versioned
+  metric_approver: independent
+  source_auth: required
+  future_tolerance_minutes: 5
+  unknown_display: required
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +33,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  append_only: true

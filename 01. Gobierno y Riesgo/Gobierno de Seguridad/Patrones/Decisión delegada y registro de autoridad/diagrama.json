@@ -1,50 +1,117 @@
 {
   "historia": {
-    "problema": "Una excepción de seguridad la aprobó un gerente que había cambiado de puesto tres meses atrás. Nadie revisó su vigencia. Cuando hay un incidente, se descubre que la decisión no estaba bajo su mandato y no se puede defender ante el regulador.",
-    "idea": "La secretaría arma el expediente con la decisión, el alcance y el riesgo. Cotejó el mandato, la delegación, la vigencia y el quórum; los miembros declaran conflictos. La decisión queda en un acta versionada con responsable y fecha de revisión."
+    "problema": "Una excepción de seguridad la aprobó un gerente que había cambiado de puesto tres meses atrás. Nadie revisó su vigencia, la delegación no tenía vencimiento y nunca se revocó. Cuando hay un incidente, se descubre que la decisión no estaba bajo su mandato y no se puede defender ante el regulador.",
+    "idea": "El titular de la autoridad otorga cada delegación con las clases de decisión que cubre, un límite y un vencimiento, y no se puede sub-delegar; las decisiones que la dirección se reservó no se delegan. Un aviso de personal revoca las delegaciones de quien cambia de cargo. Al decidir, el decisor comprueba su autoridad en el registro en ese momento, no es quien propuso el expediente, hay quórum y quien tiene un conflicto se abstiene. La decisión queda en un acta que nadie edita, con el aprobador, la autoridad con que se tomó y fecha de revisión."
   },
   "etapas": [
     {
-      "nombre": "1 · Verificar el mandato",
-      "pregunta": "¿Quién puede decidir?",
+      "nombre": "1 · Otorgar la delegación",
+      "pregunta": "¿Quién delega, a quién, hasta dónde y hasta cuándo?",
+      "si_falla": "autoridad sin dueño ni límite.",
+      "controles": [
+        {
+          "nombre": "Otorgante con autoridad propia",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "Alcance y límite de la delegación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Vencimiento de la delegación",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Sub-delegación prohibida",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Decisiones reservadas",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "2 · Verificar el mandato",
+      "pregunta": "¿Quién puede decidir esto, ahora?",
       "si_falla": "aprobaciones sin autoridad.",
       "controles": [
         {
           "nombre": "Registro de delegaciones obligatorio",
           "enlace": "Validacion.md#v01"
-        }
-      ]
-    },
-    {
-      "nombre": "2 · Decidir",
-      "pregunta": "¿Con qué rol?",
-      "si_falla": "roles no autorizados.",
-      "controles": [
+        },
         {
           "nombre": "Rol de aprobación definido por el mandato",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Verificación de la autoridad al decidir",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Decisor y otorgante autenticados",
+          "enlace": "Validacion.md#v18"
         }
       ]
     },
     {
-      "nombre": "3 · Registrar",
-      "pregunta": "¿Queda el acta?",
-      "si_falla": "decisiones perdidas.",
+      "nombre": "3 · Decidir",
+      "pregunta": "¿Decide quien corresponde y sin interés propio?",
+      "si_falla": "decisiones que no se pueden defender.",
+      "controles": [
+        {
+          "nombre": "Separación entre proponente y decisor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Quórum de la decisión",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Abstención por conflicto de interés",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Respuesta mínima al proponente",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "4 · Registrar",
+      "pregunta": "¿Queda el acta y con qué autoridad?",
+      "si_falla": "decisiones perdidas o sin atribución.",
+      "controles": [
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Datos excluidos del registro",
+          "enlace": "Validacion.md#v04"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Revisar y revocar",
+      "pregunta": "¿Sigue vigente?",
+      "si_falla": "decisiones y delegaciones eternas.",
       "controles": [
         {
           "nombre": "Fecha de revisión obligatoria",
           "enlace": "Validacion.md#v03"
-        }
-      ]
-    },
-    {
-      "nombre": "4 · Revisar",
-      "pregunta": "¿Sigue vigente?",
-      "si_falla": "decisiones eternas.",
-      "controles": [
+        },
         {
-          "nombre": "Datos excluidos del registro",
-          "enlace": "Validacion.md#v04"
+          "nombre": "Efecto de la revocación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Revocación al cambiar de cargo",
+          "enlace": "Validacion.md#v10"
         }
       ]
     }
@@ -58,24 +125,88 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Se decide sin quórum",
+          "nombre": "Se decide con un rol que el mandato no prevé",
           "enlace": "Validacion.md#v02"
-        },
-        {
-          "nombre": "Una decisión no se puede atribuir",
-          "enlace": "Validacion.md#v03"
         },
         {
           "nombre": "Una decisión envejece sin revisarse",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "La delegación cubre más de lo que se quiso delegar",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "La delegación no vence",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Se decide con una delegación revocada entre el expediente y la reunión",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "El proponente aprueba su propio expediente",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La revocación no surte efecto",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Quien cambió de puesto sigue decidiendo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Un delegado delega a su vez",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Un delegado toma una decisión reservada",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Se decide sin quórum",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Vota un miembro con conflicto de interés",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Una decisión no se puede atribuir",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Se edita o se borra una decisión",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "La respuesta revela quién tiene la delegación",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Alguien se hace pasar por el decisor o el titular",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Quien no tiene autoridad otorga o revoca una delegación",
+          "enlace": "Validacion.md#v19"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-37, 800-39 y CSF 2.0 con su texto)",
       "items": [
         {
-          "nombre": "NIST SP 800-53 Rev.5 · PM-2",
+          "nombre": "NIST SP 800-53 Rev.5 · PM-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-29",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
@@ -83,11 +214,67 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · PM-3",
+          "nombre": "NIST SP 800-53 Rev.5 · CA-6",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "nombre": "NIST SP 800-53 Rev.5 · AC-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PS-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PS-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-37 Rev. 2 · delegación de tareas y R-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-39 · decisiones reservadas y delegables",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.RR-02",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

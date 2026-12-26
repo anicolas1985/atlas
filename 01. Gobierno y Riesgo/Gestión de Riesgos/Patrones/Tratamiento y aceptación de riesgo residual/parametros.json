@@ -12,6 +12,22 @@
         {
           "nombre": "Escala de riesgo aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una escala por evaluación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Dueño del riesgo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Severidad según el activo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Respuesta mínima al dueño del servicio",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -25,12 +41,81 @@
       ],
       "pruebas": [
         {
+          "nombre": "Expiración de la aceptación",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Plazo máximo de la aceptación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Efecto de la expiración",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Justificación de la aceptación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Reevaluación ante cambios",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "Autoridad de aceptación",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
           "nombre": "Autoridad de aceptación delegada",
           "enlace": "Validacion.md#v02"
         },
         {
-          "nombre": "Expiración de la aceptación",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Separación entre solicitante y aprobador",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Delegación registrada y vigente",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Aprobador autenticado",
+          "enlace": "Validacion.md#v17"
+        }
+      ]
+    },
+    {
+      "nombre": "Alerta de expiración",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aviso previo a la expiración",
+          "enlace": "Validacion.md#v11"
+        }
+      ]
+    },
+    {
+      "nombre": "Registro de delegaciones",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Otorgamiento de la delegación",
+          "enlace": "Validacion.md#v19"
         }
       ]
     },
@@ -46,6 +131,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
         }
       ]
     }
@@ -58,44 +151,59 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-3: Risk Assessment",
+          "clausula": "PM-9: la guía dice que la estrategia de gestión de riesgos incluye las metodologías aceptables de evaluación de riesgos y un proceso para evaluar el riesgo con respecto a la tolerancia de la organización. Cobertura parcial: no habla de una escala (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-9: Risk Management Strategy",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RM-06: se establece y se comunica un método estandarizado para calcular, documentar, categorizar y priorizar los riesgos de ciberseguridad. Cobertura parcial: no dice que sea una escala única (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
+          "marco": "NIST SP 800-30 Rev. 1",
+          "clausula": "las organizaciones definen, o eligen y adaptan, las escalas de evaluación que usan en sus evaluaciones de riesgo, y pueden usar escalas distintas en circunstancias distintas. Cobertura parcial: no pide una única escala para toda la organización (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/30/r1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "una única escala aprobada de impacto y probabilidad para toda la organización",
-      "riesgo_laxo": "Riesgos incomparables.",
-      "riesgo_estricto": "Una escala demasiado granular se aplica con inconsistencia."
+      "recomendado": "toda evaluación usa una escala aprobada y con versión; si la organización usa varias (por misión o tipo de sistema), cada una está aprobada",
+      "riesgo_laxo": "Una escala sin aprobar baja la severidad sin que nadie lo vea y los riesgos de equipos distintos no se pueden comparar.",
+      "riesgo_estricto": "Una única escala para todo, o una demasiado granular, no sirve a sistemas distintos y se aplica con inconsistencia."
     },
     {
       "nombre": "Autoridad de aceptación delegada",
       "valor": "según severidad",
-      "componente": "Registro y tratamiento",
+      "componente": "Autoridad de aceptación",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-7: Risk Response",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: se establecen, comunican, entienden y hacen cumplir los roles, las responsabilidades y las autoridades de la gestión de riesgos de ciberseguridad. Cobertura parcial: no dice qué autoridad corresponde a cada severidad (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-9: Risk Management Strategy",
+          "clausula": "PM-10: designar a las personas que cumplen roles y responsabilidades específicos dentro del proceso de gestión de riesgos; la guía menciona la función ejecutiva de riesgo y los oficiales autorizadores designados. Cobertura parcial: no fija quién acepta cada nivel de riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "tarea R-4: la aceptación explícita del riesgo es responsabilidad del oficial autorizador y no se puede delegar a otros funcionarios de la organización. Discrepancia con el patrón: este asigna una autoridad designada por severidad y no delega la decisión de un mismo oficial (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-39",
+          "clausula": "la asignación clara de la responsabilidad de aceptar el riesgo es esencial para gestionarlo, sea cual sea el modelo de gobierno (centralizado, descentralizado o híbrido). Cobertura parcial: no fija niveles por severidad (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
-      "recomendado": "la aceptación de un riesgo requiere la autoridad delegada que corresponde a su severidad",
-      "riesgo_laxo": "Riesgos críticos aceptados por quien no puede.",
-      "riesgo_estricto": "Exigir niveles altos para todo satura a la dirección."
+      "recomendado": "la aceptación de un riesgo requiere la autoridad designada que corresponde a su severidad (de menor a mayor: dueño del servicio, responsable de dominio, dirección y comité de riesgos)",
+      "riesgo_laxo": "Un riesgo crítico lo acepta quien no puede soportarlo y la organización no lo sabe.",
+      "riesgo_estricto": "Exigir los niveles altos para todo satura al comité y empuja a los equipos a dejar los riesgos sin decidir."
     },
     {
       "nombre": "Expiración de la aceptación",
@@ -103,22 +211,27 @@
       "componente": "Registro y tratamiento",
       "fundamento": [
         {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la decisión de autorización lleva la fecha de terminación, que fija el oficial autorizador e indica cuándo vence la autorización, o la frecuencia de una autorización continua; la fecha se puede ajustar en cualquier momento. Cobertura parcial: trata de autorizar un sistema y no de cada aceptación de riesgo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-7: Risk Response",
+          "clausula": "RA-7: la guía incluye aceptar el riesgo con la justificación o el fundamento adecuados. Cobertura parcial: no dice que la aceptación venza (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-6: actualizar las autorizaciones con la frecuencia que defina la organización. Cobertura parcial: trata de la autorización de sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "todo riesgo aceptado tiene una fecha de expiración tras la cual se revisa",
-      "riesgo_laxo": "Aceptaciones eternas sin revisión.",
-      "riesgo_estricto": "Plazos cortos generan revisiones repetitivas; largos dejan riesgos envejecer."
+      "recomendado": "todo riesgo aceptado tiene una fecha de expiración tras la cual se vuelve a evaluar",
+      "riesgo_laxo": "Una aceptación sin fecha es una aceptación eterna: nadie la revisa cuando cambian el activo o las amenazas.",
+      "riesgo_estricto": "Plazos muy cortos generan revisiones repetitivas que se aprueban por inercia; plazos largos dejan envejecer los riesgos."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -127,16 +240,381 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad de las personas, los sujetos o los objetos asociados; la guía advierte que el registro puede revelar datos personales. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Una escala por evaluación",
+      "valor": "una por evaluación",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-30 Rev. 1",
+          "clausula": "un modelo de riesgo se compone de un conjunto fijo de factores, una escala de evaluación fija para cada factor y un algoritmo fijo para combinarlos; la guía no especifica algoritmos para combinar valores semicuantitativos. Cobertura parcial: describe el modelo, no prohíbe mezclar escalas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/30/r1/final"
+        },
+        {
+          "marco": "NIST IR 8286",
+          "clausula": "el modelo del registro de riesgos se usa de forma consistente e iterativa, y una categorización consistente ayuda a comparar registros. Cobertura parcial: trata del registro y no de las escalas dentro de una evaluación (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8286/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "el impacto y la probabilidad de una misma evaluación usan la misma escala aprobada; no se suman valores de escalas distintas",
+      "riesgo_laxo": "Se suman valores de escalas distintas y el resultado no significa nada, pero parece una severidad.",
+      "riesgo_estricto": "Obligar a convertir entre escalas sin una correspondencia aprobada frena la evaluación."
+    },
+    {
+      "nombre": "Dueño del riesgo",
+      "valor": "obligatorio",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST IR 8286",
+          "clausula": "tabla 2: el dueño del riesgo es la parte designada, responsable y que rinde cuentas de que el riesgo se mantenga conforme a los requisitos de la empresa. Cobertura parcial: describe un campo del registro; rechazar una evaluación sin dueño es una regla del patrón (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8286/final"
+        },
+        {
+          "marco": "NIST SP 800-39",
+          "clausula": "la asignación clara de la responsabilidad de aceptar el riesgo es esencial para gestionarlo. Cobertura parcial: no habla del dueño del activo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: se establecen, comunican, entienden y hacen cumplir los roles, las responsabilidades y las autoridades de la gestión de riesgos de ciberseguridad. Cobertura parcial: no menciona al dueño de cada riesgo (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "todo riesgo se evalúa sobre un activo del inventario que tiene un dueño nombrado",
+      "riesgo_laxo": "Un riesgo sin dueño no tiene quien lo acepte, lo trate ni responda por él cuando vence.",
+      "riesgo_estricto": "Rechazar evaluaciones por un inventario incompleto frena el trabajo; se compensa con un plazo para completar el dueño."
+    },
+    {
+      "nombre": "Severidad según el activo",
+      "valor": "la del inventario",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: determinar la probabilidad y la magnitud del daño por el acceso, el uso, la divulgación, la interrupción, la modificación o la destrucción no autorizados, y documentar los resultados. Cobertura parcial: no dice quién fija la severidad ni de dónde sale (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.RA-05: las amenazas, las vulnerabilidades, las probabilidades y los impactos se usan para entender el riesgo inherente y orientar la priorización de la respuesta. Cobertura parcial: no trata de quién declara la severidad (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "la severidad de una evaluación sale de la criticidad del activo en el inventario, no de lo que declare el dueño; el dueño puede pedir que se revise",
+      "riesgo_laxo": "El dueño declara una severidad menor y consigue que lo acepte una autoridad inferior.",
+      "riesgo_estricto": "Una criticidad desactualizada en el inventario sobreestima los riesgos y satura a las autoridades altas."
+    },
+    {
+      "nombre": "Separación entre solicitante y aprobador",
+      "valor": "obligatoria",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir las autorizaciones de acceso que lo apoyen; la guía dice que reduce el riesgo de abuso de privilegios sin colusión. Cobertura parcial: trata de las autorizaciones de acceso a sistemas; aplicarlo a quien pide y a quien acepta un riesgo es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "tarea R-4: decide el oficial autorizador, y el dueño del sistema no figura entre los roles de apoyo de esa tarea (sí figura en la tarea R-3, de respuesta al riesgo). Cobertura parcial: la separación está implícita en los roles y no se enuncia como regla (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "quien pidió la aceptación o es dueño del riesgo no la aprueba; la aprueba otra persona con la autoridad que corresponde",
+      "riesgo_laxo": "El dueño se aprueba a sí mismo el riesgo que quería aceptar.",
+      "riesgo_estricto": "En equipos pequeños no hay un segundo aprobador y los riesgos se acumulan sin decidir; se compensa con una autoridad suplente."
+    },
+    {
+      "nombre": "Plazo máximo de la aceptación",
+      "valor": "180 días",
+      "componente": "Registro y tratamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "el oficial autorizador puede autorizar la operación solo por un periodo corto, por ejemplo el necesario para completar las pruebas, y puede ajustar la fecha de terminación en cualquier momento. Cobertura parcial: no fija un máximo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-6: actualizar las autorizaciones con la frecuencia que defina la organización. Cobertura parcial: la frecuencia la define la organización y no hay una cifra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "el plazo de una aceptación no supera el máximo que fije la organización (180 días en el laboratorio; el tope de las pruebas es 365)",
+      "riesgo_laxo": "Un plazo de años convierte la aceptación en una decisión permanente.",
+      "riesgo_estricto": "Un máximo muy corto lleva a renovar sin revisar de verdad."
+    },
+    {
+      "nombre": "Efecto de la expiración",
+      "valor": "vuelve a reevaluación",
+      "componente": "Registro y tratamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la autorización vence en la fecha de terminación y, en una autorización continua, si el riesgo deja de ser aceptable el oficial autorizador indica que hace falta otra respuesta al riesgo o la denegación. Cobertura parcial: trata de la autorización de sistemas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-7: responder a los hallazgos de las evaluaciones, el monitoreo y las auditorías según la tolerancia al riesgo de la organización. Cobertura parcial: no habla de qué ocurre al vencer una aceptación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "al vencer la fecha, la aceptación deja de valer y el riesgo vuelve a evaluación; una nueva aceptación exige una decisión nueva",
+      "riesgo_laxo": "Una aceptación vencida sigue valiendo y el riesgo queda aceptado sin que nadie lo decida.",
+      "riesgo_estricto": "Un vencimiento automático sin aviso previo interrumpe servicios que dependen de la excepción."
+    },
+    {
+      "nombre": "Aviso previo a la expiración",
+      "valor": "30 días",
+      "componente": "Alerta de expiración",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "en una autorización continua el oficial autorizador revisa la información con la frecuencia definida y decide si el riesgo sigue siendo aceptable. Cobertura parcial: no habla de un aviso previo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST IR 8286",
+          "clausula": "la organización monitorea de forma continua el registro de riesgos, incluidos los riesgos aceptados como riesgo residual. Cobertura parcial: no fija un plazo de aviso (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8286/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el aviso sale con tiempo para evaluar de nuevo antes del vencimiento (30 días en el laboratorio; entre 1 y 90 en las pruebas)",
+      "riesgo_laxo": "El aviso llega tarde o nunca y la aceptación vence sin revisión.",
+      "riesgo_estricto": "Un aviso con mucha anticipación se ignora o llega por todas las aceptaciones a la vez."
+    },
+    {
+      "nombre": "Justificación de la aceptación",
+      "valor": "obligatoria",
+      "componente": "Registro y tratamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-7: la guía incluye aceptar el riesgo con la justificación o el fundamento adecuados. El control pide responder según la tolerancia al riesgo de la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.RA-06: las respuestas al riesgo se eligen, se priorizan, se planifican, se siguen y se comunican. Cobertura parcial: no menciona la justificación (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
+          "marco": "NIST IR 8286",
+          "clausula": "tabla 2: el registro de riesgos incluye el tipo y la descripción de la respuesta al riesgo. Cobertura parcial: no exige una justificación de la aceptación (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/ir/8286/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "toda aceptación lleva la justificación de por qué el riesgo residual es tolerable, escrita por quien la aprueba",
+      "riesgo_laxo": "No se sabe por qué se aceptó un riesgo y la auditoría no puede reconstruir la decisión.",
+      "riesgo_estricto": "Una justificación larga y formal se copia de una aceptación a otra sin pensarla."
+    },
+    {
+      "nombre": "Reevaluación ante cambios",
+      "valor": "obligatoria",
+      "componente": "Registro y tratamiento",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: actualizar la evaluación de riesgos con la frecuencia que defina la organización o cuando haya cambios significativos en el sistema, su entorno de operación u otras condiciones que puedan afectar a la seguridad o la privacidad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la decisión de autorización incluye los eventos que pueden desencadenar una revisión de esa decisión. Cobertura parcial: trata de la autorización de sistemas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.RA-07: los cambios y las excepciones se gestionan, se evalúan por su impacto en el riesgo, se registran y se siguen. Cobertura parcial: qué cambios son relevantes lo define la organización (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "un cambio relevante (criticidad del activo, explotación activa) reabre la aceptación, aunque no haya vencido",
+      "riesgo_laxo": "Una aceptación sigue vigente sobre un riesgo que ya no es el que se aceptó.",
+      "riesgo_estricto": "Reabrir por cualquier cambio menor produce una avalancha de revisiones y se termina ignorando."
+    },
+    {
+      "nombre": "Delegación registrada y vigente",
+      "valor": "registrada y vigente",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-10: designar a las personas que cumplen roles y responsabilidades específicos dentro del proceso de gestión de riesgos e integrar los procesos de autorización en el programa de la organización. Cobertura parcial: no habla de registrar ni de vencer la delegación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-6: asignar un oficial autorizador del sistema y actualizar las autorizaciones con una frecuencia definida. Cobertura parcial: la autorización es de un sistema y no se delega la aceptación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: se establecen, comunican, entienden y hacen cumplir los roles, las responsabilidades y las autoridades de la gestión de riesgos de ciberseguridad. Cobertura parcial: no dice que la autoridad se registre con fecha (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "solo acepta quien tiene una delegación registrada y vigente para esa severidad; una delegación vencida o sin registro no vale",
+      "riesgo_laxo": "Acepta alguien que cambió de puesto, cuya delegación venció o que nunca la tuvo.",
+      "riesgo_estricto": "Delegaciones muy cortas obligan a renovar a cada rato y se prorrogan sin revisar."
+    },
+    {
+      "nombre": "Respuesta mínima al dueño del servicio",
+      "valor": "solo el código de motivo",
+      "componente": "Evaluación de riesgo",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error que den la información necesaria para corregir sin revelar información que se pueda explotar, y mostrarlos solo al personal que defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un proceso de riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "el dueño recibe el identificador, la decisión y un código de motivo; el detalle del umbral queda solo en el registro",
+      "riesgo_laxo": "La respuesta revela qué umbral decide la autoridad y el dueño ajusta lo que declara para quedar por debajo.",
+      "riesgo_estricto": "Un mensaje demasiado genérico impide corregir una solicitud; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos con aprobador",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los eventos definidos con el contenido que define AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: el control habla de mecanismos como las firmas digitales y no fija estos campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador",
+      "riesgo_laxo": "No se puede demostrar quién aceptó un riesgo, cuándo ni por qué.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos sensibles."
+    },
+    {
+      "nombre": "Aprobador autenticado",
+      "valor": "obligatorio",
+      "componente": "Autoridad de aceptación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control trata del acceso a sistemas; la sesión del aprobador es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona las aprobaciones de riesgo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V17",
+      "recomendado": "la aceptación solo se registra con una sesión autenticada del aprobador; el rol sale del registro de delegaciones y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien se hace pasar por la autoridad y acepta un riesgo que no podría.",
+      "riesgo_estricto": "Sesiones muy cortas o con autenticación pesada llevan a aprobar por correo, fuera del registro."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: el control no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "el registro solo admite anexar eventos; corregir una decisión es un evento nuevo que enlaza al anterior",
+      "riesgo_laxo": "Se edita o se borra una aceptación después de tomada y desaparece quién la aprobó.",
+      "riesgo_estricto": "Un registro rígido dificulta corregir un error de captura; se compensa con un evento de corrección."
+    },
+    {
+      "nombre": "Otorgamiento de la delegación",
+      "valor": "función ejecutiva, máximo 365 días",
+      "componente": "Registro de delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-29: nombrar a un oficial responsable de la gestión de riesgos y establecer una función ejecutiva de riesgo que vea el riesgo de toda la organización (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-10: designar a las personas que cumplen roles y responsabilidades específicos dentro del proceso de gestión de riesgos. Cobertura parcial: no dice quién otorga la delegación ni por cuánto tiempo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V19",
+      "recomendado": "solo la función ejecutiva de riesgo otorga una delegación, y siempre con un vencimiento (365 días como máximo en el laboratorio)",
+      "riesgo_laxo": "Alguien se otorga o amplía una delegación, o la delegación no vence y queda como permiso permanente.",
+      "riesgo_estricto": "Exigir a la función ejecutiva cada alta ralentiza los cambios de personal; se compensa con delegaciones por rol."
     }
   ]
 }

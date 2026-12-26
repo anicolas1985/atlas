@@ -6,6 +6,23 @@ governance:
   delegation_registry: required
   approval_role: mandate-defined
   review_date: required
+  scope_and_limit: required
+  delegation_max_days: 365
+  verify_at_decision: required
+  on_registry_failure: deny
+  proposer_decider_separation: required
+  revocation_effect: immediate
+  revoke_on_transfer_days: 1
+  subdelegation: prohibited
+  reserved_decisions:
+  - critical-risk-acceptance
+  - mandate-change
+  quorum_min: 3
+  conflict_abstention: required
+  decider_auth: required
+  grantor_authority: holder-only
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +31,12 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - object_ref
+  - approver_ref
+  - authority_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  append_only: true

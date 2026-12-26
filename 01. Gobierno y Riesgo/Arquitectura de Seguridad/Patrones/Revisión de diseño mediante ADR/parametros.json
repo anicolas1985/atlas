@@ -14,8 +14,8 @@
           "enlace": "Validacion.md#v01"
         },
         {
-          "nombre": "Aprobación obligatoria",
-          "enlace": "Validacion.md#v03"
+          "nombre": "Reemplazo enlazado",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -31,6 +31,68 @@
         {
           "nombre": "Disparador de revisión",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Contenido mínimo del ADR",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Revisor independiente del autor",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Amenazas consideradas",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Respuesta mínima al autor",
+          "enlace": "Validacion.md#v14"
+        }
+      ]
+    },
+    {
+      "nombre": "Aprobador con mandato",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aprobación obligatoria",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Fecha de revisión del ADR",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Excepción de revisión con vencimiento",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Plazo del ADR retroactivo",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Autenticación de autor, revisor y aprobador",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "Verificación de CI",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Trazabilidad del ADR al cambio",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -46,6 +108,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -57,22 +127,27 @@
       "componente": "Registro ADR",
       "fundamento": [
         {
+          "marco": "Michael Nygard, Documenting Architecture Decisions (2011)",
+          "clausula": "los ADR se numeran en secuencia y los números no se reutilizan; si se revierte una decisión se conserva la anterior marcada como reemplazada, con referencia a su reemplazo; el estado puede ser propuesto o aceptado, y reemplazado u obsoleto. Cobertura parcial: no dice que un ADR aceptado no se edite ni cómo se impide (contrastada con el texto de la entrada del blog, leído el 2026-12-24 en cognitect.com; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PL-8: Security and Privacy Architectures",
+          "clausula": "PL-8: revisar y actualizar las arquitecturas con la frecuencia que defina la organización y reflejar los cambios previstos en los planes. Cobertura parcial: trata de la arquitectura de un sistema y no de un registro de decisiones (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "clausula": "CM-3: documentar las decisiones de cambio de configuración y conservar los registros de los cambios controlados por el tiempo que defina la organización. Cobertura parcial: trata de cambios de configuración de sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "cada ADR tiene un estado y las decisiones reemplazadas se conservan",
-      "riesgo_laxo": "Se pierde por qué se decidió algo.",
-      "riesgo_estricto": "Un proceso rígido de estados se puede percibir como burocracia."
+      "recomendado": "cada ADR tiene un estado, un ADR aprobado no se edita y solo cambia de estado al ser reemplazado por otro ADR; las decisiones reemplazadas se conservan",
+      "riesgo_laxo": "Se pierde por qué se decidió algo y una decisión aprobada se reescribe sin que nadie lo note.",
+      "riesgo_estricto": "Un proceso rígido de estados se puede percibir como burocracia y empuja a corregir por fuera del registro."
     },
     {
       "nombre": "Disparador de revisión",
@@ -81,44 +156,54 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SA-8: Security and Privacy Engineering Principles",
+          "clausula": "SA-8: aplicar principios de ingeniería de seguridad en la especificación, el diseño, el desarrollo y la modificación del sistema; la guía incluye entre ellos delimitar las fronteras de seguridad físicas y lógicas. Cobertura parcial: no fija qué cambios disparan una revisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-4: Impact Analyses",
+          "clausula": "CM-4: analizar los cambios del sistema para determinar sus impactos de seguridad y privacidad antes de implementarlos; la guía incluye revisar la documentación de diseño y evaluar qué riesgos nuevos crea el cambio. Cobertura parcial: no lista disparadores (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: determinar y documentar los tipos de cambios del sistema que se controlan por configuración. Cobertura parcial: no dice que un cambio de límite de confianza sea uno de ellos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "todo cambio de límite de confianza, de datos o de dependencia crítica obliga a revisión",
+      "recomendado": "todo cambio de límite de confianza, de datos sensibles, de identidad o de dependencia crítica obliga a revisión de diseño",
       "riesgo_laxo": "Cambios que alteran la superficie de ataque sin ser vistos.",
-      "riesgo_estricto": "Disparadores muy amplios saturan a seguridad; muy estrechos dejan cambios sin revisar."
+      "riesgo_estricto": "Disparadores muy amplios saturan a seguridad y se revisa por inercia; muy estrechos dejan cambios sin revisar."
     },
     {
       "nombre": "Aprobación obligatoria",
       "valor": "requerida por rol",
-      "componente": "Registro ADR",
+      "componente": "Aprobador con mandato",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PL-8: Security and Privacy Architectures",
+          "clausula": "CM-3: revisar los cambios propuestos y aprobarlos o rechazarlos considerando de forma explícita los análisis de impacto de seguridad y privacidad; la guía menciona los comités de control de cambios que revisan y aprueban. Cobertura parcial: trata de cambios de configuración y no de ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CM-3: Configuration Change Control",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir las autorizaciones de acceso que lo apoyen; la guía dice que reduce el riesgo de abuso de privilegios sin colusión. Cobertura parcial: trata de autorizaciones de acceso a sistemas; aplicarlo a quien redacta y quien aprueba es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas con los cambios del sistema; la guía dice que solo personas calificadas y autorizadas pueden iniciar cambios. Cobertura parcial: trata del acceso para cambiar sistemas y no de aprobar un ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "la aprobación la da un rol con autoridad, no cualquier autor",
-      "riesgo_laxo": "Aprueba quien no tiene mandato.",
-      "riesgo_estricto": "Exigir un rol específico puede retrasar decisiones."
+      "recomendado": "la aprobación la da un rol con autoridad en el mandato, distinto del autor; nadie aprueba su propio ADR ni su propia excepción",
+      "riesgo_laxo": "Aprueba quien no tiene mandato o quien redactó el cambio.",
+      "riesgo_estricto": "Exigir un rol específico puede retrasar decisiones y empuja a decidir en un chat."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -127,16 +212,327 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada; la guía advierte que el registro puede revelar datos personales. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Contenido mínimo del ADR",
+      "valor": "contexto, decisión, 2 alternativas, consecuencias, riesgo residual y amenazas",
+      "componente": "Revisión de seguridad",
+      "fundamento": [
+        {
+          "marco": "Michael Nygard, Documenting Architecture Decisions (2011)",
+          "clausula": "el registro de cada decisión tiene título, contexto (las fuerzas en tensión), decisión, estado y consecuencias; las consecuencias incluyen las positivas, las negativas y las neutras. Cobertura parcial: el formato no tiene una sección de alternativas ni de riesgo residual; esas dos secciones son del repositorio y del patrón (contrastada con el texto de la entrada del blog, leído el 2026-12-24 en cognitect.com; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-8: describir los requisitos y el enfoque para proteger la confidencialidad, la integridad y la disponibilidad, cómo se integra la arquitectura en la arquitectura de la organización y los supuestos y dependencias de sistemas y servicios externos. Cobertura parcial: describe la arquitectura y no el contenido de una decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.1.2: llevar el registro de los requisitos de seguridad, los riesgos y las decisiones de diseño; el ejemplo 1 incluye anotar la respuesta a cada riesgo y las justificaciones de las excepciones aprobadas. Cobertura parcial: no fija secciones (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "un ADR no se aprueba sin contexto, decisión, al menos 2 alternativas, consecuencias, riesgo residual y amenazas consideradas",
+      "riesgo_laxo": "No queda rastro de las alternativas ni del riesgo aceptado; la auditoría pide la decisión y no se puede defender.",
+      "riesgo_estricto": "Plantillas largas se llenan por cumplir con texto genérico y nadie las lee."
+    },
+    {
+      "nombre": "Revisor independiente del autor",
+      "valor": "obligatorio",
+      "componente": "Revisión de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.2.1: la revisión del diseño la hace una persona calificada que no participó en el diseño o un proceso automatizado de la cadena de herramientas, para confirmar que cumple los requisitos de seguridad y que atiende los riesgos identificados; el ejemplo 6 pide registrar los hallazgos de la revisión (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: separación de funciones para reducir el abuso de privilegios. Cobertura parcial: trata de autorizaciones de acceso a sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3(4): exigir que representantes de seguridad y privacidad integren el órgano de control de cambios; la guía dice que cambios de configuración pueden tener efectos secundarios relevantes para la seguridad. Cobertura parcial: pide representación y no independencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "quien revisa el diseño no es el autor ni participó en él; si el único revisor disponible participó, la revisión no cuenta",
+      "riesgo_laxo": "El autor revisa su propio diseño y no detecta lo que no vio al diseñarlo.",
+      "riesgo_estricto": "En equipos pequeños no hay un revisor sin participación; se compensa con un revisor de otro equipo y no con relajar la regla."
+    },
+    {
+      "nombre": "Amenazas consideradas",
+      "valor": "vinculadas al modelo de amenazas",
+      "componente": "Revisión de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.1.1: usar formas de modelado de riesgo, como el modelado de amenazas, el modelado de ataques o el mapeo de la superficie de ataque, para evaluar el riesgo de seguridad del software; PW.1.2: registrar la respuesta a cada riesgo, incluido cómo se logran las mitigaciones (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-8: la guía incluye entre los principios la realización de modelado de amenazas para identificar casos de uso, agentes de amenaza, vectores y patrones de ataque, patrones de diseño y controles compensatorios. Cobertura parcial: no pide que cada decisión enlace su modelo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "RA-3: identificar amenazas y vulnerabilidades del sistema, determinar la probabilidad y la magnitud del daño y actualizar la evaluación cuando haya cambios significativos. Cobertura parcial: no menciona los ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "el ADR enlaza el modelo de amenazas vigente y cada amenaza que identifica tiene una mitigación o un riesgo residual aceptado",
+      "riesgo_laxo": "Se aprueba un diseño con amenazas que nadie evaluó, y el riesgo aceptado no se puede defender.",
+      "riesgo_estricto": "Exigir un modelo completo para cambios pequeños frena el trabajo y lleva a modelos copiados."
+    },
+    {
+      "nombre": "Fecha de revisión del ADR",
+      "valor": "obligatoria, máximo 365 días",
+      "componente": "Aprobador con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PL-8: revisar y actualizar las arquitecturas con la frecuencia que defina la organización. Cobertura parcial: la frecuencia la define la organización y trata de la arquitectura del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.PO-02: la política para gestionar los riesgos de ciberseguridad se revisa, se actualiza, se comunica y se hace cumplir para reflejar cambios en requisitos, amenazas, tecnología y misión. Cobertura parcial: trata de la política y no de cada decisión de diseño (contrastada con el texto de NIST CSWP 29, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        },
+        {
+          "marco": "Michael Nygard, Documenting Architecture Decisions (2011)",
+          "clausula": "si el contexto cambió, la decisión puede necesitar revisarse; aceptarla sin entenderla o cambiarla sin entenderla dañan el proyecto. Cobertura parcial: no fija una fecha ni un plazo (contrastada con el texto de la entrada del blog, leído el 2026-12-24 en cognitect.com; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "todo ADR aprobado tiene una fecha de revisión dentro del máximo que fije la organización (365 días en el laboratorio; el tope de las pruebas es 730); un ADR con la revisión vencida no autoriza cambios nuevos",
+      "riesgo_laxo": "Una decisión que ya no corresponde sigue autorizando cambios porque nadie la reconsidera.",
+      "riesgo_estricto": "Revisar con demasiada frecuencia genera carga sin valor y se renueva por inercia."
+    },
+    {
+      "nombre": "Reemplazo enlazado",
+      "valor": "obligatorio, ADR nuevo aprobado y enlazado en ambos sentidos",
+      "componente": "Registro ADR",
+      "fundamento": [
+        {
+          "marco": "Michael Nygard, Documenting Architecture Decisions (2011)",
+          "clausula": "si una decisión posterior cambia o revierte otra, la anterior se conserva y se marca como reemplazada con una referencia a su reemplazo; los números no se reutilizan. Cobertura parcial: describe el enlace desde la decisión reemplazada y no dice que el reemplazante deba estar aprobado ni que el enlace sea en ambos sentidos (contrastada con el texto de la entrada del blog, leído el 2026-12-24 en cognitect.com; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: documentar las decisiones de cambio y conservar los registros de los cambios controlados. Cobertura parcial: trata de cambios de configuración de sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V09",
+      "recomendado": "un ADR solo pasa a reemplazado cuando otro ADR aprobado lo reemplaza; ambos se enlazan (reemplazado por, reemplaza a) y el reemplazado sigue legible",
+      "riesgo_laxo": "Se reemplaza una decisión sin enlace o con un ADR sin aprobar y nadie sabe cuál vale.",
+      "riesgo_estricto": "Exigir el reemplazante aprobado antes de cambiar el estado retrasa una corrección urgente; se compensa con una excepción acotada."
+    },
+    {
+      "nombre": "Trazabilidad del ADR al cambio",
+      "valor": "obligatoria, el cambio cita un ADR aprobado y vigente; falla cerrada",
+      "componente": "Verificación de CI",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3(1): usar mecanismos automatizados para documentar los cambios propuestos, pedir su aprobación y prohibir los cambios hasta recibir las aprobaciones designadas. Cobertura parcial: trata de cambios de configuración y no cita ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: implementar los cambios aprobados y retener los registros de los cambios controlados. Cobertura parcial: no menciona el ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SA-10: permitir solo cambios aprobados por la organización y documentar los cambios aprobados y sus impactos de seguridad potenciales; la guía habla de control de configuración del desarrollador. Cobertura parcial: se dirige al desarrollador y no a los ADR (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.1.2: mantener los registros de las decisiones de diseño, las respuestas a los riesgos y las excepciones aprobadas para auditar y mantener el software durante el resto de su ciclo de vida. Cobertura parcial: no pide enlazar cada cambio (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "todo cambio con disparador cita un ADR aprobado, vigente y no reemplazado; si el cambio no cita uno, o la verificación no responde, no se integra",
+      "riesgo_laxo": "El cambio que se implementa no es el que se aprobó, o se integra sin ADR; la auditoría no puede relacionar decisión e implementación.",
+      "riesgo_estricto": "Bloquear por una verificación caída frena todos los cambios; se compensa con una excepción acotada."
+    },
+    {
+      "nombre": "Excepción de revisión con vencimiento",
+      "valor": "obligatoria, máximo 90 días, aprobador distinto del solicitante",
+      "componente": "Aprobador con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.1: justificar los casos en los que el análisis de riesgos indica que los requisitos de seguridad deben relajarse o eximirse; PW.1.2, ejemplos 1 y 3: registrar las justificaciones de las excepciones aprobadas y reevaluar periódicamente todas las excepciones aprobadas. Cobertura parcial: no fija un plazo ni quién aprueba (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos y aprobarlos o rechazarlos; documentar las decisiones. Cobertura parcial: no menciona excepciones a la revisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "toda excepción a la revisión de diseño lleva motivo, vencimiento que no supera el máximo que fije la organización (90 días en el laboratorio; el tope de las pruebas es 180) y un aprobador distinto del solicitante; una excepción vencida no exime",
+      "riesgo_laxo": "Una excepción sin vencimiento es una omisión permanente de la revisión que nadie vuelve a mirar.",
+      "riesgo_estricto": "Vencimientos muy cortos obligan a renovar sin revisar de verdad."
+    },
+    {
+      "nombre": "Plazo del ADR retroactivo",
+      "valor": "15 días",
+      "componente": "Aprobador con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: la guía dice que el control de cambios de configuración incluye los cambios no programados o no autorizados. Cobertura parcial: no menciona un ADR posterior al cambio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-218 (SSDF 1.1)",
+          "clausula": "PW.1.2: mantener los registros de las decisiones de diseño. Cobertura parcial: no dice qué hacer con una decisión que se registra después del cambio (contrastada con el texto de la publicación, leído el 2026-12-24 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/218/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "un cambio urgente se integra con un compromiso de ADR retroactivo en un plazo que fija la organización (15 días en el laboratorio; el tope de las pruebas es 30); si el ADR aprobado no llega, se revierte o se eleva",
+      "riesgo_laxo": "El cambio urgente se queda sin revisar y se vuelve permanente.",
+      "riesgo_estricto": "Un plazo muy corto empuja a aprobar un ADR sin revisión real para cumplirlo."
+    },
+    {
+      "nombre": "Autenticación de autor, revisor y aprobador",
+      "valor": "obligatoria, el rol sale del registro",
+      "componente": "Aprobador con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: trata del acceso a sistemas; la sesión de quien redacta, revisa o aprueba es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona decisiones de gobierno (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: describe el objetivo y no la sesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "proponer, revisar, aprobar, excepcionar y reemplazar solo se registran con una sesión autenticada de la persona; el rol sale del registro y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien se hace pasar por el revisor o el aprobador y registra una decisión que no le corresponde.",
+      "riesgo_estricto": "Sesiones muy cortas o con autenticación pesada llevan a aprobar por correo, fuera del registro."
+    },
+    {
+      "nombre": "Respuesta mínima al autor",
+      "valor": "solo código de motivo",
+      "componente": "Revisión de seguridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable. Cobertura parcial: no habla de procesos de gobierno ni de lo que revela un rechazo sobre las notas de la revisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el autor recibe el identificador, la decisión y un código de motivo; el detalle (notas del revisor, amenazas, quién tiene el mandato) queda solo en el registro",
+      "riesgo_laxo": "El rechazo revela las notas de la revisión y la estructura de la autoridad, y el autor ajusta el ADR para pasar sin corregir el diseño.",
+      "riesgo_estricto": "Un mensaje muy escueto lleva a pedir ayuda fuera del proceso."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "diez campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los eventos definidos con el contenido que define AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: el control habla de mecanismos como las firmas digitales y no fija estos campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto, aprobador y revisor",
+      "riesgo_laxo": "No se puede demostrar quién revisó, quién aprobó y cuándo.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos sensibles."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: el control no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el registro solo admite anexar eventos; corregir una decisión es un evento nuevo que enlaza al anterior",
+      "riesgo_laxo": "Se edita o se borra el evento de una aprobación y desaparece quién la dio.",
+      "riesgo_estricto": "Un registro rígido dificulta corregir un error de captura; se compensa con un evento de corrección."
     }
   ]
 }

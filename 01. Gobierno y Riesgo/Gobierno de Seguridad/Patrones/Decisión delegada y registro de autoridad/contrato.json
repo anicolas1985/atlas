@@ -4,24 +4,66 @@
   "pattern": "Decisión delegada y registro de autoridad",
   "capability": "Gobierno de Seguridad",
   "source": {
-    "url": "https://www.nist.gov/cyberframework",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-37, 800-39 y CSF 2.0 con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
+      "id": "F05",
+      "from": "Proponente y secretaría",
+      "to": "Mandato y delegaciones",
+      "interface": "Consulta de mandato",
+      "example": {
+        "authority_ref": "DEL-01",
+        "vigencia": "2030-06-30",
+        "alcance": "exception",
+        "quórum": 3
+      },
+      "validate_at": "Mandato y delegaciones",
+      "validation": "Se rechaza una delegación vencida, revocada, de otra clase o por encima de su límite; el authority_ref se resuelve en el registro y no se acepta lo que declare el proponente."
+    },
+    {
       "id": "F01",
-      "from": "Secretaría de gobierno",
+      "from": "Proponente y secretaría",
       "to": "Comité con mandato",
       "interface": "Expediente y flujo de aprobación",
       "example": {
-        "decision_id": "D-001",
-        "scope": "api",
-        "authority_ref": "MAND-01",
-        "risk_ref": "R-07"
+        "decision_id": "D-01",
+        "scope": "exception",
+        "authority_ref": "DEL-01",
+        "risk_ref": "R-01",
+        "proposer_ref": "synthetic-role"
       },
       "validate_at": "Comité con mandato",
-      "validation": "Secretaría coteja mandato, delegación, vigencia y quórum; comité declara conflictos"
+      "validation": "La secretaría coteja mandato, delegación, vigencia y quórum; los miembros declaran conflictos; el proponente no es el decisor."
+    },
+    {
+      "id": "F06",
+      "from": "Comité con mandato",
+      "to": "Declaración de conflicto de interés",
+      "interface": "Declaración",
+      "example": {
+        "miembro": "synthetic-member",
+        "conflicto": "none",
+        "abstención": false
+      },
+      "validate_at": "Declaración de conflicto de interés",
+      "validation": "El miembro conflictuado no vota y no cuenta para el quórum"
+    },
+    {
+      "id": "F10",
+      "from": "Comité con mandato",
+      "to": "Mandato y delegaciones",
+      "interface": "Consulta de delegación vigente",
+      "example": {
+        "decision_ref": "D-01",
+        "approver_ref": "synthetic-role",
+        "clase": "exception",
+        "importe": 50
+      },
+      "validate_at": "Mandato y delegaciones",
+      "validation": "El decisor consulta el registro en el momento de decidir; si el registro no responde, no se decide."
     },
     {
       "id": "F02",
@@ -29,67 +71,239 @@
       "to": "Registro de decisiones",
       "interface": "Acta versionada con control de acceso",
       "example": {
-        "decision_id": "D-001",
+        "decision_id": "D-01",
         "status": "approved",
-        "owner": "role-security",
-        "review_date": "2030-06-01"
+        "owner": "synthetic-role",
+        "review_date": "2030-01-01",
+        "authority_ref": "DEL-01"
       },
       "validate_at": "Registro de decisiones",
-      "validation": "Custodio comprueba aprobadores autorizados y preserva versión"
+      "validation": "El custodio comprueba que los aprobadores estén autorizados, que la clase no sea reservada y preserva la versión."
+    },
+    {
+      "id": "F07",
+      "from": "Registro de decisiones",
+      "to": "Agenda de revisión",
+      "interface": "Evento programado",
+      "example": {
+        "decision_id": "D-01",
+        "review_date": "2030-01-01"
+      },
+      "validate_at": "Agenda de revisión",
+      "validation": "Una decisión sin fecha de revisión se rechaza"
     },
     {
       "id": "F03",
       "from": "Comité con mandato",
-      "to": "Secretaría de gobierno",
-      "interface": "response or workflow status through authenticated channel",
+      "to": "Proponente y secretaría",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Proponente y secretaría",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Comité con mandato",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "decidir",
+        "object_ref": "D-01",
+        "approver_ref": "synthetic-role",
+        "authority_ref": "DEL-01"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F08",
+      "from": "Titular de la autoridad",
+      "to": "Mandato y delegaciones",
+      "interface": "Alta de delegación",
+      "example": {
+        "delegado": "synthetic-role",
+        "clases": [
+          "exception"
+        ],
+        "límite": 100,
+        "vencimiento": "2030-12-31",
+        "otorgante_ref": "synthetic-owner"
+      },
+      "validate_at": "Mandato y delegaciones",
+      "validation": "Solo el titular de la clase otorga; la delegación lleva clases, límite y un vencimiento dentro del máximo, y no es sobre una clase reservada ni para quien la otorga."
+    },
+    {
+      "id": "F09",
+      "from": "Titular de la autoridad",
+      "to": "Mandato y delegaciones",
+      "interface": "Baja de delegación",
+      "example": {
+        "delegación_ref": "DEL-01",
+        "motivo": "synthetic-reason",
+        "revocador_ref": "synthetic-owner"
+      },
+      "validate_at": "Mandato y delegaciones",
+      "validation": "Solo el titular o su superior revoca; la revocación vale desde su registro y las decisiones anteriores no se tocan."
+    },
+    {
+      "id": "F11",
+      "from": "Altas, bajas y traslados",
+      "to": "Mandato y delegaciones",
+      "interface": "Aviso de personal",
+      "example": {
+        "persona_ref": "synthetic-role",
+        "tipo de cambio": "traslado",
+        "fecha": "2030-06-01"
+      },
+      "validate_at": "Mandato y delegaciones",
+      "validation": "La baja o el traslado de una persona revoca sus delegaciones dentro del plazo."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
-    "location": "Comité con mandato",
+    "location": "Mandato y delegaciones",
     "parameters": {
       "delegation_registry": "required",
       "approval_role": "mandate-defined",
-      "review_date": "required"
+      "review_date": "required",
+      "scope_and_limit": "required",
+      "delegation_max_days": 365,
+      "verify_at_decision": "required",
+      "on_registry_failure": "deny",
+      "proposer_decider_separation": "required",
+      "revocation_effect": "immediate",
+      "revoke_on_transfer_days": 1,
+      "subdelegation": "prohibited",
+      "reserved_decisions": "critical-risk-acceptance, mandate-change",
+      "quorum_min": 3,
+      "conflict_abstention": "required",
+      "decider_auth": "required",
+      "grantor_authority": "holder-only"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Decidir una excepción con un jefe de dominio sin delegación registrada y con un director que tiene una delegación vigente",
+      "expected": "El jefe de dominio se rechaza (403) con el motivo sin_delegacion; el director decide (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Aprobador sin mandato vigente",
-      "expected": "Dejar decisión pendiente y escalar; no registrar aprobación",
+      "stimulus": "Decidir una excepción con un analista que figura por error con una delegación y con un director delegable",
+      "expected": "El analista se rechaza (403) con el motivo rol_fuera_de_mandato; el director decide (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Registrar una decisión sin fecha de revisión y otra con fecha",
+      "expected": "Sin fecha se rechaza (422) con el motivo sin_fecha_revision; con fecha se registra (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos decisiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Decidir con un director que solo tiene una delegación para excepciones: una política, una excepción por encima del límite y una excepción dentro del límite; otorgar una delegación sin alcance",
+      "expected": "La política se rechaza (403) con el motivo fuera_de_alcance; la excepción sobre el límite se rechaza (403) con el motivo sobre_limite; la excepción dentro del límite se acepta (200); la delegación sin alcance se rechaza (422) con el motivo sin_alcance",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Decidir con una delegación vencida y otorgar delegaciones a 1000 días, sin vencimiento y a 30 días",
+      "expected": "La vencida se rechaza (403) con el motivo delegacion_vencida; 1000 días y sin vencimiento se rechazan (422) con el motivo vencimiento_invalido; 30 días se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Cotejar el expediente con una delegación vigente, revocar la delegación y decidir; después dejar el registro sin servicio y decidir",
+      "expected": "Tras la revocación se rechaza (403) con el motivo delegacion_revocada; con el registro sin servicio se rechaza (503) con el motivo registro_no_disponible",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Decidir con quien propuso el expediente y con otra persona con la misma autoridad",
+      "expected": "El proponente se rechaza (403) con el motivo decisor_es_proponente; la otra persona decide (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Otorgar una delegación, decidir, revocarla y decidir de nuevo",
+      "expected": "Antes de revocar se decide (200); tras revocar se rechaza (403) con el motivo delegacion_revocada; el evento anterior sigue con la decisión allow",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Informar la baja de una persona con delegación y decidir con ella dos días después; decidir con otra persona sin cambios",
+      "expected": "La persona dada de baja se rechaza (403) con el motivo delegacion_revocada; la otra decide (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Otorgar una delegación con quien recibió una delegación y con el titular",
+      "expected": "Quien recibió una delegación se rechaza (403) con el motivo subdelegacion_prohibida; el titular otorga (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Otorgar una delegación para una clase reservada, decidir esa clase con un delegado registrado antes y con el titular",
+      "expected": "El otorgamiento se rechaza (403) con el motivo decision_reservada; el delegado se rechaza (403) con el motivo decision_reservada; el titular decide (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Decidir con dos votantes y con tres",
+      "expected": "Con dos se rechaza (422) con el motivo sin_quorum; con tres se decide (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Decidir con un miembro que declaró un conflicto y votó, y con ese miembro abstenido",
+      "expected": "El voto del miembro con conflicto se rechaza (403) con el motivo voto_con_conflicto; con la abstención se decide (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Rechazar una decisión sin delegación, decidir con una delegación y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador; el aceptado lleva además la referencia de la autoridad",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Decidir, intentar cambiar la decisión de su evento a deny y leer los eventos",
+      "expected": "La edición se rechaza (409) con el motivo registro_inmutable, el evento original sigue con la decisión allow y el intento queda registrado",
+      "status": "not_run"
+    },
+    {
+      "id": "V17",
+      "stimulus": "Provocar una decisión rechazada y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V18",
+      "stimulus": "Decidir, otorgar y revocar sin sesión y con una sesión válida",
+      "expected": "Sin sesión las tres operaciones se rechazan (401) con el motivo sin_sesion; con sesión válida se aceptan (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V19",
+      "stimulus": "Otorgar una delegación con una persona sin autoridad, otorgársela a sí mismo el titular y con el titular a otra persona; revocar con una persona sin autoridad y con el titular",
+      "expected": "La persona sin autoridad se rechaza (403) con el motivo otorgante_sin_autoridad; el auto-otorgamiento se rechaza (403) con el motivo auto_otorgamiento; el titular otorga (200); la revocación sin autoridad se rechaza (403) y la del titular se acepta (200)",
       "status": "not_run"
     }
   ]

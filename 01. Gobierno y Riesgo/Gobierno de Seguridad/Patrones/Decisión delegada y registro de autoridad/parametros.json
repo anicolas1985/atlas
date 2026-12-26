@@ -10,12 +10,86 @@
       ],
       "pruebas": [
         {
+          "nombre": "Separación entre proponente y decisor",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Quórum de la decisión",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Abstención por conflicto de interés",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Respuesta mínima al proponente",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Decisor y otorgante autenticados",
+          "enlace": "Validacion.md#v18"
+        }
+      ]
+    },
+    {
+      "nombre": "Mandato y delegaciones",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
           "nombre": "Registro de delegaciones obligatorio",
           "enlace": "Validacion.md#v01"
         },
         {
           "nombre": "Rol de aprobación definido por el mandato",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Alcance y límite de la delegación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Vencimiento de la delegación",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Verificación de la autoridad al decidir",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Efecto de la revocación",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Revocación al cambiar de cargo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Decisiones reservadas",
+          "enlace": "Validacion.md#v12"
+        }
+      ]
+    },
+    {
+      "nombre": "Titular de la autoridad",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Sub-delegación prohibida",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Otorgante con autoridad propia",
+          "enlace": "Validacion.md#v19"
         }
       ]
     },
@@ -46,6 +120,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v16"
         }
       ]
     }
@@ -54,48 +136,58 @@
     {
       "nombre": "Registro de delegaciones obligatorio",
       "valor": "requerido",
-      "componente": "Comité con mandato",
+      "componente": "Mandato y delegaciones",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-2: Information Security Program Leadership Role",
+          "clausula": "PM-10: designar a las personas que cumplen roles y responsabilidades específicos dentro del proceso de gestión de riesgos; la guía nombra a la función ejecutiva de riesgo y a los oficiales autorizadores designados. Cobertura parcial: no pide un registro de quién puede decidir qué (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-1: Information Security Program Plan",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "sección sobre la delegación de tareas: el rol con la responsabilidad primaria puede delegar la tarea en roles de apoyo salvo que la delegación esté prohibida, y sigue siendo responsable de que se cumpla. Cobertura parcial: trata de las tareas del marco de gestión de riesgos y no de un registro (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: se establecen, comunican, entienden y hacen cumplir los roles, las responsabilidades y las autoridades de la gestión de riesgos de ciberseguridad. Cobertura parcial: no menciona un registro (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "existe un registro vigente de quién puede decidir qué y hasta cuándo",
-      "riesgo_laxo": "Delegaciones que nadie puede comprobar.",
-      "riesgo_estricto": "Mantener el registro cuesta trabajo continuo."
+      "recomendado": "existe un registro vigente de quién puede decidir qué, y solo decide quien es titular de la autoridad o consta en el registro con una delegación vigente",
+      "riesgo_laxo": "Delegaciones que nadie puede comprobar: se aprueba con una autoridad que solo existe de palabra.",
+      "riesgo_estricto": "Mantener el registro cuesta trabajo continuo y, si es lento, se decide por correo fuera de él."
     },
     {
       "nombre": "Rol de aprobación definido por el mandato",
       "valor": "definido por mandato",
-      "componente": "Comité con mandato",
+      "componente": "Mandato y delegaciones",
       "fundamento": [
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-2: Information Security Program Leadership Role",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-39",
+          "clausula": "la dirección, con la función ejecutiva de riesgo, determina qué tipos de decisiones de riesgo se reservan a roles de liderazgo, cuáles son de toda la organización y cuáles se pueden delegar a otros roles. Cobertura parcial: describe el principio y no un mandato por clase de decisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.RR-02: se establecen, comunican, entienden y hacen cumplir los roles, las responsabilidades y las autoridades de la gestión de riesgos de ciberseguridad. Cobertura parcial: no dice qué rol decide cada clase (contrastada con el texto de NIST CSWP 29, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-3: Information Security and Privacy Resources",
+          "clausula": "PM-10: designar a las personas que cumplen roles y responsabilidades específicos dentro del proceso de gestión de riesgos. Cobertura parcial: no fija qué rol aprueba qué decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "el rol que aprueba cada tipo de decisión surge del mandato, no de la costumbre",
-      "riesgo_laxo": "Se aprueba con roles no autorizados.",
-      "riesgo_estricto": "Un mandato muy rígido bloquea decisiones urgentes."
+      "recomendado": "el rol que aprueba cada clase de decisión surge del mandato (titulares y roles que pueden recibir una delegación), no de la costumbre; un rol fuera del mandato no decide aunque figure en el registro",
+      "riesgo_laxo": "Se aprueba con roles no autorizados porque alguien los registró.",
+      "riesgo_estricto": "Un mandato muy rígido bloquea decisiones urgentes y empuja a decidir por fuera."
     },
     {
       "nombre": "Fecha de revisión obligatoria",
@@ -103,22 +195,27 @@
       "componente": "Registro de decisiones",
       "fundamento": [
         {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la decisión de autorización lleva la fecha de terminación, que fija el oficial autorizador, o la frecuencia de una autorización continua, y la fecha se puede ajustar en cualquier momento. Cobertura parcial: trata de autorizar un sistema y no de cada decisión de seguridad (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-1: Information Security Program Plan",
+          "clausula": "CA-6: actualizar las autorizaciones con la frecuencia que defina la organización. Cobertura parcial: la frecuencia la define la organización y trata de la autorización de sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "PM-1: revisar y actualizar el plan del programa de seguridad con una frecuencia y tras los eventos que defina la organización. Cobertura parcial: trata del plan y no de cada decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V03",
-      "recomendado": "toda decisión tiene una fecha de revisión",
-      "riesgo_laxo": "Decisiones que nunca se reconsideran.",
-      "riesgo_estricto": "Revisar con demasiada frecuencia genera carga sin valor."
+      "recomendado": "toda decisión registrada tiene una fecha de revisión",
+      "riesgo_laxo": "Decisiones que nunca se reconsideran y siguen valiendo cuando ya no corresponden.",
+      "riesgo_estricto": "Revisar con demasiada frecuencia genera carga sin valor y se aprueba por inercia."
     },
     {
       "nombre": "Datos excluidos del registro",
@@ -127,16 +224,360 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada; la guía advierte que el registro puede revelar datos personales. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesiones",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Alcance y límite de la delegación",
+      "valor": "clases e importe máximo",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-39",
+          "clausula": "la dirección define las estructuras de gobierno que indican el alcance y los límites de la autoridad para decidir sobre riesgos que se puede delegar a los dueños de misión o negocio. Cobertura parcial: describe el principio y no cómo se registra el límite (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: especificar, para cada cuenta, los usuarios autorizados, la pertenencia a grupos y roles y las autorizaciones de acceso (privilegios). Cobertura parcial: trata de cuentas de sistemas; aplicarlo a la autoridad de decidir es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-6: emplear el principio de mínimo privilegio, permitiendo solo los accesos autorizados necesarios para las tareas asignadas. Cobertura parcial: trata del acceso a sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada delegación nombra las clases de decisión que cubre y un límite (importe o impacto); una decisión de otra clase o por encima del límite no la cubre",
+      "riesgo_laxo": "Una delegación acotada se usa para decidir lo que nadie quiso delegar.",
+      "riesgo_estricto": "Límites muy finos multiplican las delegaciones y los pedidos de ampliación."
+    },
+    {
+      "nombre": "Vencimiento de la delegación",
+      "valor": "obligatorio, máximo 365 días",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: la guía dice que las políticas de cuentas pueden incluir fechas de expiración u otros factores que desencadenan la baja. Cobertura parcial: trata de cuentas de sistemas, no de delegaciones de autoridad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la fecha de terminación la establece el oficial autorizador e indica cuándo vence la autorización; la organización puede eliminarla si el sistema opera bajo autorización continua. Cobertura parcial: trata de autorizar un sistema y no de delegaciones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V06",
+      "recomendado": "toda delegación lleva un vencimiento que no supera el máximo que fije la organización (365 días en el laboratorio; el tope de las pruebas es 730); una delegación vencida no decide",
+      "riesgo_laxo": "Una delegación sin vencimiento queda como permiso permanente y sobrevive al motivo que la originó.",
+      "riesgo_estricto": "Vencimientos muy cortos obligan a renovar sin revisar de verdad."
+    },
+    {
+      "nombre": "Verificación de la autoridad al decidir",
+      "valor": "al momento de decidir, falla cerrada",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: trata del acceso a sistemas y no dice cuándo comprobar la autoridad de quien decide (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el decisor comprueba la delegación contra el registro en el momento de decidir y no confía en el cotejo del expediente; si el registro no responde, no se decide",
+      "riesgo_laxo": "Se decide con una delegación que se revocó o venció entre el expediente y la reunión, o con el registro caído.",
+      "riesgo_estricto": "Un registro que cae bloquea decisiones; se compensa con un procedimiento extraordinario con ratificación."
+    },
+    {
+      "nombre": "Separación entre proponente y decisor",
+      "valor": "obligatoria",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: identificar y documentar las funciones que se separan y definir las autorizaciones de acceso que lo apoyen; la guía dice que reduce el riesgo de abuso de privilegios sin colusión. Cobertura parcial: trata de autorizaciones de acceso a sistemas; aplicarlo a quien propone y a quien decide es la lectura del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "sección sobre los roles de gestión de riesgos: la organización se asegura de que no haya conflictos de interés cuando una misma persona ocupa varios roles, y el oficial autorizador no puede ser el dueño del sistema que autoriza. Cobertura parcial: trata de los roles sobre un sistema y no de quien propone una decisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "quien propone una decisión no la aprueba; la aprueba otra persona con la autoridad que corresponde",
+      "riesgo_laxo": "El proponente se aprueba a sí mismo lo que pidió.",
+      "riesgo_estricto": "En equipos pequeños no hay un segundo decisor; se compensa con una autoridad suplente de un nivel superior."
+    },
+    {
+      "nombre": "Efecto de la revocación",
+      "valor": "inmediato",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "apéndice F, rescisión de la autorización: el oficial autorizador puede rescindir una decisión de autorización previa ante una violación de las políticas o de las condiciones de la autorización. Cobertura parcial: trata de autorizar un sistema y no dice desde cuándo vale la rescisión (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: crear, habilitar, modificar, deshabilitar y eliminar cuentas conforme a las reglas de la organización, y avisar a los administradores de cuentas cuando ya no hacen falta. Cobertura parcial: trata de cuentas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "una delegación revocada deja de valer en el momento de la revocación; las decisiones anteriores siguen registradas y no se reescriben",
+      "riesgo_laxo": "El delegado sigue decidiendo hasta el vencimiento de una delegación que ya se quiso retirar.",
+      "riesgo_estricto": "Una revocación inmediata invalida decisiones en curso; se compensa con una ratificación posterior."
+    },
+    {
+      "nombre": "Revocación al cambiar de cargo",
+      "valor": "automática en 1 día",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PS-5: revisar y confirmar la necesidad operativa de las autorizaciones de acceso cuando las personas se reasignan o se trasladan, y modificarlas según corresponda en el plazo que defina la organización. Cobertura parcial: trata del acceso físico y lógico, no de la autoridad de decidir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PS-4: al terminar el empleo, deshabilitar el acceso al sistema en el plazo que defina la organización y revocar los autenticadores y credenciales. Cobertura parcial: trata del acceso al sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: avisar a los administradores de cuentas cuando los usuarios se dan de baja o se trasladan, y alinear la gestión de cuentas con los procesos de baja y traslado de personal. Cobertura parcial: trata de cuentas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "las delegaciones de una persona se revocan al informarse su baja o su traslado, en un plazo que fija la organización (1 día en el laboratorio; el tope de las pruebas es 7)",
+      "riesgo_laxo": "Un gerente que cambió de puesto sigue decidiendo meses después con la delegación del cargo anterior.",
+      "riesgo_estricto": "Una revocación automática por un aviso erróneo de personal frena decisiones legítimas; se compensa con una renovación rápida."
+    },
+    {
+      "nombre": "Sub-delegación prohibida",
+      "valor": "prohibida",
+      "componente": "Titular de la autoridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la delegación de tareas es posible salvo que esté prohibida; el único acto que el oficial autorizador no puede delegar en su representante designado es la decisión de autorización. Cobertura parcial: ninguna fuente leída trata la sub-delegación (que un delegado delegue a su vez) (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "quien recibió una delegación no delega a su vez; solo el titular de la autoridad otorga",
+      "riesgo_laxo": "Una cadena de delegaciones donde nadie sabe quién decide ni quién respondió por el alcance original.",
+      "riesgo_estricto": "En una organización grande, exigir que cada alta pase por el titular la ralentiza; se compensa con delegaciones por rol."
+    },
+    {
+      "nombre": "Decisiones reservadas",
+      "valor": "riesgo crítico y cambio de mandato",
+      "componente": "Mandato y delegaciones",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "tarea R-4: la aceptación explícita del riesgo es responsabilidad del oficial autorizador y no se puede delegar en otros funcionarios; el apéndice D agrega que lo único que no se delega en el representante designado es la decisión de autorización. Cobertura parcial: trata de autorizar sistemas de agencias federales de Estados Unidos (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-39",
+          "clausula": "la dirección determina qué decisiones de riesgo se reservan a roles específicos de liderazgo y cuáles se pueden delegar. Cobertura parcial: no lista las clases reservadas (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "las clases de decisión reservadas (aceptar un riesgo crítico y cambiar el mandato en el laboratorio) las toma solo su titular y no admiten delegación",
+      "riesgo_laxo": "Una decisión que la dirección quiso conservar la toma un delegado.",
+      "riesgo_estricto": "Reservar demasiadas clases concentra la carga en pocas personas y retrasa las decisiones."
+    },
+    {
+      "nombre": "Quórum de la decisión",
+      "valor": "3 votantes sin conflicto",
+      "componente": "Comité con mandato",
+      "fundamento": [],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "una decisión colegiada se toma con al menos el quórum que fija el mandato (3 votantes sin conflicto en el laboratorio)",
+      "riesgo_laxo": "Se decide con presentes que no representan al comité.",
+      "riesgo_estricto": "Un quórum alto bloquea decisiones cuando faltan miembros."
+    },
+    {
+      "nombre": "Abstención por conflicto de interés",
+      "valor": "obligatoria",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-39",
+          "clausula": "apéndice D: cuando una persona ocupa varios roles del proceso de riesgo, se cuida que conserve su independencia y esté libre de conflictos de interés. Cobertura parcial: trata de la asignación de roles y no de la abstención en una votación (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/39/final"
+        },
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "la organización se asegura de que no haya conflictos de interés cuando una misma persona ocupa varios roles de gestión de riesgos. Cobertura parcial: no dice que el miembro con un conflicto no vote ni cuente para el quórum (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V14",
+      "recomendado": "el miembro que declara un conflicto de interés no vota y no cuenta para el quórum",
+      "riesgo_laxo": "Un miembro con interés propio decide o completa el quórum.",
+      "riesgo_estricto": "Declarar conflictos de forma exagerada deja al comité sin quórum; se compensa con suplentes."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "diez campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los eventos definidos con el contenido que define AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: el control habla de mecanismos como las firmas digitales y no fija estos campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V15",
+      "recomendado": "cada decisión deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto, aprobador y referencia de la autoridad (la delegación o el título) con que se tomó",
+      "riesgo_laxo": "No se puede demostrar quién decidió, con qué autoridad y cuándo.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos sensibles."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: el control no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "el registro solo admite anexar eventos; corregir una decisión es un evento nuevo que enlaza al anterior",
+      "riesgo_laxo": "Se edita o se borra una decisión después de tomada y desaparece quién la aprobó y con qué autoridad.",
+      "riesgo_estricto": "Un registro rígido dificulta corregir un error de captura; se compensa con un evento de corrección."
+    },
+    {
+      "nombre": "Respuesta mínima al proponente",
+      "valor": "solo código de motivo",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable. Cobertura parcial: no habla de procesos de gobierno ni de lo que revela un rechazo sobre la estructura de la autoridad (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "el proponente recibe el identificador, la decisión y un código de motivo; el detalle (quién tiene la delegación, qué límite) queda solo en el registro",
+      "riesgo_laxo": "El rechazo revela quién tiene la autoridad y qué límite aplica, y el proponente busca a quien sí puede aprobar.",
+      "riesgo_estricto": "Un mensaje muy escueto lleva a pedir ayuda fuera del proceso."
+    },
+    {
+      "nombre": "Decisor y otorgante autenticados",
+      "valor": "obligatorio",
+      "componente": "Comité con mandato",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: trata del acceso a sistemas; la sesión de quien decide, otorga o revoca es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona decisiones de gobierno (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: describe el objetivo y no la sesión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V18",
+      "recomendado": "decidir, otorgar y revocar solo se registran con una sesión autenticada de la persona; el rol sale del registro y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien se hace pasar por el decisor o por el titular y registra una decisión o una delegación que no le corresponde.",
+      "riesgo_estricto": "Sesiones muy cortas o con autenticación pesada llevan a decidir por correo, fuera del registro."
+    },
+    {
+      "nombre": "Otorgante con autoridad propia",
+      "valor": "titular de la clase",
+      "componente": "Titular de la autoridad",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-37 Rev. 2",
+          "clausula": "sección sobre la delegación de tareas: el rol con la responsabilidad primaria puede delegar la tarea y sigue siendo responsable de que se cumpla; el representante del oficial autorizador es designado por este. Cobertura parcial: no trata de quién puede revocar ni del auto-otorgamiento (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/37/r2/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-29: nombrar a un oficial responsable de la gestión de riesgos y establecer una función ejecutiva de riesgo. Cobertura parcial: no dice quién otorga una delegación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: exigir aprobaciones, por quien defina la organización, para las solicitudes de crear cuentas. Cobertura parcial: trata de cuentas de sistemas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V19",
+      "recomendado": "solo el titular de la clase de decisión otorga una delegación sobre ella y solo él o su superior la revoca; nadie se otorga una delegación a sí mismo",
+      "riesgo_laxo": "Alguien que no tiene la autoridad la delega, se la otorga o revoca la de otro.",
+      "riesgo_estricto": "Concentrar altas y bajas en los titulares ralentiza los cambios de personal; se compensa con delegaciones por rol."
     }
   ]
 }

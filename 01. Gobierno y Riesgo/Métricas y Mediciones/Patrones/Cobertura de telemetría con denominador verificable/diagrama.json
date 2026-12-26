@@ -1,14 +1,26 @@
 {
   "historia": {
     "problema": "El tablero dice que el noventa y ocho por ciento de los servidores tiene el agente instalado. Pero el denominador son solo los servidores que reportaron; los que nunca se registraron no aparecen. La cobertura real era sesenta por ciento.",
-    "idea": "El inventario y los colectores envían activos y señales de vida. El agregador deduplica por identificador de activo y contrasta la población con la ventana aprobada. El tablero muestra numerador, denominador, fecha de corte y faltantes; lo desconocido no se reemplaza por cero."
+    "idea": "Un inventario independiente de la telemetría, que publica su responsable, fija el denominador. Los colectores envían activos y señales de vida desde fuentes autenticadas; el agregador deduplica, concilia lo que reporta con lo inventariado y marca como obsoleto lo que venció. Un activo solo sale del denominador con una exclusión justificada, con dueño, vencimiento y un aprobador distinto, dentro de un tope, y el cambio de definición de la métrica crea una versión nueva y publica el efecto. El tablero muestra numerador, denominador, las cifras con y sin exclusiones, fecha de corte y faltantes; lo desconocido no se reemplaza por cero."
   },
   "etapas": [
     {
       "nombre": "1 · Inventariar",
-      "pregunta": "¿Cuántos activos existen?",
+      "pregunta": "¿Cuántos activos existen y quién lo dice?",
       "si_falla": "denominador falso.",
       "controles": [
+        {
+          "nombre": "Denominador desde el inventario independiente",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Publicación del inventario solo por su responsable",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Frescura del inventario",
+          "enlace": "Validacion.md#v07"
+        },
         {
           "nombre": "Deduplicación por identificador de activo",
           "enlace": "Validacion.md#v03"
@@ -17,31 +29,94 @@
     },
     {
       "nombre": "2 · Recolectar",
-      "pregunta": "¿Quién reporta?",
-      "si_falla": "fuentes que desaparecen.",
+      "pregunta": "¿Quién reporta y con qué identidad?",
+      "si_falla": "fuentes que desaparecen o que se inventan.",
       "controles": [
         {
           "nombre": "Umbral de obsolescencia contextual",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Fuente de telemetría autenticada",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Heartbeat con fecha futura",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
     {
       "nombre": "3 · Calcular",
-      "pregunta": "¿Con qué ventana?",
-      "si_falla": "datos mezclados.",
+      "pregunta": "¿Con qué ventana y qué definición?",
+      "si_falla": "datos mezclados o un denominador movido.",
       "controles": [
         {
           "nombre": "Ventana de medición aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Conciliación entre inventario y telemetría",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Cambio de denominador versionado y visible",
+          "enlace": "Validacion.md#v14"
         }
       ]
     },
     {
-      "nombre": "4 · Publicar",
+      "nombre": "4 · Excluir y aprobar",
+      "pregunta": "¿Quién saca activos del denominador y por cuánto tiempo?",
+      "si_falla": "un denominador que se encoge solo.",
+      "controles": [
+        {
+          "nombre": "Exclusión con justificación, dueño y vencimiento",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Vigencia máxima de una exclusión",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Aprobador de exclusión distinto del solicitante",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Tope de exclusiones",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Aprobador de la métrica distinto y autenticado",
+          "enlace": "Validacion.md#v15"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Publicar",
       "pregunta": "¿Qué falta?",
       "si_falla": "ocultar lo desconocido.",
       "controles": [
+        {
+          "nombre": "Cobertura bruta y neta publicadas",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Lo desconocido se muestra",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v20"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v21"
+        },
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
@@ -63,16 +138,84 @@
         },
         {
           "nombre": "Se informa cobertura sin denominador",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v05"
         },
         {
           "nombre": "Se oculta lo desconocido",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Datos de dos cortes se mezclan",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Un activo reporta sin estar en el inventario",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Un inventario viejo se usa como vigente",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Alguien publica el inventario en nombre del responsable",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Un activo se excluye sin motivo ni dueño",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Una exclusión que nunca vence",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El solicitante aprueba su propia exclusión",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Las exclusiones acumuladas encogen el denominador",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Solo se publica la cifra neta",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "El denominador se mueve para mejorar el porcentaje",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El dueño de la métrica la aprueba él mismo",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Heartbeats de una fuente no registrada",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Heartbeat con fecha futura",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "La respuesta revela umbrales o faltantes",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "No se sabe quién aprobó una exclusión",
+          "enlace": "Validacion.md#v20"
+        },
+        {
+          "nombre": "Se edita una decisión ya tomada",
+          "enlace": "Validacion.md#v21"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-55 v1 y v2 y CSF 2.0 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · CA-7",
@@ -91,7 +234,79 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8(1)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8(2)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8(3)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8(4)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-8(7)",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · PM-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CM-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-55 v1 · alcance, tiempo de referencia y calidad de datos",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · ID.AM-01, ID.AM-05 y GV.OV-03",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

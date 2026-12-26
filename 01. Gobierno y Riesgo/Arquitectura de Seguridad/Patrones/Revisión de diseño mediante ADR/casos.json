@@ -6,65 +6,273 @@
     {
       "id": "V01",
       "titulo": "Edición de decisión aprobada",
-      "preparacion": "Intentar reescribir un ADR aprobado de laboratorio",
-      "criterio": "Se exige un ADR nuevo que lo reemplace",
+      "preparacion": "Intentar editar un ADR aprobado de laboratorio, editar uno propuesto e intentar volver a propuesto un ADR aprobado",
+      "criterio": "El ADR aprobado se rechaza (409) con el motivo adr_inmutable; el propuesto se edita (200); volver a propuesto se rechaza (409) con el motivo transicion_invalida",
       "evidencia": "Historial del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Estados del ADR"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar modificar un ADR aprobado de laboratorio.",
-        "Esperado: se exige uno nuevo que lo reemplace."
+        "Esperado: se exige uno nuevo que lo reemplace.",
+        "Parte simulada: el estado del ADR en el simulador; queda manual: la protección real de la rama y del historial del repositorio."
       ]
     },
     {
       "id": "V02",
       "titulo": "Flujo externo sin revisión",
-      "preparacion": "Agregar un flujo externo de laboratorio sin revisión",
-      "criterio": "Se bloquea el merge",
+      "preparacion": "Proponer cambios de laboratorio con un flujo externo nuevo, con datos sensibles, con un cambio de identidad y con una dependencia crítica, todos sin ADR, y un cambio sin disparador",
+      "criterio": "Cada cambio con disparador se bloquea (403) con el motivo revision_requerida; el cambio sin disparador pasa (200)",
       "evidencia": "Registro del pull request",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Disparador de revisión"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Proponer un cambio de laboratorio con un flujo externo nuevo sin revisión.",
-        "Esperado: se bloquea hasta la revisión."
+        "Esperado: se bloquea hasta la revisión.",
+        "Parte simulada: los disparadores como datos del simulador; queda manual: cómo la verificación real detecta un cambio de límite de confianza en los diagramas o el código."
       ]
     },
     {
       "id": "V03",
       "titulo": "Autoaprobación",
-      "preparacion": "Aprobar un ADR de laboratorio por su propio autor",
-      "criterio": "Se rechaza",
+      "preparacion": "Aprobar un ADR de laboratorio por su propio autor y por un rol fuera del mandato, aprobarlo con un aprobador del mandato, y conceder una excepción al propio solicitante",
+      "criterio": "Autor y rol fuera del mandato se rechazan (403) con los motivos autoaprobacion y rol_sin_autoridad; el aprobador del mandato aprueba (200); la excepción al solicitante se rechaza (403) con el motivo autoaprobacion",
       "evidencia": "Registro del repositorio",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Aprobación obligatoria"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Intentar que el autor apruebe su propio ADR de laboratorio.",
-        "Esperado: se rechaza."
+        "Esperado: se rechaza.",
+        "Parte simulada: la tabla de roles y el mandato del simulador; queda manual: el mandato real y quién ocupa cada rol."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
+      "preparacion": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos operaciones rechazadas y revisar los eventos",
       "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: el registro del simulador; queda manual: el registro real y sus copias."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "ADR sin contenido mínimo",
+      "preparacion": "Aprobar un ADR de laboratorio con una sola alternativa, otro sin consecuencias y otro completo",
+      "criterio": "El ADR con una alternativa se rechaza (422) con el motivo adr_incompleto; el ADR sin consecuencias se rechaza (422) con el motivo adr_incompleto; el completo se aprueba (200)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Contenido mínimo del ADR"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aprobar un ADR de laboratorio sin alternativas o sin consecuencias.",
+        "Esperado: se rechaza.",
+        "Parte simulada: las secciones como lista del simulador; queda manual: que el contenido de cada sección sea sustancial y no texto de relleno."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "Revisor que participó en el diseño",
+      "preparacion": "Aprobar un ADR de laboratorio con un revisor que es el autor, con un revisor que participó en el diseño y con un revisor independiente",
+      "criterio": "El autor y el participante se rechazan (403) con el motivo revisor_no_independiente; el revisor independiente permite aprobar (200)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Revisor independiente del autor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Registrar como revisor a quien participó en el diseño de laboratorio.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la lista de participantes del simulador; queda manual: la independencia real entre revisor y diseño."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "ADR sin amenazas",
+      "preparacion": "Aprobar un ADR de laboratorio sin vínculo al modelo de amenazas, otro con una amenaza sin tratamiento y otro con todas tratadas",
+      "criterio": "Sin vínculo se rechaza (422) con el motivo sin_modelo_amenazas; con una amenaza sin tratamiento se rechaza (422) con el motivo amenaza_sin_tratamiento; con todas tratadas se aprueba (200)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Amenazas consideradas"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar aprobar un ADR de laboratorio sin amenazas consideradas.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el vínculo y las amenazas como datos del simulador; queda manual: que el modelo de amenazas vinculado sea correcto y completo (dominio 07)."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "ADR sin revisión o vencido",
+      "preparacion": "Aprobar un ADR de laboratorio sin fecha de revisión y con una fecha a 1000 días, y evaluar un cambio que cita un ADR con la revisión vencida y otro con la revisión vigente",
+      "criterio": "Sin fecha se rechaza (422) con el motivo sin_fecha_revision; a 1000 días se rechaza (422) con el motivo revision_invalida; el cambio con ADR vencido se bloquea (403) con el motivo adr_vencido; con el vigente pasa (200)",
+      "evidencia": "Registro del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Fecha de revisión del ADR"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Aprobar un ADR de laboratorio sin fecha de revisión y citar uno vencido.",
+        "Esperado: se rechaza y se bloquea.",
+        "Parte simulada: el reloj del simulador como número de días; queda manual: la agenda real de revisiones y quién la atiende."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Reemplazo sin enlace",
+      "preparacion": "Reemplazar un ADR aprobado de laboratorio con un ADR que sigue propuesto y con un ADR aprobado, y leer los dos ADR",
+      "criterio": "El reemplazo con un ADR propuesto se rechaza (403) con el motivo reemplazante_no_aprobado; con el aprobado se acepta (200), el reemplazado queda con estado reemplazado, enlazado al nuevo, y el nuevo enlaza al reemplazado; el original sigue legible",
+      "evidencia": "Historial del repositorio",
+      "modo": "parcial",
+      "parametros": [
+        "Reemplazo enlazado"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Reemplazar un ADR aprobado de laboratorio con otro que no está aprobado.",
+        "Esperado: se rechaza.",
+        "Parte simulada: los enlaces entre ADR en memoria; queda manual: la integridad real de los enlaces en el repositorio."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Cambio sin ADR vigente",
+      "preparacion": "Evaluar un cambio con disparador que cita un ADR propuesto, uno inexistente, uno reemplazado y uno aprobado, y evaluar con la verificación sin servicio",
+      "criterio": "Con uno propuesto se bloquea (403) con el motivo adr_no_aprobado; inexistente (403) adr_inexistente; reemplazado (403) adr_reemplazado; el aprobado pasa (200); con la verificación sin servicio se bloquea (503) con el motivo verificacion_no_disponible",
+      "evidencia": "Registro del pull request",
+      "modo": "parcial",
+      "parametros": [
+        "Trazabilidad del ADR al cambio"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Citar en un cambio de laboratorio un ADR que no está aprobado.",
+        "Esperado: se bloquea.",
+        "Parte simulada: la consulta del estado del ADR como llamada del simulador; queda manual: que el cambio implementado coincida con lo que el ADR decidió."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Excepción sin vencimiento o vencida",
+      "preparacion": "Conceder excepciones de laboratorio sin vencimiento, a 365 días y a 30 días, y evaluar un cambio con la excepción de 30 días antes y después de su vencimiento",
+      "criterio": "Sin vencimiento y a 365 días se rechazan (422) con el motivo vencimiento_invalido; a 30 días se concede (200); el cambio pasa con la excepción vigente (200) y se bloquea (403) con el motivo excepcion_vencida cuando venció",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Excepción de revisión con vencimiento"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Conceder una excepción de laboratorio sin vencimiento y usar una vencida.",
+        "Esperado: se rechaza y no exime.",
+        "Parte simulada: el reloj del simulador como número de días; queda manual: el calendario real y la renovación de excepciones."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "Cambio urgente sin ADR posterior",
+      "preparacion": "Integrar un cambio urgente de laboratorio, consultar los plazos pasados 16 días sin ADR y con el ADR aprobado enlazado",
+      "criterio": "El cambio urgente se integra (200) con un plazo de 15 días; pasados 16 días sin ADR figura como vencido con la acción escalar; con el ADR aprobado enlazado no figura",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Plazo del ADR retroactivo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Integrar un cambio urgente de laboratorio y no registrar el ADR en el plazo.",
+        "Esperado: se eleva.",
+        "Parte simulada: el plazo como número de días del simulador; queda manual: qué hace la organización real al vencer el plazo (revertir o escalar) y quién lo hace."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Sin sesión",
+      "preparacion": "Proponer, aprobar, conceder una excepción y reemplazar sin sesión, con sesión válida, y aprobar con un rol que la petición declara y el registro no reconoce",
+      "criterio": "Sin sesión las cuatro operaciones se rechazan (401) con el motivo sin_sesion; con sesión válida se aceptan (200); el rol declarado en la petición no sirve y se rechaza (403) con el motivo rol_sin_autoridad",
+      "evidencia": "Registro de decisiones",
+      "modo": "parcial",
+      "parametros": [
+        "Autenticación de autor, revisor y aprobador"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar proponer, aprobar, exceptuar y reemplazar en el laboratorio sin una sesión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la bandera de sesión y la tabla de roles del simulador; queda manual: la autenticación real de las personas."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Respuesta mínima",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento",
+      "criterio": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "evidencia": "Respuesta del sistema y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al autor"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo en el laboratorio y leer la respuesta que recibe el autor.",
+        "Esperado: no trae las notas de la revisión.",
+        "Parte simulada: la respuesta del simulador; queda manual: el canal real de respuesta."
+      ]
+    },
+    {
+      "id": "V15",
+      "titulo": "Evento de decisión",
+      "preparacion": "Rechazar una aprobación y aprobar un ADR de laboratorio, y leer los dos eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto, aprobador y revisor",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de decisión"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer los eventos de una aprobación rechazada y de una aceptada.",
+        "Esperado: los dos llevan los campos.",
+        "Parte simulada: los eventos del simulador; queda manual: el registro real, su retención y su integridad."
+      ]
+    },
+    {
+      "id": "V16",
+      "titulo": "Registro editado",
+      "preparacion": "Aprobar un ADR, intentar cambiar la decisión de su evento a deny y leer los eventos",
+      "criterio": "La edición se rechaza (409) con el motivo registro_inmutable, el evento original sigue con la decisión allow y el intento queda registrado",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Registro de decisiones sin edición"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Intentar editar el evento de una aprobación de laboratorio.",
+        "Esperado: se rechaza y el original no cambia.",
+        "Parte simulada: el registro del simulador en memoria; queda manual: los permisos y la inmutabilidad reales del almacén."
       ]
     }
   ]

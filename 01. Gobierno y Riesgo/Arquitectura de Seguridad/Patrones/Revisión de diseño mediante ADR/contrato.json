@@ -5,23 +5,24 @@
   "capability": "Arquitectura de Seguridad",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-218, CSF 2.0 y Nygard con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
       "id": "F01",
-      "from": "Equipo de arquitectura",
+      "from": "Repositorio Git",
       "to": "Revisión de seguridad",
-      "interface": "Pull request de documentos Markdown y DFD",
+      "interface": "Pull request de documentos y diagrama",
       "example": {
         "system_id": "svc-a",
         "diagram_ref": "dfd-v1",
         "boundary": "external-api",
-        "alternative": "mtls"
+        "alternative": "mtls",
+        "threat_model_ref": "TM-001"
       },
       "validate_at": "Revisión de seguridad",
-      "validation": "Revisor verifica límites, datos, dependencias, controles y alternativas"
+      "validation": "El revisor, que no participó en el diseño, verifica límites, datos, dependencias, controles, alternativas y amenazas."
     },
     {
       "id": "F02",
@@ -30,38 +31,175 @@
       "interface": "Merge de ADR versionado",
       "example": {
         "adr_id": "ADR-001",
-        "status": "proposed",
-        "decision": "review",
-        "residual_risk": "R-001"
+        "status": "approved",
+        "decision": "approve",
+        "residual_risk": "R-001",
+        "review_date": "2030-01-01",
+        "approver_ref": "synthetic-approver",
+        "reviewer_ref": "synthetic-reviewer"
       },
       "validate_at": "Registro ADR",
-      "validation": "Repositorio exige aprobación por rol; preservar decisiones supersedidas"
+      "validation": "El repositorio exige aprobación por rol de un aprobador distinto del autor, y preserva las decisiones reemplazadas."
     },
     {
       "id": "F03",
       "from": "Revisión de seguridad",
       "to": "Equipo de arquitectura",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
         "decision": "allow-or-deny",
         "reason_code": "policy-result"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Equipo de arquitectura",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Revisión de seguridad",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
-        "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
-        "actor_ref": "synthetic-role",
+        "correlation_id": "R-01",
+        "subject_ref": "synthetic-author",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "reason_code": "policy-result",
+        "policy_version": "example-v1",
+        "operation": "aprobar",
+        "object_ref": "ADR-001",
+        "approver_ref": "synthetic-approver",
+        "reviewer_ref": "synthetic-reviewer"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F05",
+      "from": "Equipo de arquitectura",
+      "to": "Repositorio Git",
+      "interface": "Pull request",
+      "example": {
+        "adr_id": "ADR-001",
+        "diagram_ref": "dfd-v1",
+        "boundary": "external-api",
+        "author_ref": "synthetic-author"
+      },
+      "validate_at": "Repositorio Git",
+      "validation": "La rama protegida exige verificación y revisión antes de integrar, y la persona se autentica en el commit y en el pull request"
+    },
+    {
+      "id": "F06",
+      "from": "Repositorio Git",
+      "to": "Verificación de CI",
+      "interface": "Webhook de CI",
+      "example": {
+        "commit": "synthetic-commit",
+        "rutas modificadas": [
+          "dfd/dfd-v1.json"
+        ]
+      },
+      "validate_at": "Verificación de CI",
+      "validation": "El CI detecta cambios de límite, datos, identidad o dependencia crítica sin ADR y bloquea; si no responde, no se integra"
+    },
+    {
+      "id": "F07",
+      "from": "Revisión de seguridad",
+      "to": "Modelo de amenazas",
+      "interface": "Revisión de modelo",
+      "example": {
+        "DFD": "dfd-v1",
+        "amenazas": [
+          "T-01"
+        ],
+        "alternativas": [
+          "ALT-01",
+          "ALT-02"
+        ]
+      },
+      "validate_at": "Modelo de amenazas",
+      "validation": "El revisor confirma datos, dependencias y controles"
+    },
+    {
+      "id": "F08",
+      "from": "Equipo de arquitectura",
+      "to": "Aprobador con mandato",
+      "interface": "Solicitud de excepción",
+      "example": {
+        "exception_id": "EXC-01",
+        "change_ref": "PR-01",
+        "reason": "synthetic-reason",
+        "expires_at": "2030-03-01",
+        "requester_ref": "synthetic-author"
+      },
+      "validate_at": "Aprobador con mandato",
+      "validation": "La solicitud lleva motivo y vencimiento dentro del máximo; el solicitante se autentica."
+    },
+    {
+      "id": "F09",
+      "from": "Aprobador con mandato",
+      "to": "Registro ADR",
+      "interface": "Registro de la excepción",
+      "example": {
+        "exception_id": "EXC-01",
+        "approver_ref": "synthetic-approver",
+        "expires_at": "2030-03-01",
+        "status": "granted"
+      },
+      "validate_at": "Registro ADR",
+      "validation": "Solo concede un aprobador con autoridad en el mandato y distinto del solicitante; la excepción vence y deja de eximir."
+    },
+    {
+      "id": "F10",
+      "from": "Aprobador con mandato",
+      "to": "Registro ADR",
+      "interface": "Merge de ADR reemplazante",
+      "example": {
+        "adr_id": "ADR-002",
+        "supersedes": "ADR-001",
+        "superseded_by": null,
+        "status": "approved",
+        "approver_ref": "synthetic-approver"
+      },
+      "validate_at": "Registro ADR",
+      "validation": "El ADR reemplazante está aprobado y se enlaza con el reemplazado en ambos sentidos; el reemplazado se conserva."
+    },
+    {
+      "id": "F11",
+      "from": "Registro ADR",
+      "to": "Agenda de revisión",
+      "interface": "Evento programado",
+      "example": {
+        "adr_id": "ADR-001",
+        "review_date": "2030-01-01"
+      },
+      "validate_at": "Agenda de revisión",
+      "validation": "Un ADR aprobado sin fecha de revisión se rechaza"
+    },
+    {
+      "id": "F12",
+      "from": "Verificación de CI",
+      "to": "Registro ADR",
+      "interface": "Consulta del estado del ADR",
+      "example": {
+        "adr_id": "ADR-001",
+        "change_ref": "PR-01"
+      },
+      "validate_at": "Registro ADR",
+      "validation": "La verificación consulta el registro: el ADR citado existe, está aprobado, vigente y no reemplazado; si el registro no responde, no se integra."
+    },
+    {
+      "id": "F13",
+      "from": "Aprobador con mandato",
+      "to": "Agenda de revisión",
+      "interface": "Evento programado de cambio urgente",
+      "example": {
+        "change_ref": "PR-02",
+        "due_date": "2030-01-16",
+        "status": "pending-adr"
+      },
+      "validate_at": "Agenda de revisión",
+      "validation": "Un cambio urgente se integra con un plazo para su ADR; vencido el plazo sin ADR aprobado se escala o se revierte."
     }
   ],
   "configuration": {
@@ -70,26 +208,121 @@
     "parameters": {
       "adr_state": "proposed-approved-superseded",
       "review_trigger": "trust-boundary-change",
-      "approval": "required"
+      "approval": "required",
+      "review_triggers": "trust-boundary-change, sensitive-data, identity-change, critical-dependency",
+      "immutable_when_approved": true,
+      "required_sections": "context, decision, alternatives, consequences, residual_risk, threats",
+      "min_alternatives": 2,
+      "reviewer_independence": "required",
+      "threat_model_link": "required",
+      "review_date": "required",
+      "review_max_days": 365,
+      "supersede_link": "bidirectional",
+      "traceability": "required",
+      "on_check_failure": "deny",
+      "waiver_requires_expiry": true,
+      "waiver_max_days": 90,
+      "waiver_approver_distinct": true,
+      "retroactive_max_days": 15,
+      "decider_auth": "required",
+      "role_source": "registry"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar editar un ADR aprobado de laboratorio, editar uno propuesto e intentar volver a propuesto un ADR aprobado",
+      "expected": "El ADR aprobado se rechaza (409) con el motivo adr_inmutable; el propuesto se edita (200); volver a propuesto se rechaza (409) con el motivo transicion_invalida",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Se agrega flujo externo sin revisión",
-      "expected": "No declarar diseño aprobado; exigir actualización del DFD",
+      "stimulus": "Proponer cambios de laboratorio con un flujo externo nuevo, con datos sensibles, con un cambio de identidad y con una dependencia crítica, todos sin ADR, y un cambio sin disparador",
+      "expected": "Cada cambio con disparador se bloquea (403) con el motivo revision_requerida; el cambio sin disparador pasa (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Aprobar un ADR de laboratorio por su propio autor y por un rol fuera del mandato, aprobarlo con un aprobador del mandato, y conceder una excepción al propio solicitante",
+      "expected": "Autor y rol fuera del mandato se rechazan (403) con los motivos autoaprobacion y rol_sin_autoridad; el aprobador del mandato aprueba (200); la excepción al solicitante se rechaza (403) con el motivo autoaprobacion",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en dos operaciones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Aprobar un ADR de laboratorio con una sola alternativa, otro sin consecuencias y otro completo",
+      "expected": "El ADR con una alternativa se rechaza (422) con el motivo adr_incompleto; el ADR sin consecuencias se rechaza (422) con el motivo adr_incompleto; el completo se aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Aprobar un ADR de laboratorio con un revisor que es el autor, con un revisor que participó en el diseño y con un revisor independiente",
+      "expected": "El autor y el participante se rechazan (403) con el motivo revisor_no_independiente; el revisor independiente permite aprobar (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Aprobar un ADR de laboratorio sin vínculo al modelo de amenazas, otro con una amenaza sin tratamiento y otro con todas tratadas",
+      "expected": "Sin vínculo se rechaza (422) con el motivo sin_modelo_amenazas; con una amenaza sin tratamiento se rechaza (422) con el motivo amenaza_sin_tratamiento; con todas tratadas se aprueba (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Aprobar un ADR de laboratorio sin fecha de revisión y con una fecha a 1000 días, y evaluar un cambio que cita un ADR con la revisión vencida y otro con la revisión vigente",
+      "expected": "Sin fecha se rechaza (422) con el motivo sin_fecha_revision; a 1000 días se rechaza (422) con el motivo revision_invalida; el cambio con ADR vencido se bloquea (403) con el motivo adr_vencido; con el vigente pasa (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Reemplazar un ADR aprobado de laboratorio con un ADR que sigue propuesto y con un ADR aprobado, y leer los dos ADR",
+      "expected": "El reemplazo con un ADR propuesto se rechaza (403) con el motivo reemplazante_no_aprobado; con el aprobado se acepta (200), el reemplazado queda con estado reemplazado, enlazado al nuevo, y el nuevo enlaza al reemplazado; el original sigue legible",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Evaluar un cambio con disparador que cita un ADR propuesto, uno inexistente, uno reemplazado y uno aprobado, y evaluar con la verificación sin servicio",
+      "expected": "Con uno propuesto se bloquea (403) con el motivo adr_no_aprobado; inexistente (403) adr_inexistente; reemplazado (403) adr_reemplazado; el aprobado pasa (200); con la verificación sin servicio se bloquea (503) con el motivo verificacion_no_disponible",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Conceder excepciones de laboratorio sin vencimiento, a 365 días y a 30 días, y evaluar un cambio con la excepción de 30 días antes y después de su vencimiento",
+      "expected": "Sin vencimiento y a 365 días se rechazan (422) con el motivo vencimiento_invalido; a 30 días se concede (200); el cambio pasa con la excepción vigente (200) y se bloquea (403) con el motivo excepcion_vencida cuando venció",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Integrar un cambio urgente de laboratorio, consultar los plazos pasados 16 días sin ADR y con el ADR aprobado enlazado",
+      "expected": "El cambio urgente se integra (200) con un plazo de 15 días; pasados 16 días sin ADR figura como vencido con la acción escalar; con el ADR aprobado enlazado no figura",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Proponer, aprobar, conceder una excepción y reemplazar sin sesión, con sesión válida, y aprobar con un rol que la petición declara y el registro no reconoce",
+      "expected": "Sin sesión las cuatro operaciones se rechazan (401) con el motivo sin_sesion; con sesión válida se aceptan (200); el rol declarado en la petición no sirve y se rechaza (403) con el motivo rol_sin_autoridad",
+      "status": "not_run"
+    },
+    {
+      "id": "V14",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V15",
+      "stimulus": "Rechazar una aprobación y aprobar un ADR de laboratorio, y leer los dos eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto, aprobador y revisor",
+      "status": "not_run"
+    },
+    {
+      "id": "V16",
+      "stimulus": "Aprobar un ADR, intentar cambiar la decisión de su evento a deny y leer los eventos",
+      "expected": "La edición se rechaza (409) con el motivo registro_inmutable, el evento original sigue con la decisión allow y el intento queda registrado",
       "status": "not_run"
     }
   ]

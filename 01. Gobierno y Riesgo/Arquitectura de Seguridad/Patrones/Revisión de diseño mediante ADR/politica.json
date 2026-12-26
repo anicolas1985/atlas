@@ -19,7 +19,7 @@
       "ruta": "adr.approval",
       "operador": "eq",
       "valor": "required",
-      "fuente": "PL-8"
+      "fuente": "CM-3"
     },
     {
       "descripcion": "El registro excluye credenciales y tokens",
@@ -28,13 +28,180 @@
       "valor": [
         "credentials",
         "tokens"
-      ]
+      ],
+      "fuente": "AU-3"
     },
     {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Disparadores de revisión completos",
+      "ruta": "adr.review_triggers",
+      "operador": "contiene_todos",
+      "valor": [
+        "trust-boundary-change",
+        "sensitive-data",
+        "identity-change",
+        "critical-dependency"
+      ],
+      "fuente": "CM-4"
+    },
+    {
+      "descripcion": "Un ADR aprobado es inmutable",
+      "ruta": "adr.immutable_when_approved",
+      "operador": "es_verdadero",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Secciones obligatorias del ADR",
+      "ruta": "adr.required_sections",
+      "operador": "contiene_todos",
+      "valor": [
+        "context",
+        "decision",
+        "alternatives",
+        "consequences",
+        "residual_risk",
+        "threats"
+      ],
+      "fuente": "PL-8"
+    },
+    {
+      "descripcion": "Alternativas mínimas",
+      "ruta": "adr.min_alternatives",
+      "operador": "entre",
+      "valor": [
+        2,
+        10
+      ]
+    },
+    {
+      "descripcion": "Revisor independiente del autor",
+      "ruta": "adr.reviewer_independence",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "SA-8"
+    },
+    {
+      "descripcion": "Modelo de amenazas vinculado",
+      "ruta": "adr.threat_model_link",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "RA-3"
+    },
+    {
+      "descripcion": "Fecha de revisión obligatoria",
+      "ruta": "adr.review_date",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "PL-8"
+    },
+    {
+      "descripcion": "Plazo máximo de la fecha de revisión",
+      "ruta": "adr.review_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        730
+      ]
+    },
+    {
+      "descripcion": "Reemplazo enlazado en ambos sentidos",
+      "ruta": "adr.supersede_link",
+      "operador": "eq",
+      "valor": "bidirectional",
+      "fuente": "CM-3"
+    },
+    {
+      "descripcion": "Trazabilidad del ADR al cambio",
+      "ruta": "adr.traceability",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "CM-3(1)"
+    },
+    {
+      "descripcion": "Falla cerrada de la verificación",
+      "ruta": "adr.on_check_failure",
+      "operador": "eq",
+      "valor": "deny",
+      "fuente": "CM-3(1)"
+    },
+    {
+      "descripcion": "Excepción con vencimiento obligatorio",
+      "ruta": "waiver.requires_expiry",
+      "operador": "es_verdadero"
+    },
+    {
+      "descripcion": "Plazo máximo de la excepción",
+      "ruta": "waiver.max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        180
+      ]
+    },
+    {
+      "descripcion": "Aprobador de la excepción distinto del solicitante",
+      "ruta": "waiver.approver_distinct",
+      "operador": "es_verdadero",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Plazo del ADR retroactivo",
+      "ruta": "adr.retroactive_max_days",
+      "operador": "entre",
+      "valor": [
+        1,
+        30
+      ]
+    },
+    {
+      "descripcion": "Autenticación de autor, revisor y aprobador",
+      "ruta": "adr.decider_auth",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "IA-2"
+    },
+    {
+      "descripcion": "El rol sale del registro",
+      "ruta": "adr.role_source",
+      "operador": "eq",
+      "valor": "registry",
+      "fuente": "AC-3"
+    },
+    {
+      "descripcion": "Respuesta mínima al autor",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El registro lleva los diez campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "operation",
+        "object_ref",
+        "approver_ref",
+        "reviewer_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Registro de decisiones sin edición",
+      "ruta": "audit.append_only",
+      "operador": "es_verdadero",
+      "fuente": "AU-9"
     }
   ]
 }

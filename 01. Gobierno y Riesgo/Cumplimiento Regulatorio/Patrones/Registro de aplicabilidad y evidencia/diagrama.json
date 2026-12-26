@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un auditor pregunta por qué una norma de protección de datos «no aplica» al servicio de reportes. Nadie recuerda quién lo decidió ni por qué; la evidencia está en tres hojas de cálculo y dos correos. La organización no puede probar que la decisión fue deliberada.",
-    "idea": "Cada requisito entra a un registro con una decisión de aplicabilidad firmada por un responsable competente, la justificación, el alcance, los controles que lo sostienen y la evidencia con fecha y dueño. El registro se revisa en fechas fijas y cuando cambia la norma o el negocio."
+    "idea": "Cada requisito entra a un registro con su fuente y su versión, y una decisión de aplicabilidad firmada por un responsable competente, con la justificación, el alcance y la fecha de determinación. Un «no aplica» lo aprueba otro rol y vence. Cada obligación se vincula con los controles que la sostienen y con evidencia por referencia, con fecha, fuente y hash, que asevera una persona y acepta otra. El registro se revisa en fechas fijas y cuando cambia la norma; al auditor se le exporta solo lo de su alcance y el registro nunca dice «cumple»: dice qué evidencia hay y de cuándo."
   },
   "etapas": [
     {
@@ -12,6 +12,10 @@
         {
           "nombre": "Versión de la fuente registrada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Revisión ante cambio regulatorio",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -27,6 +31,14 @@
         {
           "nombre": "Justificación obligatoria",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Alcance y fecha de determinación",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "No aplicabilidad aprobada con vencimiento",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -38,6 +50,10 @@
         {
           "nombre": "Controles y dueño obligatorios",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Mapeo obligación-control-evidencia",
+          "enlace": "Validacion.md#v12"
         }
       ]
     },
@@ -53,6 +69,18 @@
         {
           "nombre": "Evidencia por referencia",
           "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Evidencia con fecha, fuente y hash",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Separación entre quien asevera y quien aprueba",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Retención de la evidencia",
+          "enlace": "Validacion.md#v19"
         }
       ]
     },
@@ -64,6 +92,37 @@
         {
           "nombre": "Revisión periódica",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Escalamiento de revisiones vencidas",
+          "enlace": "Validacion.md#v07"
+        }
+      ]
+    },
+    {
+      "nombre": "6 · Responder a la auditoría",
+      "pregunta": "¿Qué se informa, a quién y sin afirmar de más?",
+      "si_falla": "se afirma cumplimiento sin sostenerlo o se filtra evidencia.",
+      "controles": [
+        {
+          "nombre": "Estados que no afirman cumplimiento",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Exportación acotada al auditor",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Hallazgo con plan de acción",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Autenticación de quien decide, atesta y aprueba",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
         }
       ]
     }
@@ -87,18 +146,142 @@
         {
           "nombre": "Decisiones que envejecen",
           "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Versión de la norma desactualizada",
+          "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Determinación sin alcance ni fecha",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "«No aplica» permanente",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Quien asevera también aprueba",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Evidencia alterada o sin origen",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Mapeo incompleto",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Cambio de la norma sin revisión",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Se afirma cumplimiento sin sostenerlo",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "El auditor recibe de más",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Hallazgo sin dueño ni fecha",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Alguien se hace pasar por quien decide",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Se edita una aprobación",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Evidencia borrada antes de tiempo",
+          "enlace": "Validacion.md#v19"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (por tema, sin contrastar)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; CSF 2.0 e IR 8286 con su texto; ISO/IEC 27001 no leída)",
       "items": [
         {
-          "nombre": "ISO/IEC 27001 · requisitos aplicables",
+          "nombre": "NIST SP 800-53 Rev.5 · PM-1",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 · PM y CA",
+          "nombre": "NIST SP 800-53 Rev.5 · PM-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PL-1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PL-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-1",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-7",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.OC-03, GV.RR-02 y GV.PO-02",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST IR 8286 · cambios de la regulación",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

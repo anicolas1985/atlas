@@ -1,28 +1,52 @@
 {
   "historia": {
     "problema": "Un servicio crítico tiene una vulnerabilidad sin corregir. Nadie la acepta formalmente: simplemente queda en la lista. Dos años después, una auditoría pregunta quién aceptó ese riesgo y hasta cuándo; nadie lo sabe, y la escala usada por cada equipo es distinta.",
-    "idea": "El dueño del servicio describe el escenario con una escala aprobada. El evaluador comprueba activo, fuentes, impacto y controles existentes. Si se decide aceptar el riesgo, la autoridad delegada lo acepta con una fecha de expiración tras la cual debe revisarse."
+    "idea": "El dueño del servicio describe el escenario con una escala aprobada y la severidad sale del inventario, no de lo que él declare. El evaluador comprueba activo, fuentes, impacto y controles existentes. Si se decide aceptar el riesgo, lo acepta una autoridad con delegación vigente para esa severidad, distinta de quien lo pidió, con justificación y con una fecha de expiración dentro de un máximo. Al vencer, o ante un cambio relevante, el riesgo vuelve a evaluarse, y cada decisión deja un evento con su aprobador que nadie edita."
   },
   "etapas": [
     {
       "nombre": "1 · Describir",
-      "pregunta": "¿Qué escenario?",
+      "pregunta": "¿Qué escenario y de quién?",
       "si_falla": "riesgos mal formulados.",
       "controles": [
         {
           "nombre": "Escala de riesgo aprobada",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Una escala por evaluación",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Dueño del riesgo",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Severidad según el activo",
+          "enlace": "Validacion.md#v07"
         }
       ]
     },
     {
       "nombre": "2 · Decidir tratamiento",
-      "pregunta": "¿Mitigar, transferir, aceptar?",
+      "pregunta": "¿Mitigar, transferir, aceptar y quién decide?",
       "si_falla": "inacción disfrazada.",
       "controles": [
         {
           "nombre": "Autoridad de aceptación delegada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Delegación registrada y vigente",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Otorgamiento de la delegación",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "Aprobador autenticado",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -32,8 +56,20 @@
       "si_falla": "aceptaciones eternas.",
       "controles": [
         {
+          "nombre": "Separación entre solicitante y aprobador",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Justificación de la aceptación",
+          "enlace": "Validacion.md#v12"
+        },
+        {
           "nombre": "Expiración de la aceptación",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Plazo máximo de la aceptación",
+          "enlace": "Validacion.md#v09"
         }
       ]
     },
@@ -45,6 +81,37 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Respuesta mínima al dueño del servicio",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
+        }
+      ]
+    },
+    {
+      "nombre": "5 · Seguir y reevaluar",
+      "pregunta": "¿Cuándo vuelve a decidirse?",
+      "si_falla": "aceptaciones vencidas que siguen valiendo.",
+      "controles": [
+        {
+          "nombre": "Efecto de la expiración",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Aviso previo a la expiración",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Reevaluación ante cambios",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -59,7 +126,7 @@
         },
         {
           "nombre": "El riesgo no tiene dueño",
-          "enlace": "Validacion.md#v01"
+          "enlace": "Validacion.md#v06"
         },
         {
           "nombre": "Un riesgo crítico lo acepta quien no tiene autoridad",
@@ -68,11 +135,71 @@
         {
           "nombre": "Un riesgo aceptado nunca se revisa",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Se miden impacto y probabilidad en escalas distintas",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "El dueño declara una severidad menor que la del activo",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Quien pidió la aceptación la aprueba él mismo",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "La aceptación tiene un plazo tan largo que es permanente",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Una aceptación vencida sigue valiendo",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El aviso de expiración no sale",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "No se sabe por qué se aceptó el riesgo",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Un cambio relevante no reabre la aceptación",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "Acepta quien no tiene delegación vigente",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "La respuesta revela el umbral de autoridad",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "No se puede demostrar quién aprobó",
+          "enlace": "Validacion.md#v16"
+        },
+        {
+          "nombre": "Alguien se hace pasar por la autoridad",
+          "enlace": "Validacion.md#v17"
+        },
+        {
+          "nombre": "Se edita o se borra una decisión",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Alguien se otorga una delegación o no vence",
+          "enlace": "Validacion.md#v19"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; NIST SP 800-37, 800-39, 800-30, IR 8286 y CSF 2.0 con su texto)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · RA-3",
@@ -87,7 +214,67 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
-          "nombre": "NIST SP 800-53 Rev.5 · CA-5",
+          "nombre": "NIST SP 800-53 Rev.5 · PM-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · PM-29",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · CA-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-5",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-2",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-10",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-37 Rev. 2 · tareas R-3 y R-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-39 · respuesta al riesgo",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-30 Rev. 1 · escalas de evaluación",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST IR 8286 · registro de riesgos",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST CSF 2.0 · GV.RM, GV.RR e ID.RA",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]

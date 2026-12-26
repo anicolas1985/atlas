@@ -16,6 +16,49 @@
         {
           "nombre": "Muestra declarada",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Nivel limitado por la evidencia más débil",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Independencia del evaluador",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Muestra fuera del control del evaluado",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Declarante autenticado",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Respuesta mínima al evaluado",
+          "enlace": "Validacion.md#v19"
+        }
+      ]
+    },
+    {
+      "nombre": "Evidencias protegidas",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Integridad de la evidencia",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Evidencia separada por capa",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Evidencia sensible por referencia",
+          "enlace": "Validacion.md#v21"
         }
       ]
     },
@@ -31,6 +74,56 @@
         {
           "nombre": "Evidencia no presentada = no demostrado",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Nivel con evidencia citada",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Brecha con dueño y plazo",
+          "enlace": "Validacion.md#v15"
+        },
+        {
+          "nombre": "Vigencia del nivel",
+          "enlace": "Validacion.md#v16"
+        }
+      ]
+    },
+    {
+      "nombre": "Revisor y aprobador del nivel",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Revisor distinto del evaluador",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Aprobador autenticado",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Cambio de nivel solo con evidencia nueva",
+          "enlace": "Validacion.md#v13"
+        }
+      ]
+    },
+    {
+      "nombre": "Comité de madurez",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Aprobación de cambios de rúbrica",
+          "enlace": "Validacion.md#v17"
         }
       ]
     },
@@ -46,6 +139,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro de decisiones sin edición",
+          "enlace": "Validacion.md#v18"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v20"
         }
       ]
     }
@@ -58,21 +159,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "CA-2: el plan de evaluación describe el alcance, los procedimientos y los roles, y lo revisa y aprueba el oficial autorizador o su representante antes de evaluar. Cobertura parcial: no habla de versionar los criterios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
-          "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "PM-6: Measures of Performance",
-          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.2: las mediciones deben ser consistentes entre evaluadores y entornos y repetibles bajo condiciones idénticas, lo que permite comparar en el tiempo. Cobertura parcial: no habla de una rúbrica versionada (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V01",
-      "recomendado": "la rúbrica tiene versión, y toda evaluación indica con cuál se hizo",
-      "riesgo_laxo": "Resultados que no se pueden comparar en el tiempo.",
-      "riesgo_estricto": "Cambiar la rúbrica a menudo rompe las comparaciones."
+      "recomendado": "la rúbrica tiene versión, toda evaluación indica con cuál se hizo y esa versión existe en el registro",
+      "riesgo_laxo": "Resultados que no se pueden comparar en el tiempo y una rúbrica que se ajusta a la medida de la evaluación.",
+      "riesgo_estricto": "Cambiar la rúbrica a menudo rompe las comparaciones; se compensa con versiones espaciadas y una tabla de equivalencias."
     },
     {
       "nombre": "Muestra declarada",
@@ -81,16 +182,21 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "CA-2: el plan de evaluación incluye el alcance (controles, procedimientos, entorno, equipo y roles) y se aprueba antes de evaluar. Cobertura parcial: no menciona muestras (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 2.1: el muestreo se usa cuando no hay observación continua; el aleatorio da a cada elemento la misma probabilidad y el estratificado puede dar resultados sesgados. Cobertura parcial: no dice cuándo debe declararse la muestra (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V02",
-      "recomendado": "la evaluación declara qué muestra y qué período revisó",
-      "riesgo_laxo": "Una muestra sesgada oculta los problemas.",
-      "riesgo_estricto": "Muestras grandes aumentan el costo de la evaluación."
+      "recomendado": "la evaluación declara qué muestra y qué período revisó antes de empezar, y la muestra no cambia una vez iniciada",
+      "riesgo_laxo": "Una muestra sesgada o cambiada a mitad de la evaluación oculta los problemas.",
+      "riesgo_estricto": "Muestras grandes aumentan el costo de la evaluación y una muestra fija no permite ampliar si aparece un hallazgo; se amplía con una evaluación nueva."
     },
     {
       "nombre": "Evidencia no presentada = no demostrado",
@@ -99,20 +205,20 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-2: Control Assessments",
+          "clausula": "CA-2: evaluar hasta qué punto los controles están implementados correctamente, operan como se pretende y producen el resultado deseado. Cobertura parcial: no dice cómo calificar lo que no tiene evidencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "CA-5: Plan of Action and Milestones",
+          "clausula": "CA-5: documentar las acciones de corrección previstas para las debilidades o deficiencias que deja la evaluación de los controles. Cobertura parcial: trata de lo que se hace después de la evaluación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
-      "recomendado": "lo que no tiene evidencia se califica como no demostrado, no como cumplido",
-      "riesgo_laxo": "Se infla la madurez con afirmaciones.",
+      "recomendado": "lo que no tiene evidencia se califica como no demostrado, no como cumplido, y se registra como brecha",
+      "riesgo_laxo": "Se infla la madurez con afirmaciones y la auditoría externa encuentra lo que la evaluación interna no vio.",
       "riesgo_estricto": "Ser estricto puede desmotivar; se compensa con plazos para aportar evidencia."
     },
     {
@@ -122,16 +228,417 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada; la guía pide considerar los riesgos de privacidad de lo que se registra. Cobertura parcial: no dice qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
       "revision": "revisada",
       "prueba": "V04",
-      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
+      "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido de sesión",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Integridad de la evidencia",
+      "valor": "huella al subir, sin reemplazo",
+      "componente": "Evidencias protegidas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-7: emplear herramientas de verificación de integridad para detectar cambios no autorizados en la información y definir qué hacer al detectarlos. Cobertura parcial: trata de software, firmware e información del sistema y no de la evidencia de una evaluación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.4: tener un proceso de validación que revise la integridad, la exactitud y la estructura de los datos antes de analizarlos. Cobertura parcial: habla de los datos de las mediciones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V05",
+      "recomendado": "cada evidencia se guarda con su huella al subirla, y una evidencia ya subida no se reemplaza con otro contenido: la corrección es una evidencia nueva",
+      "riesgo_laxo": "Se reemplaza o se retoca una evidencia después de subirla y la evaluación se apoya en algo que ya no es lo que se presentó.",
+      "riesgo_estricto": "Impedir reemplazos obliga a subir una evidencia nueva por cada corrección y aumenta el volumen."
+    },
+    {
+      "nombre": "Evidencia separada por capa",
+      "valor": "diseño, implantación y operación",
+      "componente": "Evidencias protegidas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: evaluar si los controles están implementados correctamente, operan como se pretende y producen el resultado deseado: tres preguntas que el patrón lee como diseño, implantación y operación. Cobertura parcial: el control no pide separar la evidencia por capa (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.3: las medidas de implementación muestran el avance de los controles y las de eficacia evalúan qué tan bien funcionan y si logran los resultados buscados. Cobertura parcial: no habla de niveles de madurez (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "PM-6: desarrollar, monitorear e informar medidas de desempeño; la guía las define como métricas basadas en resultados que miden la eficacia o la eficiencia de los programas y los controles. Cobertura parcial: no habla de evidencia por capa (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "cada evidencia declara si es de diseño, de implantación o de operación, y el período al que corresponde",
+      "riesgo_laxo": "Un diagrama o una política se presentan como si demostraran que el control opera.",
+      "riesgo_estricto": "Exigir las tres capas para toda capacidad nueva la deja siempre sin nivel; una capacidad nueva se califica solo en diseño."
+    },
+    {
+      "nombre": "Nivel limitado por la evidencia más débil",
+      "valor": "máximo lo que demuestra la capa más débil",
+      "componente": "Evaluador independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.3.1: las medidas de implementación son un registro de lo que existe y no se retiran; una vez completas, el programa amplía el énfasis a la eficacia, la eficiencia y el impacto. Cobertura parcial: describe un avance por tipos de medida y no un tope para un nivel (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: evaluar si los controles operan como se pretende y producen el resultado deseado, no solo si están implementados. Cobertura parcial: no fija un tope por capa (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V07",
+      "recomendado": "el nivel asignado no supera lo que demuestra la capa de evidencia más débil: sin evidencia de operación el nivel máximo es implantado, y sin implantación, diseñado",
+      "riesgo_laxo": "Se asigna un nivel operativo a una capacidad de la que solo hay un diagrama.",
+      "riesgo_estricto": "El tope castiga a las capacidades cuya operación es difícil de evidenciar; se compensa con plazos y con evidencia por muestreo."
+    },
+    {
+      "nombre": "Independencia del evaluador",
+      "valor": "independiente del equipo del dueño",
+      "componente": "Evaluador independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): emplear evaluadores o equipos independientes; la guía define la imparcialidad como no tener conflictos de interés reales ni percibidos, no evaluar el propio trabajo y no actuar como gerente ni como defensor de la organización evaluada, y deja al oficial autorizador decidir el nivel de independencia. Cobertura parcial: trata de sistemas y no de capacidades (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: seleccionar el evaluador o el equipo adecuado; la guía pide que los resultados se obtengan con el nivel adecuado de independencia del evaluador (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V08",
+      "recomendado": "quien evalúa no integra el equipo de la capacidad evaluada, ni la desarrolla, la opera ni la gestiona",
+      "riesgo_laxo": "El mismo equipo se califica a sí mismo y el nivel refleja lo que quiere, no lo que demuestra.",
+      "riesgo_estricto": "Un evaluador externo a la capacidad conoce menos su contexto; se compensa con una entrevista con el dueño antes de calificar."
+    },
+    {
+      "nombre": "Muestra fuera del control del evaluado",
+      "valor": "la elige el evaluador",
+      "componente": "Evaluador independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 2.1: el muestreo aleatorio da a cada elemento la misma probabilidad de elegirse para obtener una representación sin sesgo, y el estratificado puede dar resultados sesgados. Cobertura parcial: no dice quién elige la muestra (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): la imparcialidad exige no tener conflictos de interés respecto de la gestión del sistema evaluado ni de la determinación de la eficacia del control. Cobertura parcial: no menciona la elección de la muestra (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "la muestra la elige el evaluador, con un criterio que el dueño no controla (aleatorio o estratificado), y el dueño no propone qué se revisa",
+      "riesgo_laxo": "El dueño propone los sistemas que mejor operan y deja fuera los débiles.",
+      "riesgo_estricto": "Una muestra elegida sin conocer la capacidad puede no incluir sus piezas críticas; se compensa con una lista de elementos críticos que el dueño declara y el evaluador debe incluir."
+    },
+    {
+      "nombre": "Declarante autenticado",
+      "valor": "obligatorio",
+      "componente": "Evaluador independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control trata del acceso a sistemas; la sesión del declarante es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye crear información entre las acciones que cubre. Cobertura parcial: no menciona las afirmaciones de madurez (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "una autoevaluación solo se recibe con una sesión autenticada del dueño de la capacidad; el declarante sale de la sesión y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien afirma un nivel en nombre del dueño de otra capacidad, o el dueño niega después haberlo afirmado.",
+      "riesgo_estricto": "Sesiones muy cortas o con autenticación pesada llevan a enviar la autoevaluación por correo, fuera del registro."
+    },
+    {
+      "nombre": "Revisor distinto del evaluador",
+      "valor": "distinto del evaluador y del equipo del dueño",
+      "componente": "Revisor y aprobador del nivel",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: dividir las funciones entre personas o roles distintos para reducir el riesgo de abuso de privilegios sin colusión. Cobertura parcial: el control trata del acceso a sistemas y no de la aprobación de resultados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): la guía excluye que los evaluadores evalúen su propio trabajo. Cobertura parcial: trata del evaluador y no de quien aprueba su resultado (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el nivel lo aprueba un revisor distinto del evaluador que lo calificó y que no integra el equipo de la capacidad",
+      "riesgo_laxo": "Quien calificó aprueba su propio resultado y nadie contrasta la evidencia con la rúbrica.",
+      "riesgo_estricto": "Un segundo revisor encarece y alarga la evaluación; se compensa con revisar una muestra de las calificaciones de menor riesgo."
+    },
+    {
+      "nombre": "Aprobador autenticado",
+      "valor": "obligatorio",
+      "componente": "Revisor y aprobador del nivel",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre. Cobertura parcial: el control trata del acceso a sistemas; la sesión del revisor es la aplicación del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no menciona la aprobación de niveles (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "el nivel solo se aprueba con una sesión autenticada del revisor; quién es el revisor sale de la sesión y no de lo que diga la petición",
+      "riesgo_laxo": "Alguien se hace pasar por el revisor y aprueba un nivel.",
+      "riesgo_estricto": "Sesiones muy cortas llevan a aprobar por correo, fuera del registro."
+    },
+    {
+      "nombre": "Cambio de nivel solo con evidencia nueva",
+      "valor": "solo con evidencia nueva",
+      "componente": "Revisor y aprobador del nivel",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2(1): la guía pide que los evaluadores no se coloquen en posición de defensa de la organización evaluada y que sean libres de conflictos de interés en la determinación de la eficacia. Cobertura parcial: no habla de las impugnaciones del dueño (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.2: la consistencia exige que las mediciones sean independientes de las personas que las realizan y repetibles bajo condiciones idénticas. Cobertura parcial: no trata de la negociación de un resultado (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V13",
+      "recomendado": "el dueño puede impugnar un nivel solo con evidencia nueva; el nivel no cambia en la impugnación sino en una reevaluación",
+      "riesgo_laxo": "El dueño negocia el nivel por presión y no por evidencia, y el resultado depende de quién insiste más.",
+      "riesgo_estricto": "Exigir evidencia nueva alarga el desacuerdo cuando el evaluador se equivocó; se compensa con una segunda revisión por un revisor distinto."
+    },
+    {
+      "nombre": "Nivel con evidencia citada",
+      "valor": "evidencia y rúbrica citadas",
+      "componente": "Registro de brechas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: producir un informe de evaluación con los resultados; la guía pide detalle suficiente para determinar su exactitud e integridad. Cobertura parcial: no fija qué datos lleva cada ficha (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: la documentación de una medida incluye la evidencia de implementación que sirve para calcularla y validarla, y una referencia temporal de cuándo se tomó. Cobertura parcial: trata de medidas y no de niveles de madurez (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V14",
+      "recomendado": "cada nivel lleva las referencias de la evidencia que lo sostiene y la versión de la rúbrica con la que se calificó",
+      "riesgo_laxo": "No se puede reconstruir por qué una capacidad tiene un nivel ni repetir la evaluación.",
+      "riesgo_estricto": "Citar cada evidencia alarga la ficha; se compensa con referencias y no copias."
+    },
+    {
+      "nombre": "Brecha con dueño y plazo",
+      "valor": "dueño y plazo",
+      "componente": "Registro de brechas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-5: desarrollar un plan de acciones y hitos que documente las acciones previstas para corregir las debilidades que deja la evaluación y actualizarlo con los hallazgos de las evaluaciones. Cobertura parcial: el texto leído no exige dueño ni plazo por brecha (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "ID.IM-01: se identifican mejoras a partir de las evaluaciones. Cobertura parcial: no dice quién responde por cada mejora (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V15",
+      "recomendado": "toda brecha se registra con un dueño y un plazo; una brecha sin dueño o sin plazo se rechaza",
+      "riesgo_laxo": "Las brechas quedan como una lista que nadie cierra.",
+      "riesgo_estricto": "Plazos muy cortos se incumplen y se renuevan por inercia; se compensa con revisar los plazos vencidos."
+    },
+    {
+      "nombre": "Vigencia del nivel",
+      "valor": "365 días como máximo",
+      "componente": "Registro de brechas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: la guía pide que los resultados sean actuales y relevantes para determinar la eficacia del control, y permite reutilizarlos mientras sigan siendo válidos. Cobertura parcial: no fija un plazo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.1: la referencia temporal de una medida permite identificar datos vencidos o inválidos. Cobertura parcial: no fija un plazo (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST CSF 2.0",
+          "clausula": "GV.OV-03: se evalúa y revisa el desempeño de la gestión de riesgos de ciberseguridad de la organización para hacer los ajustes necesarios. Cobertura parcial: no fija una frecuencia (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://www.nist.gov/cyberframework"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V16",
+      "recomendado": "un nivel aprobado vence a los 365 días como máximo (tope de las pruebas: 730) y la capacidad vuelve a evaluarse",
+      "riesgo_laxo": "Un nivel antiguo se sigue mostrando como actual aunque la capacidad haya cambiado.",
+      "riesgo_estricto": "Plazos muy cortos saturan a los evaluadores; se compensa con evaluar primero lo que cambió."
+    },
+    {
+      "nombre": "Aprobación de cambios de rúbrica",
+      "valor": "solo el comité; versión inmutable",
+      "componente": "Comité de madurez",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-2: el plan de evaluación, con su alcance y sus procedimientos, lo revisa y aprueba el oficial autorizador o su representante antes de evaluar. Cobertura parcial: no trata de aprobar los criterios de una rúbrica (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.2: las mediciones deben ser repetibles bajo condiciones idénticas y dar resultados consistentes entre evaluadores. Cobertura parcial: no dice quién aprueba los criterios (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V17",
+      "recomendado": "solo el comité de madurez publica una versión de la rúbrica y una versión publicada no se reescribe: un cambio es una versión nueva",
+      "riesgo_laxo": "Alguien cambia la rúbrica, sin cambiar la versión, para obtener un mejor resultado.",
+      "riesgo_estricto": "Aprobar cada cambio retrasa las correcciones de una rúbrica con un error; se compensa con versiones menores y un plazo de aprobación."
+    },
+    {
+      "nombre": "Registro de decisiones sin edición",
+      "valor": "solo anexar",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro del acceso, la modificación y el borrado no autorizados. Cobertura parcial: el control no fija que el registro sea solo de anexar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información. Cobertura parcial: no dice cómo conservar la decisión (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V18",
+      "recomendado": "el registro solo admite anexar eventos; corregir un resultado es un evento nuevo que enlaza al anterior",
+      "riesgo_laxo": "Se edita o se borra un nivel después de emitido y desaparece quién lo aprobó.",
+      "riesgo_estricto": "Un registro rígido dificulta corregir un error de captura; se compensa con un evento de corrección."
+    },
+    {
+      "nombre": "Respuesta mínima al evaluado",
+      "valor": "solo código de motivo",
+      "componente": "Evaluador independiente",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir, sin revelar información que se pueda explotar, y mostrarlos solo a quien corresponde. Cobertura parcial: el control trata de los errores del sistema y no de un proceso de evaluación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V19",
+      "recomendado": "el dueño recibe el identificador, la decisión y un código de motivo; el detalle (qué muestra, qué criterio) queda en el registro",
+      "riesgo_laxo": "El rechazo revela qué se revisa y el dueño prepara solo eso.",
+      "riesgo_estricto": "Una respuesta mínima dificulta al dueño saber qué corregir; se compensa con la ficha de brechas, que sí lo dice."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos con aprobador",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: los registros establecen qué evento ocurrió, cuándo, dónde, su fuente, su resultado y la identidad asociada (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría de los eventos definidos con el contenido que define AU-3 (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-10: aportar evidencia irrefutable de que una persona realizó una acción; la guía incluye aprobar información entre las acciones que cubre. Cobertura parcial: el control habla de mecanismos como las firmas digitales y no fija estos campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V20",
+      "recomendado": "cada decisión (evaluar, aprobar, impugnar, publicar una rúbrica) deja sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, objeto y aprobador",
+      "riesgo_laxo": "No se puede demostrar quién calificó o aprobó un nivel, cuándo ni por qué.",
+      "riesgo_estricto": "Más campos aumentan el volumen del registro y el riesgo de guardar datos sensibles."
+    },
+    {
+      "nombre": "Evidencia sensible por referencia",
+      "valor": "por referencia, sin copia",
+      "componente": "Evidencias protegidas",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-55 v1",
+          "clausula": "apartado 3.1.3: los repositorios de datos de seguridad contienen datos operativos y de vulnerabilidades sensibles y se protegen según las leyes, regulaciones, políticas y procedimientos aplicables; los datos que se recogen para las medidas deben ser lo menos intrusivos posible. Cobertura parcial: no habla de evidencia de evaluaciones (contrastada con el texto de la publicación, leído el 2026-12-23 en el PDF de nvlpubs.nist.gov; fuente no registrada: ese host no figura en sources.json)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/55/v1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos del sistema. Cobertura parcial: no dice si se copia o se consulta en su sitio (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V21",
+      "recomendado": "la evidencia sensible se revisa en su sitio y el almacén guarda la referencia y la huella, no una copia del contenido",
+      "riesgo_laxo": "El almacén de evidencias se convierte en una copia de credenciales, datos personales o configuraciones.",
+      "riesgo_estricto": "Revisar en su sitio exige acceso del evaluador al sistema evaluado; se compensa con accesos temporales de solo lectura."
     }
   ]
 }
