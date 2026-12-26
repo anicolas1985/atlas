@@ -528,6 +528,9 @@ python3 -m pytest pruebas/ -v   # offline, solo 127.0.0.1 y datos en memoria
 - **Dependencia con gestión de parches y cambios:** el patrón entrega la prioridad y el plazo; el despliegue del parche y la mitigación de emergencia son de otro patrón. Solo se registra.
 - **Dependencia con Attack Surface Management (mismo dominio) y con el inventario (dominio 02):** la exposición a internet y el inventario de activos los alimentan esas capacidades. Solo se registra.
 - **Citas:** no tuvieron revisión independiente.
+- **Categorías STRIDE de proceso:** varias filas (F02, F05, F06, F07) describen datos faltantes, decisiones de proceso o excepciones sin plazo, no manipulación en sentido estricto; se mantienen con la etiqueta T o E porque cada una tiene mitigación, parámetro y caso, y se declaran aquí como riesgos de proceso (revisión v1, punto 8).
+- **Integridad del registro:** el patrón no modela un registro de solo anexar ni la autenticidad del origen de KEV y EPSS (no consulta ningún feed real). Es una decisión de alcance: el almacén del registro es del patrón de SIEM (dominio 02) y no se encontró en ADR-003 una exigencia para este patrón (revisión v1, punto 5).
+- **Fuentes no registradas y BOD 26-04:** `www.cisa.gov` y `www.first.org` siguen sin registrar en `sources.json`, decisión del usuario (ADR-006 punto 3). La BOD 26-04 no se pudo leer (la página de CISA devolvió 403 al intentarlo); los valores de 7 y 14 días siguen como hipótesis de laboratorio y no se atribuyen a ella.
 - **`Baseline.md` y `contrato.json`:** se regeneraron desde `config.yaml`, `arquitectura.json` y `casos.json`.
 
 ## Adopción
