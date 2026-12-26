@@ -16,6 +16,18 @@
         {
           "nombre": "Etiqueta desconocida a revisión",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Etiqueta solo de la taxonomía aprobada",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Reclasificación a la baja aprobada",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Respuesta mínima al usuario",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -31,6 +43,14 @@
         {
           "nombre": "Transferencia externa por política",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Destinos aprobados",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Catálogo no disponible: no se transfiere",
+          "enlace": "Validacion.md#v13"
         }
       ]
     },
@@ -46,6 +66,44 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de decisión",
+          "enlace": "Validacion.md#v11"
+        }
+      ]
+    },
+    {
+      "nombre": "Excepción aprobada",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Vencimiento de la excepción",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Excepciones autorizadas por el dueño",
+          "enlace": "Validacion.md#v09"
+        }
+      ]
+    },
+    {
+      "nombre": "Administración de la política",
+      "artefactos": [
+        {
+          "nombre": "Parámetros del componente",
+          "enlace": "config.yaml"
+        }
+      ],
+      "pruebas": [
+        {
+          "nombre": "Cambio de política aprobado y registrado",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -58,12 +116,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-2: Security Categorization",
+          "clausula": "RA-2: categorizar la información que el sistema procesa, almacena y transmite, documentar el resultado y la justificación y verificar que lo revise y apruebe el responsable que corresponda; la guía incluye a los dueños o custodios de la información entre quienes participan. Cobertura parcial: no dice que el dueño asigne la etiqueta de cada conjunto (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-16: Security and Privacy Attributes",
+          "clausula": "AC-16: asociar los atributos de seguridad y privacidad con la información, asegurar que las asociaciones se hacen y se conservan con ella y auditar los cambios de los atributos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16(2): dar a las personas autorizadas la capacidad de definir o cambiar el valor de los atributos asociados; la guía dice que conviene limitar la creación y la modificación de atributos a personas autorizadas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -81,12 +144,22 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "RA-2: Security Categorization",
+          "clausula": "AC-4(1): usar los atributos de seguridad y privacidad de los objetos como base de las decisiones de control de flujo; la guía dice que los mecanismos responden ante flujos que la política no permite de forma explícita. Cobertura parcial: no fija qué hacer con un dato sin atributo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico de comunicaciones por defecto y permitirlo por excepción; la guía dice que solo se permiten las conexiones esenciales y aprobadas. Cobertura parcial: trata de tráfico de red y no de un dato sin etiqueta (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16: asegurar que las asociaciones de atributos se hacen y se conservan con la información. Cobertura parcial: no dice cómo tratar la información sin atributo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V02",
       "recomendado": "un dato sin etiqueta no se transfiere hasta revisarlo",
       "riesgo_laxo": "Lo no clasificado sale como si fuera público.",
@@ -99,12 +172,17 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-4: Information Flow Enforcement",
+          "clausula": "AC-4: hacer cumplir las autorizaciones aprobadas para controlar el flujo de información dentro del sistema y entre sistemas conectados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-7: Boundary Protection",
+          "clausula": "SC-7: conectar con redes o sistemas externos solo a través de interfaces administradas por dispositivos de protección de frontera (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): denegar el tráfico por defecto y permitirlo por excepción; la guía dice que vale para el tráfico entrante y saliente (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         }
       ],
@@ -122,8 +200,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría. Cobertura parcial: dice qué contiene un registro, no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los valores de identificación de sesión, los tokens de acceso y las contraseñas de autenticación no se registran directamente (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -132,6 +215,203 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Etiqueta solo de la taxonomía aprobada",
+      "valor": "taxonomía aprobada (público, interno, restringido en el laboratorio)",
+      "componente": "Motor de clasificación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16: establecer los atributos permitidos y determinar los valores o rangos permitidos de cada atributo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16(7): dar una interpretación coherente de los atributos que se transmiten entre componentes distribuidos; la guía habla de acuerdos y procesos para que los componentes los interpreten igual. Cobertura parcial: no dice que se rechace un valor fuera de la lista (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "el catálogo solo admite los valores de la taxonomía aprobada",
+      "riesgo_laxo": "Un valor inventado no lo entiende el punto de salida y se trata como lo que no es.",
+      "riesgo_estricto": "Una taxonomía rígida obliga a pedir un valor nuevo por el cambio aprobado de F08."
+    },
+    {
+      "nombre": "Reclasificación a la baja aprobada",
+      "valor": "aprobada por una segunda persona",
+      "componente": "Motor de clasificación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16(9): cambiar los atributos asociados con la información solo mediante mecanismos de reclasificación validados; la guía dice que son procesos de confianza autorizados a reclasificar según una excepción definida de la política. Cobertura parcial: no dice quién aprueba (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16(2): dar a las personas autorizadas la capacidad de definir o cambiar el valor de los atributos. Cobertura parcial: no distingue subir de bajar (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "una baja de la etiqueta la aprueba una segunda persona, distinta de quien la pide; subirla no necesita esa aprobación",
+      "riesgo_laxo": "Se baja la etiqueta de un dataset para que pueda salir y nadie lo ve.",
+      "riesgo_estricto": "Una segunda aprobación retrasa una reclasificación legítima."
+    },
+    {
+      "nombre": "Destinos aprobados",
+      "valor": "lista de destinos aprobados",
+      "componente": "Punto de salida",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7: conectar con redes o sistemas externos solo a través de interfaces administradas por dispositivos de protección de frontera (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CA-3: aprobar y gestionar los intercambios de información con otros sistemas mediante acuerdos que documentan las características de la interfaz, los requisitos de seguridad y privacidad y las responsabilidades. Cobertura parcial: no habla de listas de destinos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "solo los destinos de una lista aprobada reciben datos que no son públicos",
+      "riesgo_laxo": "Un servicio personal o desconocido recibe datos internos.",
+      "riesgo_estricto": "Una lista corta de destinos frena colaboraciones nuevas hasta que se aprueban."
+    },
+    {
+      "nombre": "Vencimiento de la excepción",
+      "valor": "30 días (tope de las pruebas: 90)",
+      "componente": "Excepción aprobada",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(5): permitir el tráfico por excepción; la guía dice que se permiten solo las conexiones esenciales y aprobadas. Cobertura parcial: no dice que la excepción venza (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "una excepción lleva un vencimiento dentro de un máximo; vencida, el bloqueo vuelve",
+      "riesgo_laxo": "Una excepción sin fecha se vuelve permanente.",
+      "riesgo_estricto": "Un plazo muy corto obliga a renovar de forma mecánica."
+    },
+    {
+      "nombre": "Excepciones autorizadas por el dueño",
+      "valor": "dueño del dato, distinto de quien pide",
+      "componente": "Excepción aprobada",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-4: hacer cumplir las autorizaciones aprobadas para el flujo de información. Cobertura parcial: no dice quién aprueba una excepción (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-21: permitir que los usuarios autorizados determinen si las autorizaciones de un socio coinciden con las restricciones de acceso y uso de la información. Cobertura parcial: trata de compartir información y no de excepciones a un bloqueo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "las excepciones las autoriza el dueño del dato, que no es quien la pide, con alcance y fecha límite",
+      "riesgo_laxo": "Excepciones informales y permanentes, o aprobadas por quien se beneficia de ellas.",
+      "riesgo_estricto": "Exigir autorización retrasa casos urgentes."
+    },
+    {
+      "nombre": "Respuesta mínima al usuario",
+      "valor": "solo el código de motivo",
+      "componente": "Motor de clasificación",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de bloqueos de una transferencia (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V10",
+      "recomendado": "el usuario recibe el identificador, la decisión y un código de motivo; el detalle de la regla queda solo en el registro",
+      "riesgo_laxo": "La respuesta revela qué regla o qué etiqueta decide y ayuda a evadir el control.",
+      "riesgo_estricto": "Un mensaje demasiado genérico impide pedir una excepción justificada; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de decisión",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-12: generar registros de auditoría con el contenido definido en AU-3 para los tipos de evento definidos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-16: auditar los cambios de los atributos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "cada decisión y cada cambio de etiqueta dejan un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, dataset, etiqueta y destino",
+      "riesgo_laxo": "Sin esos campos no se puede explicar un bloqueo ni reconstruir quién cambió una etiqueta.",
+      "riesgo_estricto": "Más campos exigen cuidado para no registrar contenido sensible; se usan referencias."
+    },
+    {
+      "nombre": "Cambio de política aprobado y registrado",
+      "valor": "aprobado por otra persona y registrado",
+      "componente": "Administración de la política",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-3: revisar los cambios propuestos y aprobarlos o rechazarlos considerando el impacto en seguridad y privacidad, documentar las decisiones y conservar los registros de los cambios. Cobertura parcial: trata de la configuración del sistema; la taxonomía y la política de transferencia son elementos de configuración por decisión del patrón (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "CM-5: definir, documentar, aprobar y hacer cumplir las restricciones de acceso físico y lógico asociadas a los cambios del sistema (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V12",
+      "recomendado": "un cambio de la taxonomía o de la política lo aprueba una persona distinta de quien lo pide y deja un evento",
+      "riesgo_laxo": "Una política relajada sin aprobación vacía el control sin que nadie lo vea.",
+      "riesgo_estricto": "Exigir aprobación retrasa un ajuste urgente tras un falso positivo."
+    },
+    {
+      "nombre": "Catálogo no disponible: no se transfiere",
+      "valor": "no se transfiere",
+      "componente": "Punto de salida",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-7(18): impedir que los sistemas entren en estados inseguros ante un fallo operativo de un dispositivo de protección de frontera; la guía dice que un fallo no puede permitir liberaciones no autorizadas de información. Cobertura parcial: trata del dispositivo de frontera, no de un catálogo del que depende (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V13",
+      "recomendado": "si el catálogo no responde, el punto de salida no transfiere nada hasta verificar la etiqueta",
+      "riesgo_laxo": "Un catálogo caído deja salir datos sin etiqueta verificable.",
+      "riesgo_estricto": "Detener todas las transferencias ante una caída del catálogo afecta la operación; se acepta ese riesgo."
     }
   ]
 }

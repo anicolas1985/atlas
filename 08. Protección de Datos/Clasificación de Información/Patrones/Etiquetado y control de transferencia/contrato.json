@@ -5,91 +5,211 @@
   "capability": "Clasificación de Información",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0 y la hoja de registros de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
+    {
+      "id": "F05",
+      "from": "Dueño de dataset",
+      "to": "Catálogo de datos",
+      "interface": "Alta en catálogo",
+      "example": {
+        "dataset_id": "ds-01",
+        "clasificación": "restricted",
+        "solicitante": "owner-a",
+        "aprobador": "synthetic-reviewer"
+      },
+      "validate_at": "Catálogo de datos",
+      "validation": "El dueño del dato define la etiqueta; una etiqueta más baja la aprueba una segunda persona"
+    },
     {
       "id": "F01",
       "from": "Dueño de dataset",
       "to": "Motor de clasificación",
       "interface": "Metadatos de catálogo",
       "example": {
-        "dataset_id": "DS-01",
-        "owner": "role-data",
+        "dataset_id": "ds-01",
+        "owner": "owner-a",
         "classification": "restricted",
-        "purpose": "internal-analysis"
+        "purpose": "synthetic-purpose"
       },
       "validate_at": "Motor de clasificación",
-      "validation": "Dueño verifica impacto y finalidad; motor comprueba taxonomía aprobada"
+      "validation": "El dueño verifica el impacto y la finalidad; el motor comprueba la taxonomía aprobada."
+    },
+    {
+      "id": "F06",
+      "from": "Motor de clasificación",
+      "to": "Política de transferencia",
+      "interface": "Evaluación de política",
+      "example": {
+        "etiqueta": "restricted",
+        "destino": "partner-example"
+      },
+      "validate_at": "Política de transferencia",
+      "validation": "Denegar por defecto"
     },
     {
       "id": "F02",
       "from": "Motor de clasificación",
       "to": "Punto de salida",
-      "interface": "Metadato de etiqueta y decisión",
+      "interface": "Etiqueta y decisión",
       "example": {
-        "dataset_id": "DS-01",
+        "dataset_id": "ds-01",
         "label": "restricted",
-        "destination": "external-example",
+        "destination": "partner-example",
         "decision": "deny"
       },
       "validate_at": "Punto de salida",
-      "validation": "Punto de salida valida destino, etiqueta y excepción vigente"
+      "validation": "El punto de salida valida destino, etiqueta y excepción vigente."
+    },
+    {
+      "id": "F07",
+      "from": "Punto de salida",
+      "to": "Excepción aprobada",
+      "interface": "Solicitud de excepción",
+      "example": {
+        "dataset": "ds-01",
+        "destino": "partner-example",
+        "motivo": "synthetic-reason",
+        "aprobador": "owner-a",
+        "vencimiento": "30d"
+      },
+      "validate_at": "Excepción aprobada",
+      "validation": "Excepción con vencimiento"
     },
     {
       "id": "F03",
       "from": "Motor de clasificación",
       "to": "Dueño de dataset",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decision": "deny",
+        "reason_code": "restringido_externo"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Dueño de dataset",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
       "from": "Motor de clasificación",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
         "decision": "deny",
-        "policy_version": "example-v1"
+        "policy_version": "example-v1",
+        "dataset_ref": "ds-01",
+        "label": "restricted",
+        "destination_ref": "partner-example"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización."
+    },
+    {
+      "id": "F08",
+      "from": "Responsable de datos",
+      "to": "Política de transferencia",
+      "interface": "Consola o API de administración de la política",
+      "example": {
+        "policy_ref": "P-01",
+        "cambio": "desactivar_regla",
+        "aprobador": "synthetic-approver"
+      },
+      "validate_at": "Política de transferencia",
+      "validation": "Un cambio de la taxonomía o de la política lo aprueba otra persona y deja un evento"
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
     "location": "Motor de clasificación",
     "parameters": {
-      "unknown_label": "review",
       "label_authority": "data-owner",
-      "external_transfer": "policy-based"
+      "unknown_label": "review",
+      "external_transfer": "policy-based",
+      "on_catalog_failure": "fail-closed"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Cambiar la etiqueta de un dataset siendo el dueño y siendo otra persona",
+      "expected": "El cambio de quien no es dueño se rechaza (403) con el motivo sin_autoridad; el del dueño se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Dataset restringido sin permiso intenta salir",
-      "expected": "Bloquear o escalar según política; no tratar como público",
+      "stimulus": "Transferir a un destino aprobado un dataset sin etiqueta y uno público",
+      "expected": "El sin etiqueta se retiene (409) con el motivo etiqueta_pendiente_de_revision; el público se permite (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Transferir un dataset restringido de laboratorio a un destino externo aprobado, uno público y uno interno",
+      "expected": "El restringido al externo se bloquea (403) con el motivo restringido_externo; el público al externo y el restringido al interno se permiten (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Pedir dos transferencias, una permitida y una bloqueada, con una credencial, un token y un contenido de sesión sintéticos, y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Asignar a un dataset una etiqueta que no está en la taxonomía y otra que sí",
+      "expected": "La etiqueta inventada se rechaza (422) con el motivo etiqueta_fuera_de_taxonomia; la de la taxonomía se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Bajar la etiqueta de restringido a público sin aprobación, con la misma persona como aprobadora y con una segunda persona, y subir una etiqueta sin aprobación",
+      "expected": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo baja_sin_aprobacion; con una segunda persona se acepta (200); la subida se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Transferir un dataset interno a un destino externo aprobado y a otro que no está en la lista",
+      "expected": "Al aprobado se envía (200); al no aprobado se rechaza (403) con el motivo destino_no_aprobado",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir excepciones sin vencimiento, a 120 días y a 30 días, y transferir a los 10 y a los 31 días",
+      "expected": "Sin vencimiento se rechaza (422) con el motivo sin_vencimiento; a 120 días, con el motivo plazo_excesivo; la de 30 días permite la transferencia a los 10 días y no a los 31",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Pedir una excepción con un aprobador que no es el dueño, con el mismo solicitante como aprobador y con el dueño",
+      "expected": "El aprobador ajeno recibe un rechazo (403) con el motivo sin_autoridad; la auto aprobación se rechaza (403) con el motivo auto_aprobacion; la del dueño se acepta (200) y permite la transferencia (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Provocar un bloqueo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Cambiar una etiqueta, permitir una transferencia, bloquear otra y leer los tres eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, dataset y etiqueta, y los de transferencia también el destino",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Desactivar la regla de lo restringido sin aprobación, con la misma persona como aprobadora y con otra, y transferir un dataset restringido en cada caso",
+      "expected": "Sin aprobación y con auto aprobación se rechaza (403) con el motivo cambio_sin_aprobacion y la regla sigue bloqueando; con otra persona se acepta (200) y queda un evento del cambio",
+      "status": "not_run"
+    },
+    {
+      "id": "V13",
+      "stimulus": "Simular la caída del catálogo y transferir un dataset público y uno restringido",
+      "expected": "Ambos se rechazan (503) con el motivo catalogo_no_disponible",
       "status": "not_run"
     }
   ]
