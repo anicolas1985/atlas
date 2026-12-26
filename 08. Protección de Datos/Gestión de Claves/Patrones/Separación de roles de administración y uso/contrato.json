@@ -5,91 +5,205 @@
   "capability": "Gestión de Claves",
   "source": {
     "url": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final",
-    "mapping": "reference related to scenario; detailed clauses not fully reviewed"
+    "mapping": "NIST SP 800-53 Rev.5 contrastado con el catálogo OSCAL 5.2.0; NIST SP 800-57 Parte 1 Rev. 5 y las hojas de OWASP con su texto; ver README, Estándares y fundamentos técnicos"
   },
   "classification": "synthetic examples; real field classification by data owner",
   "flows": [
     {
+      "id": "F05",
+      "from": "Rol de administración",
+      "to": "KMS y HSM",
+      "interface": "Gestión de claves",
+      "example": {
+        "key_id": "key-01",
+        "acción": "rotate",
+        "solicitante": "synthetic-admin-1",
+        "justificación": "ticket-ejemplo"
+      },
+      "validate_at": "KMS y HSM",
+      "validation": "El administrador no tiene permiso de descifrado; cada acción se atribuye a una identidad individual autenticada con un factor fuerte."
+    },
+    {
+      "id": "F08",
+      "from": "Aprobador de cambios",
+      "to": "KMS y HSM",
+      "interface": "Aprobación de cambios de política",
+      "example": {
+        "change_id": "chg-01",
+        "approver_ref": "synthetic-admin-2",
+        "decisión": "approve"
+      },
+      "validate_at": "KMS y HSM",
+      "validation": "El aprobador es una persona distinta de quien pidió el cambio; sin aprobación la política no cambia."
+    },
+    {
       "id": "F01",
       "from": "Servicio consumidor",
-      "to": "KMS/HSM",
+      "to": "KMS y HSM",
       "interface": "API autenticada de uso de clave",
       "example": {
-        "principal": "svc-a",
-        "key_id": "k-01",
+        "principal": "synthetic-app-a",
+        "key_id": "key-01",
         "operation": "decrypt",
         "context": "dataset-a"
       },
-      "validate_at": "KMS/HSM",
-      "validation": "KMS evalúa política de key ID, rol, contexto y estado; admin no obtiene uso por defecto"
+      "validate_at": "KMS y HSM",
+      "validation": "El servicio evalúa la política por clave, rol, contexto y estado; el administrador no obtiene uso por defecto."
+    },
+    {
+      "id": "F06",
+      "from": "KMS y HSM",
+      "to": "Rol de uso",
+      "interface": "Autorización",
+      "example": {
+        "rol": "use",
+        "operación": "decrypt",
+        "key_id": "key-01"
+      },
+      "validate_at": "Rol de uso",
+      "validation": "Solo cifrar o descifrar con su clave, y solo con una asignación de rol revisada dentro del plazo."
     },
     {
       "id": "F02",
-      "from": "KMS/HSM",
+      "from": "KMS y HSM",
       "to": "Operación criptográfica",
       "interface": "Resultado criptográfico y auditoría",
       "example": {
-        "key_id": "k-01",
+        "key_id": "key-01",
         "operation": "decrypt",
-        "decision": "allow",
+        "decision": "deny",
         "event_id": "E-01"
       },
       "validate_at": "Operación criptográfica",
-      "validation": "Consumidor protege resultado; auditoría no registra material"
+      "validation": "El consumidor protege el resultado; la auditoría no registra material de claves."
+    },
+    {
+      "id": "F07",
+      "from": "Operación criptográfica",
+      "to": "HSM",
+      "interface": "Operación en HSM",
+      "example": {
+        "operación": "decrypt",
+        "key_id": "key-01"
+      },
+      "validate_at": "HSM",
+      "validation": "La clave no se exporta; el resultado vuelve sin el material de la clave."
     },
     {
       "id": "F03",
-      "from": "KMS/HSM",
+      "from": "KMS y HSM",
       "to": "Servicio consumidor",
-      "interface": "response or workflow status through authenticated channel",
+      "interface": "Respuesta por canal autenticado",
       "example": {
         "correlation_id": "R-01",
-        "decision": "allow-or-deny",
-        "reason_code": "policy-result"
+        "decisión": "deny",
+        "reason_code": "rol_no_permitido"
       },
-      "validation": "origin checks correlation and handles failure without retrying unauthorized action"
+      "validate_at": "Servicio consumidor",
+      "validation": "El origen verifica la correlación y no reintenta una acción no autorizada."
     },
     {
       "id": "F04",
-      "from": "KMS/HSM",
+      "from": "KMS y HSM",
       "to": "Registro protegido",
-      "interface": "approved audit channel",
+      "interface": "Canal de auditoría aprobado",
       "example": {
         "correlation_id": "R-01",
         "timestamp": "2030-01-01T00:00:00Z",
         "actor_ref": "synthetic-role",
-        "decision": "deny",
-        "policy_version": "example-v1"
+        "decisión": "deny",
+        "versión de política": "example-v1",
+        "operation": "decrypt",
+        "key_id": "key-01",
+        "role_class": "administration"
       },
-      "validation": "verify identity, integrity, minimization and retention"
+      "validate_at": "Registro protegido",
+      "validation": "El registro valida identidad, integridad y minimización; el administrador no escribe ni borra eventos."
     }
   ],
   "configuration": {
     "status": "conceptual configuration not vendor syntax",
-    "location": "KMS/HSM",
+    "location": "KMS y HSM",
     "parameters": {
       "key_admin_role": "separate",
       "key_usage": "least-privilege",
-      "rotation": "key-type-risk-based"
+      "rotation_days": 365,
+      "key_export": "deny",
+      "policy_change_approval": "second-person",
+      "admin_write_access": "deny"
     }
   },
   "tests": [
     {
       "id": "V01",
-      "stimulus": "Inputs and authority valid",
-      "expected": "F02 valid and F04 correlated",
+      "stimulus": "Intentar descifrar y darse el rol de uso con una identidad de administrador de claves, y descifrar con una aplicación autorizada",
+      "expected": "El administrador recibe un rechazo (403) con el motivo rol_no_permitido en las dos peticiones; la aplicación autorizada descifra (200)",
       "status": "not_run"
     },
     {
       "id": "V02",
-      "stimulus": "Administrador de claves sin permiso de decrypt intenta operación",
-      "expected": "Denegar y auditar",
+      "stimulus": "Usar con una aplicación una clave que no tiene asignada y la que sí tiene",
+      "expected": "La clave no asignada se rechaza (403) con el motivo clave_no_asignada; la asignada se acepta (200)",
       "status": "not_run"
     },
     {
       "id": "V03",
-      "stimulus": "Evidence channel or decision dependency unavailable",
-      "expected": "Apply explicitly approved failure strategy, no unsupported success claim",
+      "stimulus": "Usar para proteger datos una clave de 400 días, rotarla con el administrador y leer lo protegido antes",
+      "expected": "Sin rotar se rechaza (409) con el motivo rotar_clave y el evento de ese rechazo queda como alerta; tras rotar se acepta (200) y lo protegido antes se sigue leyendo",
+      "status": "not_run"
+    },
+    {
+      "id": "V04",
+      "stimulus": "Enviar una credencial, un token y un contenido de sesión sintéticos en peticiones rechazadas y revisar los eventos",
+      "expected": "Identificadores, decisión y motivo; sin credenciales, tokens ni contenido de sesión",
+      "status": "not_run"
+    },
+    {
+      "id": "V05",
+      "stimulus": "Pedir una rotación con una cuenta compartida, con una cuenta individual sin segundo factor y con una individual con segundo factor",
+      "expected": "La cuenta compartida y la individual sin factor reciben un rechazo (401) con el motivo identidad_insuficiente; la individual con factor rota (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V06",
+      "stimulus": "Pedir usar una clave con la identidad de una aplicación pero con una credencial que no es la suya, y con la suya",
+      "expected": "La credencial ajena recibe un rechazo (401) con el motivo identidad_no_autenticada; la propia se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V07",
+      "stimulus": "Pedir la exportación de la clave con una aplicación autorizada y con el administrador",
+      "expected": "Las dos peticiones se rechazan (403) con el motivo exportacion_denegada y el material de la clave no aparece en ninguna respuesta",
+      "status": "not_run"
+    },
+    {
+      "id": "V08",
+      "stimulus": "Pedir un cambio de política con el mismo administrador como aprobador, sin aprobador y con otro administrador como aprobador",
+      "expected": "Con el mismo aprobador o sin aprobador se rechaza (403) con el motivo aprobacion_requerida; con otro administrador se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V09",
+      "stimulus": "Usar una clave con una asignación de 50 días y con una de 100 días sin revisar, revisarla y usar de nuevo",
+      "expected": "A los 50 días se acepta (200); a los 100 días sin revisar se rechaza (403) con el motivo revision_vencida; tras la revisión se acepta (200)",
+      "status": "not_run"
+    },
+    {
+      "id": "V10",
+      "stimulus": "Pedir con el administrador el borrado de un evento de una acción suya y con la aplicación el de otro evento",
+      "expected": "El borrado se rechaza (403) con el motivo registro_protegido y los eventos siguen en el registro",
+      "status": "not_run"
+    },
+    {
+      "id": "V11",
+      "stimulus": "Provocar un rechazo y comparar la respuesta con el evento",
+      "expected": "La respuesta trae solo correlation_id, decisión y reason_code, y el evento con el mismo identificador trae el detalle",
+      "status": "not_run"
+    },
+    {
+      "id": "V12",
+      "stimulus": "Hacer una administración y un uso, rechazar una llamada y leer los eventos",
+      "expected": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, referencia de la clave y clase de rol; las clases administración y uso se distinguen",
       "status": "not_run"
     }
   ]

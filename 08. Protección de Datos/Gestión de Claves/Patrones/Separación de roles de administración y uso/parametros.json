@@ -20,6 +20,30 @@
         {
           "nombre": "Rotación según tipo de clave y riesgo",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Identidad individual del administrador",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Identidad autenticada del consumidor",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Clave no exportable",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Aprobación por una segunda persona",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Revisión periódica de asignaciones",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v11"
         }
       ]
     },
@@ -35,6 +59,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Registro fuera del control del administrador",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "Campos del evento de clave",
+          "enlace": "Validacion.md#v12"
         }
       ]
     }
@@ -47,17 +79,22 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-5: Separation of Duties",
+          "clausula": "AC-5: definir autorizaciones de acceso que respalden la separación de funciones; la guía incluye repartir funciones de misión y de apoyo entre personas o roles distintos para reducir el riesgo de actividad maliciosa sin colusión. Cobertura parcial: no menciona administrar claves frente a usarlas (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
         },
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "clausula": "SC-12: establecer y gestionar las claves según los requisitos que define la organización. Cobertura parcial: no dice que quien administra una clave no pueda usarla (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.1: el sistema de control de acceso concede permiso para iniciar un servicio o función de gestión de claves solo tras verificar la identidad y la autorización de quien lo pide para esa función. Cobertura parcial: pide autorizar cada función, no que administrar y usar sean roles excluyentes (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V01",
       "recomendado": "los roles de administración y de uso son distintos y no se pueden otorgar a la misma identidad",
       "riesgo_laxo": "Un administrador lee datos que no debía.",
@@ -70,8 +107,18 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AC-6: Least Privilege",
+          "clausula": "AC-6: aplicar el mínimo privilegio, con solo los accesos autorizados que sean necesarios para las tareas asignadas, también a procesos que actúan en nombre de usuarios; la guía pide considerar crear roles y cuentas adicionales para lograrlo (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.1: cada función de gestión de claves se inicia solo si la entidad que la pide está autorizada para esa función. Cobertura parcial: no fija que la autorización sea por clave (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "el acceso a las claves, a las interfaces de gestión y al material secreto se restringe a los roles, servicios y cargas autorizados con una necesidad operativa verificada (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -83,17 +130,27 @@
     },
     {
       "nombre": "Rotación según tipo de clave y riesgo",
-      "valor": "por tipo y riesgo",
+      "valor": "por tipo y riesgo (365 días en el laboratorio)",
       "componente": "KMS y HSM",
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "SC-12: Cryptographic Key Establishment and Management",
+          "clausula": "SC-12: establecer y gestionar las claves según los requisitos que define la organización. Cobertura parcial: no fija plazos de rotación (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.3.1: entre los factores del criptoperiodo están el volumen de datos, la vida de seguridad de los datos y el número de copias de la clave; en general los criptoperiodos cortos mejoran la seguridad, pero si la distribución manual es propensa a errores, cambiar más seguido puede aumentar el riesgo de exposición (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 5.3.6, tabla 1: para una clave simétrica de envoltura y para una de cifrado de datos se sugiere un periodo de uso del originador menor de 2 años y uno del receptor menor que ese periodo más 3 años; pueden convenir periodos más largos o más cortos según la aplicación y el entorno. Cobertura parcial: no fija 365 días (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
         }
       ],
       "caracter": "advisory",
-      "revision": "revisada",
+      "revision": "hipotesis",
       "prueba": "V03",
       "recomendado": "rotar según el tipo de clave y la exposición, con un plazo máximo",
       "riesgo_laxo": "Claves antiguas amplían el daño de un compromiso.",
@@ -106,8 +163,13 @@
       "fundamento": [
         {
           "marco": "NIST SP 800-53 Rev.5",
-          "clausula": "AU-3: contenido de los registros de auditoría",
+          "clausula": "AU-3: contenido de los registros de auditoría: qué ocurrió, cuándo, dónde, fuente, resultado e identidad asociada; la guía pide considerar que el registro puede revelar información de personas. Cobertura parcial: dice qué contiene un registro y no qué excluir (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
           "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los valores de identificación de sesión, los tokens de acceso y las contraseñas de autenticación no se registran directamente (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
         }
       ],
       "caracter": "advisory",
@@ -116,6 +178,200 @@
       "recomendado": "el registro lleva identificadores, decisión y motivo; nunca credenciales, tokens ni contenido sensible",
       "riesgo_laxo": "El registro se convierte en otra fuente de secretos.",
       "riesgo_estricto": "Menos detalle para investigar; se compensa con referencias a la evidencia."
+    },
+    {
+      "nombre": "Identidad individual del administrador",
+      "valor": "individual, con autenticación fuerte",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "IA-2: identificar y autenticar de forma única a los usuarios de la organización y asociar esa identificación con los procesos que actúan en su nombre; la guía dice que se puede exigir identificación única de las personas incluso en cuentas de grupo, para rendir cuentas por la actividad individual (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.1: hace falta un medio para identificar a las entidades que acceden a las claves; entre los métodos de uso común están la autenticación de dos factores y los certificados de firma digital. Cobertura parcial: lo cita como ejemplo y no como obligación (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.3: todo acceso a una clave en claro debe poder rastrearse hasta la entidad que accedió, sea una persona, un dispositivo, una aplicación o un proceso (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V05",
+      "recomendado": "cada acción de administración se hace con una cuenta individual y un factor fuerte, nunca con una cuenta compartida",
+      "riesgo_laxo": "Con una cuenta compartida nadie responde por una acción de administración.",
+      "riesgo_estricto": "Exigir un factor fuerte demora una intervención urgente; se compensa con cuentas de emergencia registradas."
+    },
+    {
+      "nombre": "Identidad autenticada del consumidor",
+      "valor": "autenticada y autorizada",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-3: hacer cumplir las autorizaciones aprobadas para el acceso lógico a la información y a los recursos. Cobertura parcial: no trata de claves ni de identidades de servicios (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.1: el sistema de control de acceso verifica la identidad y la autorización de quien pide una función de gestión de claves antes de concederla (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "el acceso a las claves se restringe a los roles, servicios y cargas autorizados con una necesidad operativa verificada (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V06",
+      "recomendado": "quien pide usar una clave se autentica y está autorizado para esa clave",
+      "riesgo_laxo": "Un servicio ajeno o un atacante usa una clave que no le corresponde.",
+      "riesgo_estricto": "La autenticación de cada consumidor suma credenciales que rotar."
+    },
+    {
+      "nombre": "Clave no exportable",
+      "valor": "sin exportación",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SC-12: establecer y gestionar las claves. Cobertura parcial: no dice que la clave no se exporte (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Key Management Cheat Sheet",
+          "clausula": "las operaciones criptográficas (generar, cifrar, descifrar, firmar) se hacen dentro del módulo criptográfico aislado para que el material de la clave en claro nunca quede fuera de él; la hoja también pide no permitir la exportación de claves del almacén de confianza sin autenticación y autorización. Cobertura parcial: describe el módulo y el almacén de confianza, no una política de exportación del servicio (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Key_Management_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V07",
+      "recomendado": "la clave no sale del módulo; las operaciones se piden al servicio y devuelven solo el resultado",
+      "riesgo_laxo": "Una copia de la clave permite usarla fuera de control y sin registro.",
+      "riesgo_estricto": "Sin exportación no hay copia de respaldo propia; se depende de la réplica del servicio."
+    },
+    {
+      "nombre": "Aprobación por una segunda persona",
+      "valor": "segunda persona",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: la guía dice que la separación de funciones reduce el riesgo de actividad maliciosa sin colusión. Cobertura parcial: no menciona aprobar cambios de política de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V08",
+      "recomendado": "un cambio de política de claves lo aprueba una persona distinta de quien lo pide",
+      "riesgo_laxo": "Un administrador cambia la política y se da acceso él solo.",
+      "riesgo_estricto": "Una segunda persona demora los cambios urgentes y exige tener quien apruebe."
+    },
+    {
+      "nombre": "Revisión periódica de asignaciones",
+      "valor": "cada 90 días",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.4: las auditorías de cumplimiento confirman que los roles y responsabilidades están definidos, que los controles de acceso están bien implementados y que se retira el acceso cuando el personal cambia de función. Cobertura parcial: no fija una frecuencia (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-2: revisar las cuentas para comprobar que cumplen los requisitos de gestión de cuentas con la frecuencia que defina la organización, y avisar cuando un usuario se transfiere o cambia su necesidad de acceso. Cobertura parcial: no trata de roles de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V09",
+      "recomendado": "las asignaciones de rol sobre claves se revisan dentro de un plazo y las que no se revisan dejan de valer",
+      "riesgo_laxo": "Quien cambió de función conserva permisos sobre claves durante años.",
+      "riesgo_estricto": "Revisar muy seguido carga a los responsables y empuja a aprobar sin mirar."
+    },
+    {
+      "nombre": "Registro fuera del control del administrador",
+      "valor": "sin escritura ni borrado",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AC-5: la guía incluye que el personal de seguridad que administra funciones de control de acceso no administre también las de auditoría. Cobertura parcial: trata del control de acceso en general, no de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-9: proteger la información de auditoría y las herramientas de registro contra el acceso, la modificación y el borrado no autorizados (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "los mecanismos de registro y los datos recogidos se protegen del acceso, la modificación y el borrado no autorizados una vez almacenados, y se incorpora detección de manipulación para saber si un registro se modificó o se borró (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "revisada",
+      "prueba": "V10",
+      "recomendado": "el rol de administración no tiene permiso de escritura ni de borrado sobre el registro de sus acciones",
+      "riesgo_laxo": "Un administrador borra la huella de lo que hizo.",
+      "riesgo_estricto": "Separar el registro exige otro responsable que lo opere."
+    },
+    {
+      "nombre": "Respuesta mínima al origen",
+      "valor": "solo el código de motivo",
+      "componente": "KMS y HSM",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "SI-11: generar mensajes de error con la información necesaria para corregir sin revelar información explotable, y mostrarlos solo a quien defina la organización. Cobertura parcial: trata de errores de sistemas y no de respuestas de un servicio de claves (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V11",
+      "recomendado": "el consumidor recibe el identificador, la decisión y un código de motivo; el detalle queda solo en el registro",
+      "riesgo_laxo": "La respuesta indica si falló el rol, la clave o la identidad y ayuda a probar combinaciones.",
+      "riesgo_estricto": "Un mensaje demasiado genérico dificulta corregir una llamada; se compensa con un código de motivo documentado."
+    },
+    {
+      "nombre": "Campos del evento de clave",
+      "valor": "nueve campos",
+      "componente": "Registro protegido",
+      "fundamento": [
+        {
+          "marco": "NIST SP 800-53 Rev.5",
+          "clausula": "AU-3: el registro establece qué tipo de evento ocurrió, cuándo, dónde, la fuente, el resultado y la identidad de los sujetos u objetos asociados. Cobertura parcial: no fija nueve campos (contrastada con el catálogo OSCAL de NIST, Rev. 5.2.0)",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final"
+        },
+        {
+          "marco": "NIST SP 800-57 Parte 1 Rev.5",
+          "clausula": "apartado 9.3: registrar cualquier actividad relacionada con las claves o sus metadatos, incluidas la generación, el acceso, la modificación, la revocación y la destrucción, e identificar de forma única las claves (contrastada con el texto de la publicación, leído el 2026-12-26 en el PDF de nvlpubs.nist.gov; fuente no registrada: nvlpubs.nist.gov no figura en sources.json (falta el prefijo del PDF de SP 800-57))",
+          "enlace": "https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final"
+        },
+        {
+          "marco": "OWASP Logging Cheat Sheet",
+          "clausula": "entre las funciones de mayor riesgo cuyo uso se registra están las acciones de administración de usuarios (altas, bajas y cambios de privilegios) y el uso de privilegios administrativos, con todas las acciones de esas personas (contrastada con el texto de la hoja, leída el 2026-12-26)",
+          "enlace": "https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html"
+        }
+      ],
+      "caracter": "advisory",
+      "revision": "hipotesis",
+      "prueba": "V12",
+      "recomendado": "cada decisión deja un evento con marca de tiempo, correlación, sujeto, decisión, motivo, versión de política, operación, referencia de la clave y clase de rol",
+      "riesgo_laxo": "Sin esos campos no se puede reconstruir quién administró y quién usó cada clave.",
+      "riesgo_estricto": "Más campos exigen más cuidado para no registrar contenido sensible."
     }
   ]
 }
