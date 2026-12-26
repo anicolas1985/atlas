@@ -21,7 +21,7 @@ permissions:
 jobs:
   integrity:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - name: Clone exact revision
         env:
@@ -50,14 +50,23 @@ jobs:
             python3 "$f" || exit 1
           done
       - name: Run pattern offline tests (lab mode skipped)
+        timeout-minutes: 20
         # Solo pruebas locales: sin red externa ni secretos. `env -i` pasa un entorno mínimo, así que ninguna
         # variable LAB_* ni GH_TOKEN llega a las pruebas y los casos de laboratorio se omiten (ADR-005).
         run: |
           python3 -m venv /tmp/atlas-test-env
           /tmp/atlas-test-env/bin/pip install --disable-pip-version-check pytest==9.1.1 PyYAML==6.0.3
-          find . -path '*/pruebas/*' \( -name 'test_*.py' -o -name '*_test.py' \) -not -name test_politica.py -not -path './.git/*' -print0 | sort -z | while IFS= read -r -d '' f; do
-            (cd "$(dirname "$f")" && env -i PATH="$PATH" HOME=/tmp LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 /tmp/atlas-test-env/bin/python -m pytest -q -p no:cacheprovider "$(basename "$f")") || exit 1
-          done
+          # Cada archivo corre en su propio proceso con `env -i`, 4 a la vez. La salida de cada uno se guarda y solo se
+          # imprime completa si falla, con su ruta. Si falla cualquiera, el paso termina con error tras revisar todos.
+          export PYTEST_BIN=/tmp/atlas-test-env/bin/python
+          find . -path '*/pruebas/*' \( -name 'test_*.py' -o -name '*_test.py' \) -not -name test_politica.py -not -path './.git/*' -print0 | sort -z | xargs -0 -n 1 -P 4 sh -c '
+            f="$1"; log="$(mktemp)"
+            if (cd "$(dirname "$f")" && env -i PATH="$PATH" HOME=/tmp LANG=C.UTF-8 PYTHONDONTWRITEBYTECODE=1 "$PYTEST_BIN" -m pytest -q -p no:cacheprovider "$(basename "$f")") > "$log" 2>&1; then
+              echo "OK    $f"; rm -f "$log"
+            else
+              echo "FALLO $f"; cat "$log"; rm -f "$log"; exit 1
+            fi
+          ' sh
       - name: Check OSCAL export
         run: |
           python3 .atlas/oscal/build_oscal.py --check
