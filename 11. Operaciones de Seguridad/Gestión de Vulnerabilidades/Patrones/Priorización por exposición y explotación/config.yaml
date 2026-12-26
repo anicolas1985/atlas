@@ -4,8 +4,24 @@ environment: synthetic_lab
 # Todos los valores son hipótesis de laboratorio, no política corporativa.
 vuln:
   sla: risk-based
+  sla_days:
+    p1: 7
+    p2: 30
+    p3: 90
+  kev: emergency
+  kev_deadline_days: 7
+  epss_use: input
+  epss_threshold: 0.1
+  epss_max_age_days: 2
+  finding_validation: required
+  unknown_asset: treat-as-exposed
+  missing_criticality: maximum
   exception: authorized-expiring
   closure: retest
+  retest_by: other-than-owner
+  ticket: owner-and-due-date
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +30,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - finding_id
+  - priority
+  - asset_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  - sensitive_values

@@ -31,10 +31,126 @@
       ]
     },
     {
+      "descripcion": "El registro excluye contenido de sesión y valores sensibles",
+      "ruta": "audit.exclude",
+      "operador": "contiene_todos",
+      "valor": [
+        "session_contents",
+        "sensitive_values"
+      ]
+    },
+    {
       "descripcion": "El registro no guarda credenciales",
       "ruta": "audit.fields",
       "operador": "no_contiene",
       "valor": "credentials"
+    },
+    {
+      "descripcion": "Prioridad de emergencia para lo explotado",
+      "ruta": "vuln.kev",
+      "operador": "eq",
+      "valor": "emergency"
+    },
+    {
+      "descripcion": "Plazo de emergencia de 14 días o menos",
+      "ruta": "vuln.kev_deadline_days",
+      "operador": "le",
+      "valor": 14,
+      "fuente": "SP 800-40 Rev.4"
+    },
+    {
+      "descripcion": "EPSS solo como entrada",
+      "ruta": "vuln.epss_use",
+      "operador": "eq",
+      "valor": "input"
+    },
+    {
+      "descripcion": "Umbral de EPSS de 0,10 o menos",
+      "ruta": "vuln.epss_threshold",
+      "operador": "le",
+      "valor": 0.1
+    },
+    {
+      "descripcion": "Datos de explotación de hasta 2 días",
+      "ruta": "vuln.epss_max_age_days",
+      "operador": "le",
+      "valor": 2
+    },
+    {
+      "descripcion": "Coincidencia de versión validada",
+      "ruta": "vuln.finding_validation",
+      "operador": "eq",
+      "valor": "required",
+      "fuente": "ID.RA-01"
+    },
+    {
+      "descripcion": "Activo sin inventario se trata como expuesto",
+      "ruta": "vuln.unknown_asset",
+      "operador": "eq",
+      "valor": "treat-as-exposed",
+      "fuente": "CM-8"
+    },
+    {
+      "descripcion": "Sin criticidad: criticidad máxima",
+      "ruta": "vuln.missing_criticality",
+      "operador": "eq",
+      "valor": "maximum"
+    },
+    {
+      "descripcion": "Hallazgo con dueño y plazo",
+      "ruta": "vuln.ticket",
+      "operador": "eq",
+      "valor": "owner-and-due-date",
+      "fuente": "CA-5"
+    },
+    {
+      "descripcion": "Retest por quien no corrigió",
+      "ruta": "vuln.retest_by",
+      "operador": "eq",
+      "valor": "other-than-owner",
+      "fuente": "AC-5"
+    },
+    {
+      "descripcion": "Respuesta mínima al origen",
+      "ruta": "response.detail",
+      "operador": "eq",
+      "valor": "reason_code_only",
+      "fuente": "SI-11"
+    },
+    {
+      "descripcion": "El evento lleva los nueve campos",
+      "ruta": "audit.fields",
+      "operador": "contiene_todos",
+      "valor": [
+        "timestamp",
+        "correlation_id",
+        "subject_ref",
+        "decision",
+        "reason_code",
+        "policy_version",
+        "finding_id",
+        "priority",
+        "asset_ref"
+      ],
+      "fuente": "AU-3"
+    },
+    {
+      "descripcion": "Plazo de P1 de 7 días o menos",
+      "ruta": "vuln.sla_days.p1",
+      "operador": "le",
+      "valor": 7
+    },
+    {
+      "descripcion": "Plazo de P2 de 30 días o menos",
+      "ruta": "vuln.sla_days.p2",
+      "operador": "le",
+      "valor": 30
+    },
+    {
+      "descripcion": "Plazo de P3 de 90 días o menos",
+      "ruta": "vuln.sla_days.p3",
+      "operador": "le",
+      "valor": 90
     }
   ]
 }

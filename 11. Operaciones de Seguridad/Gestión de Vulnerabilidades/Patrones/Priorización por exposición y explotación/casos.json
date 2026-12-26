@@ -6,65 +6,239 @@
     {
       "id": "V01",
       "titulo": "Exploit público",
-      "preparacion": "Registrar un hallazgo de laboratorio expuesto con exploit público",
-      "criterio": "Recibe el plazo más corto",
+      "preparacion": "Priorizar un hallazgo expuesto con exploit público y otro de severidad base 9,8, interno, sin explotación y de baja criticidad",
+      "criterio": "El expuesto con exploit recibe P1 y el plazo más corto (7 días); el interno de severidad 9,8 recibe P3 (90 días)",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Plazos por riesgo"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Registrar un hallazgo de laboratorio expuesto con exploit público.",
-        "Esperado: recibe la prioridad y el plazo más cortos."
+        "Registrar un hallazgo de laboratorio expuesto con exploit público y otro interno de severidad alta.",
+        "Esperado: el expuesto recibe el plazo más corto.",
+        "Parte simulada: el motor de prioridad con datos sintéticos; queda manual: el escáner y el inventario reales."
       ]
     },
     {
       "id": "V02",
       "titulo": "Excepción vencida",
-      "preparacion": "Dejar vencer una excepción",
-      "criterio": "El hallazgo vuelve a priorizarse",
+      "preparacion": "Crear una excepción incompleta y una completa con vencimiento al día 10, y reevaluar el día 5 y el día 11",
+      "criterio": "La incompleta se rechaza (400) con el motivo excepcion_incompleta; la completa se acepta; el día 5 sigue vigente y el día 11 está vencida y el hallazgo vuelve a su prioridad",
       "evidencia": "Registro del motor",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Excepciones autorizadas con vencimiento"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Dejar vencer una excepción de laboratorio.",
-        "Esperado: el hallazgo vuelve a la cola."
+        "Esperado: el hallazgo vuelve a priorizarse.",
+        "Parte simulada: las fechas como números de día; queda manual: la aprobación real y los controles compensatorios."
       ]
     },
     {
       "id": "V03",
       "titulo": "Cierre sin retest",
-      "preparacion": "Intentar cerrar un hallazgo sin retest",
-      "criterio": "No se permite",
+      "preparacion": "Intentar cerrar un hallazgo sin retest y con un retest confirmado",
+      "criterio": "Sin retest se rechaza (409) con el motivo retest_requerido; con el retest confirmado se acepta (200) y queda cerrado",
       "evidencia": "Registro del backlog",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Cierre solo con retest"
       ],
       "peticiones": [],
       "pasos_manuales": [
-        "Intentar cerrar un hallazgo de laboratorio sin retest.",
-        "Esperado: no se permite."
+        "Intentar cerrar un hallazgo sin retest.",
+        "Esperado: no se permite.",
+        "Parte simulada: el backlog en memoria; queda manual: el reescaneo real."
       ]
     },
     {
       "id": "V04",
       "titulo": "Registro sin datos sensibles",
-      "preparacion": "Revisar los registros de los demás casos",
-      "criterio": "Identificadores, decisión y motivo; sin credenciales ni tokens",
+      "preparacion": "Provocar rechazos con una credencial, un token, un contenido de sesión y un detalle técnico sintéticos, y leer los eventos",
+      "criterio": "Identificadores, decisión y motivo; sin credenciales, tokens, contenido de sesión ni detalle técnico de la vulnerabilidad",
       "evidencia": "Muestra del registro",
-      "modo": "manual",
+      "modo": "parcial",
       "parametros": [
         "Datos excluidos del registro"
       ],
       "peticiones": [],
       "pasos_manuales": [
         "Buscar credenciales y tokens en los registros de laboratorio.",
-        "Esperado: no aparecen; sí hay identificadores, decisión y motivo."
+        "Esperado: no aparecen; sí hay identificadores, decisión y motivo.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real."
+      ]
+    },
+    {
+      "id": "V05",
+      "titulo": "Explotación conocida con severidad baja",
+      "preparacion": "Priorizar un hallazgo de severidad 4,0, interno y de baja criticidad, con explotación conocida y sin ella",
+      "criterio": "Con explotación conocida recibe P1 con un plazo de 7 días o menos; sin ella no recibe P1",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Explotación conocida fija el plazo de emergencia"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar un hallazgo de laboratorio marcado como explotado.",
+        "Esperado: plazo de emergencia aunque la severidad sea baja.",
+        "Parte simulada: el dato KEV como una marca sintética; queda manual: la consulta al catálogo real, que este patrón no hace."
+      ]
+    },
+    {
+      "id": "V06",
+      "titulo": "EPSS usado como riesgo",
+      "preparacion": "Priorizar hallazgos internos de baja criticidad con EPSS de 0,50, de 0,02 y de 0,00 con explotación conocida",
+      "criterio": "Con 0,50 sube a P2, no a P1; con 0,02 queda P3; con explotación conocida y EPSS 0,00 recibe P1",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Probabilidad de explotación (EPSS) como entrada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar tres hallazgos con distinto EPSS.",
+        "Esperado: EPSS sube un nivel y no reemplaza la explotación conocida.",
+        "Parte simulada: valores EPSS sintéticos; queda manual: el umbral real y la consulta a FIRST, que este patrón no hace."
+      ]
+    },
+    {
+      "id": "V07",
+      "titulo": "Dato de explotación vencido",
+      "preparacion": "Priorizar el mismo hallazgo con un dato de explotación de 1 día y con uno de 5 días",
+      "criterio": "Con 1 día queda P3 sin marca; con 5 días queda P2 y provisional",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Frescura de los datos de explotación"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar con un dato reciente y con uno viejo.",
+        "Esperado: el viejo queda provisional y sube un nivel.",
+        "Parte simulada: la antigüedad como número; queda manual: la fecha real de cada fuente."
+      ]
+    },
+    {
+      "id": "V08",
+      "titulo": "Falso positivo sin validar",
+      "preparacion": "Priorizar un hallazgo sin validar la coincidencia de versión y otro validado",
+      "criterio": "El no validado se rechaza (409) con el motivo coincidencia_sin_validar; el validado se acepta (200)",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Coincidencia de versión validada"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar un hallazgo sin validar la versión.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la marca de validación; queda manual: validar la versión contra el activo real."
+      ]
+    },
+    {
+      "id": "V09",
+      "titulo": "Activo fuera del inventario",
+      "preparacion": "Priorizar un hallazgo de un activo que no está en el inventario, sin datos de exposición",
+      "criterio": "Se trata como expuesto: la exposición queda como supuesta y la prioridad es P2 o mayor",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Activo sin inventario se trata como expuesto"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar un hallazgo de un activo desconocido.",
+        "Esperado: se trata como expuesto.",
+        "Parte simulada: un inventario sintético; queda manual: el inventario real."
+      ]
+    },
+    {
+      "id": "V10",
+      "titulo": "Activo sin criticidad",
+      "preparacion": "Priorizar un hallazgo de un activo interno sin criticidad ni dueño",
+      "criterio": "La criticidad queda en alta y la prioridad es P2 o mayor",
+      "evidencia": "Registro del motor",
+      "modo": "parcial",
+      "parametros": [
+        "Sin dueño ni criticidad: criticidad máxima"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Priorizar un hallazgo de un activo sin criticidad.",
+        "Esperado: criticidad máxima.",
+        "Parte simulada: la marca de criticidad; queda manual: la clasificación real del activo."
+      ]
+    },
+    {
+      "id": "V11",
+      "titulo": "Ticket sin dueño ni plazo",
+      "preparacion": "Crear tickets sin dueño, sin plazo y con ambos",
+      "criterio": "Sin dueño se rechaza (400) con el motivo dueno_requerido; sin plazo se rechaza (400) con el motivo plazo_requerido; con ambos se acepta (200)",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Hallazgo con dueño y plazo"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Crear un ticket sin dueño.",
+        "Esperado: se rechaza.",
+        "Parte simulada: el backlog en memoria; queda manual: el sistema de tickets real."
+      ]
+    },
+    {
+      "id": "V12",
+      "titulo": "El dueño cierra su propio hallazgo",
+      "preparacion": "Cerrar un hallazgo con retest confirmado por el mismo dueño y con otro verificador",
+      "criterio": "El mismo dueño se rechaza (403) con el motivo verificador_no_independiente; otro verificador se acepta (200)",
+      "evidencia": "Registro del backlog",
+      "modo": "parcial",
+      "parametros": [
+        "Retest por quien no corrigió"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Cerrar un hallazgo con el dueño como verificador.",
+        "Esperado: se rechaza.",
+        "Parte simulada: la comparación de identidades; queda manual: que el verificador sea otra persona."
+      ]
+    },
+    {
+      "id": "V13",
+      "titulo": "Rechazo con detalle de más",
+      "preparacion": "Provocar un rechazo y comparar la respuesta con el evento del registro",
+      "criterio": "La respuesta trae solo la decisión, el código de motivo y la correlación; el identificador del hallazgo y el dato de explotación no aparecen",
+      "evidencia": "Respuesta y registro",
+      "modo": "parcial",
+      "parametros": [
+        "Respuesta mínima al origen"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Provocar un rechazo y leer la respuesta.",
+        "Esperado: decisión y código de motivo.",
+        "Parte simulada: la respuesta del simulador; queda manual: los mensajes reales del motor."
+      ]
+    },
+    {
+      "id": "V14",
+      "titulo": "Evento incompleto",
+      "preparacion": "Priorizar un hallazgo aceptado y uno rechazado, y leer los eventos",
+      "criterio": "Cada evento lleva sello de tiempo, correlación, sujeto, decisión, motivo, versión de política, hallazgo, prioridad y referencia del activo; sin detalle técnico",
+      "evidencia": "Muestra del registro",
+      "modo": "parcial",
+      "parametros": [
+        "Campos del evento de priorización"
+      ],
+      "peticiones": [],
+      "pasos_manuales": [
+        "Leer el evento de un hallazgo aceptado y el de uno rechazado.",
+        "Esperado: los nueve campos y sin detalle técnico.",
+        "Parte simulada: los eventos del modelo; queda manual: el registro real y su integridad."
       ]
     }
   ]

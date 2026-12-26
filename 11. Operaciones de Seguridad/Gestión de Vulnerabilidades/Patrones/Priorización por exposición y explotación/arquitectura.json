@@ -10,6 +10,11 @@
           "nombre": "👤 Escáner e inventario<br/>datos de hallazgos"
         },
         {
+          "id": "INV",
+          "nombre": "🗃 Inventario de activos",
+          "forma": "datos"
+        },
+        {
           "id": "EPS",
           "nombre": "📈 Probabilidad de explotación<br/>EPSS · KEV",
           "forma": "datos"
@@ -23,7 +28,7 @@
       "nodos": [
         {
           "id": "B",
-          "nombre": "🛡️ Motor de riesgo contextual<br/>exposición, explotación, criticidad"
+          "nombre": "🛡 Motor de riesgo contextual<br/>exposición, explotación, criticidad"
         },
         {
           "id": "EXP",
@@ -32,7 +37,7 @@
         },
         {
           "id": "CRI",
-          "nombre": "🏷️ Criticidad del activo",
+          "nombre": "🏷 Criticidad del activo",
           "forma": "datos"
         }
       ]
@@ -44,17 +49,39 @@
       "nodos": [
         {
           "id": "C",
-          "nombre": "⚙️ Backlog de remediación<br/>dueño, plazo y retest",
+          "nombre": "⚙ Backlog de remediación<br/>dueño, plazo y retest",
           "forma": "datos"
         },
         {
           "id": "SLA",
-          "nombre": "⏱️ SLA por prioridad",
+          "nombre": "⏱ SLA por prioridad",
           "forma": "decision"
+        }
+      ]
+    },
+    {
+      "id": "DUZ",
+      "nombre": "Dueño y verificación",
+      "tipo": "aplicacion",
+      "nodos": [
+        {
+          "id": "DUE",
+          "nombre": "🔧 Dueño del activo<br/>corrige"
         },
         {
+          "id": "VER",
+          "nombre": "🔎 Verificador<br/>retest"
+        }
+      ]
+    },
+    {
+      "id": "REG",
+      "nombre": "Registro",
+      "tipo": "observabilidad",
+      "nodos": [
+        {
           "id": "L",
-          "nombre": "🗄️ Registro protegido",
+          "nombre": "🗄 Registro protegido",
           "forma": "datos"
         }
       ]
@@ -68,14 +95,15 @@
       "etiqueta": "hallazgos del escáner",
       "vista": "hal",
       "interfaz": "Exportación autenticada de hallazgos",
-      "campos": "asset_id, cve, exposure, exploit_status, criticality",
+      "campos": "asset_id, cve, exposure, exploit_status, criticality, version_match",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El analista verifica la coincidencia de versión, la exposición, el exploit y los controles; no cierra por severidad sola.",
       "stride": [
         {
           "categoria": "D",
           "amenaza": "Los críticos esperan detrás de los demás",
-          "mitigacion": "Priorizar por exposición y explotación",
+          "mitigacion": "Plazos por riesgo",
           "parametros": [
             "Plazos por riesgo"
           ],
@@ -83,15 +111,14 @@
         },
         {
           "categoria": "T",
-          "amenaza": "Un falso positivo o una coincidencia errónea de versión",
-          "mitigacion": "Verificar versión y controles",
+          "amenaza": "Un falso positivo o una coincidencia errónea de versión recibe prioridad",
+          "mitigacion": "Coincidencia de versión validada antes de priorizar",
           "parametros": [
-            "Plazos por riesgo"
+            "Coincidencia de versión validada"
           ],
-          "caso": "V01"
+          "caso": "V08"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F05",
@@ -101,10 +128,39 @@
       "vista": "con",
       "tipo": "identidad",
       "interfaz": "Consulta de inteligencia",
-      "campos": "cve, EPSS, KEV",
-      "validacion": "Una vulnerabilidad explotada sube de prioridad",
+      "campos": "cve, EPSS, KEV, fecha del dato",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "validacion": "Una vulnerabilidad explotada sube de prioridad; el dato lleva su fecha y se valida su antigüedad.",
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Una vulnerabilidad con explotación conocida queda con plazo normal",
+          "mitigacion": "Explotación conocida: prioridad y plazo de emergencia",
+          "parametros": [
+            "Explotación conocida fija el plazo de emergencia"
+          ],
+          "caso": "V05"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Un EPSS bajo o alto se toma como riesgo completo y reemplaza la evidencia o el contexto",
+          "mitigacion": "EPSS solo como entrada, con umbral",
+          "parametros": [
+            "Probabilidad de explotación (EPSS) como entrada"
+          ],
+          "caso": "V06"
+        },
+        {
+          "categoria": "T",
+          "amenaza": "Se prioriza con un dato de explotación vencido",
+          "mitigacion": "Dato con fecha; si pasa de 2 días, prioridad provisional",
+          "parametros": [
+            "Frescura de los datos de explotación"
+          ],
+          "caso": "V07"
+        }
+      ]
     },
     {
       "id": "F06",
@@ -113,10 +169,21 @@
       "etiqueta": "¿expuesto a internet?",
       "vista": "con",
       "interfaz": "Consulta de exposición",
-      "campos": "asset_id, puertos",
-      "validacion": "La exposición eleva la prioridad",
+      "campos": "asset_id, puertos, en_inventario",
+      "validacion": "La exposición eleva la prioridad; un activo fuera del inventario se trata como expuesto.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un activo fuera del inventario no tiene dato de exposición y queda con prioridad baja",
+          "mitigacion": "Se trata como expuesto hasta clasificarlo",
+          "parametros": [
+            "Activo sin inventario se trata como expuesto"
+          ],
+          "caso": "V09"
+        }
+      ]
     },
     {
       "id": "F07",
@@ -125,10 +192,21 @@
       "etiqueta": "criticidad del activo",
       "vista": "con",
       "interfaz": "Consulta de criticidad",
-      "campos": "asset_id",
-      "validacion": "Sin dueño ni criticidad, se asigna la máxima",
+      "campos": "asset_id, criticidad, dueño",
+      "validacion": "Sin dueño ni criticidad, se asigna la máxima.",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "stride": [
+        {
+          "categoria": "T",
+          "amenaza": "Un activo sin criticidad ni dueño queda con prioridad baja por falta de datos",
+          "mitigacion": "Criticidad máxima hasta asignarla",
+          "parametros": [
+            "Sin dueño ni criticidad: criticidad máxima"
+          ],
+          "caso": "V10"
+        }
+      ]
     },
     {
       "id": "F02",
@@ -137,14 +215,15 @@
       "etiqueta": "ticket y retest",
       "vista": "pri",
       "interfaz": "Ticket y retest",
-      "campos": "finding_id, priority, owner, retest_status",
+      "campos": "finding_id, priority, owner, due_days, retest_status",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El dueño corrige y el verificador confirma la versión y la exposición.",
       "stride": [
         {
           "categoria": "R",
           "amenaza": "Un hallazgo se cierra sin comprobar",
-          "mitigacion": "Cierre solo tras retest",
+          "mitigacion": "Cierre solo con retest",
           "parametros": [
             "Cierre solo con retest"
           ],
@@ -153,14 +232,59 @@
         {
           "categoria": "E",
           "amenaza": "Una excepción permanente deja la vulnerabilidad abierta",
-          "mitigacion": "Excepción con dueño y vencimiento",
+          "mitigacion": "Excepción con dueño, motivo, compensación y vencimiento",
           "parametros": [
             "Excepciones autorizadas con vencimiento"
           ],
           "caso": "V02"
         }
-      ],
-      "confidencial": false
+      ]
+    },
+    {
+      "id": "F09",
+      "de": "C",
+      "a": "DUE",
+      "etiqueta": "asignar al dueño",
+      "vista": "pri",
+      "interfaz": "Asignación de ticket",
+      "campos": "finding_id, owner, due_days",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El ticket no se crea sin dueño ni plazo.",
+      "stride": [
+        {
+          "categoria": "R",
+          "amenaza": "Un hallazgo sin dueño nadie lo corrige y nadie responde",
+          "mitigacion": "Ticket con dueño y plazo obligatorios",
+          "parametros": [
+            "Hallazgo con dueño y plazo"
+          ],
+          "caso": "V11"
+        }
+      ]
+    },
+    {
+      "id": "F10",
+      "de": "VER",
+      "a": "C",
+      "etiqueta": "resultado del retest",
+      "vista": "pri",
+      "interfaz": "Resultado de verificación",
+      "campos": "finding_id, verifier_ref, retest_result",
+      "clasificacion": "🔒 interno",
+      "confidencial": false,
+      "validacion": "El backlog compara al verificador con el dueño antes de cerrar.",
+      "stride": [
+        {
+          "categoria": "E",
+          "amenaza": "El dueño confirma su propia corrección",
+          "mitigacion": "Verificador distinto del dueño",
+          "parametros": [
+            "Retest por quien no corrigió"
+          ],
+          "caso": "V12"
+        }
+      ]
     },
     {
       "id": "F08",
@@ -172,7 +296,8 @@
       "campos": "prioridad, vencimiento",
       "validacion": "El plazo es obligatorio",
       "clasificacion": "🔒 interno",
-      "confidencial": false
+      "confidencial": false,
+      "sin_stride": "Evento programado interno: el plazo sale de la prioridad ya calculada y no cruza el límite de confianza, no lleva secretos ni datos sensibles. Riesgo residual: un plazo que vence sin acción, que se trata en F02 con la excepción con vencimiento (V02) y el cierre con retest (V03)."
     },
     {
       "id": "F03",
@@ -183,6 +308,7 @@
       "interfaz": "Respuesta por canal autenticado",
       "campos": "correlation_id, decisión, reason_code",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El origen verifica la correlación y no reintenta una acción no autorizada.",
       "stride": [
         {
@@ -190,12 +316,11 @@
           "amenaza": "La respuesta revela por qué falló la validación",
           "mitigacion": "Mensaje genérico al origen; motivo detallado solo en el registro",
           "parametros": [
-            "Datos excluidos del registro"
+            "Respuesta mínima al origen"
           ],
-          "caso": "V04"
+          "caso": "V13"
         }
-      ],
-      "confidencial": false
+      ]
     },
     {
       "id": "F04",
@@ -205,18 +330,19 @@
       "vista": "pri",
       "tipo": "telemetria",
       "interfaz": "Canal de auditoría aprobado",
-      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política",
+      "campos": "correlation_id, timestamp, actor_ref, decisión, versión de política, finding_id, priority, asset_ref",
       "clasificacion": "🔒 interno",
+      "confidencial": false,
       "validacion": "El registro valida identidad, integridad y minimización.",
       "stride": [
         {
           "categoria": "R",
-          "amenaza": "No se puede demostrar qué decisión se tomó y por qué",
-          "mitigacion": "Evento correlacionado por decisión",
+          "amenaza": "No se puede reconstruir por qué un hallazgo tuvo esa prioridad",
+          "mitigacion": "Evento correlacionado con hallazgo, prioridad y activo",
           "parametros": [
-            "Datos excluidos del registro"
+            "Campos del evento de priorización"
           ],
-          "caso": "V04"
+          "caso": "V14"
         },
         {
           "categoria": "I",
@@ -227,25 +353,24 @@
           ],
           "caso": "V04"
         }
-      ],
-      "confidencial": false
+      ]
     }
   ],
   "vistas": [
     {
       "id": "hal",
       "titulo": "1. Llegan los hallazgos",
-      "texto": "Vulnerabilidades por activo, con severidad base."
+      "texto": "Vulnerabilidades por activo, con severidad base y coincidencia de versión validada."
     },
     {
       "id": "con",
       "titulo": "2. Se enriquecen con contexto",
-      "texto": "Exposición a internet, criticidad del activo y probabilidad de explotación."
+      "texto": "Exposición a internet, criticidad del activo y datos de explotación con su fecha."
     },
     {
       "id": "pri",
       "titulo": "3. Se prioriza y se asigna",
-      "texto": "Cada hallazgo recibe prioridad y plazo; el backlog sigue el SLA."
+      "texto": "Cada hallazgo recibe prioridad, dueño y plazo; el backlog sigue el SLA y se cierra con un retest independiente."
     }
   ]
 }
