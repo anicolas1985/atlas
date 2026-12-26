@@ -6,6 +6,17 @@ tokenization:
   detokenize_role: separate
   token_scope: purpose-defined
   mapping_access: restricted
+  token_generation: random-not-derived
+  token_format: distinguishable
+  detokenize_purpose: required
+  detokenize_rate_per_hour: 20
+  admin_separation: required
+  caller_auth: required
+  vault_key: separate-from-vault
+  channel: authenticated-encrypted
+  original_destination: approved-only
+response:
+  detail: reason_code_only
 audit:
   fields:
   - timestamp
@@ -14,7 +25,11 @@ audit:
   - decision
   - reason_code
   - policy_version
+  - operation
+  - purpose_ref
+  - token_ref
   exclude:
   - credentials
   - tokens
   - session_contents
+  - sensitive_values

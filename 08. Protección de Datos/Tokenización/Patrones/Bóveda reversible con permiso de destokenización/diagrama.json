@@ -1,7 +1,7 @@
 {
   "historia": {
     "problema": "Un sistema de reportes necesita agrupar clientes por su documento pero no verlo en claro. Guarda el documento original por «comodidad». Un desarrollador con acceso de lectura lo descarga completo: el sistema de reportes se volvió otro lugar con datos sensibles.",
-    "idea": "La aplicación pide un token a un servicio que verifica identidad, propósito y alcance, guarda la asociación cifrada en una bóveda y devuelve solo el token. El consumidor trabaja con tokens; recuperar el original requiere otro permiso, para un propósito acotado, y deja evidencia."
+    "idea": "La aplicación pide un token a un servicio que la autentica por un canal cifrado y verifica propósito y alcance, guarda la asociación cifrada en una bóveda con la clave guardada aparte y devuelve solo el token. El consumidor trabaja con tokens; recuperar el original requiere otro permiso, para una finalidad acotada, con un tope por identidad y hacia un destino aprobado, y deja evidencia sin guardar el valor."
   },
   "etapas": [
     {
@@ -12,6 +12,22 @@
         {
           "nombre": "Alcance del token por propósito",
           "enlace": "Validacion.md#v02"
+        },
+        {
+          "nombre": "Identidad autenticada del solicitante",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "Canal cifrado y autenticado",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "Token no derivable del valor",
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Token distinguible del valor",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
@@ -23,6 +39,10 @@
         {
           "nombre": "Acceso a la bóveda restringido",
           "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "Clave de la bóveda separada",
+          "enlace": "Validacion.md#v10"
         }
       ]
     },
@@ -34,6 +54,22 @@
         {
           "nombre": "Rol de destokenización separado",
           "enlace": "Validacion.md#v01"
+        },
+        {
+          "nombre": "Permiso de destokenización por finalidad",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Límite de destokenizaciones por identidad",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Valor original solo a destinos aprobados",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "Administración separada de la destokenización",
+          "enlace": "Validacion.md#v08"
         }
       ]
     },
@@ -45,6 +81,14 @@
         {
           "nombre": "Datos excluidos del registro",
           "enlace": "Validacion.md#v04"
+        },
+        {
+          "nombre": "Campos del evento de destokenización",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Respuesta mínima al origen",
+          "enlace": "Validacion.md#v13"
         }
       ]
     }
@@ -54,10 +98,6 @@
       "titulo": "Riesgos cubiertos",
       "items": [
         {
-          "nombre": "La asociación valor y token queda accesible",
-          "enlace": "Validacion.md#v03"
-        },
-        {
           "nombre": "Un consumidor destokeniza sin permiso",
           "enlace": "Validacion.md#v01"
         },
@@ -66,13 +106,61 @@
           "enlace": "Validacion.md#v02"
         },
         {
+          "nombre": "La asociación valor y token queda accesible",
+          "enlace": "Validacion.md#v03"
+        },
+        {
+          "nombre": "El registro guarda credenciales o tokens",
+          "enlace": "Validacion.md#v04"
+        },
+        {
           "nombre": "El token revela el valor original",
-          "enlace": "Validacion.md#v02"
+          "enlace": "Validacion.md#v05"
+        },
+        {
+          "nombre": "Un permiso dado para una finalidad se usa para otra",
+          "enlace": "Validacion.md#v06"
+        },
+        {
+          "nombre": "Una identidad destokeniza en masa",
+          "enlace": "Validacion.md#v07"
+        },
+        {
+          "nombre": "Quien administra permisos se da el de destokenizar",
+          "enlace": "Validacion.md#v08"
+        },
+        {
+          "nombre": "Otra aplicación se hace pasar por el originador",
+          "enlace": "Validacion.md#v09"
+        },
+        {
+          "nombre": "La clave de la bóveda queda junto a ella",
+          "enlace": "Validacion.md#v10"
+        },
+        {
+          "nombre": "El valor sensible viaja por un canal sin protección",
+          "enlace": "Validacion.md#v11"
+        },
+        {
+          "nombre": "El valor original sale hacia un destino no aprobado",
+          "enlace": "Validacion.md#v12"
+        },
+        {
+          "nombre": "La respuesta revela por qué falló la validación",
+          "enlace": "Validacion.md#v13"
+        },
+        {
+          "nombre": "No se puede demostrar qué decisión se tomó",
+          "enlace": "Validacion.md#v14"
+        },
+        {
+          "nombre": "Un valor original se confunde con un token",
+          "enlace": "Validacion.md#v15"
         }
       ]
     },
     {
-      "titulo": "Fundamentos (NIST contrastado con OSCAL 5.2.0; OWASP con su texto)",
+      "titulo": "Fundamentos (NIST SP 800-53 contrastado con OSCAL 5.2.0; las hojas de OWASP y el suplemento PCI de tokenización con su texto, este último sin marcarse como verificado)",
       "items": [
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-5",
@@ -87,11 +175,47 @@
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
+          "nombre": "NIST SP 800-53 Rev.5 · PT-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
           "nombre": "NIST SP 800-53 Rev.5 · SC-28",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         },
         {
           "nombre": "NIST SP 800-53 Rev.5 · AC-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-3",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AU-6",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · IA-9",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-12",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SC-8",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · AC-4",
+          "enlace": "README.md#estándares-y-fundamentos-técnicos"
+        },
+        {
+          "nombre": "NIST SP 800-53 Rev.5 · SI-11",
           "enlace": "README.md#estándares-y-fundamentos-técnicos"
         }
       ]
